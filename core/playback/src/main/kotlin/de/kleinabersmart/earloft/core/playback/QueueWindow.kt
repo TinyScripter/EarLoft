@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.playback
 
+import androidx.media3.common.C
 import kotlin.random.Random
 
 /**
@@ -43,6 +44,24 @@ fun <T> queueWindow(items: List<T>, startIndex: Int, maxSize: Int, shuffle: Bool
         startIndex = 0,
         after = order.drop(maxSize).map(items::get),
     )
+}
+
+/**
+ * The window a new queue of [items] needs in a player holding at most [maxSize] titles; `null` if [items] go over unchanged. A player
+ * that knows no shuffle and only plays forward ([forwardOnly], the cast receiver) gets them shuffled with [shuffle], also a short
+ * list: otherwise a resumed queue played in list order (review5 C3). [startIndex] [C.INDEX_UNSET] starts at the first title.
+ */
+fun <T> sessionWindow(
+    items: List<T>,
+    startIndex: Int,
+    maxSize: Int,
+    shuffle: Boolean,
+    forwardOnly: Boolean,
+    random: Random = Random,
+): QueueWindow<T>? {
+    val shuffled = shuffle && forwardOnly
+    if (items.isEmpty() || (items.size <= maxSize && !shuffled)) return null
+    return queueWindow(items, startIndex.takeIf { it != C.INDEX_UNSET } ?: 0, maxSize, shuffled, random)
 }
 
 /**

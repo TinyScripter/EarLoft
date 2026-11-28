@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.playback
 
+import androidx.media3.common.C
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -26,6 +27,26 @@ class QueueWindowTest {
         assertEquals(queue, order.sorted())
         assertNotEquals(queue - 7, order.drop(1))
         assertEquals(emptyList<Int>(), castShuffleOrder(emptyList<Int>(), 0))
+    }
+
+    @Test
+    fun `a short queue resumed from outside while casting with shuffle goes over shuffled, locally unchanged`() {
+        // review5 C3: headphones, car and voice resume went through the session with up to 50 titles in list order.
+        val queue = (0 until 20).toList()
+        val cast = sessionWindow(queue, 7, maxSize = 50, shuffle = true, forwardOnly = true, random = Random(3))!!
+
+        assertEquals(0, cast.startIndex)
+        assertEquals(7, cast.items.first())
+        assertEquals(queue, cast.items.sorted())
+        assertNotEquals(queue - 7, cast.items.drop(1))
+        assertEquals(null, sessionWindow(queue, 7, maxSize = Int.MAX_VALUE, shuffle = true, forwardOnly = false))
+        assertEquals(null, sessionWindow(queue, 7, maxSize = 50, shuffle = false, forwardOnly = true))
+        assertEquals(null, sessionWindow(emptyList<Int>(), 0, maxSize = 50, shuffle = true, forwardOnly = true))
+        assertEquals(
+            QueueWindow((5 until 15).toList(), 0, before = (0 until 5).toList(), after = (15 until 20).toList()),
+            sessionWindow(queue, 5, maxSize = 10, shuffle = false, forwardOnly = true),
+        )
+        assertEquals(0, sessionWindow(queue, C.INDEX_UNSET, maxSize = 10, shuffle = false, forwardOnly = true)!!.items.first())
     }
 
     @Test

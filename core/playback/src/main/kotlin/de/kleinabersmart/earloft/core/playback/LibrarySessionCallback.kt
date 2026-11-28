@@ -10,6 +10,7 @@ import android.os.Build
 import android.view.KeyEvent
 import androidx.annotation.OptIn
 import androidx.media3.common.C
+import androidx.media3.common.DeviceInfo
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -411,7 +412,8 @@ internal class LibrarySessionCallback(
      * A new queue for [player]: if it is longer than the player allows (cast: 50 titles, one message to the receiver), a window
      * containing the start title ([queueWindow]); the factory hands over the rest later ([SessionPlayerFactory.onQueueReplaced]).
      * Every new queue goes through here: a book with 120 files or a restored music queue in one message would be discarded by
-     * the receiver (review4 T11).
+     * the receiver (review4 T11). With [shuffle] the cast receiver gets the queue already shuffled, also a short one: it knows no
+     * shuffle and played a resumed queue (headphones, car, voice) in list order (review5 C3).
      */
     private fun windowed(
         player: Player,
@@ -420,12 +422,12 @@ internal class LibrarySessionCallback(
         startPositionMs: Long,
         shuffle: Boolean,
     ): MediaItemsWithStartPosition {
-        val maxSize = maxQueueSize(player)
-        if (items.size <= maxSize) {
+        val forwardOnly = player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE
+        val window = sessionWindow(items, startIndex, maxQueueSize(player), shuffle, forwardOnly)
+        if (window == null) {
             playerFactory?.onQueueReplaced(emptyList(), emptyList())
             return MediaItemsWithStartPosition(items, startIndex, startPositionMs)
         }
-        val window = queueWindow(items, startIndex.takeIf { it != C.INDEX_UNSET } ?: 0, maxSize, shuffle)
         playerFactory?.onQueueReplaced(window.before, window.after)
         return MediaItemsWithStartPosition(window.items, window.startIndex, startPositionMs)
     }
