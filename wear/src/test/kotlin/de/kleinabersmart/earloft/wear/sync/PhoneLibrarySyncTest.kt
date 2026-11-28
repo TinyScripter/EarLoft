@@ -156,6 +156,7 @@ class PhoneLibrarySyncTest {
             db.sourceDao(),
             db.wearDao(),
             db.bookDao(),
+            db.playlistDao(),
         )
     }
 
@@ -333,6 +334,28 @@ class PhoneLibrarySyncTest {
 
         assertNull(db.sourceDao().get("nd"))
         assertTrue(episodeGuids().isEmpty())
+        assertFalse(guard.held.value)
+    }
+
+    @Test
+    fun `a selection that stays but loses its songs at once is held, single removals apply`() = runTest {
+        val all = (1..6).map { "s$it" }
+        fun favorites(vararg remoteIds: String) = WearManifest(
+            selections = listOf(WearSelectionDto("favorites", WearSelectionKind.FAVORITES, title = "Favorites", songKeys = remoteIds.map { "nd:$it" })),
+            songs = remoteIds.map { song("nd:$it", it) },
+        )
+        publish(manifest = favorites(*all.toTypedArray()))
+        sync.sync()
+
+        // review5 8.16 W1: a restored phone that has not synced its favorites yet reports the selection empty.
+        publish(manifest = favorites())
+        sync.sync()
+        assertEquals(all.map { "Song $it" }, songTitles())
+        assertTrue(guard.held.value)
+
+        publish(manifest = favorites(*all.drop(1).toTypedArray()))
+        sync.sync()
+        assertEquals(all.drop(1).map { "Song $it" }, songTitles())
         assertFalse(guard.held.value)
     }
 

@@ -124,6 +124,13 @@ class UserDataBackup @Inject constructor(
 
     private class Waiting(val saved: UserDataSnapshot, val pending: Pending)
 
+    /**
+     * The backup applied at startup holds selections for the watch ([watchHoldUntil]). Those found here may still be far from
+     * complete: "Favorites" and local playlists apply at once (the latter empty), an album with its first synced song.
+     */
+    @Volatile
+    private var savedWearSelections = false
+
     private val _downloadsQueued = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** Backed-up episode downloads are pending again; `EpisodeDownloads` then starts its job. */
@@ -338,6 +345,7 @@ class UserDataBackup @Inject constructor(
      * [pending] only for tests.
      */
     internal suspend fun applyFirst(saved: UserDataSnapshot, pending: suspend () -> Pending = { pendingOf(saved) }) {
+        savedWearSelections = saved.wearSelections.isNotEmpty()
         try {
             mutex.withLock { applyAndWait(saved, pending()) }
         } catch (e: CancellationException) {
@@ -372,15 +380,16 @@ class UserDataBackup @Inject constructor(
     }
 
     /**
-     * Until when the watch is held ([holdsWatch]); `null` = not (anymore). Backed-up selections of albums and playlists wait until
-     * every music server has been fully synced since the restore; selected episodes and books until every Audiobookshelf server
-     * has been, and every subscription the restore created has fetched its episodes. Afterwards what still waits has no song,
-     * episode or book anymore.
+     * Until when the watch is held ([holdsWatch]); `null` = not (anymore). Backed-up selections for the watch wait until every
+     * music server has been fully synced since the restore, even those already found here: "Favorites" and local playlists
+     * apply at once, and would tell the watch they are empty, which deletes their downloads there (review5 8.16 W1). Selected
+     * episodes and books wait until every Audiobookshelf server has been, and every subscription the restore created has fetched
+     * its episodes. Afterwards what still waits has no song, episode or book anymore.
      */
     internal suspend fun watchHoldUntil(now: Long = System.currentTimeMillis()): Long? {
         if (restoreFailed) return failedRestoreHoldUntil(now)
-        val pending = waiting?.pending ?: return null
-        if (pending.wearSelections.isEmpty() && pending.wearBooks.isEmpty()) return null
+        val pending = waiting?.pending ?: Pending()
+        if (!savedWearSelections && pending.wearBooks.isEmpty()) return null
         val restoredAt = withContext(Dispatchers.IO) {
             File(context.noBackupFilesDir, RESTORED_MARKER).takeIf { it.exists() }?.lastModified()
         } ?: return null
@@ -388,7 +397,7 @@ class UserDataBackup @Inject constructor(
         if (now >= until) return null
         // A switched-off server never syncs: waiting for it would hold back the watch for the whole day. Music on the device counts
         // like a server (its first scan since the restore), books on the device and from ARD Sounds too (review5 8.12).
-        val songsWait = pending.wearSelections.isNotEmpty() &&
+        val songsWait = savedWearSelections &&
             sourceDao.observeAll().first().any { it.type != SourceType.PHONE && it.enabled && it.lastFullSyncAt < restoredAt }
         val booksWait = pending.wearBooks.isNotEmpty() && (
             bookDao.servers().any { it.enabled && it.lastFullSyncAt < restoredAt } ||
@@ -609,6 +618,7 @@ class UserDataBackup @Inject constructor(
     private suspend fun restoreInsteadOfMirroring() {
         val saved = readUser()
         restoreFromBackup(saved)
+        savedWearSelections = saved.wearSelections.isNotEmpty()
         watchHold.value = true
         applyAndWait(saved, pendingOf(saved))
         mirrored = null

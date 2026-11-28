@@ -415,7 +415,45 @@ class MusicBackupTest {
             val album = album(newDevice, "element of crime", "damals hinterm mond")
             song(newDevice, album, 1, "damals hinterm mond")
             backup.applyFirst(saved)
-            assertNull("all selections are back", backup.watchHoldUntil(now = restoredAt + 1))
+            // An album found with its first song may still miss the others (review5 8.16 W1).
+            assertEquals("all selections are back, the server may still bring songs", restoredAt + day, backup.watchHoldUntil(now = restoredAt + 1))
+            newDevice.sourceDao().setSyncGeneration("nav", 1, restoredAt + 1)
+            newDevice.sourceDao().setSyncGeneration("local", 1, restoredAt + 1)
+            assertNull("every server synced since the restore", backup.watchHoldUntil(now = restoredAt + 2))
+        } finally {
+            newDevice.close()
+            marker.delete()
+        }
+    }
+
+    @Test
+    fun `favorites and a local playlist selected for the watch hold it although they apply at once`() = runTest {
+        sources(main)
+        val album = album(main, "element of crime", "damals hinterm mond")
+        song(main, album, 1, "nimm mich mit", sourceId = "nav", favorite = true)
+        val playlistId = main.playlistDao().insertPlaylist(PlaylistEntity(name = "Evenings", updatedAt = 100))
+        main.wearDao().upsert(WearSelectionEntity(WearSelectionKind.FAVORITES.key(null), WearSelectionKind.FAVORITES, null, addedAt = 1))
+        main.wearDao().upsert(WearSelectionEntity(WearSelectionKind.PLAYLIST.key(playlistId), WearSelectionKind.PLAYLIST, playlistId, addedAt = 2))
+        backupFor(main).mirror()
+        val saved = user.userDataDao().snapshot()
+        val restoredAt = 1_000_000L
+        val day = 24 * 60 * 60_000L
+        val marker = File(context.noBackupFilesDir, "user_data_restored")
+        val newDevice = newDatabase()
+        try {
+            marker.createNewFile()
+            marker.setLastModified(restoredAt)
+            sources(newDevice)
+            val backup = backupFor(newDevice)
+            backup.restore(saved)
+            backup.applyFirst(saved)
+            assertEquals("both are found here already", 2, newDevice.wearDao().getSelections().size)
+
+            // The favorites come back with the server's sync; until then the watch would learn they are empty.
+            assertEquals(restoredAt + day, backup.watchHoldUntil(now = restoredAt + 1))
+            newDevice.sourceDao().setSyncGeneration("nav", 1, restoredAt + 1)
+            newDevice.sourceDao().setSyncGeneration("local", 1, restoredAt + 1)
+            assertNull("every server synced since the restore", backup.watchHoldUntil(now = restoredAt + 2))
         } finally {
             newDevice.close()
             marker.delete()

@@ -58,6 +58,7 @@ class PhoneLibrarySync @Inject internal constructor(
     private val sourceDao: SourceDao,
     private val wearDao: WearDao,
     private val bookDao: BookDao,
+    private val playlistDao: PlaylistDao,
 ) {
     private val mutex = Mutex()
 
@@ -150,9 +151,17 @@ class PhoneLibrarySync @Inject internal constructor(
             if (RemovalGuard.drops(known.size, known.count { it in incoming }, newPhone, atLeast = 1)) return true
         }
         if (manifest != null) {
-            val incoming = manifest.selections.filter { it.kind != null }.mapTo(HashSet()) { it.key }
-            val known = wearDao.getSelections().map { it.key }
-            if (RemovalGuard.drops(known.size, known.count { it in incoming }, newPhone, atLeast = 2)) return true
+            val incoming = manifest.selections.filter { it.kind != null }.associateBy { it.key }
+            val known = wearDao.getSelections()
+            if (RemovalGuard.drops(known.size, known.count { it.key in incoming }, newPhone, atLeast = 2)) return true
+            // Selections that stay but lose their songs: "Favorites" reported empty by a phone that has not synced them yet
+            // (review5 8.16 W1). Only those that stay: a removed selection takes its songs along, counted above.
+            val songs = known.mapNotNull { selection ->
+                val kept = incoming[selection.key] ?: return@mapNotNull null
+                val here = selection.refId?.let { playlistDao.getSongIds(it).size } ?: 0
+                here to minOf(here, kept.songKeys.size)
+            }
+            if (RemovalGuard.drops(songs.sumOf { it.first }, songs.sumOf { it.second }, newPhone, atLeast = SONGS_AT_LEAST)) return true
         }
         if (podcasts != null) {
             val incoming = (podcasts.episodes.map { it.feedId to it.guid } + podcasts.books.map { it.serverId to it.remoteId }).toSet()
@@ -211,6 +220,9 @@ class PhoneLibrarySync @Inject internal constructor(
 
     private companion object {
         const val TAG = "PhoneLibrarySync"
+
+        /** Songs of the selections that stay: all of them gone counts from this many on, more than half from twice that. */
+        const val SONGS_AT_LEAST = 5
     }
 }
 
