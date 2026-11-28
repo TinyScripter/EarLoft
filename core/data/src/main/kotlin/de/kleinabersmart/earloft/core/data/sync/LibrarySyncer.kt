@@ -141,8 +141,10 @@ class LibrarySyncer @Inject constructor(
             // songs seen are already updated.
             if (source.isWholeLibrary && !(complete && sweepGuard.allows(sweepArea(source), known, listed))) {
                 Log.w(TAG, "Sweep of ${source.sourceId} postponed ($listed of $known songs seen, complete: $complete)")
-                // The generation still moves on, so the next scan compares against what this one saw.
-                sourceDao.setSyncGeneration(source.sourceId, generation, System.currentTimeMillis())
+                // The generation still moves on, so the next scan compares against what this one saw. The time of the last full
+                // sync does not: it decides when the next one is due, and the confirmation would only come after the whole
+                // interval, up to a week with removed songs still in the library (review5 8.16 D2).
+                sourceDao.setSyncGeneration(source.sourceId, generation, sourceDao.get(source.sourceId)?.lastFullSyncAt ?: 0L)
                 changeListeners.forEach { it.onSyncFinished() }
                 return@withLock false
             }

@@ -137,9 +137,14 @@ class LibrarySyncTest {
         val songId = db.libraryDao().observeSongRows().first().single { it.title == "Gong" }.songId
         db.playbackDao().insertPlayEventIfSongExists(PlayEventEntity(songId = songId, playedAt = 1_000, listenedMs = 60_000))
 
+        val syncedAt = 1_000L
+        db.sourceDao().setSyncGeneration("nd", db.sourceDao().get("nd")!!.syncGeneration, syncedAt)
+
         // The share on the server is not mounted: a valid, empty library.
         assertEquals(false, syncer.sync(FakeSource("nd", emptyList())))
         assertEquals(2, db.libraryDao().observeSongRows().first().size)
+        // Not a full sync: the next one stays due, instead of only after the whole interval (review5 8.16 D2).
+        assertEquals(syncedAt, db.sourceDao().get("nd")!!.lastFullSyncAt)
         db.openHelper.readableDatabase.query("SELECT COUNT(*) FROM play_events").use { cursor ->
             cursor.moveToFirst()
             assertEquals(1, cursor.getInt(0))
