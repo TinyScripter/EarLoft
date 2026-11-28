@@ -137,7 +137,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
         watchRemoteLoad(player)
         keepQueueFilled(player)
         rememberRemoteState(player)
-        scope.launch(Dispatchers.Main) { rejoin.select() }
+        scope.launch(Dispatchers.Main) { rejoin.select(phonePlaying = player.isPlayingChanges()) }
         return DeferredRemotePlayPlayer(
             player,
             onRemoteQueue = { state -> watchQueue(state) },

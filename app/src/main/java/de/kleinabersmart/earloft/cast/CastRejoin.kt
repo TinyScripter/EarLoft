@@ -13,7 +13,15 @@ import com.google.android.gms.cast.framework.CastSession
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
+import androidx.media3.common.Player
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -81,8 +89,11 @@ internal class CastRejoin @Inject constructor(@param:ApplicationContext private 
         return false
     }
 
-    /** Main thread. Once per process: looks for the remembered device and selects it if the remembered session is still running there. */
-    suspend fun select() {
+    /**
+     * Main thread. Once per process: looks for the remembered device and selects it if the remembered session is still running there.
+     * [phonePlaying]: whether the phone plays itself; waiting for the app to be opened ends with that ([awaitOpened]).
+     */
+    suspend fun select(phonePlaying: Flow<Boolean> = flowOf(false)) {
         if (attempted) return
         attempted = true
         val deviceId = prefs.getString(KEY_DEVICE, null) ?: return
@@ -102,21 +113,34 @@ internal class CastRejoin @Inject constructor(@param:ApplicationContext private 
         fun expired() = System.currentTimeMillis() > prefs.getLong(KEY_UNTIL, 0)
         if (busy()) return
         val lifecycle = ProcessLifecycleOwner.get().lifecycle
+        var gaveUp = false
         val route = findNowOrInForeground(
             inForeground = { lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) },
             awaitForeground = {
                 Log.i(TAG, "Device of the last session not found in the background, looking again once the app is opened")
-                lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.STARTED) }
+                val opened = awaitOpened(
+                    opened = lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) },
+                    phonePlaying = phonePlaying,
+                    timeoutMs = prefs.getLong(KEY_UNTIL, 0) - System.currentTimeMillis(),
+                )
+                if (!opened) gaveUp = true
             },
         ) {
-            if (busy() || expired()) null else router.routes.firstOrNull(::isSaved) ?: discover(router, selector, ::isSaved)
+            if (gaveUp || busy() || expired()) null else router.routes.firstOrNull(::isSaved) ?: discover(router, selector, ::isSaved)
         }
         // A session started in the meantime remembers itself; clearing now would forget it.
         if (busy()) return
         val over = expired()
         forget()
         if (route == null) {
-            Log.i(TAG, if (over) "Last session is probably over, not rejoining" else "Device of the last session not found")
+            Log.i(
+                TAG,
+                when {
+                    over -> "Last session is probably over, not rejoining"
+                    gaveUp -> "The phone plays itself, not rejoining"
+                    else -> "Device of the last session not found"
+                },
+            )
             return
         }
         val running = CastDevice.getFromBundle(route.extras)?.let { CastReceiverStatus.sessionIds(it) }
@@ -195,6 +219,28 @@ internal class CastRejoin @Inject constructor(@param:ApplicationContext private 
  * Whether it was in the background counts from the start: opened only during the last seconds of the search, it may not have had
  * enough time in the foreground.
  */
+/**
+ * Waits until the app is [opened]; `false` if the phone starts playing itself first, or [timeoutMs] pass (the remembered session is
+ * then probably over). Hours may pass before the app is opened: by then the user may be listening on the phone, and rejoining
+ * would take that over (review5 8.16 C2).
+ */
+internal suspend fun awaitOpened(opened: Flow<Boolean>, phonePlaying: Flow<Boolean>, timeoutMs: Long): Boolean =
+    withTimeoutOrNull(timeoutMs.coerceAtLeast(0)) {
+        merge(opened.filter { it }.map { true }, phonePlaying.filter { it }.map { false }).first()
+    } ?: false
+
+/** Main thread: [Player.isPlaying] now and on every change. */
+internal fun Player.isPlayingChanges(): Flow<Boolean> = callbackFlow {
+    val listener = object : Player.Listener {
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            trySend(isPlaying)
+        }
+    }
+    trySend(isPlaying)
+    addListener(listener)
+    awaitClose { removeListener(listener) }
+}
+
 internal suspend fun <T : Any> findNowOrInForeground(
     inForeground: () -> Boolean,
     awaitForeground: suspend () -> Unit,
