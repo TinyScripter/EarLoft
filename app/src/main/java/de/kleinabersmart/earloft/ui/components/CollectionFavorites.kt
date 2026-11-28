@@ -72,6 +72,7 @@ class CollectionFavoritesViewModel @Inject constructor(
     private val snackbars: Snackbars,
     @param:ApplicationContext private val context: Context,
     @param:ApplicationScope private val applicationScope: CoroutineScope,
+    private val deferredRemovals: DeferredRemovals,
 ) : ViewModel() {
     private data class PendingKey(val kind: FavoriteKind, val id: Long)
 
@@ -131,6 +132,8 @@ class CollectionFavoritesViewModel @Inject constructor(
             onDismissed = { commit(key, token) },
         )
         pending.update { it + (key to PendingRemoval(token, message)) }
+        // Carried out at the next start if the process ends before the snackbar does (review5 8.16 U5).
+        deferredRemovals.noteFavorite(key.kind, key.id)
         snackbars.show(message)
     }
 
@@ -141,12 +144,20 @@ class CollectionFavoritesViewModel @Inject constructor(
             kept = map[key]
             map - key
         }
-        kept?.let { snackbars.withdraw(it.message) }
+        kept?.let {
+            deferredRemovals.forgetFavorite(key.kind, key.id)
+            snackbars.withdraw(it.message)
+        }
         return kept != null
     }
 
     private fun cancel(key: PendingKey, token: Long) {
-        pending.update { map -> if (map[key]?.token == token) map - key else map }
+        var cancelled = false
+        pending.update { map ->
+            cancelled = map[key]?.token == token
+            if (cancelled) map - key else map
+        }
+        if (cancelled) deferredRemovals.forgetFavorite(key.kind, key.id)
     }
 
     private fun commit(key: PendingKey, token: Long) {
@@ -162,9 +173,12 @@ class CollectionFavoritesViewModel @Inject constructor(
         if (commit) applicationScope.launch { remove(key) }
     }
 
-    private suspend fun remove(key: PendingKey) = when (key.kind) {
-        FavoriteKind.SONG -> favoritesRepository.setFavorite(key.id, false)
-        else -> favoritesRepository.setCollectionFavorite(key.kind, key.id, false)
+    private suspend fun remove(key: PendingKey) {
+        when (key.kind) {
+            FavoriteKind.SONG -> favoritesRepository.setFavorite(key.id, false)
+            else -> favoritesRepository.setCollectionFavorite(key.kind, key.id, false)
+        }
+        deferredRemovals.forgetFavorite(key.kind, key.id)
     }
 
     /** Snackbars that never ended (rotation, the screen went away): their removal still applies. */

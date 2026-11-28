@@ -73,6 +73,7 @@ class OfflineViewModel @Inject constructor(
     private val snackbars: Snackbars,
     @param:ApplicationContext private val context: Context,
     @param:ApplicationScope private val applicationScope: CoroutineScope,
+    private val deferredRemovals: DeferredRemovals,
 ) : ViewModel() {
     val lookup: StateFlow<SongOfflineLookup> = downloadRepository.songStatuses()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SongOfflineLookup.EMPTY)
@@ -99,6 +100,7 @@ class OfflineViewModel @Inject constructor(
         }
         restored?.let {
             // File is still on disk: simply cancel the pending removal instead of re-downloading.
+            deferredRemovals.forgetDownload(songId)
             snackbars.withdraw(it)
             return
         }
@@ -123,12 +125,20 @@ class OfflineViewModel @Inject constructor(
             duration = SnackbarDuration.Long,
             onDismissed = { commitPendingRemoval(songId, token) },
         )
-        pending.update { it + (songId to PendingRemoval(token, message, downloadRepository.requestStamp())) }
+        val requestStamp = downloadRepository.requestStamp()
+        pending.update { it + (songId to PendingRemoval(token, message, requestStamp)) }
+        // Carried out at the next start if the process ends before the snackbar does (review5 8.16 U5).
+        deferredRemovals.noteDownload(songId, requestStamp)
         snackbars.show(message)
     }
 
     private fun cancelPendingRemoval(songId: Long, token: Long) {
-        pending.update { map -> if (map[songId]?.token == token) map - songId else map }
+        var cancelled = false
+        pending.update { map ->
+            cancelled = map[songId]?.token == token
+            if (cancelled) map - songId else map
+        }
+        if (cancelled) deferredRemovals.forgetDownload(songId)
     }
 
     private fun commitPendingRemoval(songId: Long, token: Long) {
@@ -143,15 +153,18 @@ class OfflineViewModel @Inject constructor(
             }
         }
         // Downloaded again with its album or playlist in the meantime: it stays (review5 8.12).
-        committed?.let { applicationScope.launch { downloadRepository.removeSongsNotRequestedSince(listOf(songId), it.requestStamp) } }
+        committed?.let { applicationScope.launch { carryOut(songId, it) } }
+    }
+
+    private suspend fun carryOut(songId: Long, removal: PendingRemoval) {
+        downloadRepository.removeSongsNotRequestedSince(listOf(songId), removal.requestStamp)
+        deferredRemovals.forgetDownload(songId)
     }
 
     override fun onCleared() {
         val remaining = pending.getAndUpdate { emptyMap() }
         if (remaining.isEmpty()) return
-        applicationScope.launch {
-            remaining.forEach { (songId, removal) -> downloadRepository.removeSongsNotRequestedSince(listOf(songId), removal.requestStamp) }
-        }
+        applicationScope.launch { remaining.forEach { (songId, removal) -> carryOut(songId, removal) } }
     }
 }
 

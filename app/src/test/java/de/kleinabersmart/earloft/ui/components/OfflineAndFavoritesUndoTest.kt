@@ -72,12 +72,16 @@ class OfflineAndFavoritesUndoTest {
     @Inject lateinit var mergeDao: MergeDao
     @Inject lateinit var sourceDao: SourceDao
     @Inject lateinit var snackbars: Snackbars
+    @Inject lateinit var deferredRemovals: DeferredRemovals
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val appScope = CoroutineScope(Dispatchers.Unconfined)
 
-    private val offlineViewModel by lazy { OfflineViewModel(downloadRepository, snackbars, context, appScope) }
-    private val favoritesViewModel by lazy { CollectionFavoritesViewModel(favoritesRepository, snackbars, context, appScope) }
+    private val offlineViewModel by lazy { OfflineViewModel(downloadRepository, snackbars, context, appScope, deferredRemovals) }
+    private val favoritesViewModel by lazy { CollectionFavoritesViewModel(favoritesRepository, snackbars, context, appScope, deferredRemovals) }
+
+    /** What the next process start finds: a fresh instance reads the removals left on disk. */
+    private fun nextStart() = DeferredRemovals(context, downloadRepository, favoritesRepository)
 
     @Before
     fun setUp() {
@@ -170,6 +174,56 @@ class OfflineAndFavoritesUndoTest {
         assertNotNull(downloadDao.get("home:$songId"))
         assertTrue(file.exists())
         assertFalse(songId in offlineViewModel.pendingRemovals.value)
+    }
+
+    @Test
+    fun `removals still waiting for their snackbar when the process ends are carried out at the next start`() = runTest {
+        // review5 8.16 U5: they lived only in the ViewModels, and the download and the heart stayed.
+        val (songId, file) = insertDownloadedSong("Ára bátur")
+        val (undone, undoneFile) = insertDownloadedSong("Gobbledigook")
+        val albumId = mergeDao.insertAlbum(AlbumEntity(title = "Með suð", sortTitle = "Með suð", normTitle = "med sud", albumArtistDisplay = "A", normAlbumArtist = "a"))
+        favoritesRepository.setCollectionFavorite(FavoriteKind.ALBUM, albumId, true)
+        favoritesRepository.setFavorite(undone, true)
+        val messages = collectMessages()
+
+        offlineViewModel.removeDownload(songId, "Ára bátur", downloaded = true)
+        awaitReal { messages.receive() }
+        offlineViewModel.removeDownload(undone, "Gobbledigook", downloaded = true)
+        awaitReal { messages.receive() }.onAction!!.invoke()
+        favoritesViewModel.toggle(FavoriteKind.ALBUM, albumId, "Með suð")
+        awaitReal { messages.receive() }
+        favoritesViewModel.removeSongFavorite(undone, "Gobbledigook")
+        awaitReal { messages.receive() }
+        favoritesViewModel.keepSongFavorite(undone)
+
+        // The process ends here: neither snackbar was dismissed, neither ViewModel cleared.
+        val next = nextStart()
+        next.applyLeftovers()
+
+        awaitReal { while (downloadDao.get("home:$songId") != null || file.exists()) delay(10.milliseconds) }
+        assertFalse(favoritesRepository.isAlbumFavorite(albumId).first())
+        assertNotNull("undone", downloadDao.get("home:$undone"))
+        assertTrue(undoneFile.exists())
+        assertTrue("kept", favoritesRepository.isFavorite(undone).first())
+
+        // Carried out once: a start after that finds nothing left.
+        favoritesRepository.setCollectionFavorite(FavoriteKind.ALBUM, albumId, true)
+        nextStart().applyLeftovers()
+        assertTrue(favoritesRepository.isAlbumFavorite(albumId).first())
+    }
+
+    @Test
+    fun `a removal carried out or undone in time leaves nothing for the next start`() = runTest {
+        val (songId, file) = insertDownloadedSong("Inní mér syngur vitleysingur")
+        val messages = collectMessages()
+
+        offlineViewModel.removeDownload(songId, "Inní mér syngur vitleysingur", downloaded = true)
+        awaitReal { messages.receive() }.onDismissed!!.invoke()
+        awaitReal { while (downloadDao.get("home:$songId") != null) delay(10.milliseconds) }
+        assertFalse(file.exists())
+
+        val noted = context.getSharedPreferences("deferred_removals", Context.MODE_PRIVATE)
+        awaitReal { while (noted.all.isNotEmpty()) delay(10.milliseconds) }
     }
 
     @Test
