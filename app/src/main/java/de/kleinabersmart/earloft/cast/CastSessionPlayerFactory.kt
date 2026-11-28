@@ -108,6 +108,9 @@ internal class CastSessionPlayerFactory @Inject constructor(
     private var refillHandler: Handler? = null
     private val removalTimeout = Runnable { finishRemoval() }
 
+    /** `elapsedRealtime` of the last switch to a rejoined session ([justRejoined]); `null` if none since [create]. */
+    @Volatile private var rejoinedAt: Long? = null
+
     /** Starts the [watchRemoteLoad] check for a queue set during the session. */
     private var watchQueue: (PlayerTransferState) -> Unit = {}
 
@@ -125,6 +128,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
             .setRemotePlayer(remotePlayer)
             .setTransferCallback(
                 CastTransferCallback(cache, handOver, reserve, spokenItems::playable, ::showSkipped, ::awaitQueue) { phonePlaying ->
+                    rejoinedAt = SystemClock.elapsedRealtime()
                     // Someone pressed play while the app was still looking for the receiver: that applies to the receiver now.
                     if (phonePlaying) sessionPlayer?.playOnceSwitched()
                     // Rejoined: the phone's player is empty after the restart; the music shuffle state is in the stored state.
@@ -163,6 +167,11 @@ internal class CastSessionPlayerFactory @Inject constructor(
         reserve.removeIf(isMissing)
     }
 
+    override fun justRejoined(): Boolean {
+        val at = rejoinedAt ?: return false
+        return SystemClock.elapsedRealtime() - at < REJOINED_QUEUE_MS
+    }
+
     override fun onQueueReplaced(before: List<MediaItem>, after: List<MediaItem>) {
         generation++
         finishRemoval()
@@ -185,6 +194,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
         watchQueue = {}
         generation++
         refilling = false
+        rejoinedAt = null
         awaitedQueue = null
         removing = null
         reserve.clear()
@@ -568,6 +578,9 @@ internal class CastSessionPlayerFactory @Inject constructor(
         private const val REFILL_BELOW = 15
         private const val REFILL_CHUNK = 25
         private const val QUEUE_WATCH_MS = 20_000L
+
+        /** For this long after switching to a rejoined session its receiver may still have to report its titles. */
+        private const val REJOINED_QUEUE_MS = 10_000L
 
         /** For this long after a seek it may still be unconfirmed by the receiver. */
         private const val SEEK_SETTLE_MS = 2_000L

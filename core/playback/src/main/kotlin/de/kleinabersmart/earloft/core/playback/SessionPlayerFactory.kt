@@ -51,6 +51,12 @@ interface SessionPlayerFactory {
     fun removeMissing(isMissing: (MediaItem) -> Boolean, removeFromPlayer: () -> Unit) = removeFromPlayer()
 
     /**
+     * Main thread. Whether the player has just rejoined a running cast session, so its receiver may not have reported its titles
+     * yet: only then is resuming playback worth waiting for them, not for every empty receiver (review5 C4).
+     */
+    fun justRejoined(): Boolean = false
+
+    /**
      * Main thread. The service ends and has released the player from [create]: the factory lets go of it and of everything that
      * still listens for it (review4 T13); the next [create] starts afresh.
      */

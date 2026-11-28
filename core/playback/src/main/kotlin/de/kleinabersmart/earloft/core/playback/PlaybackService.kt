@@ -315,7 +315,7 @@ class PlaybackService : MediaLibraryService() {
             onCarDisconnected = { phoneActions?.onCarDisconnected() },
             onSeekBookTrack = { trackIndex, positionMs -> bookListener.seekToTrack(trackIndex, positionMs) },
         ) {
-            awaitResumable(player, RECEIVER_QUEUE_WAIT_MS) { restoreSettled.await() }
+            awaitResumable(player, RECEIVER_QUEUE_WAIT_MS, rejoined = { factory?.justRejoined() == true }) { restoreSettled.await() }
         }
         // Before the first playback: the media card and lock screen load the cover via the CoverProvider.
         callback.grantSystemUiCoverAccess()
@@ -983,13 +983,14 @@ internal suspend fun awaitRejoin(player: Player, queueWaitMs: Long, totalMs: Lon
 }
 
 /**
- * Main thread. Before resuming playback: waits for the restore ([restored]), then up to [queueWaitMs] for the receiver's titles. The
- * restore may have finished on the phone before the app rejoined the cast session; right after connecting the receiver hasn't
- * reported its titles yet, and resuming replaced them with the saved queue (seen on the device, 2026-11-28; review5 P15).
+ * Main thread. Before resuming playback: waits for the restore ([restored]), then, if the app has just [rejoined] a cast session, up
+ * to [queueWaitMs] for the receiver's titles. The restore may have finished on the phone before the app rejoined; right after
+ * connecting the receiver hasn't reported its titles yet, and resuming replaced them with the saved queue (seen on the device,
+ * 2026-11-28; review5 P15). An empty receiver of a session the user started stays empty: no wait there (review5 C4).
  */
-internal suspend fun awaitResumable(player: Player, queueWaitMs: Long, restored: suspend () -> Unit) {
+internal suspend fun awaitResumable(player: Player, queueWaitMs: Long, rejoined: () -> Boolean, restored: suspend () -> Unit) {
     restored()
-    awaitLocalOrQueued(player, queueWaitMs)
+    if (rejoined()) awaitLocalOrQueued(player, queueWaitMs)
 }
 
 /**

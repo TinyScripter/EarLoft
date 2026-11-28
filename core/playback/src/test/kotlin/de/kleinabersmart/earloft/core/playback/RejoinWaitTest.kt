@@ -77,10 +77,22 @@ class RejoinWaitTest {
     fun `resuming after a finished restore still waits for a rejoined receiver's titles`() = runBlocking {
         val started = System.nanoTime()
 
-        awaitResumable(FakePlayer(remote = true, items = 0), queueWaitMs = 300) {}
+        awaitResumable(FakePlayer(remote = true, items = 0), queueWaitMs = 300, rejoined = { true }) {}
 
         val waitedMs = (System.nanoTime() - started) / 1_000_000
         assertTrue("waited $waitedMs ms", waitedMs >= 300)
+    }
+
+    @Test
+    fun `resuming on an empty receiver of a session the user started does not wait`() = runBlocking {
+        // review5 C4: every "play" on an empty receiver waited the full time, not only right after a rejoin.
+        var restored = false
+        val started = System.nanoTime()
+
+        awaitResumable(FakePlayer(remote = true, items = 0), queueWaitMs = 10_000, rejoined = { false }) { restored = true }
+
+        assertTrue(restored)
+        assertTrue((System.nanoTime() - started) / 1_000_000 < 5_000)
     }
 
     @Test
@@ -88,7 +100,7 @@ class RejoinWaitTest {
         var restored = false
         val started = System.nanoTime()
 
-        awaitResumable(FakePlayer(remote = true, items = 2), queueWaitMs = 10_000) { restored = true }
+        awaitResumable(FakePlayer(remote = true, items = 2), queueWaitMs = 10_000, rejoined = { true }) { restored = true }
 
         assertTrue(restored)
         assertTrue((System.nanoTime() - started) / 1_000_000 < 5_000)
