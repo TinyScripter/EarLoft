@@ -9,7 +9,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.spoken.ArdBooks
-import de.kleinabersmart.earloft.core.data.spoken.LocalBooks
+import de.kleinabersmart.earloft.core.data.spoken.DeviceScans
 import de.kleinabersmart.earloft.core.data.spoken.decodeArdParts
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.BackupRowCounts
@@ -41,7 +41,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -51,6 +53,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
+import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
 import de.kleinabersmart.earloft.core.model.SourceType
 import java.io.File
 import java.io.IOException
@@ -358,10 +361,13 @@ class UserDataBackup @Inject constructor(
 
     /**
      * Keeps [holdsWatch] up to date until it is released: on every change of the library and the servers (the last full sync
-     * after a restore may change no song), and at the deadline at the latest. Runs again after [restoreInsteadOfMirroring].
+     * after a restore may change no song), when a scan of the books or podcasts on the device got through (one that finds nothing
+     * changes no table, review5 8.16 W3), and at the deadline at the latest. Runs again after [restoreInsteadOfMirroring].
      */
     private suspend fun releaseWatchHold() {
         while (true) {
+            // Before checking: a scan finishing meanwhile still wakes the wait below.
+            val scanned = DeviceScans.books.value to DeviceScans.podcasts.value
             val hold = try {
                 watchHoldUntil()
             } catch (e: CancellationException) {
@@ -372,10 +378,22 @@ class UserDataBackup @Inject constructor(
             }
             watchHold.value = hold != null
             if (hold == null) return
-            withTimeoutOrNull((hold - System.currentTimeMillis()).coerceAtLeast(1)) {
-                database.invalidationTracker.createFlow(*WATCH_HOLD_TABLES, emitInitialState = false).first()
-            }
+            awaitWatchHoldChange((hold - System.currentTimeMillis()).coerceAtLeast(1), scanned)
             delay(APPLY_INTERVAL_MS)
+        }
+    }
+
+    /**
+     * Waits at most [timeoutMs] for a change that may release the watch: in the library and the servers, or a scan on the device
+     * since [scanned] (books, podcasts: [DeviceScans]).
+     */
+    internal suspend fun awaitWatchHoldChange(timeoutMs: Long, scanned: Pair<Long, Long>) {
+        withTimeoutOrNull(timeoutMs) {
+            merge(
+                database.invalidationTracker.createFlow(*WATCH_HOLD_TABLES, emitInitialState = false),
+                DeviceScans.books.filter { it != scanned.first },
+                DeviceScans.podcasts.filter { it != scanned.second },
+            ).first()
         }
     }
 
@@ -384,7 +402,8 @@ class UserDataBackup @Inject constructor(
      * music server has been fully synced since the restore, even those already found here: "Favorites" and local playlists
      * apply at once, and would tell the watch they are empty, which deletes their downloads there (review5 8.16 W1). Selected
      * episodes and books wait until every Audiobookshelf server has been, and every subscription the restore created has fetched
-     * its episodes. Afterwards what still waits has no song, episode or book anymore.
+     * its episodes; those on the device until their scan ([DeviceScans], podcasts too: review5 8.16 W2). Afterwards what still
+     * waits has no song, episode or book anymore.
      */
     internal suspend fun watchHoldUntil(now: Long = System.currentTimeMillis()): Long? {
         if (restoreFailed) return failedRestoreHoldUntil(now)
@@ -402,7 +421,8 @@ class UserDataBackup @Inject constructor(
         val booksWait = pending.wearBooks.isNotEmpty() && (
             bookDao.servers().any { it.enabled && it.lastFullSyncAt < restoredAt } ||
                 restoredFeeds().any { podcastDao.feed(it)?.lastRefreshAt == 0L } ||
-                (pending.wearBooks.any { it.serverId == LOCAL_BOOK_SERVER_ID } && LocalBooks.completedAtMs < restoredAt) ||
+                (pending.wearBooks.any { it.serverId == LOCAL_BOOK_SERVER_ID } && DeviceScans.books.value < restoredAt) ||
+                (pending.wearBooks.any { it.serverId.startsWith(LOCAL_PODCAST_PREFIX) } && DeviceScans.podcasts.value < restoredAt) ||
                 (pending.wearBooks.any { it.serverId == ARD_BOOK_SERVER_ID } && pending.ardBooks.isNotEmpty() && ardBooks.get().enabled.first())
             )
         return until.takeIf { songsWait || booksWait }

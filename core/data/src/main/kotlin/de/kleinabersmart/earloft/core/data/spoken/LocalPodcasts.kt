@@ -60,7 +60,10 @@ class LocalPodcasts internal constructor(
      * along with their progress). `false` if that wasn't possible; then everything stays as it is.
      */
     suspend fun sync(): Boolean = mutex.withLock {
-        if (!settings.useLocalPodcasts.first()) return@withLock true
+        if (!settings.useLocalPodcasts.first()) {
+            DeviceScans.podcasts.value = System.currentTimeMillis()
+            return@withLock true
+        }
         val generation = bookDao.nextGeneration()
         val known = bookDao.countBooksWithServerPrefix(LOCAL_PODCAST_PREFIX)
         val scan = try {
@@ -85,6 +88,7 @@ class LocalPodcasts internal constructor(
             val present = scanned.mapTo(HashSet()) { feedIdOf(it.name) }
             dao.feeds().filter { it.feedId.startsWith(LOCAL_PODCAST_PREFIX) && it.feedId !in present }.forEach { dao.deleteFeed(it.feedId) }
         }
+        DeviceScans.podcasts.value = System.currentTimeMillis()
         true
     }
 

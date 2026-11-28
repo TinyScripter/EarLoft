@@ -100,6 +100,29 @@ class LocalPodcastsTest {
     private suspend fun episode(key: String) = localFeeds().firstNotNullOfOrNull { db.bookDao().bookByRemote(it.feedId, key) }
 
     @Test
+    fun `a scan that gets through is noted for the watch hold, also empty or switched off, a failed one not`() = runTest {
+        // review5 8.16 W2/W3: the backup holds the watch's episodes from the device until this scan, and wakes on it.
+        try {
+            DeviceScans.podcasts.value = 0
+            failure = IOException("unreadable")
+            assertFalse(podcasts.sync())
+            assertEquals(0L, DeviceScans.podcasts.value)
+
+            failure = null
+            assertTrue(podcasts.sync())
+            val scanned = DeviceScans.podcasts.value
+            assertTrue(scanned > 0)
+
+            DeviceScans.podcasts.value = 0
+            settings.setUseLocalPodcasts(false)
+            assertTrue(podcasts.sync())
+            assertTrue(DeviceScans.podcasts.value > 0)
+        } finally {
+            DeviceScans.podcasts.value = 0
+        }
+    }
+
+    @Test
     fun `new files become a podcast with playable episodes`() = runTest {
         files = mapOf("Morning Talk" to listOf(File("Morning Talk/1.mp3", 1, "First"), File("Morning Talk/2.mp3", 1, "Second")))
 

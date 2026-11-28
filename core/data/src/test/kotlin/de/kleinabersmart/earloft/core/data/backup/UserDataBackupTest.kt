@@ -6,7 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import dagger.Lazy
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.spoken.ArdBooks
-import de.kleinabersmart.earloft.core.data.spoken.LocalBooks
+import de.kleinabersmart.earloft.core.data.spoken.DeviceScans
 import de.kleinabersmart.earloft.core.data.spoken.testArdBooks
 import de.kleinabersmart.earloft.core.database.entity.UserArdBookEntity
 import de.kleinabersmart.earloft.core.database.entity.UserWearBookEntity
@@ -35,6 +35,7 @@ import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -948,6 +949,7 @@ class UserDataBackupTest {
         val day = 24 * 60 * 60_000L
         val ardKey = "urn:ard:show:gs"
         val local = BookKey(LOCAL_BOOK_SERVER_ID, "Author/Book")
+        val podcast = BookKey("${LOCAL_PODCAST_PREFIX}feed", "Podcast/Episode.mp3")
         val ard = BookKey(ARD_BOOK_SERVER_ID, ardKey)
         fun saved(vararg keys: BookKey) = UserDataSnapshot(
             ardBooks = mapOf(ardKey to UserArdBookEntity(ardKey, 1)),
@@ -962,8 +964,14 @@ class UserDataBackupTest {
 
             backup.applyFirst(saved(local))
             assertEquals("not scanned since the restore", restoredAt + day, backup.watchHoldUntil(now = restoredAt + 1))
-            LocalBooks.completedAtMs = restoredAt + 1
+            DeviceScans.books.value = restoredAt + 1
             assertNull("scanned: what is missing is gone", backup.watchHoldUntil(now = restoredAt + 2))
+
+            // review5 8.16 W2: episodes of podcasts on the device wait for their scan as well.
+            backup.applyFirst(saved(podcast))
+            assertEquals("podcasts not scanned since the restore", restoredAt + day, backup.watchHoldUntil(now = restoredAt + 1))
+            DeviceScans.podcasts.value = restoredAt + 1
+            assertNull("podcasts scanned", backup.watchHoldUntil(now = restoredAt + 2))
 
             backup.applyFirst(saved(ard))
             assertNull("ARD Sounds switched off: it never comes", backup.watchHoldUntil(now = restoredAt + 1))
@@ -972,8 +980,34 @@ class UserDataBackupTest {
             backup.applyFirst(saved(ard).copy(ardBooks = emptyMap()))
             assertNull("nothing left to fetch", backup.watchHoldUntil(now = restoredAt + 1))
         } finally {
-            LocalBooks.completedAtMs = 0
+            DeviceScans.books.value = 0
+            DeviceScans.podcasts.value = 0
             marker.delete()
+        }
+    }
+
+    @Test
+    fun `a scan on the device that finds nothing still wakes the watch hold`() = runBlocking {
+        // review5 8.16 W3: such a scan writes no table, and the hold slept until its deadline a day later.
+        val backup = backupFor(main)
+        try {
+            for (scans in listOf(DeviceScans.books, DeviceScans.podcasts)) {
+                val scanned = DeviceScans.books.value to DeviceScans.podcasts.value
+                val waiting = async(Dispatchers.Default) { backup.awaitWatchHoldChange(timeoutMs = 60_000, scanned) }
+                delay(200)
+                assertFalse("nothing happened yet", waiting.isCompleted)
+
+                scans.value = scans.value + 1
+
+                withTimeout(10_000) { waiting.await() }
+            }
+            val unchanged = DeviceScans.books.value to DeviceScans.podcasts.value
+            val started = System.nanoTime()
+            backup.awaitWatchHoldChange(timeoutMs = 300, unchanged)
+            assertTrue("the deadline ends it", (System.nanoTime() - started) / 1_000_000 >= 300)
+        } finally {
+            DeviceScans.books.value = 0
+            DeviceScans.podcasts.value = 0
         }
     }
 

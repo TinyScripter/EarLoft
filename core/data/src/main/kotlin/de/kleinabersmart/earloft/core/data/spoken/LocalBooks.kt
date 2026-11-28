@@ -51,7 +51,7 @@ class LocalBooks internal constructor(
      */
     suspend fun sync(): Boolean = mutex.withLock {
         if (!settings.useLocalBooks.first()) {
-            completedAtMs = System.currentTimeMillis()
+            DeviceScans.books.value = System.currentTimeMillis()
             return@withLock true
         }
         val generation = dao.nextGeneration()
@@ -86,7 +86,7 @@ class LocalBooks internal constructor(
         } else {
             Log.w(TAG, "Removal of books on the device postponed (${scanned.size} of $known seen)")
         }
-        completedAtMs = System.currentTimeMillis()
+        DeviceScans.books.value = System.currentTimeMillis()
         true
     }
 
@@ -165,16 +165,8 @@ class LocalBooks internal constructor(
         return adopted
     }
 
-    internal companion object {
-        private const val TAG = "LocalBooks"
-        private const val SWEEP_AREA = "books"
-
-        /**
-         * When a [sync] last got through in this process (wall clock; 0 = not yet), also with the books on the device switched off.
-         * The backup holds the watch until then (review5 8.12). Process-wide like the singleton itself; static so the backup can
-         * read it without depending on the whole book stack.
-         */
-        @Volatile
-        internal var completedAtMs = 0L
+    private companion object {
+        const val TAG = "LocalBooks"
+        const val SWEEP_AREA = "books"
     }
 }
