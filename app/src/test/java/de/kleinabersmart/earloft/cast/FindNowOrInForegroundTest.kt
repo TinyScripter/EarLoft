@@ -36,6 +36,20 @@ class FindNowOrInForegroundTest {
     }
 
     @Test
+    fun `opened only during the first search it still looks again`() = runTest {
+        var foreground = false
+        var looks = 0
+        val found = findNowOrInForeground(inForeground = { foreground }, awaitForeground = {}) {
+            looks++
+            // The app comes to the foreground in the last seconds of the background search.
+            foreground = true
+            if (looks == 2) "device" else null
+        }
+        assertEquals("device", found)
+        assertEquals(2, looks)
+    }
+
+    @Test
     fun `in the background it looks again once the app is opened`() = runTest {
         val opened = CompletableDeferred<Unit>()
         var looks = 0

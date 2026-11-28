@@ -189,17 +189,20 @@ internal class CastRejoin @Inject constructor(@param:ApplicationContext private 
 }
 
 /**
- * [find] once; if that finds nothing while the app is in the background, once more as soon as it is opened. Route discovery
- * found nothing within 15 s for an app restarted in the background (sticky playback service, no activity), but did within
- * 2 s in the foreground (seen on the device, 2026-11-28). Forgetting the session then would have lost the rejoin for good.
+ * [find] once; if that started while the app was in the background and found nothing, once more as soon as it is opened. Route
+ * discovery found nothing within 15 s for an app restarted in the background (sticky playback service, no activity), but did
+ * within 2 s in the foreground (seen on the device, 2026-11-28). Forgetting the session then would have lost the rejoin for good.
+ * Whether it was in the background counts from the start: opened only during the last seconds of the search, it may not have had
+ * enough time in the foreground.
  */
 internal suspend fun <T : Any> findNowOrInForeground(
     inForeground: () -> Boolean,
     awaitForeground: suspend () -> Unit,
     find: suspend () -> T?,
 ): T? {
+    val startedInForeground = inForeground()
     find()?.let { return it }
-    if (inForeground()) return null
+    if (startedInForeground) return null
     awaitForeground()
     return find()
 }

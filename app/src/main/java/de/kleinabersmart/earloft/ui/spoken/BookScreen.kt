@@ -122,6 +122,7 @@ fun BookScreen(
     val progress = item?.progress
     val download by viewModel.download.collectAsStateWithLifecycle()
     val transfer by viewModel.transfer.collectAsStateWithLifecycle()
+    val partialBytes by viewModel.partialBytes.collectAsStateWithLifecycle()
     val queued by viewModel.queued.collectAsStateWithLifecycle()
     val episodeFraction by viewModel.episodeFraction.collectAsStateWithLifecycle()
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -142,7 +143,7 @@ fun BookScreen(
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.book_download_delete_title)) },
-            text = { Text(stringResource(R.string.book_download_delete_message, formatBytes(bookDownloadBytes(download, transfer)))) },
+            text = { Text(stringResource(R.string.book_download_delete_message, formatBytes(bookDownloadBytes(download, transfer, partialBytes)))) },
             confirmButton = {
                 DestructiveTextButton(onClick = {
                     viewModel.removeDownload()
@@ -192,10 +193,10 @@ fun BookScreen(
                 // Cancelling a book download deletes all already downloaded files too: ask with the red confirmation, like deleting
                 // (review5 P8). An episode is small and, as in the episode list, is cancelled or deleted without confirmation.
                 onCancelDownload = {
-                    if (bookRemovalNeedsConfirmation(book.kind, bookDownloadBytes(download, transfer))) confirmDelete = true else viewModel.removeDownload()
+                    if (bookRemovalNeedsConfirmation(book.kind, bookDownloadBytes(download, transfer, partialBytes))) confirmDelete = true else viewModel.removeDownload()
                 },
                 onDeleteDownload = {
-                    if (bookRemovalNeedsConfirmation(book.kind, bookDownloadBytes(download, transfer))) confirmDelete = true else viewModel.removeDownload()
+                    if (bookRemovalNeedsConfirmation(book.kind, bookDownloadBytes(download, transfer, partialBytes))) confirmDelete = true else viewModel.removeDownload()
                 },
                 onOpenGroup = onOpenGroup,
                 onUpload = upload::start.takeIf { book.isArdSounds && canUpload },
@@ -444,9 +445,12 @@ internal val DownloadFailure.label: Int
  */
 internal fun bookRemovalNeedsConfirmation(kind: BookKind, bytes: Long): Boolean = kind != BookKind.EPISODE && bytes > 0
 
-/** Bytes freed by cancelling or deleting a book download, including an active partial transfer. */
-internal fun bookDownloadBytes(download: BookDownload, transfer: BookTransfer?): Long =
-    maxOf(download.bytes, transfer?.doneBytes ?: 0L)
+/**
+ * Bytes freed by cancelling or deleting a book download: finished files plus [partialBytes] (partial files on disk, also of a
+ * download waiting for Wi-Fi again), or the running transfer's count if that is higher.
+ */
+internal fun bookDownloadBytes(download: BookDownload, transfer: BookTransfer?, partialBytes: Long = 0L): Long =
+    maxOf(download.bytes + partialBytes, transfer?.doneBytes ?: 0L)
 
 /** Download; while downloading cancel (with confirmation for books), afterwards delete (with confirmation), after an error retry. */
 @Composable

@@ -406,6 +406,8 @@ internal class CastSessionPlayerFactory @Inject constructor(
                     val launched = session.applicationConnectionResult?.wasLaunched == true
                     Log.i(TAG, "Session $sessionId is not the previous one (newly launched: $launched), leaving again")
                     handOver.rejected = true
+                    // A play from the phone was meant for the previous session, not for this one.
+                    sessionPlayer?.cancelPlayOnceSwitched()
                     cast.endCurrentSession(launched)
                     return
                 }
@@ -749,7 +751,7 @@ private class CastTransferCallback(
         // or an older state) would otherwise replace or pause it.
         if (handOver.resuming || handOver.rejected) {
             handOver.phoneShuffle = null
-            if (handOver.resuming) onRejoined(state.playWhenReady)
+            if (handOver.resuming) onRejoined(state.playWhenReady && !handOver.rejected)
             handOver.resuming = false
             handOver.state = null
             onSent(emptyList())

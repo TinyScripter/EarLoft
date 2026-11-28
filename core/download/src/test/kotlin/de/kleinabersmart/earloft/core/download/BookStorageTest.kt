@@ -35,4 +35,17 @@ class BookStorageTest {
         val third = storage.freeFileFor(7, 0, "audio/mpeg", taken = listOf(loadedA, file.absolutePath))
         assertEquals("book-7-0-3.mp3", third.name)
     }
+
+    @Test
+    fun `partial bytes count only the book's partial files`() {
+        storage.ensureDirectory()
+        storage.partFileFor(7, 0).writeBytes(ByteArray(300))
+        storage.phonePartFileFor(7, 1).writeBytes(ByteArray(20))
+        storage.metaFileFor(7, 0).writeBytes(ByteArray(5))
+        storage.phoneLengthFileFor(7, 1).writeBytes(ByteArray(5))
+        storage.fileFor(7, 2, "audio/mpeg").writeBytes(ByteArray(1000))
+        storage.partFileFor(70, 0).writeBytes(ByteArray(4000))
+
+        assertEquals(320L, storage.partBytes(7))
+    }
 }

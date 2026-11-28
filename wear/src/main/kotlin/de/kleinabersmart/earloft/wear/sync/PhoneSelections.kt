@@ -15,22 +15,26 @@ import javax.inject.Singleton
 /**
  * Changes from the watch what the phone selects for it ("On the watch" switch, Wear concept 17): album, playlist,
  * favorites, episode or book. The phone writes the selection and republishes the manifest; the watch applies it like
- * any selection.
+ * any selection. Every removal asked for here tells [RemovalGuard] first: the phone's answer then is no drop to hold, from
+ * the storage screen as from the "On the watch" switches (review5 P1).
  */
 @Singleton
 class PhoneSelections @Inject constructor(
     private val messageClient: MessageClient,
     private val phoneConnection: PhoneConnection,
+    private val removalGuard: RemovalGuard,
 ) {
     /** @return `false` if the phone is currently unreachable; the selection then does not change. */
     suspend fun setSelected(kind: WearSelectionKind, refId: Long?, selected: Boolean): Boolean {
         val nodeId = phoneConnection.connectedPhoneNodeId() ?: return false
+        if (!selected) removalGuard.expectRemoval()
         return messageClient.sendPayload(nodeId, WearPaths.SELECT, WearCodec.encode(WearSelectRequest(kind, refId, selected)))
     }
 
     /** Selects or deselects episode or book [bookId] (ID on the phone) for the watch. @return `false` if the phone is unreachable. */
     suspend fun setSpokenSelected(bookId: Long, selected: Boolean): Boolean {
         val nodeId = phoneConnection.connectedPhoneNodeId() ?: return false
+        if (!selected) removalGuard.expectRemoval()
         return messageClient.sendPayload(nodeId, WearPaths.SELECT_SPOKEN, WearCodec.encode(WearSelectSpokenRequest(bookId, selected)))
     }
 
@@ -40,6 +44,7 @@ class PhoneSelections @Inject constructor(
      */
     suspend fun deselectSpoken(serverId: String, remoteId: String): Boolean {
         val nodeId = phoneConnection.connectedPhoneNodeId() ?: return false
+        removalGuard.expectRemoval()
         val request = WearSelectSpokenRequest(selected = false, serverId = serverId, remoteId = remoteId)
         return messageClient.sendPayload(nodeId, WearPaths.SELECT_SPOKEN, WearCodec.encode(request))
     }
@@ -50,6 +55,7 @@ class PhoneSelections @Inject constructor(
      */
     suspend fun clearSelections(scope: WearClearScope = WearClearScope.ALL): Boolean {
         val nodeId = phoneConnection.connectedPhoneNodeId() ?: return false
+        removalGuard.expectRemoval()
         return messageClient.sendPayload(nodeId, WearPaths.CLEAR_SELECTIONS, WearCodec.encode(WearClearRequest(scope)))
     }
 }

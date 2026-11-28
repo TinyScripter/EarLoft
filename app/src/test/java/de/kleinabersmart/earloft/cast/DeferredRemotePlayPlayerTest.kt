@@ -134,6 +134,19 @@ class DeferredRemotePlayPlayerTest {
     }
 
     @Test
+    fun `a play from before rejoining is dropped when the session is not the previous one`() {
+        val fake = FakePlayer()
+        val player = DeferredRemotePlayPlayer(fake)
+
+        player.playOnceSwitched()
+        fake.update { remote = true }
+        player.cancelPlayOnceSwitched()
+        fake.update { receiverState = Player.STATE_READY }
+
+        assertFalse(fake.wantsPlay)
+    }
+
+    @Test
     fun `a rejoined receiver stays paused without a play from before`() {
         val fake = FakePlayer()
         DeferredRemotePlayPlayer(fake)

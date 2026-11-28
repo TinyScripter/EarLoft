@@ -143,11 +143,7 @@ class EpisodeMenuViewModel @Inject constructor(
             } else {
                 val before = continueListening.episodes.first().map { it.book.id }
                 continueListening.remove(bookId)
-                onUndo {
-                    continueListening.append(bookId)
-                    val order = reinsertAtOldPlaces(continueListening.episodes.first().map { it.book.id }, before, setOf(bookId))
-                    if (order.size > 1) continueListening.reorder(order, bookId)
-                }
+                onUndo { continueListening.putBack(before, setOf(bookId)) }
             }
         }
     }
@@ -323,13 +319,7 @@ class EpisodeMenuViewModel @Inject constructor(
             val undo: (suspend () -> Unit)? = if (restorable.isEmpty()) {
                 null
             } else {
-                suspend {
-                    restoreOrder.filter { it in restorable }.forEach { continueListening.append(it) }
-                    // Only the removed ones go back; what changed in the queue since stays (review5 8.12).
-                    val order = reinsertAtOldPlaces(continueListening.episodes.first().map { it.book.id }, restoreOrder, restorable)
-                    val last = order.lastOrNull { it in restorable }
-                    if (order.size > 1 && last != null) continueListening.reorder(order, last)
-                }
+                suspend { continueListening.putBack(restoreOrder, restorable) }
             }
             onDone(targets.size, undo)
         }
@@ -361,6 +351,21 @@ class EpisodeMenuViewModel @Inject constructor(
             hint?.let(onHint)
         }
     }
+}
+
+/**
+ * "Undo" after taking [removed] out of the queue that was [before]: those still missing go back to their old places
+ * ([reinsertAtOldPlaces]). One that is back already (added again, started) stays where it is now; so does everything else that
+ * changed in the queue since (review5 8.12). Menu, swipe, multi-selection and the rows' buttons all undo this way.
+ */
+internal suspend fun ContinueListening.putBack(before: List<Long>, removed: Set<Long>) {
+    val now = episodes.first().map { it.book.id }
+    val missing = removed - now.toSet()
+    if (missing.isEmpty()) return
+    before.filter { it in missing }.forEach { append(it) }
+    val order = reinsertAtOldPlaces(now, before, missing)
+    val last = order.lastOrNull { it in missing } ?: return
+    if (order.size > 1) reorder(order, last)
 }
 
 /**

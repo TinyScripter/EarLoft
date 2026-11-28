@@ -105,6 +105,12 @@ class BookDownloads @Inject constructor(
         }
     }
 
+    /**
+     * Bytes an interrupted download of the book has written so far: its partial files stay for resuming, and [remove] deletes them
+     * too. They don't count in the book's download size, which only has finished files (review5 P8).
+     */
+    suspend fun partialBytes(bookId: Long): Long = withContext(Dispatchers.IO) { storage.partBytes(bookId) }
+
     /** Deletes all files of the book (including a waiting or running download). */
     suspend fun remove(bookId: Long) {
         dao.markBookDownloadRemoved(bookId)

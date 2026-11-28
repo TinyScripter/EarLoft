@@ -89,7 +89,7 @@ class PhoneActionHintsTest {
 
     @Test
     fun `home network is blocked only for a home address without permission and without VPN`() {
-        // review5 P9 (5.5 A): a public episode or a Tailscale/VPN connection is never blocked by Android 17's home network permission.
+        // review5 P9 (5.5 A): a public episode or a VPN connection is never blocked by Android 17's home network permission.
         assertTrue(isHomeNetworkBlocked(listOf("http://192.168.0.140:8096/stream"), permissionMissing = true, vpnActive = false))
         assertFalse(isHomeNetworkBlocked(listOf("https://cdn.example.com/episode.mp3"), permissionMissing = true, vpnActive = false))
         assertFalse(isHomeNetworkBlocked(listOf("http://100.101.102.103:13378/file"), permissionMissing = true, vpnActive = true))

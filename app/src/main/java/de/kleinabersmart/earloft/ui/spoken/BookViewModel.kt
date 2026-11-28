@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -152,6 +153,16 @@ class BookViewModel @AssistedInject constructor(
     /** Fraction of the downloading episode (0..1, [EpisodeDownloadProgress.UNKNOWN] without known size); `null` while it isn't downloading. */
     val episodeFraction: StateFlow<Float?> = episodeProgress.fractions.map { it[bookId] }.distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /**
+     * Bytes in the partial files of a book download that is waiting or was interrupted (Wi-Fi gone): they stay for resuming and
+     * are deleted on "Cancel" too, so that asks first (review5 P8). Read again on every change of the download state.
+     */
+    val partialBytes: StateFlow<Long> = download
+        .mapLatest { if (isEpisode || it.state == TrackDownload.NONE) 0L else downloads.partialBytes(bookId) }
+        .distinctUntilChanged()
+        .orOnError(0L)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0L)
 
     /** Bytes of the downloading book; `null` while it isn't downloading. */
     val transfer: StateFlow<BookTransfer?> = downloadProgress.transfers.map { it[bookId] }.distinctUntilChanged()

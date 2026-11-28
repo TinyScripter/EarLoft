@@ -149,6 +149,56 @@ class EpisodeRowActionsTest {
     }
 
     @Test
+    fun `undo after the row's button keeps what was cleared from the queue meanwhile`() = runTest {
+        val first = episode("sub", "a")
+        val second = episode("sub", "b")
+        val third = episode("sub", "c")
+        val fourth = episode("sub", "d")
+        listOf(first, second, third, fourth).forEach { continueListening.append(it) }
+        val messages = collectMessages()
+
+        rows.removeFromQueue(third)
+        awaitReal { continueListening.clear(keepId = first) }
+        messages.single().onAction!!.invoke()
+
+        // Only the removed one comes back; the cleared ones stay out (review5 8.12, also for the single button).
+        awaitReal { continueListening.episodes.first { list -> list.map { it.book.id } == listOf(first, third) } }
+    }
+
+    @Test
+    fun `undo leaves an episode that is back in the queue where it is now`() = runTest {
+        val first = episode("sub", "a")
+        val second = episode("sub", "b")
+        val third = episode("sub", "c")
+        listOf(first, second, third).forEach { continueListening.append(it) }
+        val before = queue()
+        continueListening.remove(first)
+        // Added again meanwhile and moved to the end.
+        continueListening.append(first)
+        awaitReal { continueListening.reorder(listOf(second, third, first), first) }
+        assertEquals(listOf(second, third, first), queue())
+
+        awaitReal { continueListening.putBack(before, setOf(first)) }
+
+        assertEquals(listOf(second, third, first), queue())
+    }
+
+    @Test
+    fun `undo puts back only what is still missing`() = runTest {
+        val first = episode("sub", "a")
+        val second = episode("sub", "b")
+        val third = episode("sub", "c")
+        listOf(first, second, third).forEach { continueListening.append(it) }
+        val before = queue()
+        continueListening.removeAll(listOf(first, third))
+        continueListening.append(third)
+
+        awaitReal { continueListening.putBack(before, setOf(first, third)) }
+
+        assertEquals(listOf(first, second, third), queue())
+    }
+
+    @Test
     fun `a trial episode leaves the queue with a notice but without undo`() = runTest {
         podcastDao.upsertFeed(PodcastFeedEntity(feedId = "trial", url = "https://example.com/trial.xml", title = "Trial", subscribed = false))
         val trial = episode("trial", "t1")

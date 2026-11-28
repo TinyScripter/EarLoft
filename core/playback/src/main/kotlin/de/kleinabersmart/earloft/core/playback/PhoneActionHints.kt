@@ -65,7 +65,7 @@ internal fun phoneActionFor(
 
 /**
  * Whether [addresses] of the failed item lead to the home network while the Android 17 permission is missing and no VPN
- * (`TRANSPORT_VPN`, e.g. Tailscale/WireGuard) carries the traffic (review5 P9, decision 5.5 A).
+ * (`TRANSPORT_VPN`, any VPN app) carries the traffic (review5 P9, decision 5.5 A).
  */
 internal fun isHomeNetworkBlocked(
     addresses: Collection<String>,
@@ -76,7 +76,7 @@ internal fun isHomeNetworkBlocked(
 /** A downloaded (`file://`) or local (`content://`) media file on the device: neither sign-in nor home network applies to it. */
 internal fun isLocalMediaUri(uri: Uri?): Boolean = uri?.scheme == "file" || uri?.scheme == "content"
 
-/** Whether the active network is a VPN (Tailscale, WireGuard, …), which does not require Android 17's home network permission. */
+/** Whether the active network is a VPN (`TRANSPORT_VPN`), which does not require Android 17's home network permission. */
 internal fun hasActiveVpn(context: Context): Boolean {
     val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
     val network = manager.activeNetwork ?: return false

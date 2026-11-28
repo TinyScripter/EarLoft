@@ -59,7 +59,7 @@ class EpisodeRowActions @Inject constructor(
 
     /**
      * Takes the episode out of the queue and says so, with "Undo" back to its old place, as the menu and swiping do (review4 T38,
-     * T39). A trial episode loses download and progress a moment later: there is no undo, it would bring back an empty entry
+     * T39); what changed in the queue since stays ([putBack], review5 8.12). A trial episode loses download and progress a moment later: there is no undo, it would bring back an empty entry
      * (review3 Q24).
      */
     suspend fun removeFromQueue(bookId: Long) {
@@ -69,10 +69,7 @@ class EpisodeRowActions @Inject constructor(
         continueListening.remove(bookId)
         if (title == null) return
         val order = before.map { it.book.id }
-        notifyRemoved(title, undo = if (trial) null else suspend {
-            continueListening.append(bookId)
-            if (order.size > 1) continueListening.reorder(order, bookId)
-        })
+        notifyRemoved(title, undo = if (trial) null else suspend { continueListening.putBack(order, setOf(bookId)) })
     }
 
     /**

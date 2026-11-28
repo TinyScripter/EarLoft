@@ -31,4 +31,19 @@ class BookDownloadConfirmationTest {
         assertEquals(350_000_000L, bookDownloadBytes(running, BookTransfer(doneBytes = 350_000_000L, totalBytes = 500_000_000L)))
         assertEquals(200_000_000L, bookDownloadBytes(running, BookTransfer(doneBytes = 100_000_000L, totalBytes = 500_000_000L)))
     }
+
+    @Test
+    fun `a download waiting for Wi-Fi again asks because its partial file stays on disk`() {
+        // 90 % of a single 3 GB file, then Wi-Fi went away: back to QUEUED, no transfer running, no finished file.
+        val waiting = BookDownload(TrackDownload.QUEUED, bytes = 0L)
+        val bytes = bookDownloadBytes(waiting, transfer = null, partialBytes = 2_700_000_000L)
+        assertEquals(2_700_000_000L, bytes)
+        assertTrue(bookRemovalNeedsConfirmation(BookKind.BOOK, bytes))
+    }
+
+    @Test
+    fun `finished files and partial files add up`() {
+        val partly = BookDownload(TrackDownload.QUEUED, bytes = 300_000_000L)
+        assertEquals(350_000_000L, bookDownloadBytes(partly, transfer = null, partialBytes = 50_000_000L))
+    }
 }

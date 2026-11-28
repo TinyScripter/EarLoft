@@ -100,6 +100,16 @@ class TranscriptsTest {
     }
 
     @Test
+    fun `cite and time inside a closed paragraph stay part of its text`() {
+        val html = "<p><cite>Anna:</cite> Hello there</p><p><time>0:05</time> Second</p>"
+
+        val segments = parseTranscript(html, TranscriptFormat.HTML).segments
+
+        // As before review5 P37: nothing of the paragraph is lost.
+        assertEquals(listOf(TranscriptSegment("Anna: Hello there"), TranscriptSegment("0:05 Second")), segments)
+    }
+
+    @Test
     fun `a paragraph without closing tag keeps its text and ends where the next one begins`() {
         val html = "<p>First.<p>Second.<cite>Bob:</cite><time>0:05</time><p>Third.</p>"
 

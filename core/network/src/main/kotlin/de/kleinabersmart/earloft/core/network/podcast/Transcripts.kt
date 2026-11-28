@@ -141,26 +141,33 @@ private fun cueTime(raw: String): Long? {
 
 /**
  * An element ends at its closing tag or, as HTML allows `<p>` without `</p>`, where the next `<cite>`, `<time>` or `<p>` begins.
+ * A `<p>` closed before the next `<p>` keeps a `<cite>` or `<time>` inside it as part of its text (`<p><time>0:05</time> Hi</p>`).
  * Searching for the closing tag alone made each unclosed one run to the end of the text, quadratic and not cancellable on 5 MB
- * (review5 P37); its text is kept.
+ * (review5 P37); its text is kept. Each search stops at the next `<p>` at the latest, so the whole stays linear.
+ * Groups: 1 `p`, 2 content of a closed one, 3 of an unclosed one; 4 `cite`/`time`, 5 its content.
  */
 private val HTML_PART = Regex(
-    """<(cite|time|p)\b[^>]*>((?:(?!<(?:cite|time|p)\b).)*?)(?:</\1\s*>|(?=<(?:cite|time|p)\b)|\z)""",
+    """<(p)\b[^>]*>(?:((?:(?!<p\b).)*?)</p\s*>|((?:(?!<(?:cite|time|p)\b).)*?)(?=<(?:cite|time|p)\b|\z))""" +
+        """|<(cite|time)\b[^>]*>((?:(?!<(?:cite|time|p)\b).)*?)(?:</\4\s*>|(?=<(?:cite|time|p)\b)|\z)""",
     setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
 )
+
+private val MatchResult.partName: String get() = groupValues[1].ifEmpty { groupValues[4] }
+private val MatchResult.partContent: String
+    get() = if (groupValues[1].isEmpty()) groupValues[5] else groups[2]?.value ?: groupValues[3]
 private val BREAK = Regex("""<br\s*/?>|</(?:p|div|li|h\d)>""", RegexOption.IGNORE_CASE)
 
 private fun parseHtml(body: String): List<TranscriptSegment> {
     val parts = HTML_PART.findAll(body).toList()
-    if (parts.none { it.groupValues[1].equals("p", ignoreCase = true) }) {
+    if (parts.none { it.partName.equals("p", ignoreCase = true) }) {
         return plainParagraphs(decodeHtmlEntities(body.replace(BREAK, "\n\n").replace(TAG, "")))
     }
     var speaker: String? = null
     var start: Long? = null
     val result = mutableListOf<TranscriptSegment>()
     for (part in parts) {
-        val content = decodeHtmlEntities(part.groupValues[2].replace(TAG, "")).replace(Regex("""\s+"""), " ").trim()
-        when (part.groupValues[1].lowercase()) {
+        val content = decodeHtmlEntities(part.partContent.replace(TAG, "")).replace(Regex("""\s+"""), " ").trim()
+        when (part.partName.lowercase()) {
             "cite" -> speaker = content.removeSuffix(":").trim().takeIf { it.isNotEmpty() }
             "time" -> start = cueTime(content)
             else -> if (content.isNotEmpty()) {

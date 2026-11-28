@@ -239,6 +239,15 @@ internal class DeferredRemotePlayPlayer(
         playAfterSwitch = true
     }
 
+    /**
+     * Main thread. The rejoined session turned out not to be the previous one: a play from [playOnceSwitched] that hasn't gone
+     * out yet is dropped, including one waiting for the receiver to get ready.
+     */
+    fun cancelPlayOnceSwitched() {
+        playAfterSwitch = false
+        playAfterLoad = false
+    }
+
     /** Only needed when loading without autoplay: removed and paused. */
     private fun startLoad() {
         if (deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE || playWhenReady) return

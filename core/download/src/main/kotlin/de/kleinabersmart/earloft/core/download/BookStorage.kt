@@ -71,6 +71,11 @@ class BookStorage internal constructor(
         directory.listFiles().orEmpty().filter { it.name.startsWith(prefix(bookId)) }.forEach { it.delete() }
     }
 
+    /** Bytes in the book's partial files (from the server or, on the watch, from the phone). */
+    fun partBytes(bookId: Long): Long = directory.listFiles().orEmpty()
+        .filter { it.name.startsWith(prefix(bookId)) && it.name.endsWith(PART_SUFFIX) }
+        .sumOf { it.length() }
+
     /** Deletes finished files that no longer belong to any entry (book deleted on the server or rescanned). @return count. */
     fun deleteOrphans(knownFilePaths: Collection<String>): Int {
         val keep = knownFilePaths.mapTo(HashSet()) { File(it).name }
