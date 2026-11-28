@@ -7,6 +7,7 @@ import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.repository.PlaybackPolicy
 import de.kleinabersmart.earloft.core.data.spoken.SeekSteps
 import de.kleinabersmart.earloft.core.model.SpokenEffects
+import de.kleinabersmart.earloft.core.network.ApiCachePurge
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.playback.ReplayGainSettings
 import de.kleinabersmart.earloft.wear.download.WatchState
@@ -34,6 +35,7 @@ class WearApplication : Application() {
     @Inject lateinit var replayGainSettings: ReplayGainSettings
     @Inject lateinit var watchState: WatchState
     @Inject lateinit var spokenSettings: SpokenSettings
+    @Inject lateinit var apiCachePurge: ApiCachePurge
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
 
     override fun onCreate() {
@@ -74,6 +76,7 @@ class WearApplication : Application() {
             }
         }
         applicationScope.launch { watchInfoPublisher.publish() }
+        applicationScope.launch { apiCachePurge.runOnce() }
         watchStatusPublisher.start(applicationScope)
         // Episodes listened to on the watch go to the phone (Wear concept 16.1).
         episodeReporter.start(applicationScope)

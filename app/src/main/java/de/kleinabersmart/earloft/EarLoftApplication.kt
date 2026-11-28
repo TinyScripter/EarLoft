@@ -25,6 +25,7 @@ import de.kleinabersmart.earloft.core.download.AutoDownloads
 import de.kleinabersmart.earloft.core.download.BookDownloads
 import de.kleinabersmart.earloft.core.download.DownloadRepository
 import de.kleinabersmart.earloft.core.download.EpisodeDownloads
+import de.kleinabersmart.earloft.core.network.ApiCachePurge
 import de.kleinabersmart.earloft.ui.image.AlbumCoverFetcher
 import de.kleinabersmart.earloft.ui.image.ArtistImageFetcher
 import de.kleinabersmart.earloft.ui.image.AuthorImageFetcher
@@ -62,6 +63,7 @@ class EarLoftApplication : Application(), SingletonImageLoader.Factory {
     @Inject lateinit var phoneInfoPublisher: PhoneInfoPublisher
     @Inject lateinit var wearPublisher: WearPublisher
     @Inject lateinit var wearRemotePublisher: WearRemotePublisher
+    @Inject lateinit var apiCachePurge: ApiCachePurge
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
 
     @OptIn(UnstableApi::class)
@@ -84,6 +86,7 @@ class EarLoftApplication : Application(), SingletonImageLoader.Factory {
         trialPodcastCleaner.start(applicationScope)
         offlineImages.start()
         applicationScope.launch { podcastSettings.rememberAppleCountry() }
+        applicationScope.launch { apiCachePurge.runOnce() }
         applicationScope.launch {
             downloadRepository.resumePending()
             syncQueueStarter.startIfPending()
