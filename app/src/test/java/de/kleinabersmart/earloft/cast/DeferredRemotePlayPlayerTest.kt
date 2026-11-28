@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.cast
 
 import android.os.Looper
 import androidx.annotation.OptIn
+import androidx.media3.common.C
 import androidx.media3.common.DeviceInfo
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -189,6 +190,7 @@ class DeferredRemotePlayPlayerTest {
     private class PlaylistPlayer : SimpleBasePlayer(Looper.getMainLooper()) {
         var ids = listOf("a", "b", "c", "d", "e")
         var current = 3
+        var receiverState = Player.STATE_READY
         val seeks = mutableListOf<Int>()
         val seekPositions = mutableListOf<Long>()
         val loads = mutableListOf<List<String>>()
@@ -198,6 +200,7 @@ class DeferredRemotePlayPlayerTest {
             .setDeviceInfo(DeviceInfo.Builder(DeviceInfo.PLAYBACK_TYPE_REMOTE).build())
             .setPlaylist(ImmutableList.copyOf(ids.map { MediaItemData.Builder(it).setMediaItem(MediaItem.Builder().setMediaId(it).build()).build() }))
             .setCurrentMediaItemIndex(current)
+            .setPlaybackState(receiverState)
             .build()
 
         override fun handleSeek(mediaItemIndex: Int, positionMs: Long, seekCommand: Int): ListenableFuture<*> {
@@ -317,6 +320,31 @@ class DeferredRemotePlayPlayerTest {
 
         assertEquals(emptyList<List<String>>(), fake.loads)
         assertEquals(listOf(30_000L), fake.seekPositions)
+    }
+
+    @Test
+    fun `the receiver's own queue without a position starts anew`() {
+        val fake = PlaylistPlayer()
+        val player = DeferredRemotePlayPlayer(fake)
+        player.currentMediaItemIndex
+
+        // review5 8.16 C1: the album tapped again, or a voice search for what is playing.
+        player.setMediaItems(items("a", "b", "c", "d", "e"), 0, C.TIME_UNSET)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(listOf(listOf("a", "b", "c", "d", "e")), fake.loads)
+    }
+
+    @Test
+    fun `a receiver left idle after an error loads its own queue again`() {
+        val fake = PlaylistPlayer().apply { receiverState = Player.STATE_IDLE }
+        val player = DeferredRemotePlayPlayer(fake)
+        player.currentMediaItemIndex
+
+        player.setMediaItems(items("a", "b", "c", "d", "e"), 3, 0)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(listOf(listOf("a", "b", "c", "d", "e")), fake.loads)
     }
 
     @Test
