@@ -305,6 +305,16 @@ class UserDataBackup @Inject constructor(
         )
     }
 
+    /**
+     * Book [remoteId] of the Audiobookshelf server [serverId] is not here, although the server is on and has fully synced on this
+     * device (a restored one only after its first sync here): it was deleted on the server. Its progress with its own speed and its
+     * bookmarks stayed in `user.db` for good, and after a restore they waited forever (review5 8.16 D5).
+     */
+    private suspend fun goneFromSyncedServer(serverId: String, remoteId: String): Boolean {
+        val server = bookDao.server(serverId) ?: return false
+        return server.enabled && server.lastFullSyncAt > 0 && bookDao.bookRefs(serverId, listOf(remoteId)).isEmpty()
+    }
+
     /** [serverId] has no backed-up server or subscription, nor one here. */
     private suspend fun isOrphanHere(saved: UserDataSnapshot, serverId: String): Boolean =
         saved.isOrphan(serverId) && bookDao.server(serverId) == null && podcastDao.feed(serverId)?.subscribed != true
@@ -863,8 +873,9 @@ class UserDataBackup @Inject constructor(
 
     /** Applies from [saved] what is listed in [pending]; returns what has no book, song etc. (yet). */
     internal suspend fun applySaved(saved: UserDataSnapshot, pending: Pending): Pending {
-        val progress = applyProgress(pending.progress)
-        val bookmarks = applyBookmarks(pending.bookmarks)
+        // Their book was deleted on a server that has synced since: they would wait for good and apply again at every change.
+        val progress = applyProgress(pending.progress).filterNot { goneFromSyncedServer(it.serverId, it.remoteId) }
+        val bookmarks = applyBookmarks(pending.bookmarks).filterNot { goneFromSyncedServer(it.serverId, it.remoteId) }
         val episodeStars = applyEpisodeStars(pending.episodeStars)
         val wearBooks = applyWearBooks(pending.wearBooks)
         val ardBooks = applyArdBooks(pending.ardBooks)
@@ -1025,12 +1036,14 @@ class UserDataBackup @Inject constructor(
             val progressDeletes = changes.progress.deletes.filter {
                 removedWithArdBook(it.serverId, it.remoteId) ||
                     BookKey(it.serverId, it.remoteId) !in waitingProgress &&
-                    (bookDao.bookRefs(it.serverId, listOf(it.remoteId)).isNotEmpty() || current.isOrphan(it.serverId))
+                    (bookDao.bookRefs(it.serverId, listOf(it.remoteId)).isNotEmpty() || current.isOrphan(it.serverId) ||
+                        goneFromSyncedServer(it.serverId, it.remoteId))
             }
             val bookmarkDeletes = changes.bookmarks.deletes.filter {
                 removedWithArdBook(it.serverId, it.remoteId) ||
                     it.key !in waitingBookmarks &&
-                    (bookDao.bookRefs(it.serverId, listOf(it.remoteId)).isNotEmpty() || current.isOrphan(it.serverId))
+                    (bookDao.bookRefs(it.serverId, listOf(it.remoteId)).isNotEmpty() || current.isOrphan(it.serverId) ||
+                        goneFromSyncedServer(it.serverId, it.remoteId))
             }
             val downloadDeletes = changes.episodeDownloads.deletes.filter {
                 BookKey(it.serverId, it.remoteId) !in waitingDownloads && bookDao.bookRefs(it.serverId, listOf(it.remoteId)).isNotEmpty()

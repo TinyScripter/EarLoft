@@ -629,6 +629,47 @@ class UserDataBackupTest {
     }
 
     @Test
+    fun `a book deleted on a synced Audiobookshelf server takes its kept progress and bookmarks along`() = runTest {
+        // review5 8.16 D5: they stayed in user.db for good, and after a restore waited forever.
+        fillMain()
+        val gone = book(main, "abs", "item-1", BookKind.BOOK)
+        main.bookDao().upsertProgress(progress(gone, 300, updatedAt = 30).copy(speed = 1.4f))
+        main.bookDao().insertBookmark(bookmark(gone, 30_000, "New", dirty = true))
+        val backup = backupFor(main)
+        backup.mirror()
+        val saved = user.userDataDao().snapshot()
+        assertEquals(1, saved.progress.size)
+        assertEquals(1, saved.bookmarks.size)
+
+        // Not synced on this device yet: the book may still come.
+        main.bookDao().deleteBook(gone)
+        backup.mirror()
+        assertEquals(1, user.userDataDao().progress().size)
+        assertEquals(1, user.userDataDao().bookmarks().size)
+
+        // Kept rows are looked at again when user.db is read anew, at the next start.
+        main.bookDao().upsertServer(main.bookDao().server("abs")!!.copy(lastFullSyncAt = 1_000))
+        backupFor(main).mirror()
+        assertTrue(user.userDataDao().progress().isEmpty())
+        assertTrue(user.userDataDao().bookmarks().isEmpty())
+
+        // After a restore: they wait until the restored server has synced here, then no longer.
+        val newDevice = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            val restoring = backupFor(newDevice)
+            restoring.restore(saved)
+            val pending = restoring.pendingOf(saved)
+            assertEquals(1, restoring.applySaved(saved, pending).progress.size)
+            newDevice.bookDao().upsertServer(newDevice.bookDao().server("abs")!!.copy(lastFullSyncAt = 2_000))
+            val rest = restoring.applySaved(saved, pending)
+            assertTrue(rest.progress.isEmpty())
+            assertTrue(rest.bookmarks.isEmpty())
+        } finally {
+            newDevice.close()
+        }
+    }
+
+    @Test
     fun `own speed and effects come back even when the server's position is newer`() = runTest {
         fillMain()
         main.bookDao().upsertProgress(
