@@ -987,25 +987,29 @@ class UserDataBackupTest {
     }
 
     @Test
-    fun `a scan on the device that finds nothing still wakes the watch hold`() = runBlocking {
-        // review5 8.16 W3: such a scan writes no table, and the hold slept until its deadline a day later.
-        val backup = backupFor(main)
+    fun `a scan on the device that finds nothing or switching ARD Sounds still wakes the watch hold`() = runBlocking {
+        // review5 8.16 W3: neither writes a table, and the hold slept until its deadline a day later.
+        val settings = SpokenSettings(context)
+        settings.setArdSoundsBooks(true)
+        val backup = backupFor(main, testArdBooks(context, main, "https://ard.example/graphql".toHttpUrl(), settings))
+        fun signals() = UserDataBackup.HoldSignals(DeviceScans.books.value, DeviceScans.podcasts.value, ardOn = true)
+        suspend fun CoroutineScope.assertWakes(signals: UserDataBackup.HoldSignals, change: suspend () -> Unit) {
+            val waiting = async(Dispatchers.Default) { backup.awaitWatchHoldChange(timeoutMs = 60_000, signals) }
+            delay(200)
+            assertFalse("nothing happened yet", waiting.isCompleted)
+            change()
+            withTimeout(10_000) { waiting.await() }
+        }
         try {
-            for (scans in listOf(DeviceScans.books, DeviceScans.podcasts)) {
-                val scanned = DeviceScans.books.value to DeviceScans.podcasts.value
-                val waiting = async(Dispatchers.Default) { backup.awaitWatchHoldChange(timeoutMs = 60_000, scanned) }
-                delay(200)
-                assertFalse("nothing happened yet", waiting.isCompleted)
+            assertWakes(signals()) { DeviceScans.books.value += 1 }
+            assertWakes(signals()) { DeviceScans.podcasts.value += 1 }
+            assertWakes(signals()) { settings.setArdSoundsBooks(false) }
 
-                scans.value = scans.value + 1
-
-                withTimeout(10_000) { waiting.await() }
-            }
-            val unchanged = DeviceScans.books.value to DeviceScans.podcasts.value
             val started = System.nanoTime()
-            backup.awaitWatchHoldChange(timeoutMs = 300, unchanged)
+            backup.awaitWatchHoldChange(timeoutMs = 300, signals().copy(ardOn = null))
             assertTrue("the deadline ends it", (System.nanoTime() - started) / 1_000_000 >= 300)
         } finally {
+            settings.setArdSoundsBooks(false)
             DeviceScans.books.value = 0
             DeviceScans.podcasts.value = 0
         }

@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.merge
@@ -361,13 +362,21 @@ class UserDataBackup @Inject constructor(
 
     /**
      * Keeps [holdsWatch] up to date until it is released: on every change of the library and the servers (the last full sync
-     * after a restore may change no song), when a scan of the books or podcasts on the device got through (one that finds nothing
-     * changes no table, review5 8.16 W3), and at the deadline at the latest. Runs again after [restoreInsteadOfMirroring].
+     * after a restore may change no song), when a scan of the books or podcasts on the device got through or ARD Sounds was
+     * switched (neither changes a table, review5 8.16 W3), and at the deadline at the latest. Runs again after
+     * [restoreInsteadOfMirroring].
      */
     private suspend fun releaseWatchHold() {
         while (true) {
             // Before checking: a scan finishing meanwhile still wakes the wait below.
-            val scanned = DeviceScans.books.value to DeviceScans.podcasts.value
+            val signals = try {
+                holdSignals()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Watch hold signals not read", e)
+                HoldSignals(DeviceScans.books.value, DeviceScans.podcasts.value, ardOn = null)
+            }
             val hold = try {
                 watchHoldUntil()
             } catch (e: CancellationException) {
@@ -378,21 +387,33 @@ class UserDataBackup @Inject constructor(
             }
             watchHold.value = hold != null
             if (hold == null) return
-            awaitWatchHoldChange((hold - System.currentTimeMillis()).coerceAtLeast(1), scanned)
+            awaitWatchHoldChange((hold - System.currentTimeMillis()).coerceAtLeast(1), signals)
             delay(APPLY_INTERVAL_MS)
         }
     }
 
     /**
-     * Waits at most [timeoutMs] for a change that may release the watch: in the library and the servers, or a scan on the device
-     * since [scanned] (books, podcasts: [DeviceScans]).
+     * What may release the watch without changing a table: the scans on the device ([DeviceScans]), and the ARD Sounds switch
+     * ([ardOn]) while backed-up ARD books wait (`null` otherwise).
      */
-    internal suspend fun awaitWatchHoldChange(timeoutMs: Long, scanned: Pair<Long, Long>) {
+    internal data class HoldSignals(val books: Long, val podcasts: Long, val ardOn: Boolean?)
+
+    private suspend fun holdSignals(): HoldSignals {
+        val ardWaits = waiting?.pending?.ardBooks?.isNotEmpty() == true
+        return HoldSignals(DeviceScans.books.value, DeviceScans.podcasts.value, if (ardWaits) ardBooks.get().enabled.first() else null)
+    }
+
+    /**
+     * Waits at most [timeoutMs] for a change that may release the watch: in the library and the servers, or a change of the
+     * [signals] read before checking.
+     */
+    internal suspend fun awaitWatchHoldChange(timeoutMs: Long, signals: HoldSignals) {
         withTimeoutOrNull(timeoutMs) {
             merge(
                 database.invalidationTracker.createFlow(*WATCH_HOLD_TABLES, emitInitialState = false),
-                DeviceScans.books.filter { it != scanned.first },
-                DeviceScans.podcasts.filter { it != scanned.second },
+                DeviceScans.books.filter { it != signals.books },
+                DeviceScans.podcasts.filter { it != signals.podcasts },
+                signals.ardOn?.let { on -> ardBooks.get().enabled.filter { it != on } } ?: emptyFlow(),
             ).first()
         }
     }
