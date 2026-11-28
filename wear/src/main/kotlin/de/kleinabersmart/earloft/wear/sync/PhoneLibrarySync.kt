@@ -148,7 +148,10 @@ class PhoneLibrarySync @Inject internal constructor(
         if (servers != null) {
             val incoming = (servers.servers + servers.otherServers).map { it.sourceId } + servers.spokenServers.map { it.serverId }
             val known = sourceDao.getServers().map { it.sourceId } + bookDao.servers().map { it.serverId }
-            if (RemovalGuard.drops(known.size, known.count { it in incoming }, newPhone, atLeast = 1)) return true
+            // A server replaced by another one (A → B) is no drop (review5 8.16 W5): what it takes along shows in the selections,
+            // songs and episodes below. From a new phone database every removed server counts.
+            val kept = if (newPhone) known.count { it in incoming } else minOf(known.size, incoming.size)
+            if (RemovalGuard.drops(known.size, kept, newPhone, atLeast = 1)) return true
         }
         if (manifest != null) {
             val incoming = manifest.selections.filter { it.kind != null }.associateBy { it.key }

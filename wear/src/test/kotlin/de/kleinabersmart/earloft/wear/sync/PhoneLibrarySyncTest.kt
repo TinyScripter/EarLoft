@@ -360,6 +360,30 @@ class PhoneLibrarySyncTest {
     }
 
     @Test
+    fun `a server replaced by another one on the phone applies at once, not from a phone whose database is new`() = runTest {
+        // review5 8.16 W5: A → B counted as "all servers gone" and was held for a day.
+        val other = navidrome.copy(sourceId = "nd2", baseUrl = "https://music2.example.org")
+        fun moved(vararg remoteIds: String) = WearManifest(
+            selections = listOf(WearSelectionDto("album:1", WearSelectionKind.ALBUM, title = "Album", songKeys = remoteIds.map { "nd:$it" })),
+            songs = remoteIds.map { song("nd:$it", it).copy(serverSources = listOf(WearServerSourceDto("nd2:$it", "nd2", it, mimeType = "audio/flac", sizeBytes = 1_000))) },
+        )
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "1"))
+        sync.sync()
+
+        publish(servers = WearServersDto(servers = listOf(other), databaseId = "1"), manifest = moved("s1", "s2"))
+        sync.sync()
+        assertFalse(guard.held.value)
+        assertNull(db.sourceDao().get("nd"))
+        assertNotNull(db.sourceDao().get("nd2"))
+        assertEquals(listOf("Song s1", "Song s2"), songTitles())
+
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "2"), manifest = moved("s1", "s2"))
+        sync.sync()
+        assertTrue("reinstalled phone", guard.held.value)
+        assertNotNull(db.sourceDao().get("nd2"))
+    }
+
+    @Test
     fun `a phone that brings everything back ends the hold`() = runTest {
         publish()
         sync.sync()
