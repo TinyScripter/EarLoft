@@ -1,10 +1,12 @@
 package de.kleinabersmart.earloft.core.database
 
+import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -387,6 +389,61 @@ class MigrationTest {
     }
 
     @Test
+    fun `a database of beta 5 or beta 6 opens at the current version with its data`() {
+        // Both releases have schema 46. An update from either goes through every step since then in one go, the way the app opens it.
+        helper.createDatabase(DB_NAME, BETA_5_VERSION).use { db ->
+            db.execSQL("INSERT INTO sources (sourceId, type, name, priority, syncGeneration, lastFullSyncAt) VALUES ('nd', 'SUBSONIC', 'Navidrome', 0, 3, 1000)")
+            db.execSQL(
+                "INSERT INTO albums (albumId, title, sortTitle, normTitle, albumArtistDisplay, normAlbumArtist, isCompilation) " +
+                    "VALUES (1, 'Takk', 'takk', 'takk', 'Band', 'band', 0)",
+            )
+            db.execSQL(
+                "INSERT INTO songs (songId, albumId, title, normTitle, artistDisplay, discNumber, trackNumber, durationMs, isFavorite, favoriteChangedAt, dateAdded) " +
+                    "VALUES (1, 1, 'Gong', 'gong', 'Band', 1, 4, 1000, 1, 5, 0)",
+            )
+            db.execSQL("INSERT INTO song_sources (uid, songId, sourceId, remoteId, seenInGeneration) VALUES ('nd:1', 1, 'nd', '1', 3)")
+            db.execSQL("INSERT INTO downloads (sourceUid, songId, state, bytesDone, filePath) VALUES ('nd:1', 1, 'DONE', 100, '/dl/1.flac')")
+            db.execSQL(
+                "INSERT INTO podcast_feeds (feedId, url, title, author, description, lastRefreshAt, syncGeneration, autoDownload, subscribed) " +
+                    "VALUES ('f', 'https://example.com/feed.xml', 'Lage', '', '', 5, 2, 1, 1)",
+            )
+            db.execSQL(
+                "INSERT INTO books (bookId, serverId, kind, remoteId, title, normTitle, author, narrator, series, description, durationMs, " +
+                    "remoteUpdatedAt, addedAt, detailsLoaded, seenInGeneration) " +
+                    "VALUES (7, 'f', 'EPISODE', 'guid-7', 'Episode', 'episode', '', '', '', '', 60000, 0, 1, 1, 2)",
+            )
+            db.execSQL("INSERT INTO book_tracks (bookId, trackIndex, remoteFileId, startMs, durationMs) VALUES (7, 0, 'https://a.example/7.mp3', 0, 60000)")
+            db.execSQL("INSERT INTO book_progress (bookId, positionMs, durationMs, finished, updatedAt, dirty) VALUES (7, 30000, 60000, 0, 9, 0)")
+        }
+
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = Room.databaseBuilder(context, EarLoftDatabase::class.java, DB_NAME).allowMainThreadQueries().build()
+        try {
+            runBlocking {
+                assertEquals(1000L, database.sourceDao().get("nd")!!.lastFullSyncAt)
+                assertEquals("DONE", database.downloadDao().get("nd:1")!!.state.name)
+                assertTrue(database.downloadDao().getExcluded(listOf(1L)).isEmpty())
+                assertTrue(database.podcastDao().feed("f")!!.keepUpdated)
+                assertEquals(30_000L, database.bookDao().progress(7)!!.positionMs)
+            }
+            // Room opens it only at its own version, through every migration since 46.
+            database.openHelper.readableDatabase.let { db ->
+                db.query("SELECT title, isFavorite FROM songs WHERE songId = 1").use { cursor ->
+                    assertTrue(cursor.moveToFirst())
+                    assertEquals("Gong", cursor.getString(0))
+                    assertEquals(1, cursor.getInt(1))
+                }
+                db.query("SELECT downloadFailure FROM book_tracks WHERE bookId = 7").use { cursor ->
+                    assertTrue(cursor.moveToFirst())
+                    assertTrue(cursor.isNull(0))
+                }
+            }
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
     fun `v46 to v47 keeps podcast feeds up to date`() {
         helper.createDatabase(DB_NAME, 46).use { db ->
             db.execSQL(
@@ -610,6 +667,9 @@ class MigrationTest {
 
     private companion object {
         const val DB_NAME = "migration-test"
+
+        /** Schema of the releases 0.1.0-beta05 and beta06. */
+        const val BETA_5_VERSION = 46
     }
 }
 
@@ -840,6 +900,38 @@ class UserMigrationTest {
     }
 
     @Test
+    fun `a backup of beta 5 or beta 6 opens at the current version with its data`() {
+        // Both releases have user.db 20; a phone updated from either, or a new one restoring their backup, goes through every step since.
+        helper.createDatabase(DB_NAME, BETA_5_VERSION).use { db ->
+            db.execSQL("INSERT INTO servers (sourceId, type, name, priority, enabled) VALUES ('nd', 'SUBSONIC', 'Navidrome', 0, 1)")
+            db.execSQL(
+                "INSERT INTO podcasts (feedId, url, title, author, imageUrl, autoDownload, newestFirst, continuous, notifyNew, autoDownloadCount) " +
+                    "VALUES ('f', 'https://example.com/feed.xml', 'Lage', '', NULL, 1, 0, 1, 1, 3)",
+            )
+            db.execSQL("INSERT INTO spoken_servers (serverId, name, baseUrl, enabled) VALUES ('abs', 'ABS', 'https://abs.example', 1)")
+            db.execSQL("INSERT INTO episode_stars (serverId, remoteId, starredAt) VALUES ('f', 'guid-1', 9)")
+        }
+
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = Room.databaseBuilder(context, UserDatabase::class.java, DB_NAME).allowMainThreadQueries().build()
+        try {
+            runBlocking {
+                val dao = database.userDataDao()
+                assertEquals(listOf("nd"), dao.servers().map { it.sourceId })
+                val podcast = dao.podcasts().single()
+                assertEquals(3, podcast.autoDownloadCount)
+                assertTrue(podcast.keepUpdated)
+                assertEquals(listOf("abs"), dao.spokenServers().map { it.serverId })
+                assertEquals(listOf(9L), dao.episodeStars().map { it.starredAt })
+                assertTrue(dao.wearBooks().isEmpty())
+            }
+            assertEquals(UserDatabase.VERSION, database.openHelper.readableDatabase.version)
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
     fun `v20 to v21 keeps podcasts up to date`() {
         helper.createDatabase(DB_NAME, 20).use { db ->
             db.execSQL(
@@ -878,5 +970,8 @@ class UserMigrationTest {
 
     private companion object {
         const val DB_NAME = "user-migration-test"
+
+        /** `user.db` of the releases 0.1.0-beta05 and beta06. */
+        const val BETA_5_VERSION = 20
     }
 }
