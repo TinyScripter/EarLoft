@@ -1,0 +1,7 @@
+Die Uhr schützt ihre Downloads:
+• Meldet das Handy plötzlich (fast) nichts mehr, z. B. nach einer Neuinstallation, fragt die Uhr vor dem Löschen
+• Stellt das Handy eine Sicherung wieder her, bleiben Favoriten, Playlists, Folgen und Bücher auf der Uhr
+• Hörstände erreichen das Handy, bevor die Bücher eines Servers entfernt werden
+• Am Handy fertig gehörte Folgen verlassen die Uhr
+• Downloads starten nur bei neuer Qualität oder Ladegerät-Regel neu
+• Viele kleinere Korrekturen

@@ -1,0 +1,8 @@
+Mehr Datensicherheit und viele Korrekturen:
+• Server, Sicherung und Uhr schützen Musik, Downloads und Hörstände vor Verlust
+• Download oder Favorit entfernen lässt sich rückgängig machen
+• Podcasts: Abgleich je Abo pausierbar, schneller, klarere Download-Fehler
+• Bücher: Fertig-Status und späte Hörstände stimmen, CD-Ordner werden ein Buch
+• Casting verbindet sich wieder mit laufender Sitzung, Zufall bleibt
+• Android Auto: „Mix starten“ und Hinweise
+• Heimnetz unter Android 17 verbessert

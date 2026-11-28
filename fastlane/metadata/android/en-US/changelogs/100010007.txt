@@ -1,0 +1,8 @@
+Safer data and many fixes after a full review:
+• Servers, backup and watch protect music, downloads and progress from accidental loss
+• Removing a download or favorite offers Undo
+• Podcasts: pause syncing per subscription, faster sync, clearer download errors
+• Books: finished state and late positions sync correctly, disc folders become one book
+• Casting rejoins a running session and keeps shuffle
+• Android Auto: "Start mix" button and hints
+• Better home network handling on Android 17

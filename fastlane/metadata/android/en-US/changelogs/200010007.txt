@@ -1,0 +1,7 @@
+Your watch keeps its downloads safe:
+• If the phone suddenly reports (almost) nothing, e.g. after reinstalling the phone app, the watch asks before deleting anything
+• After the phone restores a backup, favorites, playlists, episodes and books stay on the watch
+• Listening positions reach the phone before a server's books are removed
+• Episodes finished on the phone leave the watch
+• Running downloads restart only when quality or the charger setting changes
+• Many smaller fixes
