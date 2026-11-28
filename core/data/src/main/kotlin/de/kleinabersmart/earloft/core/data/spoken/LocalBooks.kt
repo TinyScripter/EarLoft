@@ -10,6 +10,7 @@ import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.datasource.local.LocalBook
 import de.kleinabersmart.earloft.core.datasource.local.LocalBookDetails
 import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
+import de.kleinabersmart.earloft.core.datasource.local.LocalScan
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.parseGenres
@@ -29,13 +30,18 @@ import javax.inject.Singleton
  * `content://` address in `book_tracks.remoteFileId`. Progress stays local; there is no server for it.
  */
 @Singleton
-class LocalBooks @Inject constructor(
+class LocalBooks internal constructor(
     private val dao: BookDao,
     private val scanner: LocalBookScanner,
     private val settings: SpokenSettings,
     private val covers: BookCovers,
     private val sweepGuard: SweepGuard,
+    /** [LocalBookScanner.scan]; tests replace the MediaStore with a list. */
+    private val scan: suspend (isUnchanged: suspend (key: String, fingerprint: Long) -> Boolean) -> LocalScan<LocalBook>,
 ) {
+    @Inject constructor(dao: BookDao, scanner: LocalBookScanner, settings: SpokenSettings, covers: BookCovers, sweepGuard: SweepGuard) :
+        this(dao, scanner, settings, covers, sweepGuard, scanner::scan)
+
     private val mutex = Mutex()
 
     /**
@@ -51,7 +57,7 @@ class LocalBooks @Inject constructor(
         val generation = dao.nextGeneration()
         val known = dao.countBooksOf(LOCAL_BOOK_SERVER_ID)
         val scan = try {
-            scanner.scan { key, fingerprint ->
+            scan { key, fingerprint ->
                 dao.bookByRemote(LOCAL_BOOK_SERVER_ID, key)?.let { it.remoteUpdatedAt == fingerprint && it.detailsLoaded } == true
             }
         } catch (e: SecurityException) {
@@ -62,17 +68,20 @@ class LocalBooks @Inject constructor(
             return@withLock false
         }
         val scanned = scan.items
+        var replaced = 0
         for (book in scanned) {
             val details = book.details
             if (details == null) {
                 dao.markSeen(LOCAL_BOOK_SERVER_ID, book.key, generation)
             } else {
-                store(book, details, generation)
+                replaced += store(book, details, generation)
             }
         }
         // An aborted or failed sync never gets this far and therefore deletes nothing. Neither does one with a missing
         // storage volume or a suspicious drop (media index being rebuilt, review G6): progress would go with the books.
-        if (scan.complete && sweepGuard.allows(SWEEP_AREA, known, scanned.size)) {
+        // Disc books a merged book took over are no drop: 9 of them becoming 3 books would wait for the confirmation, and
+        // progress on them meanwhile would be lost with the sweep after it (review5 8.16 D3).
+        if (scan.complete && sweepGuard.allows(SWEEP_AREA, known - replaced, scanned.size)) {
             dao.deleteUnseen(LOCAL_BOOK_SERVER_ID, generation)
         } else {
             Log.w(TAG, "Removal of books on the device postponed (${scanned.size} of $known seen)")
@@ -113,7 +122,8 @@ class LocalBooks @Inject constructor(
         sync()
     }
 
-    private suspend fun store(book: LocalBook, details: LocalBookDetails, generation: Long) {
+    /** Stores [book]; @return how many disc books it took over as a new book ([adoptDiscBooks]). */
+    private suspend fun store(book: LocalBook, details: LocalBookDetails, generation: Long): Int {
         val isNew = dao.bookByRemote(LOCAL_BOOK_SERVER_ID, book.key) == null
         val bookId = dao.upsertBook(
             BookEntity(
@@ -149,10 +159,10 @@ class LocalBooks @Inject constructor(
         dao.replaceDetails(bookId, tracks, chapters)
         // The cover is in the file or the folder; if something changed, the cached one is no longer valid.
         covers.invalidate(bookId)
-        if (isNew) {
-            val adopted = dao.adoptDiscBooks(bookId, book.key, tracks, details.durationMs)
-            if (adopted > 0) Log.i(TAG, "Book ${book.key} took over $adopted disc books")
-        }
+        if (!isNew) return 0
+        val adopted = dao.adoptDiscBooks(bookId, book.key, tracks, details.durationMs)
+        if (adopted > 0) Log.i(TAG, "Book ${book.key} took over $adopted disc books")
+        return adopted
     }
 
     internal companion object {

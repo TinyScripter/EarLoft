@@ -37,5 +37,7 @@ internal suspend fun BookDao.adoptDiscBooks(bookId: Long, key: String, tracks: L
         val position = offsets.getValue(mark.bookId) + mark.positionMs
         if (taken.add(position)) insertBookmark(mark.copy(bookmarkId = 0, bookId = bookId, positionMs = position, remoteTime = null, dirty = false))
     }
+    // A disc on the watch puts the book there: its row would go with the disc book (review5 8.16 D1).
+    takeOverWearSelection(bookId, offsets.keys.toList())
     return discs.size
 }

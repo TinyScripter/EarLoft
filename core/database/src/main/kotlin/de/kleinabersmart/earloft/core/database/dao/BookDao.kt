@@ -491,6 +491,16 @@ abstract class BookDao {
     @Insert
     abstract suspend fun insertBookmark(bookmark: BookmarkEntity): Long
 
+    /**
+     * [bookId] is on the watch if one of [fromBookIds] is (`wear_books`), at the earliest place among them. Their rows go with
+     * them when they are deleted.
+     */
+    @Query(
+        "INSERT OR IGNORE INTO wear_books (bookId, addedAt) SELECT :bookId, addedAt FROM wear_books " +
+            "WHERE bookId IN (:fromBookIds) ORDER BY addedAt LIMIT 1",
+    )
+    abstract suspend fun takeOverWearSelection(bookId: Long, fromBookIds: List<Long>)
+
     @Update
     abstract suspend fun updateBookmark(bookmark: BookmarkEntity)
 
