@@ -163,6 +163,8 @@ class MergeResolver @Inject constructor(
             mergeDao.moveQueueItems(from.songId, into.songId)
             mergeDao.moveLyrics(from.songId, into.songId)
             mergeDao.moveDownloadExclusions(from.songId, into.songId)
+            // A quick sync may have brought the new ID earlier, and an automation fetched it without the exclusion (review5 8.16 D4).
+            mergeDao.deleteAutomaticDownloadsIfExcluded(into.songId)
             if (from.isFavorite && !into.isFavorite) {
                 syncDao.setSongFavorite(into.songId, true, from.favoriteChangedAt)
                 if (candidate.starredAt == null) syncDao.pushFavoriteToServers(into.songId, favorite = true)

@@ -264,6 +264,31 @@ class LibrarySyncTest {
     }
 
     @Test
+    fun `a removed track an automation fetched again under its new id before the full sync loses that download`() = runTest {
+        // review5 8.16 D4: a quick sync brought the new ID first, and the automation downloaded it without the exclusion.
+        val gong = track("x", "Gong", track = 4, sizeBytes = 100)
+        val hoppipolla = track("y", "Hoppípolla", track = 3)
+        syncer.syncAdding(db, FakeSource("nd", listOf(gong, hoppipolla)))
+        val songId = db.libraryDao().observeSongRows().first().single { it.title == "Gong" }.songId
+        db.downloadDao().exclude(listOf(DownloadExclusionEntity(songId, excludedAt = 1_000)))
+        syncer.syncAdding(db, FakeSource("nd", listOf(gong, gong.copy(remoteId = "x2"), hoppipolla)))
+        val twin = db.libraryDao().observeSongRows().first().single { it.title == "Gong" && it.songId != songId }.songId
+        val otherId = db.libraryDao().observeSongRows().first().single { it.title == "Hoppípolla" }.songId
+        db.downloadDao().insertIfAbsent(
+            listOf(
+                DownloadEntity("nd:x2", twin, DownloadState.DONE, filePath = "/dl/x2.flac", pinnedBy = "favorites"),
+                DownloadEntity("nd:y", otherId, DownloadState.DONE, filePath = "/dl/y.flac", pinnedBy = "favorites"),
+            ),
+        )
+
+        syncer.syncAdding(db, FakeSource("nd", listOf(gong.copy(remoteId = "x2"), hoppipolla)))
+
+        assertEquals(listOf(twin), db.downloadDao().getExcluded(listOf(songId, twin)))
+        assertEquals(null, db.downloadDao().get("nd:x2"))
+        assertEquals("other automatic downloads stay", DownloadState.DONE, db.downloadDao().get("nd:y")?.state)
+    }
+
+    @Test
     fun `a removed track does not hand its history to a different track of the album`() = runTest {
         syncer.syncAdding(db, FakeSource("nd", listOf(track("x", "Gong", track = 4), track("y", "Hoppípolla", track = 3))))
         val songId = db.libraryDao().observeSongRows().first().single { it.title == "Gong" }.songId

@@ -180,6 +180,19 @@ interface MergeDao {
     @Query("UPDATE OR IGNORE download_exclusions SET songId = :into WHERE songId = :from")
     suspend fun moveDownloadExclusions(from: Long, into: Long)
 
+    /**
+     * Removes the automatic downloads (any rule but `manual`) of [songId] if the user removed its download: an automation may have
+     * fetched it under a new ID before the exclusion moved there (review5 8.16 D4). The files go with the janitor after the sync.
+     */
+    @Query(
+        """
+        DELETE FROM downloads WHERE pinnedBy != 'manual'
+            AND sourceUid IN (SELECT uid FROM song_sources WHERE songId = :songId)
+            AND EXISTS (SELECT 1 FROM download_exclusions WHERE songId = :songId)
+        """,
+    )
+    suspend fun deleteAutomaticDownloadsIfExcluded(songId: Long): Int
+
     @Query("UPDATE downloads SET songId = :into WHERE songId = :from")
     suspend fun moveDownloadsOfSong(from: Long, into: Long)
 
