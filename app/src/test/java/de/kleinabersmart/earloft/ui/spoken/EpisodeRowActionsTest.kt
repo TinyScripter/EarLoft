@@ -7,6 +7,7 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import de.kleinabersmart.earloft.R
+import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.podcast.ContinueListening
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
 import de.kleinabersmart.earloft.core.database.dao.BookDao
@@ -25,9 +26,11 @@ import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.SpokenEntry
 import de.kleinabersmart.earloft.testing.FakePlaybackConnection
 import de.kleinabersmart.earloft.testing.MainDispatcherRule
+import de.kleinabersmart.earloft.testing.awaitLaunched
 import de.kleinabersmart.earloft.testing.awaitReal
 import de.kleinabersmart.earloft.ui.snackbar.SnackbarMessage
 import de.kleinabersmart.earloft.ui.snackbar.Snackbars
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -73,6 +76,7 @@ class EpisodeRowActionsTest {
     @Inject lateinit var servers: AudiobookshelfServers
     @Inject lateinit var registry: AbsServerRegistry
     @Inject lateinit var playback: FakePlaybackConnection
+    @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
 
     @Before
     fun setUp() {
@@ -122,6 +126,12 @@ class EpisodeRowActionsTest {
         assertNull(downloadHint(listOf(DownloadStart.STARTED)))
     }
 
+    /**
+     * Taps "Undo" and waits for the undo it starts in the app scope: its last edit of the queue may come after the order the test
+     * waits for and must not outlive the test (see [awaitLaunched]).
+     */
+    private suspend fun undo(message: SnackbarMessage) = awaitLaunched(applicationScope) { message.onAction!!.invoke() }
+
     /** What the user is told while the test runs. */
     private fun kotlinx.coroutines.test.TestScope.collectMessages(): List<SnackbarMessage> {
         val received = mutableListOf<SnackbarMessage>()
@@ -144,7 +154,7 @@ class EpisodeRowActionsTest {
         val message = messages.single()
         assertTrue(message.text, "b" in message.text)
         assertNotNull(message.actionLabel)
-        message.onAction!!.invoke()
+        undo(message)
         awaitReal { continueListening.episodes.first { list -> list.map { it.book.id } == listOf(first, second, third) } }
     }
 
@@ -159,7 +169,7 @@ class EpisodeRowActionsTest {
 
         rows.removeFromQueue(third)
         awaitReal { continueListening.clear(keepId = first) }
-        messages.single().onAction!!.invoke()
+        undo(messages.single())
 
         // Only the removed one comes back; the cleared ones stay out (review5 8.12, also for the single button).
         awaitReal { continueListening.episodes.first { list -> list.map { it.book.id } == listOf(first, third) } }
@@ -233,7 +243,7 @@ class EpisodeRowActionsTest {
         // review4 T39: no notice and no way back before.
         assertEquals(true, bookDao.progress(book)?.hidden)
         assertNotNull(messages.single().actionLabel)
-        messages.single().onAction!!.invoke()
+        undo(messages.single())
         awaitReal { bookDao.progress(book)?.takeIf { !it.hidden } }
         assertEquals(123_000L, bookDao.progress(book)?.positionMs)
     }

@@ -23,13 +23,17 @@ import de.kleinabersmart.earloft.core.playback.ServicePlayer
 import de.kleinabersmart.earloft.core.playback.SpokenEntry
 import de.kleinabersmart.earloft.testing.FakePlaybackConnection
 import de.kleinabersmart.earloft.testing.MainDispatcherRule
+import de.kleinabersmart.earloft.testing.awaitIdle
 import de.kleinabersmart.earloft.testing.awaitReal
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -71,14 +75,24 @@ class EpisodeMenuViewModelTest {
     private val viewModel by lazy {
         EpisodeMenuViewModel(
             podcasts, continueListening, recentlyAdded, downloads, playback, books, bookDownloads, progressSync, servicePlayer,
-            launcher, ardBooks, rows, CoroutineScope(Dispatchers.Unconfined),
+            launcher, ardBooks, rows, applicationScope,
         )
     }
+
+    /** Stands in for the app scope, where the menu's actions and their undo run. */
+    private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     @Before
     fun setUp() {
         hilt.inject()
     }
+
+    /**
+     * An undo can still be editing the queue when the test has seen the order it waited for (the last reorder changes nothing
+     * visible): that edit must finish while Main is still this test's dispatcher, see [awaitLaunched][de.kleinabersmart.earloft.testing.awaitLaunched].
+     */
+    @After
+    fun finishActions() = runBlocking { awaitIdle(applicationScope) }
 
     @Test
     fun `the menu learns about a queued episode before it shows anything`() = runTest {
