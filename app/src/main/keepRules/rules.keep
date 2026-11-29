@@ -4,6 +4,12 @@
 # For more details, see
 #   https://d.android.com/r/tools/r8/keep-rules
 
+# Glance creates the callbacks of actionRunCallback by class name via reflection (no-arg constructor). Without this rule
+# R8 removes the constructor and every widget button except "Play" fails with NoSuchMethodException.
+-keep class * implements androidx.glance.appwidget.action.ActionCallback {
+    <init>();
+}
+
 # If your project uses WebView with JS, uncomment the following
 # and specify the fully qualified class name to the JavaScript interface
 # class:
