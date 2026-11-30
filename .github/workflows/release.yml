@@ -1,0 +1,116 @@
+name: Release
+
+# Builds the signed release APKs and app bundles of a published GitHub release, attaches the APKs to it and keeps the
+# bundles as an artifact for the Play upload (done locally with fastlane, see fastlane/Fastfile, lane "internal").
+# Can be run again by hand for an existing tag (Actions tab → Release → Run workflow).
+on:
+  release:
+    types: [ published ]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. v0.1.0-beta.8
+        required: true
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  # SHA-256 of the signing certificate of every release so far; an APK signed otherwise could not update them.
+  EXPECTED_CERT_SHA256: 68accdaba089e391065032cfc453bd03e09d9b2657039a6da03d0708e49e1300
+
+jobs:
+  signed-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Names from the tag
+        id: names
+        run: |
+          # v0.1.0-beta.8 → 0.1.0 and beta_8, as in earloft_mobile_0.1.0_beta_8.apk; a final release has no suffix.
+          if [[ "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)(-([a-z]+)\.([0-9]+))?$ ]]; then
+            version="${BASH_REMATCH[1]}"
+            suffix="${BASH_REMATCH[3]:+_${BASH_REMATCH[3]}_${BASH_REMATCH[4]}}"
+          else
+            echo "Unexpected tag: $TAG"
+            exit 1
+          fi
+          echo "stem=${version}${suffix}" >> "$GITHUB_OUTPUT"
+
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "The secret RELEASE_KEYSTORE_BASE64 is missing."
+            exit 1
+          fi
+          keystore="$RUNNER_TEMP/release.jks"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          # Read by AndroidApplicationConventionPlugin; storeFile may be absolute.
+          {
+            echo "storeFile=$keystore"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+
+      - name: Signed release build (R8)
+        run: ./gradlew :app:assembleRelease :wear:assembleRelease :app:bundleRelease :wear:bundleRelease
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f keystore.properties "$RUNNER_TEMP/release.jks"
+
+      - name: Check signatures and name the files
+        env:
+          STEM: ${{ steps.names.outputs.stem }}
+        run: |
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk "out/earloft_mobile_${STEM}.apk"
+          cp wear/build/outputs/apk/release/wear-release.apk "out/earloft_wear_${STEM}.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "out/earloft_mobile_${STEM}.aab"
+          cp wear/build/outputs/bundle/release/wear-release.aab "out/earloft_wear_${STEM}.aab"
+          for apk in out/*.apk; do
+            digest=$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+            echo "$apk: $digest"
+            [ "$digest" = "$EXPECTED_CERT_SHA256" ] || { echo "Wrong signing certificate in $apk"; exit 1; }
+          done
+          for aab in out/*.aab; do
+            digest=$(keytool -printcert -jarfile "$aab" | sed -n 's/^\s*SHA256: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')
+            echo "$aab: $digest"
+            [ "$digest" = "$EXPECTED_CERT_SHA256" ] || { echo "Wrong signing certificate in $aab"; exit 1; }
+          done
+
+      - name: Attach the APKs to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" out/*.apk --clobber
+
+      - name: App bundles for the Play upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-bundles-${{ env.TAG }}
+          path: out/*.aab
+          if-no-files-found: error
+          retention-days: 30
