@@ -3,7 +3,7 @@ package de.kleinabersmart.earloft.core.data.devicesync
 import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
 
 /**
- * What syncs between devices (`ideas/sync_konzept.md` 3). The name is stored in `sync_records.kind` and in sync files;
+ * What syncs between devices (`sync_konzept.md` 3). The name is stored in `sync_records.kind` and in sync files;
  * never rename an entry.
  */
 enum class SyncKind {

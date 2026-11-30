@@ -1460,4 +1460,42 @@
     <string name="color_pink">Rose</string>
     <string name="color_neutral">Noir, gris, blanc</string>
     <string name="color_none">Pas encore de couleur</string>
+
+    <!-- Device sync (sync_konzept.md) -->
+    <string name="settings_device_sync">Synchronisation entre appareils</string>
+    <string name="settings_device_sync_summary">Abonnements et progression d’écoute via un serveur gpodder ou Nextcloud</string>
+    <string name="device_sync_intro">Avec un serveur gpodder ou Nextcloud, vos abonnements et la progression d’écoute des épisodes restent identiques sur vos appareils et dans les autres applications de podcasts compatibles. Les réglages des abonnements, les étoiles, les signets et la file d’attente restent sur cet appareil. Les mots de passe ne le quittent jamais.</string>
+    <string name="device_sync_connect">Connecter un serveur</string>
+    <string name="device_sync_connect_summary">gpodder.net, votre propre serveur gpodder ou Nextcloud</string>
+    <string name="device_sync_kind_gpodder">Votre propre serveur gpodder (p. ex. oPodSync)</string>
+    <string name="device_sync_gpodder_net_hint">gpodder.net est un service gratuit qui peut être limité ou arrêté à tout moment. Un serveur à vous est plus fiable.</string>
+    <string name="device_sync_address">Adresse du serveur</string>
+    <string name="device_sync_username">Nom d’utilisateur</string>
+    <string name="device_sync_password">Mot de passe</string>
+    <string name="device_sync_app_password">Mot de passe d’application</string>
+    <string name="device_sync_app_password_summary">Créez-en un dans Nextcloud sous Paramètres → Sécurité</string>
+    <string name="device_sync_http_warning">Connexion non chiffrée : le nom d’utilisateur, le mot de passe et vos abonnements sont transmis en clair. À utiliser uniquement sur votre propre réseau domestique.</string>
+    <string name="device_sync_connect_action">Connecter</string>
+    <string name="device_sync_error_credentials">Le serveur a refusé le nom d’utilisateur ou le mot de passe.</string>
+    <string name="device_sync_error_unreachable">Le serveur est injoignable.</string>
+    <string name="device_sync_error_not_server">Aucun serveur de synchronisation à cette adresse.</string>
+    <string name="device_sync_error_address">L’adresse n’est pas valide.</string>
+    <string name="device_sync_account">%1$s sur %2$s</string>
+    <string name="device_sync_device">Apparaît là-bas comme %1$s</string>
+    <string name="device_sync_now">Synchroniser maintenant</string>
+    <string name="device_sync_running">Synchronisation…</string>
+    <string name="device_sync_never">Pas encore synchronisé</string>
+    <string name="device_sync_failed">Dernière tentative échouée %1$s</string>
+    <string name="device_sync_done">Synchronisé</string>
+    <string name="device_sync_failed_short">Échec de la synchronisation</string>
+    <string name="device_sync_adopt">Abonnements d’autres appareils</string>
+    <string name="device_sync_adopt_action">S’abonner</string>
+    <string name="device_sync_disconnect">Déconnecter</string>
+    <string name="device_sync_disconnect_summary">Les abonnements et la progression restent ici et sur le serveur</string>
+    <string name="device_sync_disconnect_confirm">Se déconnecter de %1$s ? Rien n’est supprimé.</string>
+    <plurals name="device_sync_adopt_summary">
+        <item quantity="one">%1$d abonnement absent de cet appareil</item>
+        <item quantity="many">%1$d abonnements absents de cet appareil</item>
+        <item quantity="other">%1$d abonnements absents de cet appareil</item>
+    </plurals>
 </resources>

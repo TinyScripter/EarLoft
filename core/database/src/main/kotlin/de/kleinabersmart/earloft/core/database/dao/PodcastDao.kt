@@ -136,7 +136,7 @@ abstract class PodcastDao {
     @Query("UPDATE podcast_feeds SET keepUpdated = :keepUpdated WHERE feedId = :feedId")
     abstract suspend fun setKeepUpdated(feedId: String, keepUpdated: Boolean)
 
-    /** All settings of a subscription at once, as another device has them (device sync, `ideas/sync_konzept.md` 3). */
+    /** All settings of a subscription at once, as another device has them (device sync, `sync_konzept.md` 3). */
     @Query(
         "UPDATE podcast_feeds SET archived = :archived, autoDownload = :autoDownload, autoDownloadCount = :autoDownloadCount, " +
             "newestFirst = :newestFirst, continuous = :continuous, notifyNew = :notifyNew, keepUpdated = :keepUpdated, speed = :speed, " +
@@ -244,6 +244,13 @@ abstract class PodcastDao {
     /** Stars the episodes ([starredAt] = now) or removes the star (`null`); already starred ones keep their timestamp. */
     @Query("UPDATE books SET starredAt = :starredAt WHERE kind = 'EPISODE' AND bookId IN (:bookIds) AND (:starredAt IS NULL OR starredAt IS NULL)")
     abstract suspend fun setStarred(bookIds: List<Long>, starredAt: Long?): Int
+
+    /** The episodes of [feedId] with the address of their audio file (gpodder identifies episodes by it). */
+    @Query(
+        "SELECT b.remoteId AS remoteId, t.remoteFileId AS audioUrl FROM books b JOIN book_tracks t ON t.bookId = b.bookId " +
+            "WHERE b.serverId = :feedId AND b.kind = 'EPISODE' AND t.trackIndex = 0",
+    )
+    abstract suspend fun episodeAudio(feedId: String): List<EpisodeAudio>
 
     /** Stars the episode with the time of another device (device sync). */
     @Query("UPDATE books SET starredAt = :starredAt WHERE kind = 'EPISODE' AND bookId = :bookId")
@@ -590,6 +597,9 @@ data class RemovedEpisodeRow(val bookId: Long, val serverId: String, val remoteI
 
 /** This many removed episodes per subscription go into the backup: twice as many as the automation downloads at most. */
 private const val KEEP_REMOVED = 20
+
+/** An episode and the address of its audio file ([PodcastDao.episodeAudio]). */
+data class EpisodeAudio(val remoteId: String, val audioUrl: String)
 
 /** Starred episode with its key (feed, guid). */
 data class KeyedStarredEpisode(val serverId: String, val remoteId: String, val starredAt: Long)

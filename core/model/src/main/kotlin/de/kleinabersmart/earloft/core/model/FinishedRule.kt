@@ -1,10 +1,10 @@
-package de.kleinabersmart.earloft.core.playback
+package de.kleinabersmart.earloft.core.model
 
 /** This close to the end a playing book or episode counts as finished (credits). */
-internal const val FINISHED_TOLERANCE_MS = 5_000L
+const val FINISHED_TOLERANCE_MS = 5_000L
 
 /** Stopped episodes: at least this much may be missing … */
-internal const val EPISODE_STOPPED_MIN_MS = 30_000L
+const val EPISODE_STOPPED_MIN_MS = 30_000L
 
 /**
  * Whether [positionMs] counts as finished (concept 12.3). When stopped ([stopped]: pause, stop, switch to something else)
@@ -17,7 +17,7 @@ internal const val EPISODE_STOPPED_MIN_MS = 30_000L
  * it is still playing, and a book would drop out of "Continue listening" mid-listen.
  * Without a known duration (episode whose length hasn't been learned yet) nothing is finished.
  */
-internal fun isFinishedAt(
+fun isFinishedAt(
     positionMs: Long,
     durationMs: Long,
     isEpisode: Boolean,

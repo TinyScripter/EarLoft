@@ -17,6 +17,7 @@ import de.kleinabersmart.earloft.core.data.spoken.AuthorImages
 import de.kleinabersmart.earloft.core.data.spoken.BookCovers
 import de.kleinabersmart.earloft.core.data.podcast.FeedCredentials
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRefresher
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceSync
 import de.kleinabersmart.earloft.core.data.spoken.SpokenRefresher
 import de.kleinabersmart.earloft.core.data.sync.LibraryRefresher
 import de.kleinabersmart.earloft.core.data.sync.SyncQueueStarter
@@ -48,6 +49,7 @@ class EarLoftApplication : Application(), SingletonImageLoader.Factory {
     @Inject lateinit var libraryRefresher: LibraryRefresher
     @Inject lateinit var spokenRefresher: SpokenRefresher
     @Inject lateinit var podcastRefresher: PodcastRefresher
+    @Inject lateinit var deviceSync: DeviceSync
     @Inject lateinit var feedCredentials: FeedCredentials
     @Inject lateinit var bookCovers: BookCovers
     @Inject lateinit var authorImages: AuthorImages
@@ -82,6 +84,8 @@ class EarLoftApplication : Application(), SingletonImageLoader.Factory {
         libraryRefresher.start()
         spokenRefresher.start()
         podcastRefresher.start()
+        // Sync between devices (only with a connected account): schedules, and watches for changes to send.
+        deviceSync.start()
         autoDownloads.start(applicationScope)
         episodeDownloads.start(applicationScope, queuePersistence.lastBookIds)
         bookDownloads.start(applicationScope, queuePersistence.lastBookIds)

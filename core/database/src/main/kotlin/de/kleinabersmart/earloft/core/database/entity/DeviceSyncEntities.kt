@@ -6,7 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * The sync ledger (v50, `ideas/sync_konzept.md` 2.1): the last known state of everything that syncs between devices, by a
+ * The sync ledger (v50, `sync_konzept.md` 2.1): the last known state of everything that syncs between devices, by a
  * key that is the same on every device. A row is either this device's own state (`origin` = its device ID) or a state adopted
  * from another device or a sync channel.
  *
@@ -32,7 +32,7 @@ data class SyncRecordEntity(
 /**
  * Progress of a sync channel (v50): up to which [SyncRecordEntity.seq] it has sent, its own resume state (e.g. `since`
  * timestamps of a server, checksums of files already read) and whether its first exchange has finished (until then, no
- * deletions are applied or sent, `ideas/sync_konzept.md` 2.3).
+ * deletions are applied or sent, `sync_konzept.md` 2.3).
  */
 @Entity(tableName = "sync_cursors")
 data class SyncCursorEntity(

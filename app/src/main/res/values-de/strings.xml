@@ -1394,4 +1394,41 @@
     <string name="color_pink">Rosa</string>
     <string name="color_neutral">Schwarz, Grau, Weiß</string>
     <string name="color_none">Noch ohne Farbe</string>
+
+    <!-- Device sync (sync_konzept.md) -->
+    <string name="settings_device_sync">Synchronisierung</string>
+    <string name="settings_device_sync_summary">Abos und Hörstand über einen gpodder- oder Nextcloud-Server</string>
+    <string name="device_sync_intro">Mit einem gpodder- oder Nextcloud-Server bleiben deine Abos und der Hörstand der Folgen auf deinen Geräten und in anderen Podcast-Apps, die das können, gleich. Abo-Einstellungen, Sterne, Lesezeichen und die Warteschlange bleiben auf diesem Gerät. Passwörter verlassen es nie.</string>
+    <string name="device_sync_connect">Server verbinden</string>
+    <string name="device_sync_connect_summary">gpodder.net, eigener gpodder-Server oder Nextcloud</string>
+    <string name="device_sync_kind_gpodder">Eigener gpodder-Server (z. B. oPodSync)</string>
+    <string name="device_sync_gpodder_net_hint">gpodder.net ist ein kostenloser Dienst, der jederzeit eingeschränkt oder eingestellt werden kann. Ein eigener Server ist verlässlicher.</string>
+    <string name="device_sync_address">Adresse des Servers</string>
+    <string name="device_sync_username">Benutzername</string>
+    <string name="device_sync_password">Passwort</string>
+    <string name="device_sync_app_password">App-Passwort</string>
+    <string name="device_sync_app_password_summary">Lege eines in Nextcloud unter Einstellungen → Sicherheit an</string>
+    <string name="device_sync_http_warning">Unverschlüsselte Verbindung: Benutzername, Passwort und deine Abos gehen lesbar über das Netz. Nur im eigenen Heimnetz verwenden.</string>
+    <string name="device_sync_connect_action">Verbinden</string>
+    <string name="device_sync_error_credentials">Der Server hat Benutzername oder Passwort abgelehnt.</string>
+    <string name="device_sync_error_unreachable">Der Server war nicht erreichbar.</string>
+    <string name="device_sync_error_not_server">Unter dieser Adresse ist kein Sync-Server.</string>
+    <string name="device_sync_error_address">Die Adresse ist ungültig.</string>
+    <string name="device_sync_account">%1$s auf %2$s</string>
+    <string name="device_sync_device">Dort als %1$s</string>
+    <string name="device_sync_now">Jetzt abgleichen</string>
+    <string name="device_sync_running">Wird abgeglichen …</string>
+    <string name="device_sync_never">Noch nicht abgeglichen</string>
+    <string name="device_sync_failed">Letzter Versuch fehlgeschlagen %1$s</string>
+    <string name="device_sync_done">Abgeglichen</string>
+    <string name="device_sync_failed_short">Abgleich fehlgeschlagen</string>
+    <string name="device_sync_adopt">Abos anderer Geräte</string>
+    <string name="device_sync_adopt_action">Abonnieren</string>
+    <string name="device_sync_disconnect">Trennen</string>
+    <string name="device_sync_disconnect_summary">Abos und Hörstand bleiben hier und auf dem Server</string>
+    <string name="device_sync_disconnect_confirm">Von %1$s trennen? Es wird nichts gelöscht.</string>
+    <plurals name="device_sync_adopt_summary">
+        <item quantity="one">%1$d Abo, das hier noch fehlt</item>
+        <item quantity="other">%1$d Abos, die hier noch fehlen</item>
+    </plurals>
 </resources>

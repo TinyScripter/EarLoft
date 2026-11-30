@@ -1460,4 +1460,42 @@
     <string name="color_pink">Rosa</string>
     <string name="color_neutral">Nero, grigio, bianco</string>
     <string name="color_none">Ancora senza colore</string>
+
+    <!-- Device sync (sync_konzept.md) -->
+    <string name="settings_device_sync">Sincronizzazione tra dispositivi</string>
+    <string name="settings_device_sync_summary">Iscrizioni e avanzamento dell’ascolto tramite un server gpodder o Nextcloud</string>
+    <string name="device_sync_intro">Con un server gpodder o Nextcloud, le tue iscrizioni e l’avanzamento dell’ascolto degli episodi restano uguali sui tuoi dispositivi e nelle altre app di podcast compatibili. Le impostazioni delle iscrizioni, le stelle, i segnalibri e la coda restano su questo dispositivo. Le password non lo lasciano mai.</string>
+    <string name="device_sync_connect">Collega un server</string>
+    <string name="device_sync_connect_summary">gpodder.net, il tuo server gpodder o Nextcloud</string>
+    <string name="device_sync_kind_gpodder">Il tuo server gpodder (ad es. oPodSync)</string>
+    <string name="device_sync_gpodder_net_hint">gpodder.net è un servizio gratuito che può essere limitato o chiuso in qualsiasi momento. Un server tuo è più affidabile.</string>
+    <string name="device_sync_address">Indirizzo del server</string>
+    <string name="device_sync_username">Nome utente</string>
+    <string name="device_sync_password">Password</string>
+    <string name="device_sync_app_password">Password per l’app</string>
+    <string name="device_sync_app_password_summary">Creane una in Nextcloud in Impostazioni → Sicurezza</string>
+    <string name="device_sync_http_warning">Connessione non crittografata: nome utente, password e le tue iscrizioni vengono trasmessi in chiaro. Usala solo nella tua rete domestica.</string>
+    <string name="device_sync_connect_action">Connetti</string>
+    <string name="device_sync_error_credentials">Il server ha rifiutato nome utente o password.</string>
+    <string name="device_sync_error_unreachable">Impossibile raggiungere il server.</string>
+    <string name="device_sync_error_not_server">A questo indirizzo non c’è un server di sincronizzazione.</string>
+    <string name="device_sync_error_address">L’indirizzo non è valido.</string>
+    <string name="device_sync_account">%1$s su %2$s</string>
+    <string name="device_sync_device">Lì appare come %1$s</string>
+    <string name="device_sync_now">Sincronizza ora</string>
+    <string name="device_sync_running">Sincronizzazione…</string>
+    <string name="device_sync_never">Non ancora sincronizzato</string>
+    <string name="device_sync_failed">Ultimo tentativo non riuscito %1$s</string>
+    <string name="device_sync_done">Sincronizzato</string>
+    <string name="device_sync_failed_short">Sincronizzazione non riuscita</string>
+    <string name="device_sync_adopt">Iscrizioni di altri dispositivi</string>
+    <string name="device_sync_adopt_action">Iscriviti</string>
+    <string name="device_sync_disconnect">Disconnetti</string>
+    <string name="device_sync_disconnect_summary">Iscrizioni e avanzamento restano qui e sul server</string>
+    <string name="device_sync_disconnect_confirm">Disconnettere da %1$s? Non viene eliminato nulla.</string>
+    <plurals name="device_sync_adopt_summary">
+        <item quantity="one">%1$d iscrizione non ancora presente qui</item>
+        <item quantity="many">%1$d iscrizioni non ancora presenti qui</item>
+        <item quantity="other">%1$d iscrizioni non ancora presenti qui</item>
+    </plurals>
 </resources>

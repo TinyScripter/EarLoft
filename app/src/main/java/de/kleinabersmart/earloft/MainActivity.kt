@@ -35,6 +35,7 @@ import androidx.core.app.NotificationManagerCompat
 import dagger.hilt.android.AndroidEntryPoint
 import de.kleinabersmart.earloft.cast.CastVolumeIndicator
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRefresher
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceSync
 import de.kleinabersmart.earloft.core.data.setup.SetupState
 import de.kleinabersmart.earloft.core.data.share.IncomingFeed
 import de.kleinabersmart.earloft.core.data.spoken.SpokenRefresher
@@ -68,6 +69,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var spokenRefresher: SpokenRefresher
     @Inject lateinit var podcastRefresher: PodcastRefresher
     @Inject lateinit var spokenSettings: SpokenSettings
+    @Inject lateinit var deviceSync: DeviceSync
 
     @Inject lateinit var themeSettings: ThemeSettings
 
@@ -208,6 +210,8 @@ class MainActivity : ComponentActivity() {
             spokenRefresher.refreshQuick(books = SpokenMode.BOOKS in areas, podcasts = SpokenMode.PODCASTS in areas)
             if (SpokenMode.PODCASTS in areas) podcastRefresher.refreshStale()
         }
+        // Only with a connected account; picks up what other devices did meanwhile.
+        deviceSync.onAppOpened()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

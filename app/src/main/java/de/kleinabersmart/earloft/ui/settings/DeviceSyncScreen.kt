@@ -1,0 +1,339 @@
+package de.kleinabersmart.earloft.ui.settings
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.kleinabersmart.earloft.R
+import de.kleinabersmart.earloft.core.data.devicesync.ChannelStatus
+import de.kleinabersmart.earloft.core.network.gpodder.GpodderDialect
+import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
+import de.kleinabersmart.earloft.ui.components.PasswordVisibilityToggle
+import de.kleinabersmart.earloft.ui.components.group
+import de.kleinabersmart.earloft.ui.components.passwordTransformation
+import de.kleinabersmart.earloft.ui.components.readableWidth
+import de.kleinabersmart.earloft.ui.library.BackButton
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+
+/** Settings → General → Sync between devices (`sync_konzept.md` 6). */
+@Composable
+fun DeviceSyncScreen(
+    onBack: () -> Unit,
+    onConnect: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: DeviceSyncViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    var confirmDisconnect by rememberSaveable { mutableStateOf(false) }
+    var adopting by rememberSaveable { mutableStateOf(false) }
+    val account = state.account
+    LaunchedEffect(account != null) { if (account != null) viewModel.checkOtherDevices() }
+
+    SettingsPage(stringResource(R.string.settings_device_sync), onBack, modifier) {
+        item(key = "intro") {
+            Text(
+                stringResource(R.string.device_sync_intro),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+            )
+        }
+        if (!state.loaded) return@SettingsPage
+        group("gpodder", { "gpodder" }) {
+            if (account == null) {
+                row("connect") {
+                    ClickRow(
+                        title = stringResource(R.string.device_sync_connect),
+                        value = stringResource(R.string.device_sync_connect_summary),
+                        icon = DesignR.drawable.ic_add,
+                        onClick = onConnect,
+                    )
+                }
+                return@group
+            }
+            row("account") {
+                val host = account.baseUrl.toHttpUrlOrNull()?.host ?: account.baseUrl
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.device_sync_account, account.username, host)) },
+                    supportingContent = { Text(stringResource(R.string.device_sync_device, viewModel.deviceCaption)) },
+                    leadingContent = { Icon(painterResource(DesignR.drawable.ic_cloud), contentDescription = null) },
+                )
+            }
+            row("status") {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.device_sync_now)) },
+                    supportingContent = { Text(statusText(state.status, state.syncing)) },
+                    leadingContent = { Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = null) },
+                    modifier = Modifier.clickable(enabled = !state.syncing, onClick = viewModel::syncNow),
+                )
+            }
+            if (state.otherFeedCount > 0) {
+                row("adopt") {
+                    ClickRow(
+                        title = stringResource(R.string.device_sync_adopt),
+                        value = pluralStringResource(R.plurals.device_sync_adopt_summary, state.otherFeedCount, state.otherFeedCount),
+                        icon = DesignR.drawable.ic_playlist_add,
+                        onClick = { adopting = true },
+                    )
+                }
+            }
+            row("disconnect") {
+                ClickRow(
+                    title = stringResource(R.string.device_sync_disconnect),
+                    value = stringResource(R.string.device_sync_disconnect_summary),
+                    icon = DesignR.drawable.ic_sync_disabled,
+                    onClick = { confirmDisconnect = true },
+                )
+            }
+        }
+    }
+
+    if (confirmDisconnect && account != null) {
+        val host = account.baseUrl.toHttpUrlOrNull()?.host ?: account.baseUrl
+        AlertDialog(
+            onDismissRequest = { confirmDisconnect = false },
+            text = { Text(stringResource(R.string.device_sync_disconnect_confirm, host)) },
+            confirmButton = {
+                DestructiveTextButton(
+                    onClick = {
+                        confirmDisconnect = false
+                        viewModel.disconnect()
+                    },
+                ) { Text(stringResource(R.string.device_sync_disconnect)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDisconnect = false }) { Text(stringResource(android.R.string.cancel)) } },
+        )
+    }
+
+    val others = state.otherFeeds
+    if (adopting && others != null) {
+        val all = remember(others) { others.flatMap { it.urls }.distinct() }
+        var chosen by remember(others) { mutableStateOf(all.toSet()) }
+        AlertDialog(
+            onDismissRequest = { adopting = false },
+            title = { Text(stringResource(R.string.device_sync_adopt)) },
+            text = {
+                LazyColumn {
+                    others.forEach { device ->
+                        item(key = "device-${device.deviceId}") {
+                            Text(device.caption, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                        }
+                        items(device.urls, key = { "${device.deviceId}-$it" }) { url ->
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .toggleable(value = url in chosen, role = Role.Checkbox) { on -> chosen = if (on) chosen + url else chosen - url },
+                            ) {
+                                Checkbox(checked = url in chosen, onCheckedChange = null)
+                                Text(url.substringAfter("://"), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 8.dp))
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = chosen.isNotEmpty(),
+                    onClick = {
+                        adopting = false
+                        viewModel.adopt(chosen)
+                    },
+                ) { Text(stringResource(R.string.device_sync_adopt_action)) }
+            },
+            dismissButton = { TextButton(onClick = { adopting = false }) { Text(stringResource(android.R.string.cancel)) } },
+        )
+    }
+}
+
+@Composable
+private fun statusText(status: ChannelStatus?, syncing: Boolean): String {
+    val now = System.currentTimeMillis()
+    return when {
+        syncing -> stringResource(R.string.device_sync_running)
+        status == null || (status.lastSuccessAt == 0L && !status.failing) -> stringResource(R.string.device_sync_never)
+        status.authRejected -> stringResource(R.string.device_sync_error_credentials)
+        status.failing -> stringResource(R.string.device_sync_failed, relativeAge(now - status.lastErrorAt))
+        now - status.lastSuccessAt < MINUTE_MS -> stringResource(R.string.server_synced_just_now)
+        else -> stringResource(R.string.server_last_sync, relativeAge(now - status.lastSuccessAt))
+    }
+}
+
+/** The form for connecting a gpodder or Nextcloud account. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun GpodderConnectScreen(
+    onBack: () -> Unit,
+    onDone: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: DeviceSyncViewModel = hiltViewModel(),
+) {
+    val connectState by viewModel.connectState.collectAsStateWithLifecycle()
+    var kind by rememberSaveable { mutableStateOf(GpodderKind.GPODDER_NET) }
+    var address by rememberSaveable { mutableStateOf("") }
+    var username by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    var allowHttp by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(connectState) {
+        if (connectState == GpodderConnectState.Connected) {
+            viewModel.resetConnect()
+            onDone()
+        }
+    }
+    LaunchedEffect(kind, address, username, password) { if (connectState is GpodderConnectState.Failed) viewModel.resetConnect() }
+
+    val isHttp = kind != GpodderKind.GPODDER_NET && address.trim().startsWith("http://", ignoreCase = true)
+    val connecting = connectState == GpodderConnectState.Connecting
+    val canConnect = !connecting && username.isNotBlank() && password.isNotEmpty() &&
+        (kind == GpodderKind.GPODDER_NET || address.isNotBlank()) && (!isHttp || allowHttp)
+    val connect = { if (canConnect) viewModel.connect(kind, address, username, password) }
+
+    Column(modifier.fillMaxSize().readableWidth().imePadding()) {
+        TopAppBar(title = { Text(stringResource(R.string.device_sync_connect)) }, navigationIcon = { BackButton(onBack) })
+        if (connecting) LinearProgressIndicator(Modifier.fillMaxWidth())
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(16.dp)) {
+            Column(Modifier.selectableGroup()) {
+                GpodderKind.entries.forEach { option ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .selectable(selected = kind == option, role = Role.RadioButton, onClick = { kind = option }),
+                    ) {
+                        RadioButton(selected = kind == option, onClick = null)
+                        Text(stringResource(option.label), modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+            if (kind == GpodderKind.GPODDER_NET) {
+                Text(
+                    stringResource(R.string.device_sync_gpodder_net_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(vertical = 8.dp),
+                )
+            } else {
+                OutlinedTextField(
+                    value = address,
+                    onValueChange = { address = it },
+                    label = { Text(stringResource(R.string.device_sync_address)) },
+                    placeholder = { Text(if (kind.dialect == GpodderDialect.NEXTCLOUD) "https://cloud.example.org" else "https://sync.example.org") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                )
+            }
+            OutlinedTextField(
+                value = username,
+                onValueChange = { username = it },
+                label = { Text(stringResource(R.string.device_sync_username)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            )
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                label = {
+                    Text(stringResource(if (kind == GpodderKind.NEXTCLOUD) R.string.device_sync_app_password else R.string.device_sync_password))
+                },
+                supportingText = if (kind == GpodderKind.NEXTCLOUD) {
+                    { Text(stringResource(R.string.device_sync_app_password_summary)) }
+                } else {
+                    null
+                },
+                singleLine = true,
+                visualTransformation = passwordTransformation(passwordVisible),
+                trailingIcon = { PasswordVisibilityToggle(passwordVisible) { passwordVisible = !passwordVisible } },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { connect() }),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            )
+            if (isHttp) {
+                Text(
+                    stringResource(R.string.device_sync_http_warning),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .toggleable(value = allowHttp, role = Role.Checkbox, onValueChange = { allowHttp = it }),
+                ) {
+                    Checkbox(checked = allowHttp, onCheckedChange = null)
+                    Text(stringResource(R.string.add_server_allow_http), modifier = Modifier.padding(start = 8.dp))
+                }
+            }
+            (connectState as? GpodderConnectState.Failed)?.let {
+                Text(
+                    stringResource(it.message),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+            Button(onClick = connect, enabled = canConnect, modifier = Modifier.padding(top = 16.dp).align(Alignment.End)) {
+                Text(stringResource(R.string.device_sync_connect_action))
+            }
+        }
+    }
+}
+
+private val GpodderKind.label: Int
+    get() = when (this) {
+        GpodderKind.GPODDER_NET -> R.string.device_sync_kind_gpodder_net
+        GpodderKind.GPODDER -> R.string.device_sync_kind_gpodder
+        GpodderKind.NEXTCLOUD -> R.string.device_sync_kind_nextcloud
+    }

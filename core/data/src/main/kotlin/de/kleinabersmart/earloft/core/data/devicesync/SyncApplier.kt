@@ -29,7 +29,7 @@ data class AdoptResult(
 )
 
 /**
- * Brings the states of other devices and channels into this device (`ideas/sync_konzept.md` 2.5): what wins ([SyncMerge]) goes
+ * Brings the states of other devices and channels into this device (`sync_konzept.md` 2.5): what wins ([SyncMerge]) goes
  * into the ledger first, marked as pending, then into the tables; whatever has no place yet (subscription not fetched, episode not
  * in the feed yet) stays pending and is retried ([retryPending]). Callers hold [SyncLedger.lock] and have just recorded this
  * device's own changes ([SyncLedger.refreshLocked]), so nothing local is overwritten unrecorded.

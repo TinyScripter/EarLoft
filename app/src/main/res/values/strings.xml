@@ -1405,4 +1405,43 @@
     <string name="color_pink">Pink</string>
     <string name="color_neutral">Black, grey, white</string>
     <string name="color_none">No color yet</string>
+
+    <!-- Device sync (sync_konzept.md) -->
+    <string name="device_sync_kind_gpodder_net" translatable="false">gpodder.net</string>
+    <string name="device_sync_kind_nextcloud" translatable="false">Nextcloud (GPodder Sync)</string>
+    <string name="settings_device_sync">Sync between devices</string>
+    <string name="settings_device_sync_summary">Subscriptions and listening progress via a gpodder or Nextcloud server</string>
+    <string name="device_sync_intro">With a gpodder or Nextcloud server, your subscriptions and the listening progress of episodes stay the same on your devices and in other podcast apps that support it. Settings of subscriptions, stars, bookmarks and the queue stay on this device. Passwords never leave it.</string>
+    <string name="device_sync_connect">Connect server</string>
+    <string name="device_sync_connect_summary">gpodder.net, your own gpodder server or Nextcloud</string>
+    <string name="device_sync_kind_gpodder">Your own gpodder server (e.g. oPodSync)</string>
+    <string name="device_sync_gpodder_net_hint">gpodder.net is a free service that may be limited or ended at any time. A server of your own is more reliable.</string>
+    <string name="device_sync_address">Server address</string>
+    <string name="device_sync_username">User name</string>
+    <string name="device_sync_password">Password</string>
+    <string name="device_sync_app_password">App password</string>
+    <string name="device_sync_app_password_summary">Create one in Nextcloud under Settings → Security</string>
+    <string name="device_sync_http_warning">Unencrypted connection: user name, password and your subscriptions are transmitted in readable form. Only use this on your own home network.</string>
+    <string name="device_sync_connect_action">Connect</string>
+    <string name="device_sync_error_credentials">The server rejected the user name or password.</string>
+    <string name="device_sync_error_unreachable">The server could not be reached.</string>
+    <string name="device_sync_error_not_server">There is no sync server at this address.</string>
+    <string name="device_sync_error_address">The address is not valid.</string>
+    <string name="device_sync_account">%1$s on %2$s</string>
+    <string name="device_sync_device">Appears there as %1$s</string>
+    <string name="device_sync_now">Sync now</string>
+    <string name="device_sync_running">Syncing…</string>
+    <string name="device_sync_never">Not synced yet</string>
+    <string name="device_sync_failed">Last attempt failed %1$s</string>
+    <string name="device_sync_done">Synced</string>
+    <string name="device_sync_failed_short">Sync failed</string>
+    <string name="device_sync_adopt">Subscriptions of other devices</string>
+    <string name="device_sync_adopt_action">Subscribe</string>
+    <string name="device_sync_disconnect">Disconnect</string>
+    <string name="device_sync_disconnect_summary">Subscriptions and progress stay here and on the server</string>
+    <string name="device_sync_disconnect_confirm">Disconnect from %1$s? Nothing is deleted.</string>
+    <plurals name="device_sync_adopt_summary">
+        <item quantity="one">%1$d subscription not on this device yet</item>
+        <item quantity="other">%1$d subscriptions not on this device yet</item>
+    </plurals>
 </resources>

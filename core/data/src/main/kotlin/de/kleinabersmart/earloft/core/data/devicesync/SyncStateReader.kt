@@ -15,7 +15,7 @@ import javax.inject.Singleton
 data class LocalItem(val payload: String, val changedAt: Long?)
 
 /**
- * Everything of this device that syncs, by cross-device key (`ideas/sync_konzept.md` 3), and the translation between local and
+ * Everything of this device that syncs, by cross-device key (`sync_konzept.md` 3), and the translation between local and
  * cross-device names of subscriptions and servers.
  */
 class LocalSyncState(

@@ -1,0 +1,91 @@
+package de.kleinabersmart.earloft.core.data.devicesync
+
+import de.kleinabersmart.earloft.core.network.gpodder.GpodderApi
+import de.kleinabersmart.earloft.core.network.gpodder.GpodderDialect
+import de.kleinabersmart.earloft.core.network.gpodder.GpodderServer
+import de.kleinabersmart.earloft.core.network.podcast.normalizeFeedUrl
+import kotlinx.coroutines.sync.withLock
+import okhttp3.HttpUrl
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** Subscriptions of another device of the gpodder account that are not here. */
+data class OtherDeviceFeeds(val deviceId: String, val caption: String, val urls: List<String>)
+
+/** Connecting and disconnecting a gpodder or Nextcloud account (`sync_konzept.md` 5.2, 6). */
+@Singleton
+class GpodderConnection @Inject constructor(
+    private val api: GpodderApi,
+    private val settings: DeviceSyncSettings,
+    private val identity: DeviceIdentity,
+    private val engine: SyncEngine,
+    private val channel: GpodderChannel,
+    private val applier: SyncApplier,
+    private val ledger: SyncLedger,
+    private val reader: SyncStateReader,
+    private val clock: ClockOffset,
+) {
+    /** This installation on the server: `earloft-` and 8 characters of its ID (allowed: letters, digits, `.`, `-`, `_`). */
+    val deviceId: String get() = DEVICE_PREFIX + identity.deviceId.take(8)
+
+    val deviceCaption: String get() = "EarLoft (${identity.deviceName})"
+
+    /**
+     * Checks address and credentials, registers this device (gpodder API v2) and stores the account. The next exchange is a first
+     * one. [address] without scheme means HTTPS. @throws java.io.IOException (`HttpStatusException` 401: wrong credentials).
+     */
+    suspend fun connect(dialect: GpodderDialect, address: String, username: String, password: String) {
+        val baseUrl = baseUrlOf(address) ?: throw IllegalArgumentException("Invalid address")
+        val server = GpodderServer(dialect, baseUrl, username.trim(), password, onServerTime = clock::sample)
+        api.checkLogin(server)
+        api.updateDevice(server, deviceId, deviceCaption)
+        engine.forget(channel)
+        settings.setGpodder(GpodderAccount(dialect, baseUrl.toString(), username.trim(), deviceId), password)
+    }
+
+    suspend fun disconnect() {
+        engine.forget(channel)
+        settings.clearGpodder()
+    }
+
+    /**
+     * The subscriptions of the account's other devices that this device doesn't have (gpodder API v2; Nextcloud has subscriptions per
+     * account, they come with the first exchange anyway).
+     */
+    suspend fun otherDevicesFeeds(): List<OtherDeviceFeeds> {
+        val (server, account) = channel.server()
+        if (server.dialect != GpodderDialect.GPODDER) return emptyList()
+        val here = reader.names().feedIds.keys
+        return api.devices(server).filter { it.id != account.deviceId && it.subscriptions > 0 }.mapNotNull { device ->
+            val urls = api.subscriptionChanges(server, device.id, since = 0).add.filter { SyncKeys.feedKey(it) !in here }
+            urls.takeIf { it.isNotEmpty() }?.let { OtherDeviceFeeds(device.id, device.caption.ifBlank { device.id }, it.distinct()) }
+        }
+    }
+
+    /** Subscribes to [urls] (taken over from other devices); they go to the server with the next exchange. */
+    suspend fun adopt(urls: Collection<String>): AdoptResult = ledger.lock.withLock {
+        ledger.refreshLocked()
+        val now = clock.now()
+        val records = urls.distinct().map { url ->
+            SyncRecord(SyncKind.FEED, SyncKeys.feedKey(url), now, false, ADOPTED_ORIGIN, FeedPayload.serializer().encode(FeedPayload(url)))
+        }
+        applier.adopt(records, applyDeletions = false)
+    }
+
+    companion object {
+        const val DEVICE_PREFIX = "earloft-"
+
+        /** Origin of subscriptions taken over by hand: unlike [GpodderChannel.ID], they are sent to the server. */
+        const val ADOPTED_ORIGIN = "adopted"
+
+        const val GPODDER_NET = "https://gpodder.net/"
+
+        /** The base address with a trailing slash; without scheme HTTPS. */
+        fun baseUrlOf(address: String): HttpUrl? {
+            val url = normalizeFeedUrl(address) ?: return null
+            return url.newBuilder().query(null).fragment(null).build().let { u ->
+                if (u.encodedPath.endsWith("/")) u else u.newBuilder().addPathSegment("").build()
+            }
+        }
+    }
+}

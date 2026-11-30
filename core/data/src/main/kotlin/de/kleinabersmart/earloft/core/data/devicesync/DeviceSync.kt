@@ -1,0 +1,180 @@
+package de.kleinabersmart.earloft.core.data.devicesync
+
+import android.content.Context
+import android.util.Log
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import de.kleinabersmart.earloft.core.data.di.ApplicationScope
+import de.kleinabersmart.earloft.core.data.podcast.episodeQueueDataStore
+import de.kleinabersmart.earloft.core.data.spoken.BookProgressSync
+import de.kleinabersmart.earloft.core.data.work.ensurePeriodicWork
+import de.kleinabersmart.earloft.core.database.EarLoftDatabase
+import de.kleinabersmart.earloft.core.database.dao.DeviceSyncDao
+import de.kleinabersmart.earloft.core.database.entity.SyncCursorEntity
+import de.kleinabersmart.earloft.core.network.isAuthRejection
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.launch
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * When the device sync runs (`sync_konzept.md` 2.7): when the app is opened, shortly after an episode or book was paused or
+ * stopped, a little later after other changes (subscriptions, stars, bookmarks, the queue, new episodes from a feed sync), and every
+ * few hours. Only with a connected channel; the work needs a network and backs off on errors.
+ */
+@Singleton
+class DeviceSync @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    private val engine: SyncEngine,
+    private val gpodder: GpodderChannel,
+    private val ledger: SyncLedger,
+    private val dao: DeviceSyncDao,
+    private val settings: DeviceSyncSettings,
+    private val progressSync: BookProgressSync,
+    private val database: EarLoftDatabase,
+    @param:ApplicationScope private val scope: CoroutineScope,
+) {
+    private val started = AtomicBoolean(false)
+
+    private val channels: List<SyncChannel> get() = listOf(gpodder)
+
+    /** State of the gpodder channel: last success and error; `null` before the first exchange. */
+    val gpodderStatus: Flow<ChannelStatus?> get() = dao.observeCursor(GpodderChannel.ID).map { it?.toStatus() }
+
+    @OptIn(FlowPreview::class)
+    fun start() {
+        if (!started.compareAndSet(false, true)) return
+        scope.launch {
+            settings.gpodder.map { it != null }.distinctUntilChanged().collect { connected -> schedulePeriodic(connected) }
+        }
+        // Paused or stopped: the other devices should know soon.
+        scope.launch { progressSync.held.collect { schedule(SOON_WORK, SOON_DELAY_S) } }
+        scope.launch {
+            // Not book_progress: it changes every 15 s while playing; pausing covers it.
+            merge(
+                database.invalidationTracker.createFlow(*CHANGE_TABLES, emitInitialState = false),
+                context.episodeQueueDataStore.data.drop(1),
+            ).debounce(CHANGE_DEBOUNCE_MS).collect { schedule(LATER_WORK, LATER_DELAY_S) }
+        }
+    }
+
+    /** The app was opened. */
+    fun onAppOpened() = schedule(SOON_WORK, 0)
+
+    /**
+     * Exchanges with every connected channel, one after the other. `true` if all succeeded; throws nothing but cancellation. Wrong
+     * credentials count as done: retrying wouldn't help, the status shows the error.
+     */
+    suspend fun runAll(): Boolean {
+        var ok = true
+        for (channel in channels) {
+            if (!channel.isConnected()) continue
+            try {
+                engine.run(channel)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "${channel.id} failed", e)
+                if (!e.isAuthRejection && e is IOException) ok = false
+            }
+        }
+        try {
+            ledger.prune()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Pruning failed", e)
+        }
+        return ok
+    }
+
+    private fun schedule(name: String, delaySeconds: Long) {
+        scope.launch {
+            if (channels.none { it.isConnected() }) return@launch
+            val request = OneTimeWorkRequestBuilder<DeviceSyncWorker>()
+                .setInitialDelay(delaySeconds, TimeUnit.SECONDS)
+                .setConstraints(NETWORK)
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 60, TimeUnit.SECONDS)
+                .build()
+            // A waiting run stays; it will include this change as well.
+            WorkManager.getInstance(context).enqueueUniqueWork(name, ExistingWorkPolicy.KEEP, request)
+        }
+    }
+
+    private suspend fun schedulePeriodic(connected: Boolean) {
+        val manager = WorkManager.getInstance(context)
+        if (connected) {
+            manager.ensurePeriodicWork(PERIODIC_WORK, DeviceSyncWorker::class.java, PERIODIC_HOURS, TimeUnit.HOURS, NETWORK)
+        } else {
+            manager.cancelUniqueWork(PERIODIC_WORK)
+        }
+    }
+
+    private companion object {
+        const val TAG = "DeviceSync"
+        const val SOON_WORK = "device-sync-soon"
+        const val LATER_WORK = "device-sync-later"
+        const val PERIODIC_WORK = "device-sync-periodic"
+        const val SOON_DELAY_S = 30L
+        const val LATER_DELAY_S = 120L
+        const val PERIODIC_HOURS = 6L
+        const val CHANGE_DEBOUNCE_MS = 2_000L
+        val CHANGE_TABLES = arrayOf("podcast_feeds", "books", "bookmarks")
+        val NETWORK: Constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+    }
+}
+
+/** The last exchange of a channel: when it last succeeded and, if the last one failed, why (ms, device clock). */
+data class ChannelStatus(val lastSuccessAt: Long, val lastError: String?, val lastErrorAt: Long) {
+    val failing: Boolean get() = lastError != null && lastErrorAt >= lastSuccessAt
+
+    /** The server rejected the credentials. */
+    val authRejected: Boolean get() = failing && lastError == SyncEngine.ERROR_AUTH
+}
+
+private fun SyncCursorEntity.toStatus() = ChannelStatus(lastSuccessAt, lastError, lastErrorAt)
+
+/** Runs [DeviceSync.runAll]; retries a few times when a server or the network failed. */
+class DeviceSyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+
+    override suspend fun doWork(): Result {
+        val sync = EntryPointAccessors.fromApplication(applicationContext, DeviceSyncEntryPoint::class.java).deviceSync()
+        return when {
+            sync.runAll() -> Result.success()
+            runAttemptCount + 1 < MAX_ATTEMPTS -> Result.retry()
+            else -> Result.success()
+        }
+    }
+
+    @EntryPoint
+    @InstallIn(SingletonComponent::class)
+    internal interface DeviceSyncEntryPoint {
+        fun deviceSync(): DeviceSync
+    }
+
+    private companion object {
+        const val MAX_ATTEMPTS = 6
+    }
+}

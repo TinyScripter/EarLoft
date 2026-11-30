@@ -128,6 +128,10 @@ import de.kleinabersmart.earloft.navigation.SettingsPodcastsRoute
 import de.kleinabersmart.earloft.navigation.SettingsRoute
 import de.kleinabersmart.earloft.navigation.SetupRoute
 import de.kleinabersmart.earloft.navigation.WatchSettingsRoute
+import de.kleinabersmart.earloft.navigation.DeviceSyncRoute
+import de.kleinabersmart.earloft.navigation.GpodderConnectRoute
+import de.kleinabersmart.earloft.ui.settings.DeviceSyncScreen
+import de.kleinabersmart.earloft.ui.settings.GpodderConnectScreen
 import de.kleinabersmart.earloft.navigation.TOP_LEVEL_ROUTES
 import de.kleinabersmart.earloft.navigation.TopLevelDestination
 import de.kleinabersmart.earloft.navigation.isFullScreenPlayer
@@ -571,8 +575,15 @@ fun EarLoftApp(
             GeneralSettingsScreen(
                 onBack = { navigator.goBack(route) },
                 onOpenDownloads = { navigator.navigate(DownloadsRoute) },
+                onOpenDeviceSync = { navigator.navigate(DeviceSyncRoute) },
                 onOpenSetup = navigator::showSetup,
             )
+        }
+        entry<DeviceSyncRoute>(metadata = detailPane()) { route ->
+            DeviceSyncScreen(onBack = { navigator.goBack(route) }, onConnect = { navigator.navigate(GpodderConnectRoute) })
+        }
+        entry<GpodderConnectRoute>(metadata = detailPane()) { route ->
+            GpodderConnectScreen(onBack = { navigator.goBack(route) }, onDone = { navigator.goBack(route) })
         }
         entry<SettingsMusicRoute>(metadata = detailPane()) { route ->
             MusicSettingsScreen(

@@ -1393,4 +1393,41 @@
     <string name="color_pink">Lyserød</string>
     <string name="color_neutral">Sort, grå, hvid</string>
     <string name="color_none">Endnu uden farve</string>
+
+    <!-- Device sync (sync_konzept.md) -->
+    <string name="settings_device_sync">Synkronisering mellem enheder</string>
+    <string name="settings_device_sync_summary">Abonnementer og lyttefremskridt via en gpodder- eller Nextcloud-server</string>
+    <string name="device_sync_intro">Med en gpodder- eller Nextcloud-server forbliver dine abonnementer og lyttefremskridtet for afsnit de samme på dine enheder og i andre podcastapps, der understøtter det. Indstillinger for abonnementer, stjerner, bogmærker og køen bliver på denne enhed. Adgangskoder forlader den aldrig.</string>
+    <string name="device_sync_connect">Forbind server</string>
+    <string name="device_sync_connect_summary">gpodder.net, din egen gpodder-server eller Nextcloud</string>
+    <string name="device_sync_kind_gpodder">Egen gpodder-server (f.eks. oPodSync)</string>
+    <string name="device_sync_gpodder_net_hint">gpodder.net er en gratis tjeneste, der når som helst kan blive begrænset eller lukket. En egen server er mere pålidelig.</string>
+    <string name="device_sync_address">Serveradresse</string>
+    <string name="device_sync_username">Brugernavn</string>
+    <string name="device_sync_password">Adgangskode</string>
+    <string name="device_sync_app_password">App-adgangskode</string>
+    <string name="device_sync_app_password_summary">Opret en i Nextcloud under Indstillinger → Sikkerhed</string>
+    <string name="device_sync_http_warning">Ukrypteret forbindelse: brugernavn, adgangskode og dine abonnementer sendes i læsbar form. Brug kun dette på dit eget hjemmenetværk.</string>
+    <string name="device_sync_connect_action">Forbind</string>
+    <string name="device_sync_error_credentials">Serveren afviste brugernavnet eller adgangskoden.</string>
+    <string name="device_sync_error_unreachable">Serveren kunne ikke nås.</string>
+    <string name="device_sync_error_not_server">Der er ingen synkroniseringsserver på denne adresse.</string>
+    <string name="device_sync_error_address">Adressen er ugyldig.</string>
+    <string name="device_sync_account">%1$s på %2$s</string>
+    <string name="device_sync_device">Vises der som %1$s</string>
+    <string name="device_sync_now">Synkroniser nu</string>
+    <string name="device_sync_running">Synkroniserer…</string>
+    <string name="device_sync_never">Ikke synkroniseret endnu</string>
+    <string name="device_sync_failed">Sidste forsøg mislykkedes %1$s</string>
+    <string name="device_sync_done">Synkroniseret</string>
+    <string name="device_sync_failed_short">Synkronisering mislykkedes</string>
+    <string name="device_sync_adopt">Abonnementer fra andre enheder</string>
+    <string name="device_sync_adopt_action">Abonner</string>
+    <string name="device_sync_disconnect">Afbryd forbindelsen</string>
+    <string name="device_sync_disconnect_summary">Abonnementer og fremskridt bliver her og på serveren</string>
+    <string name="device_sync_disconnect_confirm">Afbryd forbindelsen til %1$s? Intet bliver slettet.</string>
+    <plurals name="device_sync_adopt_summary">
+        <item quantity="one">%1$d abonnement, der mangler her</item>
+        <item quantity="other">%1$d abonnementer, der mangler her</item>
+    </plurals>
 </resources>

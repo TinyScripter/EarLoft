@@ -9,7 +9,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * This installation in the device sync (`ideas/sync_konzept.md` 4.2): a random ID, created once, in `noBackupFilesDir`. A restored
+ * This installation in the device sync (`sync_konzept.md` 4.2): a random ID, created once, in `noBackupFilesDir`. A restored
  * installation gets a new one; otherwise it would write on as the old device.
  */
 @Singleton

@@ -2,7 +2,7 @@ package de.kleinabersmart.earloft.core.data.devicesync
 
 import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
 
-/** The rule for two states of the same key (`ideas/sync_konzept.md` 2.3). */
+/** The rule for two states of the same key (`sync_konzept.md` 2.3). */
 object SyncMerge {
 
     /** Tombstones are forgotten after this; a device offline for longer brings removed things back. */

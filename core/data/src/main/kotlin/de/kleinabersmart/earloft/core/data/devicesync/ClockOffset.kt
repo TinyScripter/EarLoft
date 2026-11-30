@@ -5,7 +5,7 @@ import javax.inject.Singleton
 import kotlin.math.abs
 
 /**
- * How far this device's clock is off (`ideas/sync_konzept.md` 2.4): "the newer state wins" only works if the devices agree on
+ * How far this device's clock is off (`sync_konzept.md` 2.4): "the newer state wins" only works if the devices agree on
  * the time. Every answer of a sync server brings its time (`Date` header, whole seconds); the median of the last [WINDOW]
  * samples is the offset, so a single slow answer doesn't move it. Times of this device that go into the ledger are corrected by
  * it ([correct]).

@@ -6,7 +6,7 @@ import de.kleinabersmart.earloft.core.network.podcast.splitCredentials
 import okhttp3.HttpUrl
 
 /**
- * Keys that are the same on every device (`ideas/sync_konzept.md` 3). Locally, subscriptions and Audiobookshelf servers have
+ * Keys that are the same on every device (`sync_konzept.md` 3). Locally, subscriptions and Audiobookshelf servers have
  * random IDs; in the sync they are named by their address instead.
  *
  * A book or episode lives in a *scope*: a subscription (`feed` + [feedKey]), the books from ARD Sounds (`ard`) or an

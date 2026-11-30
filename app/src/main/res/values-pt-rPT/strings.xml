@@ -1460,4 +1460,42 @@
     <string name="color_pink">Rosa</string>
     <string name="color_neutral">Preto, cinzento, branco</string>
     <string name="color_none">Ainda sem cor</string>
+
+    <!-- Device sync (sync_konzept.md) -->
+    <string name="settings_device_sync">Sincronização entre dispositivos</string>
+    <string name="settings_device_sync_summary">Subscrições e progresso de audição através de um servidor gpodder ou Nextcloud</string>
+    <string name="device_sync_intro">Com um servidor gpodder ou Nextcloud, as suas subscrições e o progresso de audição dos episódios ficam iguais nos seus dispositivos e noutras apps de podcasts compatíveis. As definições das subscrições, as estrelas, os marcadores e a fila ficam neste dispositivo. As palavras-passe nunca saem dele.</string>
+    <string name="device_sync_connect">Ligar servidor</string>
+    <string name="device_sync_connect_summary">gpodder.net, o seu próprio servidor gpodder ou Nextcloud</string>
+    <string name="device_sync_kind_gpodder">O seu próprio servidor gpodder (p. ex., oPodSync)</string>
+    <string name="device_sync_gpodder_net_hint">O gpodder.net é um serviço gratuito que pode ser limitado ou encerrado a qualquer momento. Um servidor próprio é mais fiável.</string>
+    <string name="device_sync_address">Endereço do servidor</string>
+    <string name="device_sync_username">Nome de utilizador</string>
+    <string name="device_sync_password">Palavra-passe</string>
+    <string name="device_sync_app_password">Palavra-passe de aplicação</string>
+    <string name="device_sync_app_password_summary">Crie uma no Nextcloud em Definições → Segurança</string>
+    <string name="device_sync_http_warning">Ligação sem encriptação: o nome de utilizador, a palavra-passe e as suas subscrições são transmitidos de forma legível. Utilize apenas na sua própria rede doméstica.</string>
+    <string name="device_sync_connect_action">Ligar</string>
+    <string name="device_sync_error_credentials">O servidor recusou o nome de utilizador ou a palavra-passe.</string>
+    <string name="device_sync_error_unreachable">Não foi possível aceder ao servidor.</string>
+    <string name="device_sync_error_not_server">Não existe nenhum servidor de sincronização neste endereço.</string>
+    <string name="device_sync_error_address">O endereço não é válido.</string>
+    <string name="device_sync_account">%1$s em %2$s</string>
+    <string name="device_sync_device">Aparece lá como %1$s</string>
+    <string name="device_sync_now">Sincronizar agora</string>
+    <string name="device_sync_running">A sincronizar…</string>
+    <string name="device_sync_never">Ainda não sincronizado</string>
+    <string name="device_sync_failed">A última tentativa falhou %1$s</string>
+    <string name="device_sync_done">Sincronizado</string>
+    <string name="device_sync_failed_short">Falha na sincronização</string>
+    <string name="device_sync_adopt">Subscrições de outros dispositivos</string>
+    <string name="device_sync_adopt_action">Subscrever</string>
+    <string name="device_sync_disconnect">Desligar</string>
+    <string name="device_sync_disconnect_summary">As subscrições e o progresso ficam aqui e no servidor</string>
+    <string name="device_sync_disconnect_confirm">Desligar de %1$s? Nada é eliminado.</string>
+    <plurals name="device_sync_adopt_summary">
+        <item quantity="one">%1$d subscrição que ainda não está aqui</item>
+        <item quantity="many">%1$d subscrições que ainda não estão aqui</item>
+        <item quantity="other">%1$d subscrições que ainda não estão aqui</item>
+    </plurals>
 </resources>

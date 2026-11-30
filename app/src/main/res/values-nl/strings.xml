@@ -1393,4 +1393,41 @@
     <string name="color_pink">Roze</string>
     <string name="color_neutral">Zwart, grijs, wit</string>
     <string name="color_none">Nog zonder kleur</string>
+
+    <!-- Device sync (sync_konzept.md) -->
+    <string name="settings_device_sync">Synchronisatie tussen apparaten</string>
+    <string name="settings_device_sync_summary">Abonnementen en luistervoortgang via een gpodder- of Nextcloud-server</string>
+    <string name="device_sync_intro">Met een gpodder- of Nextcloud-server blijven je abonnementen en de luistervoortgang van afleveringen gelijk op je apparaten en in andere podcastapps die dat ondersteunen. Instellingen van abonnementen, sterren, bladwijzers en de wachtrij blijven op dit apparaat. Wachtwoorden verlaten het nooit.</string>
+    <string name="device_sync_connect">Server verbinden</string>
+    <string name="device_sync_connect_summary">gpodder.net, je eigen gpodder-server of Nextcloud</string>
+    <string name="device_sync_kind_gpodder">Eigen gpodder-server (bijv. oPodSync)</string>
+    <string name="device_sync_gpodder_net_hint">gpodder.net is een gratis dienst die op elk moment beperkt of stopgezet kan worden. Een eigen server is betrouwbaarder.</string>
+    <string name="device_sync_address">Serveradres</string>
+    <string name="device_sync_username">Gebruikersnaam</string>
+    <string name="device_sync_password">Wachtwoord</string>
+    <string name="device_sync_app_password">App-wachtwoord</string>
+    <string name="device_sync_app_password_summary">Maak er een aan in Nextcloud onder Instellingen → Beveiliging</string>
+    <string name="device_sync_http_warning">Onversleutelde verbinding: gebruikersnaam, wachtwoord en je abonnementen worden leesbaar verzonden. Gebruik dit alleen in je eigen thuisnetwerk.</string>
+    <string name="device_sync_connect_action">Verbinden</string>
+    <string name="device_sync_error_credentials">De server heeft de gebruikersnaam of het wachtwoord geweigerd.</string>
+    <string name="device_sync_error_unreachable">De server is niet bereikbaar.</string>
+    <string name="device_sync_error_not_server">Op dit adres is geen synchronisatieserver.</string>
+    <string name="device_sync_error_address">Het adres is ongeldig.</string>
+    <string name="device_sync_account">%1$s op %2$s</string>
+    <string name="device_sync_device">Daar zichtbaar als %1$s</string>
+    <string name="device_sync_now">Nu synchroniseren</string>
+    <string name="device_sync_running">Bezig met synchroniseren…</string>
+    <string name="device_sync_never">Nog niet gesynchroniseerd</string>
+    <string name="device_sync_failed">Laatste poging mislukt %1$s</string>
+    <string name="device_sync_done">Gesynchroniseerd</string>
+    <string name="device_sync_failed_short">Synchronisatie mislukt</string>
+    <string name="device_sync_adopt">Abonnementen van andere apparaten</string>
+    <string name="device_sync_adopt_action">Abonneren</string>
+    <string name="device_sync_disconnect">Ontkoppelen</string>
+    <string name="device_sync_disconnect_summary">Abonnementen en voortgang blijven hier en op de server</string>
+    <string name="device_sync_disconnect_confirm">Ontkoppelen van %1$s? Er wordt niets verwijderd.</string>
+    <plurals name="device_sync_adopt_summary">
+        <item quantity="one">%1$d abonnement dat hier nog ontbreekt</item>
+        <item quantity="other">%1$d abonnementen die hier nog ontbreken</item>
+    </plurals>
 </resources>

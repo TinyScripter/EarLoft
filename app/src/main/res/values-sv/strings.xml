@@ -1393,4 +1393,41 @@
     <string name="color_pink">Rosa</string>
     <string name="color_neutral">Svart, grå, vit</string>
     <string name="color_none">Ännu utan färg</string>
+
+    <!-- Device sync (sync_konzept.md) -->
+    <string name="settings_device_sync">Synkronisering mellan enheter</string>
+    <string name="settings_device_sync_summary">Prenumerationer och lyssningsförlopp via en gpodder- eller Nextcloud-server</string>
+    <string name="device_sync_intro">Med en gpodder- eller Nextcloud-server förblir dina prenumerationer och lyssningsförloppet för avsnitt desamma på dina enheter och i andra poddappar som stöder det. Inställningar för prenumerationer, stjärnor, bokmärken och kön stannar på den här enheten. Lösenord lämnar den aldrig.</string>
+    <string name="device_sync_connect">Anslut server</string>
+    <string name="device_sync_connect_summary">gpodder.net, din egen gpodder-server eller Nextcloud</string>
+    <string name="device_sync_kind_gpodder">Egen gpodder-server (t.ex. oPodSync)</string>
+    <string name="device_sync_gpodder_net_hint">gpodder.net är en gratistjänst som när som helst kan begränsas eller läggas ned. En egen server är mer pålitlig.</string>
+    <string name="device_sync_address">Serveradress</string>
+    <string name="device_sync_username">Användarnamn</string>
+    <string name="device_sync_password">Lösenord</string>
+    <string name="device_sync_app_password">Applösenord</string>
+    <string name="device_sync_app_password_summary">Skapa ett i Nextcloud under Inställningar → Säkerhet</string>
+    <string name="device_sync_http_warning">Okrypterad anslutning: användarnamn, lösenord och dina prenumerationer skickas i läsbar form. Använd bara i ditt eget hemnätverk.</string>
+    <string name="device_sync_connect_action">Anslut</string>
+    <string name="device_sync_error_credentials">Servern avvisade användarnamnet eller lösenordet.</string>
+    <string name="device_sync_error_unreachable">Servern kunde inte nås.</string>
+    <string name="device_sync_error_not_server">Det finns ingen synkserver på den här adressen.</string>
+    <string name="device_sync_error_address">Adressen är ogiltig.</string>
+    <string name="device_sync_account">%1$s på %2$s</string>
+    <string name="device_sync_device">Visas där som %1$s</string>
+    <string name="device_sync_now">Synkronisera nu</string>
+    <string name="device_sync_running">Synkroniserar…</string>
+    <string name="device_sync_never">Inte synkroniserat ännu</string>
+    <string name="device_sync_failed">Senaste försöket misslyckades %1$s</string>
+    <string name="device_sync_done">Synkroniserat</string>
+    <string name="device_sync_failed_short">Synkroniseringen misslyckades</string>
+    <string name="device_sync_adopt">Prenumerationer från andra enheter</string>
+    <string name="device_sync_adopt_action">Prenumerera</string>
+    <string name="device_sync_disconnect">Koppla från</string>
+    <string name="device_sync_disconnect_summary">Prenumerationer och förlopp finns kvar här och på servern</string>
+    <string name="device_sync_disconnect_confirm">Koppla från %1$s? Inget tas bort.</string>
+    <plurals name="device_sync_adopt_summary">
+        <item quantity="one">%1$d prenumeration som saknas här</item>
+        <item quantity="other">%1$d prenumerationer som saknas här</item>
+    </plurals>
 </resources>

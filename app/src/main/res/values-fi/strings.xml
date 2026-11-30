@@ -1393,4 +1393,41 @@
     <string name="color_pink">Vaaleanpunainen</string>
     <string name="color_neutral">Musta, harmaa, valkoinen</string>
     <string name="color_none">Ei vielä väriä</string>
+
+    <!-- Device sync (sync_konzept.md) -->
+    <string name="settings_device_sync">Synkronointi laitteiden välillä</string>
+    <string name="settings_device_sync_summary">Tilaukset ja kuuntelun edistyminen gpodder- tai Nextcloud-palvelimen kautta</string>
+    <string name="device_sync_intro">gpodder- tai Nextcloud-palvelimen avulla tilauksesi ja jaksojen kuuntelun edistyminen pysyvät samoina laitteillasi ja muissa sitä tukevissa podcast-sovelluksissa. Tilausten asetukset, tähdet, kirjanmerkit ja jono jäävät tälle laitteelle. Salasanat eivät koskaan poistu siitä.</string>
+    <string name="device_sync_connect">Yhdistä palvelin</string>
+    <string name="device_sync_connect_summary">gpodder.net, oma gpodder-palvelin tai Nextcloud</string>
+    <string name="device_sync_kind_gpodder">Oma gpodder-palvelin (esim. oPodSync)</string>
+    <string name="device_sync_gpodder_net_hint">gpodder.net on ilmainen palvelu, jota voidaan rajoittaa tai joka voidaan lopettaa milloin tahansa. Oma palvelin on luotettavampi.</string>
+    <string name="device_sync_address">Palvelimen osoite</string>
+    <string name="device_sync_username">Käyttäjätunnus</string>
+    <string name="device_sync_password">Salasana</string>
+    <string name="device_sync_app_password">Sovellussalasana</string>
+    <string name="device_sync_app_password_summary">Luo se Nextcloudissa kohdassa Asetukset → Turvallisuus</string>
+    <string name="device_sync_http_warning">Salaamaton yhteys: käyttäjätunnus, salasana ja tilauksesi siirretään luettavassa muodossa. Käytä vain omassa kotiverkossasi.</string>
+    <string name="device_sync_connect_action">Yhdistä</string>
+    <string name="device_sync_error_credentials">Palvelin hylkäsi käyttäjätunnuksen tai salasanan.</string>
+    <string name="device_sync_error_unreachable">Palvelimeen ei saatu yhteyttä.</string>
+    <string name="device_sync_error_not_server">Tässä osoitteessa ei ole synkronointipalvelinta.</string>
+    <string name="device_sync_error_address">Osoite ei kelpaa.</string>
+    <string name="device_sync_account">%1$s palvelimella %2$s</string>
+    <string name="device_sync_device">Näkyy siellä nimellä %1$s</string>
+    <string name="device_sync_now">Synkronoi nyt</string>
+    <string name="device_sync_running">Synkronoidaan…</string>
+    <string name="device_sync_never">Ei vielä synkronoitu</string>
+    <string name="device_sync_failed">Viimeisin yritys epäonnistui %1$s</string>
+    <string name="device_sync_done">Synkronoitu</string>
+    <string name="device_sync_failed_short">Synkronointi epäonnistui</string>
+    <string name="device_sync_adopt">Muiden laitteiden tilaukset</string>
+    <string name="device_sync_adopt_action">Tilaa</string>
+    <string name="device_sync_disconnect">Katkaise yhteys</string>
+    <string name="device_sync_disconnect_summary">Tilaukset ja edistyminen säilyvät täällä ja palvelimella</string>
+    <string name="device_sync_disconnect_confirm">Katkaistaanko yhteys palvelimeen %1$s? Mitään ei poisteta.</string>
+    <plurals name="device_sync_adopt_summary">
+        <item quantity="one">%1$d tilaus, joka puuttuu täältä</item>
+        <item quantity="other">%1$d tilausta, jotka puuttuvat täältä</item>
+    </plurals>
 </resources>

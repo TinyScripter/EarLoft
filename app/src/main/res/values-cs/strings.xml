@@ -1527,4 +1527,43 @@
     <string name="color_pink">Růžová</string>
     <string name="color_neutral">Černá, šedá, bílá</string>
     <string name="color_none">Zatím bez barvy</string>
+
+    <!-- Device sync (sync_konzept.md) -->
+    <string name="settings_device_sync">Synchronizace mezi zařízeními</string>
+    <string name="settings_device_sync_summary">Odběry a postup poslechu přes server gpodder nebo Nextcloud</string>
+    <string name="device_sync_intro">Se serverem gpodder nebo Nextcloud zůstávají vaše odběry a postup poslechu epizod stejné na vašich zařízeních i v dalších podcastových aplikacích, které to podporují. Nastavení odběrů, hvězdičky, záložky a fronta zůstávají v tomto zařízení. Hesla ho nikdy neopustí.</string>
+    <string name="device_sync_connect">Připojit server</string>
+    <string name="device_sync_connect_summary">gpodder.net, vlastní server gpodder nebo Nextcloud</string>
+    <string name="device_sync_kind_gpodder">Vlastní server gpodder (např. oPodSync)</string>
+    <string name="device_sync_gpodder_net_hint">gpodder.net je bezplatná služba, kterou lze kdykoli omezit nebo ukončit. Vlastní server je spolehlivější.</string>
+    <string name="device_sync_address">Adresa serveru</string>
+    <string name="device_sync_username">Uživatelské jméno</string>
+    <string name="device_sync_password">Heslo</string>
+    <string name="device_sync_app_password">Heslo aplikace</string>
+    <string name="device_sync_app_password_summary">Vytvořte ho v Nextcloudu v Nastavení → Zabezpečení</string>
+    <string name="device_sync_http_warning">Nešifrované připojení: uživatelské jméno, heslo a vaše odběry se přenášejí v čitelné podobě. Používejte jen ve vlastní domácí síti.</string>
+    <string name="device_sync_connect_action">Připojit</string>
+    <string name="device_sync_error_credentials">Server odmítl uživatelské jméno nebo heslo.</string>
+    <string name="device_sync_error_unreachable">Server není dostupný.</string>
+    <string name="device_sync_error_not_server">Na této adrese není synchronizační server.</string>
+    <string name="device_sync_error_address">Adresa není platná.</string>
+    <string name="device_sync_account">%1$s na %2$s</string>
+    <string name="device_sync_device">Zobrazuje se tam jako %1$s</string>
+    <string name="device_sync_now">Synchronizovat nyní</string>
+    <string name="device_sync_running">Synchronizace…</string>
+    <string name="device_sync_never">Zatím nesynchronizováno</string>
+    <string name="device_sync_failed">Poslední pokus selhal %1$s</string>
+    <string name="device_sync_done">Synchronizováno</string>
+    <string name="device_sync_failed_short">Synchronizace selhala</string>
+    <string name="device_sync_adopt">Odběry z jiných zařízení</string>
+    <string name="device_sync_adopt_action">Odebírat</string>
+    <string name="device_sync_disconnect">Odpojit</string>
+    <string name="device_sync_disconnect_summary">Odběry a postup zůstanou zde i na serveru</string>
+    <string name="device_sync_disconnect_confirm">Odpojit od %1$s? Nic se nesmaže.</string>
+    <plurals name="device_sync_adopt_summary">
+        <item quantity="one">%1$d odběr, který tu zatím chybí</item>
+        <item quantity="few">%1$d odběry, které tu zatím chybí</item>
+        <item quantity="many">%1$d odběru, které tu zatím chybí</item>
+        <item quantity="other">%1$d odběrů, které tu zatím chybí</item>
+    </plurals>
 </resources>

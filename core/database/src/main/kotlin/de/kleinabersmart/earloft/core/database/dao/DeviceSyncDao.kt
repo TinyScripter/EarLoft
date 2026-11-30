@@ -8,7 +8,7 @@ import de.kleinabersmart.earloft.core.database.entity.SyncCursorEntity
 import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
 import kotlinx.coroutines.flow.Flow
 
-/** The sync ledger and the channels' progress (`ideas/sync_konzept.md` 2). */
+/** The sync ledger and the channels' progress (`sync_konzept.md` 2). */
 @Dao
 abstract class DeviceSyncDao {
 
@@ -49,7 +49,7 @@ abstract class DeviceSyncDao {
     @Query("DELETE FROM sync_records WHERE kind = :kind AND `key` = :key")
     abstract suspend fun delete(kind: String, key: String)
 
-    /** Tombstones older than [before] (`ideas/sync_konzept.md` 2.3). */
+    /** Tombstones older than [before] (`sync_konzept.md` 2.3). */
     @Query("DELETE FROM sync_records WHERE deleted = 1 AND changedAt < :before")
     abstract suspend fun deleteTombstonesBefore(before: Long): Int
 

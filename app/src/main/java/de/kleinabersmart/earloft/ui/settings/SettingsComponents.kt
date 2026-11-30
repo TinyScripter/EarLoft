@@ -380,13 +380,13 @@ internal fun AbsServerRow(
     }
 }
 
-private const val MINUTE_MS = 60_000L
+internal const val MINUTE_MS = 60_000L
 private const val HOUR_MS = 60 * MINUTE_MS
 private const val DAY_MS = 24 * HOUR_MS
 
 /** "5 minutes ago" – our own texts instead of `DateUtils`, which follows the system language. */
 @Composable
-private fun relativeAge(ageMs: Long): String = when {
+internal fun relativeAge(ageMs: Long): String = when {
     ageMs < HOUR_MS -> (ageMs / MINUTE_MS).toInt().let { pluralStringResource(R.plurals.age_minutes, it, it) }
     ageMs < DAY_MS -> (ageMs / HOUR_MS).toInt().let { pluralStringResource(R.plurals.age_hours, it, it) }
     else -> (ageMs / DAY_MS).toInt().let { pluralStringResource(R.plurals.age_days, it, it) }

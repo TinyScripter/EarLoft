@@ -1,4 +1,4 @@
-package de.kleinabersmart.earloft.core.playback
+package de.kleinabersmart.earloft.core.model
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

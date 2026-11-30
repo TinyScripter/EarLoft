@@ -9,7 +9,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The ledger of synced states (`ideas/sync_konzept.md` 2.2). [refresh] compares this device's state with `sync_records` and
+ * The ledger of synced states (`sync_konzept.md` 2.2). [refresh] compares this device's state with `sync_records` and
  * writes what changed, instead of every write path reporting its change: that way none can be forgotten (as with `user.db`,
  * review K9).
  *

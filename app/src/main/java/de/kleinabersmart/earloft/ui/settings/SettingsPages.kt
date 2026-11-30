@@ -159,6 +159,7 @@ fun transferMessageText(resources: Resources, message: TransferMessage): String 
 fun GeneralSettingsScreen(
     onBack: () -> Unit,
     onOpenDownloads: () -> Unit,
+    onOpenDeviceSync: () -> Unit,
     onOpenSetup: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -246,6 +247,17 @@ fun GeneralSettingsScreen(
 
         group("refresh", R.string.settings_section_refresh) {
             row("refresh-all") { RefreshRow(stringResource(R.string.settings_refresh_all), viewModel::refreshAll) }
+        }
+
+        group("device-sync", R.string.settings_device_sync) {
+            row("device-sync-open") {
+                ClickRow(
+                    title = stringResource(R.string.settings_device_sync),
+                    value = stringResource(R.string.settings_device_sync_summary),
+                    icon = DesignR.drawable.ic_sync,
+                    onClick = onOpenDeviceSync,
+                )
+            }
         }
 
         group("backup", R.string.settings_section_backup) {

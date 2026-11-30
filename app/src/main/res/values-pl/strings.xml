@@ -1527,4 +1527,43 @@
     <string name="color_pink">Różowy</string>
     <string name="color_neutral">Czarny, szary, biały</string>
     <string name="color_none">Jeszcze bez koloru</string>
+
+    <!-- Device sync (sync_konzept.md) -->
+    <string name="settings_device_sync">Synchronizacja między urządzeniami</string>
+    <string name="settings_device_sync_summary">Subskrypcje i postęp słuchania przez serwer gpodder lub Nextcloud</string>
+    <string name="device_sync_intro">Dzięki serwerowi gpodder lub Nextcloud Twoje subskrypcje i postęp słuchania odcinków są takie same na Twoich urządzeniach i w innych aplikacjach do podcastów, które to obsługują. Ustawienia subskrypcji, gwiazdki, zakładki i kolejka zostają na tym urządzeniu. Hasła nigdy go nie opuszczają.</string>
+    <string name="device_sync_connect">Połącz serwer</string>
+    <string name="device_sync_connect_summary">gpodder.net, własny serwer gpodder lub Nextcloud</string>
+    <string name="device_sync_kind_gpodder">Własny serwer gpodder (np. oPodSync)</string>
+    <string name="device_sync_gpodder_net_hint">gpodder.net to bezpłatna usługa, która w każdej chwili może zostać ograniczona lub wyłączona. Własny serwer jest bardziej niezawodny.</string>
+    <string name="device_sync_address">Adres serwera</string>
+    <string name="device_sync_username">Nazwa użytkownika</string>
+    <string name="device_sync_password">Hasło</string>
+    <string name="device_sync_app_password">Hasło aplikacji</string>
+    <string name="device_sync_app_password_summary">Utwórz je w Nextcloud w Ustawienia → Bezpieczeństwo</string>
+    <string name="device_sync_http_warning">Połączenie nieszyfrowane: nazwa użytkownika, hasło i Twoje subskrypcje są przesyłane w czytelnej postaci. Używaj tylko we własnej sieci domowej.</string>
+    <string name="device_sync_connect_action">Połącz</string>
+    <string name="device_sync_error_credentials">Serwer odrzucił nazwę użytkownika lub hasło.</string>
+    <string name="device_sync_error_unreachable">Nie udało się połączyć z serwerem.</string>
+    <string name="device_sync_error_not_server">Pod tym adresem nie ma serwera synchronizacji.</string>
+    <string name="device_sync_error_address">Adres jest nieprawidłowy.</string>
+    <string name="device_sync_account">%1$s na %2$s</string>
+    <string name="device_sync_device">Widoczne tam jako %1$s</string>
+    <string name="device_sync_now">Synchronizuj teraz</string>
+    <string name="device_sync_running">Synchronizowanie…</string>
+    <string name="device_sync_never">Jeszcze nie zsynchronizowano</string>
+    <string name="device_sync_failed">Ostatnia próba nieudana %1$s</string>
+    <string name="device_sync_done">Zsynchronizowano</string>
+    <string name="device_sync_failed_short">Synchronizacja nie powiodła się</string>
+    <string name="device_sync_adopt">Subskrypcje z innych urządzeń</string>
+    <string name="device_sync_adopt_action">Subskrybuj</string>
+    <string name="device_sync_disconnect">Rozłącz</string>
+    <string name="device_sync_disconnect_summary">Subskrypcje i postęp zostają tutaj i na serwerze</string>
+    <string name="device_sync_disconnect_confirm">Rozłączyć z %1$s? Nic nie zostanie usunięte.</string>
+    <plurals name="device_sync_adopt_summary">
+        <item quantity="one">%1$d subskrypcja, której tu jeszcze nie ma</item>
+        <item quantity="few">%1$d subskrypcje, których tu jeszcze nie ma</item>
+        <item quantity="many">%1$d subskrypcji, których tu jeszcze nie ma</item>
+        <item quantity="other">%1$d subskrypcji, których tu jeszcze nie ma</item>
+    </plurals>
 </resources>

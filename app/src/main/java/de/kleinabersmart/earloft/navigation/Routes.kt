@@ -206,6 +206,14 @@ data object SettingsAudiobooksRoute : NavKey
 @Serializable
 data object WatchSettingsRoute : NavKey
 
+/** Settings → General → Sync between devices. */
+@Serializable
+data object DeviceSyncRoute : NavKey
+
+/** Connecting a gpodder or Nextcloud account. */
+@Serializable
+data object GpodderConnectRoute : NavKey
+
 @Serializable
 data object AboutRoute : NavKey
 
