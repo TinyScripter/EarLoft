@@ -7,8 +7,12 @@
 #   bundle exec fastlane texts                    only the texts (title, short and full description)
 #   bundle exec fastlane screenshots              only the screenshots, phone and watch
 #   bundle exec fastlane submit_review            send the changes waiting in the Play Console for review
+#   bundle exec fastlane internal phone:<aab> wear:<aab>                 phone and watch bundles to the internal
+#                                                 testing tracks with their release notes, validation only
+#   bundle exec fastlane internal phone:<aab> wear:<aab> publish:true    really release them there
 #
-# Supply replaces the screenshots that are already in the listing. It does not upload app bundles or release notes.
+# Supply replaces the screenshots that are already in the listing. The listing lanes upload no app bundles or release
+# notes; only the lane "internal" does, and only to the internal testing tracks (never to a closed test or production).
 
 opt_out_usage # no anonymous usage statistics to Google/fastlane
 default_platform(:android)
@@ -78,6 +82,31 @@ platform :android do
   desc "Upload only the screenshots (phone and watch)"
   lane :screenshots do |options|
     upload_listing(screenshots: true, publish: options[:publish])
+  end
+
+  desc "Release the phone and watch bundles to the internal testing tracks (add publish:true to really release them)"
+  lane :internal do |options|
+    # Phone and watch share the package name; the watch has its own Wear OS form-factor track.
+    bundles = { "internal" => options[:phone], "wear:internal" => options[:wear] }.compact
+    UI.user_error!("Pass phone:<aab> and/or wear:<aab>") if bundles.empty?
+    bundles.each do |track, aab|
+      # Lane code runs in the fastlane folder: relative paths are taken from the project root.
+      path = File.expand_path(aab, File.expand_path(".."))
+      UI.user_error!("No app bundle at #{path}") unless File.exist?(path)
+      UI.message("#{File.basename(path)} → #{track}")
+      upload_to_play_store(
+        track: track,
+        aab: path,
+        json_key: play_json_key,
+        release_status: "completed",
+        # Release notes come from metadata/android/<language>/changelogs/<versionCode>.txt; the listing stays as it is.
+        skip_upload_apk: true,
+        skip_upload_metadata: true,
+        skip_upload_images: true,
+        skip_upload_screenshots: true,
+        validate_only: options[:publish].to_s != "true"
+      )
+    end
   end
 
   private_lane :upload_listing do |options|
