@@ -77,7 +77,7 @@ class SyncLedgerTest {
 
         val records = dao.records()
         assertEquals(listOf(SyncKind.FEED.name, SyncKind.QUEUE.name), records.map { it.kind }.sorted())
-        val feed = record(SyncKind.FEED, "https://example.org/feed.xml")!!
+        val feed = record(SyncKind.FEED, FEED_KEY)!!
         val payload = FeedPayload.serializer().decodeOrNull(feed.payload)!!
         assertEquals(1.5f, payload.speed)
         assertEquals(identity.deviceId, feed.origin)
@@ -122,7 +122,7 @@ class SyncLedgerTest {
 
         ledger.refreshLocked(now = 1_000)
 
-        val progress = record(SyncKind.PROGRESS, SyncKeys.item(SyncKeys.feedScope("https://example.org/feed.xml"), "guid-1"))!!
+        val progress = record(SyncKind.PROGRESS, SyncKeys.item(SyncKeys.feedScope(FEED_KEY), "guid-1"))!!
         assertEquals(500, progress.changedAt)
         assertEquals(5_000L, ProgressPayload.serializer().decodeOrNull(progress.payload)!!.positionMs)
         val effects = record(SyncKind.BOOK_EFFECTS, SyncKeys.item(SyncKeys.absScope("https://abs.example.org"), "li_1"))!!
@@ -141,7 +141,7 @@ class SyncLedgerTest {
 
         feed("f", "https://example.org/feed.xml", speed = 2f)
         assertEquals(1, ledger.refreshLocked(now = 3_000))
-        assertEquals(3_000, record(SyncKind.FEED, "https://example.org/feed.xml")!!.changedAt)
+        assertEquals(3_000, record(SyncKind.FEED, FEED_KEY)!!.changedAt)
         assertTrue(dao.recordsAfter(2).any { it.kind == SyncKind.FEED.name })
     }
 
@@ -157,11 +157,11 @@ class SyncLedgerTest {
         db.bookDao().deleteBook(episode)
         ledger.refreshLocked(now = 2_000)
 
-        val scope = SyncKeys.feedScope("https://example.org/feed.xml")
-        assertTrue(record(SyncKind.FEED, "https://example.org/feed.xml")!!.deleted)
+        val scope = SyncKeys.feedScope(FEED_KEY)
+        assertTrue(record(SyncKind.FEED, FEED_KEY)!!.deleted)
         assertTrue(record(SyncKind.STAR, SyncKeys.item(scope, "guid-1"))!!.deleted)
         assertTrue(record(SyncKind.BOOKMARK, SyncKeys.bookmark(scope, "guid-1", 1_000))!!.deleted)
-        assertEquals(2_000, record(SyncKind.FEED, "https://example.org/feed.xml")!!.changedAt)
+        assertEquals(2_000, record(SyncKind.FEED, FEED_KEY)!!.changedAt)
         assertFalse(record(SyncKind.PROGRESS, SyncKeys.item(scope, "guid-1"))!!.deleted)
     }
 
@@ -172,7 +172,7 @@ class SyncLedgerTest {
         dao.write(
             listOf(
                 SyncRecordEntity(
-                    SyncKind.FEED.name, "https://example.org/feed.xml", changedAt = 9_000, deleted = false, origin = "other",
+                    SyncKind.FEED.name, FEED_KEY, changedAt = 9_000, deleted = false, origin = "other",
                     payload = FeedPayload.serializer().encode(FeedPayload(url = "https://example.org/feed.xml")), seq = 0,
                 ),
             ),
@@ -181,14 +181,14 @@ class SyncLedgerTest {
 
         ledger.refreshLocked(now = 1_000)
 
-        val record = record(SyncKind.FEED, "https://example.org/feed.xml")!!
+        val record = record(SyncKind.FEED, FEED_KEY)!!
         assertEquals(9_001, record.changedAt)
         assertEquals(identity.deviceId, record.origin)
     }
 
     @Test
     fun `pending records are left alone`() = runTest {
-        val key = SyncKeys.item(SyncKeys.feedScope("https://example.org/missing.xml"), "guid")
+        val key = SyncKeys.item(SyncKeys.feedScope(SyncKeys.feedKey("https://example.org/missing.xml")), "guid")
         dao.write(listOf(SyncRecordEntity(SyncKind.STAR.name, key, 5, false, "other", "{}", 0, pending = true, pendingSince = 5)))
 
         ledger.refreshLocked(now = 1_000)
@@ -203,8 +203,8 @@ class SyncLedgerTest {
         feed("f", "https://example.org/feed.xml")
         book("f", "a")
         book("f", "b")
-        val known = SyncKeys.feedScope("https://example.org/feed.xml")
-        val unknown = SyncKeys.feedScope("https://example.org/elsewhere.xml")
+        val known = SyncKeys.feedScope(FEED_KEY)
+        val unknown = SyncKeys.feedScope(SyncKeys.feedKey("https://example.org/elsewhere.xml"))
         val adopted = QueuePayload(order = listOf(SyncKeys.item(unknown, "x"), SyncKeys.item(known, "a")))
         dao.write(listOf(SyncRecordEntity(SyncKind.QUEUE.name, SyncKeys.QUEUE, 5, false, "other", QueuePayload.serializer().encode(adopted), 0)))
         queue.replaceStoredLists(QueueLists(order = listOf(BookKeys.encode("f", "a"))))
@@ -233,5 +233,9 @@ class SyncLedgerTest {
         ledger.prune(now)
 
         assertEquals(listOf("new"), dao.records().map { it.key })
+    }
+
+    private companion object {
+        val FEED_KEY = SyncKeys.feedKey("https://example.org/feed.xml")
     }
 }

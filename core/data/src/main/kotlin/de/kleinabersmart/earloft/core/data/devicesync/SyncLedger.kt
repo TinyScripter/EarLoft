@@ -55,7 +55,8 @@ class SyncLedger @Inject constructor(
         for ((id, previous) in records) {
             if (previous.deleted || previous.pending || id in state.items || !id.kind.removedWhenAbsent) continue
             val changedAt = maxOf(corrected, previous.changedAt + 1)
-            writes += SyncRecordEntity(id.kind.name, id.key, changedAt, deleted = true, origin = origin, payload = null, seq = 0)
+            // The last state stays along: a channel may need it to name what was removed (a gpodder server needs the address).
+            writes += SyncRecordEntity(id.kind.name, id.key, changedAt, deleted = true, origin = origin, payload = previous.payload, seq = 0)
         }
 
         dao.write(writes)

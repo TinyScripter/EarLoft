@@ -136,6 +136,34 @@ abstract class PodcastDao {
     @Query("UPDATE podcast_feeds SET keepUpdated = :keepUpdated WHERE feedId = :feedId")
     abstract suspend fun setKeepUpdated(feedId: String, keepUpdated: Boolean)
 
+    /** All settings of a subscription at once, as another device has them (device sync, `ideas/sync_konzept.md` 3). */
+    @Query(
+        "UPDATE podcast_feeds SET archived = :archived, autoDownload = :autoDownload, autoDownloadCount = :autoDownloadCount, " +
+            "newestFirst = :newestFirst, continuous = :continuous, notifyNew = :notifyNew, keepUpdated = :keepUpdated, speed = :speed, " +
+            "skipSilence = :skipSilence, volumeBoostDb = :volumeBoostDb, skipIntroS = :skipIntroS, skipOutroS = :skipOutroS, " +
+            "episodeFilter = :episodeFilter, listOldestFirst = :listOldestFirst, queueMode = :queueMode, keepEpisodes = :keepEpisodes " +
+            "WHERE feedId = :feedId",
+    )
+    abstract suspend fun setSyncedSettings(
+        feedId: String,
+        archived: Boolean,
+        autoDownload: Boolean,
+        autoDownloadCount: Int?,
+        newestFirst: Boolean,
+        continuous: Boolean,
+        notifyNew: Boolean,
+        keepUpdated: Boolean,
+        speed: Float?,
+        skipSilence: Boolean?,
+        volumeBoostDb: Int?,
+        skipIntroS: Int,
+        skipOutroS: Int,
+        episodeFilter: EpisodeFilter,
+        listOldestFirst: Boolean,
+        queueMode: FeedQueueMode,
+        keepEpisodes: Int,
+    )
+
     /** Speed and effects for the subscription's episodes; `null` = the section's default. */
     @Query("UPDATE podcast_feeds SET speed = :speed, skipSilence = :skipSilence, volumeBoostDb = :volumeBoostDb WHERE feedId = :feedId")
     abstract suspend fun setEffects(feedId: String, speed: Float?, skipSilence: Boolean?, volumeBoostDb: Int?)
@@ -216,6 +244,10 @@ abstract class PodcastDao {
     /** Stars the episodes ([starredAt] = now) or removes the star (`null`); already starred ones keep their timestamp. */
     @Query("UPDATE books SET starredAt = :starredAt WHERE kind = 'EPISODE' AND bookId IN (:bookIds) AND (:starredAt IS NULL OR starredAt IS NULL)")
     abstract suspend fun setStarred(bookIds: List<Long>, starredAt: Long?): Int
+
+    /** Stars the episode with the time of another device (device sync). */
+    @Query("UPDATE books SET starredAt = :starredAt WHERE kind = 'EPISODE' AND bookId = :bookId")
+    abstract suspend fun setStarredAt(bookId: Long, starredAt: Long)
 
     /** Starred episodes with their key (backup). */
     @Query("SELECT serverId, remoteId, starredAt FROM books WHERE kind = 'EPISODE' AND starredAt IS NOT NULL")

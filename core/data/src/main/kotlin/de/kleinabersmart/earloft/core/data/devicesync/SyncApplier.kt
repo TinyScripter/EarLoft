@@ -1,0 +1,272 @@
+package de.kleinabersmart.earloft.core.data.devicesync
+
+import android.util.Log
+import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
+import de.kleinabersmart.earloft.core.data.podcast.QueueLists
+import de.kleinabersmart.earloft.core.data.spoken.BookKeys
+import de.kleinabersmart.earloft.core.database.dao.BookDao
+import de.kleinabersmart.earloft.core.database.dao.DeviceSyncDao
+import de.kleinabersmart.earloft.core.database.dao.PodcastDao
+import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
+import de.kleinabersmart.earloft.core.database.entity.BookmarkEntity
+import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
+import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
+import de.kleinabersmart.earloft.core.model.EpisodeFilter
+import de.kleinabersmart.earloft.core.model.FeedQueueMode
+import kotlinx.coroutines.CancellationException
+import java.io.IOException
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** What [SyncApplier.adopt] did. */
+data class AdoptResult(
+    /** Records of the other side that won and went into the ledger. */
+    val adopted: Int,
+    /** Of those, applied here. */
+    val applied: Int,
+    /** Of those, waiting for their subscription or episode. */
+    val pending: Int,
+)
+
+/**
+ * Brings the states of other devices and channels into this device (`ideas/sync_konzept.md` 2.5): what wins ([SyncMerge]) goes
+ * into the ledger first, marked as pending, then into the tables; whatever has no place yet (subscription not fetched, episode not
+ * in the feed yet) stays pending and is retried ([retryPending]). Callers hold [SyncLedger.lock] and have just recorded this
+ * device's own changes ([SyncLedger.refreshLocked]), so nothing local is overwritten unrecorded.
+ *
+ * Every state is written exactly as the record has it, so the next comparison of the ledger finds no difference and nothing bounces
+ * back.
+ */
+@Singleton
+class SyncApplier @Inject constructor(
+    private val dao: DeviceSyncDao,
+    private val reader: SyncStateReader,
+    private val podcastDao: PodcastDao,
+    private val bookDao: BookDao,
+    private val queue: EpisodeQueue,
+    private val actions: SyncActions,
+    private val clock: ClockOffset,
+) {
+    /**
+     * Adopts those of [remote] that win against the ledger and applies them. [applyDeletions] `false` during the first exchange of a
+     * channel: then nothing is removed here.
+     */
+    suspend fun adopt(remote: List<SyncRecord>, applyDeletions: Boolean, now: Long = System.currentTimeMillis()): AdoptResult {
+        val winners = remote
+            .groupBy { it.id }
+            .mapNotNull { (_, versions) -> versions.maxWithOrNull(compareBy<SyncRecord> { it.changedAt }.thenBy { it.origin }) }
+            .filter { SyncMerge.wins(dao.record(it.kind.name, it.key), it, applyDeletions) }
+        if (winners.isEmpty()) return AdoptResult(0, 0, 0)
+        dao.write(winners.map { it.toEntity(pending = true, pendingSince = now) })
+        val applied = apply(winners.map { it.toEntity() }, now)
+        Log.i(TAG, "Adopted ${winners.size} states, applied $applied")
+        return AdoptResult(winners.size, applied, winners.size - applied)
+    }
+
+    /** Tries again what waits for its place; e.g. after a subscription fetched its episodes. */
+    suspend fun retryPending(now: Long = System.currentTimeMillis()): Int {
+        val pending = dao.pendingRecords()
+        if (pending.isEmpty()) return 0
+        return apply(pending, now)
+    }
+
+    /** Applies [records] in an order where subscriptions come before their episodes and the queue last. @return how many applied. */
+    private suspend fun apply(records: List<SyncRecordEntity>, now: Long): Int {
+        var names = reader.names()
+        var applied = 0
+        var feedsChanged = false
+        var newScopes = false
+        for (record in records.sortedBy { ORDER.indexOf(SyncKind.of(it.kind)) }) {
+            val kind = SyncKind.of(record.kind) ?: continue
+            if (kind != SyncKind.FEED && feedsChanged) {
+                names = reader.names()
+                feedsChanged = false
+            }
+            val done = try {
+                applyOne(kind, record, names)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IOException) {
+                Log.w(TAG, "Not applied yet: ${record.kind} (${e.message})")
+                false
+            } catch (e: Exception) {
+                Log.e(TAG, "Not applied: ${record.kind}", e)
+                false
+            }
+            if (kind == SyncKind.FEED && done) feedsChanged = true
+            if (done && !record.deleted && (kind == SyncKind.FEED || kind == SyncKind.ARD_BOOK)) newScopes = true
+            if (done) {
+                applied++
+                dao.setPending(record.kind, record.key, pending = false, pendingSince = null)
+            } else if (!record.pending) {
+                dao.setPending(record.kind, record.key, pending = true, pendingSince = now)
+            }
+        }
+        // The queue may name episodes of a subscription that has only arrived now.
+        if (newScopes && records.none { it.kind == SyncKind.QUEUE.name }) {
+            dao.record(SyncKind.QUEUE.name, SyncKeys.QUEUE)?.let { applyQueue(it, reader.names()) }
+        }
+        return applied
+    }
+
+    /** `true` if the state is in place (or there is nothing to do), `false` if it has to wait. */
+    private suspend fun applyOne(kind: SyncKind, record: SyncRecordEntity, names: LocalSyncState): Boolean = when (kind) {
+        SyncKind.FEED -> applyFeed(record, names)
+        SyncKind.PROGRESS -> applyProgress(record, names)
+        SyncKind.BOOK_EFFECTS -> applyEffects(record, names)
+        SyncKind.STAR -> applyStar(record, names)
+        SyncKind.BOOKMARK -> applyBookmark(record, names)
+        SyncKind.QUEUE -> applyQueue(record, names)
+        SyncKind.ARD_BOOK -> applyArdBook(record)
+    }
+
+    private suspend fun applyFeed(record: SyncRecordEntity, names: LocalSyncState): Boolean {
+        val existing = names.feedIds[record.key]
+        if (record.deleted) {
+            existing?.let { actions.unsubscribe(it) }
+            return true
+        }
+        val payload = FeedPayload.serializer().decodeOrNull(record.payload) ?: return true
+        val feedId = existing ?: actions.subscribe(payload.url) ?: return false
+        val before = podcastDao.feed(feedId) ?: return false
+        podcastDao.setSyncedSettings(
+            feedId = feedId,
+            archived = payload.archived,
+            autoDownload = payload.autoDownload,
+            autoDownloadCount = payload.autoDownloadCount,
+            newestFirst = payload.newestFirst,
+            continuous = payload.continuous,
+            notifyNew = payload.notifyNew,
+            keepUpdated = payload.keepUpdated,
+            speed = payload.speed,
+            skipSilence = payload.skipSilence,
+            volumeBoostDb = payload.volumeBoostDb,
+            skipIntroS = payload.skipIntroS,
+            skipOutroS = payload.skipOutroS,
+            episodeFilter = EpisodeFilter.entries.firstOrNull { it.name == payload.episodeFilter } ?: before.episodeFilter,
+            listOldestFirst = payload.listOldestFirst,
+            queueMode = FeedQueueMode.entries.firstOrNull { it.name == payload.queueMode } ?: before.queueMode,
+            keepEpisodes = payload.keepEpisodes,
+        )
+        when {
+            payload.archived && !before.archived -> actions.archived(feedId)
+            !payload.archived && before.archived -> actions.reactivated(feedId)
+        }
+        return true
+    }
+
+    /** The `bookId` of an item key; `null` while its scope or book doesn't exist here. */
+    private suspend fun bookOf(item: String, names: LocalSyncState): Long? {
+        val (scope, remoteId) = SyncKeys.splitItem(item) ?: return null
+        val serverId = names.serverIdOf(scope) ?: return null
+        return bookDao.bookByRemote(serverId, remoteId)?.bookId
+    }
+
+    private suspend fun applyProgress(record: SyncRecordEntity, names: LocalSyncState): Boolean {
+        // Progress never leaves tombstones (SyncKind.removedWhenAbsent); one from a newer version is ignored.
+        if (record.deleted) return true
+        val payload = ProgressPayload.serializer().decodeOrNull(record.payload) ?: return true
+        val bookId = bookOf(record.key, names) ?: return false
+        bookDao.upsertProgress(
+            BookProgressEntity(
+                bookId = bookId,
+                positionMs = payload.positionMs,
+                durationMs = payload.durationMs,
+                finished = payload.finished,
+                speed = payload.speed,
+                updatedAt = clock.toDevice(record.changedAt),
+                hidden = payload.hidden,
+                skipSilence = payload.skipSilence,
+                volumeBoostDb = payload.volumeBoostDb,
+                finishedAt = payload.finishedAt,
+            ),
+        )
+        return true
+    }
+
+    private suspend fun applyEffects(record: SyncRecordEntity, names: LocalSyncState): Boolean {
+        if (record.deleted) return true
+        val payload = EffectsPayload.serializer().decodeOrNull(record.payload) ?: return true
+        val bookId = bookOf(record.key, names) ?: return false
+        val current = bookDao.progress(bookId)
+        // Audiobookshelf keeps the position: a new row starts at 0 and older than any state of the server.
+        val base = current ?: BookProgressEntity(bookId = bookId, positionMs = 0, durationMs = 0, updatedAt = 0)
+        bookDao.upsertProgress(base.copy(speed = payload.speed, skipSilence = payload.skipSilence, volumeBoostDb = payload.volumeBoostDb))
+        return true
+    }
+
+    private suspend fun applyStar(record: SyncRecordEntity, names: LocalSyncState): Boolean {
+        val bookId = bookOf(record.key, names)
+        if (record.deleted) {
+            bookId?.let { podcastDao.setStarred(listOf(it), null) }
+            return true
+        }
+        val payload = StarPayload.serializer().decodeOrNull(record.payload) ?: return true
+        podcastDao.setStarredAt(bookId ?: return false, payload.starredAt)
+        return true
+    }
+
+    private suspend fun applyBookmark(record: SyncRecordEntity, names: LocalSyncState): Boolean {
+        val (scope, remoteId, positionMs) = SyncKeys.splitBookmark(record.key) ?: return true
+        val bookId = bookOf(SyncKeys.item(scope, remoteId), names)
+        val existing = bookId?.let { id -> bookDao.bookmarksOf(listOf(id)).filter { !it.deleted && it.positionMs == positionMs } }.orEmpty()
+        if (record.deleted) {
+            existing.forEach { bookDao.deleteBookmark(it.bookmarkId) }
+            return true
+        }
+        val payload = BookmarkPayload.serializer().decodeOrNull(record.payload) ?: return true
+        if (bookId == null) return false
+        val updatedAt = clock.toDevice(record.changedAt)
+        val first = existing.firstOrNull()
+        if (first == null) {
+            bookDao.insertBookmark(
+                BookmarkEntity(bookId = bookId, positionMs = positionMs, title = payload.title, note = payload.note, createdAt = payload.createdAt, updatedAt = updatedAt),
+            )
+        } else {
+            bookDao.updateBookmark(first.copy(title = payload.title, note = payload.note, createdAt = payload.createdAt, updatedAt = updatedAt))
+            existing.drop(1).forEach { bookDao.deleteBookmark(it.bookmarkId) }
+        }
+        return true
+    }
+
+    /**
+     * The lists as the record has them, as far as their subscriptions and servers exist here; entries of this device that never sync
+     * (podcasts and books from the device, trials) keep their place behind. Entries missing here stay in the record (see
+     * [SyncLedger]); once their subscription arrives, the record is applied again ([adopt] applies the queue after the subscriptions).
+     */
+    private suspend fun applyQueue(record: SyncRecordEntity, names: LocalSyncState): Boolean {
+        if (record.deleted) return true
+        val payload = QueuePayload.serializer().decodeOrNull(record.payload) ?: return true
+        val current = queue.storedLists()
+        fun List<String>.translated() = mapNotNull(names::bookKeyOfItem)
+        fun List<String>.deviceOnly() = filter { names.itemOfBookKey(it) == null && it.contains(BookKeys.SEPARATOR) }
+        fun merge(remote: List<String>, local: List<String>) = (remote.translated() + local.deviceOnly()).distinct()
+        queue.replaceStoredLists(
+            QueueLists(
+                order = merge(payload.order, current.order),
+                hidden = merge(payload.hidden, current.hidden),
+                recentHidden = merge(payload.recentHidden, current.recentHidden),
+                recentCleared = merge(payload.recentCleared, current.recentCleared),
+            ),
+        )
+        return true
+    }
+
+    private suspend fun applyArdBook(record: SyncRecordEntity): Boolean {
+        val existing = bookDao.bookByRemote(ARD_BOOK_SERVER_ID, record.key)
+        if (record.deleted) {
+            existing?.let { actions.removeArdBook(it.bookId) }
+            return true
+        }
+        if (existing != null) return true
+        val payload = ArdBookPayload.serializer().decodeOrNull(record.payload) ?: return true
+        return actions.addArdBook(record.key, payload.addedAt) != null
+    }
+
+    private companion object {
+        const val TAG = "SyncApplier"
+
+        /** Subscriptions and books first: the others need them. The queue last: it needs the subscriptions only to translate. */
+        val ORDER = listOf(SyncKind.FEED, SyncKind.ARD_BOOK, SyncKind.PROGRESS, SyncKind.BOOK_EFFECTS, SyncKind.STAR, SyncKind.BOOKMARK, SyncKind.QUEUE)
+    }
+}

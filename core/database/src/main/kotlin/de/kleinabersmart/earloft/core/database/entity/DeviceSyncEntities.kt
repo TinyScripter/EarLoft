@@ -11,7 +11,7 @@ import androidx.room.PrimaryKey
  * from another device or a sync channel.
  *
  * - [changedAt]: when the state was changed, in ms, corrected by the estimated clock offset; the newer state wins.
- * - [deleted]: tombstone; [payload] is `null` then.
+ * - [deleted]: tombstone; [payload] is then the last state before (if known), which a channel may need to name what was removed.
  * - [seq]: increases with every write on this device; channels remember up to which [seq] they have sent.
  * - [pending]: adopted, but not applied here yet (its subscription or episode is missing); retried, dropped after a while.
  */

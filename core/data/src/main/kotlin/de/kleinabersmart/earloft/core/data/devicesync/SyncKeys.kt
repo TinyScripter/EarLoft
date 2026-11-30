@@ -3,6 +3,7 @@ package de.kleinabersmart.earloft.core.data.devicesync
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.parseArdSoundsInput
 import de.kleinabersmart.earloft.core.network.podcast.normalizeFeedUrl
 import de.kleinabersmart.earloft.core.network.podcast.splitCredentials
+import okhttp3.HttpUrl
 
 /**
  * Keys that are the same on every device (`ideas/sync_konzept.md` 3). Locally, subscriptions and Audiobookshelf servers have
@@ -20,11 +21,16 @@ object SyncKeys {
     private const val ABS = "abs:"
 
     /**
-     * The cross-device key of a subscription: the normalized address without credentials, for ARD Sounds `ardsounds:<show>`.
-     * Same as the import of a database file uses to recognize subscriptions.
+     * The cross-device key of a subscription: the normalized address without credentials and without the scheme (`//host/path?query`),
+     * for ARD Sounds `ardsounds:<show>`. `http` and `https` are the same feed: subscribing silently upgrades an address to HTTPS where
+     * the host allows it, so one device may hold the other variant.
      */
-    fun feedKey(url: String): String =
-        parseArdSoundsInput(url) ?: normalizeFeedUrl(url)?.splitCredentials()?.first?.toString() ?: url.trim()
+    fun feedKey(url: String): String {
+        parseArdSoundsInput(url)?.let { return it }
+        val http = normalizeFeedUrl(url)?.splitCredentials()?.first ?: return url.trim()
+        val port = if (http.port == HttpUrl.defaultPort(http.scheme)) "" else ":${http.port}"
+        return "//" + http.host + port + http.encodedPath + (http.encodedQuery?.let { "?$it" } ?: "")
+    }
 
     fun feedScope(feedKey: String) = FEED + feedKey
 

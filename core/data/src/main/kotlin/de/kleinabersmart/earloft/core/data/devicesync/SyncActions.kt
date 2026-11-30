@@ -1,0 +1,31 @@
+package de.kleinabersmart.earloft.core.data.devicesync
+
+/**
+ * What applying a synced state does beyond the database (network, files). Implemented where the downloads are
+ * (`:core:download`); tests use a fake.
+ */
+interface SyncActions {
+    /**
+     * Subscribes to [url] without starting downloads, or turns an existing trial subscription into one. The ID of the subscription,
+     * also if it existed (archived too); `null` if it can't be subscribed right now (no connection, no feed, login needed).
+     */
+    suspend fun subscribe(url: String): String?
+
+    /** Ends the subscription along with its downloads. */
+    suspend fun unsubscribe(feedId: String)
+
+    /** The subscription was archived: its downloads go, as when archiving by hand. */
+    suspend fun archived(feedId: String)
+
+    /** The subscription was brought back from the archive: it syncs right away. */
+    suspend fun reactivated(feedId: String)
+
+    /**
+     * Brings the book [key] from ARD Sounds into the library; its `bookId`, `null` if ARD Sounds doesn't list it or the books from ARD
+     * Sounds are switched off here. @throws java.io.IOException without a connection.
+     */
+    suspend fun addArdBook(key: String, addedAt: Long): Long?
+
+    /** Removes the book from ARD Sounds from the library. */
+    suspend fun removeArdBook(bookId: Long)
+}

@@ -112,6 +112,13 @@ class ArdBooks @Inject constructor(
         return bookId
     }
 
+    /**
+     * The book [key] that another device has in its library since [addedAt] (device sync): like [restore], only with the switch on.
+     * @throws IOException without a connection.
+     */
+    suspend fun addSynced(key: String, addedAt: Long): Long? =
+        if (settings.ardSoundsBooks.first()) restore(key, addedAt, saved = emptyList()) else null
+
     /** Like the other [add], without a backup. */
     suspend fun add(key: String, known: ArdBook? = null): Long? = add(key, known, addedAt = null, saved = emptyList())
 

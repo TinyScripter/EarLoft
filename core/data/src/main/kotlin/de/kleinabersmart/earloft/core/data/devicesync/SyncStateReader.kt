@@ -60,11 +60,20 @@ class SyncStateReader @Inject constructor(
     private val bookDao: BookDao,
     private val queue: EpisodeQueue,
 ) {
+    /** Only the names of subscriptions and servers, without the states. */
+    suspend fun names(): LocalSyncState = LocalSyncState(emptyMap(), feedIds(syncedFeeds()), absServerIds())
+
+    // Trials are not kept feeds; podcasts from the device's folders exist only here.
+    private suspend fun syncedFeeds() = podcastDao.keptFeeds().filterNot { it.feedId.startsWith(LOCAL_PODCAST_PREFIX) }
+
+    private fun feedIds(feeds: List<PodcastFeedEntity>) = feeds.associate { SyncKeys.feedKey(it.url) to it.feedId }
+
+    private suspend fun absServerIds() = bookDao.servers().associate { SyncKeys.absScope(it.baseUrl) to it.serverId }
+
     suspend fun read(): LocalSyncState {
-        // Trials are not kept feeds; podcasts from the device's folders exist only here.
-        val feeds = podcastDao.keptFeeds().filterNot { it.feedId.startsWith(LOCAL_PODCAST_PREFIX) }
-        val feedIds = feeds.associate { SyncKeys.feedKey(it.url) to it.feedId }
-        val absServerIds = bookDao.servers().associate { SyncKeys.absScope(it.baseUrl) to it.serverId }
+        val feeds = syncedFeeds()
+        val feedIds = feedIds(feeds)
+        val absServerIds = absServerIds()
         val names = LocalSyncState(emptyMap(), feedIds, absServerIds)
         val absIds = absServerIds.values.toSet()
         val items = HashMap<SyncId, LocalItem>()
