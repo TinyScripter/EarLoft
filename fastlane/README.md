@@ -23,6 +23,14 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 Check that the service-account key can reach the Play Console
 
+### android submit_review
+
+```sh
+[bundle exec] fastlane android submit_review
+```
+
+Send the changes waiting in the Play Console for review (when the console's button does nothing)
+
 ### android listing
 
 ```sh
@@ -46,6 +54,14 @@ Upload only the texts of the store listing
 ```
 
 Upload only the screenshots (phone and watch)
+
+### android internal
+
+```sh
+[bundle exec] fastlane android internal
+```
+
+Release the phone and watch bundles to the internal testing tracks (add publish:true to really release them)
 
 ----
 
