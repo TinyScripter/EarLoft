@@ -1,0 +1,176 @@
+package de.kleinabersmart.earloft.core.data.devicesync
+
+import android.util.Log
+import de.kleinabersmart.earloft.core.data.devicesync.SyncFiles.toRecords
+import de.kleinabersmart.earloft.core.database.dao.DeviceSyncDao
+import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
+import de.kleinabersmart.earloft.core.network.HttpStatusException
+import de.kleinabersmart.earloft.core.network.drive.DriveApi
+import de.kleinabersmart.earloft.core.network.drive.DriveFile
+import kotlinx.serialization.Serializable
+import java.io.IOException
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Access to Google Drive (`sync_konzept.md` 4.1). The Google implementation lives in `:app` (it needs Play services and, for the
+ * consent, an activity).
+ */
+interface DriveAuth {
+    /** A valid access token, without asking the user; `null` if Google needs the user's consent (again). */
+    suspend fun token(): String?
+
+    /** [token] was rejected (expired, access revoked); the next [token] fetches a new one. */
+    suspend fun clearToken(token: String)
+}
+
+/** Google needs the user's consent again; the sync shows it and waits. */
+class DriveAuthRequiredException : IOException("Google Drive authorization needed")
+
+/** A device that syncs via Google Drive: its file there. */
+data class DriveDevice(val fileId: String, val name: String, val writtenAt: Long, val isThis: Boolean)
+
+/** The resume state of [DriveChannel]. */
+@Serializable
+internal data class DriveState(
+    /** This device's file. */
+    val fileId: String? = null,
+    /** [SyncFiles.hash] of what was last written. */
+    val writtenHash: String? = null,
+    /** The checksum of every other file as last read: unchanged ones aren't downloaded again. */
+    val seen: Map<String, String> = emptyMap(),
+)
+
+/**
+ * The Google Drive channel (`sync_konzept.md` 4): carries every kind. Each device writes one file with everything it knows into the
+ * app's hidden folder and reads the files of the others; there are no write conflicts, and a new device finds everything in any file.
+ */
+@Singleton
+class DriveChannel @Inject constructor(
+    private val api: DriveApi,
+    private val auth: DriveAuth,
+    private val settings: DeviceSyncSettings,
+    private val identity: DeviceIdentity,
+    private val dao: DeviceSyncDao,
+    private val clock: ClockOffset,
+) : SyncChannel {
+
+    override val id: String = ID
+
+    override suspend fun isConnected(): Boolean = settings.currentDriveEnabled()
+
+    private val ownName: String get() = fileName(identity.deviceId)
+
+    override suspend fun push(records: List<SyncRecordEntity>, state: String, firstSync: Boolean): String {
+        var current = decodeState(state)
+        // The file holds everything this device knows, not only what changed.
+        val all = SyncFiles.of(dao.records())
+        val hash = SyncFiles.hash(all)
+        if (current.fileId != null && hash == current.writtenHash) return encodeState(current)
+        val contents = SyncFiles.encode(SyncFile(deviceId = identity.deviceId, deviceName = identity.deviceName, writtenAt = clock.now(), records = all))
+        val file = withToken { token ->
+            val existing = current.fileId
+            if (existing != null) {
+                try {
+                    api.update(token, existing, contents, clock::sample)
+                } catch (e: HttpStatusException) {
+                    // Deleted meanwhile (by the user in Drive, or "Remove device" on another device): write it anew.
+                    if (e.status != 404) throw e
+                    create(token, contents)
+                }
+            } else {
+                // After "Turn off" without deleting, the file is still there under this device's name.
+                api.list(token, clock::sample).firstOrNull { it.name == ownName }?.let { api.update(token, it.id, contents, clock::sample) }
+                    ?: create(token, contents)
+            }
+        }
+        current = current.copy(fileId = file.id, writtenHash = hash)
+        Log.i(TAG, "Wrote ${all.size} records")
+        return encodeState(current)
+    }
+
+    private suspend fun create(token: String, contents: ByteArray): DriveFile = api.create(
+        token, ownName, mapOf(PROP_FORMAT to SyncFile.FORMAT.toString(), PROP_DEVICE to identity.deviceId, PROP_NAME to identity.deviceName.take(60)),
+        contents, clock::sample,
+    )
+
+    override suspend fun pull(state: String, firstSync: Boolean): ChannelPull {
+        val current = decodeState(state)
+        val records = ArrayList<SyncRecord>()
+        val seen = HashMap<String, String>()
+        withToken { token ->
+            val cutoff = clock.now() - STALE_DEVICE_MS
+            for (file in api.list(token, clock::sample)) {
+                if (file.name == ownName || !file.name.startsWith(PREFIX)) continue
+                if (file.modifiedAtMs in 1 until cutoff) {
+                    Log.i(TAG, "Removing the file of a device not seen for half a year")
+                    api.delete(token, file.id, clock::sample)
+                    continue
+                }
+                val checksum = file.md5Checksum.orEmpty()
+                if (checksum.isNotEmpty() && current.seen[file.id] == checksum) {
+                    seen[file.id] = checksum
+                    continue
+                }
+                try {
+                    records += SyncFiles.decode(api.download(token, file.id, clock::sample)).toRecords()
+                    seen[file.id] = checksum
+                } catch (e: NewerSyncFileException) {
+                    // Another device runs a newer version; it will understand this one's file. Its own waits for an update here.
+                    Log.w(TAG, "Skipped a file of a newer version (${e.message})")
+                }
+            }
+        }
+        return ChannelPull(records, encodeState(current.copy(seen = seen)))
+    }
+
+    /** The devices with a file in Drive, this one first. */
+    suspend fun devices(): List<DriveDevice> = withToken { token ->
+        api.list(token, clock::sample).filter { it.name.startsWith(PREFIX) }.map { file ->
+            DriveDevice(file.id, file.appProperties[PROP_NAME].orEmpty().ifEmpty { file.name }, file.modifiedAtMs, file.name == ownName)
+        }.sortedWith(compareByDescending<DriveDevice> { it.isThis }.thenByDescending { it.writtenAt })
+    }
+
+    /** Removes the file of a device (it writes a new one the next time it syncs). */
+    suspend fun removeDevice(fileId: String) = withToken { token -> api.delete(token, fileId, clock::sample) }
+
+    /** Deletes this device's file. */
+    suspend fun deleteOwnFile() = withToken { token ->
+        api.list(token, clock::sample).filter { it.name == ownName }.forEach { api.delete(token, it.id, clock::sample) }
+    }
+
+    /** Deletes the files of all devices. */
+    suspend fun deleteAll() = withToken { token ->
+        api.list(token, clock::sample).forEach { api.delete(token, it.id, clock::sample) }
+    }
+
+    /** Runs [block] with a token; one rejected token is replaced once. */
+    private suspend fun <T> withToken(block: suspend (String) -> T): T {
+        val token = auth.token() ?: throw DriveAuthRequiredException()
+        return try {
+            block(token)
+        } catch (e: HttpStatusException) {
+            if (!e.isAuthError) throw e
+            auth.clearToken(token)
+            block(auth.token() ?: throw DriveAuthRequiredException())
+        }
+    }
+
+    private fun decodeState(text: String): DriveState = DriveState.serializer().decodeOrNull(text.ifEmpty { null }) ?: DriveState()
+
+    private fun encodeState(state: DriveState): String = DriveState.serializer().encode(state)
+
+    companion object {
+        const val ID = "drive"
+        private const val PREFIX = "device-"
+        private const val PROP_FORMAT = "format"
+        private const val PROP_DEVICE = "deviceId"
+        private const val PROP_NAME = "deviceName"
+
+        /** Files not written for this long belong to devices that are gone (`sync_konzept.md` 4.3). */
+        const val STALE_DEVICE_MS = 180L * 24 * 60 * 60_000
+        private const val TAG = "DriveChannel"
+
+        fun fileName(deviceId: String) = "$PREFIX$deviceId.json.gz"
+    }
+}

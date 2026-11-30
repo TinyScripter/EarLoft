@@ -1,5 +1,12 @@
 package de.kleinabersmart.earloft.ui.settings
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -70,10 +77,26 @@ fun DeviceSyncScreen(
     viewModel: DeviceSyncViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val drive by viewModel.drive.collectAsStateWithLifecycle()
     var confirmDisconnect by rememberSaveable { mutableStateOf(false) }
     var adopting by rememberSaveable { mutableStateOf(false) }
+    var confirmDriveOff by rememberSaveable { mutableStateOf(false) }
+    var confirmDriveDelete by rememberSaveable { mutableStateOf(false) }
+    var removingDevice by rememberSaveable { mutableStateOf<String?>(null) }
     val account = state.account
     LaunchedEffect(account != null) { if (account != null) viewModel.checkOtherDevices() }
+    LaunchedEffect(drive.enabled) { if (drive.enabled) viewModel.loadDriveDevices() }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+        viewModel.onDriveConsent(result.data)
+    }
+    // The account choice and consent of Google, if it needs them; otherwise it turns on right away.
+    val askDrive: () -> Unit = {
+        scope.launch {
+            (viewModel.requestDrive(context) as? DriveConsent.Ask)?.let { consent.launch(IntentSenderRequest.Builder(it.sender).build()) }
+        }
+    }
 
     SettingsPage(stringResource(R.string.settings_device_sync), onBack, modifier) {
         item(key = "intro") {
@@ -85,6 +108,72 @@ fun DeviceSyncScreen(
             )
         }
         if (!state.loaded) return@SettingsPage
+        group("drive", { stringResource(R.string.device_sync_drive_title) }) {
+            if (!drive.enabled) {
+                row("drive-on") {
+                    ClickRow(
+                        title = stringResource(R.string.device_sync_drive_enable),
+                        value = stringResource(R.string.device_sync_drive_enable_summary),
+                        icon = DesignR.drawable.ic_cloud,
+                        onClick = askDrive,
+                    )
+                }
+                return@group
+            }
+            row("drive-status") {
+                val needsConsent = drive.status?.authRejected == true
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.device_sync_now)) },
+                    supportingContent = {
+                        Text(if (needsConsent) stringResource(R.string.device_sync_drive_auth_needed) else statusText(drive.status, state.syncing))
+                    },
+                    leadingContent = { Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = null) },
+                    modifier = Modifier.clickable(enabled = !state.syncing, onClick = if (needsConsent) askDrive else viewModel::syncNow),
+                )
+            }
+            drive.devices.orEmpty().forEach { device ->
+                row("drive-device-${device.fileId}") {
+                    ListItem(
+                        headlineContent = { Text(device.name) },
+                        supportingContent = {
+                            Text(
+                                if (device.isThis) {
+                                    stringResource(R.string.device_sync_drive_this_device)
+                                } else {
+                                    stringResource(R.string.device_sync_drive_written, relativeAge(System.currentTimeMillis() - device.writtenAt))
+                                },
+                            )
+                        },
+                        leadingContent = { Icon(painterResource(DesignR.drawable.ic_cloud), contentDescription = null) },
+                        trailingContent = if (device.isThis) {
+                            null
+                        } else {
+                            {
+                                IconButton(onClick = { removingDevice = device.fileId }) {
+                                    Icon(painterResource(DesignR.drawable.ic_close), contentDescription = stringResource(R.string.device_sync_drive_remove_device))
+                                }
+                            }
+                        },
+                    )
+                }
+            }
+            row("drive-off") {
+                ClickRow(
+                    title = stringResource(R.string.device_sync_drive_off),
+                    value = stringResource(R.string.device_sync_drive_off_summary),
+                    icon = DesignR.drawable.ic_sync_disabled,
+                    onClick = { confirmDriveOff = true },
+                )
+            }
+            row("drive-delete") {
+                ClickRow(
+                    title = stringResource(R.string.device_sync_drive_delete_all),
+                    value = stringResource(R.string.device_sync_drive_delete_all_summary),
+                    icon = DesignR.drawable.ic_delete,
+                    onClick = { confirmDriveDelete = true },
+                )
+            }
+        }
         group("gpodder", { "gpodder" }) {
             if (account == null) {
                 row("connect") {
@@ -132,6 +221,63 @@ fun DeviceSyncScreen(
                 )
             }
         }
+        item(key = "gpodder-hint") {
+            Text(
+                stringResource(R.string.device_sync_gpodder_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+            )
+        }
+    }
+
+    val removing = drive.devices.orEmpty().firstOrNull { it.fileId == removingDevice }
+    if (removing != null) {
+        AlertDialog(
+            onDismissRequest = { removingDevice = null },
+            text = { Text(stringResource(R.string.device_sync_drive_remove_device_confirm, removing.name)) },
+            confirmButton = {
+                DestructiveTextButton(onClick = {
+                    removingDevice = null
+                    viewModel.removeDriveDevice(removing)
+                }) { Text(stringResource(R.string.action_remove)) }
+            },
+            dismissButton = { TextButton(onClick = { removingDevice = null }) { Text(stringResource(android.R.string.cancel)) } },
+        )
+    }
+
+    if (confirmDriveOff) {
+        AlertDialog(
+            onDismissRequest = { confirmDriveOff = false },
+            title = { Text(stringResource(R.string.device_sync_drive_off)) },
+            text = { Text(stringResource(R.string.device_sync_drive_off_confirm)) },
+            confirmButton = {
+                DestructiveTextButton(onClick = {
+                    confirmDriveOff = false
+                    viewModel.disableDrive(deleteOwnFile = true)
+                }) { Text(stringResource(R.string.device_sync_drive_off_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    confirmDriveOff = false
+                    viewModel.disableDrive(deleteOwnFile = false)
+                }) { Text(stringResource(R.string.device_sync_drive_off_keep)) }
+            },
+        )
+    }
+
+    if (confirmDriveDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDriveDelete = false },
+            text = { Text(stringResource(R.string.device_sync_drive_delete_all_confirm)) },
+            confirmButton = {
+                DestructiveTextButton(onClick = {
+                    confirmDriveDelete = false
+                    viewModel.deleteDriveData()
+                }) { Text(stringResource(R.string.device_sync_drive_delete_action)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDriveDelete = false }) { Text(stringResource(android.R.string.cancel)) } },
+        )
     }
 
     if (confirmDisconnect && account != null) {

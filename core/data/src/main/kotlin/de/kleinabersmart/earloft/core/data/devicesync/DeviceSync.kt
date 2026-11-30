@@ -22,11 +22,12 @@ import de.kleinabersmart.earloft.core.data.work.ensurePeriodicWork
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.DeviceSyncDao
 import de.kleinabersmart.earloft.core.database.entity.SyncCursorEntity
-import de.kleinabersmart.earloft.core.network.isAuthRejection
+import de.kleinabersmart.earloft.core.data.devicesync.SyncEngine.Companion.needsLogin
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -36,6 +37,10 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -48,6 +53,7 @@ import javax.inject.Singleton
 class DeviceSync @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val engine: SyncEngine,
+    private val drive: DriveChannel,
     private val gpodder: GpodderChannel,
     private val ledger: SyncLedger,
     private val dao: DeviceSyncDao,
@@ -57,17 +63,28 @@ class DeviceSync @Inject constructor(
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
     private val started = AtomicBoolean(false)
+    private val runs = AtomicInteger()
+    private val _running = MutableStateFlow(false)
 
-    private val channels: List<SyncChannel> get() = listOf(gpodder)
+    /** An exchange is running (worker or "Sync now"). */
+    val running: StateFlow<Boolean> = _running.asStateFlow()
+
+    /** Drive first: what it brings goes to gpodder in the same run. */
+    private val channels: List<SyncChannel> get() = listOf(drive, gpodder)
 
     /** State of the gpodder channel: last success and error; `null` before the first exchange. */
     val gpodderStatus: Flow<ChannelStatus?> get() = dao.observeCursor(GpodderChannel.ID).map { it?.toStatus() }
+
+    /** State of the Google Drive channel. */
+    val driveStatus: Flow<ChannelStatus?> get() = dao.observeCursor(DriveChannel.ID).map { it?.toStatus() }
 
     @OptIn(FlowPreview::class)
     fun start() {
         if (!started.compareAndSet(false, true)) return
         scope.launch {
-            settings.gpodder.map { it != null }.distinctUntilChanged().collect { connected -> schedulePeriodic(connected) }
+            combine(settings.gpodder, settings.driveEnabled) { account, drive -> account != null || drive }
+                .distinctUntilChanged()
+                .collect { connected -> schedulePeriodic(connected) }
         }
         // Paused or stopped: the other devices should know soon.
         scope.launch { progressSync.held.collect { schedule(SOON_WORK, SOON_DELAY_S) } }
@@ -88,6 +105,15 @@ class DeviceSync @Inject constructor(
      * credentials count as done: retrying wouldn't help, the status shows the error.
      */
     suspend fun runAll(): Boolean {
+        _running.value = runs.incrementAndGet() > 0
+        try {
+            return runChannels()
+        } finally {
+            _running.value = runs.decrementAndGet() > 0
+        }
+    }
+
+    private suspend fun runChannels(): Boolean {
         var ok = true
         for (channel in channels) {
             if (!channel.isConnected()) continue
@@ -97,7 +123,7 @@ class DeviceSync @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "${channel.id} failed", e)
-                if (!e.isAuthRejection && e is IOException) ok = false
+                if (!e.needsLogin && e is IOException) ok = false
             }
         }
         try {

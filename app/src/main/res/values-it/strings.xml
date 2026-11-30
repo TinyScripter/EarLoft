@@ -1463,8 +1463,8 @@
 
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Sincronizzazione tra dispositivi</string>
-    <string name="settings_device_sync_summary">Iscrizioni e avanzamento dell’ascolto tramite un server gpodder o Nextcloud</string>
-    <string name="device_sync_intro">Con un server gpodder o Nextcloud, le tue iscrizioni e l’avanzamento dell’ascolto degli episodi restano uguali sui tuoi dispositivi e nelle altre app di podcast compatibili. Le impostazioni delle iscrizioni, le stelle, i segnalibri e la coda restano su questo dispositivo. Le password non lo lasciano mai.</string>
+    <string name="settings_device_sync_summary">Tramite Google Drive o un server gpodder o Nextcloud</string>
+    <string name="device_sync_intro">Mantiene uguali le tue iscrizioni e l’avanzamento dell’ascolto sui tuoi dispositivi. Nulla lascia questo dispositivo finché non attivi qualcosa qui sotto; le password mai.</string>
     <string name="device_sync_connect">Collega un server</string>
     <string name="device_sync_connect_summary">gpodder.net, il tuo server gpodder o Nextcloud</string>
     <string name="device_sync_kind_gpodder">Il tuo server gpodder (ad es. oPodSync)</string>
@@ -1493,6 +1493,24 @@
     <string name="device_sync_disconnect">Disconnetti</string>
     <string name="device_sync_disconnect_summary">Iscrizioni e avanzamento restano qui e sul server</string>
     <string name="device_sync_disconnect_confirm">Disconnettere da %1$s? Non viene eliminato nulla.</string>
+    <string name="device_sync_gpodder_hint">gpodder trasferisce le iscrizioni e l’avanzamento dell’ascolto degli episodi, anche con altre app di podcast. Impostazioni delle iscrizioni, stelle, segnalibri e coda restano qui.</string>
+    <string name="device_sync_drive_enable">Sincronizza tramite Google Drive</string>
+    <string name="device_sync_drive_enable_summary">Tra i tuoi dispositivi EarLoft: iscrizioni con le loro impostazioni, avanzamento, stelle, segnalibri e coda, in una cartella nascosta del tuo Google Drive</string>
+    <string name="device_sync_drive_auth_needed">Google ha di nuovo bisogno della tua autorizzazione. Tocca per concederla.</string>
+    <string name="device_sync_drive_unavailable">Google Drive non è disponibile su questo dispositivo.</string>
+    <string name="device_sync_drive_this_device">Questo dispositivo</string>
+    <string name="device_sync_drive_written">Sincronizzato %1$s</string>
+    <string name="device_sync_drive_remove_device">Rimuovi dispositivo</string>
+    <string name="device_sync_drive_remove_device_confirm">Rimuovere “%1$s” dalla sincronizzazione? Il suo file in Google Drive viene eliminato; se il dispositivo si sincronizza di nuovo, ne crea uno nuovo.</string>
+    <string name="device_sync_drive_off">Disattiva</string>
+    <string name="device_sync_drive_off_summary">Questo dispositivo smette di sincronizzarsi tramite Google Drive</string>
+    <string name="device_sync_drive_off_confirm">Eliminare anche il file di questo dispositivo in Google Drive? Gli altri dispositivi mantengono ciò che hanno già.</string>
+    <string name="device_sync_drive_off_delete">Elimina file</string>
+    <string name="device_sync_drive_off_keep">Mantieni file</string>
+    <string name="device_sync_drive_delete_all">Elimina i dati in Google Drive</string>
+    <string name="device_sync_drive_delete_all_summary">Rimuove i file di tutti i dispositivi; sui dispositivi stessi non viene eliminato nulla</string>
+    <string name="device_sync_drive_delete_all_confirm">Eliminare i dati di sincronizzazione di tutti i dispositivi in Google Drive? Questo dispositivo smetterà di sincronizzarsi tramite Google Drive.</string>
+    <string name="device_sync_drive_delete_action">Elimina</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d iscrizione non ancora presente qui</item>
         <item quantity="many">%1$d iscrizioni non ancora presenti qui</item>

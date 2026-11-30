@@ -1396,8 +1396,8 @@
 
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synkronointi laitteiden välillä</string>
-    <string name="settings_device_sync_summary">Tilaukset ja kuuntelun edistyminen gpodder- tai Nextcloud-palvelimen kautta</string>
-    <string name="device_sync_intro">gpodder- tai Nextcloud-palvelimen avulla tilauksesi ja jaksojen kuuntelun edistyminen pysyvät samoina laitteillasi ja muissa sitä tukevissa podcast-sovelluksissa. Tilausten asetukset, tähdet, kirjanmerkit ja jono jäävät tälle laitteelle. Salasanat eivät koskaan poistu siitä.</string>
+    <string name="settings_device_sync_summary">Google Driven tai gpodder- tai Nextcloud-palvelimen kautta</string>
+    <string name="device_sync_intro">Pitää tilauksesi ja kuuntelun edistymisen samoina laitteillasi. Mitään ei lähde tältä laitteelta ennen kuin otat jotain käyttöön alta; salasanoja ei koskaan.</string>
     <string name="device_sync_connect">Yhdistä palvelin</string>
     <string name="device_sync_connect_summary">gpodder.net, oma gpodder-palvelin tai Nextcloud</string>
     <string name="device_sync_kind_gpodder">Oma gpodder-palvelin (esim. oPodSync)</string>
@@ -1426,6 +1426,24 @@
     <string name="device_sync_disconnect">Katkaise yhteys</string>
     <string name="device_sync_disconnect_summary">Tilaukset ja edistyminen säilyvät täällä ja palvelimella</string>
     <string name="device_sync_disconnect_confirm">Katkaistaanko yhteys palvelimeen %1$s? Mitään ei poisteta.</string>
+    <string name="device_sync_gpodder_hint">gpodder siirtää tilaukset ja jaksojen kuuntelun edistymisen, myös muiden podcast-sovellusten kanssa. Tilausten asetukset, tähdet, kirjanmerkit ja jono jäävät tänne.</string>
+    <string name="device_sync_drive_enable">Synkronoi Google Driven kautta</string>
+    <string name="device_sync_drive_enable_summary">Omien EarLoft-laitteidesi välillä: tilaukset asetuksineen, edistyminen, tähdet, kirjanmerkit ja jono, Google Drivesi piilokansiossa</string>
+    <string name="device_sync_drive_auth_needed">Google tarvitsee luvan uudelleen. Anna lupa napauttamalla.</string>
+    <string name="device_sync_drive_unavailable">Google Drive ei ole käytettävissä tällä laitteella.</string>
+    <string name="device_sync_drive_this_device">Tämä laite</string>
+    <string name="device_sync_drive_written">Synkronoitu %1$s</string>
+    <string name="device_sync_drive_remove_device">Poista laite</string>
+    <string name="device_sync_drive_remove_device_confirm">Poistetaanko ”%1$s” synkronoinnista? Sen tiedosto Google Drivessa poistetaan; jos laite synkronoi uudelleen, se luo uuden.</string>
+    <string name="device_sync_drive_off">Poista käytöstä</string>
+    <string name="device_sync_drive_off_summary">Tämä laite lopettaa synkronoinnin Google Driven kautta</string>
+    <string name="device_sync_drive_off_confirm">Poistetaanko myös tämän laitteen tiedosto Google Drivesta? Muut laitteet säilyttävät sen, mitä niillä jo on.</string>
+    <string name="device_sync_drive_off_delete">Poista tiedosto</string>
+    <string name="device_sync_drive_off_keep">Säilytä tiedosto</string>
+    <string name="device_sync_drive_delete_all">Poista tiedot Google Drivesta</string>
+    <string name="device_sync_drive_delete_all_summary">Poistaa kaikkien laitteiden tiedostot; itse laitteilta ei poisteta mitään</string>
+    <string name="device_sync_drive_delete_all_confirm">Poistetaanko kaikkien laitteiden synkronointitiedot Google Drivesta? Tämä laite lopettaa synkronoinnin Google Driven kautta.</string>
+    <string name="device_sync_drive_delete_action">Poista</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d tilaus, joka puuttuu täältä</item>
         <item quantity="other">%1$d tilausta, jotka puuttuvat täältä</item>

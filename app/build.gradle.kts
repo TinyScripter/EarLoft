@@ -134,6 +134,9 @@ dependencies {
     implementation(libs.aboutlibraries.compose.m3)
     // Audiobookshelf sign-in via OpenID in an Auth Tab (concept 12.11).
     implementation(libs.androidx.browser)
+    // Sync via Google Drive: access to the app's hidden folder (sync_konzept.md 4.1).
+    implementation(libs.play.services.auth)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     // ViewModel tests (review A3): real Hilt graph under Robolectric, only playback is faked.
     testImplementation(libs.hilt.android.testing)

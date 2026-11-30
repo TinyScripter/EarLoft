@@ -43,6 +43,7 @@ aboutLibraries = "15.3.0"
 
 # Google Play Services
 playServicesWearable = "20.0.1"
+playServicesAuth = "22.0.0"
 
 # Tests
 junit = "4.13.2"
@@ -131,6 +132,7 @@ aboutlibraries-compose-m3 = { group = "com.mikepenz", name = "aboutlibraries-com
 
 # Google Play Services
 play-services-wearable = { group = "com.google.android.gms", name = "play-services-wearable", version.ref = "playServicesWearable" }
+play-services-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "playServicesAuth" }
 
 # Tests
 junit = { group = "junit", name = "junit", version.ref = "junit" }

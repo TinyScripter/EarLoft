@@ -13,12 +13,19 @@ import javax.inject.Singleton
  * installation gets a new one; otherwise it would write on as the old device.
  */
 @Singleton
-class DeviceIdentity @Inject constructor(@param:ApplicationContext private val context: Context) {
+class DeviceIdentity internal constructor(
+    @param:ApplicationContext private val context: Context,
+    /** Tests: two devices in one process. */
+    private val fixedId: String?,
+) {
+    @Inject
+    constructor(@ApplicationContext context: Context) : this(context, null)
 
     val deviceId: String by lazy {
-        val file = File(context.noBackupFilesDir, FILE)
-        file.takeIf { it.isFile }?.readText()?.trim()?.takeIf { it.matches(ID_PATTERN) }
-            ?: UUID.randomUUID().toString().replace("-", "").also { file.writeText(it) }
+        fixedId ?: File(context.noBackupFilesDir, FILE).let { file ->
+            file.takeIf { it.isFile }?.readText()?.trim()?.takeIf { it.matches(ID_PATTERN) }
+                ?: UUID.randomUUID().toString().replace("-", "").also { file.writeText(it) }
+        }
     }
 
     /** Shown to the user as the name of this device: manufacturer and model. */

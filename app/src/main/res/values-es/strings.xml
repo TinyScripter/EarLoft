@@ -1463,8 +1463,8 @@
 
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Sincronización entre dispositivos</string>
-    <string name="settings_device_sync_summary">Suscripciones y progreso de escucha mediante un servidor gpodder o Nextcloud</string>
-    <string name="device_sync_intro">Con un servidor gpodder o Nextcloud, tus suscripciones y el progreso de escucha de los episodios se mantienen iguales en tus dispositivos y en otras apps de pódcasts compatibles. Los ajustes de las suscripciones, las estrellas, los marcadores y la cola se quedan en este dispositivo. Las contraseñas nunca salen de él.</string>
+    <string name="settings_device_sync_summary">Mediante Google Drive o un servidor gpodder o Nextcloud</string>
+    <string name="device_sync_intro">Mantiene tus suscripciones y tu progreso de escucha iguales en tus dispositivos. Nada sale de este dispositivo hasta que actives algo abajo; las contraseñas, nunca.</string>
     <string name="device_sync_connect">Conectar servidor</string>
     <string name="device_sync_connect_summary">gpodder.net, tu propio servidor gpodder o Nextcloud</string>
     <string name="device_sync_kind_gpodder">Tu propio servidor gpodder (p. ej., oPodSync)</string>
@@ -1493,6 +1493,24 @@
     <string name="device_sync_disconnect">Desconectar</string>
     <string name="device_sync_disconnect_summary">Las suscripciones y el progreso se quedan aquí y en el servidor</string>
     <string name="device_sync_disconnect_confirm">¿Desconectar de %1$s? No se elimina nada.</string>
+    <string name="device_sync_gpodder_hint">gpodder transfiere las suscripciones y el progreso de escucha de los episodios, también con otras apps de pódcasts. Los ajustes de las suscripciones, las estrellas, los marcadores y la cola se quedan aquí.</string>
+    <string name="device_sync_drive_enable">Sincronizar mediante Google Drive</string>
+    <string name="device_sync_drive_enable_summary">Entre tus propios dispositivos EarLoft: suscripciones con sus ajustes, progreso, estrellas, marcadores y cola, en una carpeta oculta de tu Google Drive</string>
+    <string name="device_sync_drive_auth_needed">Google necesita tu permiso de nuevo. Toca para concederlo.</string>
+    <string name="device_sync_drive_unavailable">Google Drive no está disponible en este dispositivo.</string>
+    <string name="device_sync_drive_this_device">Este dispositivo</string>
+    <string name="device_sync_drive_written">Sincronizado %1$s</string>
+    <string name="device_sync_drive_remove_device">Quitar dispositivo</string>
+    <string name="device_sync_drive_remove_device_confirm">¿Quitar «%1$s» de la sincronización? Su archivo en Google Drive se elimina; si el dispositivo vuelve a sincronizar, crea uno nuevo.</string>
+    <string name="device_sync_drive_off">Desactivar</string>
+    <string name="device_sync_drive_off_summary">Este dispositivo deja de sincronizar mediante Google Drive</string>
+    <string name="device_sync_drive_off_confirm">¿Eliminar también el archivo de este dispositivo en Google Drive? Los demás dispositivos conservan lo que ya tienen.</string>
+    <string name="device_sync_drive_off_delete">Eliminar archivo</string>
+    <string name="device_sync_drive_off_keep">Conservar archivo</string>
+    <string name="device_sync_drive_delete_all">Eliminar datos en Google Drive</string>
+    <string name="device_sync_drive_delete_all_summary">Elimina los archivos de todos los dispositivos; en los propios dispositivos no se borra nada</string>
+    <string name="device_sync_drive_delete_all_confirm">¿Eliminar los datos de sincronización de todos los dispositivos en Google Drive? Este dispositivo dejará de sincronizar mediante Google Drive.</string>
+    <string name="device_sync_drive_delete_action">Eliminar</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d suscripción que aún no está aquí</item>
         <item quantity="many">%1$d suscripciones que aún no están aquí</item>

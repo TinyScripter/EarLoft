@@ -1396,8 +1396,8 @@
 
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synkronisering mellem enheder</string>
-    <string name="settings_device_sync_summary">Abonnementer og lyttefremskridt via en gpodder- eller Nextcloud-server</string>
-    <string name="device_sync_intro">Med en gpodder- eller Nextcloud-server forbliver dine abonnementer og lyttefremskridtet for afsnit de samme på dine enheder og i andre podcastapps, der understøtter det. Indstillinger for abonnementer, stjerner, bogmærker og køen bliver på denne enhed. Adgangskoder forlader den aldrig.</string>
+    <string name="settings_device_sync_summary">Via Google Drev eller en gpodder- eller Nextcloud-server</string>
+    <string name="device_sync_intro">Holder dine abonnementer og dit lyttefremskridt ens på dine enheder. Intet forlader denne enhed, før du slår noget til nedenfor; adgangskoder aldrig.</string>
     <string name="device_sync_connect">Forbind server</string>
     <string name="device_sync_connect_summary">gpodder.net, din egen gpodder-server eller Nextcloud</string>
     <string name="device_sync_kind_gpodder">Egen gpodder-server (f.eks. oPodSync)</string>
@@ -1426,6 +1426,24 @@
     <string name="device_sync_disconnect">Afbryd forbindelsen</string>
     <string name="device_sync_disconnect_summary">Abonnementer og fremskridt bliver her og på serveren</string>
     <string name="device_sync_disconnect_confirm">Afbryd forbindelsen til %1$s? Intet bliver slettet.</string>
+    <string name="device_sync_gpodder_hint">gpodder overfører abonnementer og lyttefremskridtet for afsnit, også med andre podcastapps. Indstillinger for abonnementer, stjerner, bogmærker og køen bliver her.</string>
+    <string name="device_sync_drive_enable">Synkroniser via Google Drev</string>
+    <string name="device_sync_drive_enable_summary">Mellem dine egne EarLoft-enheder: abonnementer med deres indstillinger, fremskridt, stjerner, bogmærker og køen, i en skjult mappe på dit Google Drev</string>
+    <string name="device_sync_drive_auth_needed">Google skal bruge din tilladelse igen. Tryk for at give den.</string>
+    <string name="device_sync_drive_unavailable">Google Drev er ikke tilgængeligt på denne enhed.</string>
+    <string name="device_sync_drive_this_device">Denne enhed</string>
+    <string name="device_sync_drive_written">Synkroniseret %1$s</string>
+    <string name="device_sync_drive_remove_device">Fjern enhed</string>
+    <string name="device_sync_drive_remove_device_confirm">Fjern “%1$s” fra synkroniseringen? Dens fil på Google Drev slettes; hvis enheden synkroniserer igen, opretter den en ny.</string>
+    <string name="device_sync_drive_off">Slå fra</string>
+    <string name="device_sync_drive_off_summary">Denne enhed holder op med at synkronisere via Google Drev</string>
+    <string name="device_sync_drive_off_confirm">Slet også denne enheds fil på Google Drev? De andre enheder beholder det, de allerede har.</string>
+    <string name="device_sync_drive_off_delete">Slet fil</string>
+    <string name="device_sync_drive_off_keep">Behold fil</string>
+    <string name="device_sync_drive_delete_all">Slet data på Google Drev</string>
+    <string name="device_sync_drive_delete_all_summary">Fjerner alle enheders filer; intet slettes på selve enhederne</string>
+    <string name="device_sync_drive_delete_all_confirm">Slet synkroniseringsdata for alle enheder på Google Drev? Denne enhed holder op med at synkronisere via Google Drev.</string>
+    <string name="device_sync_drive_delete_action">Slet</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d abonnement, der mangler her</item>
         <item quantity="other">%1$d abonnementer, der mangler her</item>

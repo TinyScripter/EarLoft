@@ -3,6 +3,7 @@ package de.kleinabersmart.earloft.core.data.devicesync
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -65,11 +66,21 @@ class DeviceSyncSettings @Inject constructor(
 
     suspend fun currentGpodder(): GpodderAccount? = gpodder.first()
 
+    /** Sync via Google Drive is on (access granted at least once; it may need the user's consent again). */
+    val driveEnabled: Flow<Boolean> = context.deviceSyncDataStore.data.map { it[DRIVE_ENABLED] == true }
+
+    suspend fun currentDriveEnabled(): Boolean = driveEnabled.first()
+
+    suspend fun setDriveEnabled(enabled: Boolean) {
+        context.deviceSyncDataStore.edit { it[DRIVE_ENABLED] = enabled }
+    }
+
     private companion object {
         val GPODDER_DIALECT = stringPreferencesKey("gpodder_dialect")
         val GPODDER_URL = stringPreferencesKey("gpodder_url")
         val GPODDER_USER = stringPreferencesKey("gpodder_user")
         val GPODDER_DEVICE = stringPreferencesKey("gpodder_device")
         const val GPODDER_SECRET = "devicesync:gpodder"
+        val DRIVE_ENABLED = booleanPreferencesKey("drive_enabled")
     }
 }

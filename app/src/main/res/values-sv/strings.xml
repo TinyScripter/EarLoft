@@ -1396,8 +1396,8 @@
 
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synkronisering mellan enheter</string>
-    <string name="settings_device_sync_summary">Prenumerationer och lyssningsförlopp via en gpodder- eller Nextcloud-server</string>
-    <string name="device_sync_intro">Med en gpodder- eller Nextcloud-server förblir dina prenumerationer och lyssningsförloppet för avsnitt desamma på dina enheter och i andra poddappar som stöder det. Inställningar för prenumerationer, stjärnor, bokmärken och kön stannar på den här enheten. Lösenord lämnar den aldrig.</string>
+    <string name="settings_device_sync_summary">Via Google Drive eller en gpodder- eller Nextcloud-server</string>
+    <string name="device_sync_intro">Håller dina prenumerationer och ditt lyssningsförlopp lika på dina enheter. Inget lämnar den här enheten förrän du slår på något nedan; lösenord aldrig.</string>
     <string name="device_sync_connect">Anslut server</string>
     <string name="device_sync_connect_summary">gpodder.net, din egen gpodder-server eller Nextcloud</string>
     <string name="device_sync_kind_gpodder">Egen gpodder-server (t.ex. oPodSync)</string>
@@ -1426,6 +1426,24 @@
     <string name="device_sync_disconnect">Koppla från</string>
     <string name="device_sync_disconnect_summary">Prenumerationer och förlopp finns kvar här och på servern</string>
     <string name="device_sync_disconnect_confirm">Koppla från %1$s? Inget tas bort.</string>
+    <string name="device_sync_gpodder_hint">gpodder överför prenumerationer och lyssningsförloppet för avsnitt, även med andra poddappar. Inställningar för prenumerationer, stjärnor, bokmärken och kön stannar här.</string>
+    <string name="device_sync_drive_enable">Synkronisera via Google Drive</string>
+    <string name="device_sync_drive_enable_summary">Mellan dina egna EarLoft-enheter: prenumerationer med sina inställningar, förlopp, stjärnor, bokmärken och kön, i en dold mapp på din Google Drive</string>
+    <string name="device_sync_drive_auth_needed">Google behöver ditt tillstånd igen. Tryck för att ge det.</string>
+    <string name="device_sync_drive_unavailable">Google Drive är inte tillgängligt på den här enheten.</string>
+    <string name="device_sync_drive_this_device">Den här enheten</string>
+    <string name="device_sync_drive_written">Synkroniserat %1$s</string>
+    <string name="device_sync_drive_remove_device">Ta bort enhet</string>
+    <string name="device_sync_drive_remove_device_confirm">Ta bort ”%1$s” från synkroniseringen? Dess fil på Google Drive tas bort; om enheten synkroniserar igen skapar den en ny.</string>
+    <string name="device_sync_drive_off">Stäng av</string>
+    <string name="device_sync_drive_off_summary">Den här enheten slutar synkronisera via Google Drive</string>
+    <string name="device_sync_drive_off_confirm">Ta även bort den här enhetens fil på Google Drive? De andra enheterna behåller det de redan har.</string>
+    <string name="device_sync_drive_off_delete">Ta bort fil</string>
+    <string name="device_sync_drive_off_keep">Behåll fil</string>
+    <string name="device_sync_drive_delete_all">Ta bort data på Google Drive</string>
+    <string name="device_sync_drive_delete_all_summary">Tar bort alla enheters filer; inget tas bort på själva enheterna</string>
+    <string name="device_sync_drive_delete_all_confirm">Ta bort synkroniseringsdata för alla enheter på Google Drive? Den här enheten slutar synkronisera via Google Drive.</string>
+    <string name="device_sync_drive_delete_action">Ta bort</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d prenumeration som saknas här</item>
         <item quantity="other">%1$d prenumerationer som saknas här</item>

@@ -53,7 +53,7 @@ class SyncEngine @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            val error = if (e.isAuthRejection) ERROR_AUTH else e.javaClass.simpleName + (e.message?.let { ": $it" } ?: "")
+            val error = if (e.needsLogin) ERROR_AUTH else e.javaClass.simpleName + (e.message?.let { ": $it" } ?: "")
             dao.upsertCursor(cursor.copy(lastError = error, lastErrorAt = now()))
             throw e
         }
@@ -63,6 +63,9 @@ class SyncEngine @Inject constructor(
     suspend fun forget(channel: SyncChannel) = ledger.lock.withLock { dao.deleteCursor(channel.id) }
 
     companion object {
+        /** The server rejected the credentials, or Google needs the user's consent: retrying won't help. */
+        val Throwable.needsLogin: Boolean get() = isAuthRejection || this is DriveAuthRequiredException
+
         /** `sync_cursors.lastError` when the server rejected the credentials. */
         const val ERROR_AUTH = "auth"
         private const val TAG = "SyncEngine"

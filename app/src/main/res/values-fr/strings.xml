@@ -1463,8 +1463,8 @@
 
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synchronisation entre appareils</string>
-    <string name="settings_device_sync_summary">Abonnements et progression d’écoute via un serveur gpodder ou Nextcloud</string>
-    <string name="device_sync_intro">Avec un serveur gpodder ou Nextcloud, vos abonnements et la progression d’écoute des épisodes restent identiques sur vos appareils et dans les autres applications de podcasts compatibles. Les réglages des abonnements, les étoiles, les signets et la file d’attente restent sur cet appareil. Les mots de passe ne le quittent jamais.</string>
+    <string name="settings_device_sync_summary">Via Google Drive ou un serveur gpodder ou Nextcloud</string>
+    <string name="device_sync_intro">Garde vos abonnements et votre progression d’écoute identiques sur vos appareils. Rien ne quitte cet appareil tant que vous n’activez rien ci-dessous ; les mots de passe jamais.</string>
     <string name="device_sync_connect">Connecter un serveur</string>
     <string name="device_sync_connect_summary">gpodder.net, votre propre serveur gpodder ou Nextcloud</string>
     <string name="device_sync_kind_gpodder">Votre propre serveur gpodder (p. ex. oPodSync)</string>
@@ -1493,6 +1493,24 @@
     <string name="device_sync_disconnect">Déconnecter</string>
     <string name="device_sync_disconnect_summary">Les abonnements et la progression restent ici et sur le serveur</string>
     <string name="device_sync_disconnect_confirm">Se déconnecter de %1$s ? Rien n’est supprimé.</string>
+    <string name="device_sync_gpodder_hint">gpodder transfère les abonnements et la progression d’écoute des épisodes, y compris avec d’autres applications de podcasts. Les réglages des abonnements, les étoiles, les signets et la file d’attente restent ici.</string>
+    <string name="device_sync_drive_enable">Synchroniser via Google Drive</string>
+    <string name="device_sync_drive_enable_summary">Entre vos propres appareils EarLoft : abonnements avec leurs réglages, progression, étoiles, signets et file d’attente, dans un dossier caché de votre Google Drive</string>
+    <string name="device_sync_drive_auth_needed">Google a de nouveau besoin de votre autorisation. Touchez pour l’accorder.</string>
+    <string name="device_sync_drive_unavailable">Google Drive n’est pas disponible sur cet appareil.</string>
+    <string name="device_sync_drive_this_device">Cet appareil</string>
+    <string name="device_sync_drive_written">Synchronisé %1$s</string>
+    <string name="device_sync_drive_remove_device">Retirer l’appareil</string>
+    <string name="device_sync_drive_remove_device_confirm">Retirer « %1$s » de la synchronisation ? Son fichier dans Google Drive est supprimé ; si l’appareil se synchronise à nouveau, il en crée un nouveau.</string>
+    <string name="device_sync_drive_off">Désactiver</string>
+    <string name="device_sync_drive_off_summary">Cet appareil arrête de se synchroniser via Google Drive</string>
+    <string name="device_sync_drive_off_confirm">Supprimer aussi le fichier de cet appareil dans Google Drive ? Les autres appareils gardent ce qu’ils ont déjà.</string>
+    <string name="device_sync_drive_off_delete">Supprimer le fichier</string>
+    <string name="device_sync_drive_off_keep">Garder le fichier</string>
+    <string name="device_sync_drive_delete_all">Supprimer les données dans Google Drive</string>
+    <string name="device_sync_drive_delete_all_summary">Supprime les fichiers de tous les appareils ; rien n’est supprimé sur les appareils eux-mêmes</string>
+    <string name="device_sync_drive_delete_all_confirm">Supprimer les données de synchronisation de tous les appareils dans Google Drive ? Cet appareil cesse ensuite de se synchroniser via Google Drive.</string>
+    <string name="device_sync_drive_delete_action">Supprimer</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d abonnement absent de cet appareil</item>
         <item quantity="many">%1$d abonnements absents de cet appareil</item>

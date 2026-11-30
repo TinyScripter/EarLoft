@@ -1410,8 +1410,8 @@
     <string name="device_sync_kind_gpodder_net" translatable="false">gpodder.net</string>
     <string name="device_sync_kind_nextcloud" translatable="false">Nextcloud (GPodder Sync)</string>
     <string name="settings_device_sync">Sync between devices</string>
-    <string name="settings_device_sync_summary">Subscriptions and listening progress via a gpodder or Nextcloud server</string>
-    <string name="device_sync_intro">With a gpodder or Nextcloud server, your subscriptions and the listening progress of episodes stay the same on your devices and in other podcast apps that support it. Settings of subscriptions, stars, bookmarks and the queue stay on this device. Passwords never leave it.</string>
+    <string name="settings_device_sync_summary">Via Google Drive or a gpodder or Nextcloud server</string>
+    <string name="device_sync_intro">Keeps your subscriptions and listening progress the same on your devices. Nothing leaves this device until you turn something on below; passwords never do.</string>
     <string name="device_sync_connect">Connect server</string>
     <string name="device_sync_connect_summary">gpodder.net, your own gpodder server or Nextcloud</string>
     <string name="device_sync_kind_gpodder">Your own gpodder server (e.g. oPodSync)</string>
@@ -1440,6 +1440,25 @@
     <string name="device_sync_disconnect">Disconnect</string>
     <string name="device_sync_disconnect_summary">Subscriptions and progress stay here and on the server</string>
     <string name="device_sync_disconnect_confirm">Disconnect from %1$s? Nothing is deleted.</string>
+    <string name="device_sync_drive_title" translatable="false">Google Drive</string>
+    <string name="device_sync_gpodder_hint">gpodder transfers subscriptions and the listening progress of episodes, also with other podcast apps. Settings of subscriptions, stars, bookmarks and the queue stay here.</string>
+    <string name="device_sync_drive_enable">Sync via Google Drive</string>
+    <string name="device_sync_drive_enable_summary">Between your own EarLoft devices: subscriptions with their settings, progress, stars, bookmarks and the queue, in a hidden folder of your Google Drive</string>
+    <string name="device_sync_drive_auth_needed">Google needs your permission again. Tap to grant it.</string>
+    <string name="device_sync_drive_unavailable">Google Drive is not available on this device.</string>
+    <string name="device_sync_drive_this_device">This device</string>
+    <string name="device_sync_drive_written">Synced %1$s</string>
+    <string name="device_sync_drive_remove_device">Remove device</string>
+    <string name="device_sync_drive_remove_device_confirm">Remove “%1$s” from the sync? Its file in Google Drive is deleted; if the device syncs again, it writes a new one.</string>
+    <string name="device_sync_drive_off">Turn off</string>
+    <string name="device_sync_drive_off_summary">This device stops syncing via Google Drive</string>
+    <string name="device_sync_drive_off_confirm">Also delete this device’s file in Google Drive? The other devices keep what they already have.</string>
+    <string name="device_sync_drive_off_delete">Delete file</string>
+    <string name="device_sync_drive_off_keep">Keep file</string>
+    <string name="device_sync_drive_delete_all">Delete data in Google Drive</string>
+    <string name="device_sync_drive_delete_all_summary">Removes the files of all devices; nothing is deleted on the devices themselves</string>
+    <string name="device_sync_drive_delete_all_confirm">Delete the sync data of all devices in Google Drive? This device stops syncing via Google Drive.</string>
+    <string name="device_sync_drive_delete_action">Delete</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d subscription not on this device yet</item>
         <item quantity="other">%1$d subscriptions not on this device yet</item>

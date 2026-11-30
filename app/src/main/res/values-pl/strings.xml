@@ -1530,8 +1530,8 @@
 
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synchronizacja między urządzeniami</string>
-    <string name="settings_device_sync_summary">Subskrypcje i postęp słuchania przez serwer gpodder lub Nextcloud</string>
-    <string name="device_sync_intro">Dzięki serwerowi gpodder lub Nextcloud Twoje subskrypcje i postęp słuchania odcinków są takie same na Twoich urządzeniach i w innych aplikacjach do podcastów, które to obsługują. Ustawienia subskrypcji, gwiazdki, zakładki i kolejka zostają na tym urządzeniu. Hasła nigdy go nie opuszczają.</string>
+    <string name="settings_device_sync_summary">Przez Dysk Google lub serwer gpodder albo Nextcloud</string>
+    <string name="device_sync_intro">Utrzymuje Twoje subskrypcje i postęp słuchania tak samo na Twoich urządzeniach. Nic nie opuszcza tego urządzenia, dopóki czegoś poniżej nie włączysz; hasła nigdy.</string>
     <string name="device_sync_connect">Połącz serwer</string>
     <string name="device_sync_connect_summary">gpodder.net, własny serwer gpodder lub Nextcloud</string>
     <string name="device_sync_kind_gpodder">Własny serwer gpodder (np. oPodSync)</string>
@@ -1560,6 +1560,24 @@
     <string name="device_sync_disconnect">Rozłącz</string>
     <string name="device_sync_disconnect_summary">Subskrypcje i postęp zostają tutaj i na serwerze</string>
     <string name="device_sync_disconnect_confirm">Rozłączyć z %1$s? Nic nie zostanie usunięte.</string>
+    <string name="device_sync_gpodder_hint">gpodder przenosi subskrypcje i postęp słuchania odcinków, także z innymi aplikacjami do podcastów. Ustawienia subskrypcji, gwiazdki, zakładki i kolejka zostają tutaj.</string>
+    <string name="device_sync_drive_enable">Synchronizuj przez Dysk Google</string>
+    <string name="device_sync_drive_enable_summary">Między Twoimi urządzeniami z EarLoft: subskrypcje z ustawieniami, postęp, gwiazdki, zakładki i kolejka, w ukrytym folderze Twojego Dysku Google</string>
+    <string name="device_sync_drive_auth_needed">Google ponownie potrzebuje Twojej zgody. Dotknij, aby ją udzielić.</string>
+    <string name="device_sync_drive_unavailable">Dysk Google nie jest dostępny na tym urządzeniu.</string>
+    <string name="device_sync_drive_this_device">To urządzenie</string>
+    <string name="device_sync_drive_written">Zsynchronizowano %1$s</string>
+    <string name="device_sync_drive_remove_device">Usuń urządzenie</string>
+    <string name="device_sync_drive_remove_device_confirm">Usunąć „%1$s” z synchronizacji? Jego plik na Dysku Google zostanie usunięty; jeśli urządzenie znów się zsynchronizuje, utworzy nowy.</string>
+    <string name="device_sync_drive_off">Wyłącz</string>
+    <string name="device_sync_drive_off_summary">To urządzenie przestaje synchronizować przez Dysk Google</string>
+    <string name="device_sync_drive_off_confirm">Usunąć też plik tego urządzenia z Dysku Google? Pozostałe urządzenia zachowają to, co już mają.</string>
+    <string name="device_sync_drive_off_delete">Usuń plik</string>
+    <string name="device_sync_drive_off_keep">Zachowaj plik</string>
+    <string name="device_sync_drive_delete_all">Usuń dane z Dysku Google</string>
+    <string name="device_sync_drive_delete_all_summary">Usuwa pliki wszystkich urządzeń; na samych urządzeniach nic nie zostaje usunięte</string>
+    <string name="device_sync_drive_delete_all_confirm">Usunąć dane synchronizacji wszystkich urządzeń z Dysku Google? To urządzenie przestanie synchronizować przez Dysk Google.</string>
+    <string name="device_sync_drive_delete_action">Usuń</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d subskrypcja, której tu jeszcze nie ma</item>
         <item quantity="few">%1$d subskrypcje, których tu jeszcze nie ma</item>

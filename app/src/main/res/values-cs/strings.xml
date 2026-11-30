@@ -1530,8 +1530,8 @@
 
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synchronizace mezi zařízeními</string>
-    <string name="settings_device_sync_summary">Odběry a postup poslechu přes server gpodder nebo Nextcloud</string>
-    <string name="device_sync_intro">Se serverem gpodder nebo Nextcloud zůstávají vaše odběry a postup poslechu epizod stejné na vašich zařízeních i v dalších podcastových aplikacích, které to podporují. Nastavení odběrů, hvězdičky, záložky a fronta zůstávají v tomto zařízení. Hesla ho nikdy neopustí.</string>
+    <string name="settings_device_sync_summary">Přes Disk Google nebo server gpodder či Nextcloud</string>
+    <string name="device_sync_intro">Udržuje vaše odběry a postup poslechu stejné na vašich zařízeních. Nic toto zařízení neopustí, dokud níže něco nezapnete; hesla nikdy.</string>
     <string name="device_sync_connect">Připojit server</string>
     <string name="device_sync_connect_summary">gpodder.net, vlastní server gpodder nebo Nextcloud</string>
     <string name="device_sync_kind_gpodder">Vlastní server gpodder (např. oPodSync)</string>
@@ -1560,6 +1560,24 @@
     <string name="device_sync_disconnect">Odpojit</string>
     <string name="device_sync_disconnect_summary">Odběry a postup zůstanou zde i na serveru</string>
     <string name="device_sync_disconnect_confirm">Odpojit od %1$s? Nic se nesmaže.</string>
+    <string name="device_sync_gpodder_hint">gpodder přenáší odběry a postup poslechu epizod, i s dalšími podcastovými aplikacemi. Nastavení odběrů, hvězdičky, záložky a fronta zůstávají zde.</string>
+    <string name="device_sync_drive_enable">Synchronizovat přes Disk Google</string>
+    <string name="device_sync_drive_enable_summary">Mezi vašimi zařízeními s EarLoft: odběry s nastavením, postup, hvězdičky, záložky a fronta, ve skryté složce vašeho Disku Google</string>
+    <string name="device_sync_drive_auth_needed">Google znovu potřebuje váš souhlas. Klepnutím ho udělíte.</string>
+    <string name="device_sync_drive_unavailable">Disk Google není na tomto zařízení k dispozici.</string>
+    <string name="device_sync_drive_this_device">Toto zařízení</string>
+    <string name="device_sync_drive_written">Synchronizováno %1$s</string>
+    <string name="device_sync_drive_remove_device">Odebrat zařízení</string>
+    <string name="device_sync_drive_remove_device_confirm">Odebrat „%1$s“ ze synchronizace? Jeho soubor na Disku Google se smaže; pokud se zařízení znovu synchronizuje, vytvoří nový.</string>
+    <string name="device_sync_drive_off">Vypnout</string>
+    <string name="device_sync_drive_off_summary">Toto zařízení přestane synchronizovat přes Disk Google</string>
+    <string name="device_sync_drive_off_confirm">Smazat také soubor tohoto zařízení na Disku Google? Ostatní zařízení si ponechají, co už mají.</string>
+    <string name="device_sync_drive_off_delete">Smazat soubor</string>
+    <string name="device_sync_drive_off_keep">Ponechat soubor</string>
+    <string name="device_sync_drive_delete_all">Smazat data na Disku Google</string>
+    <string name="device_sync_drive_delete_all_summary">Odstraní soubory všech zařízení; v samotných zařízeních se nic nesmaže</string>
+    <string name="device_sync_drive_delete_all_confirm">Smazat synchronizační data všech zařízení na Disku Google? Toto zařízení přestane synchronizovat přes Disk Google.</string>
+    <string name="device_sync_drive_delete_action">Smazat</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d odběr, který tu zatím chybí</item>
         <item quantity="few">%1$d odběry, které tu zatím chybí</item>

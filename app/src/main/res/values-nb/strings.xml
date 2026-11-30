@@ -1396,8 +1396,8 @@
 
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synkronisering mellom enheter</string>
-    <string name="settings_device_sync_summary">Abonnementer og lyttefremdrift via en gpodder- eller Nextcloud-server</string>
-    <string name="device_sync_intro">Med en gpodder- eller Nextcloud-server forblir abonnementene dine og lyttefremdriften for episoder de samme på enhetene dine og i andre podkastapper som støtter det. Innstillinger for abonnementer, stjerner, bokmerker og køen blir på denne enheten. Passord forlater den aldri.</string>
+    <string name="settings_device_sync_summary">Via Google Disk eller en gpodder- eller Nextcloud-server</string>
+    <string name="device_sync_intro">Holder abonnementene og lyttefremdriften din lik på enhetene dine. Ingenting forlater denne enheten før du slår på noe nedenfor; passord aldri.</string>
     <string name="device_sync_connect">Koble til server</string>
     <string name="device_sync_connect_summary">gpodder.net, din egen gpodder-server eller Nextcloud</string>
     <string name="device_sync_kind_gpodder">Egen gpodder-server (f.eks. oPodSync)</string>
@@ -1426,6 +1426,24 @@
     <string name="device_sync_disconnect">Koble fra</string>
     <string name="device_sync_disconnect_summary">Abonnementer og fremdrift blir værende her og på serveren</string>
     <string name="device_sync_disconnect_confirm">Koble fra %1$s? Ingenting slettes.</string>
+    <string name="device_sync_gpodder_hint">gpodder overfører abonnementer og lyttefremdriften for episoder, også med andre podkastapper. Innstillinger for abonnementer, stjerner, bokmerker og køen blir her.</string>
+    <string name="device_sync_drive_enable">Synkroniser via Google Disk</string>
+    <string name="device_sync_drive_enable_summary">Mellom dine egne EarLoft-enheter: abonnementer med innstillingene sine, fremdrift, stjerner, bokmerker og køen, i en skjult mappe på Google Disk</string>
+    <string name="device_sync_drive_auth_needed">Google trenger tillatelsen din igjen. Trykk for å gi den.</string>
+    <string name="device_sync_drive_unavailable">Google Disk er ikke tilgjengelig på denne enheten.</string>
+    <string name="device_sync_drive_this_device">Denne enheten</string>
+    <string name="device_sync_drive_written">Synkronisert %1$s</string>
+    <string name="device_sync_drive_remove_device">Fjern enhet</string>
+    <string name="device_sync_drive_remove_device_confirm">Fjerne «%1$s» fra synkroniseringen? Filen på Google Disk slettes; hvis enheten synkroniserer igjen, oppretter den en ny.</string>
+    <string name="device_sync_drive_off">Slå av</string>
+    <string name="device_sync_drive_off_summary">Denne enheten slutter å synkronisere via Google Disk</string>
+    <string name="device_sync_drive_off_confirm">Slette denne enhetens fil på Google Disk også? De andre enhetene beholder det de allerede har.</string>
+    <string name="device_sync_drive_off_delete">Slett fil</string>
+    <string name="device_sync_drive_off_keep">Behold fil</string>
+    <string name="device_sync_drive_delete_all">Slett data på Google Disk</string>
+    <string name="device_sync_drive_delete_all_summary">Fjerner filene til alle enheter; ingenting slettes på selve enhetene</string>
+    <string name="device_sync_drive_delete_all_confirm">Slette synkroniseringsdataene for alle enheter på Google Disk? Denne enheten slutter å synkronisere via Google Disk.</string>
+    <string name="device_sync_drive_delete_action">Slett</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d abonnement som mangler her</item>
         <item quantity="other">%1$d abonnementer som mangler her</item>

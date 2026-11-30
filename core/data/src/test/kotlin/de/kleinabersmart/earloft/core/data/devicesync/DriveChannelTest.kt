@@ -1,0 +1,248 @@
+package de.kleinabersmart.earloft.core.data.devicesync
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
+import de.kleinabersmart.earloft.core.data.podcast.MemorySecretStore
+import de.kleinabersmart.earloft.core.data.podcast.QueueLists
+import de.kleinabersmart.earloft.core.database.EarLoftDatabase
+import de.kleinabersmart.earloft.core.database.entity.BookEntity
+import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
+import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
+import de.kleinabersmart.earloft.core.model.BookKind
+import de.kleinabersmart.earloft.core.network.drive.DriveApi
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
+import okhttp3.OkHttpClient
+import okio.Buffer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.IOException
+import java.util.concurrent.atomic.AtomicInteger
+
+/** Two devices (two databases, two identities) syncing through one Drive app folder in memory. */
+@RunWith(RobolectricTestRunner::class)
+class DriveChannelTest {
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private lateinit var mock: MockWebServer
+    private val drive = FakeDrive()
+    private lateinit var phone: Device
+    private lateinit var tablet: Device
+
+    /** The app folder of Drive: files by ID with name, contents and properties. */
+    private class FakeDrive : Dispatcher() {
+        class StoredFile(val id: String, val name: String, var bytes: ByteArray, val props: Map<String, String>, var version: Int = 1, var modified: String = "2026-11-30T12:00:00.000Z")
+
+        val files = linkedMapOf<String, StoredFile>()
+        private val ids = AtomicInteger()
+        var rejectToken: String? = null
+        var downloads = 0
+        var uploads = 0
+        private val json = Json { ignoreUnknownKeys = true }
+
+        override fun dispatch(request: RecordedRequest): MockResponse {
+            if (request.headers["Authorization"] == "Bearer $rejectToken") return MockResponse.Builder().code(401).build()
+            val path = request.url.encodedPath
+            val id = path.substringAfterLast('/')
+            return when {
+                request.method == "GET" && path == "/drive/v3/files" -> ok(
+                    files.values.joinToString(",", """{"files":[""", "]}") { f ->
+                        val props = f.props.entries.joinToString(",") { (k, v) -> "\"$k\":\"$v\"" }
+                        """{"id":"${f.id}","name":"${f.name}","md5Checksum":"${f.id}-${f.version}","modifiedTime":"${f.modified}","appProperties":{$props}}"""
+                    },
+                )
+                request.method == "GET" -> files[id]?.let {
+                    downloads++
+                    MockResponse.Builder().body(Buffer().write(it.bytes)).build()
+                } ?: MockResponse.Builder().code(404).build()
+                request.method == "POST" -> {
+                    uploads++
+                    val body = request.body!!.toByteArray()
+                    val text = String(body, Charsets.ISO_8859_1)
+                    val meta = json.parseToJsonElement(text.substring(text.indexOf('{'), text.indexOf("}\r\n") + 1)).jsonObject
+                    val gzipStart = body.indices.first { body[it] == 0x1f.toByte() && body[it + 1] == 0x8b.toByte() }
+                    val boundary = text.lastIndexOf("\r\n--")
+                    val newId = "f${ids.incrementAndGet()}"
+                    val props = meta["appProperties"]!!.jsonObject.mapValues { it.value.jsonPrimitive.content }
+                    files[newId] = StoredFile(newId, meta["name"]!!.jsonPrimitive.content, body.copyOfRange(gzipStart, boundary), props)
+                    ok("""{"id":"$newId","name":"${files[newId]!!.name}"}""")
+                }
+                request.method == "PATCH" -> files[id]?.let {
+                    uploads++
+                    it.bytes = request.body!!.toByteArray()
+                    it.version++
+                    ok("""{"id":"$id","name":"${it.name}"}""")
+                } ?: MockResponse.Builder().code(404).build()
+                request.method == "DELETE" -> if (files.remove(id) != null) MockResponse.Builder().code(204).build() else MockResponse.Builder().code(404).build()
+                else -> MockResponse.Builder().code(400).build()
+            }
+        }
+
+        private fun ok(body: String) = MockResponse.Builder().addHeader("Content-Type", "application/json").body(body).build()
+    }
+
+    private inner class Device(name: String) {
+        val db: EarLoftDatabase = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
+        private val identity = DeviceIdentity(context, name.padEnd(32, '0'))
+        var token: String? = "token-$name"
+        val clock = ClockOffset()
+        val queue = EpisodeQueue(context, db.bookDao())
+        val settings = DeviceSyncSettings(context, MemorySecretStore())
+        val reader = SyncStateReader(db.podcastDao(), db.bookDao(), queue)
+        val ledger = SyncLedger(db.deviceSyncDao(), reader, identity, clock)
+        val applier = SyncApplier(db.deviceSyncDao(), reader, db.podcastDao(), db.bookDao(), queue, FeedActions(db), clock)
+        val auth = object : DriveAuth {
+            override suspend fun token(): String? = token
+            override suspend fun clearToken(token: String) {
+                this@Device.token = "fresh-$name"
+            }
+        }
+        val channel = DriveChannel(DriveApi(OkHttpClient(), mock.url("/")), auth, settings, identity, db.deviceSyncDao(), clock)
+        val engine = SyncEngine(ledger, applier, db.deviceSyncDao())
+        val connection = DriveConnection(settings, engine, channel)
+    }
+
+    /** Subscribing creates the feed with one episode, as a fetched feed would. */
+    private class FeedActions(val db: EarLoftDatabase) : SyncActions {
+        override suspend fun subscribe(url: String): String {
+            db.podcastDao().feedByUrl(url)?.let { return it.feedId }
+            val feedId = "id-" + url.hashCode()
+            db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = feedId, url = url, title = url))
+            db.bookDao().insertBook(BookEntity(serverId = feedId, kind = BookKind.EPISODE, remoteId = "guid-1", title = "x", normTitle = "x", author = "", durationMs = 60_000))
+            return feedId
+        }
+
+        override suspend fun unsubscribe(feedId: String) = db.podcastDao().deleteFeed(feedId)
+        override suspend fun archived(feedId: String) = Unit
+        override suspend fun reactivated(feedId: String) = Unit
+        override suspend fun addArdBook(key: String, addedAt: Long): Long? = null
+        override suspend fun removeArdBook(bookId: Long) = Unit
+    }
+
+    @Before
+    fun setUp() = runTest {
+        mock = MockWebServer().apply { dispatcher = drive; start() }
+        phone = Device("aaaa")
+        tablet = Device("bbbb")
+        phone.queue.replaceStoredLists(QueueLists())
+        phone.connection.enable()
+    }
+
+    @After
+    fun tearDown() {
+        phone.db.close()
+        tablet.db.close()
+        mock.close()
+    }
+
+    @Test
+    fun `a subscription with its settings and progress reaches the other device`() = runTest {
+        phone.db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "p", url = "https://a.org/feed", title = "A", speed = 1.4f))
+        val episode = phone.db.bookDao().insertBook(BookEntity(serverId = "p", kind = BookKind.EPISODE, remoteId = "guid-1", title = "x", normTitle = "x", author = "", durationMs = 60_000))
+        phone.db.bookDao().upsertProgress(BookProgressEntity(bookId = episode, positionMs = 30_000, durationMs = 60_000, updatedAt = System.currentTimeMillis()))
+        phone.engine.run(phone.channel)
+        assertEquals(1, drive.files.size)
+
+        tablet.engine.run(tablet.channel)
+
+        val feed = tablet.db.podcastDao().feedByUrl("https://a.org/feed")!!
+        assertEquals(1.4f, feed.speed)
+        val tabletEpisode = tablet.db.bookDao().bookByRemote(feed.feedId, "guid-1")!!
+        assertEquals(30_000L, tablet.db.bookDao().progress(tabletEpisode.bookId)!!.positionMs)
+        assertEquals(2, drive.files.size)
+    }
+
+    @Test
+    fun `an unchanged state is neither written nor read again`() = runTest {
+        phone.db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "p", url = "https://a.org/feed", title = "A"))
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+        val uploads = drive.uploads
+        val downloads = drive.downloads
+
+        phone.engine.run(phone.channel)
+
+        assertEquals(uploads, drive.uploads)
+        // The tablet's file is new to the phone once, then not again.
+        phone.engine.run(phone.channel)
+        assertEquals(downloads + 1, drive.downloads)
+    }
+
+    @Test
+    fun `a removed file is written anew, a rejected token is replaced once`() = runTest {
+        phone.db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "p", url = "https://a.org/feed", title = "A"))
+        phone.engine.run(phone.channel)
+        drive.files.clear()
+        drive.rejectToken = "token-aaaa"
+        phone.db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "p", url = "https://a.org/feed", title = "A", speed = 2f))
+
+        phone.engine.run(phone.channel)
+
+        assertEquals(1, drive.files.size)
+        assertEquals("fresh-aaaa", phone.token)
+    }
+
+    @Test
+    fun `without consent the exchange fails as a login problem`() = runTest {
+        phone.token = null
+        try {
+            phone.engine.run(phone.channel)
+        } catch (_: DriveAuthRequiredException) {
+        }
+        val cursor = phone.db.deviceSyncDao().cursor(DriveChannel.ID)!!
+        assertEquals(SyncEngine.ERROR_AUTH, cursor.lastError)
+    }
+
+    @Test
+    fun `devices are listed, removed and everything can be deleted`() = runTest {
+        tablet.connection.enable()
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+
+        val devices = phone.connection.devices()
+        assertEquals(2, devices.size)
+        assertTrue(devices.first().isThis)
+        phone.connection.removeDevice(devices.last().fileId)
+        assertEquals(1, drive.files.size)
+
+        phone.connection.deleteAll()
+        assertTrue(drive.files.isEmpty())
+        assertFalse(phone.settings.currentDriveEnabled())
+    }
+
+    @Test
+    fun `a file of a newer version is skipped`() = runTest {
+        val newer = SyncFiles.encode(SyncFile(format = SyncFile.FORMAT + 1, deviceId = "future"))
+        drive.files["x"] = FakeDrive.StoredFile("x", "device-future.json.gz", newer, emptyMap())
+
+        phone.engine.run(phone.channel)
+
+        assertNotNull(phone.db.deviceSyncDao().cursor(DriveChannel.ID)!!.lastSuccessAt.takeIf { it > 0 })
+    }
+
+    @Test
+    fun `the file format reads back what it wrote`() {
+        val file = SyncFile(deviceId = "d", deviceName = "Pixel", writtenAt = 5, records = listOf(SyncFileRecord("FEED", "//a.org/feed", 1, false, "d", "{}")))
+        assertEquals(file, SyncFiles.decode(SyncFiles.encode(file)))
+        try {
+            SyncFiles.decode(byteArrayOf(1, 2, 3))
+            throw AssertionError("not damaged")
+        } catch (_: IOException) {
+        }
+    }
+}

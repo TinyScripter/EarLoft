@@ -1397,8 +1397,8 @@
 
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synchronisierung</string>
-    <string name="settings_device_sync_summary">Abos und Hörstand über einen gpodder- oder Nextcloud-Server</string>
-    <string name="device_sync_intro">Mit einem gpodder- oder Nextcloud-Server bleiben deine Abos und der Hörstand der Folgen auf deinen Geräten und in anderen Podcast-Apps, die das können, gleich. Abo-Einstellungen, Sterne, Lesezeichen und die Warteschlange bleiben auf diesem Gerät. Passwörter verlassen es nie.</string>
+    <string name="settings_device_sync_summary">Über Google Drive oder einen gpodder- oder Nextcloud-Server</string>
+    <string name="device_sync_intro">Hält deine Abos und deinen Hörstand auf deinen Geräten gleich. Nichts verlässt dieses Gerät, bevor du unten etwas einschaltest; Passwörter nie.</string>
     <string name="device_sync_connect">Server verbinden</string>
     <string name="device_sync_connect_summary">gpodder.net, eigener gpodder-Server oder Nextcloud</string>
     <string name="device_sync_kind_gpodder">Eigener gpodder-Server (z. B. oPodSync)</string>
@@ -1427,6 +1427,24 @@
     <string name="device_sync_disconnect">Trennen</string>
     <string name="device_sync_disconnect_summary">Abos und Hörstand bleiben hier und auf dem Server</string>
     <string name="device_sync_disconnect_confirm">Von %1$s trennen? Es wird nichts gelöscht.</string>
+    <string name="device_sync_gpodder_hint">gpodder überträgt Abos und den Hörstand der Folgen, auch mit anderen Podcast-Apps. Abo-Einstellungen, Sterne, Lesezeichen und die Warteschlange bleiben hier.</string>
+    <string name="device_sync_drive_enable">Über Google Drive abgleichen</string>
+    <string name="device_sync_drive_enable_summary">Zwischen deinen eigenen EarLoft-Geräten: Abos mit ihren Einstellungen, Hörstand, Sterne, Lesezeichen und Warteschlange, in einem versteckten Ordner deines Google Drive</string>
+    <string name="device_sync_drive_auth_needed">Google braucht deine Zustimmung erneut. Tippen, um sie zu geben.</string>
+    <string name="device_sync_drive_unavailable">Google Drive ist auf diesem Gerät nicht verfügbar.</string>
+    <string name="device_sync_drive_this_device">Dieses Gerät</string>
+    <string name="device_sync_drive_written">Abgeglichen %1$s</string>
+    <string name="device_sync_drive_remove_device">Gerät entfernen</string>
+    <string name="device_sync_drive_remove_device_confirm">„%1$s“ aus dem Abgleich entfernen? Seine Datei in Google Drive wird gelöscht; gleicht das Gerät wieder ab, legt es eine neue an.</string>
+    <string name="device_sync_drive_off">Ausschalten</string>
+    <string name="device_sync_drive_off_summary">Dieses Gerät gleicht nicht mehr über Google Drive ab</string>
+    <string name="device_sync_drive_off_confirm">Die Datei dieses Geräts in Google Drive auch löschen? Die anderen Geräte behalten, was sie schon haben.</string>
+    <string name="device_sync_drive_off_delete">Datei löschen</string>
+    <string name="device_sync_drive_off_keep">Datei behalten</string>
+    <string name="device_sync_drive_delete_all">Daten in Google Drive löschen</string>
+    <string name="device_sync_drive_delete_all_summary">Entfernt die Dateien aller Geräte; auf den Geräten selbst wird nichts gelöscht</string>
+    <string name="device_sync_drive_delete_all_confirm">Die Abgleichsdaten aller Geräte in Google Drive löschen? Dieses Gerät gleicht danach nicht mehr über Google Drive ab.</string>
+    <string name="device_sync_drive_delete_action">Löschen</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d Abo, das hier noch fehlt</item>
         <item quantity="other">%1$d Abos, die hier noch fehlen</item>
