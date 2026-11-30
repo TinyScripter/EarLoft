@@ -92,9 +92,16 @@ jobs:
           cp app/build/outputs/bundle/release/app-release.aab "out/earloft_mobile_${STEM}.aab"
           cp wear/build/outputs/bundle/release/wear-release.aab "out/earloft_wear_${STEM}.aab"
           for apk in out/*.apk; do
-            digest=$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
-            echo "$apk: $digest"
-            [ "$digest" = "$EXPECTED_CERT_SHA256" ] || { echo "Wrong signing certificate in $apk"; exit 1; }
+            # The signer line differs between build-tools versions ("Signer #1 …", "Signer (minSdkVersion=…) …"):
+            # every signer the APK names must have the expected certificate, and there must be at least one.
+            certs=$("$apksigner" verify --print-certs "$apk" 2>&1) || { echo "$certs"; echo "$apk does not verify"; exit 1; }
+            digests=$(echo "$certs" | sed -n 's/^Signer.* certificate SHA-256 digest: //p' | sort -u)
+            echo "$apk: $digests"
+            if [ "$digests" != "$EXPECTED_CERT_SHA256" ]; then
+              echo "$certs"
+              echo "Wrong or missing signing certificate in $apk"
+              exit 1
+            fi
           done
           for aab in out/*.aab; do
             digest=$(keytool -printcert -jarfile "$aab" | sed -n 's/^\s*SHA256: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')
