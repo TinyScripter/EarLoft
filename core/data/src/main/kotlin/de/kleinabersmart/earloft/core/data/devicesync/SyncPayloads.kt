@@ -1,0 +1,108 @@
+package de.kleinabersmart.earloft.core.data.devicesync
+
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+/**
+ * The contents of the records per [SyncKind]. Encoded with all fields in declaration order, so the same state always gives the
+ * same text: the ledger compares the text. Fields may be added (with a default); unknown fields of a newer version are skipped.
+ * Only what the user decides is in here, not what the feed or a server provides (title, image): that would change on every device
+ * at a slightly different time and make states bounce between them.
+ */
+internal val syncJson = Json {
+    encodeDefaults = true
+    explicitNulls = true
+    ignoreUnknownKeys = true
+}
+
+internal fun <T> KSerializer<T>.encode(value: T): String = syncJson.encodeToString(this, value)
+
+/** `null` if the text doesn't fit (damaged, or a format this version can't read). */
+internal fun <T> KSerializer<T>.decodeOrNull(text: String?): T? =
+    text?.let { runCatching { syncJson.decodeFromString(this, it) }.getOrNull() }
+
+/** [SyncKind.FEED]: the address as stored (for subscribing) and the settings of the subscription. */
+@Serializable
+data class FeedPayload(
+    val url: String,
+    val archived: Boolean = false,
+    val autoDownload: Boolean = false,
+    val autoDownloadCount: Int? = null,
+    val newestFirst: Boolean = false,
+    val continuous: Boolean = true,
+    val notifyNew: Boolean = true,
+    val keepUpdated: Boolean = true,
+    val speed: Float? = null,
+    val skipSilence: Boolean? = null,
+    val volumeBoostDb: Int? = null,
+    val skipIntroS: Int = 0,
+    val skipOutroS: Int = 0,
+    val episodeFilter: String = "ALL",
+    val listOldestFirst: Boolean = false,
+    val queueMode: String = "ALL_NEW",
+    val keepEpisodes: Int = 0,
+)
+
+/** [SyncKind.PROGRESS]. */
+@Serializable
+data class ProgressPayload(
+    val positionMs: Long,
+    val durationMs: Long,
+    val finished: Boolean = false,
+    val finishedAt: Long? = null,
+    val hidden: Boolean = false,
+    val speed: Float? = null,
+    val skipSilence: Boolean? = null,
+    val volumeBoostDb: Int? = null,
+)
+
+/** [SyncKind.BOOK_EFFECTS]. */
+@Serializable
+data class EffectsPayload(
+    val speed: Float? = null,
+    val skipSilence: Boolean? = null,
+    val volumeBoostDb: Int? = null,
+)
+
+/** [SyncKind.STAR]: the record itself is the star. */
+@Serializable
+data class StarPayload(val starredAt: Long)
+
+/** [SyncKind.BOOKMARK]. */
+@Serializable
+data class BookmarkPayload(val title: String, val note: String = "", val createdAt: Long)
+
+/** [SyncKind.QUEUE]: the lists of `EpisodeQueue` with item keys ([SyncKeys.item]) instead of local book keys. */
+@Serializable
+data class QueuePayload(
+    val order: List<String> = emptyList(),
+    val hidden: List<String> = emptyList(),
+    val recentHidden: List<String> = emptyList(),
+    val recentCleared: List<String> = emptyList(),
+) {
+    /** Only the entries whose scope satisfies [keep]. */
+    fun filter(keep: (scope: String) -> Boolean): QueuePayload {
+        fun List<String>.kept() = filter { entry -> SyncKeys.splitItem(entry)?.first?.let(keep) == true }
+        return QueuePayload(order.kept(), hidden.kept(), recentHidden.kept(), recentCleared.kept())
+    }
+
+    /**
+     * This state, with the entries of [previous] whose scope doesn't exist here ([known] is false) added behind: another device
+     * may have them, they must not get lost because this device changed its lists.
+     */
+    fun keepingUnknown(previous: QueuePayload, known: (scope: String) -> Boolean): QueuePayload {
+        val unknown = previous.filter { !known(it) }
+        fun merge(mine: List<String>, theirs: List<String>) = (mine + theirs).distinct()
+        return QueuePayload(
+            merge(order, unknown.order),
+            merge(hidden, unknown.hidden),
+            merge(recentHidden, unknown.recentHidden),
+            merge(recentCleared, unknown.recentCleared),
+        )
+    }
+}
+
+/** [SyncKind.ARD_BOOK]. */
+@Serializable
+data class ArdBookPayload(val addedAt: Long)

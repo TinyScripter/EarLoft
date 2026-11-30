@@ -520,6 +520,45 @@ class MigrationTest {
     }
 
     @Test
+    fun `v49 to v50 keeps podcasts and adds an empty sync ledger`() {
+        helper.createDatabase(DB_NAME, 49).use { db ->
+            db.execSQL(
+                "INSERT INTO podcast_feeds (feedId, url, title, author, description, lastRefreshAt, syncGeneration, autoDownload) " +
+                    "VALUES ('f1', 'https://example.org/feed', 'Feed', '', '', 0, 0, 0)",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 50, true).use { db ->
+            db.query("SELECT url FROM podcast_feeds WHERE feedId = 'f1'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("https://example.org/feed", cursor.getString(0))
+            }
+            db.query("SELECT COUNT(*) FROM sync_records").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+            }
+            db.execSQL(
+                "INSERT INTO sync_records (kind, `key`, changedAt, deleted, origin, payload, seq) " +
+                    "VALUES ('FEED', 'https://example.org/feed', 1, 0, 'device', '{}', 1)",
+            )
+            db.query("SELECT pending, pendingSince FROM sync_records").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+                assertTrue(cursor.isNull(1))
+            }
+            db.execSQL(
+                "INSERT INTO sync_cursors (channel, pushedSeq, state, firstSyncDone, lastSuccessAt, lastErrorAt) " +
+                    "VALUES ('gpodder', 0, '', 0, 0, 0)",
+            )
+            db.query("SELECT pushedSeq, lastError FROM sync_cursors").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getLong(0))
+                assertTrue(cursor.isNull(1))
+            }
+        }
+    }
+
+    @Test
     fun `v44 to v45 keeps the one genre of each song and has the servers synced again`() {
         helper.createDatabase(DB_NAME, 44).use { db ->
             db.execSQL(

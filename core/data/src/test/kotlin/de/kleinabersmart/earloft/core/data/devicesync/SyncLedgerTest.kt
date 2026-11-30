@@ -1,0 +1,237 @@
+package de.kleinabersmart.earloft.core.data.devicesync
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
+import de.kleinabersmart.earloft.core.data.podcast.QueueLists
+import de.kleinabersmart.earloft.core.data.spoken.BookKeys
+import de.kleinabersmart.earloft.core.database.EarLoftDatabase
+import de.kleinabersmart.earloft.core.database.entity.BookEntity
+import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
+import de.kleinabersmart.earloft.core.database.entity.BookmarkEntity
+import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
+import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
+import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
+import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
+import de.kleinabersmart.earloft.core.model.BookKind
+import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
+import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class SyncLedgerTest {
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private lateinit var db: EarLoftDatabase
+    private lateinit var queue: EpisodeQueue
+    private lateinit var ledger: SyncLedger
+    private val clock = ClockOffset()
+    private val identity = DeviceIdentity(context)
+
+    @Before
+    fun setUp() = runTest {
+        db = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
+        queue = EpisodeQueue(context, db.bookDao())
+        queue.replaceStoredLists(QueueLists())
+        ledger = SyncLedger(db.deviceSyncDao(), SyncStateReader(db.podcastDao(), db.bookDao(), queue), identity, clock)
+    }
+
+    @After
+    fun tearDown() {
+        db.close()
+    }
+
+    private val dao get() = db.deviceSyncDao()
+
+    private suspend fun feed(feedId: String, url: String, subscribed: Boolean = true, speed: Float? = null) =
+        db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = feedId, url = url, title = feedId, subscribed = subscribed, speed = speed))
+
+    private suspend fun book(serverId: String, remoteId: String, kind: BookKind = BookKind.EPISODE, starredAt: Long? = null) =
+        db.bookDao().insertBook(
+            BookEntity(
+                serverId = serverId, kind = kind, remoteId = remoteId, title = remoteId, normTitle = remoteId, author = "",
+                durationMs = 60_000, starredAt = starredAt,
+            ),
+        )
+
+    private suspend fun record(kind: SyncKind, key: String) = dao.record(kind.name, key)
+
+    @Test
+    fun `subscriptions are keyed by their address, not by the local id`() = runTest {
+        feed("random-1", "https://example.org/feed.xml", speed = 1.5f)
+        feed("trial", "https://example.org/trial.xml", subscribed = false)
+        feed(LOCAL_PODCAST_PREFIX + "folder", "file:///storage/Podcasts/folder")
+
+        ledger.refreshLocked(now = 1_000)
+
+        val records = dao.records()
+        assertEquals(listOf(SyncKind.FEED.name, SyncKind.QUEUE.name), records.map { it.kind }.sorted())
+        val feed = record(SyncKind.FEED, "https://example.org/feed.xml")!!
+        val payload = FeedPayload.serializer().decodeOrNull(feed.payload)!!
+        assertEquals(1.5f, payload.speed)
+        assertEquals(identity.deviceId, feed.origin)
+        assertEquals(1_000, feed.changedAt)
+    }
+
+    @Test
+    fun `two devices give the same keys for the same state`() = runTest {
+        feed("id-on-this-device", "https://example.org/feed.xml")
+        val episode = book("id-on-this-device", "guid-1")
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = episode, positionMs = 5_000, durationMs = 60_000, updatedAt = 10))
+
+        val other = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            other.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "other-id", url = "https://example.org/feed.xml", title = "x"))
+            val otherEpisode = other.bookDao().insertBook(
+                BookEntity(serverId = "other-id", kind = BookKind.EPISODE, remoteId = "guid-1", title = "x", normTitle = "x", author = "", durationMs = 60_000),
+            )
+            other.bookDao().upsertProgress(BookProgressEntity(bookId = otherEpisode, positionMs = 5_000, durationMs = 60_000, updatedAt = 99))
+
+            val mine = SyncStateReader(db.podcastDao(), db.bookDao(), queue).read().items
+            val theirs = SyncStateReader(other.podcastDao(), other.bookDao(), queue).read().items
+            assertEquals(mine.keys, theirs.keys)
+            assertEquals(mine.mapValues { it.value.payload }, theirs.mapValues { it.value.payload })
+        } finally {
+            other.close()
+        }
+    }
+
+    @Test
+    fun `progress uses the time of its row, audiobookshelf only its effects, device books not at all`() = runTest {
+        feed("f", "https://example.org/feed.xml")
+        val episode = book("f", "guid-1")
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = episode, positionMs = 5_000, durationMs = 60_000, updatedAt = 500))
+        db.bookDao().upsertServer(SpokenServerEntity(serverId = "abs-random", name = "ABS", baseUrl = "https://abs.example.org/"))
+        val absBook = book("abs-random", "li_1", BookKind.BOOK)
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = absBook, positionMs = 7_000, durationMs = 60_000, speed = 1.3f, updatedAt = 600))
+        val localBook = book(LOCAL_BOOK_SERVER_ID, "/storage/book", BookKind.BOOK)
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = localBook, positionMs = 1, durationMs = 2, updatedAt = 700))
+        val ardBook = book(ARD_BOOK_SERVER_ID, "group:42", BookKind.BOOK)
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = ardBook, positionMs = 3, durationMs = 4, updatedAt = 800))
+
+        ledger.refreshLocked(now = 1_000)
+
+        val progress = record(SyncKind.PROGRESS, SyncKeys.item(SyncKeys.feedScope("https://example.org/feed.xml"), "guid-1"))!!
+        assertEquals(500, progress.changedAt)
+        assertEquals(5_000L, ProgressPayload.serializer().decodeOrNull(progress.payload)!!.positionMs)
+        val effects = record(SyncKind.BOOK_EFFECTS, SyncKeys.item(SyncKeys.absScope("https://abs.example.org"), "li_1"))!!
+        assertEquals(EffectsPayload(speed = 1.3f), EffectsPayload.serializer().decodeOrNull(effects.payload))
+        assertNull(record(SyncKind.PROGRESS, SyncKeys.item(SyncKeys.absScope("https://abs.example.org"), "li_1")))
+        assertNotNull(record(SyncKind.PROGRESS, SyncKeys.item(SyncKeys.ardScope, "group:42")))
+        assertNotNull(record(SyncKind.ARD_BOOK, "group:42"))
+        assertEquals(0, dao.records().count { it.key.contains("/storage/book") })
+    }
+
+    @Test
+    fun `an unchanged state writes nothing, a change writes once`() = runTest {
+        feed("f", "https://example.org/feed.xml")
+        assertEquals(2, ledger.refreshLocked(now = 1_000))
+        assertEquals(0, ledger.refreshLocked(now = 2_000))
+
+        feed("f", "https://example.org/feed.xml", speed = 2f)
+        assertEquals(1, ledger.refreshLocked(now = 3_000))
+        assertEquals(3_000, record(SyncKind.FEED, "https://example.org/feed.xml")!!.changedAt)
+        assertTrue(dao.recordsAfter(2).any { it.kind == SyncKind.FEED.name })
+    }
+
+    @Test
+    fun `removed subscriptions, stars and bookmarks leave tombstones, dropped progress does not`() = runTest {
+        feed("f", "https://example.org/feed.xml")
+        val episode = book("f", "guid-1", starredAt = 50)
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = episode, positionMs = 5_000, durationMs = 60_000, updatedAt = 500))
+        db.bookDao().insertBookmark(BookmarkEntity(bookId = episode, positionMs = 1_000, title = "Mark", createdAt = 60, updatedAt = 60))
+        ledger.refreshLocked(now = 1_000)
+
+        db.podcastDao().deleteFeed("f")
+        db.bookDao().deleteBook(episode)
+        ledger.refreshLocked(now = 2_000)
+
+        val scope = SyncKeys.feedScope("https://example.org/feed.xml")
+        assertTrue(record(SyncKind.FEED, "https://example.org/feed.xml")!!.deleted)
+        assertTrue(record(SyncKind.STAR, SyncKeys.item(scope, "guid-1"))!!.deleted)
+        assertTrue(record(SyncKind.BOOKMARK, SyncKeys.bookmark(scope, "guid-1", 1_000))!!.deleted)
+        assertEquals(2_000, record(SyncKind.FEED, "https://example.org/feed.xml")!!.changedAt)
+        assertFalse(record(SyncKind.PROGRESS, SyncKeys.item(scope, "guid-1"))!!.deleted)
+    }
+
+    @Test
+    fun `a local change after an adopted newer state still wins`() = runTest {
+        feed("f", "https://example.org/feed.xml")
+        // Adopted from a device whose clock is ahead.
+        dao.write(
+            listOf(
+                SyncRecordEntity(
+                    SyncKind.FEED.name, "https://example.org/feed.xml", changedAt = 9_000, deleted = false, origin = "other",
+                    payload = FeedPayload.serializer().encode(FeedPayload(url = "https://example.org/feed.xml")), seq = 0,
+                ),
+            ),
+        )
+        feed("f", "https://example.org/feed.xml", speed = 1.2f)
+
+        ledger.refreshLocked(now = 1_000)
+
+        val record = record(SyncKind.FEED, "https://example.org/feed.xml")!!
+        assertEquals(9_001, record.changedAt)
+        assertEquals(identity.deviceId, record.origin)
+    }
+
+    @Test
+    fun `pending records are left alone`() = runTest {
+        val key = SyncKeys.item(SyncKeys.feedScope("https://example.org/missing.xml"), "guid")
+        dao.write(listOf(SyncRecordEntity(SyncKind.STAR.name, key, 5, false, "other", "{}", 0, pending = true, pendingSince = 5)))
+
+        ledger.refreshLocked(now = 1_000)
+
+        val record = record(SyncKind.STAR, key)!!
+        assertFalse(record.deleted)
+        assertEquals("other", record.origin)
+    }
+
+    @Test
+    fun `the queue keeps entries of subscriptions that are missing here`() = runTest {
+        feed("f", "https://example.org/feed.xml")
+        book("f", "a")
+        book("f", "b")
+        val known = SyncKeys.feedScope("https://example.org/feed.xml")
+        val unknown = SyncKeys.feedScope("https://example.org/elsewhere.xml")
+        val adopted = QueuePayload(order = listOf(SyncKeys.item(unknown, "x"), SyncKeys.item(known, "a")))
+        dao.write(listOf(SyncRecordEntity(SyncKind.QUEUE.name, SyncKeys.QUEUE, 5, false, "other", QueuePayload.serializer().encode(adopted), 0)))
+        queue.replaceStoredLists(QueueLists(order = listOf(BookKeys.encode("f", "a"))))
+
+        // Same as far as this device can tell: only the subscription is new.
+        assertEquals(1, ledger.refreshLocked(now = 1_000))
+        assertEquals("other", record(SyncKind.QUEUE, SyncKeys.QUEUE)!!.origin)
+
+        queue.replaceStoredLists(QueueLists(order = listOf(BookKeys.encode("f", "b"), BookKeys.encode("f", "a"))))
+        assertEquals(1, ledger.refreshLocked(now = 2_000))
+        val payload = QueuePayload.serializer().decodeOrNull(record(SyncKind.QUEUE, SyncKeys.QUEUE)!!.payload)!!
+        assertEquals(listOf(SyncKeys.item(known, "b"), SyncKeys.item(known, "a"), SyncKeys.item(unknown, "x")), payload.order)
+    }
+
+    @Test
+    fun `old tombstones and long pending states are pruned`() = runTest {
+        val now = SyncMerge.TOMBSTONE_TTL_MS * 2
+        dao.write(
+            listOf(
+                SyncRecordEntity(SyncKind.STAR.name, "old", changedAt = 1, deleted = true, origin = "o", payload = null, seq = 0),
+                SyncRecordEntity(SyncKind.STAR.name, "new", changedAt = now - 1, deleted = true, origin = "o", payload = null, seq = 0),
+                SyncRecordEntity(SyncKind.PROGRESS.name, "lost", 1, false, "o", "{}", 0, pending = true, pendingSince = 1),
+            ),
+        )
+
+        ledger.prune(now)
+
+        assertEquals(listOf("new"), dao.records().map { it.key })
+    }
+}

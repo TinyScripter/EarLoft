@@ -1,0 +1,60 @@
+package de.kleinabersmart.earloft.core.data.devicesync
+
+import de.kleinabersmart.earloft.core.network.podcast.ardsounds.parseArdSoundsInput
+import de.kleinabersmart.earloft.core.network.podcast.normalizeFeedUrl
+import de.kleinabersmart.earloft.core.network.podcast.splitCredentials
+
+/**
+ * Keys that are the same on every device (`ideas/sync_konzept.md` 3). Locally, subscriptions and Audiobookshelf servers have
+ * random IDs; in the sync they are named by their address instead.
+ *
+ * A book or episode lives in a *scope*: a subscription (`feed` + [feedKey]), the books from ARD Sounds (`ard`) or an
+ * Audiobookshelf server (`abs` + its address). Parts are joined with [SEPARATOR], which occurs in none of them.
+ */
+object SyncKeys {
+    const val SEPARATOR = "\u001F"
+    const val QUEUE = "queue"
+
+    private const val FEED = "feed:"
+    private const val ARD = "ard"
+    private const val ABS = "abs:"
+
+    /**
+     * The cross-device key of a subscription: the normalized address without credentials, for ARD Sounds `ardsounds:<show>`.
+     * Same as the import of a database file uses to recognize subscriptions.
+     */
+    fun feedKey(url: String): String =
+        parseArdSoundsInput(url) ?: normalizeFeedUrl(url)?.splitCredentials()?.first?.toString() ?: url.trim()
+
+    fun feedScope(feedKey: String) = FEED + feedKey
+
+    val ardScope: String get() = ARD
+
+    fun absScope(baseUrl: String) = ABS + baseUrl.trim().trimEnd('/')
+
+    /** The subscription of a scope, `null` if it is not one. */
+    fun feedKeyOf(scope: String): String? = scope.takeIf { it.startsWith(FEED) }?.removePrefix(FEED)
+
+    fun isArd(scope: String) = scope == ARD
+
+    /** The address of the Audiobookshelf server of a scope, `null` if it is not one. */
+    fun absBaseUrlOf(scope: String): String? = scope.takeIf { it.startsWith(ABS) }?.removePrefix(ABS)
+
+    /** A book or an episode. */
+    fun item(scope: String, remoteId: String) = scope + SEPARATOR + remoteId
+
+    /** A bookmark: book or episode and its position. */
+    fun bookmark(scope: String, remoteId: String, positionMs: Long) = item(scope, remoteId) + SEPARATOR + positionMs
+
+    /** Scope and remote ID of an [item] key; `null` if malformed. */
+    fun splitItem(key: String): Pair<String, String>? =
+        key.split(SEPARATOR, limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] }
+
+    /** Scope, remote ID and position of a [bookmark] key; `null` if malformed. */
+    fun splitBookmark(key: String): Triple<String, String, Long>? {
+        val parts = key.split(SEPARATOR)
+        if (parts.size < 3) return null
+        val position = parts.last().toLongOrNull() ?: return null
+        return Triple(parts[0], parts.subList(1, parts.size - 1).joinToString(SEPARATOR), position)
+    }
+}

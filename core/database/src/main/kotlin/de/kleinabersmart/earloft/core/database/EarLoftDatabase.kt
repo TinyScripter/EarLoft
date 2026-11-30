@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.common.foldedSortKey
 import de.kleinabersmart.earloft.core.database.dao.AbsSessionDao
 import de.kleinabersmart.earloft.core.database.dao.BackupDao
 import de.kleinabersmart.earloft.core.database.dao.BookDao
+import de.kleinabersmart.earloft.core.database.dao.DeviceSyncDao
 import de.kleinabersmart.earloft.core.database.dao.DownloadDao
 import de.kleinabersmart.earloft.core.database.dao.LibraryDao
 import de.kleinabersmart.earloft.core.database.dao.LyricsDao
@@ -58,6 +59,8 @@ import de.kleinabersmart.earloft.core.database.entity.SpokenAuthorEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenLibraryEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
 import de.kleinabersmart.earloft.core.database.entity.SyncActionEntity
+import de.kleinabersmart.earloft.core.database.entity.SyncCursorEntity
+import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
 import de.kleinabersmart.earloft.core.database.entity.WearBookEntity
 import de.kleinabersmart.earloft.core.database.entity.WearSelectionEntity
 import java.io.File
@@ -101,8 +104,10 @@ import java.io.File
         EpisodePersonEntity::class,
         SongGenreEntity::class,
         DownloadExclusionEntity::class,
+        SyncRecordEntity::class,
+        SyncCursorEntity::class,
     ],
-    version = 49,
+    version = 50,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = EarLoftDatabase.AddSearchIndex::class),
@@ -153,6 +158,7 @@ import java.io.File
         AutoMigration(from = 46, to = 47),
         AutoMigration(from = 47, to = 48),
         AutoMigration(from = 48, to = 49),
+        AutoMigration(from = 49, to = 50),
     ],
 )
 abstract class EarLoftDatabase : RoomDatabase() {
@@ -170,6 +176,7 @@ abstract class EarLoftDatabase : RoomDatabase() {
     abstract fun statsDao(): StatsDao
     abstract fun absSessionDao(): AbsSessionDao
     abstract fun backupDao(): BackupDao
+    abstract fun deviceSyncDao(): DeviceSyncDao
 
     /** v1 → v2: FTS tables are added and populated from the existing data. */
     class AddSearchIndex : AutoMigrationSpec {

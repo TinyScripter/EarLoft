@@ -1,0 +1,150 @@
+package de.kleinabersmart.earloft.core.data.devicesync
+
+import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
+import de.kleinabersmart.earloft.core.data.spoken.BookKeys
+import de.kleinabersmart.earloft.core.database.dao.BookDao
+import de.kleinabersmart.earloft.core.database.dao.PodcastDao
+import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
+import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
+import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
+import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** A state of this device: its [payload] and, if the row has one, the time of its last change (device clock). */
+data class LocalItem(val payload: String, val changedAt: Long?)
+
+/**
+ * Everything of this device that syncs, by cross-device key (`ideas/sync_konzept.md` 3), and the translation between local and
+ * cross-device names of subscriptions and servers.
+ */
+class LocalSyncState(
+    val items: Map<SyncId, LocalItem>,
+    /** Subscriptions (incl. archived) by [SyncKeys.feedKey] → `feedId`. */
+    val feedIds: Map<String, String>,
+    /** Audiobookshelf servers by scope ([SyncKeys.absScope]) → `serverId`. */
+    val absServerIds: Map<String, String>,
+) {
+    private val scopeByServer: Map<String, String> =
+        feedIds.entries.associate { (key, feedId) -> feedId to SyncKeys.feedScope(key) } +
+            absServerIds.entries.associate { (scope, serverId) -> serverId to scope } +
+            (ARD_BOOK_SERVER_ID to SyncKeys.ardScope)
+
+    private val serverByScope: Map<String, String> = scopeByServer.entries.associate { (server, scope) -> scope to server }
+
+    /** The scope of a local `serverId` of a book or episode; `null` if it doesn't sync (device, trial, unknown). */
+    fun scopeOf(serverId: String): String? = scopeByServer[serverId]
+
+    /** The local `serverId` of a scope; `null` if it doesn't exist here (yet). */
+    fun serverIdOf(scope: String): String? = serverByScope[scope]
+
+    fun isKnown(scope: String): Boolean = scope in serverByScope
+
+    /** A local book key (`BookKeys`) as an item key; `null` if its book doesn't sync. */
+    fun itemOfBookKey(bookKey: String): String? {
+        val (serverId, remoteId) = bookKey.split(BookKeys.SEPARATOR, limit = 2).takeIf { it.size == 2 } ?: return null
+        return scopeOf(serverId)?.let { SyncKeys.item(it, remoteId) }
+    }
+
+    /** An item key as a local book key; `null` if its scope doesn't exist here. */
+    fun bookKeyOfItem(item: String): String? {
+        val (scope, remoteId) = SyncKeys.splitItem(item) ?: return null
+        return serverIdOf(scope)?.let { BookKeys.encode(it, remoteId) }
+    }
+}
+
+/** Reads [LocalSyncState] from the database and the queue. */
+@Singleton
+class SyncStateReader @Inject constructor(
+    private val podcastDao: PodcastDao,
+    private val bookDao: BookDao,
+    private val queue: EpisodeQueue,
+) {
+    suspend fun read(): LocalSyncState {
+        // Trials are not kept feeds; podcasts from the device's folders exist only here.
+        val feeds = podcastDao.keptFeeds().filterNot { it.feedId.startsWith(LOCAL_PODCAST_PREFIX) }
+        val feedIds = feeds.associate { SyncKeys.feedKey(it.url) to it.feedId }
+        val absServerIds = bookDao.servers().associate { SyncKeys.absScope(it.baseUrl) to it.serverId }
+        val names = LocalSyncState(emptyMap(), feedIds, absServerIds)
+        val absIds = absServerIds.values.toSet()
+        val items = HashMap<SyncId, LocalItem>()
+        fun put(kind: SyncKind, key: String, payload: String, changedAt: Long?) {
+            items[SyncId(kind, key)] = LocalItem(payload, changedAt)
+        }
+
+        for (feed in feeds) put(SyncKind.FEED, SyncKeys.feedKey(feed.url), FeedPayload.serializer().encode(feed.toPayload()), null)
+
+        for (row in bookDao.keyedProgressToBackUp()) {
+            val scope = names.scopeOf(row.serverId) ?: continue
+            val key = SyncKeys.item(scope, row.remoteId)
+            if (row.serverId in absIds) {
+                // Audiobookshelf keeps the position itself; only what it doesn't know.
+                put(SyncKind.BOOK_EFFECTS, key, EffectsPayload.serializer().encode(row.progress.toEffects()), row.progress.updatedAt)
+            } else {
+                put(SyncKind.PROGRESS, key, ProgressPayload.serializer().encode(row.progress.toPayload()), row.progress.updatedAt)
+            }
+        }
+
+        for (star in podcastDao.keyedStarredEpisodes()) {
+            val scope = names.scopeOf(star.serverId) ?: continue
+            put(SyncKind.STAR, SyncKeys.item(scope, star.remoteId), StarPayload.serializer().encode(StarPayload(star.starredAt)), star.starredAt)
+        }
+
+        for (row in bookDao.keyedBookmarksToBackUp()) {
+            // Audiobookshelf syncs bookmarks itself; deleted ones only wait to be reported to it.
+            if (row.bookmark.deleted || row.serverId in absIds) continue
+            val scope = names.scopeOf(row.serverId) ?: continue
+            val mark = row.bookmark
+            put(
+                SyncKind.BOOKMARK,
+                SyncKeys.bookmark(scope, row.remoteId, mark.positionMs),
+                BookmarkPayload.serializer().encode(BookmarkPayload(mark.title, mark.note, mark.createdAt)),
+                mark.updatedAt,
+            )
+        }
+
+        for (book in bookDao.keyedBooksOf(ARD_BOOK_SERVER_ID)) {
+            put(SyncKind.ARD_BOOK, book.remoteId, ArdBookPayload.serializer().encode(ArdBookPayload(book.addedAt)), book.addedAt)
+        }
+
+        val lists = queue.storedLists()
+        fun List<String>.items() = mapNotNull(names::itemOfBookKey).distinct()
+        val queuePayload = QueuePayload(lists.order.items(), lists.hidden.items(), lists.recentHidden.items(), lists.recentCleared.items())
+        put(SyncKind.QUEUE, SyncKeys.QUEUE, QueuePayload.serializer().encode(queuePayload), null)
+
+        return LocalSyncState(items, feedIds, absServerIds)
+    }
+}
+
+internal fun PodcastFeedEntity.toPayload() = FeedPayload(
+    url = url,
+    archived = archived,
+    autoDownload = autoDownload,
+    autoDownloadCount = autoDownloadCount,
+    newestFirst = newestFirst,
+    continuous = continuous,
+    notifyNew = notifyNew,
+    keepUpdated = keepUpdated,
+    speed = speed,
+    skipSilence = skipSilence,
+    volumeBoostDb = volumeBoostDb,
+    skipIntroS = skipIntroS,
+    skipOutroS = skipOutroS,
+    episodeFilter = episodeFilter.name,
+    listOldestFirst = listOldestFirst,
+    queueMode = queueMode.name,
+    keepEpisodes = keepEpisodes,
+)
+
+internal fun BookProgressEntity.toPayload() = ProgressPayload(
+    positionMs = positionMs,
+    durationMs = durationMs,
+    finished = finished,
+    finishedAt = finishedAt,
+    hidden = hidden,
+    speed = speed,
+    skipSilence = skipSilence,
+    volumeBoostDb = volumeBoostDb,
+)
+
+internal fun BookProgressEntity.toEffects() = EffectsPayload(speed, skipSilence, volumeBoostDb)

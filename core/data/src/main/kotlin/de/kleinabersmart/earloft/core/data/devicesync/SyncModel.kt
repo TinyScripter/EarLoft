@@ -1,0 +1,65 @@
+package de.kleinabersmart.earloft.core.data.devicesync
+
+import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
+
+/**
+ * What syncs between devices (`ideas/sync_konzept.md` 3). The name is stored in `sync_records.kind` and in sync files;
+ * never rename an entry.
+ */
+enum class SyncKind {
+    /** A subscription with its settings and the archive state; key: [SyncKeys.feedKey]. */
+    FEED,
+
+    /** Progress of an episode or of a book from ARD Sounds; key: [SyncKeys.item]. */
+    PROGRESS,
+
+    /** The own speed and effects of an Audiobookshelf book (the server keeps the position); key: [SyncKeys.item]. */
+    BOOK_EFFECTS,
+
+    /** A starred episode; key: [SyncKeys.item]. */
+    STAR,
+
+    /** A bookmark; key: [SyncKeys.bookmark]. */
+    BOOKMARK,
+
+    /** The lists of "Continue listening" and "Recently added"; one record, key [SyncKeys.QUEUE]. */
+    QUEUE,
+
+    /** A book from ARD Sounds in the library; key: its ID at ARD Sounds. */
+    ARD_BOOK,
+    ;
+
+    /**
+     * Whether a state that is gone here was removed (a tombstone goes out). Progress and effects stay when their episode drops
+     * out of the feed or their book is removed; that is not a decision to forget them.
+     */
+    val removedWhenAbsent: Boolean get() = this == FEED || this == STAR || this == BOOKMARK || this == ARD_BOOK
+
+    companion object {
+        fun of(name: String): SyncKind? = entries.firstOrNull { it.name == name }
+    }
+}
+
+/** A state by its cross-device key. */
+data class SyncId(val kind: SyncKind, val key: String)
+
+/** A record as a channel transfers it ([SyncRecordEntity] without the local bookkeeping). */
+data class SyncRecord(
+    val kind: SyncKind,
+    val key: String,
+    val changedAt: Long,
+    val deleted: Boolean,
+    val origin: String,
+    val payload: String?,
+) {
+    val id: SyncId get() = SyncId(kind, key)
+}
+
+fun SyncRecordEntity.toRecord(): SyncRecord? =
+    SyncKind.of(kind)?.let { SyncRecord(it, key, changedAt, deleted, origin, payload) }
+
+val SyncRecordEntity.id: SyncId? get() = SyncKind.of(kind)?.let { SyncId(it, key) }
+
+/** As a row of the ledger; the sequence number is assigned on writing. */
+fun SyncRecord.toEntity(pending: Boolean = false, pendingSince: Long? = null) =
+    SyncRecordEntity(kind.name, key, changedAt, deleted, origin, payload, seq = 0, pending = pending, pendingSince = pendingSince)

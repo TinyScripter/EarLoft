@@ -14,6 +14,7 @@ import de.kleinabersmart.earloft.core.database.UserDatabase
 import de.kleinabersmart.earloft.core.database.dao.AbsSessionDao
 import de.kleinabersmart.earloft.core.database.dao.BackupDao
 import de.kleinabersmart.earloft.core.database.dao.BookDao
+import de.kleinabersmart.earloft.core.database.dao.DeviceSyncDao
 import de.kleinabersmart.earloft.core.database.dao.PodcastDao
 import de.kleinabersmart.earloft.core.database.dao.StatsDao
 import de.kleinabersmart.earloft.core.database.dao.DownloadDao
@@ -92,6 +93,9 @@ internal object DatabaseModule {
 
     @Provides
     fun provideBackupDao(database: EarLoftDatabase): BackupDao = database.backupDao()
+
+    @Provides
+    fun provideDeviceSyncDao(database: EarLoftDatabase): DeviceSyncDao = database.deviceSyncDao()
 
     /** Only the phone uses it; on the watch it is never requested and thus never created. */
     @Provides

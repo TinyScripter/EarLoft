@@ -28,6 +28,14 @@ import javax.inject.Singleton
 
 internal val Context.episodeQueueDataStore: DataStore<Preferences> by preferencesDataStore(name = "episode_queue")
 
+/** The lists of [EpisodeQueue] as book keys (`BookKeys.encode`). */
+data class QueueLists(
+    val order: List<String> = emptyList(),
+    val hidden: List<String> = emptyList(),
+    val recentHidden: List<String> = emptyList(),
+    val recentCleared: List<String> = emptyList(),
+)
+
 /**
  * The podcast queue is the "Continue listening" row (concept 12.4). This holds its order, as far as it
  * has been set (episodes and books share the list, each row reads only its own): [order] at the very front, behind it
@@ -189,6 +197,24 @@ class EpisodeQueue @Inject constructor(
             prefs.write(KEY_ORDER, prefs.read(KEY_ORDER).filter { it !in keys })
             val hidden = prefs.read(KEY_HIDDEN)
             prefs.write(KEY_HIDDEN, hidden + (keys - hidden.toSet()))
+        }
+    }
+
+    /** The stored lists as book keys (`BookKeys`), including entries whose episode doesn't exist (yet); for the device sync. */
+    suspend fun storedLists(): QueueLists {
+        val prefs = prefs.first()
+        return QueueLists(prefs.read(KEY_ORDER), prefs.read(KEY_HIDDEN), prefs.read(KEY_RECENT_HIDDEN), prefs.read(KEY_RECENT_CLEARED))
+    }
+
+    /** Replaces the stored lists (device sync: a newer state of another device). */
+    suspend fun replaceStoredLists(lists: QueueLists) {
+        migrateLegacyIds()
+        context.episodeQueueDataStore.edit { prefs ->
+            prefs.write(KEY_ORDER, lists.order)
+            prefs.write(KEY_HIDDEN, lists.hidden)
+            prefs.write(KEY_RECENT_HIDDEN, lists.recentHidden)
+            prefs.write(KEY_RECENT_CLEARED, lists.recentCleared)
+            prefs.remove(LEGACY_RECENT_CLEARED)
         }
     }
 

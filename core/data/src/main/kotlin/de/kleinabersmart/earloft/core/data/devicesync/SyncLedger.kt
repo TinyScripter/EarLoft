@@ -1,0 +1,93 @@
+package de.kleinabersmart.earloft.core.data.devicesync
+
+import android.util.Log
+import de.kleinabersmart.earloft.core.database.dao.DeviceSyncDao
+import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * The ledger of synced states (`ideas/sync_konzept.md` 2.2). [refresh] compares this device's state with `sync_records` and
+ * writes what changed, instead of every write path reporting its change: that way none can be forgotten (as with `user.db`,
+ * review K9).
+ *
+ * - New or changed → the state with its row's time (or now), corrected by the [ClockOffset], and at least just after the
+ *   previous record: a local change after adopting a newer state is newer, even if this device's clock is behind.
+ * - Gone → a tombstone, for kinds where absence means removal ([SyncKind.removedWhenAbsent]).
+ * - Records adopted but not applied yet ([SyncRecordEntity.pending]) are left alone, otherwise the device would answer them with
+ *   its old state.
+ * - The queue only compares what this device can know; entries of subscriptions and servers missing here stay in the record.
+ *
+ * Everything that writes the ledger runs under [lock], the appliers too.
+ */
+@Singleton
+class SyncLedger @Inject constructor(
+    private val dao: DeviceSyncDao,
+    private val reader: SyncStateReader,
+    private val identity: DeviceIdentity,
+    private val clock: ClockOffset,
+) {
+    val lock = Mutex()
+
+    /** Under [lock]: records this device's changes; returns how many records were written. */
+    suspend fun refresh(): Int = lock.withLock { refreshLocked() }
+
+    /** For callers that already hold [lock]. */
+    suspend fun refreshLocked(now: Long = System.currentTimeMillis()): Int = refreshLocked(reader.read(), now)
+
+    internal suspend fun refreshLocked(state: LocalSyncState, now: Long): Int {
+        val records = dao.records().mapNotNull { record -> record.id?.let { it to record } }.toMap()
+        val origin = identity.deviceId
+        val writes = ArrayList<SyncRecordEntity>()
+
+        for ((id, item) in state.items) {
+            val previous = records[id]
+            if (previous?.pending == true) continue
+            val payload = if (id.kind == SyncKind.QUEUE) queuePayload(item.payload, previous, state) else item.payload
+            if (previous != null && !previous.deleted && samePayload(id.kind, previous.payload, payload, state)) continue
+            val changedAt = maxOf(clock.correct(item.changedAt ?: now), (previous?.changedAt ?: Long.MIN_VALUE) + 1)
+            writes += SyncRecordEntity(id.kind.name, id.key, changedAt, deleted = false, origin = origin, payload = payload, seq = 0)
+        }
+
+        val corrected = clock.correct(now)
+        for ((id, previous) in records) {
+            if (previous.deleted || previous.pending || id in state.items || !id.kind.removedWhenAbsent) continue
+            val changedAt = maxOf(corrected, previous.changedAt + 1)
+            writes += SyncRecordEntity(id.kind.name, id.key, changedAt, deleted = true, origin = origin, payload = null, seq = 0)
+        }
+
+        dao.write(writes)
+        if (writes.isNotEmpty()) Log.d(TAG, "${writes.size} changes recorded")
+        return writes.size
+    }
+
+    /** The queue of this device, keeping the entries of [previous] whose subscription or server doesn't exist here. */
+    private fun queuePayload(mine: String, previous: SyncRecordEntity?, state: LocalSyncState): String {
+        if (previous == null || previous.deleted) return mine
+        val local = QueuePayload.serializer().decodeOrNull(mine) ?: return mine
+        val before = QueuePayload.serializer().decodeOrNull(previous.payload) ?: return mine
+        return QueuePayload.serializer().encode(local.keepingUnknown(before, state::isKnown))
+    }
+
+    private fun samePayload(kind: SyncKind, recorded: String?, mine: String, state: LocalSyncState): Boolean {
+        if (recorded == mine) return true
+        if (kind != SyncKind.QUEUE) return false
+        // Only what this device can know: the entries of known subscriptions and servers, in their order.
+        val a = QueuePayload.serializer().decodeOrNull(recorded)?.filter(state::isKnown) ?: return false
+        val b = QueuePayload.serializer().decodeOrNull(mine)?.filter(state::isKnown) ?: return false
+        return a == b
+    }
+
+    /** Forgets old tombstones and states that never found their place. */
+    suspend fun prune(now: Long = System.currentTimeMillis()) = lock.withLock {
+        val tombstones = dao.deleteTombstonesBefore(clock.correct(now) - SyncMerge.TOMBSTONE_TTL_MS)
+        val pending = dao.deletePendingBefore(now - SyncMerge.PENDING_TTL_MS)
+        if (tombstones + pending > 0) Log.i(TAG, "Pruned $tombstones tombstones and $pending pending states")
+    }
+
+    private companion object {
+        const val TAG = "SyncLedger"
+    }
+}

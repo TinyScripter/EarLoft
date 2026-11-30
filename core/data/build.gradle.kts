@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.earloft.android.library)
     alias(libs.plugins.earloft.hilt)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -19,6 +20,8 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.work.runtime)
     implementation(libs.kotlinx.coroutines.android)
+    // Payloads and files of the device sync (`ideas/sync_konzept.md`).
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.materialkolor)
 
     testImplementation(libs.androidx.test.core)
