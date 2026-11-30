@@ -1,0 +1,2 @@
+Widget fix:
+• Pause, previous/next and skip buttons in the home screen widget work again (in beta 7 only "Play" responded)

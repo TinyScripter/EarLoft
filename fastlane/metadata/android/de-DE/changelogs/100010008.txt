@@ -1,0 +1,2 @@
+Widget-Korrektur:
+• Pause, Vor/Zurück und Spulen im Widget funktionieren wieder (in Beta 7 reagierte nur „Play“)
