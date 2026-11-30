@@ -1,6 +1,10 @@
 package de.kleinabersmart.earloft.core.data.devicesync
 
 import android.util.Log
+import dagger.BindsOptionalOf
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
 import de.kleinabersmart.earloft.core.data.devicesync.SyncFiles.toRecords
 import de.kleinabersmart.earloft.core.database.dao.DeviceSyncDao
 import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
@@ -9,6 +13,7 @@ import de.kleinabersmart.earloft.core.network.drive.DriveApi
 import de.kleinabersmart.earloft.core.network.drive.DriveFile
 import kotlinx.serialization.Serializable
 import java.io.IOException
+import java.util.Optional
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -22,6 +27,14 @@ interface DriveAuth {
 
     /** [token] was rejected (expired, access revoked); the next [token] fetches a new one. */
     suspend fun clearToken(token: String)
+}
+
+/** The phone app binds [DriveAuth], the watch doesn't (it has no Drive sync). */
+@Module
+@InstallIn(SingletonComponent::class)
+internal interface OptionalDriveAuthModule {
+    @BindsOptionalOf
+    fun driveAuth(): DriveAuth
 }
 
 /** Google needs the user's consent again; the sync shows it and waits. */
@@ -46,18 +59,29 @@ internal data class DriveState(
  * app's hidden folder and reads the files of the others; there are no write conflicts, and a new device finds everything in any file.
  */
 @Singleton
-class DriveChannel @Inject constructor(
+class DriveChannel(
     private val api: DriveApi,
-    private val auth: DriveAuth,
+    /** `null` in an app without Google Drive access (the watch). */
+    private val auth: DriveAuth?,
     private val settings: DeviceSyncSettings,
     private val identity: DeviceIdentity,
     private val dao: DeviceSyncDao,
     private val clock: ClockOffset,
 ) : SyncChannel {
 
+    @Inject
+    constructor(
+        api: DriveApi,
+        auth: Optional<DriveAuth>,
+        settings: DeviceSyncSettings,
+        identity: DeviceIdentity,
+        dao: DeviceSyncDao,
+        clock: ClockOffset,
+    ) : this(api, auth.orElse(null), settings, identity, dao, clock)
+
     override val id: String = ID
 
-    override suspend fun isConnected(): Boolean = settings.currentDriveEnabled()
+    override suspend fun isConnected(): Boolean = auth != null && settings.currentDriveEnabled()
 
     private val ownName: String get() = fileName(identity.deviceId)
 
@@ -146,6 +170,7 @@ class DriveChannel @Inject constructor(
 
     /** Runs [block] with a token; one rejected token is replaced once. */
     private suspend fun <T> withToken(block: suspend (String) -> T): T {
+        val auth = auth ?: throw DriveAuthRequiredException()
         val token = auth.token() ?: throw DriveAuthRequiredException()
         return try {
             block(token)
