@@ -20,7 +20,7 @@ import javax.inject.Singleton
  *   with defaults (an empty queue) would overwrite the others.
  * - Gone → a tombstone, for kinds where absence means removal ([SyncKind.removedWhenAbsent]).
  * - Records adopted but not applied yet ([SyncRecordEntity.pending]) are left alone, otherwise the device would answer them with
- *   its old state.
+ *   its old state; unless the state here has a time of its own that is newer (the user listened meanwhile): that replaces them.
  * - The queue only compares what this device can know; entries of subscriptions and servers missing here stay in the record.
  *
  * Everything that writes the ledger runs under [lock], the appliers too.
@@ -48,7 +48,9 @@ class SyncLedger @Inject constructor(
 
         for ((id, item) in state.items) {
             val previous = records[id]
-            if (previous?.pending == true) continue
+            // Left alone, a waiting state is not answered with this device's old state. A state of its own that is newer than the
+            // waiting one replaces it, though: applying the waiting one later would overwrite what was done here meanwhile.
+            if (previous?.pending == true && !isNewerThan(item, previous)) continue
             val payload = when (id.kind) {
                 SyncKind.QUEUE -> queuePayload(item.payload, previous, state)
                 SyncKind.FEED -> feedPayload(item.payload, previous)
@@ -81,6 +83,10 @@ class SyncLedger @Inject constructor(
         val dropped = dao.deleteOwnTombstonesSentElsewhere(identity.deviceId, channelId)
         if (dropped > 0) Log.i(TAG, "$dropped own tombstones stay out of the first exchange with $channelId")
     }
+
+    /** Whether [item] has a time of its own, after [waiting] was recorded. */
+    private fun isNewerThan(item: LocalItem, waiting: SyncRecordEntity): Boolean =
+        item.changedAt?.let { clock.correct(it) > waiting.changedAt } == true
 
     /** The queue of this device, keeping the entries of [previous] whose subscription or server doesn't exist here. */
     private fun queuePayload(mine: String, previous: SyncRecordEntity?, state: LocalSyncState): String {

@@ -231,10 +231,18 @@ class SyncApplier @Inject constructor(
         if (record.deleted) return true
         val payload = EffectsPayload.serializer().decodeOrNull(record.payload) ?: return true
         val bookId = bookOf(record.key, names) ?: return false
-        val current = bookDao.progress(bookId)
-        // Audiobookshelf keeps the position: a new row starts at 0 and older than any state of the server.
-        val base = current ?: BookProgressEntity(bookId = bookId, positionMs = 0, durationMs = 0, updatedAt = 0)
-        bookDao.upsertProgress(base.copy(speed = payload.speed, skipSilence = payload.skipSilence, volumeBoostDb = payload.volumeBoostDb))
+        if (bookDao.progress(bookId) != null) {
+            // Only the effects: a row read and written back would undo the position saved in between (every 15 s while playing).
+            bookDao.setEffects(bookId, payload.speed, payload.skipSilence, payload.volumeBoostDb)
+        } else {
+            // Audiobookshelf keeps the position: a new row starts at 0 and older than any state of the server.
+            bookDao.upsertProgress(
+                BookProgressEntity(
+                    bookId = bookId, positionMs = 0, durationMs = 0, updatedAt = 0,
+                    speed = payload.speed, skipSilence = payload.skipSilence, volumeBoostDb = payload.volumeBoostDb,
+                ),
+            )
+        }
         return true
     }
 

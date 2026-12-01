@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.BookmarkEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
+import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.FeedQueueMode
 import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
@@ -282,6 +283,64 @@ class SyncApplierTest {
 
         assertEquals(0, ledger.refreshLocked(now = 1_000))
         assertEquals(500L, db.deviceSyncDao().record(SyncKind.FEED.name, key)!!.changedAt)
+    }
+
+    @Test
+    fun `a waiting state doesn't overwrite what was listened to here in the meantime`() = runTest {
+        val url = "https://example.org/feed.xml"
+        ledger.refreshLocked(now = 100)
+        actions.subscribe(url)
+        val feedId = db.podcastDao().feedByUrl(url)!!.feedId
+        ledger.refreshLocked(now = 200)
+        // The other device's state waits for its episode.
+        assertEquals(1, applier.adopt(listOf(progressRecord(url, "guid-1", 1_000, positionMs = 20_000)), applyDeletions = true).pending)
+
+        // The feed brings the episode, and it is listened to until minute 40 (a time of its own, after the waiting state).
+        val episode = book(feedId, "guid-1")
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = episode, positionMs = 40_000, durationMs = 60_000, updatedAt = 5_000))
+        ledger.refreshLocked(now = 6_000)
+
+        assertEquals(0, applier.retryPending())
+        assertEquals(40_000L, db.bookDao().progress(episode)!!.positionMs)
+        val record = db.deviceSyncDao().record(SyncKind.PROGRESS.name, item(url, "guid-1"))!!
+        assertFalse(record.pending)
+        assertEquals(5_000L, record.changedAt)
+        assertEquals(40_000L, ProgressPayload.serializer().decodeOrNull(record.payload)!!.positionMs)
+    }
+
+    @Test
+    fun `a waiting state is applied when it is newer than what was listened to here`() = runTest {
+        val url = "https://example.org/feed.xml"
+        ledger.refreshLocked(now = 100)
+        actions.subscribe(url)
+        val feedId = db.podcastDao().feedByUrl(url)!!.feedId
+        ledger.refreshLocked(now = 200)
+        applier.adopt(listOf(progressRecord(url, "guid-1", 9_000, positionMs = 50_000)), applyDeletions = true)
+        val episode = book(feedId, "guid-1")
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = episode, positionMs = 40_000, durationMs = 60_000, updatedAt = 5_000))
+        ledger.refreshLocked(now = 10_000)
+
+        assertEquals(1, applier.retryPending())
+        assertEquals(50_000L, db.bookDao().progress(episode)!!.positionMs)
+    }
+
+    @Test
+    fun `the effects of a book from another device don't reset its position`() = runTest {
+        db.bookDao().upsertServer(SpokenServerEntity(serverId = "abs-random", name = "ABS", baseUrl = "https://abs.example.org/"))
+        val book = book("abs-random", "li_1", BookKind.BOOK)
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = book, positionMs = 30_000, durationMs = 60_000, updatedAt = 4_000))
+        val key = SyncKeys.item(SyncKeys.absScope("https://abs.example.org"), "li_1")
+
+        applier.adopt(
+            listOf(SyncRecord(SyncKind.BOOK_EFFECTS, key, 5_000, false, "other", EffectsPayload.serializer().encode(EffectsPayload(speed = 1.4f, skipSilence = true)))),
+            applyDeletions = true,
+        )
+
+        val progress = db.bookDao().progress(book)!!
+        assertEquals(1.4f, progress.speed)
+        assertEquals(true, progress.skipSilence)
+        assertEquals(30_000L, progress.positionMs)
+        assertEquals(4_000L, progress.updatedAt)
     }
 
     @Test
