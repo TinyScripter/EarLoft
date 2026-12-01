@@ -1444,6 +1444,9 @@
     <string name="device_sync_drive_delete_all_summary">Fjerner filene til alle enheter; ingenting slettes på selve enhetene</string>
     <string name="device_sync_drive_delete_all_confirm">Slette synkroniseringsdataene for alle enheter på Google Disk? Denne enheten slutter å synkronisere via Google Disk.</string>
     <string name="device_sync_drive_delete_action">Slett</string>
+    <string name="device_sync_notify_title">Synkronisering satt på pause</string>
+    <string name="device_sync_notify_drive">Google trenger tillatelsen din igjen før EarLoft kan synkronisere via Google Drive. Trykk for å gi den.</string>
+    <string name="device_sync_notify_gpodder">gpodder-serveren avviste brukernavnet eller passordet. Trykk for å sjekke kontoen.</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d abonnement som mangler her</item>
         <item quantity="other">%1$d abonnementer som mangler her</item>

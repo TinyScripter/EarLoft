@@ -34,6 +34,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.core.app.NotificationManagerCompat
 import dagger.hilt.android.AndroidEntryPoint
 import de.kleinabersmart.earloft.cast.CastVolumeIndicator
+import de.kleinabersmart.earloft.notification.AppDeviceSyncNotifier
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRefresher
 import de.kleinabersmart.earloft.core.data.devicesync.DeviceSync
 import de.kleinabersmart.earloft.core.data.setup.SetupState
@@ -94,6 +95,9 @@ class MainActivity : ComponentActivity() {
     /** Podcast address shared by another app (concept 13); the UI opens it as a preview. */
     private var sharedFeedUrl by mutableStateOf<String?>(null)
 
+    /** Tap on the sync notification ([AppDeviceSyncNotifier]): Settings → General → Sync between devices. */
+    private var openDeviceSync by mutableStateOf(false)
+
     /** Tap on a new-content notification; only set once the area is stored (see [openNewContent]). */
     private var newContentTarget by mutableStateOf<NewContentTarget?>(null)
 
@@ -123,6 +127,7 @@ class MainActivity : ComponentActivity() {
         intent.dropUnreadableExtras()
         if (intent.safeBooleanExtra(EXTRA_OPEN_NOW_PLAYING)) openNowPlaying = true
         if (intent.safeBooleanExtra(EXTRA_REQUEST_HOME_NETWORK)) requestHomeNetwork = true
+        if (intent.safeBooleanExtra(AppDeviceSyncNotifier.EXTRA_OPEN_DEVICE_SYNC)) openDeviceSync = true
         playFromSearch(intent)
         playNewEpisode(intent)
         openSharedFeed(intent)
@@ -226,6 +231,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null && (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0 && handledLaunches.claim(intent)) {
             openNowPlaying = intent.safeBooleanExtra(EXTRA_OPEN_NOW_PLAYING)
             requestHomeNetwork = intent.safeBooleanExtra(EXTRA_REQUEST_HOME_NETWORK)
+            openDeviceSync = intent.safeBooleanExtra(AppDeviceSyncNotifier.EXTRA_OPEN_DEVICE_SYNC)
             playFromSearch(intent)
             playNewEpisode(intent)
             openSharedFeed(intent)
@@ -233,6 +239,7 @@ class MainActivity : ComponentActivity() {
         } else if (savedInstanceState != null) {
             openNowPlaying = savedInstanceState.getBoolean(STATE_OPEN_NOW_PLAYING)
             requestHomeNetwork = savedInstanceState.getBoolean(STATE_REQUEST_HOME_NETWORK)
+            openDeviceSync = savedInstanceState.getBoolean(STATE_OPEN_DEVICE_SYNC)
             sharedFeedUrl = savedInstanceState.getString(STATE_SHARED_FEED)
             newContentTarget = NewContentTarget.from(savedInstanceState.getBundle(STATE_NEW_CONTENT))
         }
@@ -282,6 +289,8 @@ class MainActivity : ComponentActivity() {
                                 onNowPlayingOpened = { openNowPlaying = false },
                                 requestHomeNetwork = requestHomeNetwork,
                                 onHomeNetworkRequested = { requestHomeNetwork = false },
+                                openDeviceSync = openDeviceSync,
+                                onDeviceSyncOpened = { openDeviceSync = false },
                                 sharedFeedUrl = sharedFeedUrl,
                                 onSharedFeedOpened = { sharedFeedUrl = null },
                                 newContentTarget = newContentTarget,
@@ -310,6 +319,7 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
         outState.putBoolean(STATE_OPEN_NOW_PLAYING, openNowPlaying)
         outState.putBoolean(STATE_REQUEST_HOME_NETWORK, requestHomeNetwork)
+        outState.putBoolean(STATE_OPEN_DEVICE_SYNC, openDeviceSync)
         outState.putString(STATE_SHARED_FEED, sharedFeedUrl)
         outState.putBundle(STATE_NEW_CONTENT, newContentTarget?.toBundle())
     }
@@ -317,6 +327,7 @@ class MainActivity : ComponentActivity() {
     private companion object {
         const val STATE_OPEN_NOW_PLAYING = "open_now_playing"
         const val STATE_REQUEST_HOME_NETWORK = "request_home_network"
+        const val STATE_OPEN_DEVICE_SYNC = "open_device_sync"
         const val STATE_SHARED_FEED = "shared_feed"
         const val STATE_NEW_CONTENT = "new_content"
 

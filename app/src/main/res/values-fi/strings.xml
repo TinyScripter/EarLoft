@@ -1444,6 +1444,9 @@
     <string name="device_sync_drive_delete_all_summary">Poistaa kaikkien laitteiden tiedostot; itse laitteilta ei poisteta mitään</string>
     <string name="device_sync_drive_delete_all_confirm">Poistetaanko kaikkien laitteiden synkronointitiedot Google Drivesta? Tämä laite lopettaa synkronoinnin Google Driven kautta.</string>
     <string name="device_sync_drive_delete_action">Poista</string>
+    <string name="device_sync_notify_title">Synkronointi keskeytetty</string>
+    <string name="device_sync_notify_drive">Google tarvitsee luvan uudelleen, jotta EarLoft voi synkronoida Google Driven kautta. Anna lupa napauttamalla.</string>
+    <string name="device_sync_notify_gpodder">gpodder-palvelin hylkäsi käyttäjätunnuksen tai salasanan. Tarkista tili napauttamalla.</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d tilaus, joka puuttuu täältä</item>
         <item quantity="other">%1$d tilausta, jotka puuttuvat täältä</item>

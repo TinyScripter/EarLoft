@@ -72,6 +72,18 @@ class GpodderApi @Inject constructor(client: OkHttpClient) {
         GpodderDialect.NEXTCLOUD -> emptyList()
     }
 
+    /**
+     * All subscriptions of the account with title (gpodder.net, API v1 `subscriptions/{user}.json`); servers without it may answer
+     * with addresses only or not at all. Nothing for Nextcloud.
+     */
+    suspend fun allSubscriptions(server: GpodderServer): List<GpPodcast> = when (server.dialect) {
+        GpodderDialect.GPODDER -> {
+            val url = server.baseUrl.newBuilder().addPathSegment("subscriptions").addPathSegment("${server.username}.json").build()
+            decode(ListSerializer(GpPodcast.serializer()), get(server, url))
+        }
+        GpodderDialect.NEXTCLOUD -> emptyList()
+    }
+
     /** Creates or renames this device (gpodder API v2; nothing for Nextcloud). */
     suspend fun updateDevice(server: GpodderServer, deviceId: String, caption: String) {
         if (server.dialect != GpodderDialect.GPODDER) return

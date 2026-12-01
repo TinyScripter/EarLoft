@@ -212,6 +212,8 @@ fun EarLoftApp(
     onNowPlayingOpened: () -> Unit = {},
     requestHomeNetwork: Boolean = false,
     onHomeNetworkRequested: () -> Unit = {},
+    openDeviceSync: Boolean = false,
+    onDeviceSyncOpened: () -> Unit = {},
     sharedFeedUrl: String? = null,
     onSharedFeedOpened: () -> Unit = {},
     newContentTarget: NewContentTarget? = null,
@@ -232,6 +234,15 @@ fun EarLoftApp(
         if (openNowPlaying) {
             navigator.showNowPlaying()
             onNowPlayingOpened()
+        }
+    }
+    // Tap on the sync notification (sign in again): Settings → General → Sync between devices.
+    LaunchedEffect(openDeviceSync) {
+        if (openDeviceSync) {
+            navigator.navigate(SettingsRoute)
+            navigator.navigate(SettingsGeneralRoute)
+            navigator.navigate(DeviceSyncRoute)
+            onDeviceSyncOpened()
         }
     }
     // A shared podcast address opens the preview like a directory hit; until the feed is loaded, the

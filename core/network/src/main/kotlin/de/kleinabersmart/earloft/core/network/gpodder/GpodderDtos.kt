@@ -18,6 +18,14 @@ data class GpDevice(
     val subscriptions: Int = 0,
 )
 
+/** A subscribed podcast with what the server knows about it (gpodder.net). */
+@Serializable
+data class GpPodcast(
+    val url: String,
+    val title: String = "",
+    val author: String = "",
+)
+
 /** Subscriptions added and removed since `since`; [timestamp] is the `since` for the next call. */
 @Serializable
 data class GpSubscriptionChanges(

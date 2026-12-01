@@ -46,7 +46,7 @@ class DriveChannelTest {
 
     /** The app folder of Drive: files by ID with name, contents and properties. */
     private class FakeDrive : Dispatcher() {
-        class StoredFile(val id: String, val name: String, var bytes: ByteArray, val props: Map<String, String>, var version: Int = 1, var modified: String = "2026-11-30T12:00:00.000Z")
+        class StoredFile(val id: String, val name: String, var bytes: ByteArray, var props: Map<String, String>, var version: Int = 1, var modified: String = "2026-11-30T12:00:00.000Z")
 
         val files = linkedMapOf<String, StoredFile>()
         private val ids = AtomicInteger()
@@ -82,10 +82,16 @@ class DriveChannelTest {
                     files[newId] = StoredFile(newId, meta["name"]!!.jsonPrimitive.content, body.copyOfRange(gzipStart, boundary), props)
                     ok("""{"id":"$newId","name":"${files[newId]!!.name}"}""")
                 }
-                request.method == "PATCH" -> files[id]?.let {
+                request.method == "PATCH" && path.startsWith("/upload/") -> files[id]?.let {
                     uploads++
                     it.bytes = request.body!!.toByteArray()
                     it.version++
+                    ok("""{"id":"$id","name":"${it.name}"}""")
+                } ?: MockResponse.Builder().code(404).build()
+                // Metadata only: the app properties are merged.
+                request.method == "PATCH" -> files[id]?.let {
+                    val meta = json.parseToJsonElement(request.body!!.utf8()).jsonObject
+                    it.props = it.props + meta["appProperties"]!!.jsonObject.mapValues { p -> p.value.jsonPrimitive.content }
                     ok("""{"id":"$id","name":"${it.name}"}""")
                 } ?: MockResponse.Builder().code(404).build()
                 request.method == "DELETE" -> if (files.remove(id) != null) MockResponse.Builder().code(204).build() else MockResponse.Builder().code(404).build()
@@ -98,7 +104,8 @@ class DriveChannelTest {
 
     private inner class Device(name: String) {
         val db: EarLoftDatabase = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
-        private val identity = DeviceIdentity(context, name.padEnd(32, '0'))
+        var deviceName = "Pixel"
+        private val identity = DeviceIdentity(context, name.padEnd(32, '0')) { deviceName }
         var token: String? = "token-$name"
         val clock = ClockOffset()
         val queue = EpisodeQueue(context, db.bookDao())
@@ -223,6 +230,21 @@ class DriveChannelTest {
         phone.connection.deleteAll()
         assertTrue(drive.files.isEmpty())
         assertFalse(phone.settings.currentDriveEnabled())
+    }
+
+    @Test
+    fun `two devices of the same name are told apart, a renamed device shows its new name`() = runTest {
+        tablet.connection.enable()
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+        assertEquals(listOf("Pixel (aaaa)", "Pixel (bbbb)"), phone.connection.devices().map { it.name })
+
+        // Nothing else changed: only the name is written.
+        val uploads = drive.uploads
+        tablet.deviceName = "Kitchen tablet"
+        tablet.engine.run(tablet.channel)
+        assertEquals(uploads, drive.uploads)
+        assertEquals(listOf("Pixel", "Kitchen tablet"), phone.connection.devices().map { it.name })
     }
 
     @Test

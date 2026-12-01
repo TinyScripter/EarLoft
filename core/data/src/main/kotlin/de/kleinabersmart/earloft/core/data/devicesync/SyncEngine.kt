@@ -6,6 +6,7 @@ import de.kleinabersmart.earloft.core.database.entity.SyncCursorEntity
 import de.kleinabersmart.earloft.core.network.isAuthRejection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.withLock
+import java.util.Optional
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -26,6 +27,7 @@ class SyncEngine @Inject constructor(
     private val ledger: SyncLedger,
     private val applier: SyncApplier,
     private val dao: DeviceSyncDao,
+    private val notifier: Optional<DeviceSyncNotifier> = Optional.empty(),
 ) {
     suspend fun run(channel: SyncChannel, now: () -> Long = System::currentTimeMillis): ChannelRun = ledger.lock.withLock {
         var cursor = dao.cursor(channel.id) ?: SyncCursorEntity(channel.id)
@@ -59,8 +61,14 @@ class SyncEngine @Inject constructor(
         }
     }
 
-    /** Forgets everything about the channel (disconnected): a new connection starts as a first exchange. */
-    suspend fun forget(channel: SyncChannel) = ledger.lock.withLock { dao.deleteCursor(channel.id) }
+    /**
+     * Forgets everything about the channel (disconnected): a new connection starts as a first exchange. A notice to sign in again
+     * no longer applies.
+     */
+    suspend fun forget(channel: SyncChannel) {
+        ledger.lock.withLock { dao.deleteCursor(channel.id) }
+        notifier.ifPresent { it.loginFixed(channel.id) }
+    }
 
     companion object {
         /** The server rejected the credentials, or Google needs the user's consent: retrying won't help. */

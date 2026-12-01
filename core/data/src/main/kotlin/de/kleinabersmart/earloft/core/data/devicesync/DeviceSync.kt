@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import java.io.IOException
+import java.util.Optional
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -60,6 +61,7 @@ class DeviceSync @Inject constructor(
     private val settings: DeviceSyncSettings,
     private val progressSync: BookProgressSync,
     private val database: EarLoftDatabase,
+    private val notifier: Optional<DeviceSyncNotifier>,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
     private val started = AtomicBoolean(false)
@@ -116,7 +118,11 @@ class DeviceSync @Inject constructor(
     private suspend fun runChannels(): Boolean {
         var ok = true
         for (channel in channels) {
-            if (!channel.isConnected()) continue
+            if (!channel.isConnected()) {
+                loginFixed(channel.id)
+                continue
+            }
+            val wasRejected = authRejected(channel.id)
             try {
                 engine.run(channel)
             } catch (e: CancellationException) {
@@ -124,6 +130,11 @@ class DeviceSync @Inject constructor(
             } catch (e: Exception) {
                 Log.w(TAG, "${channel.id} failed", e)
                 if (!e.needsLogin && e is IOException) ok = false
+            }
+            // Only when it starts: a notification swiped away doesn't come back with every run.
+            when {
+                !authRejected(channel.id) -> loginFixed(channel.id)
+                !wasRejected -> notifier.ifPresent { it.loginNeeded(channel.id) }
             }
         }
         try {
@@ -135,6 +146,11 @@ class DeviceSync @Inject constructor(
         }
         return ok
     }
+
+    private suspend fun authRejected(channelId: String): Boolean = dao.cursor(channelId)?.toStatus()?.authRejected == true
+
+    /** The channel works again, or was turned off. */
+    private fun loginFixed(channelId: String) = notifier.ifPresent { it.loginFixed(channelId) }
 
     private fun schedule(name: String, delaySeconds: Long) {
         scope.launch {

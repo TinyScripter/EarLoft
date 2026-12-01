@@ -50,6 +50,8 @@ internal data class DriveState(
     val fileId: String? = null,
     /** [SyncFiles.hash] of what was last written. */
     val writtenHash: String? = null,
+    /** The device name in the file's properties (it changes when the user renames the device). */
+    val writtenName: String? = null,
     /** The checksum of every other file as last read: unchanged ones aren't downloaded again. */
     val seen: Map<String, String> = emptyMap(),
 )
@@ -90,31 +92,37 @@ class DriveChannel(
         // The file holds everything this device knows, not only what changed.
         val all = SyncFiles.of(dao.records())
         val hash = SyncFiles.hash(all)
-        if (current.fileId != null && hash == current.writtenHash) return encodeState(current)
+        val name = identity.deviceName.take(MAX_NAME)
+        val fileId = current.fileId
+        if (fileId != null && hash == current.writtenHash) {
+            if (name == current.writtenName) return encodeState(current)
+            // Only renamed: the list of devices should show the new name.
+            withToken { token -> api.updateProperties(token, fileId, mapOf(PROP_NAME to name), clock::sample) }
+            return encodeState(current.copy(writtenName = name))
+        }
         val contents = SyncFiles.encode(SyncFile(deviceId = identity.deviceId, deviceName = identity.deviceName, writtenAt = clock.now(), records = all))
         val file = withToken { token ->
-            val existing = current.fileId
-            if (existing != null) {
+            val existing = current.fileId ?: api.list(token, clock::sample).firstOrNull { it.name == ownName }?.id
+            val updated = existing?.let {
                 try {
-                    api.update(token, existing, contents, clock::sample)
+                    api.update(token, it, contents, clock::sample)
                 } catch (e: HttpStatusException) {
                     // Deleted meanwhile (by the user in Drive, or "Remove device" on another device): write it anew.
                     if (e.status != 404) throw e
-                    create(token, contents)
+                    null
                 }
-            } else {
-                // After "Turn off" without deleting, the file is still there under this device's name.
-                api.list(token, clock::sample).firstOrNull { it.name == ownName }?.let { api.update(token, it.id, contents, clock::sample) }
-                    ?: create(token, contents)
             }
+            // An existing file (also one kept after "Turn off") may still carry an old device name.
+            if (updated != null && current.writtenName != name) api.updateProperties(token, updated.id, mapOf(PROP_NAME to name), clock::sample)
+            updated ?: create(token, contents)
         }
-        current = current.copy(fileId = file.id, writtenHash = hash)
+        current = current.copy(fileId = file.id, writtenHash = hash, writtenName = name)
         Log.i(TAG, "Wrote ${all.size} records")
         return encodeState(current)
     }
 
     private suspend fun create(token: String, contents: ByteArray): DriveFile = api.create(
-        token, ownName, mapOf(PROP_FORMAT to SyncFile.FORMAT.toString(), PROP_DEVICE to identity.deviceId, PROP_NAME to identity.deviceName.take(60)),
+        token, ownName, mapOf(PROP_FORMAT to SyncFile.FORMAT.toString(), PROP_DEVICE to identity.deviceId, PROP_NAME to identity.deviceName.take(MAX_NAME)),
         contents, clock::sample,
     )
 
@@ -148,10 +156,16 @@ class DriveChannel(
         return ChannelPull(records, encodeState(current.copy(seen = seen)))
     }
 
-    /** The devices with a file in Drive, this one first. */
+    /** The devices with a file in Drive, this one first; two devices of the same name are told apart by the start of their ID. */
     suspend fun devices(): List<DriveDevice> = withToken { token ->
-        api.list(token, clock::sample).filter { it.name.startsWith(PREFIX) }.map { file ->
-            DriveDevice(file.id, file.appProperties[PROP_NAME].orEmpty().ifEmpty { file.name }, file.modifiedAtMs, file.name == ownName)
+        val files = api.list(token, clock::sample).filter { it.name.startsWith(PREFIX) }
+        val nameOf = files.associateWith { it.appProperties[PROP_NAME].orEmpty().ifEmpty { it.name } }
+        val counts = nameOf.values.groupingBy { it }.eachCount()
+        files.map { file ->
+            val name = nameOf.getValue(file)
+            val id = file.appProperties[PROP_DEVICE] ?: file.name.removePrefix(PREFIX)
+            val shown = if (counts.getValue(name) > 1) "$name (${id.take(SHORT_ID)})" else name
+            DriveDevice(file.id, shown, file.modifiedAtMs, file.name == ownName)
         }.sortedWith(compareByDescending<DriveDevice> { it.isThis }.thenByDescending { it.writtenAt })
     }
 
@@ -191,6 +205,8 @@ class DriveChannel(
         private const val PROP_FORMAT = "format"
         private const val PROP_DEVICE = "deviceId"
         private const val PROP_NAME = "deviceName"
+        private const val MAX_NAME = 60
+        private const val SHORT_ID = 4
 
         /** Files not written for this long belong to devices that are gone (`sync_konzept.md` 4.3). */
         const val STALE_DEVICE_MS = 180L * 24 * 60 * 60_000

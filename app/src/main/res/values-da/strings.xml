@@ -1444,6 +1444,9 @@
     <string name="device_sync_drive_delete_all_summary">Fjerner alle enheders filer; intet slettes på selve enhederne</string>
     <string name="device_sync_drive_delete_all_confirm">Slet synkroniseringsdata for alle enheder på Google Drev? Denne enhed holder op med at synkronisere via Google Drev.</string>
     <string name="device_sync_drive_delete_action">Slet</string>
+    <string name="device_sync_notify_title">Synkronisering sat på pause</string>
+    <string name="device_sync_notify_drive">Google skal bruge din tilladelse igen, før EarLoft kan synkronisere via Google Drive. Tryk for at give den.</string>
+    <string name="device_sync_notify_gpodder">gpodder-serveren afviste brugernavnet eller adgangskoden. Tryk for at kontrollere kontoen.</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d abonnement, der mangler her</item>
         <item quantity="other">%1$d abonnementer, der mangler her</item>

@@ -1578,6 +1578,9 @@
     <string name="device_sync_drive_delete_all_summary">Usuwa pliki wszystkich urządzeń; na samych urządzeniach nic nie zostaje usunięte</string>
     <string name="device_sync_drive_delete_all_confirm">Usunąć dane synchronizacji wszystkich urządzeń z Dysku Google? To urządzenie przestanie synchronizować przez Dysk Google.</string>
     <string name="device_sync_drive_delete_action">Usuń</string>
+    <string name="device_sync_notify_title">Synchronizacja wstrzymana</string>
+    <string name="device_sync_notify_drive">Google ponownie potrzebuje Twojej zgody, aby EarLoft mógł synchronizować przez Dysk Google. Dotknij, aby jej udzielić.</string>
+    <string name="device_sync_notify_gpodder">Serwer gpodder odrzucił nazwę użytkownika lub hasło. Dotknij, aby sprawdzić konto.</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d subskrypcja, której tu jeszcze nie ma</item>
         <item quantity="few">%1$d subskrypcje, których tu jeszcze nie ma</item>

@@ -1511,6 +1511,9 @@
     <string name="device_sync_drive_delete_all_summary">Remove os ficheiros de todos os dispositivos; nada é eliminado nos próprios dispositivos</string>
     <string name="device_sync_drive_delete_all_confirm">Eliminar os dados de sincronização de todos os dispositivos no Google Drive? Este dispositivo deixa de sincronizar através do Google Drive.</string>
     <string name="device_sync_drive_delete_action">Eliminar</string>
+    <string name="device_sync_notify_title">Sincronização em pausa</string>
+    <string name="device_sync_notify_drive">O Google precisa novamente da sua autorização para que o EarLoft possa sincronizar através do Google Drive. Toque para a conceder.</string>
+    <string name="device_sync_notify_gpodder">O servidor gpodder recusou o nome de utilizador ou a palavra-passe. Toque para verificar a conta.</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d subscrição que ainda não está aqui</item>
         <item quantity="many">%1$d subscrições que ainda não estão aqui</item>

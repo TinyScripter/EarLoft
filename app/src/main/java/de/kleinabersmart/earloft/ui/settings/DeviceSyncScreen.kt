@@ -319,7 +319,16 @@ fun DeviceSyncScreen(
                                     .toggleable(value = url in chosen, role = Role.Checkbox) { on -> chosen = if (on) chosen + url else chosen - url },
                             ) {
                                 Checkbox(checked = url in chosen, onCheckedChange = null)
-                                Text(url.substringAfter("://"), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 8.dp))
+                                val title = device.titles[url]
+                                Column(Modifier.padding(start = 8.dp, top = 4.dp, bottom = 4.dp)) {
+                                    if (title != null) Text(title, style = MaterialTheme.typography.bodyMedium)
+                                    // The host tells apart two podcasts of the same name; without a title the address is all there is.
+                                    Text(
+                                        if (title != null) url.toHttpUrlOrNull()?.host ?: url.substringAfter("://") else url.substringAfter("://"),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
                     }

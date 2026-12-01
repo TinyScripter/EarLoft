@@ -52,6 +52,10 @@ private data class DriveFileMetadata(
     @SerialName("mimeType") val mimeType: String,
 )
 
+/** Metadata of an update: only the app properties (`parents` can't be written there). */
+@Serializable
+private data class DriveProperties(val appProperties: Map<String, String>)
+
 /**
  * Google Drive REST v3 on the hidden app folder (`appDataFolder`, scope `drive.appdata`; `sync_konzept.md` 4), with OkHttp only.
  * [token] is an OAuth access token; a 401 ([HttpStatusException]) means it expired or the access was revoked. [onServerTime] gets
@@ -117,6 +121,21 @@ class DriveApi(client: OkHttpClient, private val baseUrl: HttpUrl) {
             .addQueryParameter("fields", FIELDS)
             .build()
         val request = Request.Builder().url(url).patch(contents.toRequestBody(CONTENT_TYPE.toMediaType()))
+        return decode(DriveFile.serializer(), String(execute(token, request, onServerTime)))
+    }
+
+    /** Sets [appProperties] of a file (others stay). */
+    suspend fun updateProperties(
+        token: String,
+        fileId: String,
+        appProperties: Map<String, String>,
+        onServerTime: (Long, Long) -> Unit = { _, _ -> },
+    ): DriveFile {
+        val url = baseUrl.newBuilder().addPathSegments("drive/v3/files").addPathSegment(fileId)
+            .addQueryParameter("fields", FIELDS)
+            .build()
+        val metadata = JSON.encodeToString(DriveProperties.serializer(), DriveProperties(appProperties))
+        val request = Request.Builder().url(url).patch(metadata.toRequestBody(JSON_TYPE))
         return decode(DriveFile.serializer(), String(execute(token, request, onServerTime)))
     }
 

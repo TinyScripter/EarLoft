@@ -1,6 +1,6 @@
 # Privacy Policy for EarLoft
 
-**Last updated:** November 22, 2026  
+**Last updated:** December 1, 2026  
 **Application ID:** de.kleinabersmart.earloft (phone and Wear OS watch)
 
 ## Overview
@@ -19,8 +19,8 @@ data and does not operate any server of their own. There is no account to create
   identifiers, library or listening history to the developer or to anyone else.
 * **No analytics, ads or trackers:** The app contains no analytics libraries, crash reporting services, tracking SDKs
   or advertising networks.
-* **Google Play services:** for Chromecast and the watch, EarLoft uses Google's libraries (the Cast SDK and the Wear OS
-  data layer of Google Play services). What they process is governed by Google's privacy policy
+* **Google Play services:** for Chromecast, the watch and (if you switch it on) the sync via Google Drive, EarLoft uses
+  Google's libraries (the Cast SDK, the Wear OS data layer and the sign-in of Google Play services). What they process is governed by Google's privacy policy
   (https://policies.google.com/privacy). According to Google, the Cast SDK collects anonymous data about its use, for
   example finding Cast devices, cast sessions and information about the phone and the app, to monitor and improve
   casting; Google keeps it only briefly, does not share it with third parties and does not use it to build a profile
@@ -57,6 +57,22 @@ watch) to the respective service:
   lyrics.
 * **OpenID sign-in for Audiobookshelf (optional):** the sign-in page of your server's identity provider opens in your
   browser. EarLoft only receives the tokens from your Audiobookshelf server.
+* **Sync between devices (optional, off by default):** in **Settings → General → Sync between devices** you can
+  keep several devices in step. Nothing is sent until you switch a way on there:
+  * **Google Drive:** after you choose a Google account and allow access, each of your devices writes one file into a
+    hidden folder of *your* Google Drive that only EarLoft can read (the `drive.appdata` permission; EarLoft cannot see
+    your other files). The file contains your podcast subscriptions (feed addresses) with their settings, the
+    listening progress of episodes and books with their identifiers (feed address and episode ID, address of your
+    Audiobookshelf server and book ID), starred episodes, bookmarks with their titles and notes, the order of
+    "Continue listening", the books from ARD Sounds in your library, a random device ID and the device name. It never
+    contains passwords, API keys or sign-in tokens. The file is stored by Google under your account and is not
+    end-to-end encrypted. **Delete data in Google Drive** removes the files of all devices; files of a device that
+    hasn't synced for half a year are removed automatically. You can also withdraw the access in your Google account.
+  * **gpodder server:** if you connect gpodder.net, your own gpodder server or Nextcloud (GPodder Sync), EarLoft sends
+    your podcast subscriptions (feed addresses) and, for each episode you played, the addresses of the feed and the
+    audio file, the episode ID, the position, the length and the time, together with the device name "EarLoft
+    (…)". Your user name and password go to that server with every request; other apps signed in to the same account
+    see this data. gpodder.net is a free service run by third parties; its own privacy policy applies.
 * **Chromecast (optional):** when you cast, the Cast device on your network receives the address of the song and
   plays it directly from your server. Titles that are only on your phone (or whose server the Cast device can't reach)
   it loads from the phone instead: while you cast, EarLoft runs a small web server on your Wi-Fi that serves only the
@@ -73,8 +89,10 @@ and feed, Open Library), never to your own servers; the app itself does not cont
 
 * **Local storage:** your library, subscriptions, downloads, listening progress, statistics and settings are stored
   on your device (and on your watch, for what you load onto it).
-* **Credentials:** server passwords, API keys and sign-in tokens are stored encrypted with the Android Keystore. For
-  Jellyfin and Emby only the sign-in token is kept, not the password.
+* **Credentials:** server passwords (including the one of a gpodder or Nextcloud account for the sync), API keys and
+  sign-in tokens are stored encrypted with the Android Keystore. For Jellyfin and Emby only the sign-in token is kept,
+  not the password. For Google Drive EarLoft keeps no password or token; Google Play services provide a short-lived
+  access token for each sync.
 * **Unencrypted connections:** servers and feeds can be reached over plain HTTP (for example at home). The app warns
   you before using an unencrypted connection to a server.
 
@@ -85,7 +103,7 @@ and feed, Open Library), never to your own servers; the app itself does not cont
 * **Android backup:** if you use Android's backup to your Google account, it contains your settings and what no
   server knows: your servers *without* their passwords, subscriptions, listening progress, local playlists, listening
   statistics and which episodes were downloaded. It never contains the library database, downloaded files, passwords,
-  API keys or sign-in tokens. Feed addresses are kept as they are: if a publisher puts a personal key into the address
+  API keys or sign-in tokens, nor the settings of the sync between devices: a restored device connects like a new one. Feed addresses are kept as they are: if a publisher puts a personal key into the address
   of a paid feed, that address is part of the backup.
 * **Backup file:** **Settings → General → Backup** creates a file with the same content that you keep yourself, again
   without passwords, API keys or sign-ins, but with the feed addresses (see above). Where you store or share this file

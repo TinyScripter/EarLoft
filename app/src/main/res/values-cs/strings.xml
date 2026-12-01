@@ -1578,6 +1578,9 @@
     <string name="device_sync_drive_delete_all_summary">Odstraní soubory všech zařízení; v samotných zařízeních se nic nesmaže</string>
     <string name="device_sync_drive_delete_all_confirm">Smazat synchronizační data všech zařízení na Disku Google? Toto zařízení přestane synchronizovat přes Disk Google.</string>
     <string name="device_sync_drive_delete_action">Smazat</string>
+    <string name="device_sync_notify_title">Synchronizace pozastavena</string>
+    <string name="device_sync_notify_drive">Google znovu potřebuje váš souhlas, aby EarLoft mohl synchronizovat přes Google Drive. Klepnutím ho udělíte.</string>
+    <string name="device_sync_notify_gpodder">Server gpodder odmítl uživatelské jméno nebo heslo. Klepnutím zkontrolujete účet.</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d odběr, který tu zatím chybí</item>
         <item quantity="few">%1$d odběry, které tu zatím chybí</item>

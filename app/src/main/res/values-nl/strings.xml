@@ -1444,6 +1444,9 @@
     <string name="device_sync_drive_delete_all_summary">Verwijdert de bestanden van alle apparaten; op de apparaten zelf wordt niets verwijderd</string>
     <string name="device_sync_drive_delete_all_confirm">De synchronisatiegegevens van alle apparaten in Google Drive verwijderen? Dit apparaat synchroniseert daarna niet meer via Google Drive.</string>
     <string name="device_sync_drive_delete_action">Verwijderen</string>
+    <string name="device_sync_notify_title">Synchronisatie gepauzeerd</string>
+    <string name="device_sync_notify_drive">Google heeft opnieuw je toestemming nodig voordat EarLoft via Google Drive kan synchroniseren. Tik om die te geven.</string>
+    <string name="device_sync_notify_gpodder">De gpodder-server heeft de gebruikersnaam of het wachtwoord geweigerd. Tik om het account te controleren.</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d abonnement dat hier nog ontbreekt</item>
         <item quantity="other">%1$d abonnementen die hier nog ontbreken</item>

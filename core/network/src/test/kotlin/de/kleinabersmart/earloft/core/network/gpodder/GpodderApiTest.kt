@@ -52,6 +52,17 @@ class GpodderApiTest {
     }
 
     @Test
+    fun `all subscriptions come with their titles`() = runTest {
+        mockServer.enqueue(json("""[{"url":"https://a.org/feed","title":"A","author":"Ann","subscribers":3,"logo_url":null}]"""))
+
+        val podcasts = api.allSubscriptions(server())
+
+        assertEquals(listOf(GpPodcast("https://a.org/feed", "A", "Ann")), podcasts)
+        assertEquals("/base/subscriptions/user%20name.json", mockServer.takeRequest().url.encodedPath)
+        assertTrue(api.allSubscriptions(server(GpodderDialect.NEXTCLOUD)).isEmpty())
+    }
+
+    @Test
     fun `wrong credentials are an auth error`() = runTest {
         mockServer.enqueue(json("", code = 401))
         try {

@@ -1,16 +1,23 @@
 package de.kleinabersmart.earloft.core.data.devicesync
 
+import android.util.Log
 import de.kleinabersmart.earloft.core.network.gpodder.GpodderApi
 import de.kleinabersmart.earloft.core.network.gpodder.GpodderDialect
 import de.kleinabersmart.earloft.core.network.gpodder.GpodderServer
 import de.kleinabersmart.earloft.core.network.podcast.normalizeFeedUrl
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.withLock
 import okhttp3.HttpUrl
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Subscriptions of another device of the gpodder account that are not here. */
-data class OtherDeviceFeeds(val deviceId: String, val caption: String, val urls: List<String>)
+/** Subscriptions of another device of the gpodder account that are not here; [titles] by address, as far as the server knows them. */
+data class OtherDeviceFeeds(
+    val deviceId: String,
+    val caption: String,
+    val urls: List<String>,
+    val titles: Map<String, String> = emptyMap(),
+)
 
 /** Connecting and disconnecting a gpodder or Nextcloud account (`sync_konzept.md` 5.2, 6). */
 @Singleton
@@ -56,10 +63,25 @@ class GpodderConnection @Inject constructor(
         val (server, account) = channel.server()
         if (server.dialect != GpodderDialect.GPODDER) return emptyList()
         val here = reader.names().feedIds.keys
-        return api.devices(server).filter { it.id != account.deviceId && it.subscriptions > 0 }.mapNotNull { device ->
+        val others = api.devices(server).filter { it.id != account.deviceId && it.subscriptions > 0 }.mapNotNull { device ->
             val urls = api.subscriptionChanges(server, device.id, since = 0).add.filter { SyncKeys.feedKey(it) !in here }
             urls.takeIf { it.isNotEmpty() }?.let { OtherDeviceFeeds(device.id, device.caption.ifBlank { device.id }, it.distinct()) }
         }
+        if (others.isEmpty()) return others
+        val titles = titlesOf(server)
+        return others.map { device ->
+            device.copy(titles = device.urls.mapNotNull { url -> titles[SyncKeys.feedKey(url)]?.let { url to it } }.toMap())
+        }
+    }
+
+    /** Titles of the account's subscriptions by key; empty if the server doesn't tell them (only an address is shown then). */
+    private suspend fun titlesOf(server: GpodderServer): Map<String, String> = try {
+        api.allSubscriptions(server).filter { it.title.isNotBlank() }.associate { SyncKeys.feedKey(it.url) to it.title.trim() }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.i(TAG, "No titles from the server (${e.javaClass.simpleName})")
+        emptyMap()
     }
 
     /** Subscribes to [urls] (taken over from other devices); they go to the server with the next exchange. */
@@ -73,6 +95,7 @@ class GpodderConnection @Inject constructor(
     }
 
     companion object {
+        private const val TAG = "GpodderConnection"
         const val DEVICE_PREFIX = "earloft-"
 
         /** Origin of subscriptions taken over by hand: unlike [GpodderChannel.ID], they are sent to the server. */

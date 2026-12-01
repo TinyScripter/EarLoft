@@ -1444,6 +1444,9 @@
     <string name="device_sync_drive_delete_all_summary">Tar bort alla enheters filer; inget tas bort på själva enheterna</string>
     <string name="device_sync_drive_delete_all_confirm">Ta bort synkroniseringsdata för alla enheter på Google Drive? Den här enheten slutar synkronisera via Google Drive.</string>
     <string name="device_sync_drive_delete_action">Ta bort</string>
+    <string name="device_sync_notify_title">Synkroniseringen pausad</string>
+    <string name="device_sync_notify_drive">Google behöver ditt tillstånd igen innan EarLoft kan synkronisera via Google Drive. Tryck för att ge det.</string>
+    <string name="device_sync_notify_gpodder">gpodder-servern avvisade användarnamnet eller lösenordet. Tryck för att kontrollera kontot.</string>
     <plurals name="device_sync_adopt_summary">
         <item quantity="one">%1$d prenumeration som saknas här</item>
         <item quantity="other">%1$d prenumerationer som saknas här</item>

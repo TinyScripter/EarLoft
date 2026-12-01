@@ -1,6 +1,6 @@
 # Datenschutzerklärung für EarLoft
 
-**Stand:** 22. November 2026  
+**Stand:** 1. Dezember 2026  
 **App-ID:** de.kleinabersmart.earloft (Handy und Wear-OS-Uhr)
 
 Maßgeblich ist die englische Fassung (PRIVACY.md); dies ist eine Übersetzung.
@@ -21,8 +21,8 @@ und betreibt keinen eigenen Server. Es gibt kein Konto, das du anlegen musst.
   Kontakte, Gerätekennungen, deine Bibliothek oder deinen Hörverlauf an den Entwickler oder an sonst jemanden.
 * **Keine Analyse, Werbung oder Tracker:** Die App enthält keine Analyse-Bibliotheken, keine Absturzberichts-Dienste,
   keine Tracking-SDKs und keine Werbenetzwerke.
-* **Google Play-Dienste:** Für Chromecast und die Uhr nutzt EarLoft Bibliotheken von Google (das Cast SDK und die
-  Wear-OS-Datenschicht der Google Play-Dienste). Was diese verarbeiten, regelt Googles Datenschutzerklärung
+* **Google Play-Dienste:** Für Chromecast, die Uhr und (wenn du ihn einschaltest) den Abgleich über Google Drive nutzt
+  EarLoft Bibliotheken von Google (das Cast SDK, die Wear-OS-Datenschicht und die Anmeldung der Google Play-Dienste). Was diese verarbeiten, regelt Googles Datenschutzerklärung
   (https://policies.google.com/privacy). Nach Googles Angaben erhebt das Cast SDK anonyme Daten über seine Nutzung,
   etwa das Finden von Cast-Geräten, Cast-Sitzungen sowie Angaben zum Handy und zur App, um das Casten zu überwachen und
   zu verbessern; Google bewahrt sie nur kurz auf, gibt sie nicht an Dritte weiter und erstellt daraus kein Profil von
@@ -61,6 +61,24 @@ Gerät (bzw. deiner Uhr) zum jeweiligen Dienst:
   oder synchronisierte Songtexte zu finden.
 * **OpenID-Anmeldung bei Audiobookshelf (optional):** Die Anmeldeseite des Identitätsanbieters deines Servers öffnet
   sich in deinem Browser. EarLoft erhält nur die Tokens von deinem Audiobookshelf-Server.
+* **Synchronisierung zwischen Geräten (optional, standardmäßig aus):** Unter **Einstellungen → Allgemein →
+  Synchronisierung** kannst du mehrere Geräte auf demselben Stand halten. Gesendet wird erst, wenn du dort einen Weg
+  einschaltest:
+  * **Google Drive:** Nachdem du ein Google-Konto gewählt und den Zugriff erlaubt hast, schreibt jedes deiner Geräte
+    eine Datei in einen versteckten Ordner *deines* Google Drive, den nur EarLoft lesen kann (Berechtigung
+    `drive.appdata`; deine übrigen Dateien sieht EarLoft nicht). Die Datei enthält deine Podcast-Abos (Feed-Adressen)
+    mit ihren Einstellungen, den Hörfortschritt von Folgen und Büchern mit ihren Kennungen (Feed-Adresse und
+    Folgen-ID, Adresse deines Audiobookshelf-Servers und Buch-ID), markierte Folgen, Lesezeichen mit Titel und Notiz,
+    die Reihenfolge von „Weiterhören“, die Bücher aus ARD Sounds in deiner Bibliothek, eine zufällige Geräte-ID und
+    den Gerätenamen. Sie enthält nie Passwörter, API-Schlüssel oder Anmelde-Tokens. Google speichert die Datei in
+    deinem Konto; sie ist nicht Ende-zu-Ende-verschlüsselt. **Daten in Google Drive löschen** entfernt die Dateien
+    aller Geräte; Dateien eines Geräts, das ein halbes Jahr nicht abgeglichen hat, werden automatisch entfernt. Du
+    kannst den Zugriff auch in deinem Google-Konto widerrufen.
+  * **gpodder-Server:** Verbindest du gpodder.net, einen eigenen gpodder-Server oder Nextcloud (GPodder Sync), sendet
+    EarLoft deine Podcast-Abos (Feed-Adressen) und zu jeder gespielten Folge die Adressen von Feed und Audiodatei, die
+    Folgen-ID, die Position, die Länge und die Zeit, dazu den Gerätenamen „EarLoft (…)“. Benutzername und Passwort
+    gehen mit jeder Anfrage an diesen Server; andere Apps, die mit demselben Konto angemeldet sind, sehen diese Daten.
+    gpodder.net ist ein kostenloser Dienst Dritter; dort gilt dessen eigene Datenschutzerklärung.
 * **Chromecast (optional):** Wenn du castest, bekommt das Cast-Gerät in deinem Netzwerk die Adresse des Titels und
   spielt ihn direkt von deinem Server ab. Titel, die nur auf deinem Handy liegen (oder deren Server das Cast-Gerät nicht
   erreicht), lädt es stattdessen vom Handy: Während du castest, betreibt EarLoft in deinem WLAN einen kleinen Webserver,
@@ -78,8 +96,10 @@ nicht auf.
 
 * **Lokale Speicherung:** Deine Bibliothek, Abos, Downloads, dein Hörfortschritt, Statistiken und Einstellungen werden
   auf deinem Gerät gespeichert (und auf deiner Uhr, soweit du etwas darauf lädst).
-* **Zugangsdaten:** Server-Passwörter, API-Schlüssel und Anmelde-Tokens werden mit dem Android Keystore verschlüsselt
-  gespeichert. Bei Jellyfin und Emby wird nur das Anmelde-Token behalten, nicht das Passwort.
+* **Zugangsdaten:** Server-Passwörter (auch das eines gpodder- oder Nextcloud-Kontos für die Synchronisierung),
+  API-Schlüssel und Anmelde-Tokens werden mit dem Android Keystore verschlüsselt gespeichert. Bei Jellyfin und Emby wird
+  nur das Anmelde-Token behalten, nicht das Passwort. Für Google Drive behält EarLoft weder Passwort noch Token; die
+  Google Play-Dienste stellen für jeden Abgleich ein kurzlebiges Zugriffs-Token bereit.
 * **Unverschlüsselte Verbindungen:** Server und Feeds sind auch über einfaches HTTP erreichbar (zum Beispiel zu Hause).
   Die App warnt dich, bevor sie eine unverschlüsselte Verbindung zu einem Server nutzt.
 
@@ -90,7 +110,8 @@ nicht auf.
 * **Android-Sicherung:** Nutzt du die Android-Sicherung in dein Google-Konto, enthält sie deine Einstellungen und das,
   was kein Server kennt: deine Server *ohne* Passwörter, Abos, Hörfortschritt, lokale Playlists, Hörstatistiken und
   welche Folgen heruntergeladen waren. Sie enthält nie die Bibliotheksdatenbank, heruntergeladene Dateien, Passwörter,
-  API-Schlüssel oder Anmelde-Tokens. Feed-Adressen bleiben, wie sie sind: Steckt ein Anbieter einen persönlichen
+  API-Schlüssel oder Anmelde-Tokens, auch nicht die Einstellungen der Synchronisierung: Ein wiederhergestelltes Gerät
+  verbindet sich wie ein neues. Feed-Adressen bleiben, wie sie sind: Steckt ein Anbieter einen persönlichen
   Schlüssel in die Adresse eines bezahlten Feeds, ist diese Adresse Teil der Sicherung.
 * **Sicherungsdatei:** **Einstellungen → Allgemein → Sicherung** erstellt eine Datei mit demselben Inhalt, die du
   selbst aufbewahrst, ebenfalls ohne Passwörter, API-Schlüssel und Anmeldungen, aber mit den Feed-Adressen (siehe
