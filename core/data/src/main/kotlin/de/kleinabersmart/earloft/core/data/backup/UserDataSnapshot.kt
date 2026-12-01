@@ -414,8 +414,13 @@ fun UserPodcastEntity.toMain() = PodcastFeedEntity(
 internal fun backedUpSource(source: String, deviceId: String): String =
     if (source == ListeningStatEntity.SOURCE_APP || source == ListeningStatEntity.SOURCE_IMPORTED) "$source$DEVICE_MARK$deviceId" else source
 
-/** The source of a row from `user.db` on the installation [deviceId]; backups from before version 23 have no device. */
+/**
+ * The source of a row from `user.db` or a full backup on the installation [deviceId]; backups from before version 23 have no device.
+ * The share of this very device (a backup of another device that syncs holds it as `device:<ID>`) is this device's own again, not a
+ * second one next to it: that counted the time twice.
+ */
 internal fun restoredSource(source: String, deviceId: String): String {
+    if (ListeningStatEntity.deviceOf(source) == deviceId) return ListeningStatEntity.SOURCE_APP
     val (own, device) = source.split(DEVICE_MARK, limit = 2).takeIf { it.size == 2 } ?: return source
     return if (device == deviceId) own else ListeningStatEntity.deviceSource(device)
 }

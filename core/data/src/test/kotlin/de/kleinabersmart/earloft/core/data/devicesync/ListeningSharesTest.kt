@@ -87,4 +87,23 @@ class ListeningSharesTest {
         // Restored on the same installation, counted and imported stay apart.
         assertEquals(setOf("app", "imported"), restoredStats(backedUp.take(2), "old").map { it.source }.toSet())
     }
+
+    @Test
+    fun `the full backup of another device brings this device's own share back as its own, not as a second one`() {
+        // The tablet holds the phone's numbers as `device:phone`; its backup, restored on the phone, must not add them to its own.
+        val backupOfTablet = listOf(
+            stat("https://a.org/feed", "g1", 1_000, 10, source = ListeningStatEntity.deviceSource("phone")),
+            stat("https://a.org/feed", "g2", 700, 5, source = backedUpSource(ListeningStatEntity.SOURCE_APP, "tablet")),
+        )
+        val days = listOf(ListeningDayEntity(100, BookKind.EPISODE, "https://a.org/feed", 1_000, 0, ListeningStatEntity.deviceSource("phone")))
+
+        val restored = restoredStats(backupOfTablet, "phone")
+
+        assertEquals(
+            setOf(Triple(ListeningStatEntity.SOURCE_APP, "g1", 1_000L), Triple(ListeningStatEntity.deviceSource("tablet"), "g2", 700L)),
+            restored.map { Triple(it.source, it.itemKey, it.listenedMs) }.toSet(),
+        )
+        assertEquals(ListeningStatEntity.SOURCE_APP, restoredDays(days, "phone").single().source)
+        assertEquals(setOf("phone", "tablet"), listeningShares(restored, restoredDays(days, "phone"), "phone").map { it.deviceId }.toSet())
+    }
 }

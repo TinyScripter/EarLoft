@@ -194,6 +194,19 @@ abstract class StatsDao {
     @Query("DELETE FROM listening_stats WHERE kind = :kind")
     protected abstract suspend fun deleteStats(kind: BookKind)
 
+    @Query("DELETE FROM listening_stats WHERE source = :source")
+    protected abstract suspend fun deleteStatsOfSource(source: String)
+
+    @Query("DELETE FROM listening_days WHERE source = :source")
+    protected abstract suspend fun deleteDaysOfSource(source: String)
+
+    /** Deletes the numbers of one [source] in every kind and group. */
+    @Transaction
+    open suspend fun deleteSource(source: String) {
+        deleteStatsOfSource(source)
+        deleteDaysOfSource(source)
+    }
+
     @Query("DELETE FROM listening_days WHERE kind = :kind")
     protected abstract suspend fun deleteDays(kind: BookKind)
 

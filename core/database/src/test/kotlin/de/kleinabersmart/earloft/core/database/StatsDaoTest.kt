@@ -62,6 +62,19 @@ class StatsDaoTest {
     }
 
     @Test
+    fun `deleting a source takes its stats and days and nothing else`() = runTest {
+        val copy = ListeningStatEntity.deviceSource("me")
+        dao.addListening(stat(BookKind.EPISODE, "feed", "e1", ms = 60_000, at = 1), day = 100)
+        dao.addListening(stat(BookKind.EPISODE, "feed", "e1", ms = 60_000, at = 1).copy(source = copy), day = 100)
+
+        dao.deleteSource(copy)
+
+        assertEquals(setOf("e1"), stats().keys)
+        assertEquals(listOf(ListeningStatEntity.SOURCE_APP), dao.all().map { it.source })
+        assertEquals(listOf(ListeningStatEntity.SOURCE_APP), dao.allDays().map { it.source })
+    }
+
+    @Test
     fun `clearing one kind keeps the other`() = runTest {
         dao.addListening(stat(BookKind.EPISODE, "feed", "e1", ms = 60_000, at = 1), day = 100)
         dao.addListening(stat(BookKind.BOOK, "abs", "b1", ms = 30_000, at = 1), day = 100)

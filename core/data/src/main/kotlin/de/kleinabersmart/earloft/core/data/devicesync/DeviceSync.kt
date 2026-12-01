@@ -21,6 +21,7 @@ import de.kleinabersmart.earloft.core.data.spoken.BookProgressSync
 import de.kleinabersmart.earloft.core.data.work.ensurePeriodicWork
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.DeviceSyncDao
+import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.database.entity.SyncCursorEntity
 import de.kleinabersmart.earloft.core.data.devicesync.SyncEngine.Companion.needsLogin
 import kotlinx.coroutines.CancellationException
@@ -33,6 +34,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.launch
 import java.io.IOException
 import java.util.Optional
@@ -61,6 +63,7 @@ class DeviceSync @Inject constructor(
     private val settings: DeviceSyncSettings,
     private val progressSync: BookProgressSync,
     private val database: EarLoftDatabase,
+    private val identity: DeviceIdentity,
     private val notifier: Optional<DeviceSyncNotifier>,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
@@ -92,6 +95,7 @@ class DeviceSync @Inject constructor(
     @OptIn(FlowPreview::class)
     fun start() {
         if (!started.compareAndSet(false, true)) return
+        scope.launch { dropOwnShareCopies() }
         scope.launch {
             combine(settings.gpodder, settings.driveEnabled) { account, drive -> account != null || drive }
                 .distinctUntilChanged()
@@ -105,6 +109,21 @@ class DeviceSync @Inject constructor(
                 database.invalidationTracker.createFlow(*CHANGE_TABLES, emitInitialState = false),
                 context.episodeQueueDataStore.data.drop(1),
             ).debounce(CHANGE_DEBOUNCE_MS).collect { schedule(LATER_WORK, LATER_DELAY_S) }
+        }
+    }
+
+    /**
+     * An import of another device's backup used to leave this device's own listening time as a share of another device (`device:<own
+     * ID>`) next to the real one, and it counted twice. Such rows are copies; the real numbers stay. The next run replaces the records
+     * with the corrected ones.
+     */
+    private suspend fun dropOwnShareCopies() {
+        try {
+            ledger.lock.withLock { database.statsDao().deleteSource(ListeningStatEntity.deviceSource(identity.deviceId)) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Copies of the own listening time not removed", e)
         }
     }
 
