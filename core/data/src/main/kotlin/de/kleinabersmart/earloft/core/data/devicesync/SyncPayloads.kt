@@ -106,3 +106,23 @@ data class QueuePayload(
 /** [SyncKind.ARD_BOOK]. */
 @Serializable
 data class ArdBookPayload(val addedAt: Long)
+
+/**
+ * [SyncKind.LISTENING]: what one device listened to in one podcast, per episode and per day, in content time (ms). Unlike the other
+ * kinds, titles are in here: they are copies taken while listening (`listening_stats`), and the podcast may not exist on the other
+ * device. Entries sorted by key and day, so the same numbers always give the same text.
+ */
+@Serializable
+data class ListeningPayload(
+    val title: String,
+    val items: List<ListeningItem> = emptyList(),
+    val days: List<ListeningDay> = emptyList(),
+)
+
+/** An episode ([key] = its guid or audio address, as `listening_stats.itemKey`); [at] = last listened, 0 if unknown. */
+@Serializable
+data class ListeningItem(val key: String, val title: String, val ms: Long, val at: Long = 0)
+
+/** A calendar day ([day] = `LocalDate.toEpochDay()`), [savedMs] saved by "Trim silence". */
+@Serializable
+data class ListeningDay(val day: Long, val ms: Long, val savedMs: Long = 0)

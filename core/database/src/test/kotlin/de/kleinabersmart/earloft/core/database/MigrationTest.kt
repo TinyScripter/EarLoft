@@ -559,6 +559,33 @@ class MigrationTest {
     }
 
     @Test
+    fun `v50 to v51 keeps the listening days as counted here and lets other devices add their own`() {
+        helper.createDatabase(DB_NAME, 50).use { db ->
+            db.execSQL(
+                "INSERT INTO listening_days (day, kind, groupKey, listenedMs, savedMs) VALUES (20000, 'EPISODE', 'https://example.org/feed', 60000, 5000)",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 51, true).use { db ->
+            db.query("SELECT listenedMs, savedMs, source FROM listening_days WHERE day = 20000").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(60000, cursor.getInt(0))
+                assertEquals(5000, cursor.getInt(1))
+                assertEquals("app", cursor.getString(2))
+            }
+            // The same day and podcast from another device is a row of its own.
+            db.execSQL(
+                "INSERT INTO listening_days (day, kind, groupKey, listenedMs, savedMs, source) " +
+                    "VALUES (20000, 'EPISODE', 'https://example.org/feed', 30000, 0, 'device:abc')",
+            )
+            db.query("SELECT SUM(listenedMs) FROM listening_days WHERE day = 20000").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(90000, cursor.getInt(0))
+            }
+        }
+    }
+
+    @Test
     fun `v44 to v45 keeps the one genre of each song and has the servers synced again`() {
         helper.createDatabase(DB_NAME, 44).use { db ->
             db.execSQL(
@@ -1003,6 +1030,30 @@ class UserMigrationTest {
             db.query("SELECT COUNT(*) FROM wear_books").use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertEquals(0, cursor.getInt(0))
+            }
+        }
+    }
+
+    @Test
+    fun `v22 to v23 keeps the listening days and gives them a source`() {
+        helper.createDatabase(DB_NAME, 22).use { db ->
+            db.execSQL("INSERT INTO listening_days (day, kind, groupKey, listenedMs, savedMs) VALUES (20000, 'EPISODE', 'https://example.org/feed', 60000, 5000)")
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 23, true).use { db ->
+            db.query("SELECT listenedMs, savedMs, source FROM listening_days WHERE day = 20000").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(60000, cursor.getInt(0))
+                assertEquals(5000, cursor.getInt(1))
+                assertEquals("app", cursor.getString(2))
+            }
+            db.execSQL(
+                "INSERT INTO listening_days (day, kind, groupKey, listenedMs, savedMs, source) " +
+                    "VALUES (20000, 'EPISODE', 'https://example.org/feed', 30000, 0, 'app@abc')",
+            )
+            db.query("SELECT COUNT(*) FROM listening_days").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(2, cursor.getInt(0))
             }
         }
     }

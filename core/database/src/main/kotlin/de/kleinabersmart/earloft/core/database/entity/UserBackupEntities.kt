@@ -90,7 +90,7 @@ data class UserListeningStatEntity(
 )
 
 /** Listening time per day and group (`listening_days`). */
-@Entity(tableName = "listening_days", primaryKeys = ["day", "kind", "groupKey"])
+@Entity(tableName = "listening_days", primaryKeys = ["day", "kind", "groupKey", "source"])
 data class UserListeningDayEntity(
     val day: Long,
     val kind: BookKind,
@@ -98,6 +98,8 @@ data class UserListeningDayEntity(
     val listenedMs: Long,
     /** Saved by "Trim silence" (since version 12). */
     @ColumnInfo(defaultValue = "0") val savedMs: Long = 0,
+    /** Like `listening_stats.source` (since version 23). */
+    @ColumnInfo(defaultValue = "'app'") val source: String = "app",
 )
 
 /**

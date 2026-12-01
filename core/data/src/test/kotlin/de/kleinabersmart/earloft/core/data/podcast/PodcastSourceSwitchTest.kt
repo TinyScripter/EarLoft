@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.data.podcast
 
 import android.content.Context
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceIdentity
 import de.kleinabersmart.earloft.core.datasource.local.AudioFileChapters
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -81,6 +82,7 @@ class PodcastSourceSwitchTest {
             registry = Lazy<DataSourceRegistry> { error("not needed") },
             ardBooks = { error("not needed") },
             scope = TestScope(),
+            identity = DeviceIdentity(context),
         )
         val renamer = object : BookKeyRenamer {
             override suspend fun renameBookKeys(renames: Map<String, String>) {

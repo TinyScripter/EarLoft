@@ -52,6 +52,18 @@ object SyncKeys {
     /** A bookmark: book or episode and its position. */
     fun bookmark(scope: String, remoteId: String, positionMs: Long) = item(scope, remoteId) + SEPARATOR + positionMs
 
+    /** The listening time of device [deviceId] (its sync ID) in the podcast [feedKey]. */
+    fun listening(deviceId: String, feedKey: String) = deviceId + SEPARATOR + feedKey
+
+    /** Device and feed key of a [listening] key; `null` if malformed. */
+    fun splitListening(key: String): Pair<String, String>? =
+        key.split(SEPARATOR, limit = 2).takeIf { it.size == 2 && it[0].isNotEmpty() && it[1].isNotEmpty() }?.let { it[0] to it[1] }
+
+    /**
+     * An address for a podcast known only by its [feedKey] (no subscription here): the key has no scheme, HTTPS is the likely one.
+     */
+    fun urlOf(feedKey: String): String = if (feedKey.startsWith("//")) "https:$feedKey" else feedKey
+
     /** Scope and remote ID of an [item] key; `null` if malformed. */
     fun splitItem(key: String): Pair<String, String>? =
         key.split(SEPARATOR, limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] }

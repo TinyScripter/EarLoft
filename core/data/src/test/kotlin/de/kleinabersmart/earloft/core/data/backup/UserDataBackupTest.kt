@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import dagger.Lazy
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceIdentity
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.spoken.ArdBooks
 import de.kleinabersmart.earloft.core.data.spoken.DeviceScans
@@ -76,7 +77,12 @@ class UserDataBackupTest {
     }
 
     /** A device: main database [db] and the same [user] database (which comes along when switching devices). */
-    private fun backupFor(db: EarLoftDatabase, ard: ArdBooks? = null, scope: CoroutineScope = TestScope()) = UserDataBackup(
+    private fun backupFor(
+        db: EarLoftDatabase,
+        ard: ArdBooks? = null,
+        scope: CoroutineScope = TestScope(),
+        identity: DeviceIdentity = DeviceIdentity(context),
+    ) = UserDataBackup(
         context = context,
         database = db,
         userDao = user.userDataDao(),
@@ -89,6 +95,7 @@ class UserDataBackupTest {
         registry = Lazy<DataSourceRegistry> { error("not needed") },
         ardBooks = { ard ?: error("not needed") },
         scope = scope,
+        identity = identity,
     )
 
     private fun ardAnswer(group: String = "urn:ard:show:gs") = MockResponse.Builder().body(
@@ -243,6 +250,47 @@ class UserDataBackupTest {
         assertEquals(listOf("feed-1"), dao.podcasts().map { it.feedId })
         backup.mirror(setOf("podcast_feeds"))
         assertTrue(dao.podcasts().isEmpty())
+    }
+
+    @Test
+    fun `restored on another installation, the listening time stays the old device's share`() = runTest {
+        main.statsDao().addListening(
+            ListeningStatEntity(
+                source = ListeningStatEntity.SOURCE_APP, kind = BookKind.EPISODE, groupKey = "https://example.org/feed",
+                groupTitle = "Logbook", itemKey = "guid-1", itemTitle = "Episode 1", listenedMs = 30_000, lastListenedAt = 2_000,
+            ),
+            day = 20_000,
+        )
+        val old = DeviceIdentity(context, "a".repeat(32))
+        backupFor(main, identity = old).mirror()
+        assertEquals(listOf("app@" + "a".repeat(32)), user.userDataDao().listeningStats().map { it.source })
+
+        val newDevice = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            backupFor(newDevice, identity = DeviceIdentity(context, "b".repeat(32))).restore(
+                UserDataSnapshot.ofUser(
+                    emptyList(), emptyList(), emptyList(), user.userDataDao().listeningStats(), user.userDataDao().listeningDays(),
+                ),
+            )
+
+            val share = ListeningStatEntity.deviceSource("a".repeat(32))
+            assertEquals(listOf(share to 30_000L), newDevice.statsDao().all().map { it.source to it.listenedMs })
+            assertEquals(listOf(share), newDevice.statsDao().allDays().map { it.source })
+            // Back on the old device (its main database rebuilt), it is its own again.
+            val rebuilt = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
+            try {
+                backupFor(rebuilt, identity = old).restore(
+                    UserDataSnapshot.ofUser(
+                        emptyList(), emptyList(), emptyList(), user.userDataDao().listeningStats(), user.userDataDao().listeningDays(),
+                    ),
+                )
+                assertEquals(listOf(ListeningStatEntity.SOURCE_APP), rebuilt.statsDao().all().map { it.source })
+            } finally {
+                rebuilt.close()
+            }
+        } finally {
+            newDevice.close()
+        }
     }
 
     @Test

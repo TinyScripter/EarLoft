@@ -9,9 +9,11 @@ import de.kleinabersmart.earloft.core.data.podcast.QueueLists
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
+import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.network.drive.DriveApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -110,9 +112,9 @@ class DriveChannelTest {
         val clock = ClockOffset()
         val queue = EpisodeQueue(context, db.bookDao())
         val settings = DeviceSyncSettings(context, MemorySecretStore())
-        val reader = SyncStateReader(db.podcastDao(), db.bookDao(), queue)
+        val reader = SyncStateReader(db.podcastDao(), db.bookDao(), queue, db.statsDao(), identity)
         val ledger = SyncLedger(db.deviceSyncDao(), reader, identity, clock)
-        val applier = SyncApplier(db.deviceSyncDao(), reader, db.podcastDao(), db.bookDao(), queue, FeedActions(db), clock)
+        val applier = SyncApplier(db.deviceSyncDao(), reader, db.podcastDao(), db.bookDao(), queue, FeedActions(db), clock, db.statsDao(), identity)
         val auth = object : DriveAuth {
             override suspend fun token(): String? = token
             override suspend fun clearToken(token: String) {
@@ -247,6 +249,80 @@ class DriveChannelTest {
         assertEquals(listOf("Pixel", "Kitchen tablet"), phone.connection.devices().map { it.name })
     }
 
+    /** Counts [ms] of episode [guid] of the podcast [url] on [day], as listening does. */
+    private suspend fun Device.listen(url: String, guid: String, ms: Long, day: Long = DAY, at: Long = System.currentTimeMillis()) {
+        db.statsDao().addListening(
+            ListeningStatEntity(
+                source = ListeningStatEntity.SOURCE_APP, kind = BookKind.EPISODE, groupKey = url, groupTitle = "Podcast", itemKey = guid,
+                itemTitle = "Episode $guid", listenedMs = ms, lastListenedAt = at,
+            ),
+            day,
+        )
+    }
+
+    private suspend fun Device.totalMs() = db.statsDao().observeTotalListenedMs(BookKind.EPISODE).first()
+
+    @Test
+    fun `the listening time of both devices adds up on each of them`() = runTest {
+        phone.db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "p", url = "https://a.org/feed", title = "A"))
+        phone.listen("https://a.org/feed", "guid-1", 30 * MINUTE)
+        // The tablet holds the http variant of the address and listens to two episodes.
+        tablet.db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "t", url = "http://a.org/feed", title = "A"))
+        tablet.listen("http://a.org/feed", "guid-1", 20 * MINUTE)
+        tablet.listen("http://a.org/feed", "guid-2", 10 * MINUTE)
+        tablet.connection.enable()
+
+        // Each file also carries what its device adopted; after that, both have written everything.
+        repeat(2) {
+            phone.engine.run(phone.channel)
+            tablet.engine.run(tablet.channel)
+        }
+        phone.engine.run(phone.channel)
+
+        assertEquals(60 * MINUTE, phone.totalMs())
+        assertEquals(60 * MINUTE, tablet.totalMs())
+        // One podcast with two episodes on each device, under the address of its own subscription.
+        val phoneGroups = phone.db.statsDao().observeByGroup(BookKind.EPISODE).first()
+        assertEquals(listOf("https://a.org/feed"), phoneGroups.map { it.groupKey })
+        assertEquals(2, phoneGroups.single().items)
+        assertEquals(listOf("http://a.org/feed"), tablet.db.statsDao().observeByGroup(BookKind.EPISODE).first().map { it.groupKey })
+        assertEquals(60 * MINUTE, phone.db.statsDao().observeDays(BookKind.EPISODE, 0).first().single().listenedMs)
+
+        // Nothing bounces back: another exchange writes nothing.
+        val uploads = drive.uploads
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+        assertEquals(uploads, drive.uploads)
+
+        // More listening on the tablet replaces its share on the phone instead of adding to it.
+        tablet.listen("http://a.org/feed", "guid-2", 5 * MINUTE)
+        tablet.engine.run(tablet.channel)
+        phone.engine.run(phone.channel)
+        assertEquals(65 * MINUTE, phone.totalMs())
+    }
+
+    @Test
+    fun `resetting the statistics on one device resets them on the others, later listening counts`() = runTest {
+        phone.listen("https://a.org/feed", "guid-1", 30 * MINUTE, at = System.currentTimeMillis() - 60_000)
+        tablet.listen("https://b.org/feed", "guid-9", 20 * MINUTE, at = System.currentTimeMillis() - 60_000)
+        tablet.connection.enable()
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+        phone.engine.run(phone.channel)
+        assertEquals(50 * MINUTE, phone.totalMs())
+
+        tablet.db.statsDao().clear(BookKind.EPISODE)
+        tablet.engine.run(tablet.channel)
+        phone.engine.run(phone.channel)
+        assertEquals(0L, phone.totalMs())
+
+        phone.listen("https://a.org/feed", "guid-1", 5 * MINUTE, at = System.currentTimeMillis() + 1_000)
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+        assertEquals(5 * MINUTE, tablet.totalMs())
+        assertEquals(5 * MINUTE, phone.totalMs())
+    }
+
     @Test
     fun `a file of a newer version is skipped`() = runTest {
         val newer = SyncFiles.encode(SyncFile(format = SyncFile.FORMAT + 1, deviceId = "future"))
@@ -266,5 +342,10 @@ class DriveChannelTest {
             throw AssertionError("not damaged")
         } catch (_: IOException) {
         }
+    }
+
+    private companion object {
+        const val MINUTE = 60_000L
+        const val DAY = 20_000L
     }
 }

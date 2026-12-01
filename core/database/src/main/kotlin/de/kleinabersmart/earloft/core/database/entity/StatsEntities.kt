@@ -13,8 +13,9 @@ import de.kleinabersmart.earloft.core.model.BookKind
  * date per entry, no individual listening sessions.
  *
  * Group = podcast (feed address) or server, entry = episode (guid) or book. `source` separates external imports
- * ([SOURCE_IMPORTED]) from what the app counts itself ([SOURCE_APP]); `(source, groupKey, itemKey)` is unique, so a
- * repeated import replaces its own rows.
+ * ([SOURCE_IMPORTED]) from what the app counts itself ([SOURCE_APP]) and from the shares of other devices of the device sync
+ * ([deviceSource], schema v51); `(source, groupKey, itemKey)` is unique, so a repeated import replaces its own rows. The statistics
+ * add up all sources.
  */
 @Entity(
     tableName = "listening_stats",
@@ -39,14 +40,24 @@ data class ListeningStatEntity(
     companion object {
         const val SOURCE_APP = "app"
         const val SOURCE_IMPORTED = "imported"
+
+        /** Prefix of [deviceSource]. */
+        const val SOURCE_DEVICE_PREFIX = "device:"
+
+        /** The share of another device (device sync, `sync_konzept.md` 11), by its sync ID. */
+        fun deviceSource(deviceId: String) = SOURCE_DEVICE_PREFIX + deviceId
+
+        /** The device of a [deviceSource]; `null` for this device's own sources. */
+        fun deviceOf(source: String): String? = source.takeIf { it.startsWith(SOURCE_DEVICE_PREFIX) }?.removePrefix(SOURCE_DEVICE_PREFIX)
     }
 }
 
 /**
  * Listening time per day and group, only counted by the app itself (imported values have no day). Basis for
- * trends; [day] is the local calendar day as `LocalDate.toEpochDay()`.
+ * trends; [day] is the local calendar day as `LocalDate.toEpochDay()`. [source] as in [ListeningStatEntity]: counted here
+ * ([ListeningStatEntity.SOURCE_APP]) or by another device ([ListeningStatEntity.deviceSource], schema v51).
  */
-@Entity(tableName = "listening_days", primaryKeys = ["day", "kind", "groupKey"])
+@Entity(tableName = "listening_days", primaryKeys = ["day", "kind", "groupKey", "source"])
 data class ListeningDayEntity(
     val day: Long,
     val kind: BookKind,
@@ -58,6 +69,7 @@ data class ListeningDayEntity(
      * wall-clock time. The silence itself counts as content in [listenedMs].
      */
     @ColumnInfo(defaultValue = "0") val savedMs: Long = 0,
+    @ColumnInfo(defaultValue = "'app'") val source: String = ListeningStatEntity.SOURCE_APP,
 )
 
 /**

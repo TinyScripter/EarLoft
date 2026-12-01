@@ -79,9 +79,10 @@ class SyncApplierTest {
         db = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
         queue = EpisodeQueue(context, db.bookDao())
         queue.replaceStoredLists(QueueLists())
-        val reader = SyncStateReader(db.podcastDao(), db.bookDao(), queue)
-        ledger = SyncLedger(db.deviceSyncDao(), reader, DeviceIdentity(context), clock)
-        applier = SyncApplier(db.deviceSyncDao(), reader, db.podcastDao(), db.bookDao(), queue, actions, clock)
+        val identity = DeviceIdentity(context)
+        val reader = SyncStateReader(db.podcastDao(), db.bookDao(), queue, db.statsDao(), identity)
+        ledger = SyncLedger(db.deviceSyncDao(), reader, identity, clock)
+        applier = SyncApplier(db.deviceSyncDao(), reader, db.podcastDao(), db.bookDao(), queue, actions, clock, db.statsDao(), identity)
     }
 
     @After

@@ -7,12 +7,16 @@ import de.kleinabersmart.earloft.core.data.spoken.BookKeys
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.dao.DeviceSyncDao
 import de.kleinabersmart.earloft.core.database.dao.PodcastDao
+import de.kleinabersmart.earloft.core.database.dao.StatsDao
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.BookmarkEntity
+import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
 import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
+import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.EpisodeFilter
 import de.kleinabersmart.earloft.core.model.FeedQueueMode
+import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
 import kotlinx.coroutines.CancellationException
 import java.io.IOException
 import javax.inject.Inject
@@ -46,6 +50,8 @@ class SyncApplier @Inject constructor(
     private val queue: EpisodeQueue,
     private val actions: SyncActions,
     private val clock: ClockOffset,
+    private val statsDao: StatsDao,
+    private val identity: DeviceIdentity,
 ) {
     /**
      * Adopts those of [remote] that win against the ledger and applies them. [applyDeletions] `false` during the first exchange of a
@@ -118,6 +124,7 @@ class SyncApplier @Inject constructor(
         SyncKind.BOOKMARK -> applyBookmark(record, names)
         SyncKind.QUEUE -> applyQueue(record, names)
         SyncKind.ARD_BOOK -> applyArdBook(record)
+        SyncKind.LISTENING -> applyListening(record, names)
     }
 
     private suspend fun applyFeed(record: SyncRecordEntity, names: LocalSyncState): Boolean {
@@ -263,10 +270,38 @@ class SyncApplier @Inject constructor(
         return actions.addArdBook(record.key, payload.addedAt) != null
     }
 
+    /**
+     * The listening time of a device in a podcast replaces what this device holds of it: that device's share, or this device's own
+     * (counted and imported) if a reset or a feed move elsewhere changed it. It goes into the group of the subscription here, otherwise
+     * into one that already has numbers of the podcast, so the statistics show it as one podcast. Never waits: the statistics don't
+     * need the subscription.
+     */
+    private suspend fun applyListening(record: SyncRecordEntity, names: LocalSyncState): Boolean {
+        val (deviceId, feedKey) = SyncKeys.splitListening(record.key) ?: return true
+        val own = deviceId == identity.deviceId
+        val source = if (own) ListeningStatEntity.SOURCE_APP else ListeningStatEntity.deviceSource(deviceId)
+        val sources = if (own) listOf(ListeningStatEntity.SOURCE_APP, ListeningStatEntity.SOURCE_IMPORTED) else listOf(source)
+        fun List<String>.ofPodcast() = filter { !it.startsWith(LOCAL_PODCAST_PREFIX) && SyncKeys.feedKey(it) == feedKey }
+        val replaced = statsDao.groupKeysOf(BookKind.EPISODE, sources).ofPodcast()
+        if (record.deleted) {
+            statsDao.replaceShare(BookKind.EPISODE, sources, replaced, emptyList(), emptyList())
+            return true
+        }
+        val payload = ListeningPayload.serializer().decodeOrNull(record.payload) ?: return true
+        val groupKey = names.feedIds[feedKey]?.let { podcastDao.feed(it)?.url }
+            ?: statsDao.groupKeysOf(BookKind.EPISODE).ofPodcast().minOrNull()
+            ?: SyncKeys.urlOf(feedKey)
+        val (stats, days) = listeningRows(payload, groupKey, source)
+        statsDao.replaceShare(BookKind.EPISODE, sources, replaced, stats, days)
+        return true
+    }
+
     private companion object {
         const val TAG = "SyncApplier"
 
         /** Subscriptions and books first: the others need them. The queue last: it needs the subscriptions only to translate. */
-        val ORDER = listOf(SyncKind.FEED, SyncKind.ARD_BOOK, SyncKind.PROGRESS, SyncKind.BOOK_EFFECTS, SyncKind.STAR, SyncKind.BOOKMARK, SyncKind.QUEUE)
+        val ORDER = listOf(
+            SyncKind.FEED, SyncKind.ARD_BOOK, SyncKind.PROGRESS, SyncKind.BOOK_EFFECTS, SyncKind.STAR, SyncKind.BOOKMARK, SyncKind.LISTENING, SyncKind.QUEUE,
+        )
     }
 }

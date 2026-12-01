@@ -44,7 +44,7 @@ class SyncLedgerTest {
         db = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
         queue = EpisodeQueue(context, db.bookDao())
         queue.replaceStoredLists(QueueLists())
-        ledger = SyncLedger(db.deviceSyncDao(), SyncStateReader(db.podcastDao(), db.bookDao(), queue), identity, clock)
+        ledger = SyncLedger(db.deviceSyncDao(), SyncStateReader(db.podcastDao(), db.bookDao(), queue, db.statsDao(), identity), identity, clock)
     }
 
     @After
@@ -116,8 +116,8 @@ class SyncLedgerTest {
             )
             other.bookDao().upsertProgress(BookProgressEntity(bookId = otherEpisode, positionMs = 5_000, durationMs = 60_000, updatedAt = 99))
 
-            val mine = SyncStateReader(db.podcastDao(), db.bookDao(), queue).read().items
-            val theirs = SyncStateReader(other.podcastDao(), other.bookDao(), queue).read().items
+            val mine = SyncStateReader(db.podcastDao(), db.bookDao(), queue, db.statsDao(), identity).read().items
+            val theirs = SyncStateReader(other.podcastDao(), other.bookDao(), queue, other.statsDao(), identity).read().items
             assertEquals(mine.keys, theirs.keys)
             assertEquals(mine.mapValues { it.value.payload }, theirs.mapValues { it.value.payload })
         } finally {

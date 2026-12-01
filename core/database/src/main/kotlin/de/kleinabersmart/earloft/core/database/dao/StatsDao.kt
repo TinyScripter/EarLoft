@@ -51,9 +51,9 @@ abstract class StatsDao {
 
     @Query(
         "UPDATE listening_days SET listenedMs = MAX(listenedMs, :listenedMs), savedMs = MAX(savedMs, :savedMs) " +
-            "WHERE day = :day AND kind = :kind AND groupKey = :groupKey",
+            "WHERE day = :day AND kind = :kind AND groupKey = :groupKey AND source = :source",
     )
-    protected abstract suspend fun raiseDay(day: Long, kind: BookKind, groupKey: String, listenedMs: Long, savedMs: Long)
+    protected abstract suspend fun raiseDay(day: Long, kind: BookKind, groupKey: String, source: String, listenedMs: Long, savedMs: Long)
 
     /**
      * Inserts missing entries; for existing ones (same `source`, `groupKey`, `itemKey`) the larger time and the later listen win.
@@ -70,7 +70,7 @@ abstract class StatsDao {
     @Transaction
     open suspend fun mergeDays(days: List<ListeningDayEntity>) {
         insertDaysIfAbsent(days)
-        days.forEach { raiseDay(it.day, it.kind, it.groupKey, it.listenedMs, it.savedMs) }
+        days.forEach { raiseDay(it.day, it.kind, it.groupKey, it.source, it.listenedMs, it.savedMs) }
     }
 
     @Query("SELECT COALESCE(SUM(listenedMs), 0) FROM listening_stats WHERE kind = :kind")
@@ -160,7 +160,7 @@ abstract class StatsDao {
 
     @Query(
         "UPDATE listening_days SET listenedMs = listenedMs + :ms, savedMs = savedMs + :savedMs " +
-            "WHERE day = :day AND kind = :kind AND groupKey = :groupKey",
+            "WHERE day = :day AND kind = :kind AND groupKey = :groupKey AND source = 'app'",
     )
     protected abstract suspend fun addToDay(day: Long, kind: BookKind, groupKey: String, ms: Long, savedMs: Long): Int
 
@@ -215,6 +215,48 @@ abstract class StatsDao {
 
     @Query("DELETE FROM listening_days WHERE groupKey IN (:groupKeys)")
     protected abstract suspend fun deleteDaysOfGroups(groupKeys: List<String>)
+
+    @Query("SELECT * FROM listening_stats WHERE kind = :kind")
+    abstract suspend fun statsOf(kind: BookKind): List<ListeningStatEntity>
+
+    @Query("SELECT * FROM listening_days WHERE kind = :kind")
+    abstract suspend fun daysOf(kind: BookKind): List<ListeningDayEntity>
+
+    /** The groups of kind [kind] with numbers from [sources], or from any source without. */
+    @Query(
+        "SELECT groupKey FROM listening_stats WHERE kind = :kind AND (:anySource OR source IN (:sources)) " +
+            "UNION SELECT groupKey FROM listening_days WHERE kind = :kind AND (:anySource OR source IN (:sources))",
+    )
+    protected abstract suspend fun groupKeys(kind: BookKind, anySource: Boolean, sources: List<String>): List<String>
+
+    suspend fun groupKeysOf(kind: BookKind, sources: List<String>? = null): List<String> =
+        groupKeys(kind, sources == null, sources ?: listOf(""))
+
+    @Query("DELETE FROM listening_stats WHERE kind = :kind AND source IN (:sources) AND groupKey IN (:groupKeys)")
+    protected abstract suspend fun deleteStatsOf(kind: BookKind, sources: List<String>, groupKeys: List<String>)
+
+    @Query("DELETE FROM listening_days WHERE kind = :kind AND source IN (:sources) AND groupKey IN (:groupKeys)")
+    protected abstract suspend fun deleteDaysOf(kind: BookKind, sources: List<String>, groupKeys: List<String>)
+
+    /**
+     * Replaces the numbers of kind [kind] from [sources] in the groups [groupKeys] with [stats] and [days] (the share of a device in
+     * a podcast, device sync).
+     */
+    @Transaction
+    open suspend fun replaceShare(
+        kind: BookKind,
+        sources: List<String>,
+        groupKeys: List<String>,
+        stats: List<ListeningStatEntity>,
+        days: List<ListeningDayEntity>,
+    ) {
+        if (groupKeys.isNotEmpty()) {
+            deleteStatsOf(kind, sources, groupKeys)
+            deleteDaysOf(kind, sources, groupKeys)
+        }
+        upsertAll(stats)
+        insertDaysIfAbsent(days)
+    }
 
     /** Replaces all numbers of the groups [groupKeys] with [stats] and [days] (switching a subscription's source, concept 12.10). */
     @Transaction

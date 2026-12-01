@@ -181,7 +181,7 @@ data class UserDataSnapshot(
             spokenServers = spokenServers.associateBy { it.serverId },
             podcasts = podcasts.associateBy { it.feedId },
             listeningStats = listeningStats.associateBy { StatKey(it.source, it.groupKey, it.itemKey) },
-            listeningDays = listeningDays.associateBy { DayKey(it.day, it.kind.name, it.groupKey) },
+            listeningDays = listeningDays.associateBy { DayKey(it.day, it.kind.name, it.groupKey, it.source) },
             progress = progress.associateBy { BookKey(it.serverId, it.remoteId) },
             playlists = playlists.associateBy { it.playlistKey },
             playlistEntries = playlistEntries.associateBy { EntryKey(it.playlistKey, it.position) },
@@ -273,7 +273,7 @@ data class UserDataSnapshot(
 
 data class StatKey(val source: String, val groupKey: String, val itemKey: String)
 
-data class DayKey(val day: Long, val kind: String, val groupKey: String)
+data class DayKey(val day: Long, val kind: String, val groupKey: String, val source: String = ListeningStatEntity.SOURCE_APP)
 
 /** A book or an episode, independent of this device's `bookId`. */
 data class BookKey(val serverId: String, val remoteId: String)
@@ -342,7 +342,7 @@ fun PodcastFeedEntity.toUser() = UserPodcastEntity(
 fun ListeningStatEntity.toUser() =
     UserListeningStatEntity(source, groupKey, itemKey, kind, groupTitle, itemTitle, listenedMs, lastListenedAt)
 
-fun ListeningDayEntity.toUser() = UserListeningDayEntity(day, kind, groupKey, listenedMs, savedMs)
+fun ListeningDayEntity.toUser() = UserListeningDayEntity(day, kind, groupKey, listenedMs, savedMs, source)
 
 /** The book plays with its own speed, "skip silence" or volume instead of those of its section (review5 P28). */
 internal val BookProgressEntity.hasOwnPlayback: Boolean
@@ -406,6 +406,39 @@ fun UserPodcastEntity.toMain() = PodcastFeedEntity(
     keepUpdated = keepUpdated,
 )
 
+/**
+ * The source of listening time in `user.db`: this device's own ([ListeningStatEntity.SOURCE_APP], `SOURCE_IMPORTED`) names the
+ * device (`app@<device>`). Restored on another installation it is that device's share ([restoredSource]); otherwise the device sync
+ * would count it twice, once as the restored installation's and once as the old device's.
+ */
+internal fun backedUpSource(source: String, deviceId: String): String =
+    if (source == ListeningStatEntity.SOURCE_APP || source == ListeningStatEntity.SOURCE_IMPORTED) "$source$DEVICE_MARK$deviceId" else source
+
+/** The source of a row from `user.db` on the installation [deviceId]; backups from before version 23 have no device. */
+internal fun restoredSource(source: String, deviceId: String): String {
+    val (own, device) = source.split(DEVICE_MARK, limit = 2).takeIf { it.size == 2 } ?: return source
+    return if (device == deviceId) own else ListeningStatEntity.deviceSource(device)
+}
+
+/** [restoredSource] for all rows; what was counted and imported on another device becomes one share. */
+internal fun restoredStats(rows: List<ListeningStatEntity>, deviceId: String): List<ListeningStatEntity> = rows
+    .map { it.copy(source = restoredSource(it.source, deviceId)) }
+    .groupBy { Triple(it.source, it.groupKey, it.itemKey) }
+    .map { (_, same) ->
+        same.reduce { a, b ->
+            (if (b.lastListenedAt > a.lastListenedAt) b else a)
+                .copy(listenedMs = a.listenedMs + b.listenedMs, lastListenedAt = maxOf(a.lastListenedAt, b.lastListenedAt))
+        }
+    }
+
+/** Like [restoredStats], for the days. */
+internal fun restoredDays(rows: List<ListeningDayEntity>, deviceId: String): List<ListeningDayEntity> = rows
+    .map { it.copy(source = restoredSource(it.source, deviceId)) }
+    .groupBy { listOf(it.day, it.kind, it.groupKey, it.source) }
+    .map { (_, same) -> same.reduce { a, b -> a.copy(listenedMs = a.listenedMs + b.listenedMs, savedMs = a.savedMs + b.savedMs) } }
+
+private const val DEVICE_MARK = "@"
+
 fun UserListeningStatEntity.toMain() = ListeningStatEntity(
     source = source,
     kind = kind,
@@ -417,7 +450,7 @@ fun UserListeningStatEntity.toMain() = ListeningStatEntity(
     lastListenedAt = lastListenedAt,
 )
 
-fun UserListeningDayEntity.toMain() = ListeningDayEntity(day, kind, groupKey, listenedMs, savedMs)
+fun UserListeningDayEntity.toMain() = ListeningDayEntity(day, kind, groupKey, listenedMs, savedMs, source)
 
 /** Downloaded or queued counts as wanted; removed or failed does not. */
 fun KeyedEpisodeDownload.toUser() = UserEpisodeDownloadEntity(

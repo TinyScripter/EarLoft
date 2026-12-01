@@ -15,6 +15,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceIdentity
 import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import de.kleinabersmart.earloft.core.data.security.SecretStore
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
@@ -118,6 +119,7 @@ class FullBackupTest {
             registry = { registry },
             ardBooks = { error("not needed") },
             scope = scope,
+            identity = DeviceIdentity(context),
         ).also { it.start() }
         val backup = FullBackup(
             context,

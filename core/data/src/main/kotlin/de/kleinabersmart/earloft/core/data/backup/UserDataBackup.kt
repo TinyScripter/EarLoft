@@ -5,6 +5,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.room.withTransaction
 import dagger.Lazy
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceIdentity
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
@@ -105,6 +106,8 @@ class UserDataBackup @Inject constructor(
     private val registry: Lazy<DataSourceRegistry>,
     private val ardBooks: Lazy<ArdBooks>,
     @param:ApplicationScope private val scope: CoroutineScope,
+    /** Names this device in the source of its own listening time ([backedUpSource]). */
+    private val identity: DeviceIdentity,
 ) {
     private val started = AtomicBoolean(false)
 
@@ -575,7 +578,7 @@ class UserDataBackup @Inject constructor(
                 .mapValues { (_, rows) -> rows.maxBy { it.listenedMs } },
             listeningDays = saved.listeningDays.values
                 .map { if (it.kind == BookKind.BOOK) it.copy(groupKey = ids[it.groupKey] ?: it.groupKey) else it }
-                .groupBy { DayKey(it.day, it.kind.name, it.groupKey) }
+                .groupBy { DayKey(it.day, it.kind.name, it.groupKey, it.source) }
                 .mapValues { (_, rows) -> rows.maxBy { it.listenedMs } },
             wearSelections = saved.wearSelections.values.map { it.withLocalSourceIds(ids) }.associateBy { it.key },
             servers = saved.servers.filterKeys { it !in ids },
@@ -690,8 +693,8 @@ class UserDataBackup @Inject constructor(
             saved.podcasts.values.forEach {
                 if (podcastDao.feed(it.feedId) == null && podcastDao.feedByUrl(it.url) == null) podcastDao.upsertFeed(it.toMain())
             }
-            val stats = saved.listeningStats.values.map { it.toMain() }
-            val days = saved.listeningDays.values.map { it.toMain() }
+            val stats = restoredStats(saved.listeningStats.values.map { it.toMain() }, identity.deviceId)
+            val days = restoredDays(saved.listeningDays.values.map { it.toMain() }, identity.deviceId)
             if (mergeBookStats) {
                 // Book statistics of a foreign device are attached to the local server and may overlap with local ones (review3 Q15).
                 val (books, others) = stats.partition { it.kind == BookKind.BOOK }
@@ -1114,8 +1117,8 @@ class UserDataBackup @Inject constructor(
             sources = if (servers) sourceDao.getServers() else emptyList(),
             spokenServers = if (spokenServers || progress || bookmarks || wearBooks) bookDao.servers() else emptyList(),
             feeds = if (feeds || downloads || wearBooks) podcastDao.keptFeeds() else emptyList(),
-            listeningStats = if (stats) statsDao.all() else emptyList(),
-            listeningDays = if (days) statsDao.allDays() else emptyList(),
+            listeningStats = if (stats) statsDao.all().map { it.copy(source = backedUpSource(it.source, identity.deviceId)) } else emptyList(),
+            listeningDays = if (days) statsDao.allDays().map { it.copy(source = backedUpSource(it.source, identity.deviceId)) } else emptyList(),
             progress = if (progress) bookDao.keyedProgressToBackUp() else emptyList(),
             playlists = musicData?.playlists.orEmpty(),
             playlistEntries = musicData?.playlistEntries.orEmpty(),

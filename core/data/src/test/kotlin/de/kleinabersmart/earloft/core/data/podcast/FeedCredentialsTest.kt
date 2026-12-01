@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.data.backup.MusicBackup
 import de.kleinabersmart.earloft.core.data.backup.RestoreNotice
 import de.kleinabersmart.earloft.core.data.backup.UserDataBackup
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceIdentity
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.UserDatabase
 import de.kleinabersmart.earloft.core.datasource.local.AudioFileChapters
@@ -162,7 +163,7 @@ class FeedCredentialsTest {
             context = context, database = db, userDao = user.userDataDao(), sourceDao = db.sourceDao(), bookDao = db.bookDao(),
             podcastDao = db.podcastDao(), statsDao = db.statsDao(), music = MusicBackup(db.backupDao(), db.playlistDao(), db.syncDao()),
             restoreNotice = RestoreNotice(context, { error("not needed") }, { error("not needed") }),
-            registry = { error("not needed") }, ardBooks = { error("not needed") }, scope = TestScope(),
+            registry = { error("not needed") }, ardBooks = { error("not needed") }, scope = TestScope(), identity = DeviceIdentity(context),
         )
         switch = PodcastSourceSwitch(db, repository, db.podcastDao(), db.bookDao(), db.statsDao(), backup, emptySet())
         val feedId = (repository.subscribe(old, PodcastRepository.Credentials("anna", "secretpw")) as SubscribeResult.Added).feedId

@@ -27,13 +27,20 @@ enum class SyncKind {
 
     /** A book from ARD Sounds in the library; key: its ID at ARD Sounds. */
     ARD_BOOK,
+
+    /**
+     * The listening time of one device in one podcast (`sync_konzept.md` 11); key: [SyncKeys.listening]. A sum, not a state: the
+     * statistics add up the records of all devices. Listening only changes the device's own; resetting the statistics or a feed move
+     * on one device changes the others' as well (tombstone, new address).
+     */
+    LISTENING,
     ;
 
     /**
      * Whether a state that is gone here was removed (a tombstone goes out). Progress and effects stay when their episode drops
      * out of the feed or their book is removed; that is not a decision to forget them.
      */
-    val removedWhenAbsent: Boolean get() = this == FEED || this == STAR || this == BOOKMARK || this == ARD_BOOK
+    val removedWhenAbsent: Boolean get() = this == FEED || this == STAR || this == BOOKMARK || this == ARD_BOOK || this == LISTENING
 
     companion object {
         fun of(name: String): SyncKind? = entries.firstOrNull { it.name == name }

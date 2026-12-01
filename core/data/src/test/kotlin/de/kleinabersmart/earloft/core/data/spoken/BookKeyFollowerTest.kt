@@ -7,6 +7,7 @@ import dagger.Lazy
 import de.kleinabersmart.earloft.core.data.backup.MusicBackup
 import de.kleinabersmart.earloft.core.data.backup.RestoreNotice
 import de.kleinabersmart.earloft.core.data.backup.UserDataBackup
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceIdentity
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.UserDatabase
@@ -48,6 +49,7 @@ class BookKeyFollowerTest {
             registry = Lazy<DataSourceRegistry> { error("not needed") },
             ardBooks = { error("not needed") },
             scope = TestScope(),
+            identity = DeviceIdentity(context),
         )
         val renamer = object : BookKeyRenamer {
             override suspend fun renameBookKeys(renames: Map<String, String>) {

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import dagger.Lazy
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceIdentity
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.UserDatabase
@@ -73,6 +74,7 @@ class MusicBackupTest {
         registry = Lazy<DataSourceRegistry> { error("not needed") },
         ardBooks = { error("not needed") },
         scope = TestScope(),
+        identity = DeviceIdentity(context),
     )
 
     private suspend fun sources(db: EarLoftDatabase) {

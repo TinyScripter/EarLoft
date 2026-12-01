@@ -107,7 +107,7 @@ import java.io.File
         SyncRecordEntity::class,
         SyncCursorEntity::class,
     ],
-    version = 50,
+    version = 51,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = EarLoftDatabase.AddSearchIndex::class),
@@ -159,6 +159,7 @@ import java.io.File
         AutoMigration(from = 47, to = 48),
         AutoMigration(from = 48, to = 49),
         AutoMigration(from = 49, to = 50),
+        AutoMigration(from = 50, to = 51),
     ],
 )
 abstract class EarLoftDatabase : RoomDatabase() {

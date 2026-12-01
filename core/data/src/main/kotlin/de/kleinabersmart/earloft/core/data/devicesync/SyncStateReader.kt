@@ -4,9 +4,11 @@ import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import de.kleinabersmart.earloft.core.data.spoken.BookKeys
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.dao.PodcastDao
+import de.kleinabersmart.earloft.core.database.dao.StatsDao
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
+import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -53,12 +55,17 @@ class LocalSyncState(
     }
 }
 
-/** Reads [LocalSyncState] from the database and the queue. */
+/**
+ * Reads [LocalSyncState] from the database and the queue. The listening time comes from every device this one knows of
+ * ([listeningShares]), not only its own: a device that restored another's backup passes that device's numbers on as that device's.
+ */
 @Singleton
 class SyncStateReader @Inject constructor(
     private val podcastDao: PodcastDao,
     private val bookDao: BookDao,
     private val queue: EpisodeQueue,
+    private val statsDao: StatsDao,
+    private val identity: DeviceIdentity,
 ) {
     /** Only the names of subscriptions and servers, without the states. */
     suspend fun names(): LocalSyncState = LocalSyncState(emptyMap(), feedIds(syncedFeeds()), absServerIds())
@@ -114,6 +121,10 @@ class SyncStateReader @Inject constructor(
 
         for (book in bookDao.keyedBooksOf(ARD_BOOK_SERVER_ID)) {
             put(SyncKind.ARD_BOOK, book.remoteId, ArdBookPayload.serializer().encode(ArdBookPayload(book.addedAt)), book.addedAt)
+        }
+
+        for (share in listeningShares(statsDao.statsOf(BookKind.EPISODE), statsDao.daysOf(BookKind.EPISODE), identity.deviceId)) {
+            put(SyncKind.LISTENING, share.key, ListeningPayload.serializer().encode(share.payload), share.lastListenedAt)
         }
 
         val lists = queue.storedLists()
