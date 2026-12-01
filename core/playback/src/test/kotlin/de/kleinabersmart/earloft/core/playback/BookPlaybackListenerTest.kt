@@ -168,7 +168,7 @@ class BookPlaybackListenerTest {
      * Puts [bookId] into the player, paused at [positionMs] in the book, as the service does; from file [windowStart] on only
      * (while casting the player holds a window of a long book).
      */
-    private suspend fun load(bookId: Long, positionMs: Long = 0, unavailable: Set<Int> = emptySet(), windowStart: Int = 0) {
+    private suspend fun load(bookId: Long, positionMs: Long = 0, unavailable: Set<Int> = emptySet(), windowStart: Int = 0, storedAt: Long? = null) {
         val timeline = books.timeline(bookId)!!
         val prepared = PreparedBook(
             book = books.bookNow(bookId)!!,
@@ -177,6 +177,7 @@ class BookPlaybackListenerTest {
             startPositionMs = positionMs,
             resumedFromServer = false,
             speed = 1f,
+            storedAt = storedAt,
         )
         val located = timeline.locate(positionMs)
         player.load(prepared.toMediaItems().drop(windowStart), located.trackIndex - windowStart, located.offsetMs)
@@ -264,6 +265,101 @@ class BookPlaybackListenerTest {
         quiet()
         assertEquals(foreign.positionMs, progress(bookId)!!.positionMs)
         assertEquals(foreign.updatedAt, progress(bookId)!!.updatedAt)
+    }
+
+    @Test
+    fun `a paused book that another device finished meanwhile is not written back when the player moves on`() = runBlocking {
+        val bookId = book()
+        val other = book("Other")
+        load(bookId, positionMs = 60_000)
+        player.play()
+        idle()
+        player.pause()
+        eventually { assertEquals(60_000L, runBlocking { progress(bookId) }?.positionMs) }
+
+        // The tablet listened to the end: finished, a later time. The paused player doesn't jump there (finished).
+        val finished = BookProgressEntity(bookId, positionMs = 2 * FILE_MS, durationMs = 2 * FILE_MS, finished = true, updatedAt = System.currentTimeMillis() + 5_000)
+        db.bookDao().upsertProgress(finished)
+        quiet()
+
+        // Something else starts, then the service ends: neither writes the old position over it.
+        load(other)
+        listener.finish()
+        quiet()
+
+        assertEquals(finished.updatedAt, progress(bookId)!!.updatedAt)
+        assertTrue(progress(bookId)!!.finished)
+    }
+
+    @Test
+    fun `a scrubbed paused book that another device removed from Continue listening stays removed`() = runBlocking {
+        val bookId = book()
+        val other = book("Other")
+        load(bookId, positionMs = 60_000)
+        player.play()
+        idle()
+        player.pause()
+        eventually { assertEquals(60_000L, runBlocking { progress(bookId) }?.positionMs) }
+        player.seekTo(0, 90_000)
+        eventually { assertEquals(90_000L, runBlocking { progress(bookId) }?.positionMs) }
+
+        // The tablet removed it; it holds the same spot, so the paused player has nothing to jump to.
+        val hidden = progress(bookId)!!.copy(hidden = true, updatedAt = System.currentTimeMillis() + 60_000)
+        db.bookDao().upsertProgress(hidden)
+        quiet()
+
+        load(other)
+        listener.finish()
+        quiet()
+
+        assertEquals(hidden.updatedAt, progress(bookId)!!.updatedAt)
+        assertTrue(progress(bookId)!!.hidden)
+    }
+
+    @Test
+    fun `a state that another device saved while the book was being prepared is adopted once it is loaded`() = runBlocking {
+        val bookId = book()
+        val older = 1_000L
+        db.bookDao().upsertProgress(BookProgressEntity(bookId, positionMs = 60_000, durationMs = 2 * FILE_MS, updatedAt = older))
+        // The start position was read at the older state; meanwhile the tablet saved 120 s.
+        db.bookDao().upsertProgress(BookProgressEntity(bookId, positionMs = 120_000, durationMs = 2 * FILE_MS, updatedAt = older + 5_000))
+
+        load(bookId, positionMs = 60_000, storedAt = older)
+
+        eventually { assertEquals(120_000L, player.currentPosition) }
+        listener.finish()
+        quiet()
+        assertEquals(120_000L, progress(bookId)!!.positionMs)
+        assertEquals(older + 5_000, progress(bookId)!!.updatedAt)
+    }
+
+    @Test
+    fun `a book loaded with the state that is saved stays where it is`() = runBlocking {
+        val bookId = book()
+        db.bookDao().upsertProgress(BookProgressEntity(bookId, positionMs = 60_000, durationMs = 2 * FILE_MS, updatedAt = 1_000))
+
+        load(bookId, positionMs = 60_000, storedAt = 1_000)
+        quiet()
+
+        assertEquals(60_000L, player.currentPosition)
+    }
+
+    @Test
+    fun `quick seeks while paused are saved in their order`() = runBlocking {
+        val bookId = book()
+        load(bookId, positionMs = 300_000)
+        player.play()
+        idle()
+        player.pause()
+        eventually { assertEquals(300_000L, runBlocking { progress(bookId) }?.positionMs) }
+
+        player.seekTo(0, 290_000)
+        player.seekTo(0, 280_000)
+        player.seekTo(0, 270_000)
+
+        eventually { assertEquals(270_000L, runBlocking { progress(bookId) }?.positionMs) }
+        quiet()
+        assertEquals(270_000L, progress(bookId)!!.positionMs)
     }
 
     @Test

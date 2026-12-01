@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.playback
 
 import android.os.SystemClock
+import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.DeviceInfo
@@ -23,11 +24,14 @@ import de.kleinabersmart.earloft.core.model.BookProgress
 import de.kleinabersmart.earloft.core.model.BookTimeline
 import de.kleinabersmart.earloft.core.model.SpokenEffects
 import de.kleinabersmart.earloft.core.model.sameSpeed
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -145,7 +149,24 @@ internal class BookPlaybackListener(
     /** The item before the last transition: if the player came from a later one (skipped backwards), [skipUnavailable] skips backwards. */
     private var lastItemIndex = C.INDEX_UNSET
 
+    /**
+     * The saves of progress in the order they were made. Each one on its own coroutine ran in parallel on the app scope: after three
+     * quick "-10 s" while paused the oldest could be written last and stay as the state, with the newest timestamp.
+     */
+    private val saves = Channel<suspend () -> Unit>(Channel.UNLIMITED)
+
     init {
+        persistScope.launch {
+            for (save in saves) {
+                try {
+                    save()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "Progress not saved", e)
+                }
+            }
+        }
         scope.launch { settings.bookResume.collect { bookRule = it } }
         scope.launch { settings.podcastResume.collect { podcastRule = it } }
         scope.launch { settings.restartChapter.collect { restartChapter = it } }
@@ -203,6 +224,7 @@ internal class BookPlaybackListener(
             if (timelineBookId != bookId) return@launch
             timeline = loaded
             updateTimers()
+            adoptStateSinceLoad(bookId)
             if (rewindWhenLoaded == bookId) {
                 rewindWhenLoaded = null
                 player.currentMediaItem?.takeIf { it.bookId == bookId }?.let { rewindAfterPause(it, bookId) }
@@ -262,34 +284,55 @@ internal class BookPlaybackListener(
         storedProgressJob = scope.launch {
             // Only a new state counts, not another field of the row: the tempo, the effects or "sent" change it without moving
             // the position, and a paused player that was scrubbed since its last save must not jump back then (review4 T3).
+            // The first one is the state the book was loaded with; what came in between is checked after loading ([adoptStateSinceLoad]).
             books.book(bookId).map { it?.progress }.distinctUntilChangedBy { it?.updatedAt }.drop(1).collect { stored ->
                 stored ?: return@collect
-                val (item, timeline, position) = current() ?: return@collect
-                if (item.bookId != bookId) return@collect
-                if (ownSaves.any { it.matches(bookId, stored) }) return@collect
-                val target = storedPositionToAdopt(stored, position, player.playWhenReady) ?: return@collect
-                val reportsBefore = seekReports
-                adopting = true
-                val jumped = try {
-                    seekInBook(timeline, target)
-                } finally {
-                    adopting = false
-                }
-                if (!jumped) return@collect
-                heldAdoption = if (seekReports == reportsBefore) {
-                    val located = timeline.locate(target)
-                    HeldAdoption(bookId, located.trackIndex, located.offsetMs, SystemClock.elapsedRealtime() + WINDOW_LOAD_MS)
-                } else {
-                    null
-                }
-                // The jump is not a state of this device (ExoPlayer reports it as a seek synchronously): otherwise switching away later
-                // or the service ending would write this position with a new timestamp over what the other device stores after it.
-                touched -= bookId
-                // The resume rule counts from the pause on the other device.
-                pausedBookId = bookId
-                pausedAt = stored.updatedAt
+                adoptStored(bookId, stored)
             }
         }
+    }
+
+    /**
+     * The book was loaded with the state of [MediaItem.storedAt]; another device may have saved a newer one while it was being
+     * prepared (the start position is read before the server and the feed are asked). [followStoredProgress] drops that first state
+     * as the one it was loaded with, so it would be lost: playing on would then overwrite it. Once the timeline is there, it is compared.
+     */
+    private suspend fun adoptStateSinceLoad(bookId: Long) {
+        val loadedAt = player.currentMediaItem?.takeIf { it.bookId == bookId }?.storedAt ?: return
+        val stored = books.book(bookId).first()?.progress ?: return
+        if (stored.updatedAt != loadedAt) adoptStored(bookId, stored)
+    }
+
+    /** A state of the loaded book that is not this device's own ([stored]): the paused player jumps there. */
+    private fun adoptStored(bookId: Long, stored: BookProgress) {
+        val (item, timeline, position) = current() ?: return
+        if (item.bookId != bookId) return
+        if (ownSaves.any { it.matches(bookId, stored) }) return
+        // Paused, this device has nothing to save that the other one doesn't know: its last state was saved with the pause, and
+        // writing it again later (switching away, the service ending) would put it over the foreign state, also when that
+        // marked the book as played or removed it from "Continue listening" and the player doesn't jump.
+        if (!player.playWhenReady) touched -= bookId
+        val target = storedPositionToAdopt(stored, position, player.playWhenReady) ?: return
+        val reportsBefore = seekReports
+        adopting = true
+        val jumped = try {
+            seekInBook(timeline, target)
+        } finally {
+            adopting = false
+        }
+        if (!jumped) return
+        heldAdoption = if (seekReports == reportsBefore) {
+            val located = timeline.locate(target)
+            HeldAdoption(bookId, located.trackIndex, located.offsetMs, SystemClock.elapsedRealtime() + WINDOW_LOAD_MS)
+        } else {
+            null
+        }
+        // The jump is not a state of this device (ExoPlayer reports it as a seek synchronously): otherwise switching away later
+        // or the service ending would write this position with a new timestamp over what the other device stores after it.
+        touched -= bookId
+        // The resume rule counts from the pause on the other device.
+        pausedBookId = bookId
+        pausedAt = stored.updatedAt
     }
 
     override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
@@ -424,7 +467,7 @@ internal class BookPlaybackListener(
         if (player.currentMediaItem?.bookId != bookId) return false
         touched -= bookId
         val duration = timeline?.takeIf { timelineBookId == bookId }?.durationMs?.takeIf { it > 0 }
-        persistScope.launch {
+        saves.trySend {
             val length = duration ?: books.bookNow(bookId)?.durationMs ?: 0L
             progressSync.record(bookId, length, length, finished = true, force = true)
         }
@@ -598,6 +641,10 @@ internal class BookPlaybackListener(
             }
         } else {
             recordCurrent(force = true)
+            // Paused: this state is saved, and the book is no longer this device's until it plays or is scrubbed again. Otherwise
+            // switching away or the service ending would save it once more with a new timestamp over what another device did
+            // meanwhile (it listened on, or marked it as played).
+            if (!player.playWhenReady) touched -= bookId
             // Buffering is not a pause: the receiver may buffer once more shortly before the end.
             if (player.playWhenReady && player.playbackState == Player.STATE_BUFFERING) sampleRemoteEnd() else remoteEnd.reset()
         }
@@ -658,7 +705,7 @@ internal class BookPlaybackListener(
         val ended = remoteEnd.ended() ?: return
         // Whatever comes afterwards (position 0 of the unloaded file) must not overwrite this state.
         touched -= ended.bookId
-        persistScope.launch { progressSync.record(ended.bookId, ended.durationMs, ended.durationMs, finished = true, force = true) }
+        saves.trySend { progressSync.record(ended.bookId, ended.durationMs, ended.durationMs, finished = true, force = true) }
         if (ended.isEpisode) onEpisodeEnded(ended.bookId)
     }
 
@@ -749,7 +796,7 @@ internal class BookPlaybackListener(
             (player.playbackState == Player.STATE_ENDED && current)
         ownSaves.addLast(OwnSave(bookId, position, System.currentTimeMillis()))
         if (ownSaves.size > OWN_SAVES) ownSaves.removeFirst()
-        persistScope.launch { progressSync.record(bookId, position, timeline.durationMs, finished, force, keepHidden = keepHidden) }
+        saves.trySend { progressSync.record(bookId, position, timeline.durationMs, finished, force, keepHidden = keepHidden) }
     }
 
     /** A window of [bookId] is on its way to the receiver ([windowLoad]). */
@@ -792,6 +839,7 @@ internal class BookPlaybackListener(
         /** This close to the outro it already counts as reached (the alarm never hits the exact millisecond). */
         const val OUTRO_EARLY_MS = 300L
         const val MIN_SPEED = 0.1f
+        const val TAG = "BookPlaybackListener"
     }
 }
 

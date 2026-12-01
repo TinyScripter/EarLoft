@@ -38,6 +38,11 @@ data class PreparedBook(
      * then only applies when Play is pressed; `null` = already applied or no state.
      */
     val pausedSinceMs: Long? = null,
+    /**
+     * `updatedAt` of the saved state that [startPositionMs] was taken from (`null` without one). The player compares it with the
+     * state after loading: another device may have saved a newer one while the book was being prepared.
+     */
+    val storedAt: Long? = null,
 )
 
 @Singleton
@@ -122,6 +127,7 @@ class BookPlaybackSource @Inject constructor(
             progress?.takeUnless { it.finished }?.positionMs ?: 0L
         }
         val speed = playing.speed
+        var storedAt = progress?.updatedAt
         // After the reconcile: from now on the book is at the very front of "Continue listening" (episodes have their own row).
         if (forPlayback && !episode) {
             // `touchProgress` clears "finished" before the first recorded position, so [BookProgressSync.record] can't see the
@@ -129,6 +135,8 @@ class BookPlaybackSource @Inject constructor(
             if (progress?.finished == true) progressSync.markReopened(bookId)
             repository.touchProgress(bookId, startPositionMs, timeline.durationMs)
             queue.moveToFront(bookId)
+            // Rewritten with the start position and the time of now: that is the state the player starts with.
+            storedAt = progressSync.local(bookId).progress?.updatedAt ?: storedAt
         }
         return PreparedBook(
             book = book,
@@ -142,6 +150,7 @@ class BookPlaybackSource @Inject constructor(
             castCoverUrl = server?.let { api.coverUrl(it, book.remoteId, CAST_COVER_PX).toString() }
                 ?: repository.coverUrlOf(bookId).takeIf { book.isArdSounds },
             pausedSinceMs = if (forPlayback) null else progress?.takeUnless { it.finished }?.updatedAt,
+            storedAt = storedAt,
         )
     }
 

@@ -40,6 +40,12 @@ val MediaItem.isSpoken: Boolean get() = bookId != null
 /** A file of a book that is not downloaded and no longer available at the source ([BookTrack.unavailable]); the player skips it. */
 val MediaItem.isUnavailablePart: Boolean get() = mediaMetadata.extras?.getBoolean(EXTRA_UNAVAILABLE) == true
 
+/**
+ * The `updatedAt` of the saved state that the item was prepared with ([PreparedBook.storedAt]); `null` if there was none or the item
+ * doesn't say.
+ */
+val MediaItem.storedAt: Long? get() = mediaMetadata.extras?.takeIf { it.containsKey(EXTRA_STORED_AT) }?.getLong(EXTRA_STORED_AT)
+
 /** Podcast episode (otherwise book); only meaningful if [isSpoken]. */
 val MediaItem.isEpisode: Boolean get() = mediaMetadata.mediaType == MediaMetadata.MEDIA_TYPE_PODCAST_EPISODE
 
@@ -69,6 +75,7 @@ internal fun PreparedBook.toMediaItems(): List<MediaItem> {
                     .setExtras(
                         Bundle().apply {
                             putLong(EXTRA_BOOK_ID, book.id)
+                            storedAt?.let { putLong(EXTRA_STORED_AT, it) }
                             if (timeline.tracks[index].unavailable) putBoolean(EXTRA_UNAVAILABLE, true)
                         },
                     )
@@ -105,6 +112,7 @@ internal fun Player.playSetItems() {
 
 internal const val EXTRA_BOOK_ID = "de.kleinabersmart.earloft.BOOK_ID"
 private const val EXTRA_UNAVAILABLE = "de.kleinabersmart.earloft.UNAVAILABLE"
+private const val EXTRA_STORED_AT = "de.kleinabersmart.earloft.STORED_AT"
 
 /**
  * Where a cast receiver finds the file of a book or episode. The addresses contain no password, but with some
