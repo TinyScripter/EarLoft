@@ -69,8 +69,9 @@ Gerät (bzw. deiner Uhr) zum jeweiligen Dienst:
     `drive.appdata`; deine übrigen Dateien sieht EarLoft nicht). Die Datei enthält deine Podcast-Abos (Feed-Adressen)
     mit ihren Einstellungen, den Hörfortschritt von Folgen und Büchern mit ihren Kennungen (Feed-Adresse und
     Folgen-ID, Adresse deines Audiobookshelf-Servers und Buch-ID), markierte Folgen, Lesezeichen mit Titel und Notiz,
-    die Reihenfolge von „Weiterhören“, die Bücher aus ARD Sounds in deiner Bibliothek, eine zufällige Geräte-ID und
-    den Gerätenamen. Sie enthält nie Passwörter, API-Schlüssel oder Anmelde-Tokens. Google speichert die Datei in
+    die Reihenfolge von „Weiterhören“, die Bücher aus ARD Sounds in deiner Bibliothek, die Podcast-Hörstatistik
+    (Hördauer je Podcast, Folge und Tag, von diesem Gerät und von den anderen Geräten, die es kennt, mit den Titeln), eine
+    zufällige Geräte-ID und den Gerätenamen. Sie enthält nie Passwörter, API-Schlüssel oder Anmelde-Tokens. Google speichert die Datei in
     deinem Konto; sie ist nicht Ende-zu-Ende-verschlüsselt. **Daten in Google Drive löschen** entfernt die Dateien
     aller Geräte; Dateien eines Geräts, das ein halbes Jahr nicht abgeglichen hat, werden automatisch entfernt. Du
     kannst den Zugriff auch in deinem Google-Konto widerrufen.

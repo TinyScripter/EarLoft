@@ -64,7 +64,9 @@ watch) to the respective service:
     your other files). The file contains your podcast subscriptions (feed addresses) with their settings, the
     listening progress of episodes and books with their identifiers (feed address and episode ID, address of your
     Audiobookshelf server and book ID), starred episodes, bookmarks with their titles and notes, the order of
-    "Continue listening", the books from ARD Sounds in your library, a random device ID and the device name. It never
+    "Continue listening", the books from ARD Sounds in your library, the podcast listening statistics (listening time per
+    podcast, episode and day, of this device and of the other devices it knows, with the titles), a random device ID
+    and the device name. It never
     contains passwords, API keys or sign-in tokens. The file is stored by Google under your account and is not
     end-to-end encrypted. **Delete data in Google Drive** removes the files of all devices; files of a device that
     hasn't synced for half a year are removed automatically. You can also withdraw the access in your Google account.
