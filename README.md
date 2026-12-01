@@ -62,6 +62,14 @@ library.
 - **Backup to a file** (**Settings → General → Backup**): servers, subscriptions, playlists, progress, statistics and
   all settings in one file you keep yourself, to move to a new phone or start over. Passwords, API keys and sign-ins
   are never part of it; you enter them again after restoring. Restoring adds what is missing and replaces the settings.
+- **Sync between devices** (off by default, **Settings → General → Sync between devices**): use EarLoft on several
+  phones and tablets and pick up where you left off. Through a hidden folder in *your own* **Google Drive**, your devices
+  share subscriptions with their settings, listening progress, starred episodes, bookmarks, the **Continue listening**
+  queue, your books from ARD Sounds and the podcast listening statistics (listening time adds up across devices). Or
+  connect a **gpodder** server (gpodder.net, your own server such as oPodSync, or Nextcloud with the GPodder Sync app)
+  for subscriptions and episode progress, also with other podcast apps. There is no EarLoft server in between. Music
+  needs no sync: favorites, playlists and play counts already live on your music server.
+- **Voice search:** "Play … on EarLoft" with the Google Assistant, on the phone and in Android Auto.
 
 ### Music
 
@@ -87,10 +95,11 @@ library.
 
 ### Podcasts
 
-- **Find podcasts** in Apple Podcasts, Podcast Index and ARD Sounds, or add any RSS or Atom feed directly. Before you search, **Add
+- **Find podcasts** in Apple Podcasts, Podcast Index, fyyd and ARD Sounds, or add any RSS or Atom feed directly. Before you search, **Add
   podcast** shows popular podcasts by category. The directories are off until you switch them on, because your search
   terms are sent to them. Shows from ARD Sounds without their own feed can be subscribed directly. Feeds refresh
   automatically in the background; moved feeds are followed, and feeds that keep failing are listed in the settings.
+  **Keep up to date** can be switched off per podcast; it is then only refreshed when you refresh that podcast itself.
 - **Protected feeds** ask for username and password; both stay encrypted on your device and are only sent to that
   feed's server.
 - **Try before you subscribe:** listen to and download podcasts without subscribing. Subscriptions you no longer
@@ -193,8 +202,8 @@ Android Auto support is included and works fine with my car. So far this is the 
   Areas you switched off in the app are left out.
 - Albums, podcasts and books as a grid with covers; episodes and books show their progress and whether they are
   downloaded. Favorite albums and artists are listed above the favorite songs.
-- **Search** across all areas you use, a favorite button for songs, and chapter buttons for books and episodes if you
-  choose them (**Settings → Books**).
+- **Search** across all areas you use (also by voice), a favorite and a **Start mix** button for songs, and chapter
+  buttons for books and episodes if you choose them (**Settings → Books**).
 - Changes on the phone (new songs, a new queue) show up in the car right away.
 
 ## Privacy
@@ -205,8 +214,13 @@ The full privacy policy is in [PRIVACY.md](PRIVACY.md) (German: [PRIVACY.de.md](
 - Your library, listening history and settings stay on your device and on your own server.
 - The app contacts only the servers and podcast feeds you add (and the sites that host their episodes and images). The
   only exceptions are the optional services you switch on yourself: the podcast directories and their popular
-  podcasts (your search terms, country and language are sent), ARD Sounds, and the artwork and lyrics lookups
-  described above.
+  podcasts (your search terms, country and language are sent), ARD Sounds, the artwork and lyrics lookups
+  described above, and the sync between devices.
+- **Sync between devices** is off until you switch it on. With Google Drive, each device writes one file into a hidden
+  folder of *your* Drive that only EarLoft can read (EarLoft can't see your other files); Google stores it under your
+  account, not end-to-end encrypted, and it never contains passwords or tokens. A gpodder server receives your
+  subscriptions and episode progress, together with your user name and password. The sync settings are not part of
+  Android backups, so a restored phone connects like a new one.
 - Server passwords, API keys, feed passwords and sign-in tokens are stored encrypted with the Android Keystore. The
   OpenID sign-in runs in your browser; EarLoft only receives the tokens from your Audiobookshelf server. Android
   backups contain your settings and what no server knows (your servers without their passwords, subscriptions,
@@ -219,7 +233,9 @@ The full privacy policy is in [PRIVACY.md](PRIVACY.md) (German: [PRIVACY.de.md](
 
 EarLoft asks for three permissions, each only when it is needed, and works with whatever you allow. You can refuse each of them and change your
 mind later under **System settings → Apps → EarLoft → Permissions** (or **→ Notifications**). The app does not ask for
-location, microphone, camera, contacts, phone or Bluetooth access.
+location, microphone, camera, contacts, phone or Bluetooth access. The sync via Google Drive needs no Android
+permission either: Google itself asks for your consent to EarLoft's hidden folder in your Drive, and you can withdraw
+it in your Google account at any time.
 
 ### On the phone
 
@@ -311,6 +327,8 @@ phone and does not work without it.
 5. Play something. On an album, playlist, book or episode you can download it (download arrow) or load it onto your
    watch (watch icon). Downloads are listed under **Settings → General → Downloads**; the watch is managed under
    **Settings → Watch** (shown once a watch with EarLoft is paired).
+6. **More than one phone or tablet?** Switch on **Settings → General → Sync between devices** on each of them, with
+   the same Google account or the same gpodder account.
 
 ## Known limitations
 
@@ -325,6 +343,10 @@ phone and does not work without it.
 - Local books and podcasts are picked up when the app is opened or refreshed, not while it is running.
 - Lyrics from `.lrc` files next to your music and a folder view are not supported, because Android does not let apps
   read arbitrary folders without a folder permission. Embedded lyrics and server lyrics work.
+- The sync via Google Drive needs Google Play services, and it runs from time to time (when the app opens, shortly
+  after you pause or change something, and every few hours), not live. A gpodder server only takes subscriptions and
+  episode progress; stars, bookmarks, the queue and the settings of a podcast go through Google Drive only. Book
+  statistics stay on each device. For Nextcloud, sign in with an app password (Nextcloud **Settings → Security**).
 
 ## Designed and tested by me, coded by Claude
 The whole App has been coded with Claude Code. All final tests were made by me on my Pixel 10 Pro, Pixel Watch 3 and
@@ -343,10 +365,10 @@ Galaxy Tab S8.
 | Wear UI | Compose for Wear OS Material 3 |
 | Playback | Media3 1.11: ExoPlayer, `MediaLibraryService`, `OkHttpDataSource`, `SimpleCache`, Cast |
 | Database | Room with FTS4 search and auto-migrations |
-| Network / images | OkHttp 5, kotlinx.serialization, Coil 3; Subsonic, Jellyfin/Emby, Audiobookshelf and RSS/Atom (own XML parser) |
+| Network / images | OkHttp 5, kotlinx.serialization, Coil 3; Subsonic, Jellyfin/Emby, Audiobookshelf, gpodder, Google Drive (REST, app folder) and RSS/Atom (own XML parser) |
 | DI | Hilt |
-| Background work | WorkManager (sync queue, downloads, offline images) |
-| Secrets / sign-in | Android Keystore (AES-GCM) + DataStore; Auth Tab (AndroidX Browser) with PKCE for the Audiobookshelf OpenID sign-in |
+| Background work | WorkManager (sync queue, downloads, offline images, sync between devices) |
+| Secrets / sign-in | Android Keystore (AES-GCM) + DataStore; Auth Tab (AndroidX Browser) with PKCE for the Audiobookshelf OpenID sign-in; Google Play services Authorization API (`drive.appdata`) for Google Drive |
 | Widget | Jetpack Glance |
 | Phone ↔ watch | Wearable Data Layer (`DataClient`, `MessageClient`, `ChannelClient`) |
 
@@ -370,6 +392,11 @@ SDK levels: `minSdk` 26 (phone) and 30 (watch), `compileSdk` / `targetSdk` 37, J
 - **Books and podcast episodes share one model.** Both are `books` rows (`kind = BOOK` or `EPISODE`) with files, chapters
   and a progress entry; a position in the whole book is converted to a file and offset when playback starts. The same
   player service, download workers and "continue listening" logic serve both.
+- **Sync between devices through a ledger.** Everything that syncs is kept in `sync_records` under a key that is the
+  same on every device (feed address and episode GUID instead of database IDs). Channels exchange the changes since
+  their last run: Google Drive as one compressed file per device in the app folder, gpodder through its API. The newer
+  change wins, deletions travel as tombstones, and none are applied before a channel's first exchange is complete.
+  Listening time is a sum: each device publishes its own share, the others add it up.
 - **Browse tree for Android Auto and the system media controls** comes from one `MediaLibraryService`, split by area
   (music, podcasts, books). The watch app has its own player and database and talks to the phone over the Wearable
   Data Layer.
@@ -382,9 +409,9 @@ SDK levels: `minSdk` 26 (phone) and 30 (watch), `compileSdk` / `targetSdk` 37, J
 :core:model           Plain Kotlin data classes
 :core:common          Dispatchers, normalization, shared helpers
 :core:database        Room entities, DAOs, FTS, migrations
-:core:network         OkHttp client, Subsonic / Jellyfin / Emby / Audiobookshelf APIs (incl. OpenID), podcast feed parser
+:core:network         OkHttp client, Subsonic / Jellyfin / Emby / Audiobookshelf APIs (incl. OpenID), gpodder and Drive APIs, podcast feed parser
 :core:datasource      Local (MediaStore: music, Audiobooks, Podcasts), Subsonic and Jellyfin/Emby data sources
-:core:data            Repositories (music, books, podcasts), library syncer, merge resolver, sync queue, search, offline images
+:core:data            Repositories (music, books, podcasts), library syncer, merge resolver, sync queue, sync between devices, search, offline images
 :core:download        Download workers (songs, books, episodes), resumable transfers, storage
 :core:playback        Media library service, ReplayGain, source resolution, book/episode playback, Auto browse tree
 :core:designsystem    Theme and shared phone components
@@ -432,6 +459,11 @@ The release builds come with a Podcast Index key. In your own build, the podcast
 if you add your own [Podcast Index API key](https://api.podcastindex.org) to `local.properties` (`podcastindex.key` and
 `podcastindex.secret`); otherwise it is missing from the settings. fyyd needs no key and is offered in every build
 (`fyyd.enabled=false` leaves it out).
+
+The sync via Google Drive only works in builds signed with a key that is registered for Google Drive access, which is
+the case for the release builds. For your own build, create an OAuth client of type *Android* in a Google Cloud project
+(with the Google Drive API and the `drive.appdata` scope) for the application ID and the SHA-1 of your signing key;
+otherwise turning it on reports that Google Drive is not available. The gpodder sync works in every build.
 
 ### Tests
 
