@@ -102,7 +102,8 @@ class SyncApplier @Inject constructor(
         var applied = 0
         var feedsChanged = false
         var newScopes = false
-        for (record in records.sortedBy { ORDER.indexOf(SyncKind.of(it.kind)) }) {
+        // Within a kind the states come before the tombstones: the new address of a moved subscription before the removal of the old.
+        for (record in records.sortedWith(compareBy({ ORDER.indexOf(SyncKind.of(it.kind)) }, { it.deleted }))) {
             val kind = SyncKind.of(record.kind) ?: continue
             if (kind != SyncKind.FEED && feedsChanged) {
                 names = reader.names()
@@ -148,13 +149,18 @@ class SyncApplier @Inject constructor(
     }
 
     private suspend fun applyFeed(record: SyncRecordEntity, names: LocalSyncState): Boolean {
-        val existing = names.feedIds[record.key]
+        // Not by name alone: a subscription that moved just now (below) is still listed under its old address in [names].
+        val existing = names.feedIds[record.key]?.takeIf { podcastDao.feed(it)?.url?.let(SyncKeys::feedKey) == record.key }
         if (record.deleted) {
-            existing?.let { actions.unsubscribe(it) }
+            if (existing == null) return true
+            // The removal belongs to a move whose new address hasn't arrived here: keep the subscription until it does.
+            if (waitsForMove(record.key)) return false
+            actions.unsubscribe(existing)
             return true
         }
         val payload = FeedPayload.serializer().decodeOrNull(record.payload) ?: return true
-        val feedId = existing ?: actions.subscribe(payload.url) ?: return false
+        val feedId = existing ?: movedSubscription(payload, names)?.let { moved -> if (actions.follow(moved, payload.url)) moved else return false }
+            ?: actions.subscribe(payload.url) ?: return false
         val before = podcastDao.feed(feedId) ?: return false
         podcastDao.setSyncedSettings(
             feedId = feedId,
@@ -180,6 +186,16 @@ class SyncApplier @Inject constructor(
             !payload.archived && before.archived -> actions.reactivated(feedId)
         }
         return true
+    }
+
+    /** The subscription here that is at one of the previous addresses of [payload]: it moved on another device. */
+    private fun movedSubscription(payload: FeedPayload, names: LocalSyncState): String? =
+        payload.previousUrls.firstNotNullOfOrNull { names.feedIds[SyncKeys.feedKey(it)] }
+
+    /** Whether a state of the ledger still waiting to be applied moves the subscription [key] to a new address. */
+    private suspend fun waitsForMove(key: String): Boolean = dao.pendingRecords().any { pending ->
+        pending.kind == SyncKind.FEED.name && !pending.deleted &&
+            FeedPayload.serializer().decodeOrNull(pending.payload)?.previousUrls.orEmpty().any { SyncKeys.feedKey(it) == key }
     }
 
     /** The `bookId` of an item key; `null` while its scope or book doesn't exist here. */

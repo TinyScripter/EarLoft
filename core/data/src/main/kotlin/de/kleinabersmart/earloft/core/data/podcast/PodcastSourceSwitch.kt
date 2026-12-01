@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.room.withTransaction
 import de.kleinabersmart.earloft.core.common.normalizeForMerge
 import de.kleinabersmart.earloft.core.data.backup.UserDataBackup
+import de.kleinabersmart.earloft.core.data.devicesync.FeedMoves
 import de.kleinabersmart.earloft.core.data.spoken.BookKeyRenamer
 import de.kleinabersmart.earloft.core.data.spoken.BookKeys
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
@@ -78,6 +79,7 @@ class PodcastSourceSwitch @Inject constructor(
     private val statsDao: StatsDao,
     private val userDataBackup: UserDataBackup,
     private val renamers: Set<@JvmSuppressWildcards BookKeyRenamer>,
+    private val moves: FeedMoves = FeedMoves.None,
 ) {
     /** Loads the new source [input] and matches the episodes; doesn't change anything yet. */
     suspend fun check(feedId: String, input: String): SourceCheck {
@@ -143,6 +145,8 @@ class PodcastSourceSwitch @Inject constructor(
         }
         if (!switched) return false
         plan.auth?.let { podcasts.storeCredentials(plan.feedId, it) }
+        // Other devices that sync follow the move (the record of the subscription names the old address).
+        moves.record(plan.oldUrl, plan.newUrl)
         val keys = renamed.values.associate {
             BookKeys.encode(plan.feedId, it.oldGuid) to BookKeys.encode(plan.feedId, it.episode.guid)
         }
@@ -208,6 +212,24 @@ class PodcastSourceSwitch @Inject constructor(
         refusedMoves.remove(feedId to newUrl)
         Log.i(TAG, "Feed moved: ${hostOf(oldUrl)} → ${hostOf(target)}")
         return true
+    }
+
+    /**
+     * Another device that syncs moved its subscription (feed move or "Switch source"; the sync record names the old address): this
+     * subscription moves to [newUrl] as well. The other device has checked the move already, so only the new source is loaded and
+     * must be a feed that isn't another subscription here. `false` if that isn't possible now; nothing changed then.
+     */
+    suspend fun followSynced(feedId: String, newUrl: String): Boolean {
+        val ready = when (val check = check(feedId, newUrl)) {
+            is SourceCheck.Ready -> check
+            // Moved here already (a feed move that this device followed on its own).
+            SourceCheck.SameSource -> return true
+            else -> {
+                Log.i(TAG, "Synced move to ${hostOf(newUrl)} not followed: $check")
+                return false
+            }
+        }
+        return switch(ready)
     }
 
     private companion object {

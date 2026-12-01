@@ -49,7 +49,11 @@ class SyncLedger @Inject constructor(
         for ((id, item) in state.items) {
             val previous = records[id]
             if (previous?.pending == true) continue
-            val payload = if (id.kind == SyncKind.QUEUE) queuePayload(item.payload, previous, state) else item.payload
+            val payload = when (id.kind) {
+                SyncKind.QUEUE -> queuePayload(item.payload, previous, state)
+                SyncKind.FEED -> feedPayload(item.payload, previous)
+                else -> item.payload
+            }
             if (previous != null && !previous.deleted && samePayload(id.kind, previous.payload, payload, state)) continue
             val changedAt = maxOf(item.changedAt?.let(clock::correct) ?: untimed, (previous?.changedAt ?: Long.MIN_VALUE) + 1)
             writes += SyncRecordEntity(id.kind.name, id.key, changedAt, deleted = false, origin = origin, payload = payload, seq = 0)
@@ -86,13 +90,42 @@ class SyncLedger @Inject constructor(
         return QueuePayload.serializer().encode(local.keepingUnknown(before, state::isKnown))
     }
 
+    /** A subscription keeps the previous addresses of its record if this device doesn't know any (it didn't move it itself). */
+    private fun feedPayload(mine: String, previous: SyncRecordEntity?): String {
+        if (previous == null || previous.deleted) return mine
+        val local = FeedPayload.serializer().decodeOrNull(mine) ?: return mine
+        if (local.previousUrls.isNotEmpty()) return mine
+        val before = FeedPayload.serializer().decodeOrNull(previous.payload)?.previousUrls.orEmpty()
+        return if (before.isEmpty()) mine else FeedPayload.serializer().encode(local.copy(previousUrls = before))
+    }
+
+    /**
+     * Whether this device's state is the one recorded. Compared as what they say, not as text: a text differing in a field only a
+     * newer or older version knows, or in the scheme of a subscription's address (the key has none), is no change; otherwise
+     * devices would answer each other with new records for ever and overwrite settings changed meanwhile.
+     */
     private fun samePayload(kind: SyncKind, recorded: String?, mine: String, state: LocalSyncState): Boolean {
         if (recorded == mine) return true
-        if (kind != SyncKind.QUEUE) return false
-        // Only what this device can know: the entries of known subscriptions and servers, in their order.
-        val a = QueuePayload.serializer().decodeOrNull(recorded)?.filter(state::isKnown) ?: return false
-        val b = QueuePayload.serializer().decodeOrNull(mine)?.filter(state::isKnown) ?: return false
-        return a == b
+        if (kind == SyncKind.QUEUE) {
+            // Only what this device can know: the entries of known subscriptions and servers, in their order.
+            val a = QueuePayload.serializer().decodeOrNull(recorded)?.filter(state::isKnown) ?: return false
+            val b = QueuePayload.serializer().decodeOrNull(mine)?.filter(state::isKnown) ?: return false
+            return a == b
+        }
+        val a = comparable(kind, recorded) ?: return false
+        return a == comparable(kind, mine)
+    }
+
+    private fun comparable(kind: SyncKind, text: String?): Any? = when (kind) {
+        // The address and its previous ones aren't state: the key stands for the address, the move is not decided by the ledger.
+        SyncKind.FEED -> FeedPayload.serializer().decodeOrNull(text)?.copy(url = "", previousUrls = emptyList())
+        SyncKind.PROGRESS -> ProgressPayload.serializer().decodeOrNull(text)
+        SyncKind.BOOK_EFFECTS -> EffectsPayload.serializer().decodeOrNull(text)
+        SyncKind.STAR -> StarPayload.serializer().decodeOrNull(text)
+        SyncKind.BOOKMARK -> BookmarkPayload.serializer().decodeOrNull(text)
+        SyncKind.QUEUE -> QueuePayload.serializer().decodeOrNull(text)
+        SyncKind.ARD_BOOK -> ArdBookPayload.serializer().decodeOrNull(text)
+        SyncKind.LISTENING -> ListeningPayload.serializer().decodeOrNull(text)
     }
 
     /** Forgets old tombstones and states that never found their place. */

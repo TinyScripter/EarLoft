@@ -103,6 +103,24 @@ class SyncLedgerTest {
     }
 
     @Test
+    fun `the previous addresses of a subscription are no change and stay when this device writes it anew`() = runTest {
+        feed("f", "https://example.org/feed.xml")
+        ledger.refreshLocked(now = 1_000)
+        val old = "https://old.example/feed.xml"
+        val moved = FeedPayload.serializer().encode(FeedPayload("https://example.org/feed.xml", previousUrls = listOf(old)))
+        dao.write(listOf(record(SyncKind.FEED, FEED_KEY)!!.copy(payload = moved, changedAt = 2_000, origin = "other")))
+
+        // This device doesn't know the move, and doesn't answer the record with a new one for that.
+        assertEquals(0, ledger.refreshLocked(now = 3_000))
+
+        feed("f", "https://example.org/feed.xml", speed = 2f)
+        assertEquals(1, ledger.refreshLocked(now = 4_000))
+        val written = FeedPayload.serializer().decodeOrNull(record(SyncKind.FEED, FEED_KEY)!!.payload)!!
+        assertEquals(2f, written.speed)
+        assertEquals(listOf(old), written.previousUrls)
+    }
+
+    @Test
     fun `two devices give the same keys for the same state`() = runTest {
         feed("id-on-this-device", "https://example.org/feed.xml")
         val episode = book("id-on-this-device", "guid-1")

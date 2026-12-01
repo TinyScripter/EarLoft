@@ -41,6 +41,7 @@ class SyncApplierTest {
     /** Subscribing creates the row like a fetched feed would; `reachable = false` like no connection. */
     private inner class FakeActions : SyncActions {
         var reachable = true
+        var followable = true
         val unsubscribed = mutableListOf<String>()
         val archived = mutableListOf<String>()
         val reactivated = mutableListOf<String>()
@@ -51,6 +52,12 @@ class SyncApplierTest {
             val feedId = "new-" + url.hashCode()
             db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = feedId, url = url, title = url))
             return feedId
+        }
+
+        override suspend fun follow(feedId: String, newUrl: String): Boolean {
+            if (!followable) return false
+            db.podcastDao().upsertFeed(db.podcastDao().feed(feedId)!!.copy(url = newUrl))
+            return true
         }
 
         override suspend fun unsubscribe(feedId: String) {
@@ -206,6 +213,75 @@ class SyncApplierTest {
         assertTrue(actions.unsubscribed.isEmpty())
         // And it wins over the removal on the other device.
         assertTrue(SyncMerge.wins(feedRecord(url, 2_000, deleted = true).toEntity(), outlasting.toRecord()!!, applyDeletions = true))
+    }
+
+    @Test
+    fun `a moved subscription follows instead of ending and starting anew`() = runTest {
+        val old = "http://example.org/old.xml"
+        val new = "https://example.org/new.xml"
+        ledger.refreshLocked(now = 100)
+        actions.subscribe(old)
+        val feedId = db.podcastDao().feedByUrl(old)!!.feedId
+        val episode = book(feedId, "guid-1")
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = episode, positionMs = 5_000, durationMs = 60_000, updatedAt = 500))
+        ledger.refreshLocked(now = 1_000)
+
+        val result = applier.adopt(
+            listOf(
+                feedRecord(new, 2_000, FeedPayload(new, speed = 1.5f, previousUrls = listOf(old))),
+                feedRecord(old, 2_000, deleted = true),
+            ),
+            applyDeletions = true,
+        )
+
+        assertEquals(2, result.applied)
+        // The same subscription at the new address: nothing was ended, nothing subscribed anew.
+        assertEquals(new, db.podcastDao().feed(feedId)!!.url)
+        assertEquals(1.5f, db.podcastDao().feed(feedId)!!.speed)
+        assertEquals(feedId, db.podcastDao().feedByUrl(new)!!.feedId)
+        assertTrue(actions.unsubscribed.isEmpty())
+        assertEquals(5_000L, db.bookDao().progress(episode)!!.positionMs)
+    }
+
+    @Test
+    fun `a subscription that can't follow a move stays until it can`() = runTest {
+        val old = "https://example.org/old.xml"
+        val new = "https://example.org/new.xml"
+        ledger.refreshLocked(now = 100)
+        actions.subscribe(old)
+        val feedId = db.podcastDao().feedByUrl(old)!!.feedId
+        ledger.refreshLocked(now = 1_000)
+        actions.followable = false
+
+        val result = applier.adopt(
+            listOf(feedRecord(new, 2_000, FeedPayload(new, previousUrls = listOf(old))), feedRecord(old, 2_000, deleted = true)),
+            applyDeletions = true,
+        )
+
+        // Neither the removal of the old address nor a second subscription: both wait.
+        assertEquals(AdoptResult(adopted = 2, applied = 0, pending = 2), result)
+        assertEquals(old, db.podcastDao().feed(feedId)!!.url)
+        assertNull(db.podcastDao().feedByUrl(new))
+        assertTrue(actions.unsubscribed.isEmpty())
+
+        actions.followable = true
+        assertEquals(2, applier.retryPending())
+        assertEquals(new, db.podcastDao().feed(feedId)!!.url)
+        assertTrue(actions.unsubscribed.isEmpty())
+        assertTrue(db.deviceSyncDao().pendingRecords().isEmpty())
+    }
+
+    @Test
+    fun `a subscription that differs only in the scheme or in a field of another version is no change`() = runTest {
+        ledger.refreshLocked(now = 100)
+        actions.subscribe("http://example.org/feed.xml")
+        val key = SyncKeys.feedKey("http://example.org/feed.xml")
+        // The other device holds the https variant and a field of a newer version that this one doesn't know.
+        val payload = FeedPayload.serializer().encode(FeedPayload("https://example.org/feed.xml")).dropLast(1) + ",\"future\":1}"
+        applier.adopt(listOf(SyncRecord(SyncKind.FEED, key, 500, false, "other", payload)), applyDeletions = true)
+
+        assertEquals(0, ledger.refreshLocked(now = 1_000))
+        assertEquals(500L, db.deviceSyncDao().record(SyncKind.FEED.name, key)!!.changedAt)
     }
 
     @Test

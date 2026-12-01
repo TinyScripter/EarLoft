@@ -66,6 +66,7 @@ class SyncStateReader @Inject constructor(
     private val queue: EpisodeQueue,
     private val statsDao: StatsDao,
     private val identity: DeviceIdentity,
+    private val moves: FeedMoves = FeedMoves.None,
 ) {
     /** Only the names of subscriptions and servers, without the states. */
     suspend fun names(): LocalSyncState = LocalSyncState(emptyMap(), feedIds(syncedFeeds()), absServerIds())
@@ -88,7 +89,12 @@ class SyncStateReader @Inject constructor(
             items[SyncId(kind, key)] = LocalItem(payload, changedAt)
         }
 
-        for (feed in feeds) put(SyncKind.FEED, SyncKeys.feedKey(feed.url), FeedPayload.serializer().encode(feed.toPayload()), null)
+        val previousUrls = moves.previousUrls()
+        for (feed in feeds) {
+            val key = SyncKeys.feedKey(feed.url)
+            val payload = feed.toPayload().copy(previousUrls = previousUrls[key].orEmpty())
+            put(SyncKind.FEED, key, FeedPayload.serializer().encode(payload), null)
+        }
 
         for (row in bookDao.keyedProgressToBackUp()) {
             val scope = names.scopeOf(row.serverId) ?: continue

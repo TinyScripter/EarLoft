@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.core.data.podcast
 
 import android.content.Context
 import de.kleinabersmart.earloft.core.data.devicesync.DeviceIdentity
+import de.kleinabersmart.earloft.core.data.devicesync.FeedMoves
 import de.kleinabersmart.earloft.core.datasource.local.AudioFileChapters
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -46,6 +47,7 @@ class PodcastSourceSwitchTest {
     private lateinit var repository: PodcastRepository
     private lateinit var switch: PodcastSourceSwitch
     private val renamed = mutableListOf<Map<String, String>>()
+    private val recordedMoves = mutableListOf<Pair<String, String>>()
 
     /** Whether a transaction of the main database was open while the renamer ran (review4 T1). */
     private val renamedInTransaction = mutableListOf<Boolean>()
@@ -90,7 +92,14 @@ class PodcastSourceSwitchTest {
                 renamedInTransaction += db.inTransaction()
             }
         }
-        switch = PodcastSourceSwitch(db, repository, db.podcastDao(), db.bookDao(), db.statsDao(), backup, setOf(renamer))
+        val moves = object : FeedMoves {
+            override suspend fun record(oldUrl: String, newUrl: String, now: Long) {
+                recordedMoves += oldUrl to newUrl
+            }
+
+            override suspend fun previousUrls(): Map<String, List<String>> = emptyMap()
+        }
+        switch = PodcastSourceSwitch(db, repository, db.podcastDao(), db.bookDao(), db.statsDao(), backup, setOf(renamer), moves)
     }
 
     @After
@@ -171,6 +180,23 @@ class PodcastSourceSwitchTest {
         assertEquals(b, idOf(feedId, "Episode B"))
         assertEquals(NEW_URL to "guid-B", db.statsDao().all().single().let { it.groupKey to it.itemKey })
         assertEquals(emptyList<Map<String, String>>(), renamed)
+    }
+
+    @Test
+    fun `a move is recorded for the other devices, a move that another device made is followed`() = runTest {
+        val feedId = (repository.subscribe(OLD_URL) as SubscribeResult.Added).feedId
+        val b = idOf(feedId, "Episode B")
+        bodies[OLD_URL] = RSS.replace("<title>Talk without guest</title>", "<title>Talk without guest</title>$NEW_FEED_URL")
+        repository.refresh(feedId)
+        assertEquals(listOf(OLD_URL to NEW_URL), recordedMoves)
+
+        // Followed already: nothing to do. A different address that holds a feed: moved without the checks of a feed move.
+        assertTrue(switch.followSynced(feedId, NEW_URL))
+        val elsewhere = "https://elsewhere.example/feed.xml"
+        assertTrue(switch.followSynced(feedId, elsewhere))
+        assertEquals(elsewhere, db.podcastDao().feed(feedId)!!.url)
+        assertEquals(b, idOf(feedId, "Episode B"))
+        assertEquals(listOf(OLD_URL to NEW_URL, NEW_URL to elsewhere), recordedMoves)
     }
 
     @Test

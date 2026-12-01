@@ -6,6 +6,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import de.kleinabersmart.earloft.core.data.devicesync.SyncActions
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
+import de.kleinabersmart.earloft.core.data.podcast.PodcastSourceSwitch
 import de.kleinabersmart.earloft.core.data.podcast.SubscribeResult
 import de.kleinabersmart.earloft.core.data.spoken.ArdBooks
 import javax.inject.Inject
@@ -17,6 +18,7 @@ internal class DeviceSyncActions @Inject constructor(
     private val podcasts: PodcastRepository,
     private val downloads: EpisodeDownloads,
     private val ardBooks: ArdBooks,
+    private val sourceSwitch: PodcastSourceSwitch,
 ) : SyncActions {
 
     override suspend fun subscribe(url: String): String? =
@@ -26,6 +28,8 @@ internal class DeviceSyncActions @Inject constructor(
             is SubscribeResult.Archived -> result.feedId
             else -> null
         }
+
+    override suspend fun follow(feedId: String, newUrl: String): Boolean = sourceSwitch.followSynced(feedId, newUrl)
 
     override suspend fun unsubscribe(feedId: String) {
         downloads.removeAllOf(feedId)

@@ -11,6 +11,13 @@ interface SyncActions {
      */
     suspend fun subscribe(url: String): String?
 
+    /**
+     * Moves the subscription [feedId] to [newUrl] as another device did (feed move or "Switch source"): same subscription, its
+     * episodes keep progress and downloads. `false` if that isn't possible right now (no connection, no feed there, login needed);
+     * nothing changed then.
+     */
+    suspend fun follow(feedId: String, newUrl: String): Boolean = false
+
     /** Ends the subscription along with its downloads. */
     suspend fun unsubscribe(feedId: String)
 

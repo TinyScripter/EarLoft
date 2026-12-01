@@ -22,7 +22,11 @@ internal fun <T> KSerializer<T>.encode(value: T): String = syncJson.encodeToStri
 internal fun <T> KSerializer<T>.decodeOrNull(text: String?): T? =
     text?.let { runCatching { syncJson.decodeFromString(this, it) }.getOrNull() }
 
-/** [SyncKind.FEED]: the address as stored (for subscribing) and the settings of the subscription. */
+/**
+ * [SyncKind.FEED]: the address as stored (for subscribing) and the settings of the subscription. [previousUrls] are the addresses
+ * the subscription had before a move (oldest first): a device that still holds one of them moves along ([FeedMoves]). They are no
+ * state: the ledger doesn't compare them and carries them over when this device writes the record anew.
+ */
 @Serializable
 data class FeedPayload(
     val url: String,
@@ -42,6 +46,7 @@ data class FeedPayload(
     val listOldestFirst: Boolean = false,
     val queueMode: String = "ALL_NEW",
     val keepEpisodes: Int = 0,
+    val previousUrls: List<String> = emptyList(),
 )
 
 /** [SyncKind.PROGRESS]. */
