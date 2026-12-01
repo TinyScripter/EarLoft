@@ -174,11 +174,38 @@ class SyncApplierTest {
         assertEquals(0, applier.adopt(listOf(feedRecord(url, 2_000, deleted = true)), applyDeletions = false).adopted)
         assertNotNull(db.podcastDao().feed(feedId))
 
-        assertEquals(1, applier.adopt(listOf(feedRecord(url, 2_000, deleted = true)), applyDeletions = true).applied)
+        // A removal from after the first exchange wins; the one passed over in it lost to the state here for good.
+        assertEquals(0, applier.adopt(listOf(feedRecord(url, 2_000, deleted = true)), applyDeletions = true).adopted)
+        assertEquals(1, applier.adopt(listOf(feedRecord(url, 3_000, deleted = true)), applyDeletions = true).applied)
         assertEquals(listOf(feedId), actions.unsubscribed)
         assertNull(db.podcastDao().feed(feedId))
         // The subscription is gone here as well: no new tombstone, nothing else to record.
         assertEquals(0, ledger.refreshLocked(now = 3_000))
+    }
+
+    @Test
+    fun `a removal passed over in the first exchange does not win when it comes again`() = runTest {
+        val url = "https://example.org/feed.xml"
+        actions.subscribe(url)
+        val feedId = db.podcastDao().feedByUrl(url)!!.feedId
+        // From before the first sync: unknown age, older than the removal.
+        ledger.refreshLocked(now = 1_000)
+        val key = SyncKeys.feedKey(url)
+        assertEquals(SyncLedger.UNKNOWN_AGE, db.deviceSyncDao().record(SyncKind.FEED.name, key)!!.changedAt)
+        val before = db.deviceSyncDao().maxSeq()
+
+        applier.adopt(listOf(feedRecord(url, 2_000, deleted = true)), applyDeletions = false)
+
+        val outlasting = db.deviceSyncDao().record(SyncKind.FEED.name, key)!!
+        assertFalse(outlasting.deleted)
+        assertEquals(2_001L, outlasting.changedAt)
+        assertTrue("goes out with the next exchange", outlasting.seq > before)
+        // The other device writes its file again, with the same removal: it no longer wins.
+        assertEquals(0, applier.adopt(listOf(feedRecord(url, 2_000, deleted = true)), applyDeletions = true).adopted)
+        assertNotNull(db.podcastDao().feed(feedId))
+        assertTrue(actions.unsubscribed.isEmpty())
+        // And it wins over the removal on the other device.
+        assertTrue(SyncMerge.wins(feedRecord(url, 2_000, deleted = true).toEntity(), outlasting.toRecord()!!, applyDeletions = true))
     }
 
     @Test

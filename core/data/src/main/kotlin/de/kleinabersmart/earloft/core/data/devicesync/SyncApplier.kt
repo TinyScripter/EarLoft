@@ -58,6 +58,7 @@ class SyncApplier @Inject constructor(
      * channel: then nothing is removed here.
      */
     suspend fun adopt(remote: List<SyncRecord>, applyDeletions: Boolean, now: Long = System.currentTimeMillis()): AdoptResult {
+        if (!applyDeletions) outlastTombstones(remote)
         val winners = remote
             .groupBy { it.id }
             .mapNotNull { (_, versions) -> versions.maxWithOrNull(compareBy<SyncRecord> { it.changedAt }.thenBy { it.origin }) }
@@ -67,6 +68,25 @@ class SyncApplier @Inject constructor(
         val applied = apply(winners.map { it.toEntity() }, now)
         Log.i(TAG, "Adopted ${winners.size} states, applied $applied")
         return AdoptResult(winners.size, applied, winners.size - applied)
+    }
+
+    /**
+     * During the first exchange of a channel a tombstone of another device is passed over. Left alone, it would win as soon as the
+     * other device writes its file again (the state here is older than the removal), and the first exchange would only have delayed
+     * the removal. So what exists here and stands against a tombstone gets a time just after it and wins on every device for good
+     * (`sync_konzept.md` D4: what exists on one device is kept).
+     */
+    private suspend fun outlastTombstones(remote: List<SyncRecord>) {
+        val bumped = remote.groupBy { it.id }.mapNotNull { (id, versions) ->
+            if (versions.any { !it.deleted }) return@mapNotNull null
+            val tombstoneAt = versions.maxOf { it.changedAt }
+            val local = dao.record(id.kind.name, id.key) ?: return@mapNotNull null
+            if (local.deleted || local.pending || local.changedAt > tombstoneAt) return@mapNotNull null
+            local.copy(changedAt = tombstoneAt + 1, origin = identity.deviceId)
+        }
+        if (bumped.isEmpty()) return
+        dao.write(bumped)
+        Log.i(TAG, "${bumped.size} states outlast removals of other devices")
     }
 
     /** Tries again what waits for its place; e.g. after a subscription fetched its episodes. */

@@ -324,6 +324,50 @@ class DriveChannelTest {
     }
 
     @Test
+    fun `a device joining later keeps its subscription against an old removal and brings it back`() = runTest {
+        phone.db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "p", url = "https://a.org/feed", title = "A"))
+        phone.engine.run(phone.channel)
+        phone.db.podcastDao().deleteFeed("p")
+        phone.engine.run(phone.channel)
+        // The tablet still has it and only now turns Drive on.
+        tablet.db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "t", url = "https://a.org/feed", title = "A"))
+        tablet.connection.enable()
+        tablet.engine.run(tablet.channel)
+
+        // The phone writes its file again, with the removal still in it.
+        phone.db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "q", url = "https://q.org/feed", title = "Q"))
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+        assertNotNull(tablet.db.podcastDao().feedByUrl("https://a.org/feed"))
+
+        // The tablet's file brings the subscription back to the phone.
+        phone.engine.run(phone.channel)
+        assertNotNull(phone.db.podcastDao().feedByUrl("https://a.org/feed"))
+        tablet.engine.run(tablet.channel)
+        assertNotNull(tablet.db.podcastDao().feedByUrl("https://a.org/feed"))
+    }
+
+    @Test
+    fun `subscriptions ended while Drive was off don't end on the other devices`() = runTest {
+        tablet.connection.enable()
+        phone.db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "p", url = "https://a.org/feed", title = "A"))
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+        assertNotNull(tablet.db.podcastDao().feedByUrl("https://a.org/feed"))
+
+        tablet.connection.disable(deleteOwnFile = false)
+        tablet.db.podcastDao().deleteFeed(tablet.db.podcastDao().feedByUrl("https://a.org/feed")!!.feedId)
+        tablet.connection.enable()
+        tablet.engine.run(tablet.channel)
+        phone.engine.run(phone.channel)
+
+        assertNotNull(phone.db.podcastDao().feedByUrl("https://a.org/feed"))
+        // The first exchange didn't carry the tombstone; the subscription returns to the tablet instead.
+        assertNotNull(tablet.db.podcastDao().feedByUrl("https://a.org/feed"))
+        assertTrue(tablet.db.deviceSyncDao().records().none { it.deleted })
+    }
+
+    @Test
     fun `a file of a newer version is skipped`() = runTest {
         val newer = SyncFiles.encode(SyncFile(format = SyncFile.FORMAT + 1, deviceId = "future"))
         drive.files["x"] = FakeDrive.StoredFile("x", "device-future.json.gz", newer, emptyMap())

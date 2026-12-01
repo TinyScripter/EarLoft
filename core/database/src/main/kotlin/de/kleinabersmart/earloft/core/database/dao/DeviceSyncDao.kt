@@ -53,6 +53,16 @@ abstract class DeviceSyncDao {
     @Query("DELETE FROM sync_records WHERE deleted = 1 AND changedAt < :before")
     abstract suspend fun deleteTombstonesBefore(before: Long): Int
 
+    /**
+     * Tombstones this device wrote itself ([origin]) that every channel other than [channel] has already sent. A channel being
+     * connected for the first time must not carry them: they would end the subscriptions on the devices that sync with it.
+     */
+    @Query(
+        "DELETE FROM sync_records WHERE deleted = 1 AND origin = :origin AND seq <= " +
+            "COALESCE((SELECT MIN(pushedSeq) FROM sync_cursors WHERE channel != :channel), 9223372036854775807)",
+    )
+    abstract suspend fun deleteOwnTombstonesSentElsewhere(origin: String, channel: String): Int
+
     /** Adopted states whose subscription or episode never turned up. */
     @Query("DELETE FROM sync_records WHERE pending = 1 AND pendingSince < :before")
     abstract suspend fun deletePendingBefore(before: Long): Int

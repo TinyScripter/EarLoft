@@ -74,6 +74,15 @@ class DeviceSync @Inject constructor(
     /** Drive first: what it brings goes to gpodder in the same run. */
     private val channels: List<SyncChannel> get() = listOf(drive, gpodder)
 
+    /**
+     * [channels], those whose first exchange is still due last: what this device removed meanwhile first goes out through the
+     * channels that run already, before the new one leaves it out ([SyncLedger.dropOwnTombstonesLocked]).
+     */
+    private suspend fun channelsInOrder(): List<SyncChannel> {
+        val firstDue = channels.associate { it.id to (dao.cursor(it.id)?.firstSyncDone != true) }
+        return channels.sortedBy { firstDue.getValue(it.id) }
+    }
+
     /** State of the gpodder channel: last success and error; `null` before the first exchange. */
     val gpodderStatus: Flow<ChannelStatus?> get() = dao.observeCursor(GpodderChannel.ID).map { it?.toStatus() }
 
@@ -117,7 +126,7 @@ class DeviceSync @Inject constructor(
 
     private suspend fun runChannels(): Boolean {
         var ok = true
-        for (channel in channels) {
+        for (channel in channelsInOrder()) {
             if (!channel.isConnected()) {
                 loginFixed(channel.id)
                 continue

@@ -68,6 +68,16 @@ class SyncLedger @Inject constructor(
         return writes.size
     }
 
+    /**
+     * For callers that hold [lock], when [channelId] is connected for the first time: this device's own tombstones stay out of it
+     * (as far as every other channel has sent them already). What was removed while the channel was off is not a removal the other
+     * devices should follow; they bring those subscriptions back instead (`sync_konzept.md` D4).
+     */
+    suspend fun dropOwnTombstonesLocked(channelId: String) {
+        val dropped = dao.deleteOwnTombstonesSentElsewhere(identity.deviceId, channelId)
+        if (dropped > 0) Log.i(TAG, "$dropped own tombstones stay out of the first exchange with $channelId")
+    }
+
     /** The queue of this device, keeping the entries of [previous] whose subscription or server doesn't exist here. */
     private fun queuePayload(mine: String, previous: SyncRecordEntity?, state: LocalSyncState): String {
         if (previous == null || previous.deleted) return mine

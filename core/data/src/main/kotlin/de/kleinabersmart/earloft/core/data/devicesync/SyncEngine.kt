@@ -34,6 +34,7 @@ class SyncEngine @Inject constructor(
         try {
             ledger.refreshLocked(now())
             val firstSync = !cursor.firstSyncDone
+            if (firstSync) ledger.dropOwnTombstonesLocked(channel.id)
             val seq = dao.maxSeq()
             val outgoing = dao.recordsAfter(cursor.pushedSeq).filter { it.origin != channel.id }
             val pushedState = channel.push(outgoing, cursor.state, firstSync)
