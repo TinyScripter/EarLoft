@@ -1495,7 +1495,7 @@
     <string name="device_sync_disconnect_confirm">Desconectar de %1$s? Nada é excluído.</string>
     <string name="device_sync_gpodder_hint">O gpodder transfere as assinaturas e o progresso de escuta dos episódios, inclusive com outros apps de podcast. Ajustes das assinaturas, estrelas, marcadores e a fila ficam aqui.</string>
     <string name="device_sync_drive_enable">Sincronizar pelo Google Drive</string>
-    <string name="device_sync_drive_enable_summary">Entre seus próprios dispositivos EarLoft: assinaturas com seus ajustes, progresso, estrelas, marcadores e a fila, em uma pasta oculta do seu Google Drive</string>
+    <string name="device_sync_drive_enable_summary">Entre seus próprios dispositivos EarLoft: assinaturas com seus ajustes, progresso, estrelas, marcadores, a fila e as estatísticas de audição, em uma pasta oculta do seu Google Drive</string>
     <string name="device_sync_drive_auth_needed">O Google precisa da sua permissão de novo. Toque para concedê-la.</string>
     <string name="device_sync_drive_unavailable">O Google Drive não está disponível neste dispositivo.</string>
     <string name="device_sync_drive_this_device">Este dispositivo</string>

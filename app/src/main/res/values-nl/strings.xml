@@ -1428,7 +1428,7 @@
     <string name="device_sync_disconnect_confirm">Ontkoppelen van %1$s? Er wordt niets verwijderd.</string>
     <string name="device_sync_gpodder_hint">gpodder draagt abonnementen en de luistervoortgang van afleveringen over, ook met andere podcastapps. Instellingen van abonnementen, sterren, bladwijzers en de wachtrij blijven hier.</string>
     <string name="device_sync_drive_enable">Synchroniseren via Google Drive</string>
-    <string name="device_sync_drive_enable_summary">Tussen je eigen EarLoft-apparaten: abonnementen met hun instellingen, voortgang, sterren, bladwijzers en de wachtrij, in een verborgen map van je Google Drive</string>
+    <string name="device_sync_drive_enable_summary">Tussen je eigen EarLoft-apparaten: abonnementen met hun instellingen, voortgang, sterren, bladwijzers, de wachtrij en de luisterstatistieken, in een verborgen map van je Google Drive</string>
     <string name="device_sync_drive_auth_needed">Google heeft opnieuw je toestemming nodig. Tik om die te geven.</string>
     <string name="device_sync_drive_unavailable">Google Drive is niet beschikbaar op dit apparaat.</string>
     <string name="device_sync_drive_this_device">Dit apparaat</string>

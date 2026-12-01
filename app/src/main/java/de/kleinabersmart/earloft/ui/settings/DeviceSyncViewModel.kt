@@ -32,6 +32,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -103,6 +106,14 @@ class DeviceSyncViewModel @Inject constructor(
             DriveUiState(enabled, status, devices.takeIf { enabled })
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DriveUiState())
 
+    init {
+        // Each successful exchange may change the devices in Drive, also one the page didn't start (worker, the first one
+        // after the consent while another run was going).
+        viewModelScope.launch {
+            deviceSync.driveStatus.map { it?.lastSuccessAt }.distinctUntilChanged().drop(1).collect { loadDriveDevices() }
+        }
+    }
+
     private val _connectState = MutableStateFlow<GpodderConnectState>(GpodderConnectState.Idle)
     val connectState: StateFlow<GpodderConnectState> = _connectState.asStateFlow()
 
@@ -166,7 +177,7 @@ class DeviceSyncViewModel @Inject constructor(
 
     /** Asks Google for access; [activity] shows the account choice if needed. */
     suspend fun requestDrive(activity: Context): DriveConsent = try {
-        val result = driveAuth.authorize(activity)
+        val result = driveAuth.authorizeFresh(activity)
         val sender = result.pendingIntent?.intentSender
         if (result.hasResolution() && sender != null) {
             DriveConsent.Ask(sender)

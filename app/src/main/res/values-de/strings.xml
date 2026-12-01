@@ -1429,7 +1429,7 @@
     <string name="device_sync_disconnect_confirm">Von %1$s trennen? Es wird nichts gelöscht.</string>
     <string name="device_sync_gpodder_hint">gpodder überträgt Abos und den Hörstand der Folgen, auch mit anderen Podcast-Apps. Abo-Einstellungen, Sterne, Lesezeichen und die Warteschlange bleiben hier.</string>
     <string name="device_sync_drive_enable">Über Google Drive abgleichen</string>
-    <string name="device_sync_drive_enable_summary">Zwischen deinen eigenen EarLoft-Geräten: Abos mit ihren Einstellungen, Hörstand, Sterne, Lesezeichen und Warteschlange, in einem versteckten Ordner deines Google Drive</string>
+    <string name="device_sync_drive_enable_summary">Zwischen deinen eigenen EarLoft-Geräten: Abos mit ihren Einstellungen, Hörstand, Sterne, Lesezeichen, Warteschlange und Hörstatistik, in einem versteckten Ordner deines Google Drive</string>
     <string name="device_sync_drive_auth_needed">Google braucht deine Zustimmung erneut. Tippen, um sie zu geben.</string>
     <string name="device_sync_drive_unavailable">Google Drive ist auf diesem Gerät nicht verfügbar.</string>
     <string name="device_sync_drive_this_device">Dieses Gerät</string>

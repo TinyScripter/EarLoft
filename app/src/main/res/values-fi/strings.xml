@@ -1428,7 +1428,7 @@
     <string name="device_sync_disconnect_confirm">Katkaistaanko yhteys palvelimeen %1$s? Mitään ei poisteta.</string>
     <string name="device_sync_gpodder_hint">gpodder siirtää tilaukset ja jaksojen kuuntelun edistymisen, myös muiden podcast-sovellusten kanssa. Tilausten asetukset, tähdet, kirjanmerkit ja jono jäävät tänne.</string>
     <string name="device_sync_drive_enable">Synkronoi Google Driven kautta</string>
-    <string name="device_sync_drive_enable_summary">Omien EarLoft-laitteidesi välillä: tilaukset asetuksineen, edistyminen, tähdet, kirjanmerkit ja jono, Google Drivesi piilokansiossa</string>
+    <string name="device_sync_drive_enable_summary">Omien EarLoft-laitteidesi välillä: tilaukset asetuksineen, edistyminen, tähdet, kirjanmerkit, jono ja kuuntelutilastot, Google Drivesi piilokansiossa</string>
     <string name="device_sync_drive_auth_needed">Google tarvitsee luvan uudelleen. Anna lupa napauttamalla.</string>
     <string name="device_sync_drive_unavailable">Google Drive ei ole käytettävissä tällä laitteella.</string>
     <string name="device_sync_drive_this_device">Tämä laite</string>

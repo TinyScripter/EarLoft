@@ -58,6 +58,24 @@ class GoogleDriveAuth @Inject constructor(@param:ApplicationContext private val 
         throw DriveUnavailableException(e)
     }
 
+    /**
+     * Like [authorize], for turning the sync on: a token that Play services still hold is not trusted but fetched anew. Access
+     * withdrawn in the Google account then asks for consent right away, instead of turning on and failing at the first exchange.
+     * Without a connection, the held token is used.
+     */
+    suspend fun authorizeFresh(context: Context): AuthorizationResult {
+        val held = authorize(context)
+        val token = held.accessToken
+        if (held.hasResolution() || token == null) return held
+        clearToken(token)
+        return try {
+            authorize(context)
+        } catch (e: DriveUnavailableException) {
+            Log.w(TAG, "Token not renewed", e)
+            held
+        }
+    }
+
     /** The answer of the consent screen. @throws DriveUnavailableException if refused or not possible. */
     fun resultOf(data: Intent?): AuthorizationResult = try {
         Identity.getAuthorizationClient(context).getAuthorizationResultFromIntent(data)

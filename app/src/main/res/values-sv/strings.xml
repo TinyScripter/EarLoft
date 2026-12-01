@@ -1428,7 +1428,7 @@
     <string name="device_sync_disconnect_confirm">Koppla från %1$s? Inget tas bort.</string>
     <string name="device_sync_gpodder_hint">gpodder överför prenumerationer och lyssningsförloppet för avsnitt, även med andra poddappar. Inställningar för prenumerationer, stjärnor, bokmärken och kön stannar här.</string>
     <string name="device_sync_drive_enable">Synkronisera via Google Drive</string>
-    <string name="device_sync_drive_enable_summary">Mellan dina egna EarLoft-enheter: prenumerationer med sina inställningar, förlopp, stjärnor, bokmärken och kön, i en dold mapp på din Google Drive</string>
+    <string name="device_sync_drive_enable_summary">Mellan dina egna EarLoft-enheter: prenumerationer med sina inställningar, förlopp, stjärnor, bokmärken, kön och lyssningsstatistiken, i en dold mapp på din Google Drive</string>
     <string name="device_sync_drive_auth_needed">Google behöver ditt tillstånd igen. Tryck för att ge det.</string>
     <string name="device_sync_drive_unavailable">Google Drive är inte tillgängligt på den här enheten.</string>
     <string name="device_sync_drive_this_device">Den här enheten</string>

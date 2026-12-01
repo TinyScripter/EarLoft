@@ -1428,7 +1428,7 @@
     <string name="device_sync_disconnect_confirm">Koble fra %1$s? Ingenting slettes.</string>
     <string name="device_sync_gpodder_hint">gpodder overfører abonnementer og lyttefremdriften for episoder, også med andre podkastapper. Innstillinger for abonnementer, stjerner, bokmerker og køen blir her.</string>
     <string name="device_sync_drive_enable">Synkroniser via Google Disk</string>
-    <string name="device_sync_drive_enable_summary">Mellom dine egne EarLoft-enheter: abonnementer med innstillingene sine, fremdrift, stjerner, bokmerker og køen, i en skjult mappe på Google Disk</string>
+    <string name="device_sync_drive_enable_summary">Mellom dine egne EarLoft-enheter: abonnementer med innstillingene sine, fremdrift, stjerner, bokmerker, køen og lyttestatistikken, i en skjult mappe på Google Disk</string>
     <string name="device_sync_drive_auth_needed">Google trenger tillatelsen din igjen. Trykk for å gi den.</string>
     <string name="device_sync_drive_unavailable">Google Disk er ikke tilgjengelig på denne enheten.</string>
     <string name="device_sync_drive_this_device">Denne enheten</string>

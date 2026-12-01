@@ -1495,7 +1495,7 @@
     <string name="device_sync_disconnect_confirm">Disconnettere da %1$s? Non viene eliminato nulla.</string>
     <string name="device_sync_gpodder_hint">gpodder trasferisce le iscrizioni e l’avanzamento dell’ascolto degli episodi, anche con altre app di podcast. Impostazioni delle iscrizioni, stelle, segnalibri e coda restano qui.</string>
     <string name="device_sync_drive_enable">Sincronizza tramite Google Drive</string>
-    <string name="device_sync_drive_enable_summary">Tra i tuoi dispositivi EarLoft: iscrizioni con le loro impostazioni, avanzamento, stelle, segnalibri e coda, in una cartella nascosta del tuo Google Drive</string>
+    <string name="device_sync_drive_enable_summary">Tra i tuoi dispositivi EarLoft: iscrizioni con le loro impostazioni, avanzamento, stelle, segnalibri, coda e statistiche di ascolto, in una cartella nascosta del tuo Google Drive</string>
     <string name="device_sync_drive_auth_needed">Google ha di nuovo bisogno della tua autorizzazione. Tocca per concederla.</string>
     <string name="device_sync_drive_unavailable">Google Drive non è disponibile su questo dispositivo.</string>
     <string name="device_sync_drive_this_device">Questo dispositivo</string>

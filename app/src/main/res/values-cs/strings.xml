@@ -1562,7 +1562,7 @@
     <string name="device_sync_disconnect_confirm">Odpojit od %1$s? Nic se nesmaže.</string>
     <string name="device_sync_gpodder_hint">gpodder přenáší odběry a postup poslechu epizod, i s dalšími podcastovými aplikacemi. Nastavení odběrů, hvězdičky, záložky a fronta zůstávají zde.</string>
     <string name="device_sync_drive_enable">Synchronizovat přes Disk Google</string>
-    <string name="device_sync_drive_enable_summary">Mezi vašimi zařízeními s EarLoft: odběry s nastavením, postup, hvězdičky, záložky a fronta, ve skryté složce vašeho Disku Google</string>
+    <string name="device_sync_drive_enable_summary">Mezi vašimi zařízeními s EarLoft: odběry s nastavením, postup, hvězdičky, záložky, fronta a statistiky poslechu, ve skryté složce vašeho Disku Google</string>
     <string name="device_sync_drive_auth_needed">Google znovu potřebuje váš souhlas. Klepnutím ho udělíte.</string>
     <string name="device_sync_drive_unavailable">Disk Google není na tomto zařízení k dispozici.</string>
     <string name="device_sync_drive_this_device">Toto zařízení</string>

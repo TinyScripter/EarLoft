@@ -1495,7 +1495,7 @@
     <string name="device_sync_disconnect_confirm">Desligar de %1$s? Nada é eliminado.</string>
     <string name="device_sync_gpodder_hint">O gpodder transfere as subscrições e o progresso de audição dos episódios, também com outras apps de podcasts. As definições das subscrições, as estrelas, os marcadores e a fila ficam aqui.</string>
     <string name="device_sync_drive_enable">Sincronizar através do Google Drive</string>
-    <string name="device_sync_drive_enable_summary">Entre os seus próprios dispositivos EarLoft: subscrições com as suas definições, progresso, estrelas, marcadores e a fila, numa pasta oculta do seu Google Drive</string>
+    <string name="device_sync_drive_enable_summary">Entre os seus próprios dispositivos EarLoft: subscrições com as suas definições, progresso, estrelas, marcadores, a fila e as estatísticas de audição, numa pasta oculta do seu Google Drive</string>
     <string name="device_sync_drive_auth_needed">O Google precisa novamente da sua autorização. Toque para a conceder.</string>
     <string name="device_sync_drive_unavailable">O Google Drive não está disponível neste dispositivo.</string>
     <string name="device_sync_drive_this_device">Este dispositivo</string>

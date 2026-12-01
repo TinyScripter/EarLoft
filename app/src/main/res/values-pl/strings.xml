@@ -1562,7 +1562,7 @@
     <string name="device_sync_disconnect_confirm">Rozłączyć z %1$s? Nic nie zostanie usunięte.</string>
     <string name="device_sync_gpodder_hint">gpodder przenosi subskrypcje i postęp słuchania odcinków, także z innymi aplikacjami do podcastów. Ustawienia subskrypcji, gwiazdki, zakładki i kolejka zostają tutaj.</string>
     <string name="device_sync_drive_enable">Synchronizuj przez Dysk Google</string>
-    <string name="device_sync_drive_enable_summary">Między Twoimi urządzeniami z EarLoft: subskrypcje z ustawieniami, postęp, gwiazdki, zakładki i kolejka, w ukrytym folderze Twojego Dysku Google</string>
+    <string name="device_sync_drive_enable_summary">Między Twoimi urządzeniami z EarLoft: subskrypcje z ustawieniami, postęp, gwiazdki, zakładki, kolejka i statystyki słuchania, w ukrytym folderze Twojego Dysku Google</string>
     <string name="device_sync_drive_auth_needed">Google ponownie potrzebuje Twojej zgody. Dotknij, aby ją udzielić.</string>
     <string name="device_sync_drive_unavailable">Dysk Google nie jest dostępny na tym urządzeniu.</string>
     <string name="device_sync_drive_this_device">To urządzenie</string>
