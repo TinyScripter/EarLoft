@@ -81,7 +81,25 @@ class SyncLedgerTest {
         val payload = FeedPayload.serializer().decodeOrNull(feed.payload)!!
         assertEquals(1.5f, payload.speed)
         assertEquals(identity.deviceId, feed.origin)
-        assertEquals(1_000, feed.changedAt)
+        assertEquals(SyncLedger.UNKNOWN_AGE, feed.changedAt)
+    }
+
+    @Test
+    fun `states from before the first sync lose against synced ones, later changes win`() = runTest {
+        feed("f", "https://example.org/feed.xml")
+        ledger.refreshLocked(now = 1_000)
+        // Without a time of their own: not changed just now.
+        assertEquals(SyncLedger.UNKNOWN_AGE, record(SyncKind.QUEUE, SyncKeys.QUEUE)!!.changedAt)
+        assertEquals(SyncLedger.UNKNOWN_AGE, record(SyncKind.FEED, FEED_KEY)!!.changedAt)
+        // The empty queue of a device that just joined doesn't replace the queue another device synced.
+        val synced = SyncRecord(SyncKind.QUEUE, SyncKeys.QUEUE, 500, false, "other", QueuePayload.serializer().encode(QueuePayload(order = listOf("x"))))
+        assertTrue(SyncMerge.wins(record(SyncKind.QUEUE, SyncKeys.QUEUE), synced, applyDeletions = true))
+
+        feed("g", "https://example.org/other.xml")
+        feed("f", "https://example.org/feed.xml", speed = 2f)
+        ledger.refreshLocked(now = 2_000)
+        assertEquals(2_000, record(SyncKind.FEED, SyncKeys.feedKey("https://example.org/other.xml"))!!.changedAt)
+        assertEquals(2_000, record(SyncKind.FEED, FEED_KEY)!!.changedAt)
     }
 
     @Test

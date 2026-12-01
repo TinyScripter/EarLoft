@@ -15,6 +15,9 @@ import javax.inject.Singleton
  *
  * - New or changed → the state with its row's time (or now), corrected by the [ClockOffset], and at least just after the
  *   previous record: a local change after adopting a newer state is newer, even if this device's clock is behind.
+ * - The first time (empty ledger), states without a time of their own (subscription settings, the queue) are of
+ *   [UNKNOWN_AGE]: they were not just changed, so what other devices already synced wins over them. Otherwise a device joining
+ *   with defaults (an empty queue) would overwrite the others.
  * - Gone → a tombstone, for kinds where absence means removal ([SyncKind.removedWhenAbsent]).
  * - Records adopted but not applied yet ([SyncRecordEntity.pending]) are left alone, otherwise the device would answer them with
  *   its old state.
@@ -39,6 +42,7 @@ class SyncLedger @Inject constructor(
 
     internal suspend fun refreshLocked(state: LocalSyncState, now: Long): Int {
         val records = dao.records().mapNotNull { record -> record.id?.let { it to record } }.toMap()
+        val untimed = if (records.isEmpty()) UNKNOWN_AGE else clock.correct(now)
         val origin = identity.deviceId
         val writes = ArrayList<SyncRecordEntity>()
 
@@ -47,7 +51,7 @@ class SyncLedger @Inject constructor(
             if (previous?.pending == true) continue
             val payload = if (id.kind == SyncKind.QUEUE) queuePayload(item.payload, previous, state) else item.payload
             if (previous != null && !previous.deleted && samePayload(id.kind, previous.payload, payload, state)) continue
-            val changedAt = maxOf(clock.correct(item.changedAt ?: now), (previous?.changedAt ?: Long.MIN_VALUE) + 1)
+            val changedAt = maxOf(item.changedAt?.let(clock::correct) ?: untimed, (previous?.changedAt ?: Long.MIN_VALUE) + 1)
             writes += SyncRecordEntity(id.kind.name, id.key, changedAt, deleted = false, origin = origin, payload = payload, seq = 0)
         }
 
@@ -88,7 +92,9 @@ class SyncLedger @Inject constructor(
         if (tombstones + pending > 0) Log.i(TAG, "Pruned $tombstones tombstones and $pending pending states")
     }
 
-    private companion object {
-        const val TAG = "SyncLedger"
+    companion object {
+        /** The time of a state that existed before the first sync and has no time of its own: older than any change. */
+        const val UNKNOWN_AGE = 0L
+        private const val TAG = "SyncLedger"
     }
 }

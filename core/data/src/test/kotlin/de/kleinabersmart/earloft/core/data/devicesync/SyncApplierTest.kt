@@ -161,6 +161,8 @@ class SyncApplierTest {
     @Test
     fun `an older state loses, a removal only counts after the first exchange`() = runTest {
         val url = "https://example.org/feed.xml"
+        // Synced before; the subscription is a change of its own (not a state of unknown age from before the first sync).
+        ledger.refreshLocked(now = 100)
         actions.subscribe(url)
         val feedId = db.podcastDao().feedByUrl(url)!!.feedId
         ledger.refreshLocked(now = 1_000)

@@ -121,6 +121,7 @@ class DeviceSyncViewModel @Inject constructor(
 
     fun checkOtherDevices() {
         viewModelScope.launch {
+            if (settings.currentGpodder() == null) return@launch
             otherFeeds.value = quietly("Other devices not read") { connection.otherDevicesFeeds() }
         }
     }
