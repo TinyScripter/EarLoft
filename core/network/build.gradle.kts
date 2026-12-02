@@ -11,7 +11,11 @@ val localProperties = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
 }
 
-fun localString(name: String): String = "\"${localProperties.getProperty(name).orEmpty().trim()}\""
+/** A Java string literal for BuildConfig: a quote or backslash in a key would break the build or change the key. */
+fun localString(name: String): String {
+    val value = localProperties.getProperty(name).orEmpty().trim()
+    return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+}
 
 android {
     namespace = "de.kleinabersmart.earloft.core.network"

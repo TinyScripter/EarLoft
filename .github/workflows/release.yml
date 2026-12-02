@@ -58,8 +58,10 @@ jobs:
           # The tag names the version that gradle.properties builds: a tag on the wrong commit would give APKs of another version
           # under this tag's name. Every Play listing (phone, watch) needs release notes for the version code (fastlane lane "internal").
           prop() { sed -n "s/^$1=//p" gradle.properties | head -1 | tr -d '[:space:]'; }
-          major=$(prop VERSION_MAJOR); minor=$(prop VERSION_MINOR); patch=$(prop VERSION_PATCH)
-          type=$(prop VERSION_TYPE); build=$(prop VERSION_BUILD_NUM)
+          # Read as Gradle does (AppVersion.parse): numbers in base 10 ("08" is 8, not an invalid octal), the type in any case.
+          num() { local value; value=$(prop "$1"); echo $((10#${value:-0})); }
+          major=$(num VERSION_MAJOR); minor=$(num VERSION_MINOR); patch=$(num VERSION_PATCH)
+          type=$(prop VERSION_TYPE | tr '[:upper:]' '[:lower:]'); build=$(num VERSION_BUILD_NUM)
           case "$type" in
             beta) expected="v$major.$minor.$patch-beta.$build"; build_code=$build ;;
             rc) expected="v$major.$minor.$patch-rc.$build"; build_code=$((89 + build)) ;;
@@ -95,10 +97,11 @@ jobs:
             echo "The secrets PODCASTINDEX_KEY and PODCASTINDEX_SECRET are missing."
             exit 1
           fi
-          # Read by core/network/build.gradle.kts; local.properties is not part of the repository.
+          # Read by core/network/build.gradle.kts; local.properties is not part of the repository. A backslash is doubled: the
+          # properties format would read it as an escape and change the key.
           {
-            echo "podcastindex.key=$PODCASTINDEX_KEY"
-            echo "podcastindex.secret=$PODCASTINDEX_SECRET"
+            echo "podcastindex.key=${PODCASTINDEX_KEY//\\/\\\\}"
+            echo "podcastindex.secret=${PODCASTINDEX_SECRET//\\/\\\\}"
           } > local.properties
 
       - name: Signing key
