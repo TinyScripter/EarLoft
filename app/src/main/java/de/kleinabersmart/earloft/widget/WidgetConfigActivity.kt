@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import de.kleinabersmart.earloft.dropUnreadableExtras
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -56,6 +57,12 @@ import de.kleinabersmart.earloft.ui.theme.ThemeSettings
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** The widget ID of an intent from the launcher; also of a foreign one whose other extras can't be read. */
+internal fun Intent.appWidgetIdOrInvalid(): Int {
+    dropUnreadableExtras()
+    return getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+}
+
 /**
  * Settings of a widget when it is added and later via the launcher's "Customize widget" (note 8.14): sections and
  * colors ([WidgetConfig]). Back or "Cancel" while adding removes the widget again (that is what Android expects).
@@ -67,10 +74,12 @@ class WidgetConfigActivity : ComponentActivity() {
     @Inject lateinit var spokenSettings: SpokenSettings
 
     private val appWidgetId: Int
-        get() = intent?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
-            ?: AppWidgetManager.INVALID_APPWIDGET_ID
+        get() = intent?.appWidgetIdOrInvalid() ?: AppWidgetManager.INVALID_APPWIDGET_ID
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Exported: any app can start this with extras of a class we don't know. Below API 33 reading the widget ID unpacks all of
+        // them and throws, and the crash takes the playback service in the same process down (review6 X58, like P39 for MainActivity).
+        intent?.dropUnreadableExtras()
         super.onCreate(savedInstanceState)
         setResult(RESULT_CANCELED, result())
         // The activity is exported (the launcher starts it): a foreign or invalid ID made Glance throw, and the

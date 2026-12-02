@@ -5,6 +5,9 @@ import android.content.Intent
 import android.content.IntentSender
 import android.util.Log
 import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -127,6 +130,18 @@ class DeviceSyncViewModel @Inject constructor(
 
     val deviceCaption: String get() = connection.deviceCaption
 
+    /**
+     * The password typed into the connect form. Only here in memory: in the form's `rememberSaveable` it would go into the saved
+     * instance state, a plain bundle that is handed to the system (review6 X30, like [ServerFormViewModel]). It survives turning the
+     * screen, not the end of the process.
+     */
+    var connectPassword by mutableStateOf("")
+        private set
+
+    fun onConnectPasswordChange(value: String) {
+        connectPassword = value
+    }
+
     /** Exchanges right away; in the app scope, so leaving the page doesn't stop it. */
     fun syncNow() {
         if (deviceSync.running.value) return
@@ -172,6 +187,7 @@ class DeviceSyncViewModel @Inject constructor(
             _connectState.value = try {
                 val url = if (kind == GpodderKind.GPODDER_NET) GpodderConnection.GPODDER_NET else address
                 connection.connect(kind.dialect, url, username, password)
+                connectPassword = ""
                 syncNow()
                 GpodderConnectState.Connected
             } catch (e: CancellationException) {

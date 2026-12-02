@@ -24,6 +24,9 @@ class SubsonicAuthInterceptor @Inject constructor(
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val original = chain.request()
+        // The request brings a login of its own (gpodder or Nextcloud on the same host as the music server): not for this server, and
+        // the parameters would show up in the access logs (review6 X24). Like the interceptors of Jellyfin, Audiobookshelf and feeds.
+        if (original.header("Authorization") != null) return chain.proceed(original)
         val credentials = original.tag(SubsonicServer::class.java)?.takeIf { original.url.acceptsCredentialsOf(it.baseUrl) }?.credentials
             ?: registry.forUrl(original.url)?.credentials
             ?: return chain.proceed(original)

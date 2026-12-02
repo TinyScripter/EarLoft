@@ -87,6 +87,29 @@ class SubsonicApiTest {
     }
 
     @Test
+    fun `a request that brings its own login to the host of a server doesn't get the server's credentials`() {
+        // A sync server (gpodder, Nextcloud) under another path of the same host: its Basic login is its own, and the query
+        // parameters would end up in the access logs of the proxy and in every URL (review6 X24).
+        registry.register(server.copy(baseUrl = mockServer.url("/")))
+        mockServer.enqueue(MockResponse.Builder().body("x").build())
+        mockServer.enqueue(MockResponse.Builder().body("x").build())
+
+        client.newCall(
+            Request.Builder().url(mockServer.url("/nextcloud/index.php/apps/gpoddersync/subscriptions"))
+                .header("Authorization", "Basic dXNlcjpwdw==").build(),
+        ).execute().close()
+        val own = mockServer.takeRequest()
+        assertNull(own.url.queryParameter("u"))
+        assertNull(own.url.queryParameter("t"))
+        assertNull(own.url.queryParameter("s"))
+        assertEquals("Basic dXNlcjpwdw==", own.headers["Authorization"])
+
+        // Without a login of its own the same request still gets the credentials of the server.
+        client.newCall(Request.Builder().url(mockServer.url("/rest/getCoverArt")).build()).execute().close()
+        assertEquals("kal", mockServer.takeRequest().url.queryParameter("u"))
+    }
+
+    @Test
     fun `api key replaces username and token`() = runTest {
         mockServer.enqueue(json("ping"))
 

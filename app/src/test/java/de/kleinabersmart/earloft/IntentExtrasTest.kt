@@ -1,6 +1,8 @@
 package de.kleinabersmart.earloft
 
 import android.app.Application
+import android.appwidget.AppWidgetManager
+import de.kleinabersmart.earloft.widget.appWidgetIdOrInvalid
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -64,6 +66,26 @@ class IntentExtrasTest {
 
         assertEquals("link", forwarded.getStringExtra(Intent.EXTRA_TEXT))
         assertNotNull(forwarded.getStringExtra(EXTRA_LAUNCH_ID))
+    }
+
+    @Test
+    fun `the widget ID of a foreign intent with an extra of an unknown class is invalid instead of a crash`() {
+        val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE).apply {
+            replaceExtras(packed(Bundle().apply { putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, 7); putParcelable("foreign", Unreadable()) }))
+        }
+        // Without dropping them first, the read of the ID throws (as on a device below API 33).
+        assertThrows(RuntimeException::class.java) { Intent(intent).getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0) }
+
+        assertEquals(AppWidgetManager.INVALID_APPWIDGET_ID, intent.appWidgetIdOrInvalid())
+    }
+
+    @Test
+    fun `the widget ID of the launcher is read`() {
+        val intent = Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE).apply {
+            replaceExtras(packed(Bundle().apply { putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, 7) }))
+        }
+
+        assertEquals(7, intent.appWidgetIdOrInvalid())
     }
 
     @Test

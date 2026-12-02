@@ -407,7 +407,8 @@ fun GpodderConnectScreen(
     var kind by rememberSaveable { mutableStateOf(GpodderKind.GPODDER_NET) }
     var address by rememberSaveable { mutableStateOf("") }
     var username by rememberSaveable { mutableStateOf("") }
-    var password by rememberSaveable { mutableStateOf("") }
+    // Not saveable: the saved instance state is a plain bundle (review6 X30).
+    val password = viewModel.connectPassword
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
     var allowHttp by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(connectState) {
@@ -473,7 +474,7 @@ fun GpodderConnectScreen(
             )
             OutlinedTextField(
                 value = password,
-                onValueChange = { password = it },
+                onValueChange = viewModel::onConnectPasswordChange,
                 label = {
                     Text(stringResource(if (kind == GpodderKind.NEXTCLOUD) R.string.device_sync_app_password else R.string.device_sync_password))
                 },
