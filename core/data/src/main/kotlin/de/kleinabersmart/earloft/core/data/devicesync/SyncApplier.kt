@@ -92,11 +92,12 @@ class SyncApplier @Inject constructor(
      * During the first exchange of a channel a tombstone of another device is passed over. Left alone, it would win as soon as the
      * other device writes its file again (the state here is older than the removal), and the first exchange would only have delayed
      * the removal. So what exists here and stands against a tombstone gets a time just after it and wins on every device for good
-     * (`sync_konzept.md` D4: what exists on one device is kept).
+     * (`sync_konzept.md` D4: what exists on one device is kept). Only for subscriptions and books from ARD Sounds
+     * ([SyncKind.outlastsRemovals]).
      */
     private suspend fun outlastTombstones(remote: List<SyncRecord>) {
         val bumped = remote.groupBy { it.id }.mapNotNull { (id, versions) ->
-            if (versions.any { !it.deleted }) return@mapNotNull null
+            if (!id.kind.outlastsRemovals || versions.any { !it.deleted }) return@mapNotNull null
             val tombstoneAt = versions.maxOf { it.changedAt }
             val local = dao.record(id.kind.name, id.key) ?: return@mapNotNull null
             if (local.deleted || local.pending || local.changedAt > tombstoneAt) return@mapNotNull null

@@ -42,6 +42,14 @@ enum class SyncKind {
      */
     val removedWhenAbsent: Boolean get() = this == FEED || this == STAR || this == BOOKMARK || this == ARD_BOOK || this == LISTENING
 
+    /**
+     * Whether a state here outlasts a removal of another device passed over in the first exchange (`sync_konzept.md` D4, review6
+     * X1). Only for what downloads, episodes and progress hang on: a subscription and a book from ARD Sounds. A star, a bookmark
+     * or a listening share here that is older than the removal is a stale copy; the removal is the newer decision and wins with
+     * the next exchange. Otherwise a device turning the sync on again would undo a reset of the statistics (review6 XN19).
+     */
+    val outlastsRemovals: Boolean get() = this == FEED || this == ARD_BOOK
+
     companion object {
         fun of(name: String): SyncKind? = entries.firstOrNull { it.name == name }
     }

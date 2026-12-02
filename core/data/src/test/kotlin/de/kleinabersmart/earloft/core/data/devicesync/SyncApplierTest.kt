@@ -230,6 +230,24 @@ class SyncApplierTest {
     }
 
     @Test
+    fun `a stale star does not outlast a removal passed over in the first exchange`() = runTest {
+        val url = "https://example.org/feed.xml"
+        actions.subscribe(url)
+        val episode = book(db.podcastDao().feedByUrl(url)!!.feedId, "a")
+        db.podcastDao().setStarredAt(episode, 100)
+        ledger.refreshLocked(now = 1_000)
+        val star = SyncRecord(SyncKind.STAR, item(url, "a"), 5_000, true, "other", null)
+
+        applier.adopt(listOf(star), applyDeletions = false)
+        assertEquals(100L, db.deviceSyncDao().record(SyncKind.STAR.name, star.key)!!.changedAt)
+        assertEquals(100L, db.bookDao().book(episode)!!.starredAt)
+
+        // The removal is the newer decision: it goes through with the next exchange.
+        applier.adopt(listOf(star), applyDeletions = true)
+        assertNull(db.bookDao().book(episode)!!.starredAt)
+    }
+
+    @Test
     fun `a moved subscription follows instead of ending and starting anew`() = runTest {
         val old = "http://example.org/old.xml"
         val new = "https://example.org/new.xml"

@@ -326,6 +326,41 @@ class DriveChannelTest {
     }
 
     @Test
+    fun `a reset of the statistics stays when another device turns the sync on again`() = runTest {
+        phone.listen("https://a.org/feed", "guid-1", 30 * MINUTE, at = System.currentTimeMillis() - 60_000)
+        tablet.listen("https://b.org/feed", "guid-9", 20 * MINUTE, at = System.currentTimeMillis() - 60_000)
+        tablet.connection.enable()
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+        phone.engine.run(phone.channel)
+        assertEquals(50 * MINUTE, tablet.totalMs())
+
+        // The tablet turns the sync off and keeps its copies; meanwhile the phone resets the statistics.
+        tablet.connection.disable(deleteOwnFile = false)
+        // Both devices share one settings file here: the phone stays on, the tablet just doesn't run.
+        phone.settings.setDriveEnabled(true)
+        phone.db.statsDao().clear(BookKind.EPISODE)
+        phone.engine.run(phone.channel)
+        assertEquals(0L, phone.totalMs())
+        assertTrue(phone.db.deviceSyncDao().records().filter { it.kind == SyncKind.LISTENING.name }.all { it.deleted })
+
+        tablet.connection.enable()
+        repeat(2) {
+            tablet.engine.run(tablet.channel)
+            phone.engine.run(phone.channel)
+        }
+        assertEquals(0L, phone.totalMs())
+
+        // The stale copies on the tablet go once the phone writes its file again.
+        phone.db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "q", url = "https://q.org/feed", title = "Q"))
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+        phone.engine.run(phone.channel)
+        assertEquals(0L, tablet.totalMs())
+        assertEquals(0L, phone.totalMs())
+    }
+
+    @Test
     fun `a device joining later keeps its subscription against an old removal and brings it back`() = runTest {
         phone.db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "p", url = "https://a.org/feed", title = "A"))
         phone.engine.run(phone.channel)
