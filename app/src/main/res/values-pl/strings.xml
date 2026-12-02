@@ -1519,6 +1519,7 @@
     <string name="shelf_played_earlier">Wcześniej</string>
     <string name="shelf_played_never">Nigdy nie odtwarzane</string>
     <string name="shelf_play">Odtwórz: %1$s</string>
+    <string name="action_pause_title">Wstrzymaj: %1$s</string>
     <string name="color_red">Czerwony</string>
     <string name="color_orange">Pomarańczowy</string>
     <string name="color_yellow">Żółty</string>

@@ -28,19 +28,29 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 
-/** Round play (with [playing] pause) button sitting at the bottom right of a cover; it is aligned via the [Modifier]. */
+/**
+ * Round play (with [playing] pause) button sitting at the bottom right of a cover; it is aligned via the [Modifier]. With [title]
+ * (an album) it says what it plays: TalkBack otherwise read the same "Play, button" on every tile (review6 X76).
+ */
 @Composable
 fun PlayPauseButton(
     playing: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     @StringRes playDescription: Int = R.string.action_play,
+    title: String? = null,
 ) {
     FilledTonalIconButton(onClick = onClick, modifier = modifier.size(36.dp)) {
         if (playing) {
-            Icon(painterResource(DesignR.drawable.ic_pause), contentDescription = stringResource(R.string.action_pause))
+            Icon(
+                painterResource(DesignR.drawable.ic_pause),
+                contentDescription = if (title == null) stringResource(R.string.action_pause) else stringResource(R.string.action_pause_title, title),
+            )
         } else {
-            Icon(painterResource(DesignR.drawable.ic_play), contentDescription = stringResource(playDescription))
+            Icon(
+                painterResource(DesignR.drawable.ic_play),
+                contentDescription = if (title == null) stringResource(playDescription) else stringResource(R.string.shelf_play, title),
+            )
         }
     }
 }

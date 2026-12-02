@@ -1397,6 +1397,7 @@
     <string name="shelf_played_earlier">Earlier</string>
     <string name="shelf_played_never">Never played</string>
     <string name="shelf_play">Play %1$s</string>
+    <string name="action_pause_title">Pause %1$s</string>
     <string name="color_red">Red</string>
     <string name="color_orange">Orange</string>
     <string name="color_yellow">Yellow</string>

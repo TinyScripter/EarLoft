@@ -271,7 +271,7 @@ private fun QueueCard(entry: QueueEntry, onClick: () -> Unit, modifier: Modifier
     ) {
         Box {
             AlbumArt(albumId = entry.albumId, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
-            if (isCurrent) PlayPauseButton(playing, onClick, Modifier.align(Alignment.BottomEnd).padding(6.dp))
+            if (isCurrent) PlayPauseButton(playing, onClick, Modifier.align(Alignment.BottomEnd).padding(6.dp), title = entry.title)
         }
         Spacer(Modifier.height(8.dp))
         Text(entry.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)

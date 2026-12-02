@@ -1385,6 +1385,7 @@
     <string name="shelf_played_earlier">Aiemmin</string>
     <string name="shelf_played_never">Ei koskaan kuunneltu</string>
     <string name="shelf_play">Toista %1$s</string>
+    <string name="action_pause_title">Keskeytä %1$s</string>
     <string name="color_red">Punainen</string>
     <string name="color_orange">Oranssi</string>
     <string name="color_yellow">Keltainen</string>

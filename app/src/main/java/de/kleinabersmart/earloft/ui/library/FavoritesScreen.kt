@@ -19,6 +19,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
+import de.kleinabersmart.earloft.ui.player.ShowMiniPlayerOnPageChange
 import de.kleinabersmart.earloft.ui.components.LoadableList
 import de.kleinabersmart.earloft.ui.components.WatchStatusText
 import de.kleinabersmart.earloft.ui.components.WatchToggleButton
@@ -69,6 +70,8 @@ fun FavoritesScreen(
                 ) { TabLabel(stringResource(tab.label)) }
             }
         }
+        // Scrolled down on one tab, the mini player comes back on the next (review6 X70, like the library).
+        ShowMiniPlayerOnPageChange(pagerState.currentPage)
         HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth(), key = { it }) { page ->
             when (FavoritesTab.entries[page]) {
                 FavoritesTab.SONGS -> LoadableList(songs, stringResource(R.string.favorites_empty)) {

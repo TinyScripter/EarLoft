@@ -1385,6 +1385,7 @@
     <string name="shelf_played_earlier">Tidligere</string>
     <string name="shelf_played_never">Aldri spilt</string>
     <string name="shelf_play">Spill av %1$s</string>
+    <string name="action_pause_title">Sett %1$s på pause</string>
     <string name="color_red">Rød</string>
     <string name="color_orange">Oransje</string>
     <string name="color_yellow">Gul</string>

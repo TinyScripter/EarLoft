@@ -303,7 +303,7 @@ fun ArtistListItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var menu by remember { mutableStateOf(false) }
+    var menu by rememberSaveable { mutableStateOf(false) }
     Box(modifier) {
         ListItem(
             headlineContent = { Text(artist.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -358,7 +358,7 @@ fun AlbumListItem(
     /** The year after the artist ("Artist · 1987"), if known. */
     withYear: Boolean = false,
 ) {
-    var menu by remember { mutableStateOf(false) }
+    var menu by rememberSaveable { mutableStateOf(false) }
     val mark = LocalOfflineController.current?.albumMarkOf(album.id)
     val supporting = album.year?.takeIf { withYear }?.let { "${album.artist} · $it" } ?: album.artist
     Box(modifier) {
@@ -370,7 +370,7 @@ fun AlbumListItem(
             },
             trailingContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (onPlay != null) PlayPauseButton(playing, onPlay)
+                    if (onPlay != null) PlayPauseButton(playing, onPlay, title = album.title)
                     MoreButton { menu = true }
                 }
             },
@@ -398,7 +398,7 @@ fun AlbumCard(
     playing: Boolean = false,
     contentPadding: Dp = 4.dp,
 ) {
-    var menu by remember { mutableStateOf(false) }
+    var menu by rememberSaveable { mutableStateOf(false) }
     val mark = LocalOfflineController.current?.albumMarkOf(album.id)
     Column(
         modifier = modifier
@@ -416,7 +416,7 @@ fun AlbumCard(
             AlbumArt(albumId = album.id, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
             OfflineBadge(mark, Modifier.align(Alignment.BottomStart).padding(6.dp))
             if (onPlay != null) {
-                PlayPauseButton(playing, onPlay, Modifier.align(Alignment.BottomEnd).padding(6.dp))
+                PlayPauseButton(playing, onPlay, Modifier.align(Alignment.BottomEnd).padding(6.dp), title = album.title)
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -444,7 +444,7 @@ fun ArtistCard(
     modifier: Modifier = Modifier,
     width: Dp = 120.dp,
 ) {
-    var menu by remember { mutableStateOf(false) }
+    var menu by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier = modifier
             .width(width)

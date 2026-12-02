@@ -44,6 +44,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -315,7 +316,9 @@ private fun CrateStack(
     val labelColor by animateColorAsState(seed?.let { Color(it) } ?: MaterialTheme.colorScheme.primaryContainer, label = "discLabel")
     val first by remember { derivedStateOf { floor(position.value).toInt().coerceAtLeast(0) } }
 
-    BoxWithConstraints(modifier.padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.BottomCenter) {
+    // Clipped: with too little height the sleeve stays at its minimum, and the edges behind must not reach (and take taps) over the
+    // chips above (review6 X75).
+    BoxWithConstraints(modifier.clipToBounds().padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.BottomCenter) {
         // The sleeve, the record beside it and the edges above it must fit.
         val rise = EDGE_STEP * BEHIND
         val sleeve = min(min(maxWidth / (1f + DISC_OUT), (maxHeight - rise) / (1f + DEPTH_SCALE * BEHIND)), MAX_SLEEVE)
@@ -332,7 +335,7 @@ private fun CrateStack(
             key(album.id) {
                 val isFront = index == frontIndex && settled
                 val depth = { index - position.value }
-                var menu by remember { mutableStateOf(false) }
+                var menu by rememberSaveable { mutableStateOf(false) }
                 Box(
                     Modifier
                         .size(sleeve)
@@ -442,7 +445,7 @@ internal fun FrontAlbumDetails(
     modifier: Modifier = Modifier,
     reserveTwoTitleLines: Boolean = false,
 ) {
-    var menu by remember { mutableStateOf(false) }
+    var menu by rememberSaveable { mutableStateOf(false) }
     Column(modifier.padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(contentAlignment = Alignment.BottomCenter) {
             // An empty text of two lines holds the height in the current font scale.
@@ -479,7 +482,7 @@ internal fun FrontAlbumDetails(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PlayPauseButton(playing, onPlay, Modifier.size(48.dp))
+            PlayPauseButton(playing, onPlay, Modifier.size(48.dp), title = album.title)
             if (count > 1) {
                 IconButton(onClick = onRandom) {
                     Icon(painterResource(DesignR.drawable.ic_casino), contentDescription = stringResource(R.string.album_random))

@@ -85,6 +85,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import de.kleinabersmart.earloft.ui.player.ShowMiniPlayerOnPageChange
 import de.kleinabersmart.earloft.ui.player.LocalMiniPlayerScrollHide
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -317,6 +318,7 @@ private fun SpokenModeScaffold(
                 // their state (tab, scroll position).
                 // The last enabled area can't be hidden; then an empty area doesn't offer it.
                 CompositionLocalProvider(LocalOpenAreaSettings provides onOpenAreaSettings.takeIf { pages.size > 1 }) {
+                    ShowMiniPlayerOnPageChange(pagerState.currentPage)
                     HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize(), key = { pages[it].ordinal }) { page ->
                         // Inside pull-to-refresh: the mini player sees a list pushed against its start before the refresh takes it.
                         Box(Modifier.fillMaxSize().nestedScroll(handoff).nestedScroll(LocalMiniPlayerScrollHide.current)) {

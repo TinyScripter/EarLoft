@@ -351,7 +351,7 @@ private fun FailedRow(count: Int, onRetry: () -> Unit) {
 @Composable
 private fun DownloadedAlbumRow(album: DownloadedAlbum, onClick: () -> Unit, onRemove: () -> Unit) {
     // Long press: the album menu, as everywhere else an album appears.
-    var menu by remember { mutableStateOf(false) }
+    var menu by rememberSaveable { mutableStateOf(false) }
     Box {
     if (menu) AlbumMenu(album.album, onDismiss = { menu = false })
     ListItem(

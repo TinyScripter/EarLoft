@@ -66,6 +66,7 @@ import de.kleinabersmart.earloft.ui.components.gridContentPadding
 import de.kleinabersmart.earloft.ui.components.groupedItems
 import de.kleinabersmart.earloft.ui.player.LocalMiniPlayerScrollHide
 import de.kleinabersmart.earloft.ui.player.ShowMiniPlayerOnPageChange
+import androidx.compose.ui.platform.LocalDensity
 import de.kleinabersmart.earloft.ui.spoken.LocalAppHeaderCollapsed
 import de.kleinabersmart.earloft.ui.spoken.ShowStartOnNewFront
 import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbarHeight
@@ -73,6 +74,9 @@ import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 
 /** Below this height the record crate and the carousel show the list instead: chips, cover and details wouldn't fit. */
 private val SINGLE_ALBUM_MIN_HEIGHT = 400.dp
+
+/** About the height of the lines below the cover at font scale 1; a larger font needs that much more (review6 X75). */
+private val DETAILS_TEXT_HEIGHT = 80.dp
 
 /** Back from a scrolled list only with this much more: about the collapsed app header and the hidden mini player. */
 private val LIST_HYSTERESIS = 160.dp
@@ -85,9 +89,13 @@ private val LIST_HYSTERESIS = 160.dp
  * lasts ([scrolledAway]) it needs [LIST_HYSTERESIS] more to go back, or the two kept swapping mid-scroll (review4 T56). A list at
  * rest has the crate's height, so there the plain bound decides: the crate comes back once a mini player that pushed it to the list
  * goes again.
+ *
+ * With a large font ([fontScale]) the details take more of the height; without room for them, the crate squeezed the sleeve to its
+ * minimum and the sleeves behind reached over the chips.
  */
-internal fun singleAlbumAsList(height: Dp, snackbar: Dp, asList: Boolean, scrolledAway: Boolean): Boolean =
-    height + snackbar < SINGLE_ALBUM_MIN_HEIGHT + if (asList && scrolledAway) LIST_HYSTERESIS else 0.dp
+internal fun singleAlbumAsList(height: Dp, snackbar: Dp, asList: Boolean, scrolledAway: Boolean, fontScale: Float = 1f): Boolean =
+    height + snackbar < SINGLE_ALBUM_MIN_HEIGHT + DETAILS_TEXT_HEIGHT * (fontScale - 1f).coerceAtLeast(0f) +
+        if (asList && scrolledAway) LIST_HYSTERESIS else 0.dp
 
 /** Whether the crate or carousel currently shows the list instead (see [LIST_HYSTERESIS]); read and written while composing. */
 private class SingleAlbumLayout(var asList: Boolean = false)
@@ -154,7 +162,7 @@ fun AlbumBrowser(
             val snackbar by LocalSnackbarHeight.current
             val headerCollapsed by LocalAppHeaderCollapsed.current
             val scrolledAway = headerCollapsed || LocalMiniPlayerScrollHide.current.hidden
-            layout.asList = singleAlbumAsList(maxHeight, snackbar, layout.asList, scrolledAway)
+            layout.asList = singleAlbumAsList(maxHeight, snackbar, layout.asList, scrolledAway, LocalDensity.current.fontScale)
             when {
                 layout.asList -> AlbumRowList(
                     albums, onAlbumClick, scrollLabel, header, pinHeader, resetKey, playingAlbumId, playControl::playOrPauseAlbum,
@@ -334,7 +342,7 @@ private fun AlbumTileGrid(
 /** Only the cover (with the download mark), for the cover wall; TalkBack reads title and artist, long press opens the menu. */
 @Composable
 private fun AlbumCoverTile(album: Album, onClick: () -> Unit) {
-    var menu by remember { mutableStateOf(false) }
+    var menu by rememberSaveable { mutableStateOf(false) }
     val shape = MaterialTheme.shapes.small
     Box(
         Modifier

@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.spoken
 
+import de.kleinabersmart.earloft.ui.player.ShowMiniPlayerOnPageChange
 import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
@@ -386,6 +387,7 @@ fun PodcastLibraryScreen(
                 ) { TabLabel(stringResource(tab.label)) }
             }
         }
+        ShowMiniPlayerOnPageChange(pagerState.currentPage)
         HorizontalPager(
             state = pagerState,
             modifier = Modifier

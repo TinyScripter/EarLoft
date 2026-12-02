@@ -187,7 +187,11 @@ fun LibraryScreen(
                 // The header row is always there (empty if need be): if it only appeared with the first favorite, the grid would
                 // keep the first tile anchored and push the chips out of view at the top.
                 LibraryTab.ALBUMS -> LoadableList(albums, empty) { all ->
-                    val shown = albumsOfDecades.valueOrNull ?: all
+                    val shown = albumsOfDecades.shownOr(all)
+                    if (shown == null) {
+                        LoadingIndicator()
+                        return@LoadableList
+                    }
                     val favorites = favoritesChip(FavoritesChip.ALBUMS, favoriteAlbumIds)
                     AlbumBrowser(
                         albums = shown,
@@ -216,7 +220,11 @@ fun LibraryScreen(
                     )
                 }
                 LibraryTab.ARTISTS -> LoadableList(artists, empty) { all ->
-                    val shown = artistsShown.valueOrNull ?: all
+                    val shown = artistsShown.shownOr(all)
+                    if (shown == null) {
+                        LoadingIndicator()
+                        return@LoadableList
+                    }
                     val favorites = favoritesChip(FavoritesChip.ARTISTS, favoriteArtistIds)
                     ArtistGrid(
                         artists = shown,
@@ -239,8 +247,13 @@ fun LibraryScreen(
                 LibraryTab.SONGS -> LoadableList(songs, empty) { all ->
                     // The "Favorites" chip as on albums and artists (the song itself carries whether it is a favorite).
                     val favorites = favoritesChip(FavoritesChip.SONGS, if (favoriteCount > 0) setOf(0L) else emptySet())
+                    val shown = songsShown.shownOr(all)
+                    if (shown == null) {
+                        LoadingIndicator()
+                        return@LoadableList
+                    }
                     SongList(
-                        songs = songsShown.valueOrNull ?: all,
+                        songs = shown,
                         onSongClick = viewModel::playSongs,
                         onShuffle = viewModel::shuffleSongs,
                         actions = viewModel,
@@ -266,7 +279,11 @@ fun LibraryScreen(
                     },
                 ) { genreList ->
                     LoadableList(albums, empty) { all ->
-                        val shown = albumsOfGenres.valueOrNull ?: all
+                        val shown = albumsOfGenres.shownOr(all)
+                        if (shown == null) {
+                            LoadingIndicator()
+                            return@LoadableList
+                        }
                         AlbumBrowser(
                             albums = shown,
                             onAlbumClick = onAlbumClick,
@@ -307,6 +324,16 @@ fun LibraryScreen(
             }
         }
     }
+}
+
+/**
+ * The filtered list; `null` while the filter is not known yet: showing [all] then made the grid lose its place, and "Play" in the
+ * filter header played everything (review6 X71). [all] if filtering failed.
+ */
+private fun <T> LoadState<List<T>>.shownOr(all: List<T>): List<T>? = when (this) {
+    is LoadState.Ready -> value
+    LoadState.Loading -> null
+    else -> all
 }
 
 @Composable
@@ -376,7 +403,7 @@ private fun PlaylistList(
                 }
                 playlists.forEach { playlist ->
                     row(playlist.id) {
-                        var menu by remember { mutableStateOf(false) }
+                        var menu by rememberSaveable { mutableStateOf(false) }
                         Box {
                             ListItem(
                                 headlineContent = { Text(playlist.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -572,7 +599,7 @@ internal fun ArtistGrid(
         ) {
             if (inlineHeader != null) fullWidthItem("header", inlineHeader)
             items(artists, key = { it.id }) { artist ->
-                var menu by remember { mutableStateOf(false) }
+                var menu by rememberSaveable { mutableStateOf(false) }
                 Column(
                     Modifier
                         .gridTile(MaterialTheme.colorScheme.surfaceContainer)

@@ -1519,6 +1519,7 @@
     <string name="shelf_played_earlier">Dříve</string>
     <string name="shelf_played_never">Nikdy nepřehráno</string>
     <string name="shelf_play">Přehrát %1$s</string>
+    <string name="action_pause_title">Pozastavit %1$s</string>
     <string name="color_red">Červená</string>
     <string name="color_orange">Oranžová</string>
     <string name="color_yellow">Žlutá</string>

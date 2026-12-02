@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import coil3.SingletonImageLoader
 import de.kleinabersmart.earloft.core.data.podcast.DatabaseReader
 import de.kleinabersmart.earloft.core.data.podcast.DatabaseExportResult
 import de.kleinabersmart.earloft.core.data.podcast.DatabaseImporter
@@ -524,6 +525,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             artworkSettings.setArtistImages(enabled)
             artworkRepository.clearDisabledOnlineImages()
+            forgetImagesInMemory()
         }
     }
 
@@ -531,7 +533,16 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             artworkSettings.setAlbumCovers(enabled)
             artworkRepository.clearDisabledOnlineImages()
+            forgetImagesInMemory()
         }
+    }
+
+    /**
+     * Coil keeps decoded images in memory by their address: switched-off artist images and online covers would stay on screen until
+     * the process ends (review6 X77). Switching on needs it too, for the placeholders cached meanwhile.
+     */
+    private fun forgetImagesInMemory() {
+        SingletonImageLoader.get(context).memoryCache?.clear()
     }
 
     /** The repository forgets the texts that may change as a result. */
@@ -544,6 +555,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             artworkSettings.setAuthorImages(enabled)
             if (!enabled) authorImages.clearOnlineImages()
+            forgetImagesInMemory()
         }
     }
 

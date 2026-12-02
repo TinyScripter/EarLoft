@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.ui.spoken
 
 import de.kleinabersmart.earloft.ui.library.TabLabel
+import de.kleinabersmart.earloft.ui.player.ShowMiniPlayerOnPageChange
 import de.kleinabersmart.earloft.ui.components.TwoColumnMinWidth
 import de.kleinabersmart.earloft.ui.components.readableWidth
 import de.kleinabersmart.earloft.ui.components.ScrollToTopEffect
@@ -336,6 +337,7 @@ fun SpokenLibraryScreen(
                         ) { TabLabel(stringResource(tab.label)) }
                     }
                 }
+                ShowMiniPlayerOnPageChange(pagerState.currentPage)
                 HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth(), key = { it }) { page ->
                     when (BookTab.entries[page]) {
                         BookTab.ALL -> {

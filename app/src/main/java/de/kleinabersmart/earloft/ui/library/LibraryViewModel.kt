@@ -130,17 +130,22 @@ class LibraryViewModel @Inject constructor(
 
     /** The albums (in their sort order) from the selected decades. */
     val albumsOfDecades: StateFlow<LoadState<List<Album>>> =
-        combine(albums, selectedDecades.map { it.orEmpty() }, favoritesOnly, loadedFavoriteAlbumIds) { state, chosen, favoritesOnly, favorites ->
+        combine(albums, selectedDecades, favoritesOnly, loadedFavoriteAlbumIds) { state, selected, favoritesOnly, favorites ->
             if (FavoritesChip.ALBUMS in favoritesOnly && favorites == null) return@combine LoadState.Loading
+            // With a chip chosen before the process ended: not the unfiltered list until the decades are known (review6 X71).
+            if (selected == null && chosenDecades.value.isNotEmpty()) return@combine LoadState.Loading
+            val chosen = selected.orEmpty()
             state.filterAlbums(chosen.isNotEmpty()) { album -> album.year?.takeIf { it >= 1000 }?.let { it / 10 * 10 in chosen } == true }
                 .filterAlbums(FavoritesChip.ALBUMS in favoritesOnly) { it.id in favorites.orEmpty() }
         }.stateInViewModel(LoadState.Loading)
 
     /** The albums (in their sort order) with at least one song from the selected genres. */
     val albumsOfGenres: StateFlow<LoadState<List<Album>>> =
-        combine(albums, selectedGenres.map { it.orEmpty() }, libraryRepository.albumGenreKeys(), favoritesOnly, loadedFavoriteAlbumIds) {
-                state, chosen, genresOf, favoritesOnly, favorites ->
+        combine(albums, selectedGenres, libraryRepository.albumGenreKeys(), favoritesOnly, loadedFavoriteAlbumIds) {
+                state, selected, genresOf, favoritesOnly, favorites ->
             if (FavoritesChip.GENRES in favoritesOnly && favorites == null) return@combine LoadState.Loading
+            if (selected == null && chosenGenres.value.isNotEmpty()) return@combine LoadState.Loading
+            val chosen = selected.orEmpty()
             state.filterAlbums(chosen.isNotEmpty()) { album -> genresOf[album.id]?.any { it in chosen } == true }
                 .filterAlbums(FavoritesChip.GENRES in favoritesOnly) { it.id in favorites.orEmpty() }
         }.stateInViewModel(LoadState.Loading)
