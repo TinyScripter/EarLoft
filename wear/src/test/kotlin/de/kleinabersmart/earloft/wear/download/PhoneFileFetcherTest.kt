@@ -269,6 +269,34 @@ class PhoneFileFetcherTest {
     }
 
     @Test
+    fun `an episode or book file removed during the transfer stops it and leaves nothing behind`() = runTest {
+        // review6 X79: the transfer used to run to the end, for a file that was then thrown away.
+        val episode = spoken(BookKind.EPISODE)
+        val book = db.bookDao().upsertBook(
+            BookEntity(serverId = "abs-1", kind = BookKind.BOOK, remoteId = "item-2", title = "Book", normTitle = "book", author = "", durationMs = 1_000, detailsLoaded = true),
+        )
+        db.bookDao().replaceDetails(book, listOf(BookTrackEntity(book, 0, "file-0", 0, 1_000, "audio/mpeg")), emptyList())
+        var reachedEnd = false
+        for ((bookId, partFile) in listOf(episode to episodeStorage.phonePartFileFor(episode), book to bookStorage.phonePartFileFor(book, 0))) {
+            channel.answer = { part, onProgress ->
+                part.appendBytes(CONTENT.copyOf(3))
+                db.bookDao().unqueueTrack(bookId, 0)
+                onProgress(3, CONTENT.size.toLong())
+                reachedEnd = true
+                FileReceive.Received(3)
+            }
+
+            val track = db.bookDao().tracks(bookId).single()
+            val outcome = if (bookId == episode) fetcher.fetchEpisode(track) else fetcher.fetchBookTrack(track)
+
+            assertEquals(DownloadOutcome.Cancelled, outcome)
+            assertFalse("the transfer stops", reachedEnd)
+            assertFalse(partFile.exists())
+            assertEquals(TrackDownload.NONE, trackState(bookId))
+        }
+    }
+
+    @Test
     fun `a cover comes into memory, none without phone or image`() = runTest {
         val bookId = spoken(BookKind.EPISODE)
 

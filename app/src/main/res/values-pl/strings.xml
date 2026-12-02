@@ -615,6 +615,7 @@
     <string name="watch_error_phone_no_copy">Telefon nie ma kopii</string>
     <string name="watch_error_storage_full">Pamięć zegarka jest pełna</string>
     <string name="watch_error_phone_unreachable">Telefon nieosiągalny</string>
+    <string name="watch_error_local_network">Zegarek nie ma dostępu do sieci domowej. Zezwól na to na zegarku w sekcji Pamięć i pobrane.</string>
     <string name="watch_selection_progress" tools:ignore="PluralsCandidate">%1$s · wgrano %2$d z %3$d</string>
     <plurals name="watch_status_missing">
         <item quantity="one">Pamięć zegarka pełna – brakuje %d utworu</item>

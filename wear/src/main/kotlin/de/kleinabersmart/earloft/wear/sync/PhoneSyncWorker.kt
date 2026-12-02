@@ -7,6 +7,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -26,7 +27,12 @@ class PhoneSyncWorker(
     override suspend fun doWork(): Result {
         val entryPoint = EntryPointAccessors.fromApplication(applicationContext, PhoneSyncEntryPoint::class.java)
         return try {
-            if (entryPoint.phoneLibrarySync().sync() || runAttemptCount >= MAX_ATTEMPTS) {
+            if (entryPoint.phoneLibrarySync().sync()) {
+                Result.success()
+            } else if (runAttemptCount >= MAX_ATTEMPTS) {
+                // Without a new change on the phone nothing would apply it until the process restarts: again later (review6 X81).
+                val round = inputData.getInt(KEY_LATER_ROUND, 0)
+                if (round < MAX_LATER_ROUNDS) enqueueLater(applicationContext, round + 1)
                 Result.success()
             } else {
                 // An asset not readable yet (phone out of range, transfer running): again with the backoff (review5 P71).
@@ -71,5 +77,24 @@ class PhoneSyncWorker(
         }
 
         private const val HELD_WORK_NAME = "phone-sync-held"
+
+        /** A new try in a quarter of an hour; its own name, so it doesn't replace the run of a held state. */
+        private fun enqueueLater(context: Context, round: Int) {
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                LATER_WORK_NAME,
+                ExistingWorkPolicy.REPLACE,
+                OneTimeWorkRequestBuilder<PhoneSyncWorker>()
+                    .setInitialDelay(LATER_DELAY_MINUTES, TimeUnit.MINUTES)
+                    .setInputData(workDataOf(KEY_LATER_ROUND to round))
+                    .build(),
+            )
+        }
+
+        private const val LATER_WORK_NAME = "phone-sync-later"
+        private const val LATER_DELAY_MINUTES = 15L
+        private const val KEY_LATER_ROUND = "later_round"
+
+        /** About two hours; after that the next change or start of the app applies it. */
+        private const val MAX_LATER_ROUNDS = 8
     }
 }

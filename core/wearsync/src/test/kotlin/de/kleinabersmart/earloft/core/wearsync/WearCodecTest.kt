@@ -108,6 +108,17 @@ class WearCodecTest {
     }
 
     @Test
+    fun `an area of a newer version is left out, the other settings stay readable`() {
+        // review6 X82: one unknown element made all watch settings unreadable.
+        val settings = WearCodec.decode<WearSettingsDto>("""{"requireCharging":false,"areas":["MUSIC","RADIO","BOOKS"]}""".encodeToByteArray())
+        assertEquals(listOf(SpokenMode.MUSIC, SpokenMode.BOOKS), settings.areas)
+        assertEquals(false, settings.requireCharging)
+        assertEquals(SpokenMode.entries, WearCodec.decode<WearSettingsDto>("""{"areas":["RADIO"]}""".encodeToByteArray()).areas)
+        // Written as before, so an older watch reads it.
+        assertTrue(WearCodec.encode(WearSettingsDto(areas = listOf(SpokenMode.PODCASTS))).decodeToString().contains(""""areas":["PODCASTS"]"""))
+    }
+
+    @Test
     fun `areas and seek steps survive the round trip`() {
         val settings = WearSettingsDto(areas = listOf(SpokenMode.MUSIC, SpokenMode.BOOKS), bookSeekBackSeconds = 15, podcastSeekForwardSeconds = 60)
 

@@ -615,6 +615,7 @@
     <string name="watch_error_phone_no_copy">Telefon nemá kopii</string>
     <string name="watch_error_storage_full">Úložiště hodinek je plné</string>
     <string name="watch_error_phone_unreachable">Telefon není dostupný</string>
+    <string name="watch_error_local_network">Hodinky nemají přístup k domácí síti. Povolte ho na hodinkách v části Úložiště a stahování.</string>
     <string name="watch_selection_progress" tools:ignore="PluralsCandidate">%1$s · nahráno %2$d z %3$d</string>
     <plurals name="watch_status_missing">
         <item quantity="one">Úložiště hodinek je plné – chybí %d skladba</item>

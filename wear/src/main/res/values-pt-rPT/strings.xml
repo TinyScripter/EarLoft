@@ -119,6 +119,7 @@
     <string name="download_error_phone_no_copy">O telemóvel não tem cópia</string>
     <string name="download_error_storage_full">O armazenamento do relógio está cheio</string>
     <string name="download_error_phone_unreachable">Telemóvel inacessível</string>
+    <string name="download_error_local_network">Sem acesso à rede doméstica</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Armazenamento e transferências</string>
@@ -147,6 +148,7 @@
     <string name="storage_phone_transfer">Através do telemóvel: %1$s, aprox. %2$d min.</string>
     <string name="storage_phone_charger_hint">De preferência durante o carregamento.</string>
     <string name="storage_retry">Tentar novamente</string>
+    <string name="storage_allow_network">Permitir rede doméstica</string>
     <string name="storage_last_error">Último erro: %s</string>
     <string name="storage_clear_all">Remover tudo</string>
     <string name="storage_clear_confirm">Remover toda a música, podcasts e livros do relógio? A seleção no telemóvel é limpa.</string>

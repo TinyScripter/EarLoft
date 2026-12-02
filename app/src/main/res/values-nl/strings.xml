@@ -563,6 +563,7 @@
     <string name="watch_error_phone_no_copy">Telefoon heeft geen kopie</string>
     <string name="watch_error_storage_full">De opslag van het horloge is vol</string>
     <string name="watch_error_phone_unreachable">Telefoon onbereikbaar</string>
+    <string name="watch_error_local_network">Het horloge heeft geen toegang tot het thuisnetwerk. Sta het toe op het horloge onder Opslag en downloads.</string>
     <string name="watch_selection_progress" tools:ignore="PluralsCandidate">%1$s · %2$d van %3$d geladen</string>
     <plurals name="watch_status_missing">
         <item quantity="one">Horlogeopslag vol – %d track ontbreekt</item>

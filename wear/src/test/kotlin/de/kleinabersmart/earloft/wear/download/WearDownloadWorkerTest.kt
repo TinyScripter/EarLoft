@@ -30,6 +30,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -211,6 +212,26 @@ class WearDownloadWorkerTest {
         assertEquals(listOf(TrackDownload.DONE), states(bookId))
     }
 
+    @Test
+    fun `without the home network permission nothing counts as a failure and nothing comes over Bluetooth`() = runTest {
+        // review6 X84: three timeouts sent the whole selection as originals via the phone.
+        val bookId = book(files = 2)
+        edges.blockedAtHome = true
+        repeat(4) { runWorker() }
+
+        assertTrue(edges.serverCalls.isEmpty())
+        assertTrue(edges.phoneCalls.isEmpty())
+        assertFalse(state.hasServerFailedTooOften(failureKey(bookId)))
+        assertEquals(List(2) { TrackDownload.QUEUED }, states(bookId))
+        assertEquals(WearDownloadError.LOCAL_NETWORK_DENIED, state.lastError.value)
+
+        // Allowed: it loads from the server.
+        edges.blockedAtHome = false
+        runWorker()
+        assertEquals(List(2) { TrackDownload.DONE }, states(bookId))
+        assertNull(state.lastError.value)
+    }
+
     private suspend fun runWorker(): ListenableWorker.Result =
         TestListenableWorkerBuilder<WearDownloadWorker>(context)
             .setWorkerFactory(object : WorkerFactory() {
@@ -252,6 +273,7 @@ class WearDownloadWorkerTest {
         var wifi = true
         var wifiUp = true
         var bookServerKnown = true
+        var blockedAtHome = false
 
         /** Thrown by [hasBookServer], before the run looks for Wi-Fi. */
         var serverCheckError: Exception? = null
@@ -298,6 +320,8 @@ class WearDownloadWorkerTest {
         override suspend fun expiringBookKeys(withinSeconds: Long) = emptyList<String>()
         override suspend fun requestCredentials(sourceIds: Collection<String>) = Unit
         override suspend fun announcePhoneWait() = Unit
+        override suspend fun homeNetworkBlocked(download: DownloadEntity) = false
+        override suspend fun homeNetworkBlocked(track: BookTrackEntity) = blockedAtHome
         override suspend fun coverFromPhone(bookId: Long): ByteArray? = null
         override suspend fun ensureBookCover(bookId: Long) = true
         override suspend fun storeBookCover(bookId: Long, bytes: ByteArray) = Unit

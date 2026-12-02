@@ -113,6 +113,7 @@
     <string name="download_error_phone_no_copy">Puhelimessa ei ole kopiota</string>
     <string name="download_error_storage_full">Kellon tallennustila on täynnä</string>
     <string name="download_error_phone_unreachable">Puhelimeen ei saada yhteyttä</string>
+    <string name="download_error_local_network">Ei pääsyä kotiverkkoon</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Tallennustila ja lataukset</string>
@@ -138,6 +139,7 @@
     <string name="storage_phone_transfer">Puhelimen kautta: %1$s, noin %2$d min.</string>
     <string name="storage_phone_charger_hint">Parasta laturissa.</string>
     <string name="storage_retry">Yritä uudelleen</string>
+    <string name="storage_allow_network">Salli kotiverkko</string>
     <string name="storage_last_error">Viimeisin virhe: %s</string>
     <string name="storage_clear_all">Poista kaikki</string>
     <string name="storage_clear_confirm">Poistetaanko kaikki musiikki, podcastit ja kirjat kellosta? Puhelimen valinta tyhjennetään.</string>

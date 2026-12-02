@@ -115,6 +115,12 @@ class WearDownloadWorker internal constructor(
     private var stoppedForStorage = false
 
     /**
+     * Something waits because the watch may not reach the home network ([WearDownloadEdges.homeNetworkBlocked]). It is not counted as a
+     * server failure: after three of those the whole selection came as originals over Bluetooth, without a word (review6 X84).
+     */
+    private var blockedAtHome = false
+
+    /**
      * Never fails: a new selection is appended to a running job (review4 T63), and a failed job would take it down with it, so it
      * waited for the next sync (8.6 Y29). Anything unexpected is retried like a missing server instead.
      */
@@ -162,6 +168,13 @@ class WearDownloadWorker internal constructor(
                     // The watch does not know the server (no credentials yet): go via the phone right away, without Wi-Fi (Review V4).
                     Log.i(TAG, "Source of $uid unknown here, via the phone")
                     if (!viaPhoneForUnknownSource(next)) return waitForPhone()
+                    continue
+                }
+                if (edges.homeNetworkBlocked(next)) {
+                    // All songs of this server wait; those of other servers go on.
+                    waitingForServer += uid
+                    downloadDao.getSongSource(uid)?.sourceId?.let { waitingForServer += downloadDao.queuedUidsOfSource(it) }
+                    noteBlockedAtHome()
                     continue
                 }
                 val network = wifiNetwork() ?: return waitForWifi()
@@ -229,6 +242,11 @@ class WearDownloadWorker internal constructor(
                     if (!episodeViaPhone(track)) return waitForPhone()
                     continue
                 }
+                if (edges.homeNetworkBlocked(track)) {
+                    // The queue has one head: the episodes behind it wait too (a feed on the home network is rare).
+                    noteBlockedAtHome()
+                    break
+                }
                 val network = wifiNetwork() ?: return waitForWifi()
                 state.setWaitingForWifi(false)
                 val outcome = downloadSpoken(track) { onProgress -> edges.downloadEpisode(track, network, onProgress) }
@@ -273,6 +291,10 @@ class WearDownloadWorker internal constructor(
                     continue
                 }
                 val book = bookDao.book(track.bookId) ?: break
+                if (edges.homeNetworkBlocked(track)) {
+                    noteBlockedAtHome()
+                    break
+                }
                 // Books from ARD Sounds are downloaded by the watch directly from their address like episodes, without a key.
                 if (!isArdSoundsBook(book.serverId) && !edges.hasBookServer(book.serverId)) {
                     // The key is still on its way (request to the phone running) or missing there; counts as a failed attempt.
@@ -316,6 +338,8 @@ class WearDownloadWorker internal constructor(
                     DownloadOutcome.Cancelled -> Unit
                 }
             }
+            // Again: a download that worked meanwhile cleared it.
+            if (blockedAtHome) noteBlockedAtHome()
             // While the Wi-Fi of the downloads is still held: over the Bluetooth proxy the home server is often unreachable, and
             // a missing cover is only asked for again hours later (review2 J90).
             lease?.network?.let { network -> cacheCoversOver(network) }
@@ -535,6 +559,12 @@ class WearDownloadWorker internal constructor(
         bookDao.unqueueTrack(track.bookId, track.trackIndex)
         outcome.totalBytes?.let { state.recordFileSize(track.bookId, track.trackIndex, it) }
         storageFull()
+    }
+
+    private fun noteBlockedAtHome() {
+        if (!blockedAtHome) Log.w(TAG, "No permission for the home network, downloads from there wait")
+        blockedAtHome = true
+        state.setLastError(WearDownloadError.LOCAL_NETWORK_DENIED)
     }
 
     private fun storageFull() {

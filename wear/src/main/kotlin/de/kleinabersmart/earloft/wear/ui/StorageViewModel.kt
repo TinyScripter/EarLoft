@@ -211,6 +211,13 @@ class StorageViewModel @Inject constructor(
         wifiWatch = null
     }
 
+    /** The permission for the home network was just given: what waited for it starts now (review6 X84). */
+    fun onHomeNetworkAllowed() {
+        watchState.setLastError(null)
+        retryFailed()
+        viewModelScope.launch { scheduler.enqueue(replace = true) }
+    }
+
     /** Songs as well as episodes and books; the latter would otherwise wait until the phone adds them to the manifest again. */
     fun retryFailed() {
         watchState.clearAllServerFailures()

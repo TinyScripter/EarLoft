@@ -114,6 +114,7 @@
     <string name="download_error_phone_no_copy">Phone has no copy</string>
     <string name="download_error_storage_full">The watch’s storage is full</string>
     <string name="download_error_phone_unreachable">Phone unreachable</string>
+    <string name="download_error_local_network">No access to the home network</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Storage &amp; downloads</string>
@@ -139,6 +140,7 @@
     <string name="storage_phone_transfer">Via the phone: %1$s, approx. %2$d min.</string>
     <string name="storage_phone_charger_hint">Best while charging.</string>
     <string name="storage_retry">Try again</string>
+    <string name="storage_allow_network">Allow home network</string>
     <string name="storage_last_error">Last error: %s</string>
     <string name="storage_clear_all">Remove everything</string>
     <string name="storage_clear_confirm">Remove all music, podcasts and books from the watch? The selection on the phone is cleared.</string>

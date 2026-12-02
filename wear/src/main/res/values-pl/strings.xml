@@ -125,6 +125,7 @@
     <string name="download_error_phone_no_copy">Telefon nie ma kopii</string>
     <string name="download_error_storage_full">Pamięć zegarka jest pełna</string>
     <string name="download_error_phone_unreachable">Telefon nieosiągalny</string>
+    <string name="download_error_local_network">Brak dostępu do sieci domowej</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Pamięć i pobieranie</string>
@@ -156,6 +157,7 @@
     <string name="storage_phone_transfer">Przez telefon: %1$s, ok. %2$d min.</string>
     <string name="storage_phone_charger_hint">Najlepiej podczas ładowania.</string>
     <string name="storage_retry">Spróbuj ponownie</string>
+    <string name="storage_allow_network">Zezwól na sieć domową</string>
     <string name="storage_last_error">Ostatni błąd: %s</string>
     <string name="storage_clear_all">Usuń wszystko</string>
     <string name="storage_clear_confirm">Usunąć całą muzykę, podcasty i książki z zegarka? Wybór na telefonie zostanie wyczyszczony.</string>

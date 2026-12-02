@@ -119,6 +119,7 @@
     <string name="download_error_phone_no_copy">Aucune copie sur le téléphone</string>
     <string name="download_error_storage_full">L’espace de stockage de la montre est plein</string>
     <string name="download_error_phone_unreachable">Téléphone inaccessible</string>
+    <string name="download_error_local_network">Pas d’accès au réseau domestique</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Stockage et téléchargements</string>
@@ -147,6 +148,7 @@
     <string name="storage_phone_transfer">Via le téléphone : %1$s, env. %2$d min.</string>
     <string name="storage_phone_charger_hint">De préférence pendant la recharge.</string>
     <string name="storage_retry">Réessayer</string>
+    <string name="storage_allow_network">Autoriser le réseau local</string>
     <string name="storage_last_error">Dernière erreur : %s</string>
     <string name="storage_clear_all">Tout retirer</string>
     <string name="storage_clear_confirm">Retirer toute la musique, tous les podcasts et tous les livres de la montre ? La sélection sur le téléphone est effacée.</string>

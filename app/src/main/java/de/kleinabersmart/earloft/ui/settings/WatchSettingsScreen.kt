@@ -334,4 +334,5 @@ private val WearDownloadError.textRes: Int
         WearDownloadError.PHONE_NO_COPY -> R.string.watch_error_phone_no_copy
         WearDownloadError.STORAGE_FULL -> R.string.watch_error_storage_full
         WearDownloadError.PHONE_UNREACHABLE -> R.string.watch_error_phone_unreachable
+        WearDownloadError.LOCAL_NETWORK_DENIED -> R.string.watch_error_local_network
     }

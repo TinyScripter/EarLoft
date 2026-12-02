@@ -113,6 +113,7 @@
     <string name="download_error_phone_no_copy">Telefoon heeft geen kopie</string>
     <string name="download_error_storage_full">De opslag van het horloge is vol</string>
     <string name="download_error_phone_unreachable">Telefoon onbereikbaar</string>
+    <string name="download_error_local_network">Geen toegang tot het thuisnetwerk</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Opslag &amp; downloads</string>
@@ -138,6 +139,7 @@
     <string name="storage_phone_transfer">Via de telefoon: %1$s, ca. %2$d min.</string>
     <string name="storage_phone_charger_hint">Het best tijdens het opladen.</string>
     <string name="storage_retry">Opnieuw proberen</string>
+    <string name="storage_allow_network">Thuisnetwerk toestaan</string>
     <string name="storage_last_error">Laatste fout: %s</string>
     <string name="storage_clear_all">Alles verwijderen</string>
     <string name="storage_clear_confirm">Alle muziek, podcasts en boeken van het horloge verwijderen? De selectie op de telefoon wordt gewist.</string>

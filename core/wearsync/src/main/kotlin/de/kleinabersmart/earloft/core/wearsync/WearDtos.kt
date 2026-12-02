@@ -4,7 +4,13 @@ import de.kleinabersmart.earloft.core.model.ReplayGainMode
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 // Messages between phone and watch (Wear concept 4). Always add new fields with a default value,
 // so that older counterparts can ignore or omit them.
@@ -152,6 +158,24 @@ enum class WearQuality {
     ORIGINAL,
 }
 
+/**
+ * The areas by name; one this version doesn't know is left out instead of making all settings unreadable: `coerceInputValues` does
+ * not reach the elements of a list (review6 X82). The same on the wire as a list of the enum.
+ */
+internal object AreasSerializer : KSerializer<List<SpokenMode>> {
+    private val names = ListSerializer(String.serializer())
+    override val descriptor: SerialDescriptor = names.descriptor
+
+    override fun serialize(encoder: Encoder, value: List<SpokenMode>) = names.serialize(encoder, value.map { it.name })
+
+    override fun deserialize(decoder: Decoder): List<SpokenMode> {
+        val sent = names.deserialize(decoder)
+        val known = sent.mapNotNull { name -> SpokenMode.entries.firstOrNull { it.name == name } }
+        // Only unknown ones: better all areas than a watch that shows nothing.
+        return if (known.isEmpty() && sent.isNotEmpty()) SpokenMode.entries else known
+    }
+}
+
 @Serializable
 data class WearSettingsDto(
     val quality: WearQuality = WearQuality.OPUS_128,
@@ -165,6 +189,7 @@ data class WearSettingsDto(
     val replayGainMode: ReplayGainMode = ReplayGainMode.AUTO,
     val preAmpDb: Float = 0f,
     /** Enabled areas as on the phone (General → Areas); the watch only shows these. */
+    @Serializable(with = AreasSerializer::class)
     val areas: List<SpokenMode> = SpokenMode.entries,
     /** Skip distances of the seek buttons as on the phone (concept 12.4), in seconds; defaults as there. */
     val bookSeekBackSeconds: Int = 10,
@@ -360,6 +385,7 @@ enum class WearDownloadError {
     PHONE_NO_COPY,
     STORAGE_FULL,
     PHONE_UNREACHABLE,
+    LOCAL_NETWORK_DENIED,
     ;
 
     companion object {

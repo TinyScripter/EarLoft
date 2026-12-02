@@ -589,6 +589,7 @@
     <string name="watch_error_phone_no_copy">El teléfono no tiene copia</string>
     <string name="watch_error_storage_full">El almacenamiento del reloj está lleno</string>
     <string name="watch_error_phone_unreachable">No se puede acceder al teléfono</string>
+    <string name="watch_error_local_network">El reloj no puede acceder a la red doméstica. Permítelo en el reloj, en Almacenamiento y descargas.</string>
     <string name="watch_selection_progress" tools:ignore="PluralsCandidate">%1$s · cargado: %2$d de %3$d</string>
     <plurals name="watch_status_missing">
         <item quantity="one">Almacenamiento del reloj lleno: falta %d pista</item>

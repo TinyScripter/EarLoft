@@ -113,6 +113,7 @@
     <string name="download_error_phone_no_copy">Telefonen har ingen kopia</string>
     <string name="download_error_storage_full">Klockans lagringsutrymme är fullt</string>
     <string name="download_error_phone_unreachable">Telefonen går inte att nå</string>
+    <string name="download_error_local_network">Ingen åtkomst till hemnätverket</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Lagring och nedladdningar</string>
@@ -138,6 +139,7 @@
     <string name="storage_phone_transfer">Via telefonen: %1$s, ca %2$d min.</string>
     <string name="storage_phone_charger_hint">Helst under laddning.</string>
     <string name="storage_retry">Försök igen</string>
+    <string name="storage_allow_network">Tillåt hemnätverk</string>
     <string name="storage_last_error">Senaste fel: %s</string>
     <string name="storage_clear_all">Ta bort allt</string>
     <string name="storage_clear_confirm">Vill du ta bort all musik, alla poddar och alla böcker från klockan? Urvalet på telefonen töms.</string>

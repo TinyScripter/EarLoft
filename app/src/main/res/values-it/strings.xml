@@ -589,6 +589,7 @@
     <string name="watch_error_phone_no_copy">Il telefono non ha una copia</string>
     <string name="watch_error_storage_full">Lo spazio dell’orologio è esaurito</string>
     <string name="watch_error_phone_unreachable">Telefono non raggiungibile</string>
+    <string name="watch_error_local_network">L’orologio non può accedere alla rete domestica. Consentilo sull’orologio in Spazio e download.</string>
     <string name="watch_selection_progress" tools:ignore="PluralsCandidate">%1$s · %2$d di %3$d caricati</string>
     <plurals name="watch_status_missing">
         <item quantity="one">Spazio dell’orologio esaurito – manca %d brano</item>

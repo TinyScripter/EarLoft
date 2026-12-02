@@ -1,6 +1,8 @@
 package de.kleinabersmart.earloft.wear.download
 
 import de.kleinabersmart.earloft.core.model.DownloadFailure
+import de.kleinabersmart.earloft.core.model.TrackDownload
+import java.io.File
 import android.util.Log
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.dao.DownloadDao
@@ -78,10 +80,7 @@ class PhoneFileFetcher @Inject internal constructor(
                 is FileReceive.Received -> finish(uid, songSource.mimeType, received.bytes)
             }
         } catch (e: RemovedException) {
-            withContext(NonCancellable + Dispatchers.IO) {
-                part.delete()
-                lengthFile.delete()
-            }
+            discard(part, lengthFile)
             DownloadOutcome.Cancelled
         } catch (e: CancellationException) {
             withContext(NonCancellable) { downloadDao.requeue(uid) }
@@ -134,6 +133,8 @@ class PhoneFileFetcher @Inject internal constructor(
                 val now = System.nanoTime()
                 if (now - lastReport >= PROGRESS_INTERVAL_NANOS) {
                     lastReport = now
+                    // Removed meanwhile: not up to an hour of Bluetooth for a file that is thrown away (review6 X79).
+                    if (!isRunning(bookId, 0)) throw RemovedException()
                     onProgress(done, total)
                 }
             }
@@ -154,6 +155,9 @@ class PhoneFileFetcher @Inject internal constructor(
                     }
                 }
             }
+        } catch (e: RemovedException) {
+            discard(part, lengthFile)
+            DownloadOutcome.Cancelled
         } catch (e: CancellationException) {
             withContext(NonCancellable) { podcastDao.requeueDownload(bookId) }
             throw e
@@ -208,6 +212,7 @@ class PhoneFileFetcher @Inject internal constructor(
                 val now = System.nanoTime()
                 if (now - lastReport >= PROGRESS_INTERVAL_NANOS) {
                     lastReport = now
+                    if (!isRunning(bookId, index)) throw RemovedException()
                     onProgress(done, total)
                 }
             }
@@ -228,6 +233,9 @@ class PhoneFileFetcher @Inject internal constructor(
                     }
                 }
             }
+        } catch (e: RemovedException) {
+            discard(part, lengthFile)
+            DownloadOutcome.Cancelled
         } catch (e: CancellationException) {
             withContext(NonCancellable) { bookDao.requeueBookTrack(bookId, index) }
             throw e
@@ -284,6 +292,15 @@ class PhoneFileFetcher @Inject internal constructor(
         }
         Log.d(TAG, "Loaded from the phone: $uid ($bytes bytes)")
         return DownloadOutcome.Done
+    }
+
+    /** Whether this file is still the one being fetched: removing it takes it out of the running state. */
+    private suspend fun isRunning(bookId: Long, trackIndex: Int): Boolean =
+        bookDao.tracks(bookId).any { it.trackIndex == trackIndex && it.downloadState == TrackDownload.RUNNING }
+
+    private suspend fun discard(part: File, lengthFile: File) = withContext(NonCancellable + Dispatchers.IO) {
+        part.delete()
+        lengthFile.delete()
     }
 
     /** The entry was removed during the transfer (selection changed on the phone). */

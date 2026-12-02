@@ -111,6 +111,7 @@
     <string name="download_error_phone_no_copy">Telefon hat keine Kopie</string>
     <string name="download_error_storage_full">Der Speicher der Uhr ist voll</string>
     <string name="download_error_phone_unreachable">Telefon nicht erreichbar</string>
+    <string name="download_error_local_network">Kein Zugriff aufs Heimnetz</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Speicher &amp; Downloads</string>
@@ -136,6 +137,7 @@
     <string name="storage_phone_transfer">Über das Telefon: %1$s, ca. %2$d Min.</string>
     <string name="storage_phone_charger_hint">Am besten am Ladegerät.</string>
     <string name="storage_retry">Erneut versuchen</string>
+    <string name="storage_allow_network">Heimnetz erlauben</string>
     <string name="storage_last_error">Letzter Fehler: %s</string>
     <string name="storage_clear_all">Alles entfernen</string>
     <string name="storage_clear_confirm">Alle Musik, Podcasts und Bücher von der Uhr entfernen? Die Auswahl am Telefon wird geleert.</string>

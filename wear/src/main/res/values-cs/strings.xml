@@ -125,6 +125,7 @@
     <string name="download_error_phone_no_copy">Telefon nemá kopii</string>
     <string name="download_error_storage_full">Úložiště hodinek je plné</string>
     <string name="download_error_phone_unreachable">Telefon není dostupný</string>
+    <string name="download_error_local_network">Chybí přístup k domácí síti</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Úložiště a stahování</string>
@@ -156,6 +157,7 @@
     <string name="storage_phone_transfer">Přes telefon: %1$s, asi %2$d min.</string>
     <string name="storage_phone_charger_hint">Nejlépe při nabíjení.</string>
     <string name="storage_retry">Zkusit znovu</string>
+    <string name="storage_allow_network">Povolit domácí síť</string>
     <string name="storage_last_error">Poslední chyba: %s</string>
     <string name="storage_clear_all">Odstranit vše</string>
     <string name="storage_clear_confirm">Odstranit z hodinek veškerou hudbu, podcasty a knihy? Výběr v telefonu se vymaže.</string>

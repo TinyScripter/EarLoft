@@ -589,6 +589,7 @@
     <string name="watch_error_phone_no_copy">O telemóvel não tem cópia</string>
     <string name="watch_error_storage_full">O armazenamento do relógio está cheio</string>
     <string name="watch_error_phone_unreachable">Telemóvel inacessível</string>
+    <string name="watch_error_local_network">O relógio não pode aceder à rede doméstica. Permita no relógio em Armazenamento e transferências.</string>
     <string name="watch_selection_progress" tools:ignore="PluralsCandidate">%1$s · transferidos: %2$d de %3$d</string>
     <plurals name="watch_status_missing">
         <item quantity="one">Armazenamento do relógio cheio – falta %d faixa</item>

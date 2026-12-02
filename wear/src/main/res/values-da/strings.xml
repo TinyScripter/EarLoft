@@ -113,6 +113,7 @@
     <string name="download_error_phone_no_copy">Telefonen har ingen kopi</string>
     <string name="download_error_storage_full">Urets lagerplads er fuld</string>
     <string name="download_error_phone_unreachable">Telefonen kan ikke nås</string>
+    <string name="download_error_local_network">Ingen adgang til hjemmenetværket</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Lagerplads og downloads</string>
@@ -138,6 +139,7 @@
     <string name="storage_phone_transfer">Via telefonen: %1$s, ca. %2$d min.</string>
     <string name="storage_phone_charger_hint">Helst under opladning.</string>
     <string name="storage_retry">Prøv igen</string>
+    <string name="storage_allow_network">Tillad hjemmenetværk</string>
     <string name="storage_last_error">Seneste fejl: %s</string>
     <string name="storage_clear_all">Fjern alt</string>
     <string name="storage_clear_confirm">Vil du fjerne al musik, alle podcasts og alle bøger fra uret? Valget på telefonen ryddes.</string>

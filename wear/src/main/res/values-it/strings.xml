@@ -119,6 +119,7 @@
     <string name="download_error_phone_no_copy">Il telefono non ha una copia</string>
     <string name="download_error_storage_full">Lo spazio dell’orologio è esaurito</string>
     <string name="download_error_phone_unreachable">Telefono non raggiungibile</string>
+    <string name="download_error_local_network">Nessun accesso alla rete domestica</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Spazio e download</string>
@@ -147,6 +148,7 @@
     <string name="storage_phone_transfer">Tramite il telefono: %1$s, circa %2$d min.</string>
     <string name="storage_phone_charger_hint">Meglio durante la ricarica.</string>
     <string name="storage_retry">Riprova</string>
+    <string name="storage_allow_network">Consenti rete domestica</string>
     <string name="storage_last_error">Ultimo errore: %s</string>
     <string name="storage_clear_all">Rimuovi tutto</string>
     <string name="storage_clear_confirm">Rimuovere tutta la musica, i podcast e i libri dall’orologio? La selezione sul telefono viene cancellata.</string>

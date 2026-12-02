@@ -1,6 +1,8 @@
 package de.kleinabersmart.earloft.wear.ui
 
 import android.text.format.Formatter
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -38,6 +40,7 @@ import de.kleinabersmart.earloft.core.model.DownloadOverview
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
 import de.kleinabersmart.earloft.core.wearsync.WearDownloadError
 import de.kleinabersmart.earloft.wear.R
+import de.kleinabersmart.earloft.wear.download.LocalNetwork
 import de.kleinabersmart.earloft.wear.download.estimatePhoneTransferMinutes
 import de.kleinabersmart.earloft.wear.download.textRes
 
@@ -54,10 +57,14 @@ fun StorageScreen(viewModel: StorageViewModel = hiltViewModel()) {
         viewModel.watchWifi()
         onStopOrDispose { viewModel.stopWatchingWifi() }
     }
+    val homeNetworkRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) viewModel.onHomeNetworkAllowed()
+    }
     StorageContent(
         state,
         entries = entries,
         removeFailed = removeFailed,
+        onAllowHomeNetwork = { homeNetworkRequest.launch(LocalNetwork.PERMISSION) },
         onRetry = viewModel::retryFailed,
         onClear = viewModel::clear,
         onRemove = viewModel::remove,
@@ -74,6 +81,7 @@ private fun StorageContent(
     onClear: (StoredSection?) -> Unit,
     onRemove: (StoredEntry) -> Unit,
     onDismissRemoveFailed: () -> Unit,
+    onAllowHomeNetwork: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var confirmClear by remember { mutableStateOf(false) }
@@ -150,6 +158,17 @@ private fun StorageContent(
             } else {
                 // E.g. "Phone unreachable" while the tracks are waiting, or "Storage full" after the last one did not fit.
                 state.lastError?.let { error -> line(transformationSpec, maxLines = LAST_ERROR_MAX_LINES) { stringResource(R.string.storage_last_error, stringResource(error.textRes)) } }
+            }
+            // Downloads from the home network wait for the permission; the system only asked when the app was opened.
+            if (state.lastError == WearDownloadError.LOCAL_NETWORK_DENIED && !LocalNetwork.isGranted(context)) {
+                item {
+                    Button(
+                        onClick = onAllowHomeNetwork,
+                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        transformation = SurfaceTransformation(transformationSpec),
+                        label = { Text(stringResource(R.string.storage_allow_network)) },
+                    )
+                }
             }
             if (removeFailed) {
                 line(transformationSpec) { stringResource(R.string.storage_clear_no_phone) }
