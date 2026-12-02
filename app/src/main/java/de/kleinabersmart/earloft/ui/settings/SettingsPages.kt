@@ -913,7 +913,13 @@ fun PodcastsSettingsScreen(
         AlertDialog(
             onDismissRequest = { confirmingStatsReset = false },
             title = { Text(stringResource(R.string.settings_stats_reset_title)) },
-            text = { Text(stringResource(R.string.settings_stats_reset_message)) },
+            text = {
+                val synced by viewModel.podcastStatsSynced.collectAsStateWithLifecycle()
+                Text(
+                    stringResource(R.string.settings_stats_reset_message) +
+                        if (synced) " " + stringResource(R.string.settings_stats_reset_synced) else "",
+                )
+            },
             confirmButton = {
                 DestructiveTextButton(onClick = {
                     viewModel.resetPodcastStats()

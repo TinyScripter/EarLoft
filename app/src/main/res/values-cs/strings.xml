@@ -1532,7 +1532,7 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synchronizace mezi zařízeními</string>
     <string name="settings_device_sync_summary">Přes Disk Google nebo server gpodder či Nextcloud</string>
-    <string name="device_sync_intro">Udržuje vaše odběry a postup poslechu stejné na vašich zařízeních. Nic toto zařízení neopustí, dokud níže něco nezapnete; hesla nikdy.</string>
+    <string name="device_sync_intro">Udržuje vaše odběry a postup poslechu stejné na vašich zařízeních. Nic toto zařízení neopustí, dokud níže něco nezapnete. Hesla vašich hudebních a knižních serverů se nikdy nedostanou na Disk Google ani na server gpodder.</string>
     <string name="device_sync_connect">Připojit server</string>
     <string name="device_sync_connect_summary">gpodder.net, vlastní server gpodder nebo Nextcloud</string>
     <string name="device_sync_kind_gpodder">Vlastní server gpodder (např. oPodSync)</string>
@@ -1577,7 +1577,7 @@
     <string name="device_sync_drive_off_keep">Ponechat soubor</string>
     <string name="device_sync_drive_delete_all">Smazat data na Disku Google</string>
     <string name="device_sync_drive_delete_all_summary">Odstraní soubory všech zařízení; v samotných zařízeních se nic nesmaže</string>
-    <string name="device_sync_drive_delete_all_confirm">Smazat synchronizační data všech zařízení na Disku Google? Toto zařízení přestane synchronizovat přes Disk Google.</string>
+    <string name="device_sync_drive_delete_all_confirm">Smazat synchronizační data všech zařízení na Disku Google? Toto zařízení přestane synchronizovat přes Disk Google. Zařízení, na kterém je synchronizace stále zapnutá, svůj soubor při příštím běhu zapíše znovu; nejprve ji tam vypněte.</string>
     <string name="device_sync_drive_delete_action">Smazat</string>
     <string name="device_sync_notify_title">Synchronizace pozastavena</string>
     <string name="device_sync_notify_drive">Google znovu potřebuje váš souhlas, aby EarLoft mohl synchronizovat přes Google Drive. Klepnutím ho udělíte.</string>
@@ -1590,6 +1590,7 @@
     </plurals>
     <string name="device_sync_drive_file_kept">Soubor na Disku Google nebyl smazán; synchronizace je vypnutá.</string>
     <string name="device_sync_clock_off">Hodiny tohoto zařízení se liší o více než pět minut. Zkontrolujte datum a čas, jinak může novější změna prohrát se starší.</string>
+    <string name="settings_stats_reset_synced">Statistiky podcastů se smažou i na vašich dalších zařízeních, která synchronizují přes Disk Google.</string>
     <plurals name="device_sync_login_needed">
         <item quantity="one">Přihlášení vyžaduje %1$d odběr z vašich ostatních zařízení, a proto tu chybí. Přihlaste se k němu a odebírejte jej sami; pak bude sledovat ostatní zařízení.</item>
         <item quantity="few">Přihlášení vyžadují %1$d odběry z vašich ostatních zařízení, a proto tu chybí. Přihlaste se k nim a odebírejte je sami; pak budou sledovat ostatní zařízení.</item>

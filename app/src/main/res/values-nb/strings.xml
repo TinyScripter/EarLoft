@@ -1398,7 +1398,7 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synkronisering mellom enheter</string>
     <string name="settings_device_sync_summary">Via Google Disk eller en gpodder- eller Nextcloud-server</string>
-    <string name="device_sync_intro">Holder abonnementene og lyttefremdriften din lik på enhetene dine. Ingenting forlater denne enheten før du slår på noe nedenfor; passord aldri.</string>
+    <string name="device_sync_intro">Holder abonnementene og lyttefremdriften din lik på enhetene dine. Ingenting forlater denne enheten før du slår på noe nedenfor. Passordene til musikk- og bokserverne dine havner aldri på Google Disk eller en gpodder-server.</string>
     <string name="device_sync_connect">Koble til server</string>
     <string name="device_sync_connect_summary">gpodder.net, din egen gpodder-server eller Nextcloud</string>
     <string name="device_sync_kind_gpodder">Egen gpodder-server (f.eks. oPodSync)</string>
@@ -1443,7 +1443,7 @@
     <string name="device_sync_drive_off_keep">Behold fil</string>
     <string name="device_sync_drive_delete_all">Slett data på Google Disk</string>
     <string name="device_sync_drive_delete_all_summary">Fjerner filene til alle enheter; ingenting slettes på selve enhetene</string>
-    <string name="device_sync_drive_delete_all_confirm">Slette synkroniseringsdataene for alle enheter på Google Disk? Denne enheten slutter å synkronisere via Google Disk.</string>
+    <string name="device_sync_drive_delete_all_confirm">Slette synkroniseringsdataene for alle enheter på Google Disk? Denne enheten slutter å synkronisere via Google Disk. En enhet der synkroniseringen fortsatt er på, skriver filen sin på nytt ved neste kjøring; slå den av der først.</string>
     <string name="device_sync_drive_delete_action">Slett</string>
     <string name="device_sync_notify_title">Synkronisering satt på pause</string>
     <string name="device_sync_notify_drive">Google trenger tillatelsen din igjen før EarLoft kan synkronisere via Google Drive. Trykk for å gi den.</string>
@@ -1454,6 +1454,7 @@
     </plurals>
     <string name="device_sync_drive_file_kept">Filen på Google Disk ble ikke slettet; synkroniseringen er slått av.</string>
     <string name="device_sync_clock_off">Klokken på denne enheten går mer enn fem minutter feil. Sjekk dato og klokkeslett, ellers kan en nyere endring tape mot en eldre.</string>
+    <string name="settings_stats_reset_synced">Podkaststatistikken slettes også på de andre enhetene dine som synkroniserer via Google Disk.</string>
     <plurals name="device_sync_login_needed">
         <item quantity="one">%1$d abonnement fra de andre enhetene dine krever pålogging og mangler derfor her. Abonner selv på det med påloggingen; deretter følger det de andre enhetene dine.</item>
         <item quantity="other">%1$d abonnementer fra de andre enhetene dine krever pålogging og mangler derfor her. Abonner selv på dem med påloggingen; deretter følger de de andre enhetene dine.</item>

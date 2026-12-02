@@ -6,6 +6,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceSyncSettings
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.podcast.DatabaseImporter
 import de.kleinabersmart.earloft.core.data.podcast.PodcastDirectorySearch
@@ -111,6 +112,7 @@ class SettingsViewModelTest {
     @Inject lateinit var databaseImporter: DatabaseImporter
     @Inject lateinit var databaseExport: DatabaseExport
     @Inject lateinit var statsRepository: StatsRepository
+    @Inject lateinit var deviceSyncSettings: DeviceSyncSettings
     @Inject @ApplicationContext lateinit var context: Context
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
     @Inject lateinit var audiobookServers: AudiobookshelfServers
@@ -121,7 +123,7 @@ class SettingsViewModelTest {
             serverRepository, refresher, downloadSettings, downloadRepository, syncSettings, replayGainSettings, endlessMixSettings,
             themeSettings, librarySettings, spokenSettings, podcastSettings, artworkSettings, artworkRepository,
             lyricsSettings, lyricsRepository, authorImages, registry, spokenRefresher, localBooks, podcastRefresher, podcastRepository, opmlImporter, directorySearch,
-            databaseImporter, databaseExport, statsRepository, context, applicationScope, snackbars, audiobookServers, syncer,
+            databaseImporter, databaseExport, statsRepository, deviceSyncSettings, context, applicationScope, snackbars, audiobookServers, syncer,
         )
     }
 

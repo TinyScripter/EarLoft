@@ -1532,7 +1532,7 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synchronizacja między urządzeniami</string>
     <string name="settings_device_sync_summary">Przez Dysk Google lub serwer gpodder albo Nextcloud</string>
-    <string name="device_sync_intro">Utrzymuje Twoje subskrypcje i postęp słuchania tak samo na Twoich urządzeniach. Nic nie opuszcza tego urządzenia, dopóki czegoś poniżej nie włączysz; hasła nigdy.</string>
+    <string name="device_sync_intro">Utrzymuje Twoje subskrypcje i postęp słuchania tak samo na Twoich urządzeniach. Nic nie opuszcza tego urządzenia, dopóki czegoś poniżej nie włączysz. Hasła do Twoich serwerów muzyki i książek nigdy nie trafiają na Dysk Google ani na serwer gpodder.</string>
     <string name="device_sync_connect">Połącz serwer</string>
     <string name="device_sync_connect_summary">gpodder.net, własny serwer gpodder lub Nextcloud</string>
     <string name="device_sync_kind_gpodder">Własny serwer gpodder (np. oPodSync)</string>
@@ -1577,7 +1577,7 @@
     <string name="device_sync_drive_off_keep">Zachowaj plik</string>
     <string name="device_sync_drive_delete_all">Usuń dane z Dysku Google</string>
     <string name="device_sync_drive_delete_all_summary">Usuwa pliki wszystkich urządzeń; na samych urządzeniach nic nie zostaje usunięte</string>
-    <string name="device_sync_drive_delete_all_confirm">Usunąć dane synchronizacji wszystkich urządzeń z Dysku Google? To urządzenie przestanie synchronizować przez Dysk Google.</string>
+    <string name="device_sync_drive_delete_all_confirm">Usunąć dane synchronizacji wszystkich urządzeń z Dysku Google? To urządzenie przestanie synchronizować przez Dysk Google. Urządzenie z nadal włączoną synchronizacją zapisze swój plik ponownie przy następnym uruchomieniu; wyłącz ją tam najpierw.</string>
     <string name="device_sync_drive_delete_action">Usuń</string>
     <string name="device_sync_notify_title">Synchronizacja wstrzymana</string>
     <string name="device_sync_notify_drive">Google ponownie potrzebuje Twojej zgody, aby EarLoft mógł synchronizować przez Dysk Google. Dotknij, aby jej udzielić.</string>
@@ -1590,6 +1590,7 @@
     </plurals>
     <string name="device_sync_drive_file_kept">Plik na Dysku Google nie został usunięty; synchronizacja jest wyłączona.</string>
     <string name="device_sync_clock_off">Zegar tego urządzenia różni się o ponad pięć minut. Sprawdź datę i godzinę, w przeciwnym razie nowsza zmiana może przegrać ze starszą.</string>
+    <string name="settings_stats_reset_synced">Statystyki podcastów zostaną usunięte także na Twoich innych urządzeniach, które synchronizują przez Dysk Google.</string>
     <plurals name="device_sync_login_needed">
         <item quantity="one">%1$d subskrypcja z Twoich pozostałych urządzeń wymaga logowania, dlatego jej tu brakuje. Dodaj ją ręcznie po zalogowaniu; potem będzie podążać za pozostałymi urządzeniami.</item>
         <item quantity="few">%1$d subskrypcje z Twoich pozostałych urządzeń wymagają logowania, dlatego ich tu brakuje. Dodaj je ręcznie po zalogowaniu; potem będą podążać za pozostałymi urządzeniami.</item>

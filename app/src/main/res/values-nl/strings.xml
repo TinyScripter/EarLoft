@@ -1398,7 +1398,7 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synchronisatie tussen apparaten</string>
     <string name="settings_device_sync_summary">Via Google Drive of een gpodder- of Nextcloud-server</string>
-    <string name="device_sync_intro">Houdt je abonnementen en luistervoortgang gelijk op je apparaten. Er verlaat niets dit apparaat totdat je hieronder iets inschakelt; wachtwoorden nooit.</string>
+    <string name="device_sync_intro">Houdt je abonnementen en luistervoortgang gelijk op je apparaten. Er verlaat niets dit apparaat totdat je hieronder iets inschakelt. De wachtwoorden van je muziek- en boekenservers komen nooit in Google Drive of op een gpodder-server terecht.</string>
     <string name="device_sync_connect">Server verbinden</string>
     <string name="device_sync_connect_summary">gpodder.net, je eigen gpodder-server of Nextcloud</string>
     <string name="device_sync_kind_gpodder">Eigen gpodder-server (bijv. oPodSync)</string>
@@ -1443,7 +1443,7 @@
     <string name="device_sync_drive_off_keep">Bestand behouden</string>
     <string name="device_sync_drive_delete_all">Gegevens in Google Drive verwijderen</string>
     <string name="device_sync_drive_delete_all_summary">Verwijdert de bestanden van alle apparaten; op de apparaten zelf wordt niets verwijderd</string>
-    <string name="device_sync_drive_delete_all_confirm">De synchronisatiegegevens van alle apparaten in Google Drive verwijderen? Dit apparaat synchroniseert daarna niet meer via Google Drive.</string>
+    <string name="device_sync_drive_delete_all_confirm">De synchronisatiegegevens van alle apparaten in Google Drive verwijderen? Dit apparaat synchroniseert daarna niet meer via Google Drive. Een apparaat waarop synchronisatie nog aanstaat, schrijft zijn bestand bij de volgende run opnieuw; zet het daar eerst uit.</string>
     <string name="device_sync_drive_delete_action">Verwijderen</string>
     <string name="device_sync_notify_title">Synchronisatie gepauzeerd</string>
     <string name="device_sync_notify_drive">Google heeft opnieuw je toestemming nodig voordat EarLoft via Google Drive kan synchroniseren. Tik om die te geven.</string>
@@ -1454,6 +1454,7 @@
     </plurals>
     <string name="device_sync_drive_file_kept">Het bestand in Google Drive is niet verwijderd; synchronisatie staat uit.</string>
     <string name="device_sync_clock_off">De klok van dit apparaat loopt meer dan vijf minuten verkeerd. Controleer datum en tijd, anders kan een nieuwere wijziging verliezen van een oudere.</string>
+    <string name="settings_stats_reset_synced">De podcaststatistieken worden ook verwijderd op je andere apparaten die via Google Drive synchroniseren.</string>
     <plurals name="device_sync_login_needed">
         <item quantity="one">%1$d abonnement van je andere apparaten vereist inloggen en ontbreekt daarom hier. Abonneer er zelf op met je inloggegevens; daarna volgt het je andere apparaten.</item>
         <item quantity="other">%1$d abonnementen van je andere apparaten vereisen inloggen en ontbreken daarom hier. Abonneer er zelf op met je inloggegevens; daarna volgen ze je andere apparaten.</item>

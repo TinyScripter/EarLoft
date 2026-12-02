@@ -1399,7 +1399,7 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synchronisierung</string>
     <string name="settings_device_sync_summary">Über Google Drive oder einen gpodder- oder Nextcloud-Server</string>
-    <string name="device_sync_intro">Hält deine Abos und deinen Hörstand auf deinen Geräten gleich. Nichts verlässt dieses Gerät, bevor du unten etwas einschaltest; Passwörter nie.</string>
+    <string name="device_sync_intro">Hält deine Abos und deinen Hörstand auf deinen Geräten gleich. Nichts verlässt dieses Gerät, bevor du unten etwas einschaltest. Die Passwörter deiner Musik- und Buchserver landen nie in Google Drive oder beim gpodder-Server.</string>
     <string name="device_sync_connect">Server verbinden</string>
     <string name="device_sync_connect_summary">gpodder.net, eigener gpodder-Server oder Nextcloud</string>
     <string name="device_sync_kind_gpodder">Eigener gpodder-Server (z. B. oPodSync)</string>
@@ -1444,7 +1444,7 @@
     <string name="device_sync_drive_off_keep">Datei behalten</string>
     <string name="device_sync_drive_delete_all">Daten in Google Drive löschen</string>
     <string name="device_sync_drive_delete_all_summary">Entfernt die Dateien aller Geräte; auf den Geräten selbst wird nichts gelöscht</string>
-    <string name="device_sync_drive_delete_all_confirm">Die Abgleichsdaten aller Geräte in Google Drive löschen? Dieses Gerät gleicht danach nicht mehr über Google Drive ab.</string>
+    <string name="device_sync_drive_delete_all_confirm">Die Abgleichsdaten aller Geräte in Google Drive löschen? Dieses Gerät gleicht danach nicht mehr über Google Drive ab. Ein Gerät, auf dem der Abgleich noch an ist, schreibt seine Datei beim nächsten Lauf neu; schalte ihn dort vorher aus.</string>
     <string name="device_sync_drive_delete_action">Löschen</string>
     <string name="device_sync_notify_title">Synchronisierung unterbrochen</string>
     <string name="device_sync_notify_drive">Google braucht deine Zustimmung erneut, damit EarLoft über Google Drive synchronisieren kann. Tippen, um sie zu geben.</string>
@@ -1455,6 +1455,7 @@
     </plurals>
     <string name="device_sync_drive_file_kept">Die Datei in Google Drive wurde nicht gelöscht; der Abgleich ist ausgeschaltet.</string>
     <string name="device_sync_clock_off">Die Uhr dieses Geräts geht um mehr als fünf Minuten falsch. Prüfe Datum und Uhrzeit, sonst kann eine neuere Änderung gegen eine ältere verlieren.</string>
+    <string name="settings_stats_reset_synced">Auch auf deinen anderen Geräten, die über Google Drive abgleichen, wird die Podcast-Statistik gelöscht.</string>
     <plurals name="device_sync_login_needed">
         <item quantity="one">%1$d Abo deiner anderen Geräte braucht eine Anmeldung und fehlt deshalb hier. Abonniere es selbst mit der Anmeldung; danach folgt es deinen anderen Geräten.</item>
         <item quantity="other">%1$d Abos deiner anderen Geräte brauchen eine Anmeldung und fehlen deshalb hier. Abonniere sie selbst mit der Anmeldung; danach folgen sie deinen anderen Geräten.</item>

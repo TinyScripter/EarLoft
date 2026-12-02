@@ -1412,7 +1412,7 @@
     <string name="device_sync_kind_nextcloud" translatable="false">Nextcloud (GPodder Sync)</string>
     <string name="settings_device_sync">Sync between devices</string>
     <string name="settings_device_sync_summary">Via Google Drive or a gpodder or Nextcloud server</string>
-    <string name="device_sync_intro">Keeps your subscriptions and listening progress the same on your devices. Nothing leaves this device until you turn something on below; passwords never do.</string>
+    <string name="device_sync_intro">Keeps your subscriptions and listening progress the same on your devices. Nothing leaves this device until you turn something on below. The passwords of your music and book servers never go to Google Drive or a gpodder server.</string>
     <string name="device_sync_connect">Connect server</string>
     <string name="device_sync_connect_summary">gpodder.net, your own gpodder server or Nextcloud</string>
     <string name="device_sync_kind_gpodder">Your own gpodder server (e.g. oPodSync)</string>
@@ -1458,7 +1458,7 @@
     <string name="device_sync_drive_off_keep">Keep file</string>
     <string name="device_sync_drive_delete_all">Delete data in Google Drive</string>
     <string name="device_sync_drive_delete_all_summary">Removes the files of all devices; nothing is deleted on the devices themselves</string>
-    <string name="device_sync_drive_delete_all_confirm">Delete the sync data of all devices in Google Drive? This device stops syncing via Google Drive.</string>
+    <string name="device_sync_drive_delete_all_confirm">Delete the sync data of all devices in Google Drive? This device stops syncing via Google Drive. A device on which syncing is still on writes its file again at its next run; turn it off there first.</string>
     <string name="device_sync_drive_delete_action">Delete</string>
     <string name="device_sync_notify_title">Sync paused</string>
     <string name="device_sync_notify_drive">Google needs your permission again before EarLoft can sync via Google Drive. Tap to grant it.</string>
@@ -1469,6 +1469,7 @@
     </plurals>
     <string name="device_sync_drive_file_kept">The file in Google Drive was not deleted; syncing is turned off.</string>
     <string name="device_sync_clock_off">This device’s clock is off by more than five minutes. Check the date and time, otherwise a newer change may lose against an older one.</string>
+    <string name="settings_stats_reset_synced">The podcast statistics on your other devices that sync via Google Drive are deleted too.</string>
     <plurals name="device_sync_login_needed">
         <item quantity="one">%1$d subscription of your other devices needs a sign-in and is missing here. Subscribe to it yourself with the login; it then follows your other devices.</item>
         <item quantity="other">%1$d subscriptions of your other devices need a sign-in and are missing here. Subscribe to them yourself with the login; they then follow your other devices.</item>

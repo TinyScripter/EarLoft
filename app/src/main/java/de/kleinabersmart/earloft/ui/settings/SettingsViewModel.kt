@@ -62,6 +62,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceSyncSettings
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.withContext
@@ -214,12 +215,17 @@ class SettingsViewModel @Inject constructor(
     private val databaseImporter: DatabaseImporter,
     private val databaseExport: DatabaseExport,
     private val statsRepository: StatsRepository,
+    deviceSyncSettings: DeviceSyncSettings,
     @param:ApplicationContext private val context: Context,
     @param:ApplicationScope private val applicationScope: CoroutineScope,
     private val snackbars: Snackbars,
     audiobookServers: AudiobookshelfServers,
     syncer: LibrarySyncer,
 ) : ViewModel() {
+
+    /** The podcast statistics are synced through Google Drive: resetting them resets them on the other devices too (review6 X29). */
+    val podcastStatsSynced: StateFlow<Boolean> =
+        deviceSyncSettings.driveEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     init {
         // Otherwise the servers are only loaded on first access; without this the hint about lost passwords would be missing.

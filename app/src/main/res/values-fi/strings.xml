@@ -1398,7 +1398,7 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synkronointi laitteiden välillä</string>
     <string name="settings_device_sync_summary">Google Driven tai gpodder- tai Nextcloud-palvelimen kautta</string>
-    <string name="device_sync_intro">Pitää tilauksesi ja kuuntelun edistymisen samoina laitteillasi. Mitään ei lähde tältä laitteelta ennen kuin otat jotain käyttöön alta; salasanoja ei koskaan.</string>
+    <string name="device_sync_intro">Pitää tilauksesi ja kuuntelun edistymisen samoina laitteillasi. Mitään ei lähde tältä laitteelta ennen kuin otat jotain käyttöön alta. Musiikki- ja kirjapalvelimiesi salasanat eivät koskaan päädy Google Driveen tai gpodder-palvelimelle.</string>
     <string name="device_sync_connect">Yhdistä palvelin</string>
     <string name="device_sync_connect_summary">gpodder.net, oma gpodder-palvelin tai Nextcloud</string>
     <string name="device_sync_kind_gpodder">Oma gpodder-palvelin (esim. oPodSync)</string>
@@ -1443,7 +1443,7 @@
     <string name="device_sync_drive_off_keep">Säilytä tiedosto</string>
     <string name="device_sync_drive_delete_all">Poista tiedot Google Drivesta</string>
     <string name="device_sync_drive_delete_all_summary">Poistaa kaikkien laitteiden tiedostot; itse laitteilta ei poisteta mitään</string>
-    <string name="device_sync_drive_delete_all_confirm">Poistetaanko kaikkien laitteiden synkronointitiedot Google Drivesta? Tämä laite lopettaa synkronoinnin Google Driven kautta.</string>
+    <string name="device_sync_drive_delete_all_confirm">Poistetaanko kaikkien laitteiden synkronointitiedot Google Drivesta? Tämä laite lopettaa synkronoinnin Google Driven kautta. Laite, jolla synkronointi on yhä päällä, kirjoittaa tiedostonsa uudelleen seuraavalla ajolla; sammuta synkronointi ensin siellä.</string>
     <string name="device_sync_drive_delete_action">Poista</string>
     <string name="device_sync_notify_title">Synkronointi keskeytetty</string>
     <string name="device_sync_notify_drive">Google tarvitsee luvan uudelleen, jotta EarLoft voi synkronoida Google Driven kautta. Anna lupa napauttamalla.</string>
@@ -1454,6 +1454,7 @@
     </plurals>
     <string name="device_sync_drive_file_kept">Tiedostoa Google Drivessa ei poistettu; synkronointi on pois päältä.</string>
     <string name="device_sync_clock_off">Tämän laitteen kello on yli viisi minuuttia pielessä. Tarkista päivämäärä ja kellonaika, muuten uudempi muutos voi hävitä vanhemmalle.</string>
+    <string name="settings_stats_reset_synced">Podcast-tilastot poistetaan myös muilta laitteiltasi, jotka synkronoivat Google Driven kautta.</string>
     <plurals name="device_sync_login_needed">
         <item quantity="one">%1$d toisen laitteesi tilaus vaatii kirjautumisen, joten se puuttuu täältä. Tilaa se itse kirjautumistiedoillasi; sen jälkeen se seuraa muita laitteitasi.</item>
         <item quantity="other">%1$d toisten laitteidesi tilausta vaatii kirjautumisen, joten ne puuttuvat täältä. Tilaa ne itse kirjautumistiedoillasi; sen jälkeen ne seuraavat muita laitteitasi.</item>

@@ -1465,7 +1465,7 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Sincronización entre dispositivos</string>
     <string name="settings_device_sync_summary">Mediante Google Drive o un servidor gpodder o Nextcloud</string>
-    <string name="device_sync_intro">Mantiene tus suscripciones y tu progreso de escucha iguales en tus dispositivos. Nada sale de este dispositivo hasta que actives algo abajo; las contraseñas, nunca.</string>
+    <string name="device_sync_intro">Mantiene tus suscripciones y tu progreso de escucha iguales en tus dispositivos. Nada sale de este dispositivo hasta que actives algo abajo. Las contraseñas de tus servidores de música y libros nunca llegan a Google Drive ni a un servidor gpodder.</string>
     <string name="device_sync_connect">Conectar servidor</string>
     <string name="device_sync_connect_summary">gpodder.net, tu propio servidor gpodder o Nextcloud</string>
     <string name="device_sync_kind_gpodder">Tu propio servidor gpodder (p. ej., oPodSync)</string>
@@ -1510,7 +1510,7 @@
     <string name="device_sync_drive_off_keep">Conservar archivo</string>
     <string name="device_sync_drive_delete_all">Eliminar datos en Google Drive</string>
     <string name="device_sync_drive_delete_all_summary">Elimina los archivos de todos los dispositivos; en los propios dispositivos no se borra nada</string>
-    <string name="device_sync_drive_delete_all_confirm">¿Eliminar los datos de sincronización de todos los dispositivos en Google Drive? Este dispositivo dejará de sincronizar mediante Google Drive.</string>
+    <string name="device_sync_drive_delete_all_confirm">¿Eliminar los datos de sincronización de todos los dispositivos en Google Drive? Este dispositivo dejará de sincronizar mediante Google Drive. Un dispositivo en el que la sincronización siga activada volverá a escribir su archivo en la próxima ejecución; desactívala antes en él.</string>
     <string name="device_sync_drive_delete_action">Eliminar</string>
     <string name="device_sync_notify_title">Sincronización en pausa</string>
     <string name="device_sync_notify_drive">Google necesita tu permiso de nuevo para que EarLoft pueda sincronizar con Google Drive. Toca para concederlo.</string>
@@ -1522,6 +1522,7 @@
     </plurals>
     <string name="device_sync_drive_file_kept">No se eliminó el archivo de Google Drive; la sincronización está desactivada.</string>
     <string name="device_sync_clock_off">El reloj de este dispositivo tiene más de cinco minutos de diferencia. Revisa la fecha y la hora; si no, un cambio más reciente puede perder frente a uno más antiguo.</string>
+    <string name="settings_stats_reset_synced">Las estadísticas de podcasts también se eliminan en tus otros dispositivos que sincronizan mediante Google Drive.</string>
     <plurals name="device_sync_login_needed">
         <item quantity="one">%1$d suscripción de tus otros dispositivos requiere iniciar sesión y por eso falta aquí. Suscríbete a ella con tus datos de acceso; después seguirá a tus otros dispositivos.</item>
         <item quantity="many">%1$d suscripciones de tus otros dispositivos requieren iniciar sesión y por eso faltan aquí. Suscríbete a ellas con tus datos de acceso; después seguirán a tus otros dispositivos.</item>

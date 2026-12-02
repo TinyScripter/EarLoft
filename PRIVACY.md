@@ -1,6 +1,6 @@
 # Privacy Policy for EarLoft
 
-**Last updated:** December 1, 2026  
+**Last updated:** December 2, 2026  
 **Application ID:** de.kleinabersmart.earloft (phone and Wear OS watch)
 
 ## Overview
@@ -16,7 +16,8 @@ data and does not operate any server of their own. There is no account to create
 ## 1. Data Collection and Tracking
 
 * **No personal data collected by the developer:** EarLoft does not send your name, location, contacts, device
-  identifiers, library or listening history to the developer or to anyone else.
+  identifiers, library or listening history to the developer or to anyone else, except to the services you switch on
+  yourself (section 2).
 * **No analytics, ads or trackers:** The app contains no analytics libraries, crash reporting services, tracking SDKs
   or advertising networks.
 * **Google Play services:** for Chromecast, the watch and (if you switch it on) the sync via Google Drive, EarLoft uses
@@ -68,12 +69,13 @@ watch) to the respective service:
     podcast, episode and day, of this device and of the other devices it knows, with the titles), a random device ID
     and the device name. It never
     contains passwords, API keys or sign-in tokens. The file is stored by Google under your account and is not
-    end-to-end encrypted. **Delete data in Google Drive** removes the files of all devices; files of a device that
+    end-to-end encrypted. **Delete data in Google Drive** removes the files of all devices; a device on which the sync
+    is still on writes its file again at its next run, so turn it off there first. Files of a device that
     hasn't synced for half a year are removed automatically. You can also withdraw the access in your Google account.
   * **gpodder server:** if you connect gpodder.net, your own gpodder server or Nextcloud (GPodder Sync), EarLoft sends
     your podcast subscriptions (feed addresses) and, for each episode you played, the addresses of the feed and the
     audio file, the episode ID, the position, the length and the time, together with the device name "EarLoft
-    (…)". Your user name and password go to that server with every request; other apps signed in to the same account
+    (…)" and a device ID (`earloft-` and a random number). Your user name and password go to that server with every request; other apps signed in to the same account
     see this data. gpodder.net is a free service run by third parties; its own privacy policy applies.
 * **Chromecast (optional):** when you cast, the Cast device on your network receives the address of the song and
   plays it directly from your server. Titles that are only on your phone (or whose server the Cast device can't reach)

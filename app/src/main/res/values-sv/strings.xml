@@ -1398,7 +1398,7 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synkronisering mellan enheter</string>
     <string name="settings_device_sync_summary">Via Google Drive eller en gpodder- eller Nextcloud-server</string>
-    <string name="device_sync_intro">Håller dina prenumerationer och ditt lyssningsförlopp lika på dina enheter. Inget lämnar den här enheten förrän du slår på något nedan; lösenord aldrig.</string>
+    <string name="device_sync_intro">Håller dina prenumerationer och ditt lyssningsförlopp lika på dina enheter. Inget lämnar den här enheten förrän du slår på något nedan. Lösenorden till dina musik- och bokservrar hamnar aldrig på Google Drive eller en gpodder-server.</string>
     <string name="device_sync_connect">Anslut server</string>
     <string name="device_sync_connect_summary">gpodder.net, din egen gpodder-server eller Nextcloud</string>
     <string name="device_sync_kind_gpodder">Egen gpodder-server (t.ex. oPodSync)</string>
@@ -1443,7 +1443,7 @@
     <string name="device_sync_drive_off_keep">Behåll fil</string>
     <string name="device_sync_drive_delete_all">Ta bort data på Google Drive</string>
     <string name="device_sync_drive_delete_all_summary">Tar bort alla enheters filer; inget tas bort på själva enheterna</string>
-    <string name="device_sync_drive_delete_all_confirm">Ta bort synkroniseringsdata för alla enheter på Google Drive? Den här enheten slutar synkronisera via Google Drive.</string>
+    <string name="device_sync_drive_delete_all_confirm">Ta bort synkroniseringsdata för alla enheter på Google Drive? Den här enheten slutar synkronisera via Google Drive. En enhet där synkroniseringen fortfarande är på skriver sin fil på nytt vid nästa körning; stäng av den där först.</string>
     <string name="device_sync_drive_delete_action">Ta bort</string>
     <string name="device_sync_notify_title">Synkroniseringen pausad</string>
     <string name="device_sync_notify_drive">Google behöver ditt tillstånd igen innan EarLoft kan synkronisera via Google Drive. Tryck för att ge det.</string>
@@ -1454,6 +1454,7 @@
     </plurals>
     <string name="device_sync_drive_file_kept">Filen på Google Drive togs inte bort; synkroniseringen är avstängd.</string>
     <string name="device_sync_clock_off">Klockan på den här enheten går mer än fem minuter fel. Kontrollera datum och tid, annars kan en nyare ändring förlora mot en äldre.</string>
+    <string name="settings_stats_reset_synced">Poddstatistiken raderas också på dina andra enheter som synkroniserar via Google Drive.</string>
     <plurals name="device_sync_login_needed">
         <item quantity="one">%1$d prenumeration från dina andra enheter kräver inloggning och saknas därför här. Prenumerera själv på den med inloggningen; därefter följer den dina andra enheter.</item>
         <item quantity="other">%1$d prenumerationer från dina andra enheter kräver inloggning och saknas därför här. Prenumerera själv på dem med inloggningen; därefter följer de dina andra enheter.</item>

@@ -53,6 +53,54 @@ jobs:
           fi
           echo "stem=${version}${suffix}" >> "$GITHUB_OUTPUT"
 
+      - name: Version and release notes match the tag
+        run: |
+          # The tag names the version that gradle.properties builds: a tag on the wrong commit would give APKs of another version
+          # under this tag's name. Every Play listing (phone, watch) needs release notes for the version code (fastlane lane "internal").
+          prop() { sed -n "s/^$1=//p" gradle.properties | head -1 | tr -d '[:space:]'; }
+          major=$(prop VERSION_MAJOR); minor=$(prop VERSION_MINOR); patch=$(prop VERSION_PATCH)
+          type=$(prop VERSION_TYPE); build=$(prop VERSION_BUILD_NUM)
+          case "$type" in
+            beta) expected="v$major.$minor.$patch-beta.$build"; build_code=$build ;;
+            rc) expected="v$major.$minor.$patch-rc.$build"; build_code=$((89 + build)) ;;
+            release|"") expected="v$major.$minor.$patch"; build_code=99 ;;
+            *) echo "Unknown VERSION_TYPE '$type'"; exit 1 ;;
+          esac
+          if [ "$TAG" != "$expected" ]; then
+            echo "The tag is $TAG, but gradle.properties builds $expected."
+            exit 1
+          fi
+          for platform in 1 2; do
+            code=$((platform * 100000000 + major * 1000000 + minor * 10000 + patch * 100 + build_code))
+            for dir in fastlane/metadata/android/*/changelogs; do
+              notes="$dir/$code.txt"
+              if [ ! -s "$notes" ]; then
+                echo "Release notes missing: $notes"
+                exit 1
+              fi
+              if [ "$(wc -m < "$notes")" -gt 500 ]; then
+                echo "Release notes longer than 500 characters: $notes"
+                exit 1
+              fi
+            done
+          done
+
+      - name: Podcast Index keys
+        env:
+          PODCASTINDEX_KEY: ${{ secrets.PODCASTINDEX_KEY }}
+          PODCASTINDEX_SECRET: ${{ secrets.PODCASTINDEX_SECRET }}
+        run: |
+          # Without them the build runs on, but offers no Podcast Index although README and privacy policy name it (review6 X15).
+          if [ -z "$PODCASTINDEX_KEY" ] || [ -z "$PODCASTINDEX_SECRET" ]; then
+            echo "The secrets PODCASTINDEX_KEY and PODCASTINDEX_SECRET are missing."
+            exit 1
+          fi
+          # Read by core/network/build.gradle.kts; local.properties is not part of the repository.
+          {
+            echo "podcastindex.key=$PODCASTINDEX_KEY"
+            echo "podcastindex.secret=$PODCASTINDEX_SECRET"
+          } > local.properties
+
       - name: Signing key
         env:
           KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -77,9 +125,9 @@ jobs:
       - name: Signed release build (R8)
         run: ./gradlew :app:assembleRelease :wear:assembleRelease :app:bundleRelease :wear:bundleRelease
 
-      - name: Remove the signing key
+      - name: Remove the signing key and the Podcast Index keys
         if: always()
-        run: rm -f keystore.properties "$RUNNER_TEMP/release.jks"
+        run: rm -f keystore.properties local.properties "$RUNNER_TEMP/release.jks"
 
       - name: Check signatures and name the files
         env:

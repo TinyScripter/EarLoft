@@ -1,6 +1,6 @@
 # Datenschutzerklärung für EarLoft
 
-**Stand:** 1. Dezember 2026  
+**Stand:** 2. Dezember 2026  
 **App-ID:** de.kleinabersmart.earloft (Handy und Wear-OS-Uhr)
 
 Maßgeblich ist die englische Fassung (PRIVACY.md); dies ist eine Übersetzung.
@@ -18,7 +18,8 @@ und betreibt keinen eigenen Server. Es gibt kein Konto, das du anlegen musst.
 ## 1. Datenerhebung und Tracking
 
 * **Keine personenbezogenen Daten beim Entwickler:** EarLoft sendet weder deinen Namen noch deinen Standort, deine
-  Kontakte, Gerätekennungen, deine Bibliothek oder deinen Hörverlauf an den Entwickler oder an sonst jemanden.
+  Kontakte, Gerätekennungen, deine Bibliothek oder deinen Hörverlauf an den Entwickler oder an sonst jemanden, außer an die
+  Dienste, die du selbst einschaltest (Abschnitt 2).
 * **Keine Analyse, Werbung oder Tracker:** Die App enthält keine Analyse-Bibliotheken, keine Absturzberichts-Dienste,
   keine Tracking-SDKs und keine Werbenetzwerke.
 * **Google Play-Dienste:** Für Chromecast, die Uhr und (wenn du ihn einschaltest) den Abgleich über Google Drive nutzt
@@ -73,11 +74,13 @@ Gerät (bzw. deiner Uhr) zum jeweiligen Dienst:
     (Hördauer je Podcast, Folge und Tag, von diesem Gerät und von den anderen Geräten, die es kennt, mit den Titeln), eine
     zufällige Geräte-ID und den Gerätenamen. Sie enthält nie Passwörter, API-Schlüssel oder Anmelde-Tokens. Google speichert die Datei in
     deinem Konto; sie ist nicht Ende-zu-Ende-verschlüsselt. **Daten in Google Drive löschen** entfernt die Dateien
-    aller Geräte; Dateien eines Geräts, das ein halbes Jahr nicht abgeglichen hat, werden automatisch entfernt. Du
+    aller Geräte; ein Gerät, auf dem der Abgleich noch an ist, schreibt seine Datei beim nächsten Lauf neu – schalte ihn
+    dort vorher aus. Dateien eines Geräts, das ein halbes Jahr nicht abgeglichen hat, werden automatisch entfernt. Du
     kannst den Zugriff auch in deinem Google-Konto widerrufen.
   * **gpodder-Server:** Verbindest du gpodder.net, einen eigenen gpodder-Server oder Nextcloud (GPodder Sync), sendet
     EarLoft deine Podcast-Abos (Feed-Adressen) und zu jeder gespielten Folge die Adressen von Feed und Audiodatei, die
-    Folgen-ID, die Position, die Länge und die Zeit, dazu den Gerätenamen „EarLoft (…)“. Benutzername und Passwort
+    Folgen-ID, die Position, die Länge und die Zeit, dazu den Gerätenamen „EarLoft (…)“ und eine Geräte-ID (`earloft-`
+    und eine Zufallszahl). Benutzername und Passwort
     gehen mit jeder Anfrage an diesen Server; andere Apps, die mit demselben Konto angemeldet sind, sehen diese Daten.
     gpodder.net ist ein kostenloser Dienst Dritter; dort gilt dessen eigene Datenschutzerklärung.
 * **Chromecast (optional):** Wenn du castest, bekommt das Cast-Gerät in deinem Netzwerk die Adresse des Titels und
