@@ -38,4 +38,9 @@ class DeviceSyncSchedulingTest {
     fun `a run waiting in backoff is replaced by a fresh one`() {
         assertEquals(ExistingWorkPolicy.REPLACE, policyFor(listOf(job(State.ENQUEUED, attempts = 2))))
     }
+
+    @Test
+    fun `a run that fell into backoff with a follow-up behind it is replaced as well`() {
+        assertEquals(ExistingWorkPolicy.REPLACE, policyFor(listOf(job(State.ENQUEUED, attempts = 1), job(State.BLOCKED))))
+    }
 }

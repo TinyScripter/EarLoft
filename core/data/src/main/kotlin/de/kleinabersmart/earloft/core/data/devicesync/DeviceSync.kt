@@ -230,11 +230,13 @@ class DeviceSync @Inject constructor(
         /**
          * What a new nudge does to the work of the same name (X7): a run that has not started will read this change as well, so it
          * stays. A run waiting in backoff (up to ~30 min after an error) is replaced by one in 30 s. A run that is already going has
-         * read the state at its start, so one more is appended behind it; one appended run is enough for any number of nudges.
+         * read the state at its start, so one more is appended behind it; one appended run is enough for any number of nudges. The
+         * backoff comes first: a run that fell into it with a follow-up appended behind would otherwise keep both waiting
+         * (review6 XN16).
          */
         fun policyFor(infos: List<WorkInfo>): ExistingWorkPolicy = when {
-            infos.any { it.state == WorkInfo.State.BLOCKED } -> ExistingWorkPolicy.KEEP
             infos.any { it.state == WorkInfo.State.ENQUEUED && it.runAttemptCount > 0 } -> ExistingWorkPolicy.REPLACE
+            infos.any { it.state == WorkInfo.State.BLOCKED } -> ExistingWorkPolicy.KEEP
             infos.any { it.state == WorkInfo.State.ENQUEUED } -> ExistingWorkPolicy.KEEP
             infos.any { it.state == WorkInfo.State.RUNNING } -> ExistingWorkPolicy.APPEND_OR_REPLACE
             else -> ExistingWorkPolicy.KEEP

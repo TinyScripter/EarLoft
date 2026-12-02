@@ -5,6 +5,8 @@ import de.kleinabersmart.earloft.core.database.dao.DeviceSyncDao
 import de.kleinabersmart.earloft.core.database.entity.SyncCursorEntity
 import de.kleinabersmart.earloft.core.network.isAuthRejection
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.withLock
 import java.util.Optional
 import javax.inject.Inject
@@ -43,9 +45,12 @@ class SyncEngine @Inject constructor(
             // What came from this channel isn't sent back. Not in the first exchange: the account may be another one than the origin
             // was (a new gpodder server after gpodder.net), and then none of it is there (review6 X18); the server merges duplicate actions.
             val outgoing = dao.recordsAfter(cursor.pushedSeq).filter { firstSync || it.origin != channel.id }
-            val pushedState = channel.push(outgoing, cursor.state, firstSync)
-            cursor = cursor.copy(pushedSeq = seq, state = pushedState)
-            dao.upsertCursor(cursor)
+            // Sending and remembering it belong together: a run cancelled in between (a nudge replacing a run that just left its
+            // backoff) would send the same again next time, and gpodder keeps every episode action (review6 XN16).
+            cursor = withContext(NonCancellable) {
+                val pushedState = channel.push(outgoing, cursor.state, firstSync)
+                cursor.copy(pushedSeq = seq, state = pushedState).also { dao.upsertCursor(it) }
+            }
 
             val pulled = channel.pull(cursor.state, firstSync)
             cursor = cursor.copy(state = pulled.state)
