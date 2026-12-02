@@ -151,12 +151,36 @@ class QueuePersistence internal constructor(
      */
     fun saveRemotePosition(songId: Long, position: Long, scope: CoroutineScope) {
         scope.launch {
-            val saved = playbackStateRepository.loadQueue()
-            val prefs = dataStore.data.first()
-            val index = indexOfSong(saved, songId, near = prefs[KEY_INDEX] ?: 0) ?: return@launch
-            dataStore.edit {
-                it[KEY_INDEX] = index
-                it[KEY_POSITION] = position
+            // After a queue saved by [saveRemoteQueue], not in the one it replaces.
+            queueLock.withLock {
+                val saved = playbackStateRepository.loadQueue()
+                val prefs = dataStore.data.first()
+                val index = indexOfSong(saved, songId, near = prefs[KEY_INDEX] ?: 0) ?: return@launch
+                dataStore.edit {
+                    it[KEY_INDEX] = index
+                    it[KEY_POSITION] = position
+                }
+            }
+        }
+    }
+
+    /**
+     * While casting: a new music queue ([songIds] in list order, starting at [index] and [position]) replaces the saved one.
+     * The cast player only holds a window of it, so it isn't saved from the player ([saveQueueDebounced]); without this, a queue
+     * started while casting was lost when the process ended, and the one from before casting came back. Afterwards
+     * [saveRemotePosition] follows the current song in it. Shuffle and repeat stay the phone's (the cast player knows none).
+     * Must be called on the player thread, like [saveQueueDebounced], which it supersedes.
+     */
+    fun saveRemoteQueue(songIds: List<Long>, index: Int, position: Long, scope: CoroutineScope) {
+        queueSaveJob?.cancel()
+        pendingQueue.set(songIds)
+        queueSaveJob = scope.launch {
+            queueLock.withLock {
+                savePendingQueue()
+                dataStore.edit {
+                    it[KEY_INDEX] = index
+                    it[KEY_POSITION] = position
+                }
             }
         }
     }

@@ -409,6 +409,17 @@ internal class LibrarySessionCallback(
     }
 
     /**
+     * A music queue set while casting is saved in list order right away: the player only holds a window of it and isn't saved
+     * while casting ([QueuePersistence.saveRemoteQueue]). Books and episodes keep their progress elsewhere.
+     */
+    private fun saveCastQueue(items: List<MediaItem>, startIndex: Int, startPositionMs: Long) {
+        val songIds = items.map { it.songId ?: return }
+        if (songIds.isEmpty()) return
+        val position = if (startPositionMs == C.TIME_UNSET) 0L else startPositionMs
+        queuePersistence.saveRemoteQueue(songIds, startIndex.coerceIn(0, songIds.lastIndex), position, scope)
+    }
+
+    /**
      * A new queue for [player]: if it is longer than the player allows (cast: 50 titles, one message to the receiver), a window
      * containing the start title ([queueWindow]); the factory hands over the rest later ([SessionPlayerFactory.onQueueReplaced]).
      * Every new queue goes through here: a book with 120 files or a restored music queue in one message would be discarded by
@@ -423,6 +434,7 @@ internal class LibrarySessionCallback(
         shuffle: Boolean,
     ): MediaItemsWithStartPosition {
         val forwardOnly = player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE
+        if (forwardOnly) saveCastQueue(items, startIndex, startPositionMs)
         val window = sessionWindow(items, startIndex, maxQueueSize(player), shuffle, forwardOnly)
         if (window == null) {
             playerFactory?.onQueueReplaced(emptyList(), emptyList())

@@ -284,6 +284,33 @@ class QueuePersistenceTest {
     }
 
     @Test
+    fun `a queue started while casting replaces the saved one and survives the process`() = runBlocking {
+        val (a, b, c, d, e) = songs("A", "B", "C", "D", "E")
+        db.playbackDao().replaceQueue(listOf(a, b))
+        settled { persistence.saveMusicPosition(index = 1, position = 1_000, shuffle = true, repeat = Player.REPEAT_MODE_ALL, scope = it) }
+
+        // The phone's queue was about to be saved when the new queue came; that save must not win.
+        val pending = Job()
+        persistence.saveQueueDebounced(QueuePlayer(listOf(a, b), current = 1), CoroutineScope(coroutineContext + pending))
+        settled { persistence.saveRemoteQueue(listOf(c, d, e), index = 1, position = 3_000, scope = it) }
+        pending.complete()
+        pending.join()
+
+        // review6 9.14: after the process ended while casting, the queue from before casting came back.
+        val restored = persistence(db).restore()!!
+        assertEquals(listOf(c, d, e).map { MediaIds.song(it) }, restored.items.map { it.mediaId })
+        assertEquals(1, restored.startIndex)
+        assertEquals(3_000L, restored.startPositionMs)
+        assertTrue("the phone's modes stay", restored.shuffle)
+        assertEquals(Player.REPEAT_MODE_ALL, restored.repeatMode)
+
+        // The receiver moves on: the position follows in the new queue.
+        settled { persistence.saveRemotePosition(e, 5_000, it) }
+        assertEquals(2, persistence.restore()!!.startIndex)
+        assertEquals(5_000L, persistence.restore()!!.startPositionMs)
+    }
+
+    @Test
     fun `the last book is found again by its key on a restored device`() = runBlocking {
         val episode = episode(db, "episode-7")
         settled { persistence.saveLastBook(episode, it) }
