@@ -5,7 +5,9 @@ import android.content.Context
 import android.net.Network
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.google.common.util.concurrent.Futures
 import androidx.work.Configuration
+import androidx.work.ForegroundUpdater
 import androidx.work.ListenableWorker
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -232,21 +234,56 @@ class WearDownloadWorkerTest {
         assertNull(state.lastError.value)
     }
 
-    private suspend fun runWorker(): ListenableWorker.Result =
+    @Test
+    fun `a book on the home network waits alone, the one behind it loads`() = runTest {
+        // review6 XN13: the blocked head of the queue held up everything behind it, for good if the permission is denied.
+        val atHome = book(files = 1, remoteId = "li-home")
+        val elsewhere = book(files = 1, remoteId = "li-elsewhere")
+        edges.blockedBooks = setOf(atHome)
+
+        runWorker()
+
+        assertEquals(listOf(TrackDownload.QUEUED), states(atHome))
+        assertEquals(listOf(TrackDownload.DONE), states(elsewhere))
+        assertEquals(WearDownloadError.LOCAL_NETWORK_DENIED, state.lastError.value)
+    }
+
+    @Test
+    fun `a run with only downloads from the home network starts no foreground service`() = runTest {
+        // Every sync of the phone starts a run; each showed the download notification for nothing (review6 XN13).
+        book(files = 2)
+        edges.blockedAtHome = true
+        var foregroundStarts = 0
+        val updater = ForegroundUpdater { _, _, _ ->
+            foregroundStarts++
+            Futures.immediateFuture(null)
+        }
+
+        runWorker(updater)
+        assertEquals(0, foregroundStarts)
+        assertEquals(WearDownloadError.LOCAL_NETWORK_DENIED, state.lastError.value)
+
+        edges.blockedAtHome = false
+        runWorker(updater)
+        assertTrue(foregroundStarts > 0)
+    }
+
+    private suspend fun runWorker(foreground: ForegroundUpdater? = null): ListenableWorker.Result =
         TestListenableWorkerBuilder<WearDownloadWorker>(context)
             .setWorkerFactory(object : WorkerFactory() {
                 override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
                     WearDownloadWorker(appContext, workerParameters, entryPoint)
             })
+            .apply { foreground?.let { setForegroundUpdater(it) } }
             .build()
             .doWork()
 
     private fun retryScheduled(): Boolean =
         WorkManager.getInstance(context).getWorkInfosForUniqueWork("wear-downloads").get().any { it.state == WorkInfo.State.ENQUEUED }
 
-    private suspend fun book(files: Int): Long {
+    private suspend fun book(files: Int, remoteId: String = "li-1"): Long {
         val bookId = bookDao.insertBook(
-            BookEntity(serverId = "abs", remoteId = "li-1", title = "Book", normTitle = "book", author = "Author", durationMs = files * 60_000L),
+            BookEntity(serverId = "abs", remoteId = remoteId, title = "Book", normTitle = "book", author = "Author", durationMs = files * 60_000L),
         )
         bookDao.insertTracks(
             List(files) { index ->
@@ -274,6 +311,9 @@ class WearDownloadWorkerTest {
         var wifiUp = true
         var bookServerKnown = true
         var blockedAtHome = false
+
+        /** Books on the home network, beside [blockedAtHome] for all. */
+        var blockedBooks = emptySet<Long>()
 
         /** Thrown by [hasBookServer], before the run looks for Wi-Fi. */
         var serverCheckError: Exception? = null
@@ -321,7 +361,7 @@ class WearDownloadWorkerTest {
         override suspend fun requestCredentials(sourceIds: Collection<String>) = Unit
         override suspend fun announcePhoneWait() = Unit
         override suspend fun homeNetworkBlocked(download: DownloadEntity) = false
-        override suspend fun homeNetworkBlocked(track: BookTrackEntity) = blockedAtHome
+        override suspend fun homeNetworkBlocked(track: BookTrackEntity) = blockedAtHome || track.bookId in blockedBooks
         override suspend fun coverFromPhone(bookId: Long): ByteArray? = null
         override suspend fun ensureBookCover(bookId: Long) = true
         override suspend fun storeBookCover(bookId: Long, bytes: ByteArray) = Unit

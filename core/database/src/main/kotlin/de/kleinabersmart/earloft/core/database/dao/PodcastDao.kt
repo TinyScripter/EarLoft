@@ -494,6 +494,14 @@ abstract class PodcastDao {
     )
     abstract suspend fun nextQueuedDownload(): BookTrackEntity?
 
+    /** Like [nextQueuedDownload], without the episodes [skipped] (left waiting in this run). */
+    @Query(
+        "SELECT t.* FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +
+            "WHERE b.kind = 'EPISODE' AND t.downloadState = 'QUEUED' AND t.bookId NOT IN (:skipped) " +
+            "ORDER BY b.addedAt DESC, t.bookId DESC LIMIT 1",
+    )
+    abstract suspend fun nextQueuedDownload(skipped: List<Long>): BookTrackEntity?
+
     /** Like [nextQueuedDownload], the next [limit] (the worker downloads several in parallel). */
     @Query(
         "SELECT t.* FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +

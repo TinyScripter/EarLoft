@@ -75,6 +75,11 @@ class BookDownloadStateTest {
         assertEquals(1, db.podcastDao().countPendingDownloads())
         assertEquals(book, db.bookDao().nextQueuedBookTrack()!!.bookId)
         assertEquals(2, db.bookDao().countPendingBookDownloads())
+        // The watch leaves those waiting for the home network out (review6 XN13).
+        assertEquals(episode, db.podcastDao().nextQueuedDownload(emptyList())!!.bookId)
+        assertNull(db.podcastDao().nextQueuedDownload(listOf(episode)))
+        assertEquals(book, db.bookDao().nextQueuedBookTrack(listOf(episode))!!.bookId)
+        assertNull(db.bookDao().nextQueuedBookTrack(listOf(book)))
     }
 
     @Test

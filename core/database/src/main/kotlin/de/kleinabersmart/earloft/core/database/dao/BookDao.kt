@@ -598,6 +598,14 @@ abstract class BookDao {
     )
     abstract suspend fun nextQueuedBookTrack(): BookTrackEntity?
 
+    /** Like [nextQueuedBookTrack], without the books [skipped] (left waiting in this run). */
+    @Query(
+        "SELECT t.* FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +
+            "WHERE b.kind = 'BOOK' AND t.downloadState = 'QUEUED' AND t.bookId NOT IN (:skipped) " +
+            "ORDER BY t.autoDownload, t.bookId, t.trackIndex LIMIT 1",
+    )
+    abstract suspend fun nextQueuedBookTrack(skipped: List<Long>): BookTrackEntity?
+
     /** Like [nextQueuedBookTrack], only manually queued ones: the automation doesn't download over cellular. */
     @Query(
         "SELECT t.* FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +

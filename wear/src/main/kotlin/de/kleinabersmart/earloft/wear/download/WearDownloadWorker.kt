@@ -120,6 +120,9 @@ class WearDownloadWorker internal constructor(
      */
     private var blockedAtHome = false
 
+    /** Episodes and books that wait in this run for the home network ([blockedAtHome]); the ones behind them go on. */
+    private val waitingAtHome = mutableListOf<Long>()
+
     /**
      * Never fails: a new selection is appended to a running job (review4 T63), and a failed job would take it down with it, so it
      * waited for the next sync (8.6 Y29). Anything unexpected is retried like a missing server instead.
@@ -144,6 +147,11 @@ class WearDownloadWorker internal constructor(
         val pending = pendingCount()
         if (pending == 0 && !coversMissing) return finish()
         if (!hasRoomToStart()) return finish()
+        if (pending > 0 && onlyBlockedAtHome()) {
+            // Every sync of the phone starts a run: without a foreground service and Wi-Fi for nothing (review6 XN13).
+            noteBlockedAtHome()
+            return finish()
+        }
         // No foreground service with download icon just for missing covers: a cover that never exists would otherwise trigger it
         // on every run (Review V2).
         if (pending > 0) startForeground()
@@ -236,16 +244,17 @@ class WearDownloadWorker internal constructor(
             }
             while (true) {
                 if (stoppedForStorage) return finish()
-                val track = podcastDao.nextQueuedDownload() ?: break
+                val track = podcastDao.nextQueuedDownload(waitingAtHome) ?: break
                 val key = episodeFailureKey(track.bookId)
                 if (track.isPhoneOnly || state.hasServerFailedTooOften(key)) {
                     if (!episodeViaPhone(track)) return waitForPhone()
                     continue
                 }
                 if (edges.homeNetworkBlocked(track)) {
-                    // The queue has one head: the episodes behind it wait too (a feed on the home network is rare).
+                    // Only this one waits: the episodes behind it, e.g. from public feeds, go on (review6 XN13).
+                    waitingAtHome += track.bookId
                     noteBlockedAtHome()
-                    break
+                    continue
                 }
                 val network = wifiNetwork() ?: return waitForWifi()
                 state.setWaitingForWifi(false)
@@ -281,10 +290,10 @@ class WearDownloadWorker internal constructor(
                     DownloadOutcome.Cancelled -> Unit
                 }
             }
-            if (bookDao.nextQueuedBookTrack() != null) renewExpiringBookKeys()
+            if (bookDao.nextQueuedBookTrack(waitingAtHome) != null) renewExpiringBookKeys()
             while (true) {
                 if (stoppedForStorage) return finish()
-                val track = bookDao.nextQueuedBookTrack() ?: break
+                val track = bookDao.nextQueuedBookTrack(waitingAtHome) ?: break
                 val key = bookFailureKey(track.bookId)
                 if (track.isPhoneOnlyBook || state.hasServerFailedTooOften(key)) {
                     if (!bookViaPhone(track)) return waitForPhone()
@@ -292,8 +301,10 @@ class WearDownloadWorker internal constructor(
                 }
                 val book = bookDao.book(track.bookId) ?: break
                 if (edges.homeNetworkBlocked(track)) {
+                    // The whole book waits, the books behind it go on.
+                    waitingAtHome += track.bookId
                     noteBlockedAtHome()
-                    break
+                    continue
                 }
                 // Books from ARD Sounds are downloaded by the watch directly from their address like episodes, without a key.
                 if (!isArdSoundsBook(book.serverId) && !edges.hasBookServer(book.serverId)) {
@@ -559,6 +570,35 @@ class WearDownloadWorker internal constructor(
         bookDao.unqueueTrack(track.bookId, track.trackIndex)
         outcome.totalBytes?.let { state.recordFileSize(track.bookId, track.trackIndex, it) }
         storageFull()
+    }
+
+    /**
+     * Whether everything waiting is on the home network the watch may not reach ([WearDownloadEdges.homeNetworkBlocked]). What
+     * goes via the phone (songs and episodes only the phone has, servers that failed too often, unknown sources) can be loaded.
+     */
+    private suspend fun onlyBlockedAtHome(): Boolean {
+        val songs = mutableSetOf<String>()
+        while (true) {
+            val next = downloadDao.nextQueuedFromServers(songs.toList()) ?: break
+            val uid = next.sourceUid
+            if (state.hasServerFailedTooOften(uid) || !edges.knowsSource(uid) || !edges.homeNetworkBlocked(next)) return false
+            songs += uid
+            downloadDao.getSongSource(uid)?.sourceId?.let { songs += downloadDao.queuedUidsOfSource(it) }
+        }
+        // Songs only the phone has are not among those from the servers.
+        if (downloadDao.countPending() > songs.size) return false
+        val spoken = mutableListOf<Long>()
+        while (true) {
+            val track = podcastDao.nextQueuedDownload(spoken) ?: break
+            if (track.isPhoneOnly || state.hasServerFailedTooOften(episodeFailureKey(track.bookId)) || !edges.homeNetworkBlocked(track)) return false
+            spoken += track.bookId
+        }
+        while (true) {
+            val track = bookDao.nextQueuedBookTrack(spoken) ?: break
+            if (track.isPhoneOnlyBook || state.hasServerFailedTooOften(bookFailureKey(track.bookId)) || !edges.homeNetworkBlocked(track)) return false
+            spoken += track.bookId
+        }
+        return true
     }
 
     private fun noteBlockedAtHome() {
