@@ -104,6 +104,13 @@ class SubsonicApiTest {
         assertNull(own.url.queryParameter("s"))
         assertEquals("Basic dXNlcjpwdw==", own.headers["Authorization"])
 
+        // The path above is not the server's anyway (`SubsonicServer.owns`); the login of its own decides even on one that is.
+        mockServer.enqueue(MockResponse.Builder().body("x").build())
+        client.newCall(
+            Request.Builder().url(mockServer.url("/rest/sync/subscriptions")).header("Authorization", "Basic dXNlcjpwdw==").build(),
+        ).execute().close()
+        assertNull(mockServer.takeRequest().url.queryParameter("u"))
+
         // Without a login of its own the same request still gets the credentials of the server.
         client.newCall(Request.Builder().url(mockServer.url("/rest/getCoverArt")).build()).execute().close()
         assertEquals("kal", mockServer.takeRequest().url.queryParameter("u"))
