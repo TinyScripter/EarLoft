@@ -37,7 +37,8 @@ class ClockOffsetTest {
         val clock = ClockOffset()
         clock.restore(-600_000)
         assertEquals(-600_000, clock.offsetMs)
-        assertTrue(clock.isFarOff)
+        // It corrects the times, but the hint waits for a server: the clock may have been set right since (review6 9.3, X20).
+        assertFalse(clock.isFarOff)
         assertEquals(400_000, clock.correct(1_000_000))
 
         clock.sample(serverTimeMs = 10_000, deviceTimeMs = 9_000)

@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.abs
@@ -24,17 +24,23 @@ class ClockOffset @Inject constructor() {
     private val samples = ArrayDeque<Long>()
     private val current = MutableStateFlow(0L)
 
+    /** A server has answered in this process: the offset is measured, not one restored from an earlier run. */
+    private val measured = MutableStateFlow(false)
+
     /** Server time minus device time in ms; 0 until a server has answered (or [restore] was called). */
     val offsetMs: Long get() = current.value
 
     /** [offsetMs] as it changes. */
     val offset: StateFlow<Long> = current.asStateFlow()
 
-    /** The device clock is off by more than [WARN_MS]: the sync status shows a hint. */
-    val isFarOff: Boolean get() = abs(offsetMs) > WARN_MS
+    /**
+     * The device clock is off by more than [WARN_MS]: the sync status shows a hint. Only once measured in this process: a restored
+     * offset corrects the times, but it may be stale since the clock was set right (review6 9.3, X20).
+     */
+    val isFarOff: Boolean get() = measured.value && abs(offsetMs) > WARN_MS
 
     /** [isFarOff] as it changes. */
-    val farOff: Flow<Boolean> get() = current.map { abs(it) > WARN_MS }
+    val farOff: Flow<Boolean> get() = combine(current, measured) { offset, measured -> measured && abs(offset) > WARN_MS }
 
     /** An answer with [serverTimeMs] arrived at [deviceTimeMs] (device clock). */
     @Synchronized
@@ -45,6 +51,7 @@ class ClockOffset @Inject constructor() {
         // The Date header drops the milliseconds: on average the server is half a second further than it says.
         val median = sorted[sorted.size / 2] + 500
         current.value = if (abs(median) < TOLERANCE_MS) 0 else median
+        measured.value = true
     }
 
     /** Takes over the [offsetMs] of an earlier run, as long as no server has answered in this process. */
