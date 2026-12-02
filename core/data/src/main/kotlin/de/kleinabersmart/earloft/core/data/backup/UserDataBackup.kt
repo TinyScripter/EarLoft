@@ -37,7 +37,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -160,6 +159,9 @@ class UserDataBackup @Inject constructor(
     /** Mirroring and applying read and write the same rows. */
     private val mutex = Mutex()
 
+    /** Counts the applies that brought restored rows into the main database; they wake the mirroring ([awaitNextMirror]). */
+    private val applyRounds = MutableStateFlow(0)
+
     /** The snapshot last written to `user.db`; saves re-reading `user.db` on every sync. */
     private var mirrored: UserDataSnapshot? = null
 
@@ -213,6 +215,7 @@ class UserDataBackup @Inject constructor(
                     val tables = changed.toSet().also { changed.removeAll(it) }
                     // Counted before mirroring: what is removed meanwhile is either in this mirror already or shrinks the count.
                     val counts = rowCountsOrNull()
+                    val applied = applyRounds.value
                     try {
                         mutex.withLock { mirror(tables) }
                     } catch (e: CancellationException) {
@@ -221,7 +224,7 @@ class UserDataBackup @Inject constructor(
                         Log.e(TAG, "User data could not be backed up", e)
                         mirrored = null
                     }
-                    awaitNextMirror(counts)
+                    awaitNextMirror(counts, applied)
                 }
         }
     }
@@ -231,16 +234,20 @@ class UserDataBackup @Inject constructor(
      * [counts]); that goes after [REMOVAL_MIRROR_DELAY_MS]. Otherwise a removed star, bookmark, watch selection, ARD book or
      * an undone "mark as played" would come back from `user.db` if the process ends within the interval (review4 T20).
      * Mere progress and statistics keep the interval.
+     *
+     * Restored rows applied meanwhile ([applyRounds] past [applied]) end the pause as well: the last mirroring did not see them,
+     * so neither [mirrored] nor [counts] contain them. Removed before the next mirroring, they would stay in `user.db` and
+     * come back with the next start (review6 X43, seen with "Remove everything from the watch" seconds after a restore).
      */
-    private suspend fun awaitNextMirror(counts: BackupRowCounts?) {
+    private suspend fun awaitNextMirror(counts: BackupRowCounts?, applied: Int) {
         withTimeoutOrNull(MIRROR_INTERVAL_MS) {
             delay(REMOVAL_MIRROR_DELAY_MS)
-            counts ?: awaitCancellation()
-            // Emits once right away: a removal during the mirroring or the delay counts as well. Counted at most about every
-            // [COUNT_INTERVAL_MS]: during a large sync the tables change all the time, and each count runs through them; the changes
-            // meanwhile come as one (review4 8.6 Y16).
-            database.invalidationTracker.createFlow(*MIRRORED_TABLES).conflate().first {
-                (rowCountsOrNull()?.shrankSince(counts) == true).also { shrank -> if (!shrank) delay(COUNT_INTERVAL_MS) }
+            // Emits once right away: a removal or an apply during the mirroring or the delay counts as well. Counted at most about
+            // every [COUNT_INTERVAL_MS]: during a large sync the tables change all the time, and each count runs through them; the
+            // changes meanwhile come as one (review4 8.6 Y16).
+            merge(database.invalidationTracker.createFlow(*MIRRORED_TABLES), applyRounds).conflate().first {
+                applyRounds.value != applied ||
+                    (counts != null && rowCountsOrNull()?.shrankSince(counts) == true).also { wake -> if (!wake) delay(COUNT_INTERVAL_MS) }
             }
         }
     }
@@ -534,6 +541,7 @@ class UserDataBackup @Inject constructor(
     private suspend fun applyAndWait(saved: UserDataSnapshot, pending: Pending) {
         val rest = applySaved(saved, pending)
         waiting = if (rest.isEmpty) null else Waiting(saved, rest)
+        if (rest != pending) applyRounds.value++
         // Synced (or removed) ones are done; the others stay restored across a restart.
         val restored = restoredFeeds()
         if (restored.isNotEmpty()) {

@@ -26,7 +26,15 @@ import de.kleinabersmart.earloft.core.database.entity.WearSelectionEntity
 import de.kleinabersmart.earloft.core.model.FavoriteKind
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -61,7 +69,7 @@ class MusicBackupTest {
     private fun newDatabase() =
         Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
 
-    private fun backupFor(db: EarLoftDatabase) = UserDataBackup(
+    private fun backupFor(db: EarLoftDatabase, scope: CoroutineScope = TestScope()) = UserDataBackup(
         context = context,
         database = db,
         userDao = user.userDataDao(),
@@ -73,7 +81,7 @@ class MusicBackupTest {
         restoreNotice = RestoreNotice(context, { error("not needed") }, { error("not needed") }),
         registry = Lazy<DataSourceRegistry> { error("not needed") },
         ardBooks = { error("not needed") },
-        scope = TestScope(),
+        scope = scope,
         identity = DeviceIdentity(context),
     )
 
@@ -203,6 +211,43 @@ class MusicBackupTest {
         backup.mirror(setOf("play_events"))
 
         assertEquals(listOf(5_000L, 6_000L), user.userDataDao().playEvents().map { it.playedAt }.sorted())
+    }
+
+    @Test
+    fun `a watch selection applied after the first mirroring and removed right away leaves user db too`() = runBlocking {
+        // review6 X43 on the emulator: the first mirroring ran while the selection still waited for its album. Applied after
+        // it and removed before the next one ("Remove everything from the watch"), it stayed in `user.db` and came back with
+        // the next start. Real time: the mirroring loop waits on Room's invalidation.
+        main.sourceDao().upsert(SourceEntity(sourceId = "local", type = SourceType.LOCAL, name = "Device"))
+        val oldAlbum = album(main, "element of crime", "damals hinterm mond")
+        song(main, oldAlbum, 1, "damals hinterm mond")
+        main.wearDao().upsert(WearSelectionEntity(WearSelectionKind.ALBUM.key(oldAlbum), WearSelectionKind.ALBUM, oldAlbum, addedAt = 7))
+        backupFor(main).mirror()
+        assertEquals(1, user.userDataDao().wearSelections().size)
+
+        val newDevice = newDatabase()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val marker = File(context.noBackupFilesDir, "user_data_restored")
+        marker.delete()
+        try {
+            val backup = backupFor(newDevice, scope)
+            backup.start()
+            backup.awaitFirstApply()
+            // The first mirroring: the album is not scanned yet.
+            delay(1_000)
+            newDevice.sourceDao().upsert(SourceEntity(sourceId = "local", type = SourceType.LOCAL, name = "Device"))
+            song(newDevice, album(newDevice, "element of crime", "damals hinterm mond"), 1, "damals hinterm mond")
+            withTimeout(10_000) { while (newDevice.wearDao().getSelections().isEmpty()) delay(100) }
+
+            newDevice.wearDao().getSelections().forEach { newDevice.wearDao().delete(it.key) }
+            // Well within the regular interval of a minute.
+            val gone = withTimeoutOrNull(15_000) { while (user.userDataDao().wearSelections().isNotEmpty()) delay(200) }
+            assertTrue("still in user.db: ${user.userDataDao().wearSelections().map { it.key }}", gone != null)
+        } finally {
+            scope.cancel()
+            newDevice.close()
+            marker.delete()
+        }
     }
 
     @Test
