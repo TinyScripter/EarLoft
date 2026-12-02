@@ -11,6 +11,9 @@ import kotlinx.coroutines.channels.Channel
  * Decides which [SnackbarMessage] the app's snackbar shows next; only on the main thread ([offer] and [run]).
  *
  * - A new message replaces a visible one that isn't [SnackbarMessage.keep] (e.g. "Refreshing" by its result).
+ * - Except an "Undo" whose action only happens once it is gone ([SnackbarMessage.onDismissed], e.g. a removed heart): a message
+ *   without an action waits behind it, or any hint would carry out the removal at once and take the way back (review6 X73).
+ *   Only a further "Undo" (a message with an action) replaces it.
  * - A kept one stays, and new messages wait behind it – except one with an action of its own that isn't kept ("Undo"):
  *   it refers to what the user just did and would be pointless after a hint that stays until dismissed. It goes first,
  *   and the kept one comes back after it (review3 Q3).
@@ -36,6 +39,7 @@ internal class SnackbarQueue(private val host: SnackbarHostState) {
         val shown = visible
         when {
             shown == null -> waiting.addLast(message)
+            !shown.keep && shown.onDismissed != null && !message.isUrgent -> waiting.addLast(message)
             !shown.keep -> {
                 if (message.isUrgent) waiting.addFirst(message) else waiting.addLast(message)
                 host.currentSnackbarData?.dismiss()

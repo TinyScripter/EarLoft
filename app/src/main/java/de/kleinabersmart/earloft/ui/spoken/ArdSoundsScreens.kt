@@ -146,12 +146,17 @@ fun ArdSoundsScreen(
         )
         FastScrollLazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
             item(key = "search") {
-                // Built like the search on "Add podcast": magnifier in front, ✕ to clear, the keyboard's search key starts it.
+                // Built like the search on "Add podcast": magnifier in front, ✕ to clear; the magnifier and the keyboard's search key
+                // start it (review6 X68).
                 OutlinedTextField(
                     value = term,
                     onValueChange = { term = it },
                     placeholder = { Text(stringResource(R.string.ard_books_search_label)) },
-                    leadingIcon = { Icon(painterResource(R.drawable.ic_nav_search), contentDescription = null) },
+                    leadingIcon = {
+                        IconButton(onClick = { startSearch() }, enabled = term.isNotBlank()) {
+                            Icon(painterResource(R.drawable.ic_nav_search), contentDescription = stringResource(R.string.ard_books_search_label))
+                        }
+                    },
                     trailingIcon = {
                         if (term.isNotEmpty()) {
                             IconButton(onClick = { term = "" }) {

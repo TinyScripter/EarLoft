@@ -1,6 +1,18 @@
 package de.kleinabersmart.earloft.ui.components
 
+import android.content.Context
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.SnackbarDuration
+import dagger.hilt.android.qualifiers.ApplicationContext
+import de.kleinabersmart.earloft.core.data.di.ApplicationScope
+import de.kleinabersmart.earloft.ui.snackbar.SnackbarMessage
+import de.kleinabersmart.earloft.ui.snackbar.Snackbars
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.update
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconToggleButton
@@ -81,26 +93,96 @@ class WatchViewModel @Inject constructor(
     private val selections: WearSelectionRepository,
     private val spoken: WatchSpoken,
     watchStatus: WatchStatusRepository,
+    private val snackbars: Snackbars,
+    @param:ApplicationContext private val context: Context,
+    @param:ApplicationScope private val applicationScope: CoroutineScope,
+    private val deferredRemovals: DeferredRemovals,
 ) : ViewModel() {
+    private class PendingRemoval(val token: Long, val message: SnackbarMessage)
+
+    private var nextToken = 0L
+
+    /**
+     * Taken off the watch, with the "Undo" snackbar still showing (review6 X74): the selection only goes once it is over, otherwise
+     * the watch deleted the files at once and loaded them again after "Undo". Declared before the flows that read it.
+     */
+    private val pending = MutableStateFlow<Map<WatchTarget, PendingRemoval>>(emptyMap())
+
     val status: StateFlow<WearStatusDto?> = watchStatus.status
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val available: StateFlow<Boolean> = watchConnection.watchAppInstalled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
-    val selectedKeys: StateFlow<Set<String>> = selections.selectedKeys()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+    val selectedKeys: StateFlow<Set<String>> = combine(selections.selectedKeys(), pending) { keys, removing ->
+        keys - removing.keys.filterIsInstance<WatchTarget.Selection>().map { it.kind.key(it.refId) }.toSet()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
-    val selectedSpoken: StateFlow<Set<Long>> = spoken.selectedIds()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+    val selectedSpoken: StateFlow<Set<Long>> = combine(spoken.selectedIds(), pending) { ids, removing ->
+        ids - removing.keys.filterIsInstance<WatchTarget.Spoken>().map { it.bookId }.toSet()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
+    /** Puts [target] on the watch right away; taking it off offers "Undo" first. */
     fun setSelected(target: WatchTarget, selected: Boolean) {
-        viewModelScope.launch {
-            when (target) {
-                is WatchTarget.Selection -> selections.setSelected(target.kind, target.refId, selected)
-                is WatchTarget.Spoken -> spoken.setSelected(target.bookId, selected)
-            }
+        if (!selected) {
+            removeLater(target)
+        } else if (!keep(target)) {
+            applicationScope.launch(Dispatchers.Main.immediate) { write(target, selected = true) }
         }
+    }
+
+    private fun removeLater(target: WatchTarget) {
+        if (target in pending.value) return
+        val token = ++nextToken
+        val message = SnackbarMessage(
+            text = context.getString(R.string.watch_removed),
+            actionLabel = context.getString(R.string.action_undo),
+            onAction = { cancel(target, token) },
+            duration = SnackbarDuration.Long,
+            onDismissed = { commit(target, token) },
+        )
+        pending.update { it + (target to PendingRemoval(token, message)) }
+        // Carried out at the next start if the process ends before the snackbar does.
+        deferredRemovals.noteWatch(target)
+        snackbars.show(message)
+    }
+
+    /** Ends a waiting removal of [target] and takes back its snackbar; `false` if none was waiting. */
+    private fun keep(target: WatchTarget): Boolean {
+        val kept = pending.getAndUpdate { it - target }[target] ?: return false
+        deferredRemovals.forgetWatch(target)
+        snackbars.withdraw(kept.message)
+        return true
+    }
+
+    private fun cancel(target: WatchTarget, token: Long) {
+        if (pending.value[target]?.token != token) return
+        pending.update { it - target }
+        deferredRemovals.forgetWatch(target)
+    }
+
+    private fun commit(target: WatchTarget, token: Long) {
+        if (pending.value[target]?.token != token) return
+        pending.update { it - target }
+        applicationScope.launch { remove(target) }
+    }
+
+    private suspend fun remove(target: WatchTarget) {
+        write(target, selected = false)
+        deferredRemovals.forgetWatch(target)
+    }
+
+    private suspend fun write(target: WatchTarget, selected: Boolean) {
+        when (target) {
+            is WatchTarget.Selection -> selections.setSelected(target.kind, target.refId, selected)
+            is WatchTarget.Spoken -> spoken.setSelected(target.bookId, selected)
+        }
+    }
+
+    /** Snackbars that never ended (the screen went away): their removal still applies. */
+    override fun onCleared() {
+        val remaining = pending.getAndUpdate { emptyMap() }.keys.toList()
+        if (remaining.isNotEmpty()) applicationScope.launch { remaining.forEach { remove(it) } }
     }
 }
 
@@ -181,6 +263,7 @@ private fun watchToggle(controller: WatchController, target: WatchTarget): (Bool
     val resources = LocalResources.current
     return { select ->
         controller.setSelected(target, select)
-        snackbars.show(resources.getString(if (select) R.string.watch_added else R.string.watch_removed))
+        // Removing brings its own message with "Undo" ([WatchViewModel]).
+        if (select) snackbars.show(resources.getString(R.string.watch_added))
     }
 }

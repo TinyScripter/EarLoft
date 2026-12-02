@@ -48,6 +48,36 @@ class SnackbarQueueTest {
     }
 
     @Test
+    fun `an undo that still has to take effect stays when a plain message comes, only another undo replaces it`() = runTest {
+        // review6 X73: any later hint carried out the removal at once.
+        var removals = 0
+        val removal = SnackbarMessage("Heart removed", actionLabel = "Undo", onAction = {}, onDismissed = { removals++ })
+        start()
+        queue.offer(removal)
+        runCurrent()
+        queue.offer(SnackbarMessage("Added to the playlist"))
+        runCurrent()
+
+        assertEquals("Heart removed", shown)
+        assertEquals(0, removals)
+        expire()
+        assertEquals(1, removals)
+        assertEquals("Added to the playlist", shown)
+        expire()
+
+        queue.offer(removal)
+        runCurrent()
+        queue.offer(SnackbarMessage("Synced"))
+        queue.offer(undo("Removed from the queue"))
+        runCurrent()
+
+        assertEquals("Removed from the queue", shown)
+        assertEquals(2, removals)
+        expire()
+        assertEquals("Synced", shown)
+    }
+
+    @Test
     fun `other messages wait behind a kept one`() = runTest {
         start()
         queue.offer(kept("The VPN keeps the receiver away"))

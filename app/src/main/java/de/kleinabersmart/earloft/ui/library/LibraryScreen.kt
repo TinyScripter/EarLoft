@@ -303,7 +303,7 @@ fun LibraryScreen(
                                     },
                                     filtered = selectedGenres.isNotEmpty() || FavoritesChip.GENRES in favoritesOnly,
                                     nothingShown = shown.isEmpty(),
-                                    onPlay = { shuffle -> viewModel.playAlbums(shown, shuffle) },
+                                    onPlay = { shuffle -> viewModel.playGenreAlbums(shown, shuffle) },
                                 )
                             },
                         )

@@ -190,6 +190,20 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
+    /**
+     * "Play" on the "Genres" tab: with genres chosen, only their songs, album by album of the shown [albums], as on the genre page
+     * (review6 X72: a soundtrack with one jazz title played in full). Without a chosen genre like [playAlbums].
+     */
+    fun playGenreAlbums(albums: List<Album>, shuffle: Boolean) {
+        val chosen = selectedGenres.value.orEmpty()
+        if (chosen.isEmpty()) return playAlbums(albums, shuffle)
+        viewModelScope.launch {
+            val ofGenres = chosen.flatMapTo(HashSet()) { genre -> libraryRepository.songsOfGenre(genre).map { it.id } }
+            val songs = libraryRepository.songsOfAlbums(albums.map { it.id }).filter { it.id in ofGenres }
+            if (songs.isNotEmpty()) playbackConnection.play(songs, shuffle = shuffle)
+        }
+    }
+
     fun toggleDecade(startYear: Int) = chosenDecades.update { if (startYear in it) it - startYear else it + startYear }
 
     fun toggleGenre(genre: Genre) = chosenGenres.update { if (genre.key in it) it - genre.key else it + genre.key }

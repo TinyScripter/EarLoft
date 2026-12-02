@@ -542,7 +542,12 @@ private fun SearchOrAddressField(
             value = term,
             onValueChange = onTermChange,
             placeholder = { Text(stringResource(R.string.podcast_add_search_field), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            leadingIcon = { Icon(painterResource(R.drawable.ic_nav_search), contentDescription = null) },
+            // The magnifier starts the search like the keyboard's key (review6 X68).
+            leadingIcon = {
+                IconButton(onClick = onSearch, enabled = term.isNotBlank() && canSearch && address == null) {
+                    Icon(painterResource(R.drawable.ic_nav_search), contentDescription = stringResource(R.string.search_in_podcasts))
+                }
+            },
             trailingIcon = {
                 // Clearing the term also brings back "Discover" (see clearSearch above).
                 if (term.isNotEmpty()) {

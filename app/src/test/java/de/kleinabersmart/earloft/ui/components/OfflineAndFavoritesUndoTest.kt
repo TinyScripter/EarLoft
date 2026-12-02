@@ -9,6 +9,11 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import de.kleinabersmart.earloft.core.data.repository.FavoritesRepository
+import de.kleinabersmart.earloft.core.data.wear.WatchSpoken
+import de.kleinabersmart.earloft.core.data.wear.WearSelectionRepository
+import de.kleinabersmart.earloft.core.model.WearSelectionKind
+import de.kleinabersmart.earloft.wear.WatchConnection
+import de.kleinabersmart.earloft.wear.WatchStatusRepository
 import de.kleinabersmart.earloft.core.database.dao.DownloadDao
 import de.kleinabersmart.earloft.core.database.dao.MergeDao
 import de.kleinabersmart.earloft.core.database.dao.SourceDao
@@ -73,6 +78,10 @@ class OfflineAndFavoritesUndoTest {
     @Inject lateinit var sourceDao: SourceDao
     @Inject lateinit var snackbars: Snackbars
     @Inject lateinit var deferredRemovals: DeferredRemovals
+    @Inject lateinit var watchSelections: WearSelectionRepository
+    @Inject lateinit var watchSpoken: WatchSpoken
+    @Inject lateinit var watchConnection: WatchConnection
+    @Inject lateinit var watchStatus: WatchStatusRepository
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val appScope = CoroutineScope(Dispatchers.Unconfined)
@@ -81,7 +90,7 @@ class OfflineAndFavoritesUndoTest {
     private val favoritesViewModel by lazy { CollectionFavoritesViewModel(favoritesRepository, snackbars, context, appScope, deferredRemovals) }
 
     /** What the next process start finds: a fresh instance reads the removals left on disk. */
-    private fun nextStart() = DeferredRemovals(context, downloadRepository, favoritesRepository)
+    private fun nextStart() = DeferredRemovals(context, downloadRepository, favoritesRepository, watchSelections, watchSpoken)
 
     @Before
     fun setUp() {
@@ -224,6 +233,33 @@ class OfflineAndFavoritesUndoTest {
 
         val noted = context.getSharedPreferences("deferred_removals", Context.MODE_PRIVATE)
         awaitReal { while (noted.all.isNotEmpty()) delay(10.milliseconds) }
+    }
+
+    @Test
+    fun `taking something off the watch waits for the snackbar, undo keeps it, the next start carries it out`() = runTest {
+        // review6 X74: it went at once, the watch deleted the files and had to load them again.
+        val target = WatchTarget.Selection(WearSelectionKind.FAVORITES, null)
+        val key = WearSelectionKind.FAVORITES.key(null)
+        watchSelections.setSelected(target.kind, target.refId, selected = true)
+        val viewModel = WatchViewModel(watchConnection, watchSelections, watchSpoken, watchStatus, snackbars, context, appScope, deferredRemovals)
+        val messages = collectMessages()
+
+        viewModel.setSelected(target, false)
+        awaitReal { messages.receive() }.onAction!!.invoke()
+        assertTrue(key in watchSelections.selectedKeys().first())
+
+        viewModel.setSelected(target, false)
+        val shown = awaitReal { messages.receive() }
+        assertTrue("not before the snackbar is over", key in watchSelections.selectedKeys().first())
+        shown.onDismissed!!.invoke()
+        awaitReal { watchSelections.selectedKeys().first { key !in it } }
+
+        // The process ends while the snackbar still shows.
+        watchSelections.setSelected(target.kind, target.refId, selected = true)
+        viewModel.setSelected(target, false)
+        awaitReal { messages.receive() }
+        nextStart().applyLeftovers()
+        awaitReal { watchSelections.selectedKeys().first { key !in it } }
     }
 
     @Test
