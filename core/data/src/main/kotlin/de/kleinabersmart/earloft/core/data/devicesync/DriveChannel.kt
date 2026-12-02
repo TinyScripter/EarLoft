@@ -83,6 +83,8 @@ class DriveChannel(
 
     override val id: String = ID
 
+    override val carriesWholeLedger: Boolean get() = true
+
     override suspend fun isConnected(): Boolean = auth != null && settings.currentDriveEnabled()
 
     private val ownName: String get() = fileName(identity.deviceId)

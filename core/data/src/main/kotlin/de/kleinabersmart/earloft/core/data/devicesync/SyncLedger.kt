@@ -75,9 +75,10 @@ class SyncLedger @Inject constructor(
     }
 
     /**
-     * For callers that hold [lock], when [channelId] is connected for the first time: this device's own tombstones stay out of it
-     * (as far as every other channel has sent them already). What was removed while the channel was off is not a removal the other
-     * devices should follow; they bring those subscriptions back instead (`sync_konzept.md` D4).
+     * For callers that hold [lock], when [channelId] is connected for the first time and publishes the whole ledger
+     * ([SyncChannel.carriesWholeLedger]): this device's own tombstones stay out of it (as far as every other channel has sent them
+     * already). What was removed while the channel was off is not a removal the other devices should follow; they bring those
+     * subscriptions back instead (`sync_konzept.md` D4). The tombstones leave the ledger, so every whole-ledger channel loses them.
      */
     suspend fun dropOwnTombstonesLocked(channelId: String) {
         val dropped = dao.deleteOwnTombstonesSentElsewhere(identity.deviceId, channelId)

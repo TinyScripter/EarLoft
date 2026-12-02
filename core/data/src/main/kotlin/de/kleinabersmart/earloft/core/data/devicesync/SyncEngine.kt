@@ -36,7 +36,9 @@ class SyncEngine @Inject constructor(
         try {
             ledger.refreshLocked(now())
             val firstSync = !cursor.firstSyncDone
-            if (firstSync) ledger.dropOwnTombstonesLocked(channel.id)
+            // Only for a channel that publishes the whole ledger: dropping them for another one (gpodder) would also take them out of
+            // the Drive file, and a device that hadn't read them yet would never learn of the removals (review6 XN1).
+            if (firstSync && channel.carriesWholeLedger) ledger.dropOwnTombstonesLocked(channel.id)
             val seq = dao.maxSeq()
             // What came from this channel isn't sent back. Not in the first exchange: the account may be another one than the origin
             // was (a new gpodder server after gpodder.net), and then none of it is there (review6 X18); the server merges duplicate actions.

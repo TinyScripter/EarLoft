@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
+import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.network.drive.DriveApi
 import kotlinx.coroutines.flow.first
@@ -366,6 +367,37 @@ class DriveChannelTest {
         // The first exchange didn't carry the tombstone; the subscription returns to the tablet instead.
         assertNotNull(tablet.db.podcastDao().feedByUrl("https://a.org/feed"))
         assertTrue(tablet.db.deviceSyncDao().records().none { it.deleted })
+    }
+
+    /** A channel that only sends changes, like gpodder, connected for the first time; its server keeps nothing. */
+    private class ChangesChannel : SyncChannel {
+        override val id = "changes"
+        override suspend fun isConnected() = true
+        override suspend fun push(records: List<SyncRecordEntity>, state: String, firstSync: Boolean) = state
+
+        override suspend fun pull(state: String, firstSync: Boolean) = ChannelPull(emptyList(), state)
+    }
+
+    @Test
+    fun `connecting a channel that only sends changes keeps the removals in the Drive file`() = runTest {
+        tablet.connection.enable()
+        phone.db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "p", url = "https://a.org/feed", title = "A"))
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+        assertNotNull(tablet.db.podcastDao().feedByUrl("https://a.org/feed"))
+
+        // The phone ends the subscription; the tablet doesn't sync for a while.
+        phone.db.podcastDao().deleteFeed("p")
+        phone.engine.run(phone.channel)
+        // gpodder is connected on the phone, then the phone writes its file again.
+        phone.engine.run(ChangesChannel())
+        phone.db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "q", url = "https://q.org/feed", title = "Q"))
+        phone.engine.run(phone.channel)
+
+        assertTrue(phone.db.deviceSyncDao().records().any { it.deleted })
+        tablet.engine.run(tablet.channel)
+        assertNull(tablet.db.podcastDao().feedByUrl("https://a.org/feed"))
+        assertNotNull(tablet.db.podcastDao().feedByUrl("https://q.org/feed"))
     }
 
     @Test

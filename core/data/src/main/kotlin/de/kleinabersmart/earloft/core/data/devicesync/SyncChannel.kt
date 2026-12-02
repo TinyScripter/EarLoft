@@ -18,6 +18,13 @@ interface SyncChannel {
     suspend fun isConnected(): Boolean
 
     /**
+     * Whether [push] publishes the whole ledger rather than what changed (the Drive file). Own tombstones the other channels have
+     * sent already are then dropped before its first exchange ([SyncLedger.dropOwnTombstonesLocked]); a channel that only sends
+     * changes keeps them out by itself, since nothing is removed in a first exchange.
+     */
+    val carriesWholeLedger: Boolean get() = false
+
+    /**
      * Sends the states of this device and of other channels that changed since the last exchange. A channel takes the kinds it can
      * carry and skips the others. [firstSync]: the first exchange since connecting; then nothing is removed on the other side.
      * @return the new state.
