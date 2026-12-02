@@ -72,7 +72,8 @@ Gerät (bzw. deiner Uhr) zum jeweiligen Dienst:
     Folgen-ID, Adresse deines Audiobookshelf-Servers und Buch-ID), markierte Folgen, Lesezeichen mit Titel und Notiz,
     die Reihenfolge von „Weiterhören“, die Bücher aus ARD Sounds in deiner Bibliothek, die Podcast-Hörstatistik
     (Hördauer je Podcast, Folge und Tag, von diesem Gerät und von den anderen Geräten, die es kennt, mit den Titeln), eine
-    zufällige Geräte-ID und den Gerätenamen. Sie enthält nie Passwörter, API-Schlüssel oder Anmelde-Tokens. Google speichert die Datei in
+    zufällige Geräte-ID und den Gerätenamen. Außerdem fragt EarLoft bei Google Drive die E-Mail-Adresse des Kontos ab und
+    behält sie auf deinem Gerät, nur um dir das verbundene Konto anzuzeigen. Die Datei enthält nie Passwörter, API-Schlüssel oder Anmelde-Tokens. Google speichert die Datei in
     deinem Konto; sie ist nicht Ende-zu-Ende-verschlüsselt. **Daten in Google Drive löschen** entfernt die Dateien
     aller Geräte; ein Gerät, auf dem der Abgleich noch an ist, schreibt seine Datei beim nächsten Lauf neu – schalte ihn
     dort vorher aus. Dateien eines Geräts, das ein halbes Jahr nicht abgeglichen hat, werden automatisch entfernt. Du

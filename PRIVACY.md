@@ -67,7 +67,8 @@ watch) to the respective service:
     Audiobookshelf server and book ID), starred episodes, bookmarks with their titles and notes, the order of
     "Continue listening", the books from ARD Sounds in your library, the podcast listening statistics (listening time per
     podcast, episode and day, of this device and of the other devices it knows, with the titles), a random device ID
-    and the device name. It never
+    and the device name. EarLoft also asks Google Drive for the email address of the account and keeps it on your device,
+    only to show you which account is connected. The file never
     contains passwords, API keys or sign-in tokens. The file is stored by Google under your account and is not
     end-to-end encrypted. **Delete data in Google Drive** removes the files of all devices; a device on which the sync
     is still on writes its file again at its next run, so turn it off there first. Files of a device that
