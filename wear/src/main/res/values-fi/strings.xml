@@ -54,6 +54,7 @@
     <string name="remote_remove">Poista</string>
     <string name="remote_download_failed">Lataus epäonnistui</string>
     <string name="remote_on_watch_failed">Puhelimeen ei saada yhteyttä, mitään ei muutettu</string>
+    <string name="remote_on_watch_held">Vastaa ensin aloitusnäytöllä, mitään ei muutettu</string>
     <string name="list_started">Aloitetut</string>
     <string name="list_started_by">Aloitetut · %1$s</string>
 
@@ -150,6 +151,7 @@
     <string name="storage_clear_books">Poista kirjat</string>
     <string name="storage_clear_books_confirm">Poistetaanko kaikki kirjat kellosta? Niiden valinta poistetaan puhelimessa.</string>
     <string name="storage_clear_no_phone">Puhelinta ei ole yhdistetty – mitään ei poistettu.</string>
+    <string name="storage_clear_held">Vastaa ensin aloitusnäytön kysymykseen – mitään ei poistettu.</string>
     <string name="storage_remove_title">Poistetaanko ”%1$s”?</string>
     <string name="storage_remove_confirm">Sen valinta poistetaan puhelimessa, ja se poistetaan kellosta.</string>
     <string name="storage_removing">Poistetaan…</string>

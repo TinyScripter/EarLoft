@@ -25,11 +25,11 @@ internal class SelectionOnWatch(
     private val toggle = PendingToggle(scope)
 
     val state: StateFlow<OnWatchState?> =
-        combine(storage.selectedKeys(), storage.selections(), toggle.pending, toggle.failed) { keys, selections, wanted, failedNow ->
+        combine(storage.selectedKeys(), storage.selections(), toggle.pending, toggle.refused) { keys, selections, wanted, refused ->
             val confirmed = key in keys
             toggle.confirmed(confirmed)
             val item = selections.firstOrNull { it.key == key }
-            onWatchState(confirmed, wanted, item?.progress, failedNow, downloadFailed = (item?.failedCount ?: 0) > 0)
+            onWatchState(confirmed, wanted, item?.progress, refused, downloadFailed = (item?.failedCount ?: 0) > 0)
         }.orOnError(null).stateIn(scope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Brings the selection to the watch or removes it; the phone selects and sends a new manifest. */

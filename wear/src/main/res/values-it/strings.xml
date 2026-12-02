@@ -56,6 +56,7 @@
     <string name="remote_remove">Rimuovi</string>
     <string name="remote_download_failed">Download non riuscito</string>
     <string name="remote_on_watch_failed">Telefono non raggiungibile, nessuna modifica</string>
+    <string name="remote_on_watch_held">Rispondi prima nella schermata iniziale, nessuna modifica</string>
     <string name="list_started">Iniziati</string>
     <string name="list_started_by">Iniziati · %1$s</string>
 
@@ -159,6 +160,7 @@
     <string name="storage_clear_books">Rimuovi libri</string>
     <string name="storage_clear_books_confirm">Rimuovere tutti i libri dall’orologio? Vengono deselezionati sul telefono.</string>
     <string name="storage_clear_no_phone">Telefono non connesso – non è stato rimosso nulla.</string>
+    <string name="storage_clear_held">Rispondi prima alla domanda nella schermata iniziale – non è stato rimosso nulla.</string>
     <string name="storage_remove_title">Rimuovere “%1$s”?</string>
     <string name="storage_remove_confirm">Viene deselezionato sul telefono ed eliminato dall’orologio.</string>
     <string name="storage_removing">Rimozione…</string>

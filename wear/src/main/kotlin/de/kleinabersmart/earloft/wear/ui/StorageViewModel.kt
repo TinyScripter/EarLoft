@@ -30,6 +30,7 @@ import de.kleinabersmart.earloft.wear.download.WearDownloadScheduler
 import de.kleinabersmart.earloft.wear.download.WatchStorageRepository
 import de.kleinabersmart.earloft.wear.download.WearDownloadPlanner
 import de.kleinabersmart.earloft.wear.sync.PhoneSelections
+import de.kleinabersmart.earloft.wear.sync.SelectionChange
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -105,10 +106,13 @@ class StorageViewModel @Inject constructor(
     private val scheduler: WearDownloadScheduler,
 ) : ViewModel() {
 
-    private val _removeFailed = MutableStateFlow(false)
+    private val _removeRefused = MutableStateFlow<SelectionChange?>(null)
 
-    /** `true` if the phone was unreachable for "Remove all" or for removing an entry. */
-    val removeFailed: StateFlow<Boolean> = _removeFailed
+    /**
+     * Why "Remove all" or removing an entry changed nothing: the phone was unreachable, or a state from the phone is held
+     * (review6 XN15); `null` otherwise.
+     */
+    val removeRefused: StateFlow<SelectionChange?> = _removeRefused
 
     /** Deselected entries ([StoredEntry.key]) until the manifest removes them or [REMOVING_TIMEOUT_MS] passes. */
     private val removing = MutableStateFlow<Set<String>>(emptySet())
@@ -138,7 +142,7 @@ class StorageViewModel @Inject constructor(
      */
     fun clear(section: StoredSection?) {
         viewModelScope.launch {
-            _removeFailed.value = false
+            _removeRefused.value = null
             val scope = when (section) {
                 null -> WearClearScope.ALL
                 StoredSection.MUSIC -> WearClearScope.MUSIC
@@ -146,8 +150,9 @@ class StorageViewModel @Inject constructor(
                 StoredSection.BOOKS -> WearClearScope.BOOKS
             }
             // Asked for here: the phone's empty answer is no drop to hold (review5 P1; PhoneSelections tells RemovalGuard).
-            if (!phoneSelections.clearSelections(scope)) {
-                _removeFailed.value = true
+            val change = phoneSelections.clearSelections(scope)
+            if (change != SelectionChange.SENT) {
+                _removeRefused.value = change
                 return@launch
             }
             markRemoving(entries.value.filter { section == null || it.section == section }.map { it.key })
@@ -157,13 +162,13 @@ class StorageViewModel @Inject constructor(
     /** Deselects the entry on the phone (like the "On the watch" switch); the watch deletes it with the next manifest. */
     fun remove(entry: StoredEntry) {
         viewModelScope.launch {
-            _removeFailed.value = false
-            val sent = when (val ref = entry.ref) {
+            _removeRefused.value = null
+            val change = when (val ref = entry.ref) {
                 is StoredRef.Music -> phoneSelections.setSelected(ref.kind, ref.phoneRefId, selected = false)
                 is StoredRef.Spoken -> phoneSelections.deselectSpoken(ref.serverId, ref.remoteId)
             }
-            if (!sent) {
-                _removeFailed.value = true
+            if (change != SelectionChange.SENT) {
+                _removeRefused.value = change
                 return@launch
             }
             markRemoving(listOf(entry.key))
@@ -179,8 +184,8 @@ class StorageViewModel @Inject constructor(
         }
     }
 
-    fun dismissRemoveFailed() {
-        _removeFailed.value = false
+    fun dismissRemoveRefused() {
+        _removeRefused.value = null
     }
 
     private var wifiWatch: Job? = null

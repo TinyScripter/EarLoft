@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.wear.ui
 
+import de.kleinabersmart.earloft.wear.sync.SelectionChange
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -11,14 +12,16 @@ import kotlinx.coroutines.launch
 /**
  * A switch whose state the phone confirms (what goes onto the watch): after a tap the desired state shows ([pending]) until the
  * phone's manifest confirms it ([confirmed]) or [TIMEOUT_MS] passes, otherwise the button would jump back until the next
- * manifest; a send that failed shows [failed]. Shared by selections and books (review2 J96).
+ * manifest; a request that changed nothing shows why ([refused]). Shared by selections and books (review2 J96).
  */
 internal class PendingToggle(private val scope: CoroutineScope) {
     private val _pending = MutableStateFlow<Boolean?>(null)
     val pending: StateFlow<Boolean?> = _pending.asStateFlow()
 
-    private val _failed = MutableStateFlow(false)
-    val failed: StateFlow<Boolean> = _failed.asStateFlow()
+    private val _refused = MutableStateFlow<SelectionChange?>(null)
+
+    /** Why the last request changed nothing ([SelectionChange.NO_PHONE] or [SelectionChange.HELD]); `null` if it was sent. */
+    val refused: StateFlow<SelectionChange?> = _refused.asStateFlow()
 
     private var timeout: Job? = null
 
@@ -27,14 +30,15 @@ internal class PendingToggle(private val scope: CoroutineScope) {
         if (_pending.value == state) _pending.value = null
     }
 
-    /** Shows [selected] at once and asks the phone via [send]; `false` from it counts as failed. */
-    fun request(selected: Boolean, send: suspend (Boolean) -> Boolean) {
+    /** Shows [selected] at once and asks the phone via [send]; anything but [SelectionChange.SENT] is shown as [refused]. */
+    fun request(selected: Boolean, send: suspend (Boolean) -> SelectionChange) {
         scope.launch {
-            _failed.value = false
+            _refused.value = null
             _pending.value = selected
-            if (!send(selected)) {
+            val change = send(selected)
+            if (change != SelectionChange.SENT) {
                 _pending.value = null
-                _failed.value = true
+                _refused.value = change
                 return@launch
             }
             timeout?.cancel()

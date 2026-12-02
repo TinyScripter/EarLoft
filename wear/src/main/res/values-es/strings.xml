@@ -56,6 +56,7 @@
     <string name="remote_remove">Quitar</string>
     <string name="remote_download_failed">Error en la descarga</string>
     <string name="remote_on_watch_failed">No se puede acceder al teléfono; no se ha cambiado nada</string>
+    <string name="remote_on_watch_held">Responde primero en la pantalla de inicio; no se ha cambiado nada</string>
     <string name="list_started">Empezados</string>
     <string name="list_started_by">Empezados · %1$s</string>
 
@@ -159,6 +160,7 @@
     <string name="storage_clear_books">Quitar libros</string>
     <string name="storage_clear_books_confirm">¿Quitar todos los libros del reloj? Se deseleccionarán en el teléfono.</string>
     <string name="storage_clear_no_phone">Teléfono no conectado: no se ha quitado nada.</string>
+    <string name="storage_clear_held">Responde primero a la pregunta de la pantalla de inicio: no se ha quitado nada.</string>
     <string name="storage_remove_title">¿Quitar «%1$s»?</string>
     <string name="storage_remove_confirm">Se deseleccionará en el teléfono y se eliminará del reloj.</string>
     <string name="storage_removing">Quitando…</string>

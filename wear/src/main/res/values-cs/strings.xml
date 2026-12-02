@@ -58,6 +58,7 @@
     <string name="remote_remove">Odstranit</string>
     <string name="remote_download_failed">Stahování se nezdařilo</string>
     <string name="remote_on_watch_failed">Telefon není dostupný, nic se nezměnilo</string>
+    <string name="remote_on_watch_held">Nejprve odpovězte na úvodní obrazovce, nic se nezměnilo</string>
     <string name="list_started">Spuštěné</string>
     <string name="list_started_by">Spuštěné · %1$s</string>
 
@@ -168,6 +169,7 @@
     <string name="storage_clear_books">Odstranit knihy</string>
     <string name="storage_clear_books_confirm">Odstranit z hodinek všechny knihy? V telefonu se zruší jejich výběr.</string>
     <string name="storage_clear_no_phone">Telefon není připojen – nic nebylo odstraněno.</string>
+    <string name="storage_clear_held">Nejprve odpovězte na otázku na úvodní obrazovce – nic nebylo odstraněno.</string>
     <string name="storage_remove_title">Odstranit „%1$s“?</string>
     <string name="storage_remove_confirm">V telefonu se zruší výběr a z hodinek se smaže.</string>
     <string name="storage_removing">Odstraňování…</string>

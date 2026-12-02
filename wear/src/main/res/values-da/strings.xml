@@ -54,6 +54,7 @@
     <string name="remote_remove">Fjern</string>
     <string name="remote_download_failed">Download mislykkedes</string>
     <string name="remote_on_watch_failed">Telefonen kan ikke nås, intet er ændret</string>
+    <string name="remote_on_watch_held">Svar først på startskærmen, intet er ændret</string>
     <string name="list_started">Påbegyndt</string>
     <string name="list_started_by">Påbegyndt · %1$s</string>
 
@@ -150,6 +151,7 @@
     <string name="storage_clear_books">Fjern bøger</string>
     <string name="storage_clear_books_confirm">Vil du fjerne alle bøger fra uret? De fravælges på telefonen.</string>
     <string name="storage_clear_no_phone">Telefonen er ikke forbundet – intet er fjernet.</string>
+    <string name="storage_clear_held">Besvar først spørgsmålet på startskærmen – intet er fjernet.</string>
     <string name="storage_remove_title">Vil du fjerne »%1$s«?</string>
     <string name="storage_remove_confirm">Det fravælges på telefonen og slettes fra uret.</string>
     <string name="storage_removing">Fjerner …</string>

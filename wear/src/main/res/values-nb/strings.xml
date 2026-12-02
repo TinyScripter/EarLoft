@@ -54,6 +54,7 @@
     <string name="remote_remove">Fjern</string>
     <string name="remote_download_failed">Nedlastingen mislyktes</string>
     <string name="remote_on_watch_failed">Telefonen kan ikke nås, ingenting er endret</string>
+    <string name="remote_on_watch_held">Svar først på startskjermen, ingenting er endret</string>
     <string name="list_started">Påbegynt</string>
     <string name="list_started_by">Påbegynt · %1$s</string>
 
@@ -150,6 +151,7 @@
     <string name="storage_clear_books">Fjern bøker</string>
     <string name="storage_clear_books_confirm">Vil du fjerne alle bøker fra klokken? De velges bort på telefonen.</string>
     <string name="storage_clear_no_phone">Telefonen er ikke tilkoblet – ingenting er fjernet.</string>
+    <string name="storage_clear_held">Svar først på spørsmålet på startskjermen – ingenting er fjernet.</string>
     <string name="storage_remove_title">Vil du fjerne «%1$s»?</string>
     <string name="storage_remove_confirm">Det velges bort på telefonen og slettes fra klokken.</string>
     <string name="storage_removing">Fjerner …</string>

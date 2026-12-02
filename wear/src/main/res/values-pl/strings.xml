@@ -58,6 +58,7 @@
     <string name="remote_remove">Usuń</string>
     <string name="remote_download_failed">Pobieranie nie powiodło się</string>
     <string name="remote_on_watch_failed">Telefon nieosiągalny, nic nie zmieniono</string>
+    <string name="remote_on_watch_held">Najpierw odpowiedz na ekranie startowym, nic nie zmieniono</string>
     <string name="list_started">Rozpoczęte</string>
     <string name="list_started_by">Rozpoczęte · %1$s</string>
 
@@ -168,6 +169,7 @@
     <string name="storage_clear_books">Usuń książki</string>
     <string name="storage_clear_books_confirm">Usunąć wszystkie książki z zegarka? Zostaną odznaczone na telefonie.</string>
     <string name="storage_clear_no_phone">Telefon nie jest połączony – niczego nie usunięto.</string>
+    <string name="storage_clear_held">Najpierw odpowiedz na pytanie na ekranie startowym – niczego nie usunięto.</string>
     <string name="storage_remove_title">Usunąć „%1$s”?</string>
     <string name="storage_remove_confirm">Zostanie odznaczone na telefonie i usunięte z zegarka.</string>
     <string name="storage_removing">Usuwanie…</string>

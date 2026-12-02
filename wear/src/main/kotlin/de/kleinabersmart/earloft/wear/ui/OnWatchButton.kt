@@ -15,19 +15,20 @@ import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import de.kleinabersmart.earloft.wear.R
+import de.kleinabersmart.earloft.wear.sync.SelectionChange
 
 enum class OnWatchStatus { NOT_ON_WATCH, DOWNLOADING, ON_WATCH, REMOVING }
 
 /**
  * "Download" button of a phone list, episode or book (Wear concept 17). [progress]: downloaded share 0–1 for
- * [OnWatchStatus.DOWNLOADING], `null` as long as the selection has not yet arrived on the watch; [failed]: the phone was
- * unreachable on the last tap; [downloadFailed]: something could not be downloaded (otherwise the button would stay below
- * 100 % without explanation).
+ * [OnWatchStatus.DOWNLOADING], `null` as long as the selection has not yet arrived on the watch; [refused]: why the last tap
+ * changed nothing (phone unreachable, or a state from the phone is held); [downloadFailed]: something could not be downloaded
+ * (otherwise the button would stay below 100 % without explanation).
  */
 data class OnWatchState(
     val status: OnWatchStatus,
     val progress: Float? = null,
-    val failed: Boolean = false,
+    val refused: SelectionChange? = null,
     val downloadFailed: Boolean = false,
 )
 
@@ -39,7 +40,7 @@ internal fun onWatchState(
     confirmed: Boolean,
     wanted: Boolean?,
     progress: Float?,
-    failed: Boolean,
+    refused: SelectionChange?,
     downloadFailed: Boolean = false,
 ): OnWatchState {
     val status = when {
@@ -49,7 +50,12 @@ internal fun onWatchState(
         else -> OnWatchStatus.ON_WATCH
     }
     val downloading = confirmed && status == OnWatchStatus.DOWNLOADING
-    return OnWatchState(status, progress?.takeIf { downloading }, failed, downloadFailed = downloading && downloadFailed)
+    return OnWatchState(
+        status,
+        progress?.takeIf { downloading },
+        refused?.takeIf { it != SelectionChange.SENT },
+        downloadFailed = downloading && downloadFailed,
+    )
 }
 
 /**
@@ -84,10 +90,11 @@ private fun OnWatchState.label(): String = when (status) {
     OnWatchStatus.REMOVING -> stringResource(R.string.storage_removing)
 }
 
-/** Below the button: phone unreachable when tapping, or download failed. */
+/** Below the button: why the tap changed nothing, or download failed. */
 @Composable
 private fun OnWatchState.secondaryText(): String? = when {
-    failed -> stringResource(R.string.remote_on_watch_failed)
+    refused == SelectionChange.HELD -> stringResource(R.string.remote_on_watch_held)
+    refused != null -> stringResource(R.string.remote_on_watch_failed)
     downloadFailed -> stringResource(R.string.remote_download_failed)
     else -> null
 }

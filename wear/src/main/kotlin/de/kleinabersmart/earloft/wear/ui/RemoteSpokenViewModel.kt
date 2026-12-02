@@ -48,11 +48,11 @@ class RemoteSpokenViewModel @AssistedInject constructor(
         books.observeIdByRemote(item.serverId, item.remoteId),
         download,
         toggle.pending,
-        toggle.failed,
-    ) { localId, loaded, wanted, failedNow ->
+        toggle.refused,
+    ) { localId, loaded, wanted, refused ->
         val confirmed = localId != null
         toggle.confirmed(confirmed)
-        onWatchState(confirmed, wanted, loaded?.progress, failedNow, downloadFailed = loaded?.failed == true)
+        onWatchState(confirmed, wanted, loaded?.progress, refused, downloadFailed = loaded?.failed == true)
     }
         .orOnError(OnWatchState(OnWatchStatus.NOT_ON_WATCH))
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OnWatchState(OnWatchStatus.NOT_ON_WATCH))

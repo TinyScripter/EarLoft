@@ -43,6 +43,7 @@ import de.kleinabersmart.earloft.wear.R
 import de.kleinabersmart.earloft.wear.download.LocalNetwork
 import de.kleinabersmart.earloft.wear.download.estimatePhoneTransferMinutes
 import de.kleinabersmart.earloft.wear.download.textRes
+import de.kleinabersmart.earloft.wear.sync.SelectionChange
 
 /**
  * Storage & downloads (Wear concept 11): used/free/limit, progress, hints and "Retry"; below that albums,
@@ -52,7 +53,7 @@ import de.kleinabersmart.earloft.wear.download.textRes
 fun StorageScreen(viewModel: StorageViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val entries by viewModel.entries.collectAsStateWithLifecycle()
-    val removeFailed by viewModel.removeFailed.collectAsStateWithLifecycle()
+    val removeRefused by viewModel.removeRefused.collectAsStateWithLifecycle()
     LifecycleStartEffect(viewModel) {
         viewModel.watchWifi()
         onStopOrDispose { viewModel.stopWatchingWifi() }
@@ -63,12 +64,12 @@ fun StorageScreen(viewModel: StorageViewModel = hiltViewModel()) {
     StorageContent(
         state,
         entries = entries,
-        removeFailed = removeFailed,
+        removeRefused = removeRefused,
         onAllowHomeNetwork = { homeNetworkRequest.launch(LocalNetwork.PERMISSION) },
         onRetry = viewModel::retryFailed,
         onClear = viewModel::clear,
         onRemove = viewModel::remove,
-        onDismissRemoveFailed = viewModel::dismissRemoveFailed,
+        onDismissRemoveRefused = viewModel::dismissRemoveRefused,
     )
 }
 
@@ -76,11 +77,11 @@ fun StorageScreen(viewModel: StorageViewModel = hiltViewModel()) {
 private fun StorageContent(
     state: StorageUiState,
     entries: List<StoredEntry>,
-    removeFailed: Boolean,
+    removeRefused: SelectionChange?,
     onRetry: () -> Unit,
     onClear: (StoredSection?) -> Unit,
     onRemove: (StoredEntry) -> Unit,
-    onDismissRemoveFailed: () -> Unit,
+    onDismissRemoveRefused: () -> Unit,
     onAllowHomeNetwork: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -170,13 +171,15 @@ private fun StorageContent(
                     )
                 }
             }
-            if (removeFailed) {
-                line(transformationSpec) { stringResource(R.string.storage_clear_no_phone) }
+            removeRefused?.let { refused ->
+                line(transformationSpec) {
+                    stringResource(if (refused == SelectionChange.HELD) R.string.storage_clear_held else R.string.storage_clear_no_phone)
+                }
             }
             item {
                 Button(
                     onClick = {
-                        onDismissRemoveFailed()
+                        onDismissRemoveRefused()
                         clearSection = null
                         confirmClear = true
                     },
@@ -194,7 +197,7 @@ private fun StorageContent(
                 item(key = "clear:$section") {
                     Button(
                         onClick = {
-                            onDismissRemoveFailed()
+                            onDismissRemoveRefused()
                             clearSection = section
                             confirmClear = true
                         },
@@ -210,7 +213,7 @@ private fun StorageContent(
                     val cover = entry.cover
                     Button(
                         onClick = {
-                            onDismissRemoveFailed()
+                            onDismissRemoveRefused()
                             removeCandidate = entry
                             confirmRemove = true
                         },
@@ -328,11 +331,11 @@ private fun StoragePreview() {
                 StoredEntry("book:2", StoredSection.PODCASTS, "#383 Drones everywhere", 31_000_000, loaded = true, StoredRef.Spoken("f1", "g1")),
                 StoredEntry("book:3", StoredSection.BOOKS, "20,000 Leagues Under the Sea", 120_000_000, loaded = false, StoredRef.Spoken("s1", "r1")),
             ),
-            removeFailed = false,
+            removeRefused = null,
             onRetry = {},
             onClear = {},
             onRemove = {},
-            onDismissRemoveFailed = {},
+            onDismissRemoveRefused = {},
         )
     }
 }

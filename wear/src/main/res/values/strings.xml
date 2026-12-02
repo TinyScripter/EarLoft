@@ -55,6 +55,7 @@
     <string name="remote_remove">Remove</string>
     <string name="remote_download_failed">Download failed</string>
     <string name="remote_on_watch_failed">Phone not reachable, nothing changed</string>
+    <string name="remote_on_watch_held">First answer on the start screen, nothing changed</string>
     <string name="list_started">Started</string>
     <string name="list_started_by">Started · %1$s</string>
 
@@ -151,6 +152,7 @@
     <string name="storage_clear_books">Remove books</string>
     <string name="storage_clear_books_confirm">Remove all books from the watch? They are deselected on the phone.</string>
     <string name="storage_clear_no_phone">Phone not connected – nothing removed.</string>
+    <string name="storage_clear_held">First answer the question on the start screen – nothing removed.</string>
     <string name="storage_remove_title">Remove “%1$s”?</string>
     <string name="storage_remove_confirm">It is deselected on the phone and deleted from the watch.</string>
     <string name="storage_removing">Removing …</string>

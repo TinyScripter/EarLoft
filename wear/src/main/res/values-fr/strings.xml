@@ -56,6 +56,7 @@
     <string name="remote_remove">Retirer</string>
     <string name="remote_download_failed">Échec du téléchargement</string>
     <string name="remote_on_watch_failed">Téléphone inaccessible, aucune modification</string>
+    <string name="remote_on_watch_held">Répondez d’abord sur l’écran d’accueil, aucune modification</string>
     <string name="list_started">Commencé</string>
     <string name="list_started_by">Commencé · %1$s</string>
 
@@ -159,6 +160,7 @@
     <string name="storage_clear_books">Retirer les livres</string>
     <string name="storage_clear_books_confirm">Retirer tous les livres de la montre ? Ils sont désélectionnés sur le téléphone.</string>
     <string name="storage_clear_no_phone">Téléphone non connecté – rien n’a été retiré.</string>
+    <string name="storage_clear_held">Répondez d’abord à la question sur l’écran d’accueil – rien n’a été retiré.</string>
     <string name="storage_remove_title">Retirer « %1$s » ?</string>
     <string name="storage_remove_confirm">L’élément est désélectionné sur le téléphone et supprimé de la montre.</string>
     <string name="storage_removing">Suppression…</string>

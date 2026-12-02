@@ -54,6 +54,7 @@
     <string name="remote_remove">Verwijderen</string>
     <string name="remote_download_failed">Download mislukt</string>
     <string name="remote_on_watch_failed">Telefoon niet bereikbaar, niets gewijzigd</string>
+    <string name="remote_on_watch_held">Antwoord eerst op het startscherm, niets gewijzigd</string>
     <string name="list_started">Gestart</string>
     <string name="list_started_by">Gestart · %1$s</string>
 
@@ -150,6 +151,7 @@
     <string name="storage_clear_books">Boeken verwijderen</string>
     <string name="storage_clear_books_confirm">Alle boeken van het horloge verwijderen? De selectie op de telefoon wordt opgeheven.</string>
     <string name="storage_clear_no_phone">Telefoon niet verbonden – niets verwijderd.</string>
+    <string name="storage_clear_held">Beantwoord eerst de vraag op het startscherm – niets verwijderd.</string>
     <string name="storage_remove_title">‘%1$s’ verwijderen?</string>
     <string name="storage_remove_confirm">De selectie op de telefoon wordt opgeheven en het wordt van het horloge verwijderd.</string>
     <string name="storage_removing">Verwijderen…</string>

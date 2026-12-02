@@ -52,6 +52,7 @@
     <string name="remote_remove">Entfernen</string>
     <string name="remote_download_failed">Laden fehlgeschlagen</string>
     <string name="remote_on_watch_failed">Telefon nicht erreichbar, nichts geändert</string>
+    <string name="remote_on_watch_held">Erst auf dem Startbildschirm antworten, nichts geändert</string>
     <string name="list_started">Angefangen</string>
     <string name="list_started_by">Angefangen · %1$s</string>
 
@@ -148,6 +149,7 @@
     <string name="storage_clear_books">Bücher entfernen</string>
     <string name="storage_clear_books_confirm">Alle Bücher von der Uhr entfernen? Sie werden am Telefon abgewählt.</string>
     <string name="storage_clear_no_phone">Telefon nicht verbunden – nichts entfernt.</string>
+    <string name="storage_clear_held">Erst die Frage auf dem Startbildschirm beantworten – nichts entfernt.</string>
     <string name="storage_remove_title">„%1$s“ entfernen?</string>
     <string name="storage_remove_confirm">Wird am Telefon abgewählt und von der Uhr gelöscht.</string>
     <string name="storage_removing">Wird entfernt …</string>

@@ -56,6 +56,7 @@
     <string name="remote_remove">Remover</string>
     <string name="remote_download_failed">Falha no download</string>
     <string name="remote_on_watch_failed">Smartphone inacessível, nada foi alterado</string>
+    <string name="remote_on_watch_held">Responda primeiro na tela inicial, nada foi alterado</string>
     <string name="list_started">Iniciados</string>
     <string name="list_started_by">Iniciados · %1$s</string>
 
@@ -159,6 +160,7 @@
     <string name="storage_clear_books">Remover livros</string>
     <string name="storage_clear_books_confirm">Remover todos os livros do relógio? Eles serão desmarcados no smartphone.</string>
     <string name="storage_clear_no_phone">Smartphone não conectado – nada foi removido.</string>
+    <string name="storage_clear_held">Responda primeiro à pergunta na tela inicial – nada foi removido.</string>
     <string name="storage_remove_title">Remover “%1$s”?</string>
     <string name="storage_remove_confirm">O item será desmarcado no smartphone e excluído do relógio.</string>
     <string name="storage_removing">Removendo…</string>
