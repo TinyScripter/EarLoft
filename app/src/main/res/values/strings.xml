@@ -1426,6 +1426,7 @@
     <string name="device_sync_connect_action">Connect</string>
     <string name="device_sync_error_credentials">The server rejected the user name or password.</string>
     <string name="device_sync_error_unreachable">The server could not be reached.</string>
+    <string name="device_sync_sign_in_again">Sign in again</string>
     <string name="device_sync_error_not_server">There is no sync server at this address.</string>
     <string name="device_sync_error_address">The address is not valid.</string>
     <string name="device_sync_account">%1$s on %2$s</string>
@@ -1448,6 +1449,7 @@
     <string name="device_sync_drive_auth_needed">Google needs your permission again. Tap to grant it.</string>
     <string name="device_sync_drive_unavailable">Google Drive is not available on this device.</string>
     <string name="device_sync_drive_this_device">This device</string>
+    <string name="device_sync_drive_not_registered">This version of the app is not enabled for Google Drive.</string>
     <string name="device_sync_drive_written">Synced %1$s</string>
     <string name="device_sync_drive_remove_device">Remove device</string>
     <string name="device_sync_drive_remove_device_confirm">Remove “%1$s” from the sync? Its file in Google Drive is deleted; if the device syncs again, it writes a new one.</string>

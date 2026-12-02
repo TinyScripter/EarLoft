@@ -1546,6 +1546,7 @@
     <string name="device_sync_connect_action">Połącz</string>
     <string name="device_sync_error_credentials">Serwer odrzucił nazwę użytkownika lub hasło.</string>
     <string name="device_sync_error_unreachable">Nie udało się połączyć z serwerem.</string>
+    <string name="device_sync_sign_in_again">Zaloguj się ponownie</string>
     <string name="device_sync_error_not_server">Pod tym adresem nie ma serwera synchronizacji.</string>
     <string name="device_sync_error_address">Adres jest nieprawidłowy.</string>
     <string name="device_sync_account">%1$s na %2$s</string>
@@ -1567,6 +1568,7 @@
     <string name="device_sync_drive_auth_needed">Google ponownie potrzebuje Twojej zgody. Dotknij, aby ją udzielić.</string>
     <string name="device_sync_drive_unavailable">Dysk Google nie jest dostępny na tym urządzeniu.</string>
     <string name="device_sync_drive_this_device">To urządzenie</string>
+    <string name="device_sync_drive_not_registered">Ta wersja aplikacji nie ma dostępu do Dysku Google.</string>
     <string name="device_sync_drive_written">Zsynchronizowano %1$s</string>
     <string name="device_sync_drive_remove_device">Usuń urządzenie</string>
     <string name="device_sync_drive_remove_device_confirm">Usunąć „%1$s” z synchronizacji? Jego plik na Dysku Google zostanie usunięty; jeśli urządzenie znów się zsynchronizuje, utworzy nowy.</string>

@@ -8,6 +8,8 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.CommonStatusCodes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -31,6 +33,8 @@ import de.kleinabersmart.earloft.devicesync.GoogleDriveAuth
 import de.kleinabersmart.earloft.ui.snackbar.Snackbars
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +42,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -71,6 +77,8 @@ data class DriveUiState(
     val status: ChannelStatus? = null,
     /** The devices with a file in Drive; `null` while not loaded. */
     val devices: List<DriveDevice>? = null,
+    /** The Google account (e-mail address) the data is in, `null` if not known. */
+    val account: String? = null,
 )
 
 sealed interface GpodderConnectState {
@@ -80,13 +88,6 @@ sealed interface GpodderConnectState {
     data class Failed(@param:StringRes val message: Int) : GpodderConnectState
 }
 
-/** What asking Google for access to Drive gave. */
-sealed interface DriveConsent {
-    /** The consent screen has to be shown. */
-    data class Ask(val sender: IntentSender) : DriveConsent
-    data object Granted : DriveConsent
-    data object Unavailable : DriveConsent
-}
 
 /** Settings → General → Sync between devices (`sync_konzept.md` 6). */
 @HiltViewModel
@@ -113,15 +114,27 @@ class DeviceSyncViewModel @Inject constructor(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DeviceSyncState())
 
     val drive: StateFlow<DriveUiState> =
-        combine(settings.driveEnabled, deviceSync.driveStatus, driveDevices) { enabled, status, devices ->
-            DriveUiState(enabled, status, devices.takeIf { enabled })
+        combine(settings.driveEnabled, deviceSync.driveStatus, driveDevices, settings.driveAccount) { enabled, status, devices, account ->
+            DriveUiState(enabled, status, devices.takeIf { enabled }, account.takeIf { enabled })
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DriveUiState())
+
+    private val consentRequests = Channel<IntentSender>(Channel.BUFFERED)
+
+    /**
+     * The consent screen of Google that the page has to show (answer to [requestDrive]); a channel of the view model, so a request
+     * that was still going while the screen was turned is not lost.
+     */
+    val driveConsentRequests: Flow<IntentSender> = consentRequests.receiveAsFlow()
 
     init {
         // Each successful exchange may change the devices in Drive, also one the page didn't start (worker, the first one
         // after the consent while another run was going).
         viewModelScope.launch {
             deviceSync.driveStatus.map { it?.lastSuccessAt }.distinctUntilChanged().drop(1).collect { loadDriveDevices() }
+        }
+        // Drive turned on before the account was shown: ask for it; without access nothing is shown.
+        viewModelScope.launch {
+            if (settings.currentDriveEnabled() && settings.driveAccount.first() == null) driveConnection.refreshAccount()
         }
     }
 
@@ -179,14 +192,22 @@ class DeviceSyncViewModel @Inject constructor(
         _connectState.value = GpodderConnectState.Idle
     }
 
-    /** Connects and runs the first exchange in the background; the page shows its result. */
-    fun connect(kind: GpodderKind, address: String, username: String, password: String) {
+    /** The user changed the form: the error of the last try goes. */
+    fun clearConnectFailure() {
+        if (_connectState.value is GpodderConnectState.Failed) _connectState.value = GpodderConnectState.Idle
+    }
+
+    /**
+     * Connects and runs the first exchange in the background; the page shows its result. [reconnect]: the same account with a new
+     * password after the server rejected the old one; nothing that was exchanged is forgotten then (review6 X33).
+     */
+    fun connect(kind: GpodderKind, address: String, username: String, password: String, reconnect: Boolean = false) {
         if (_connectState.value == GpodderConnectState.Connecting) return
         _connectState.value = GpodderConnectState.Connecting
         viewModelScope.launch {
             _connectState.value = try {
                 val url = if (kind == GpodderKind.GPODDER_NET) GpodderConnection.GPODDER_NET else address
-                connection.connect(kind.dialect, url, username, password)
+                connection.connect(kind.dialect, url, username, password, keepState = reconnect)
                 connectPassword = ""
                 syncNow()
                 GpodderConnectState.Connected
@@ -199,20 +220,23 @@ class DeviceSyncViewModel @Inject constructor(
         }
     }
 
-    /** Asks Google for access; [activity] shows the account choice if needed. */
-    suspend fun requestDrive(activity: Context): DriveConsent = try {
-        val result = driveAuth.authorizeFresh(activity)
-        val sender = result.pendingIntent?.intentSender
-        if (result.hasResolution() && sender != null) {
-            DriveConsent.Ask(sender)
-        } else {
-            enableDrive()
-            DriveConsent.Granted
+    /**
+     * Asks Google for access. If it needs the account choice or the consent, the page gets it through [driveConsentRequests];
+     * otherwise it turns on right away. Runs in the scope of the view model: turning the screen doesn't swallow the tap (review6 X31).
+     */
+    fun requestDrive() {
+        viewModelScope.launch {
+            try {
+                val result = driveAuth.authorizeFresh(context)
+                val sender = result.pendingIntent?.intentSender
+                if (result.hasResolution() && sender != null) consentRequests.send(sender) else enableDrive()
+            } catch (e: DriveUnavailableException) {
+                Log.w(TAG, "Drive not available", e)
+                // DEVELOPER_ERROR: Play services work, but Google doesn't know this build (signature not registered for the project).
+                val notRegistered = (e.cause as? ApiException)?.statusCode == CommonStatusCodes.DEVELOPER_ERROR
+                snackbars.show(context.getString(if (notRegistered) R.string.device_sync_drive_not_registered else R.string.device_sync_drive_unavailable))
+            }
         }
-    } catch (e: DriveUnavailableException) {
-        Log.w(TAG, "Drive not available", e)
-        snackbars.show(context.getString(R.string.device_sync_drive_unavailable))
-        DriveConsent.Unavailable
     }
 
     /** The answer of the consent screen. */
@@ -228,6 +252,7 @@ class DeviceSyncViewModel @Inject constructor(
         applicationScope.launch {
             // Already on (consent again after it was revoked): only exchange.
             if (!settings.currentDriveEnabled()) driveConnection.enable()
+            driveConnection.refreshAccount()
             deviceSync.onAppOpened()
             syncNow()
         }

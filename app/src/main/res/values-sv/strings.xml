@@ -1412,6 +1412,7 @@
     <string name="device_sync_connect_action">Anslut</string>
     <string name="device_sync_error_credentials">Servern avvisade användarnamnet eller lösenordet.</string>
     <string name="device_sync_error_unreachable">Servern kunde inte nås.</string>
+    <string name="device_sync_sign_in_again">Logga in igen</string>
     <string name="device_sync_error_not_server">Det finns ingen synkserver på den här adressen.</string>
     <string name="device_sync_error_address">Adressen är ogiltig.</string>
     <string name="device_sync_account">%1$s på %2$s</string>
@@ -1433,6 +1434,7 @@
     <string name="device_sync_drive_auth_needed">Google behöver ditt tillstånd igen. Tryck för att ge det.</string>
     <string name="device_sync_drive_unavailable">Google Drive är inte tillgängligt på den här enheten.</string>
     <string name="device_sync_drive_this_device">Den här enheten</string>
+    <string name="device_sync_drive_not_registered">Den här versionen av appen är inte aktiverad för Google Drive.</string>
     <string name="device_sync_drive_written">Synkroniserat %1$s</string>
     <string name="device_sync_drive_remove_device">Ta bort enhet</string>
     <string name="device_sync_drive_remove_device_confirm">Ta bort ”%1$s” från synkroniseringen? Dess fil på Google Drive tas bort; om enheten synkroniserar igen skapar den en ny.</string>

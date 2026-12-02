@@ -1479,6 +1479,7 @@
     <string name="device_sync_connect_action">Connecter</string>
     <string name="device_sync_error_credentials">Le serveur a refusé le nom d’utilisateur ou le mot de passe.</string>
     <string name="device_sync_error_unreachable">Le serveur est injoignable.</string>
+    <string name="device_sync_sign_in_again">Se reconnecter</string>
     <string name="device_sync_error_not_server">Aucun serveur de synchronisation à cette adresse.</string>
     <string name="device_sync_error_address">L’adresse n’est pas valide.</string>
     <string name="device_sync_account">%1$s sur %2$s</string>
@@ -1500,6 +1501,7 @@
     <string name="device_sync_drive_auth_needed">Google a de nouveau besoin de votre autorisation. Touchez pour l’accorder.</string>
     <string name="device_sync_drive_unavailable">Google Drive n’est pas disponible sur cet appareil.</string>
     <string name="device_sync_drive_this_device">Cet appareil</string>
+    <string name="device_sync_drive_not_registered">Cette version de l’app n’est pas autorisée pour Google Drive.</string>
     <string name="device_sync_drive_written">Synchronisé %1$s</string>
     <string name="device_sync_drive_remove_device">Retirer l’appareil</string>
     <string name="device_sync_drive_remove_device_confirm">Retirer « %1$s » de la synchronisation ? Son fichier dans Google Drive est supprimé ; si l’appareil se synchronise à nouveau, il en crée un nouveau.</string>

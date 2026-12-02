@@ -55,7 +55,11 @@ class NotGpodderException(message: String, cause: Throwable? = null) : Unexpecte
 @Singleton
 class GpodderApi @Inject constructor(client: OkHttpClient) {
 
-    /** Without HTTPS → HTTP redirects: the password goes with every request. OkHttp drops it on a redirect to another host. */
+    /**
+     * No redirects between HTTP and HTTPS in either direction (OkHttp has one switch for both): HTTPS → HTTP would send the password
+     * in the clear. HTTP → HTTPS is left to the caller, which finds the target in [HttpStatusException.redirectedTo] when connecting
+     * (review6 X36). OkHttp drops the password on a redirect to another host.
+     */
     private val client: OkHttpClient = client.newBuilder().followSslRedirects(false).build()
 
     /** Checks address and credentials. */
@@ -158,7 +162,10 @@ class GpodderApi @Inject constructor(client: OkHttpClient) {
     private suspend fun execute(server: GpodderServer, builder: Request.Builder): String = withContext(Dispatchers.IO) {
         client.newCall(builder.build().notStored()).await().use { response ->
             reportTime(server, response)
-            if (!response.isSuccessful) throw HttpStatusException(response.code)
+            if (!response.isSuccessful) {
+                val target = if (response.isRedirect) response.header("Location")?.let { response.request.url.resolve(it) } else null
+                throw HttpStatusException(response.code, redirectedTo = target?.toString())
+            }
             response.body.string()
         }
     }

@@ -55,6 +55,22 @@ class DriveConnection @Inject constructor(
         engine.forget(channel)
     }
 
+    /**
+     * Asks Drive for the Google account (e-mail address) and keeps it to show it (review6 X25). Without it, nothing is shown: the
+     * authorization has no e-mail in it, the scope only covers the app's folder.
+     */
+    suspend fun refreshAccount() {
+        val email = try {
+            channel.accountEmail()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.i(TAG, "Account not read (${e.javaClass.simpleName})")
+            null
+        }
+        if (email != null && settings.currentDriveEnabled()) settings.setDriveAccount(email)
+    }
+
     suspend fun devices(): List<DriveDevice> = channel.devices()
 
     suspend fun removeDevice(fileId: String) = channel.removeDevice(fileId)

@@ -1413,6 +1413,7 @@
     <string name="device_sync_connect_action">Verbinden</string>
     <string name="device_sync_error_credentials">Der Server hat Benutzername oder Passwort abgelehnt.</string>
     <string name="device_sync_error_unreachable">Der Server war nicht erreichbar.</string>
+    <string name="device_sync_sign_in_again">Neu anmelden</string>
     <string name="device_sync_error_not_server">Unter dieser Adresse ist kein Sync-Server.</string>
     <string name="device_sync_error_address">Die Adresse ist ungültig.</string>
     <string name="device_sync_account">%1$s auf %2$s</string>
@@ -1434,6 +1435,7 @@
     <string name="device_sync_drive_auth_needed">Google braucht deine Zustimmung erneut. Tippen, um sie zu geben.</string>
     <string name="device_sync_drive_unavailable">Google Drive ist auf diesem Gerät nicht verfügbar.</string>
     <string name="device_sync_drive_this_device">Dieses Gerät</string>
+    <string name="device_sync_drive_not_registered">Diese Version der App ist für Google Drive nicht freigeschaltet.</string>
     <string name="device_sync_drive_written">Abgeglichen %1$s</string>
     <string name="device_sync_drive_remove_device">Gerät entfernen</string>
     <string name="device_sync_drive_remove_device_confirm">„%1$s“ aus dem Abgleich entfernen? Seine Datei in Google Drive wird gelöscht; gleicht das Gerät wieder ab, legt es eine neue an.</string>

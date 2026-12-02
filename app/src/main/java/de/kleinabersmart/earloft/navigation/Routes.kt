@@ -210,9 +210,9 @@ data object WatchSettingsRoute : NavKey
 @Serializable
 data object DeviceSyncRoute : NavKey
 
-/** Connecting a gpodder or Nextcloud account. */
+/** Connecting a gpodder or Nextcloud account; [reconnect]: entering a new password for the connected one. */
 @Serializable
-data object GpodderConnectRoute : NavKey
+data class GpodderConnectRoute(val reconnect: Boolean = false) : NavKey
 
 @Serializable
 data object AboutRoute : NavKey

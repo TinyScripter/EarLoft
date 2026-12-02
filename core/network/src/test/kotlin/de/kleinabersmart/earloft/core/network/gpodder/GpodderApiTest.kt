@@ -178,6 +178,21 @@ class GpodderApiTest {
     }
 
     @Test
+    fun `a redirect is not followed but reported with its target`() = runTest {
+        mockServer.enqueue(
+            MockResponse.Builder().code(301).addHeader("Location", "https://sync.example.org/base/api/2/auth/user%20name/login.json").build(),
+        )
+        try {
+            api.checkLogin(server())
+            fail()
+        } catch (e: HttpStatusException) {
+            assertEquals(301, e.status)
+            assertEquals("https://sync.example.org/base/api/2/auth/user%20name/login.json", e.redirectedTo)
+        }
+        assertEquals(1, mockServer.requestCount)
+    }
+
+    @Test
     fun `times without zone are utc`() {
         assertEquals(1_000L, parseGpodderTime("1970-01-01T00:00:01"))
         assertEquals(1_000L, parseGpodderTime("1970-01-01T00:00:01Z"))

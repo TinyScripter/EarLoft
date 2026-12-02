@@ -1412,6 +1412,7 @@
     <string name="device_sync_connect_action">Yhdistä</string>
     <string name="device_sync_error_credentials">Palvelin hylkäsi käyttäjätunnuksen tai salasanan.</string>
     <string name="device_sync_error_unreachable">Palvelimeen ei saatu yhteyttä.</string>
+    <string name="device_sync_sign_in_again">Kirjaudu uudelleen</string>
     <string name="device_sync_error_not_server">Tässä osoitteessa ei ole synkronointipalvelinta.</string>
     <string name="device_sync_error_address">Osoite ei kelpaa.</string>
     <string name="device_sync_account">%1$s palvelimella %2$s</string>
@@ -1433,6 +1434,7 @@
     <string name="device_sync_drive_auth_needed">Google tarvitsee luvan uudelleen. Anna lupa napauttamalla.</string>
     <string name="device_sync_drive_unavailable">Google Drive ei ole käytettävissä tällä laitteella.</string>
     <string name="device_sync_drive_this_device">Tämä laite</string>
+    <string name="device_sync_drive_not_registered">Tätä sovellusversiota ei ole otettu käyttöön Google Drivessa.</string>
     <string name="device_sync_drive_written">Synkronoitu %1$s</string>
     <string name="device_sync_drive_remove_device">Poista laite</string>
     <string name="device_sync_drive_remove_device_confirm">Poistetaanko ”%1$s” synkronoinnista? Sen tiedosto Google Drivessa poistetaan; jos laite synkronoi uudelleen, se luo uuden.</string>

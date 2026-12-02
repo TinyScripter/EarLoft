@@ -169,6 +169,9 @@ class DriveChannel(
         }.sortedWith(compareByDescending<DriveDevice> { it.isThis }.thenByDescending { it.writtenAt })
     }
 
+    /** The e-mail address of the Google account the data is in; `null` if Drive doesn't tell it. */
+    suspend fun accountEmail(): String? = withToken { token -> api.accountEmail(token, clock::sample) }
+
     /** Removes the file of a device (it writes a new one the next time it syncs). */
     suspend fun removeDevice(fileId: String) = withToken { token -> api.delete(token, fileId, clock::sample) }
 

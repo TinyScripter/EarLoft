@@ -52,6 +52,12 @@ private data class DriveFileMetadata(
     @SerialName("mimeType") val mimeType: String,
 )
 
+@Serializable
+private data class DriveAbout(val user: DriveUser? = null)
+
+@Serializable
+private data class DriveUser(val emailAddress: String? = null)
+
 /** Metadata of an update: only the app properties (`parents` can't be written there). */
 @Serializable
 private data class DriveProperties(val appProperties: Map<String, String>)
@@ -85,6 +91,13 @@ class DriveApi(client: OkHttpClient, private val baseUrl: HttpUrl) {
             page = answer.nextPageToken
         } while (page != null)
         return files
+    }
+
+    /** The e-mail address of the Google account the token belongs to; `null` if Drive doesn't tell it. */
+    suspend fun accountEmail(token: String, onServerTime: (Long, Long) -> Unit = { _, _ -> }): String? {
+        val url = baseUrl.newBuilder().addPathSegments("drive/v3/about").addQueryParameter("fields", "user(emailAddress)").build()
+        val about = decode(DriveAbout.serializer(), String(execute(token, Request.Builder().url(url).get(), onServerTime)))
+        return about.user?.emailAddress?.takeIf { it.isNotBlank() }
     }
 
     /** The contents of a file. */

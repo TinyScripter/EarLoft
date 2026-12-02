@@ -8,6 +8,7 @@ import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
@@ -48,6 +49,20 @@ class DriveApiTest {
         assertEquals("appDataFolder", first.url.queryParameter("spaces"))
         assertEquals("p2", server.takeRequest().url.queryParameter("pageToken"))
         assertEquals(2, times.size)
+    }
+
+    @Test
+    fun `the account comes from the about call`() = runTest {
+        server.enqueue(json("""{"user":{"displayName":"Ann","emailAddress":"ann@example.org"}}"""))
+        server.enqueue(json("""{"user":{}}"""))
+
+        assertEquals("ann@example.org", api.accountEmail("tok"))
+        assertNull(api.accountEmail("tok"))
+
+        val request = server.takeRequest()
+        assertEquals("/drive/v3/about", request.url.encodedPath)
+        assertEquals("user(emailAddress)", request.url.queryParameter("fields"))
+        assertEquals("Bearer tok", request.headers["Authorization"])
     }
 
     @Test

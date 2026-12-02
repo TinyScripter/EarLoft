@@ -72,8 +72,19 @@ class DeviceSyncSettings @Inject constructor(
 
     suspend fun currentDriveEnabled(): Boolean = driveEnabled.first()
 
+    /** Turning it off also forgets the account shown for it. */
     suspend fun setDriveEnabled(enabled: Boolean) {
-        context.deviceSyncDataStore.edit { it[DRIVE_ENABLED] = enabled }
+        context.deviceSyncDataStore.edit {
+            it[DRIVE_ENABLED] = enabled
+            if (!enabled) it.remove(DRIVE_ACCOUNT)
+        }
+    }
+
+    /** The Google account that Drive access was granted for (e-mail address), `null` if not known (review6 X25). */
+    val driveAccount: Flow<String?> = context.deviceSyncDataStore.data.map { it[DRIVE_ACCOUNT] }
+
+    suspend fun setDriveAccount(account: String) {
+        context.deviceSyncDataStore.edit { it[DRIVE_ACCOUNT] = account }
     }
 
     /** The offset of the device clock the last exchange found ([ClockOffset]), 0 if none yet. */
@@ -91,5 +102,6 @@ class DeviceSyncSettings @Inject constructor(
         val GPODDER_DEVICE = stringPreferencesKey("gpodder_device")
         const val GPODDER_SECRET = "devicesync:gpodder"
         val DRIVE_ENABLED = booleanPreferencesKey("drive_enabled")
+        val DRIVE_ACCOUNT = stringPreferencesKey("drive_account")
     }
 }

@@ -167,7 +167,7 @@ class Navigator(private val state: NavigationState) {
 /** Pages whose input would be lost if their tab went back to its start page ([Navigator.navigate]). */
 private val NavKey.keepsTab: Boolean
     get() = this is SetupRoute || this is AddServerRoute || this is EditServerRoute || this is AddAudiobookshelfRoute ||
-        this is EditAudiobookshelfRoute
+        this is EditAudiobookshelfRoute || this is GpodderConnectRoute
 
 /** The tabs that show the selected area. */
 private val AREA_TABS = listOf(HomeRoute, LibraryRoute)

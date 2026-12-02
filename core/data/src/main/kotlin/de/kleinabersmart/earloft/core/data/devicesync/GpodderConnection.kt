@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.data.devicesync
 
 import android.util.Log
+import de.kleinabersmart.earloft.core.network.HttpStatusException
 import de.kleinabersmart.earloft.core.network.gpodder.GpodderApi
 import de.kleinabersmart.earloft.core.network.gpodder.GpodderDialect
 import de.kleinabersmart.earloft.core.network.gpodder.GpodderServer
@@ -8,6 +9,7 @@ import de.kleinabersmart.earloft.core.network.podcast.normalizeFeedUrl
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.withLock
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -39,14 +41,25 @@ class GpodderConnection @Inject constructor(
 
     /**
      * Checks address and credentials, registers this device (gpodder API v2) and stores the account. The next exchange is a first
-     * one. [address] without scheme means HTTPS. @throws java.io.IOException (`HttpStatusException` 401: wrong credentials).
+     * one. [address] without scheme means HTTPS; an `http://` address that the server redirects to HTTPS on the same host is changed
+     * to HTTPS and checked again (review6 X36). @throws java.io.IOException (`HttpStatusException` 401: wrong credentials).
+     *
+     * [keepState]: signing in again with a new password after the server rejected the old one (review6 X33): the account stays the
+     * same, so what was exchanged stays known and the next exchange is not a first one.
      */
-    suspend fun connect(dialect: GpodderDialect, address: String, username: String, password: String) {
-        val baseUrl = baseUrlOf(address) ?: throw IllegalArgumentException("Invalid address")
-        val server = GpodderServer(dialect, baseUrl, username.trim(), password, onServerTime = clock::sample)
-        api.checkLogin(server)
+    suspend fun connect(dialect: GpodderDialect, address: String, username: String, password: String, keepState: Boolean = false) {
+        var baseUrl = baseUrlOf(address) ?: throw IllegalArgumentException("Invalid address")
+        fun serverAt(url: HttpUrl) = GpodderServer(dialect, url, username.trim(), password, onServerTime = clock::sample)
+        var server = serverAt(baseUrl)
+        try {
+            api.checkLogin(server)
+        } catch (e: HttpStatusException) {
+            baseUrl = secureBaseOf(baseUrl, e.redirectedTo) ?: throw e
+            server = serverAt(baseUrl)
+            api.checkLogin(server)
+        }
         api.updateDevice(server, deviceId, deviceCaption)
-        engine.forget(channel)
+        if (!keepState) engine.forget(channel)
         settings.setGpodder(GpodderAccount(dialect, baseUrl.toString(), username.trim(), deviceId), password)
     }
 
@@ -102,6 +115,16 @@ class GpodderConnection @Inject constructor(
         const val ADOPTED_ORIGIN = "adopted"
 
         const val GPODDER_NET = "https://gpodder.net/"
+
+        /**
+         * [base] over HTTPS if it is `http://` and the server answered with a redirect ([redirectedTo]) to HTTPS on the same host
+         * (the port may differ); otherwise `null`. Only HTTP → HTTPS: the answer is untrusted, a redirect to another host stays an error.
+         */
+        fun secureBaseOf(base: HttpUrl, redirectedTo: String?): HttpUrl? {
+            val target = redirectedTo?.toHttpUrlOrNull() ?: return null
+            if (base.isHttps || !target.isHttps || !target.host.equals(base.host, ignoreCase = true)) return null
+            return base.newBuilder().scheme("https").port(target.port).build()
+        }
 
         /** The base address with a trailing slash; without scheme HTTPS. */
         fun baseUrlOf(address: String): HttpUrl? {

@@ -4,9 +4,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.IconButton
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.launch
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.saveable.listSaver
+import kotlinx.coroutines.flow.drop
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,11 +59,14 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.data.devicesync.ChannelStatus
+import de.kleinabersmart.earloft.core.data.devicesync.GpodderAccount
+import de.kleinabersmart.earloft.core.data.devicesync.GpodderConnection
 import de.kleinabersmart.earloft.core.network.gpodder.GpodderDialect
 import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
 import de.kleinabersmart.earloft.ui.components.PasswordVisibilityToggle
 import de.kleinabersmart.earloft.ui.components.group
 import de.kleinabersmart.earloft.ui.components.passwordTransformation
+import de.kleinabersmart.earloft.ui.components.rememberDiscardGuard
 import de.kleinabersmart.earloft.ui.components.readableWidth
 import de.kleinabersmart.earloft.ui.library.BackButton
 import de.kleinabersmart.earloft.ui.permission.HomeNetworkBlockedHint
@@ -79,6 +83,7 @@ import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 fun DeviceSyncScreen(
     onBack: () -> Unit,
     onConnect: () -> Unit,
+    onReconnect: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DeviceSyncViewModel = hiltViewModel(),
 ) {
@@ -93,17 +98,14 @@ fun DeviceSyncScreen(
     val homeNetworkGranted = rememberLocalNetworkGranted()
     LaunchedEffect(account != null) { if (account != null) viewModel.checkOtherDevices() }
     LaunchedEffect(drive.enabled) { if (drive.enabled) viewModel.loadDriveDevices() }
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
         viewModel.onDriveConsent(result.data)
     }
     // The account choice and consent of Google, if it needs them; otherwise it turns on right away.
-    val askDrive: () -> Unit = {
-        scope.launch {
-            (viewModel.requestDrive(context) as? DriveConsent.Ask)?.let { consent.launch(IntentSenderRequest.Builder(it.sender).build()) }
-        }
+    LaunchedEffect(viewModel) {
+        viewModel.driveConsentRequests.collect { consent.launch(IntentSenderRequest.Builder(it).build()) }
     }
+    val askDrive: () -> Unit = viewModel::requestDrive
 
     SettingsPage(stringResource(R.string.settings_device_sync), onBack, modifier) {
         item(key = "intro") {
@@ -146,6 +148,14 @@ fun DeviceSyncScreen(
                     )
                 }
                 return@group
+            }
+            drive.account?.let { email ->
+                row("drive-account") {
+                    ListItem(
+                        headlineContent = { Text(email) },
+                        leadingContent = { Icon(painterResource(DesignR.drawable.ic_person), contentDescription = null) },
+                    )
+                }
             }
             row("drive-status") {
                 val needsConsent = drive.status?.authRejected == true
@@ -228,6 +238,17 @@ fun DeviceSyncScreen(
                     leadingContent = { Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = null) },
                     modifier = Modifier.clickable(enabled = !state.syncing, onClick = viewModel::syncNow),
                 )
+            }
+            // The server rejected the password (changed, app password revoked): enter the new one, the rest stays (review6 X33).
+            if (state.status?.authRejected == true) {
+                row("sign-in-again") {
+                    ClickRow(
+                        title = stringResource(R.string.device_sync_sign_in_again),
+                        value = stringResource(R.string.device_sync_error_credentials),
+                        icon = DesignR.drawable.ic_person,
+                        onClick = onReconnect,
+                    )
+                }
             }
             // Without the permission every run at a server on the home network ends in a timeout (review6 X14).
             if (blockedByHomeNetwork(state.status?.unreachable == true, account.baseUrl, homeNetworkGranted)) {
@@ -333,7 +354,11 @@ fun DeviceSyncScreen(
     val others = state.otherFeeds
     if (adopting && others != null) {
         val all = remember(others) { others.flatMap { it.urls }.distinct() }
-        var chosen by remember(others) { mutableStateOf(all.toSet()) }
+        // Saved: turning the screen keeps the choice.
+        var chosen by rememberSaveable(
+            others,
+            saver = listSaver<MutableState<Set<String>>, String>(save = { it.value.toList() }, restore = { mutableStateOf(it.toSet()) }),
+        ) { mutableStateOf(all.toSet()) }
         AlertDialog(
             onDismissRequest = { adopting = false },
             title = { Text(stringResource(R.string.device_sync_adopt)) },
@@ -394,19 +419,28 @@ private fun statusText(status: ChannelStatus?, syncing: Boolean): String {
     }
 }
 
-/** The form for connecting a gpodder or Nextcloud account. */
+/**
+ * The form for connecting a gpodder or Nextcloud account. [reconnect]: the server rejected the password of the connected account;
+ * kind, address and user name are those of the account and stay as they are, only the new password is asked for (review6 X33).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GpodderConnectScreen(
     onBack: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
+    reconnect: Boolean = false,
     viewModel: DeviceSyncViewModel = hiltViewModel(),
 ) {
     val connectState by viewModel.connectState.collectAsStateWithLifecycle()
-    var kind by rememberSaveable { mutableStateOf(GpodderKind.GPODDER_NET) }
-    var address by rememberSaveable { mutableStateOf("") }
-    var username by rememberSaveable { mutableStateOf("") }
+    val connected by viewModel.state.collectAsStateWithLifecycle()
+    val account = connected.account.takeIf { reconnect }
+    var typedKind by rememberSaveable { mutableStateOf(GpodderKind.GPODDER_NET) }
+    var typedAddress by rememberSaveable { mutableStateOf("") }
+    var typedUsername by rememberSaveable { mutableStateOf("") }
+    val kind = account?.kind ?: typedKind
+    val address = account?.baseUrl ?: typedAddress
+    val username = account?.username ?: typedUsername
     // Not saveable: the saved instance state is a plain bundle (review6 X30).
     val password = viewModel.connectPassword
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
@@ -417,19 +451,27 @@ fun GpodderConnectScreen(
             onDone()
         }
     }
-    LaunchedEffect(kind, address, username, password) { if (connectState is GpodderConnectState.Failed) viewModel.resetConnect() }
+    // An error goes when the user changes something, not when the screen is built anew (turning it, review6 X31).
+    LaunchedEffect(viewModel) {
+        snapshotFlow { listOf(typedKind, typedAddress, typedUsername, viewModel.connectPassword) }.drop(1).collect { viewModel.clearConnectFailure() }
+    }
+    val dirty = password.isNotEmpty() || (!reconnect && (typedAddress.isNotBlank() || typedUsername.isNotBlank()))
+    val close = rememberDiscardGuard(dirty = dirty && connectState != GpodderConnectState.Connecting, onClose = onBack)
 
     val isHttp = kind != GpodderKind.GPODDER_NET && address.trim().startsWith("http://", ignoreCase = true)
     val connecting = connectState == GpodderConnectState.Connecting
-    val canConnect = !connecting && username.isNotBlank() && password.isNotEmpty() &&
-        (kind == GpodderKind.GPODDER_NET || address.isNotBlank()) && (!isHttp || allowHttp)
+    val canConnect = !connecting && (!reconnect || account != null) && username.isNotBlank() && password.isNotEmpty() &&
+        (kind == GpodderKind.GPODDER_NET || address.isNotBlank()) && (!isHttp || allowHttp || reconnect)
     // gpodder.net is on the internet; the other kinds may be a server at home, which needs the permission from Android 17 on.
     val homeAddress = if (kind == GpodderKind.GPODDER_NET) "" else address
-    val askAndConnect = rememberHomeNetworkRequester { viewModel.connect(kind, address, username, password) }
+    val askAndConnect = rememberHomeNetworkRequester { viewModel.connect(kind, address, username, password, reconnect) }
     val connect = { if (canConnect) askAndConnect(homeAddress) }
 
     Column(modifier.fillMaxSize().readableWidth().imePadding()) {
-        TopAppBar(title = { Text(stringResource(R.string.device_sync_connect)) }, navigationIcon = { BackButton(onBack) })
+        TopAppBar(
+            title = { Text(stringResource(if (reconnect) R.string.device_sync_sign_in_again else R.string.device_sync_connect)) },
+            navigationIcon = { BackButton(close) },
+        )
         if (connecting) LinearProgressIndicator(Modifier.fillMaxWidth())
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(16.dp)) {
             Column(Modifier.selectableGroup()) {
@@ -439,9 +481,9 @@ fun GpodderConnectScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
-                            .selectable(selected = kind == option, role = Role.RadioButton, onClick = { kind = option }),
+                            .selectable(selected = kind == option, enabled = !reconnect, role = Role.RadioButton, onClick = { typedKind = option }),
                     ) {
-                        RadioButton(selected = kind == option, onClick = null)
+                        RadioButton(selected = kind == option, onClick = null, enabled = !reconnect)
                         Text(stringResource(option.label), modifier = Modifier.padding(start = 8.dp))
                     }
                 }
@@ -456,7 +498,8 @@ fun GpodderConnectScreen(
             } else {
                 OutlinedTextField(
                     value = address,
-                    onValueChange = { address = it },
+                    onValueChange = { typedAddress = it },
+                    enabled = !reconnect,
                     label = { Text(stringResource(R.string.device_sync_address)) },
                     placeholder = { Text(if (kind.dialect == GpodderDialect.NEXTCLOUD) "https://cloud.example.org" else "https://sync.example.org") },
                     singleLine = true,
@@ -466,7 +509,8 @@ fun GpodderConnectScreen(
             }
             OutlinedTextField(
                 value = username,
-                onValueChange = { username = it },
+                onValueChange = { typedUsername = it },
+                enabled = !reconnect,
                 label = { Text(stringResource(R.string.device_sync_username)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
@@ -526,6 +570,14 @@ fun GpodderConnectScreen(
         }
     }
 }
+
+/** The kind of server that the connected [GpodderAccount] was made with. */
+private val GpodderAccount.kind: GpodderKind
+    get() = when {
+        dialect == GpodderDialect.NEXTCLOUD -> GpodderKind.NEXTCLOUD
+        baseUrl == GpodderConnection.GPODDER_NET -> GpodderKind.GPODDER_NET
+        else -> GpodderKind.GPODDER
+    }
 
 private val GpodderKind.label: Int
     get() = when (this) {

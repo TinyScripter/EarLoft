@@ -20,9 +20,10 @@ open class UnexpectedResponseException(message: String, cause: Throwable? = null
 
 /**
  * HTTP error without an evaluable response from the server. [movedTo]: the request was permanently redirected there beforehand, the error
- * came from there (a protected feed that moved, whose credentials for the new host are still missing).
+ * came from there (a protected feed that moved, whose credentials for the new host are still missing). [redirectedTo]: the answer
+ * itself was a redirect (3xx) that was not followed; its target.
  */
-class HttpStatusException(val status: Int, val movedTo: String? = null) : IOException("HTTP $status") {
+class HttpStatusException(val status: Int, val movedTo: String? = null, val redirectedTo: String? = null) : IOException("HTTP $status") {
     /** 401: servers that report errors via status code reject wrong or expired credentials this way. */
     val isAuthError: Boolean get() = status == 401
 }

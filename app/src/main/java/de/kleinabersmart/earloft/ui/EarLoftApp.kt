@@ -591,10 +591,14 @@ fun EarLoftApp(
             )
         }
         entry<DeviceSyncRoute>(metadata = detailPane()) { route ->
-            DeviceSyncScreen(onBack = { navigator.goBack(route) }, onConnect = { navigator.navigate(GpodderConnectRoute) })
+            DeviceSyncScreen(
+                onBack = { navigator.goBack(route) },
+                onConnect = { navigator.navigate(GpodderConnectRoute()) },
+                onReconnect = { navigator.navigate(GpodderConnectRoute(reconnect = true)) },
+            )
         }
         entry<GpodderConnectRoute>(metadata = detailPane()) { route ->
-            GpodderConnectScreen(onBack = { navigator.goBack(route) }, onDone = { navigator.goBack(route) })
+            GpodderConnectScreen(onBack = { navigator.goBack(route) }, onDone = { navigator.goBack(route) }, reconnect = route.reconnect)
         }
         entry<SettingsMusicRoute>(metadata = detailPane()) { route ->
             MusicSettingsScreen(
