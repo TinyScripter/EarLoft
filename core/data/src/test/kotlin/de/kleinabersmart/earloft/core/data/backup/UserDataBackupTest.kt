@@ -30,6 +30,7 @@ import de.kleinabersmart.earloft.core.database.entity.ListeningDayEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
+import de.kleinabersmart.earloft.core.database.entity.SpokenLibraryEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
 import de.kleinabersmart.earloft.core.database.entity.WearBookEntity
 import de.kleinabersmart.earloft.core.model.BookKind
@@ -741,6 +742,7 @@ class UserDataBackupTest {
         backup.mirror()
         main.bookDao().deleteBook(hiddenBook)
 
+        main.bookDao().replaceLibraries("abs", listOf(SpokenLibraryEntity("abs", "main", "Audiobooks", 0), SpokenLibraryEntity("abs", "kids", "Kids", 1)))
         main.bookDao().upsertServer(main.bookDao().server("abs")!!.copy(lastFullSyncAt = 1_000, hiddenLibraries = "kids"))
         backupFor(main).mirror()
         main.bookDao().upsertServer(main.bookDao().server("abs")!!.copy(lastFullSyncAt = 1_000 + 2 * SweepGuard.CONFIRM_AFTER_MS))
@@ -754,6 +756,25 @@ class UserDataBackupTest {
         backupFor(main).mirror()
         main.bookDao().upsertServer(main.bookDao().server("abs")!!.copy(lastFullSyncAt = 5_000_000 + SweepGuard.CONFIRM_AFTER_MS))
         backupFor(main).mirror()
+        assertTrue(user.userDataDao().progress().isEmpty())
+    }
+
+    @Test
+    fun `a hidden library the server no longer lists does not keep its deleted books`() = runTest {
+        // review6 XN11, 9.13: the deselection stays (access may come back), but it no longer keeps D5 off for good.
+        fillMain()
+        val gone = book(main, "abs", "item-1", BookKind.BOOK)
+        main.bookDao().upsertProgress(progress(gone, 300, updatedAt = 30).copy(speed = 1.4f))
+        backupFor(main).mirror()
+        main.bookDao().deleteBook(gone)
+        main.bookDao().replaceLibraries("abs", listOf(SpokenLibraryEntity("abs", "main", "Audiobooks", 0)))
+
+        main.bookDao().upsertServer(main.bookDao().server("abs")!!.copy(lastFullSyncAt = 1_000, hiddenLibraries = "kids"))
+        backupFor(main).mirror()
+        assertEquals(1, user.userDataDao().progress().size)
+        main.bookDao().upsertServer(main.bookDao().server("abs")!!.copy(lastFullSyncAt = 1_000 + SweepGuard.CONFIRM_AFTER_MS))
+        backupFor(main).mirror()
+
         assertTrue(user.userDataDao().progress().isEmpty())
     }
 

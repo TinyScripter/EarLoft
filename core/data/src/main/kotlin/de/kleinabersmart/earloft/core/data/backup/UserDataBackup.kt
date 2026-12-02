@@ -355,13 +355,17 @@ class UserDataBackup @Inject constructor(
      * bookmarks stayed in `user.db` for good, and after a restore they waited forever (review5 8.16 D5).
      *
      * Not for a server with hidden libraries: a sync never reads those, so their books are not here although the server has them, and
-     * their bookmarks with notes and their own speed would be lost with the next mirror. And only once a second full sync, at least
+     * their bookmarks with notes and their own speed would be lost with the next mirror. Only those the server still lists count: a
+     * deleted one would keep this off for good, and forgetting it as deselected brought it back to the sync when the account had
+     * only lost access for a while (review6 XN11, 9.13). And only once a second full sync, at least
      * [SweepGuard.CONFIRM_AFTER_MS] after the first that lacked the book, still lacks it (a book the server reported as missing at the
      * first sync after a restore comes back later; review6 X8, 5.3 A).
      */
     private suspend fun goneFromSyncedServer(serverId: String, remoteId: String): Boolean {
         val server = bookDao.server(serverId) ?: return false
-        if (!server.enabled || server.lastFullSyncAt <= 0 || server.hiddenLibraryIds.isNotEmpty()) return false
+        if (!server.enabled || server.lastFullSyncAt <= 0) return false
+        val hidden = server.hiddenLibraryIds
+        if (hidden.isNotEmpty() && bookDao.libraries(serverId).any { it.libraryId in hidden }) return false
         if (bookDao.bookRefs(serverId, listOf(remoteId)).isNotEmpty()) return false
         return missingConfirmed(serverId, remoteId, server.lastFullSyncAt)
     }

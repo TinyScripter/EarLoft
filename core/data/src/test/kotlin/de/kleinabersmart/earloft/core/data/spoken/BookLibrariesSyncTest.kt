@@ -405,8 +405,23 @@ class BookLibrariesSyncTest {
         sync(id)
 
         assertEquals(listOf("Crime", "Novel"), dao.booksOf(id).map { it.title }.sorted())
-        // Nor does the server keep it as deselected (review6 XN11).
-        assertTrue(dao.server(id)!!.hiddenLibraryIds.isEmpty())
+    }
+
+    @Test
+    fun `a deselected library the account can't see for a while stays deselected when it is back`() = runTest {
+        val id = connect()
+        sync(id)
+        servers.setLibraryShown(id, "lib-b", shown = false)
+        sync(id)
+        val hiddenBooks = items.remove("lib-b")!!
+        sync(id)
+
+        // Access given back on the server: the library is listed again, still deselected here (review6 9.13).
+        items["lib-b"] = hiddenBooks
+        sync(id)
+
+        assertEquals(setOf("lib-b"), dao.server(id)!!.hiddenLibraryIds)
+        assertEquals(listOf("Crime", "Novel"), dao.booksOf(id).map { it.title }.sorted())
     }
 
     @Test
