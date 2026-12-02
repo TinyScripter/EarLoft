@@ -122,6 +122,9 @@ internal class CastSessionPlayerFactory @Inject constructor(
     /** Follows the current player for [playedOnPhone]; [release] ends it. */
     private var followPlaying: Job? = null
 
+    /** The service's listener for changes only among the held-back titles ([setHeldBackListener]). */
+    private var heldBackListener: (() -> Unit)? = null
+
     /** Every handler that posts for the current player; [release] empties them. */
     private val handlers = mutableListOf<Handler>()
 
@@ -181,6 +184,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
     override fun removeMissing(isMissing: (MediaItem) -> Boolean, removeFromPlayer: () -> Unit) {
         sessionPlayer?.withoutClearing(removeFromPlayer) ?: removeFromPlayer()
         reserve.removeIf(isMissing)
+        heldBackListener?.invoke()
     }
 
     override fun justRejoined(): Boolean {
@@ -204,6 +208,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
         sessionListener = null
         followPlaying?.cancel()
         followPlaying = null
+        heldBackListener = null
         handlers.forEach { it.removeCallbacksAndMessages(null) }
         handlers.clear()
         refillHandler = null
@@ -231,8 +236,21 @@ internal class CastSessionPlayerFactory @Inject constructor(
         return reserve.complete(window, C.INDEX_UNSET).first
     }
 
+    override fun remoteQueue(): Pair<List<MediaItem>, Int>? {
+        val player = castPlayer ?: return null
+        if (player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE || player.mediaItemCount == 0) return null
+        val window = List(player.mediaItemCount, player::getMediaItemAt)
+        val shuffledFrom = handOver.state?.takeIf { handOver.phoneShuffle == true }?.mediaItems
+        return queueAsOnPhone(window, player.currentMediaItemIndex, reserve, shuffledFrom) { it.mediaId }
+    }
+
+    override fun setHeldBackListener(listener: (() -> Unit)?) {
+        heldBackListener = listener
+    }
+
     override fun appendPending(items: List<MediaItem>) {
         reserve.append(items)
+        heldBackListener?.invoke()
         // If the receiver had no room left (endless mix at the last title), nothing would come until the next transition otherwise.
         castPlayer?.let(::refillIfNeeded)
     }
@@ -608,6 +626,23 @@ internal class CastSessionPlayerFactory @Inject constructor(
         private const val SNAPSHOT_MS = 5_000L
         private const val TAG = "CastSession"
     }
+}
+
+/**
+ * The whole queue while casting as the phone gets it back on switching to it ([CastTransferCallback]): the receiver's [window]
+ * with the held-back titles of [reserve] around it (in list order again after "repeat all" rotated it), and with [shuffledFrom]
+ * (the queue handed over with shuffle on) in that list order, since the receiver got it shuffled. Returns the list and the index of
+ * [windowIndex] in it.
+ */
+internal fun <T> queueAsOnPhone(
+    window: List<T>,
+    windowIndex: Int,
+    reserve: QueueReserve<T>,
+    shuffledFrom: List<T>?,
+    keyOf: (T) -> Any?,
+): Pair<List<T>, Int> {
+    val (all, index) = reserve.complete(window, windowIndex)
+    return if (shuffledFrom != null) restoreOrder(all, index, shuffledFrom, keyOf) else all to index
 }
 
 /**

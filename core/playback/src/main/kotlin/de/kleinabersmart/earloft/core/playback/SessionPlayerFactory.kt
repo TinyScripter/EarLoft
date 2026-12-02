@@ -48,6 +48,16 @@ interface SessionPlayerFactory {
     fun fullQueue(): List<MediaItem>? = null
 
     /**
+     * Main thread. While casting: the whole queue in the order the phone gets it back when switching to it (titles held back
+     * included, shuffled hand-overs in list order), and the index of the current title in it; `null` if the player isn't casting or
+     * holds nothing. The service saves it on every change, since the player only holds the receiver's window.
+     */
+    fun remoteQueue(): Pair<List<MediaItem>, Int>? = null
+
+    /** Main thread. [listener] runs when only the held-back titles change, which the player's timeline doesn't report. */
+    fun setHeldBackListener(listener: (() -> Unit)?) = Unit
+
+    /**
      * Main thread. [removeFromPlayer] removes titles whose song no longer exists ([isMissing]) from the player. That is no clearing of
      * the queue by the user: the held-back titles stay, only the missing ones among them go too (review4 8.6 Y9).
      */

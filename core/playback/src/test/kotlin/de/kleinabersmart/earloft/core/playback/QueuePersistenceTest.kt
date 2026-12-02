@@ -311,6 +311,23 @@ class QueuePersistenceTest {
     }
 
     @Test
+    fun `changes to the queue while casting are saved, the latest one wins`() = runBlocking {
+        val (a, b, c, d) = songs("A", "B", "C", "D")
+        settled { persistence.saveRemoteQueue(listOf(a, b, c), index = 0, position = 0, scope = it) }
+
+        // Added, then removed and moved in quick succession: only the last state is written, after the delay.
+        coroutineScope {
+            persistence.saveRemoteQueue(listOf(a, b, c, d), index = 0, position = 1_000, scope = this, debounced = true)
+            persistence.saveRemoteQueue(listOf(a, d, b), index = 2, position = 2_000, scope = this, debounced = true)
+        }
+
+        val restored = persistence(db).restore()!!
+        assertEquals(listOf(a, d, b).map { MediaIds.song(it) }, restored.items.map { it.mediaId })
+        assertEquals(2, restored.startIndex)
+        assertEquals(2_000L, restored.startPositionMs)
+    }
+
+    @Test
     fun `the last book is found again by its key on a restored device`() = runBlocking {
         val episode = episode(db, "episode-7")
         settled { persistence.saveLastBook(episode, it) }

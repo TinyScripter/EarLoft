@@ -254,7 +254,9 @@ class PlaybackService : MediaLibraryService() {
             applicationScope.launch { playbackStateRepository.recordPlay(songId, playedAt, listenedMs) }
         }
         player.addListener(playTracker)
-        player.addListener(PersistenceListener(player))
+        val persistence = PersistenceListener(player)
+        player.addListener(persistence)
+        factory?.setHeldBackListener(persistence::saveRemoteQueue)
         bindEndlessMix(player, factory)
         bookListener = BookPlaybackListener(
             player, bookRepository, bookProgressSync, spokenSettings, statsRepository, absSessionReporter, mainScope, applicationScope,
@@ -840,13 +842,31 @@ class PlaybackService : MediaLibraryService() {
         private val holdsSpoken: Boolean get() = player.currentMediaItem?.isSpoken == true || player.awaitsRemoteQueue
 
         // While casting, the player only holds a window of the queue and knows no shuffle (Media3 `RemoteCastPlayer`);
-        // the phone's state stays saved, see [QueuePersistence.saveRemotePosition].
+        // the whole queue comes from the factory ([saveRemoteQueue]), the phone's modes stay saved.
         private val isRemote: Boolean get() = player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE
 
         override fun onTimelineChanged(timeline: Timeline, reason: Int) {
-            if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED && !holdsSpoken && !isRemote) {
-                queuePersistence.saveQueueDebounced(player, applicationScope)
-            }
+            if (reason != Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED || holdsSpoken) return
+            if (isRemote) saveRemoteQueue() else queuePersistence.saveQueueDebounced(player, applicationScope)
+        }
+
+        /**
+         * While casting music: the whole queue as the phone would get it back ([SessionPlayerFactory.remoteQueue]), after titles were
+         * added, moved or removed there or only among the held-back ones. Without it they were missing after the process ended
+         * without a rejoin. An empty receiver (another app took it over, loading failed) saves nothing.
+         */
+        fun saveRemoteQueue() {
+            if (holdsSpoken || !isRemote) return
+            val (items, index) = sessionPlayerFactory.orElse(null)?.remoteQueue() ?: return
+            val songIds = items.map { it.songId ?: return }
+            if (songIds.isEmpty()) return
+            queuePersistence.saveRemoteQueue(
+                songIds,
+                index.coerceIn(0, songIds.lastIndex),
+                player.currentPosition,
+                applicationScope,
+                debounced = true,
+            )
         }
 
         /**

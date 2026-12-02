@@ -145,9 +145,9 @@ class QueuePersistence internal constructor(
 
     /**
      * While casting: the cast player only holds a window of the queue (reserve, removed played titles) and knows
-     * no shuffle. That's why the queue and modes from the phone stay saved; only the current song ([songId], looked up in the
-     * saved queue) and its position are taken over. If it isn't in it (enqueued while
-     * casting), everything stays as it is.
+     * no shuffle. That's why the queue is saved from the whole queue ([saveRemoteQueue]) and the modes from the phone stay
+     * saved; here only the current song ([songId], looked up in the saved queue) and its position are taken over. If it
+     * isn't in it, everything stays as it is.
      */
     fun saveRemotePosition(songId: Long, position: Long, scope: CoroutineScope) {
         scope.launch {
@@ -165,16 +165,18 @@ class QueuePersistence internal constructor(
     }
 
     /**
-     * While casting: a new music queue ([songIds] in list order, starting at [index] and [position]) replaces the saved one.
-     * The cast player only holds a window of it, so it isn't saved from the player ([saveQueueDebounced]); without this, a queue
-     * started while casting was lost when the process ended, and the one from before casting came back. Afterwards
+     * While casting: the whole music queue ([songIds] in list order, the current title at [index] with [position]) replaces the
+     * saved one, when a queue is started and after every change to it ([debounced]: added, moved, removed titles). The cast
+     * player only holds a window of it, so it isn't saved from the player ([saveQueueDebounced]); without this, after the
+     * process ended without a rejoin the queue from before casting came back, or one without the changes made while casting.
      * [saveRemotePosition] follows the current song in it. Shuffle and repeat stay the phone's (the cast player knows none).
      * Must be called on the player thread, like [saveQueueDebounced], which it supersedes.
      */
-    fun saveRemoteQueue(songIds: List<Long>, index: Int, position: Long, scope: CoroutineScope) {
+    fun saveRemoteQueue(songIds: List<Long>, index: Int, position: Long, scope: CoroutineScope, debounced: Boolean = false) {
         queueSaveJob?.cancel()
         pendingQueue.set(songIds)
         queueSaveJob = scope.launch {
+            if (debounced) delay(QUEUE_SAVE_DELAY_MS)
             queueLock.withLock {
                 savePendingQueue()
                 dataStore.edit {
