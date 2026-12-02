@@ -93,12 +93,22 @@ class SyncApplier @Inject constructor(
      * other device writes its file again (the state here is older than the removal), and the first exchange would only have delayed
      * the removal. So what exists here and stands against a tombstone gets a time just after it and wins on every device for good
      * (`sync_konzept.md` D4: what exists on one device is kept). Only for subscriptions and books from ARD Sounds
-     * ([SyncKind.outlastsRemovals]).
+     * ([SyncKind.outlastsRemovals]). What counts is the newest version: an older state on a third device that hasn't written its file
+     * for long must not hide a removal that wins later (review6 XN8). The removal of the old address of a moved subscription is no
+     * removal: outlasted, it would bring the old address back on the other devices if following the move fails here (XN9).
      */
     private suspend fun outlastTombstones(remote: List<SyncRecord>) {
+        val movedAway = remote.asSequence()
+            .filter { it.kind == SyncKind.FEED && !it.deleted }
+            .flatMap { FeedPayload.serializer().decodeOrNull(it.payload)?.previousUrls.orEmpty() }
+            .map(SyncKeys::feedKey)
+            .toSet()
         val bumped = remote.groupBy { it.id }.mapNotNull { (id, versions) ->
-            if (!id.kind.outlastsRemovals || versions.any { !it.deleted }) return@mapNotNull null
-            val tombstoneAt = versions.maxOf { it.changedAt }
+            if (!id.kind.outlastsRemovals) return@mapNotNull null
+            if (id.kind == SyncKind.FEED && (id.key in movedAway || waitsForMove(id.key))) return@mapNotNull null
+            val newest = versions.maxWith(compareBy<SyncRecord> { it.changedAt }.thenBy { it.origin })
+            if (!newest.deleted) return@mapNotNull null
+            val tombstoneAt = newest.changedAt
             val local = dao.record(id.kind.name, id.key) ?: return@mapNotNull null
             if (local.deleted || local.pending || local.changedAt > tombstoneAt) return@mapNotNull null
             local.copy(changedAt = tombstoneAt + 1, origin = identity.deviceId)
@@ -185,13 +195,15 @@ class SyncApplier @Inject constructor(
             return true
         }
         val payload = FeedPayload.serializer().decodeOrNull(record.payload) ?: return true
-        val movedFrom = if (existing == null) movedSubscription(payload, names) else null
-        val feedId = existing ?: movedFrom?.let { moved -> if (actions.follow(moved, payload.url)) moved else return false }
+        val movedFrom = if (existing == null) movedSubscription(payload, names, now) else null
+        val feedId = existing ?: movedFrom?.let { moved -> if (followMove(record.key, moved, payload.url, now)) moved else return false }
             ?: subscribeNew(record.key, payload.url, now) ?: return false
         val before = podcastDao.feed(feedId) ?: return false
         // gpodder knows addresses only. A subscription that first arrives from there keeps what subscribing gave it ("Subscribe new
-        // podcasts with automatic download" and the like) instead of the plain defaults of such a record (review6 X21).
-        val addressOnly = existing == null && movedFrom == null && record.origin == GpodderChannel.ID
+        // podcasts with automatic download" and the like) instead of the plain defaults of such a record (review6 X21). Decided by
+        // the payload, not the origin: gpodder reporting a subscription whose settings from another device wait here carries them
+        // (XN10).
+        val addressOnly = existing == null && movedFrom == null && payload.addressOnly
         if (addressOnly) {
             if (before.archived != payload.archived) podcastDao.setArchived(feedId, payload.archived)
         } else {
@@ -249,13 +261,32 @@ class SyncApplier @Inject constructor(
         return feedId
     }
 
+    /**
+     * Follows a move of another device. A failure waits like a new subscription ([subscribeNew]): every run would load the new feed
+     * again otherwise, for as long as the state waits (review6 XN9).
+     */
+    private suspend fun followMove(key: String, feedId: String, url: String, now: Long): Boolean {
+        if ((feedRetryAt[key] ?: 0L) > now) return false
+        if (!actions.follow(feedId, url)) {
+            feedRetryAt[key] = now + UNREACHABLE_RETRY_MS
+            return false
+        }
+        feedRetryAt.remove(key)
+        return true
+    }
+
     private fun noLongerNeedsLogin(key: String) {
         if (key in loginNeeded.value) loginNeeded.update { it - key }
     }
 
-    /** The subscription here that is at one of the previous addresses of [payload]: it moved on another device. */
-    private fun movedSubscription(payload: FeedPayload, names: LocalSyncState): String? =
-        payload.previousUrls.firstNotNullOfOrNull { names.feedIds[SyncKeys.feedKey(it)] }
+    /**
+     * The subscription here that is at one of the previous addresses of [payload]: it moved on another device. Not long after the
+     * move ([FeedMoves.TTL_MS]): an old address may be a different podcast by then.
+     */
+    private fun movedSubscription(payload: FeedPayload, names: LocalSyncState, now: Long): String? {
+        if (payload.movedAt?.let { now - it >= FeedMoves.TTL_MS } == true) return null
+        return payload.previousUrls.firstNotNullOfOrNull { names.feedIds[SyncKeys.feedKey(it)] }
+    }
 
     /** Whether a state of the ledger still waiting to be applied moves the subscription [key] to a new address. */
     private suspend fun waitsForMove(key: String): Boolean = dao.pendingRecords().any { pending ->
@@ -275,6 +306,11 @@ class SyncApplier @Inject constructor(
         if (record.deleted) return true
         val payload = ProgressPayload.serializer().decodeOrNull(record.payload) ?: return true
         val bookId = bookOf(record.key, names) ?: return false
+        // A state of this device newer than the one that came stays; the next refresh records it and sends it out. Usually the ledger
+        // has decided already, but not after a feed move: the episodes have new keys there, and the other device's states would win
+        // without comparison over what was heard here since (review6 XN9).
+        val local = bookDao.progress(bookId)
+        if (local != null && local.updatedAt > clock.toDevice(record.changedAt)) return true
         // The running episode keeps this device's position; the foreign one waits until it no longer plays (concept 2.5, review6 X27).
         // Speed and effects are no position: they apply now, otherwise the next save here would carry the old ones back (XN3).
         if (playing.isPlaying(bookId)) {

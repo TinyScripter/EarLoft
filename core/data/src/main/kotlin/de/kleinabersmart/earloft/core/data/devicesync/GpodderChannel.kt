@@ -130,7 +130,8 @@ class GpodderChannel @Inject constructor(
             arriving += key
             val existing = dao.record(SyncKind.FEED.name, key)?.takeUnless { it.deleted }
             val base = FeedPayload.serializer().decodeOrNull(existing?.payload)
-            val payload = base?.copy(archived = false) ?: FeedPayload(url)
+            // A state of another device waiting here keeps its settings (review6 XN10); only a bare address takes the defaults here.
+            val payload = base?.copy(archived = false) ?: FeedPayload(url, addressOnly = true)
             records += SyncRecord(SyncKind.FEED, key, now, false, ID, FeedPayload.serializer().encode(payload))
         }
         for (url in subscriptions.remove) {

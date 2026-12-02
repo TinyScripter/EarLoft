@@ -27,6 +27,9 @@ interface FeedMoves {
     /** The previous addresses of the subscriptions by their current [SyncKeys.feedKey], oldest first. */
     suspend fun previousUrls(): Map<String, List<String>>
 
+    /** When the subscriptions moved last (device time), by their current [SyncKeys.feedKey]. */
+    suspend fun movedAt(): Map<String, Long> = emptyMap()
+
     /** Nothing is recorded (tests, the watch). */
     object None : FeedMoves {
         override suspend fun record(oldUrl: String, newUrl: String, now: Long) = Unit
@@ -67,6 +70,9 @@ internal class DataStoreFeedMoves @Inject constructor(
 
     override suspend fun previousUrls(): Map<String, List<String>> =
         decode(context.deviceSyncDataStore.data.first()[MOVES]).mapValues { it.value.urls }
+
+    override suspend fun movedAt(): Map<String, Long> =
+        decode(context.deviceSyncDataStore.data.first()[MOVES]).mapValues { it.value.at }
 
     private fun decode(text: String?): Map<String, RecordedMove> =
         text?.let { runCatching { syncJson.decodeFromString(SERIALIZER, it) }.getOrNull() }.orEmpty()

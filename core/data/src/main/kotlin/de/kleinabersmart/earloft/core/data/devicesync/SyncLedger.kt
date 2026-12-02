@@ -53,7 +53,7 @@ class SyncLedger @Inject constructor(
             if (previous?.pending == true && !isNewerThan(item, previous) && !replacesGivenUp(item, previous)) continue
             val payload = when (id.kind) {
                 SyncKind.QUEUE -> queuePayload(item.payload, previous, state)
-                SyncKind.FEED -> feedPayload(item.payload, previous)
+                SyncKind.FEED -> feedPayload(item.payload, previous, now)
                 else -> item.payload
             }
             if (previous != null && !previous.deleted && samePayload(id.kind, previous.payload, payload, state)) continue
@@ -113,13 +113,21 @@ class SyncLedger @Inject constructor(
         return QueuePayload.serializer().encode(local.keepingUnknown(before, state::isKnown))
     }
 
-    /** A subscription keeps the previous addresses of its record if this device doesn't know any (it didn't move it itself). */
-    private fun feedPayload(mine: String, previous: SyncRecordEntity?): String {
+    /**
+     * A subscription keeps the previous addresses of its record if this device doesn't know any (it didn't move it itself), as long
+     * as devices may still hold an old address ([FeedMoves.TTL_MS] after the move). A record of an older version has no time of the
+     * move; the time of the record stands in for it, kept from then on so that later changes of the settings don't extend it
+     * (review6 XN9).
+     */
+    private fun feedPayload(mine: String, previous: SyncRecordEntity?, now: Long): String {
         if (previous == null || previous.deleted) return mine
         val local = FeedPayload.serializer().decodeOrNull(mine) ?: return mine
         if (local.previousUrls.isNotEmpty()) return mine
-        val before = FeedPayload.serializer().decodeOrNull(previous.payload)?.previousUrls.orEmpty()
-        return if (before.isEmpty()) mine else FeedPayload.serializer().encode(local.copy(previousUrls = before))
+        val before = FeedPayload.serializer().decodeOrNull(previous.payload) ?: return mine
+        if (before.previousUrls.isEmpty()) return mine
+        val movedAt = before.movedAt ?: previous.changedAt
+        if (now - movedAt >= FeedMoves.TTL_MS) return mine
+        return FeedPayload.serializer().encode(local.copy(previousUrls = before.previousUrls, movedAt = movedAt))
     }
 
     /**
@@ -141,7 +149,7 @@ class SyncLedger @Inject constructor(
 
     private fun comparable(kind: SyncKind, text: String?): Any? = when (kind) {
         // The address and its previous ones aren't state: the key stands for the address, the move is not decided by the ledger.
-        SyncKind.FEED -> FeedPayload.serializer().decodeOrNull(text)?.copy(url = "", previousUrls = emptyList())
+        SyncKind.FEED -> FeedPayload.serializer().decodeOrNull(text)?.copy(url = "", previousUrls = emptyList(), movedAt = null, addressOnly = false)
         SyncKind.PROGRESS -> ProgressPayload.serializer().decodeOrNull(text)
         SyncKind.BOOK_EFFECTS -> EffectsPayload.serializer().decodeOrNull(text)
         SyncKind.STAR -> StarPayload.serializer().decodeOrNull(text)

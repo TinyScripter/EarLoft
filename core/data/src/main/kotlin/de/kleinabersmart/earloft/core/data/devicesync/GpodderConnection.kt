@@ -102,7 +102,7 @@ class GpodderConnection @Inject constructor(
         ledger.refreshLocked()
         val now = clock.now()
         val records = urls.distinct().map { url ->
-            SyncRecord(SyncKind.FEED, SyncKeys.feedKey(url), now, false, ADOPTED_ORIGIN, FeedPayload.serializer().encode(FeedPayload(url)))
+            SyncRecord(SyncKind.FEED, SyncKeys.feedKey(url), now, false, ADOPTED_ORIGIN, FeedPayload.serializer().encode(FeedPayload(url, addressOnly = true)))
         }
         applier.adopt(records, applyDeletions = false)
     }

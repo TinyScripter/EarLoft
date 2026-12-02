@@ -90,9 +90,10 @@ class SyncStateReader @Inject constructor(
         }
 
         val previousUrls = moves.previousUrls()
+        val movedAt = moves.movedAt()
         for (feed in feeds) {
             val key = SyncKeys.feedKey(feed.url)
-            val payload = feed.toPayload().copy(previousUrls = previousUrls[key].orEmpty())
+            val payload = feed.toPayload().copy(previousUrls = previousUrls[key].orEmpty(), movedAt = movedAt[key])
             put(SyncKind.FEED, key, FeedPayload.serializer().encode(payload), null)
         }
 

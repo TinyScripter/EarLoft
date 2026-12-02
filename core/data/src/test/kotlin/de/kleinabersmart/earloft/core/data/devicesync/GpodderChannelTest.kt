@@ -293,7 +293,9 @@ class GpodderChannelTest {
     fun `a new server gets what the old one had brought`() = runTest {
         gpodder.subEvents += FakeGpodder.SubEvent(connection.deviceId, "https://c.org/feed", added = true, ts = Long.MAX_VALUE / 2)
         engine.run(channel)
-        assertEquals(GpodderChannel.ID, db.deviceSyncDao().record(SyncKind.FEED.name, SyncKeys.feedKey("https://c.org/feed"))!!.origin)
+        val record = db.deviceSyncDao().record(SyncKind.FEED.name, SyncKeys.feedKey("https://c.org/feed"))!!
+        assertEquals(GpodderChannel.ID, record.origin)
+        assertTrue(FeedPayload.serializer().decodeOrNull(record.payload)!!.addressOnly)
 
         // Another server (or Nextcloud): nothing of it is there yet.
         connection.disconnect()

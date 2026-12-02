@@ -25,7 +25,11 @@ internal fun <T> KSerializer<T>.decodeOrNull(text: String?): T? =
 /**
  * [SyncKind.FEED]: the address as stored (for subscribing) and the settings of the subscription. [previousUrls] are the addresses
  * the subscription had before a move (oldest first): a device that still holds one of them moves along ([FeedMoves]). They are no
- * state: the ledger doesn't compare them and carries them over when this device writes the record anew.
+ * state: the ledger doesn't compare them and carries them over when this device writes the record anew, until [FeedMoves.TTL_MS]
+ * after [movedAt] (the time of the move, device time of the device that moved).
+ * [addressOnly]: nothing but the address is known (a subscription from gpodder): a device subscribing it keeps what subscribing gives
+ * it there instead of these defaults (review6 X21). A record of gpodder that builds on a state of another device keeps its settings
+ * (XN10). Not compared either.
  */
 @Serializable
 data class FeedPayload(
@@ -47,6 +51,8 @@ data class FeedPayload(
     val queueMode: String = "ALL_NEW",
     val keepEpisodes: Int = 0,
     val previousUrls: List<String> = emptyList(),
+    val movedAt: Long? = null,
+    val addressOnly: Boolean = false,
 )
 
 /** [SyncKind.PROGRESS]. */

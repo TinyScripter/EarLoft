@@ -52,6 +52,7 @@ class SyncApplierTest {
         /** The feed asks for a login, as a members' feed does. */
         var loginNeeded = false
         var subscribeCalls = 0
+        var followCalls = 0
         val unsubscribed = mutableListOf<String>()
         val archived = mutableListOf<String>()
         val reactivated = mutableListOf<String>()
@@ -67,6 +68,7 @@ class SyncApplierTest {
         }
 
         override suspend fun follow(feedId: String, newUrl: String): Boolean {
+            followCalls++
             if (!followable) return false
             db.podcastDao().upsertFeed(db.podcastDao().feed(feedId)!!.copy(url = newUrl))
             return true
@@ -230,6 +232,24 @@ class SyncApplierTest {
     }
 
     @Test
+    fun `a removal passed over in the first exchange is outlasted even if a third device still has an older state`() = runTest {
+        val url = "https://example.org/feed.xml"
+        actions.subscribe(url)
+        val feedId = db.podcastDao().feedByUrl(url)!!.feedId
+        ledger.refreshLocked(now = 1_000)
+        val key = SyncKeys.feedKey(url)
+        // A device unused for months still lists the subscription in its file.
+        val third = feedRecord(url, 500).copy(origin = "third")
+
+        applier.adopt(listOf(third, feedRecord(url, 2_000, deleted = true)), applyDeletions = false)
+
+        assertEquals(2_001L, db.deviceSyncDao().record(SyncKind.FEED.name, key)!!.changedAt)
+        applier.adopt(listOf(third, feedRecord(url, 2_000, deleted = true)), applyDeletions = true)
+        assertNotNull(db.podcastDao().feed(feedId))
+        assertTrue(actions.unsubscribed.isEmpty())
+    }
+
+    @Test
     fun `a stale star does not outlast a removal passed over in the first exchange`() = runTest {
         val url = "https://example.org/feed.xml"
         actions.subscribe(url)
@@ -297,10 +317,93 @@ class SyncApplierTest {
         assertTrue(actions.unsubscribed.isEmpty())
 
         actions.followable = true
-        assertEquals(2, applier.retryPending())
+        // A failed move waits before it is tried again (review6 XN9).
+        assertEquals(0, applier.retryPending())
+        assertEquals(2, applier.retryPending(now = later(SyncApplier.UNREACHABLE_RETRY_MS + 1)))
         assertEquals(new, db.podcastDao().feed(feedId)!!.url)
         assertTrue(actions.unsubscribed.isEmpty())
         assertTrue(db.deviceSyncDao().pendingRecords().isEmpty())
+    }
+
+    @Test
+    fun `a failed move is not tried again with every run`() = runTest {
+        val old = "https://example.org/old.xml"
+        val new = "https://example.org/new.xml"
+        ledger.refreshLocked(now = 100)
+        actions.subscribe(old)
+        ledger.refreshLocked(now = 1_000)
+        actions.followable = false
+        val records = listOf(feedRecord(new, 2_000, FeedPayload(new, previousUrls = listOf(old))), feedRecord(old, 2_000, deleted = true))
+
+        applier.adopt(records, applyDeletions = true)
+        applier.retryPending()
+        applier.retryPending()
+
+        assertEquals(1, actions.followCalls)
+    }
+
+    @Test
+    fun `the removal of a moved address is not outlasted in the first exchange`() = runTest {
+        val old = "https://example.org/old.xml"
+        val new = "https://example.org/new.xml"
+        actions.subscribe(old)
+        ledger.refreshLocked(now = 1_000)
+        actions.followable = false
+
+        applier.adopt(
+            listOf(feedRecord(new, 2_000, FeedPayload(new, previousUrls = listOf(old))), feedRecord(old, 2_000, deleted = true)),
+            applyDeletions = false,
+        )
+
+        // Following failed here; a bumped old address would go out and bring it back on the device that moved.
+        assertTrue(db.deviceSyncDao().record(SyncKind.FEED.name, SyncKeys.feedKey(old))!!.changedAt < 2_000)
+    }
+
+    @Test
+    fun `after a move, what was heard here since keeps its place over the older state of the other device`() = runTest {
+        val old = "https://example.org/old.xml"
+        val new = "https://example.org/new.xml"
+        ledger.refreshLocked(now = 100)
+        actions.subscribe(old)
+        val episode = book(db.podcastDao().feedByUrl(old)!!.feedId, "guid-1")
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = episode, positionMs = 10_000, durationMs = 60_000, updatedAt = 500))
+        ledger.refreshLocked(now = 1_000)
+        // Heard on after the last exchange; the other device moved meanwhile, its states have keys of the new address.
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = episode, positionMs = 40_000, durationMs = 60_000, updatedAt = 5_000))
+
+        applier.adopt(
+            listOf(
+                feedRecord(new, 2_000, FeedPayload(new, previousUrls = listOf(old))),
+                feedRecord(old, 2_000, deleted = true),
+                progressRecord(new, "guid-1", 3_000, positionMs = 20_000),
+            ),
+            applyDeletions = true,
+        )
+
+        assertEquals(40_000L, db.bookDao().progress(episode)!!.positionMs)
+        ledger.refreshLocked(now = 6_000)
+        val record = db.deviceSyncDao().record(SyncKind.PROGRESS.name, item(new, "guid-1"))!!
+        assertEquals(5_000L, record.changedAt)
+        assertEquals(40_000L, ProgressPayload.serializer().decodeOrNull(record.payload)!!.positionMs)
+    }
+
+    @Test
+    fun `previous addresses of another device's record are carried only until the move is old`() = runTest {
+        val old = "https://example.org/old.xml"
+        val url = "https://example.org/feed.xml"
+        ledger.refreshLocked(now = 100)
+        applier.adopt(listOf(feedRecord(url, 2_000, FeedPayload(url, previousUrls = listOf(old), movedAt = 1_000))), applyDeletions = true)
+        val feedId = db.podcastDao().feedByUrl(url)!!.feedId
+        suspend fun recorded() = FeedPayload.serializer().decodeOrNull(db.deviceSyncDao().record(SyncKind.FEED.name, SyncKeys.feedKey(url))!!.payload)!!
+
+        db.podcastDao().upsertFeed(db.podcastDao().feed(feedId)!!.copy(speed = 1.2f))
+        ledger.refreshLocked(now = 10_000)
+        assertEquals(listOf(old), recorded().previousUrls)
+        assertEquals(1_000L, recorded().movedAt)
+
+        db.podcastDao().upsertFeed(db.podcastDao().feed(feedId)!!.copy(speed = 1.4f))
+        ledger.refreshLocked(now = 1_000 + FeedMoves.TTL_MS)
+        assertTrue(recorded().previousUrls.isEmpty())
     }
 
     @Test
@@ -539,9 +642,23 @@ class SyncApplierTest {
         actions.autoDownloadNew = true
         val url = "https://example.org/feed.xml"
 
-        applier.adopt(listOf(feedRecord(url, 10).copy(origin = GpodderChannel.ID)), applyDeletions = false)
+        applier.adopt(listOf(feedRecord(url, 10, FeedPayload(url, addressOnly = true)).copy(origin = GpodderChannel.ID)), applyDeletions = false)
 
         assertTrue(db.podcastDao().feedByUrl(url)!!.autoDownload)
+    }
+
+    @Test
+    fun `gpodder reporting a subscription whose settings from another device wait here keeps those settings`() = runTest {
+        actions.autoDownloadNew = true
+        val url = "https://example.org/feed.xml"
+        // What GpodderChannel.pull makes of the waiting record of another device: its settings, newer, with gpodder as origin.
+        val fromGpodder = feedRecord(url, 3_000, FeedPayload(url, autoDownload = false, speed = 1.5f)).copy(origin = GpodderChannel.ID)
+
+        applier.adopt(listOf(fromGpodder), applyDeletions = true)
+
+        val feed = db.podcastDao().feedByUrl(url)!!
+        assertEquals(1.5f, feed.speed)
+        assertFalse(feed.autoDownload)
     }
 
     @Test
@@ -562,7 +679,7 @@ class SyncApplierTest {
         db.podcastDao().setArchived(feedId, true)
         ledger.refreshLocked(now = 100)
 
-        applier.adopt(listOf(feedRecord(url, 10_000).copy(origin = GpodderChannel.ID)), applyDeletions = true)
+        applier.adopt(listOf(feedRecord(url, 10_000, FeedPayload(url, addressOnly = true)).copy(origin = GpodderChannel.ID)), applyDeletions = true)
 
         assertFalse(db.podcastDao().feed(feedId)!!.archived)
     }
