@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -20,6 +23,8 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.AlertDialog
+import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.ListHeader
@@ -76,6 +81,21 @@ private fun StartContent(
 ) {
     val columnState = rememberTransformingLazyColumnState()
     val transformationSpec = rememberTransformationSpec()
+    // Deletes all downloads, episodes and books without an undo: asked first like "Remove everything" in the storage screen (review6 X83).
+    var confirmRemoval by remember { mutableStateOf(false) }
+    AlertDialog(
+        visible = confirmRemoval,
+        onDismissRequest = { confirmRemoval = false },
+        confirmButton = {
+            AlertDialogDefaults.ConfirmButton(onClick = {
+                confirmRemoval = false
+                onConfirmRemoval()
+            })
+        },
+        dismissButton = { AlertDialogDefaults.DismissButton(onClick = { confirmRemoval = false }) },
+        title = { Text(stringResource(R.string.removal_held_delete)) },
+        text = { Text(stringResource(R.string.removal_held_confirm)) },
+    )
     ScreenScaffold(scrollState = columnState) { contentPadding ->
         TransformingLazyColumn(
             state = columnState,
@@ -87,7 +107,7 @@ private fun StartContent(
                 header(R.string.start_section_watch, transformationSpec)
                 if (state.removalHeld) {
                     message(R.string.removal_held_text, transformationSpec)
-                    action(R.string.removal_held_delete, transformationSpec, onClick = onConfirmRemoval)
+                    action(R.string.removal_held_delete, transformationSpec, onClick = { confirmRemoval = true })
                 }
                 action(R.string.start_current_playback, transformationSpec, onClick = { onNowPlayingClick(false) }, secondary = state.nowPlaying)
                 // Only one entry per kind if some of it is on the watch (even if it is still downloading).

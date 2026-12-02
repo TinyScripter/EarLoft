@@ -51,6 +51,7 @@ import de.kleinabersmart.earloft.core.wearsync.WearPodcastFeedDto
 import de.kleinabersmart.earloft.core.wearsync.WearPodcastManifest
 import de.kleinabersmart.earloft.core.wearsync.WearSelectionDto
 import de.kleinabersmart.earloft.core.model.SpokenMode
+import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
 import de.kleinabersmart.earloft.core.wearsync.WearServerDto
 import de.kleinabersmart.earloft.core.wearsync.WearServerSourceDto
@@ -476,6 +477,113 @@ class PhoneLibrarySyncTest {
 
         assertTrue(guard.allows(drops = true, now = now + RemovalGuard.EXPECTED_REMOVAL_MS - 1))
         assertFalse(guard.allows(drops = true, now = now + RemovalGuard.EXPECTED_REMOVAL_MS))
+    }
+
+    @Test
+    fun `an expected removal does not release a running hold`() {
+        // review6 X9: deselecting one album on the watch must not let the rest of a held state through.
+        val now = 1_000_000L
+        assertFalse(guard.allows(drops = true, now = now))
+
+        guard.expectRemoval(now + 1)
+
+        assertFalse(guard.allows(drops = true, now = now + 2))
+        assertTrue(guard.held.value)
+    }
+
+    @Test
+    fun `after confirming, removals from the phone's new database are single removals again`() = runTest {
+        // review6 X80: the new-database window used to stay open for a day and held every further removal.
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "1"), podcasts = podcasts("e1", "e2", "e3"))
+        sync.sync()
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "2"), podcasts = podcasts("e1", "e2"))
+        sync.sync()
+        assertTrue(guard.held.value)
+
+        guard.confirm()
+        sync.sync()
+        assertEquals(listOf("e1", "e2"), episodeGuids())
+
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "2"), podcasts = podcasts("e1"))
+        sync.sync()
+
+        assertEquals(listOf("e1"), episodeGuids())
+        assertFalse(guard.held.value)
+    }
+
+    @Test
+    fun `a new phone database applied without a drop ends the window for held removals`() = runTest {
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "1"), podcasts = podcasts("e1", "e2", "e3"))
+        sync.sync()
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "2"), podcasts = podcasts("e1", "e2", "e3"))
+        sync.sync()
+
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "2"), podcasts = podcasts("e1", "e2"))
+        sync.sync()
+
+        assertEquals(listOf("e1", "e2"), episodeGuids())
+        assertFalse(guard.held.value)
+    }
+
+    private fun albumManifest(key: String, vararg remoteIds: String) = WearManifest(
+        selections = listOf(WearSelectionDto(key, WearSelectionKind.ALBUM, title = "Album", songKeys = remoteIds.map { "nd:$it" })),
+        songs = remoteIds.map { song("nd:$it", it) },
+    )
+
+    @Test
+    fun `a selection whose phone ID changed but whose songs stay is no drop`() = runTest {
+        // review6 X10: after a restore the phone's database hands out new album IDs (key `album:<ID>`), the content is the same.
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "1"), manifest = albumManifest("album:1", "s1", "s2"))
+        sync.sync()
+
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "2"), manifest = albumManifest("album:7", "s1", "s2"))
+        sync.sync()
+
+        assertFalse(guard.held.value)
+        assertEquals(listOf("album:7"), db.wearDao().getSelections().map { it.key })
+        assertEquals(listOf("Song s1", "Song s2"), songTitles())
+    }
+
+    @Test
+    fun `a selection with other songs under a new key is still a drop from a new phone database`() = runTest {
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "1"), manifest = albumManifest("album:1", "s1", "s2"))
+        sync.sync()
+
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "2"), manifest = albumManifest("album:7", "s3", "s4"))
+        sync.sync()
+
+        assertTrue(guard.held.value)
+        assertEquals(listOf("album:1"), db.wearDao().getSelections().map { it.key })
+    }
+
+    @Test
+    fun `a new phone database empties the thumbnails fetched from the phone`() {
+        val directory = java.io.File(context.cacheDir, "phone_thumbnails").apply { mkdirs() }
+        java.io.File(directory, "a.jpg").writeBytes(byteArrayOf(1))
+        guard.notePhoneDatabase("1")
+        assertTrue(directory.resolve("a.jpg").isFile)
+
+        guard.notePhoneDatabase("2")
+
+        assertFalse(directory.exists())
+    }
+
+    @Test
+    fun `disc books merged into one book on the phone are replaced, not removed`() = runTest {
+        // review6 X49: "Book/CD 1/" and "Book/CD 2/" were on the watch; the phone now reports "Book/" only.
+        fun book(key: String) = WearBookDto(
+            LOCAL_BOOK_SERVER_ID, key, key, durationMs = 3_600_000,
+            tracks = listOf(WearBookTrackDto(0, durationMs = 3_600_000)),
+        )
+        publish(podcasts = podcasts().copy(books = listOf(book("Book/CD 1/"), book("Book/CD 2/"))))
+        sync.sync()
+        assertEquals(listOf("Book/CD 1/", "Book/CD 2/"), db.bookDao().booksOf(LOCAL_BOOK_SERVER_ID).map { it.remoteId }.sorted())
+
+        publish(podcasts = podcasts().copy(books = listOf(book("Book/"))))
+        sync.sync()
+
+        assertFalse(guard.held.value)
+        assertEquals(listOf("Book/"), db.bookDao().booksOf(LOCAL_BOOK_SERVER_ID).map { it.remoteId })
     }
 
     @Test

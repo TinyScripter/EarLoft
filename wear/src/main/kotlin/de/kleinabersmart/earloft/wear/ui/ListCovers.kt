@@ -124,9 +124,12 @@ class ListCovers @Inject constructor(
         const val PHONE_PARALLEL = 2
         const val PHONE_RETRY_MS = 10 * 60_000L
         const val PHONE_MAX_AGE_MS = 7 * 24 * 60 * 60_000L
-        const val PHONE_DIRECTORY = "phone_thumbnails"
+        const val PHONE_DIRECTORY = PHONE_THUMBNAIL_DIRECTORY
     }
 }
+
+/** Directory in the cache of the watch with the thumbnails fetched from the phone (emptied when the phone's database is new). */
+internal const val PHONE_THUMBNAIL_DIRECTORY = "phone_thumbnails"
 
 /** Set by the activity in the app; missing in previews, then it stays with the placeholder. */
 val LocalListCovers = staticCompositionLocalOf<ListCovers?> { null }

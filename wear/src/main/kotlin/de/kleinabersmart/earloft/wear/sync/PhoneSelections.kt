@@ -24,8 +24,13 @@ class PhoneSelections @Inject constructor(
     private val phoneConnection: PhoneConnection,
     private val removalGuard: RemovalGuard,
 ) {
-    /** @return `false` if the phone is currently unreachable; the selection then does not change. */
+    /**
+     * @return `false` if the phone is currently unreachable; the selection then does not change. The same while a state from the phone
+     * is held ([RemovalGuard.isHolding]): the IDs on the watch come from the old manifest, and on a new phone database the same ID
+     * can be another album (review6 X52).
+     */
     suspend fun setSelected(kind: WearSelectionKind, refId: Long?, selected: Boolean): Boolean {
+        if (refId != null && removalGuard.isHolding()) return false
         val nodeId = phoneConnection.connectedPhoneNodeId() ?: return false
         if (!selected) removalGuard.expectRemoval()
         return messageClient.sendPayload(nodeId, WearPaths.SELECT, WearCodec.encode(WearSelectRequest(kind, refId, selected)))

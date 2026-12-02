@@ -18,6 +18,7 @@ import de.kleinabersmart.earloft.core.database.entity.PlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntryEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.database.entity.WearSelectionEntity
+import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.wearsync.WearCodec
 import de.kleinabersmart.earloft.core.wearsync.WearManifest
@@ -115,6 +116,8 @@ class PhoneLibrarySync @Inject internal constructor(
             plan(phoneBack)
             return@withLock true
         }
+        // Everything of the phone's new database arrived and none of it is a drop: its removals are single ones again (review6 X80).
+        if (newPhone && serversDto != null && manifestDto != null && podcastsDto != null) removalGuard.databaseSettled()
         if (servers != null && serversDto != null) {
             val dto = serversDto
             val renewed = serverMirror.apply((dto.servers + dto.otherServers).mapNotNull { it.toMirrored() }) +
@@ -156,7 +159,8 @@ class PhoneLibrarySync @Inject internal constructor(
         if (manifest != null) {
             val incoming = manifest.selections.filter { it.kind != null }.associateBy { it.key }
             val known = wearDao.getSelections()
-            if (RemovalGuard.drops(known.size, known.count { it.key in incoming }, newPhone, atLeast = 2)) return true
+            val keptByContent = selectionsKeptByContent(manifest, known.filter { it.key !in incoming })
+            if (RemovalGuard.drops(known.size, known.count { it.key in incoming || it.key in keptByContent }, newPhone, atLeast = 2)) return true
             // Selections that stay but lose their songs: "Favorites" reported empty by a phone that has not synced them yet
             // (review5 8.16 W1). Only those that stay: a removed selection takes its songs along, counted above.
             val songs = known.mapNotNull { selection ->
@@ -172,9 +176,30 @@ class PhoneLibrarySync @Inject internal constructor(
             // Listened to the end on the phone: leaves the watch like one listened to here (review5 8.12).
             podcasts.finished.mapTo(finished) { it.serverId to it.remoteId }
             val known = bookDao.observeBookRefs().first().map { it.serverId to it.remoteId }.filter { it !in finished }
-            if (RemovalGuard.drops(known.size, known.count { it in incoming }, newPhone, atLeast = 2)) return true
+            // Disc books ("Book/CD 1/", "Book/CD 2/") that the phone merged into "Book/" are replaced, not removed (review6 X49).
+            val mergedBooks = incoming.filter { (server, key) -> server == LOCAL_BOOK_SERVER_ID && key.endsWith("/") }.map { it.second }
+            fun replaced(ref: Pair<String, String>) = ref.first == LOCAL_BOOK_SERVER_ID &&
+                mergedBooks.any { ref.second.length > it.length && ref.second.startsWith(it) }
+            if (RemovalGuard.drops(known.size, known.count { it in incoming || replaced(it) }, newPhone, atLeast = 2)) return true
         }
         return false
+    }
+
+    /**
+     * Keys of the [candidates] (selections of the watch whose key the manifest does not contain) that the phone still has under another
+     * key: at least half of their songs are in the selections of the manifest. After a restore the phone's IDs in the keys
+     * (`album:<ID>`) are new, the content is the same (review6 X10, 5.4 A).
+     */
+    private suspend fun selectionsKeptByContent(manifest: WearManifest, candidates: List<WearSelectionEntity>): Set<String> {
+        if (candidates.isEmpty()) return emptySet()
+        val servers = sourceDao.getServers().mapTo(HashSet()) { it.sourceId }
+        val keysInManifest = manifest.selections.filter { it.kind != null }.flatMapTo(HashSet()) { it.songKeys }
+        val uids = manifest.songs.filter { it.key in keysInManifest }.flatMap { watchSourceUids(it, servers) }
+        val incomingSongIds = uids.chunked(MAX_SQL_VARIABLES).flatMap { wearDao.getSongIdsOfSources(it) }.mapTo(HashSet()) { it.songId }
+        return candidates.filter { selection ->
+            val songIds = selection.refId?.let { playlistDao.getSongIds(it) }.orEmpty()
+            songIds.isNotEmpty() && songIds.count { it in incomingSongIds } * 2 >= songIds.size
+        }.mapTo(HashSet()) { it.key }
     }
 
     /**
@@ -226,6 +251,7 @@ class PhoneLibrarySync @Inject internal constructor(
 
         /** Songs of the selections that stay: all of them gone counts from this many on, more than half from twice that. */
         const val SONGS_AT_LEAST = 5
+        const val MAX_SQL_VARIABLES = 900
     }
 }
 
