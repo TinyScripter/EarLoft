@@ -98,10 +98,11 @@ class ServerSyncWorker(
             WorkManager.getInstance(context).enqueueUniqueWork(FOLLOW_UP_WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
         }
 
-        /** [days] = [LibrarySettings.SYNC_NEVER] ends the scheduling. */
+        /** [days] = [LibrarySettings.SYNC_NEVER] ends the scheduling, a waiting follow-up as well (review6 9.3). */
         suspend fun schedule(context: Context, days: Int) {
             if (days <= LibrarySettings.SYNC_NEVER) {
                 WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+                WorkManager.getInstance(context).cancelUniqueWork(FOLLOW_UP_WORK_NAME)
                 return
             }
             val constraints = Constraints.Builder()
