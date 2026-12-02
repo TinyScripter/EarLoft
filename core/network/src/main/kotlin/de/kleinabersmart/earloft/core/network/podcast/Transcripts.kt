@@ -106,9 +106,11 @@ private fun parseJson(body: String): List<TranscriptSegment> =
 // --- SRT and WebVTT ---
 
 private val CUE_TIMING = Regex("""^\s*((?:\d+:)?\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*((?:\d+:)?\d{1,2}:\d{2}[,.]\d{1,3})""")
-// Bounded and without "<": a text with many "<" and no ">" made each search run to the end of the text, quadratic (review6 X57).
-private val VOICE = Regex("""<v(?:\.[^\s<>]{0,200})?\s+([^<>]{1,1000})>""")
-private val TAG = Regex("""<[^<>]{0,1000}>""")
+// Without "<": a text with many "<" and no ">" made each search run to the end of the text, quadratic (review6 X57). Each search now
+// stops at the next "<", so the whole stays linear without a bound; a bound left long tags (`data:` images) standing as text. One
+// space after the voice: "\s+" before the name overlapped with it and backtracked over a long run of spaces.
+private val VOICE = Regex("""<v(?:\.[^\s<>]*)?\s([^<>]+)>""")
+private val TAG = Regex("""<[^<>]*>""")
 
 /** Subtitle blocks: a line with "start --> end", below it the text up to the empty line; header, NOTE, STYLE and numbers are dropped. */
 private fun parseCues(body: String): List<TranscriptSegment> {
@@ -152,8 +154,8 @@ private fun cueTime(raw: String): Long? {
  * Groups: 1 `p`, 2 content of a closed one, 3 of an unclosed one; 4 `cite`/`time`, 5 its content.
  */
 private val HTML_PART = Regex(
-    """<(p)\b[^<>]{0,1000}>(?:((?:(?!<p\b).)*?)</p\s*>|((?:(?!<(?:cite|time|p)\b).)*?)(?=<(?:cite|time|p)\b|\z))""" +
-        """|<(cite|time)\b[^<>]{0,1000}>((?:(?!<(?:cite|time|p)\b).)*?)(?:</\4\s*>|(?=<(?:cite|time|p)\b)|\z)""",
+    """<(p)\b[^<>]*>(?:((?:(?!<p\b).)*?)</p\s*>|((?:(?!<(?:cite|time|p)\b).)*?)(?=<(?:cite|time|p)\b|\z))""" +
+        """|<(cite|time)\b[^<>]*>((?:(?!<(?:cite|time|p)\b).)*?)(?:</\4\s*>|(?=<(?:cite|time|p)\b)|\z)""",
     setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
 )
 

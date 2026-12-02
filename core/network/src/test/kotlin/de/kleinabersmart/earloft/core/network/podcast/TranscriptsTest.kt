@@ -126,6 +126,26 @@ class TranscriptsTest {
     }
 
     @Test
+    fun `a voice tag followed by a million spaces is read in a few seconds`() {
+        // review6 9.3: "\s+" before the name overlapped with the name and backtracked over the spaces.
+        val vtt = "WEBVTT\n\n00:00.000 --> 00:01.000\n<v" + " ".repeat(1_000_000) + "x\n"
+        val started = System.nanoTime()
+
+        parseTranscript(vtt, TranscriptFormat.VTT)
+
+        assertTrue("took ${(System.nanoTime() - started) / 1_000_000} ms", System.nanoTime() - started < 3_000_000_000L)
+    }
+
+    @Test
+    fun `long tags such as embedded images are removed and keep their paragraph`() {
+        // review6 9.3: tags over 1000 characters stayed as text, a paragraph with such attributes was lost.
+        val image = "<img src=\"data:image/png;base64," + "A".repeat(5_000) + "\">"
+        val html = "<p style=\"" + "x".repeat(2_000) + "\">Hello " + image + " world</p>"
+
+        assertEquals(listOf(TranscriptSegment("Hello world")), parseTranscript(html, TranscriptFormat.HTML).segments)
+    }
+
+    @Test
     fun `cite and time inside a closed paragraph stay part of its text`() {
         val html = "<p><cite>Anna:</cite> Hello there</p><p><time>0:05</time> Second</p>"
 
