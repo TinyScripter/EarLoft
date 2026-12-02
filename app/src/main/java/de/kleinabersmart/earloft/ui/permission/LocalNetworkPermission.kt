@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.ui.permission
 
 import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.SystemClock
@@ -259,6 +260,7 @@ internal fun needsHomeNetworkAccess(addresses: Collection<String>): Boolean = ad
 
 @HiltViewModel
 class HomeNetworkViewModel @Inject constructor(
+    @param:ApplicationContext private val context: Context,
     private val servers: ServerRepository,
     private val spokenServers: AudiobookshelfServers,
     private val podcasts: PodcastRepository,
@@ -279,8 +281,16 @@ class HomeNetworkViewModel @Inject constructor(
     ) { music, spoken, feeds, sync ->
         music.map { it.baseUrl } + spoken.map { it.baseUrl } + feeds.map { it.url } + listOfNotNull(sync?.baseUrl)
     }
-        // The names are looked up here, for every screen: their rows then show the home network hint as well.
-        .map { addresses -> HomeNetworkNames.learn(addresses); needsHomeNetworkAccess(addresses) }
+        // The names are looked up here, for every screen: their rows then show the home network hint as well. Only without the
+        // permission: with it nothing is blocked, no hint shows, and every change of a feed looked them up for nothing (review6 9.13).
+        .map { addresses ->
+            if (LocalNetworkPermission.isGranted(context)) {
+                false
+            } else {
+                HomeNetworkNames.learn(addresses)
+                needsHomeNetworkAccess(addresses)
+            }
+        }
         .orOnError(false)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
