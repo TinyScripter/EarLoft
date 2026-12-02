@@ -104,7 +104,11 @@ class BookPlaybackSource @Inject constructor(
         val castUrls = if (book.isLocal) urls else timeline.tracks.map { track ->
             if (server == null) track.remoteFileId else api.fileUrl(server, book.remoteId, track.remoteFileId).toString()
         }
-        val progress = pulled.progress
+        // A state that arrived during the network steps above (device sync, a pull of the library) is newer than the one pulled at the
+        // start. Starting from that one, touchProgress below would write the older position with the time of now over it (review6 XN18).
+        val progress = progressSync.local(bookId).progress
+            ?.takeIf { latest -> pulled.progress.let { it == null || latest.updatedAt > it.updatedAt } }
+            ?: pulled.progress
         val playing = effects.effectsNow(bookId)
         // Skip intro (per subscription): only for an episode starting at 0 – not after rewinding to the beginning.
         val fresh = (progress?.takeUnless { it.finished }?.positionMs ?: 0L) == 0L
