@@ -78,12 +78,23 @@ class PodcastFeedCacheTest {
     }
 
     @Test
-    fun `a transcript may still come from the HTTP cache`() = runTest {
+    fun `a transcript is not written to the HTTP cache either`() = runTest {
+        // review6 X54: up to 5 MB per episode pushed the covers out; the text lives in cache/transcripts.
         server.enqueue(cacheable("text/vtt", "WEBVTT\n\n00:00.000 --> 00:01.000\nHello\n"))
 
         api.transcript(server.url("/t.vtt").toString())
 
-        // Guards the test itself: the server's headers do make a response cacheable.
+        assertEquals(0, cache.writeSuccessCount())
+    }
+
+    @Test
+    fun `the test server's headers do make a response cacheable`() = runTest {
+        server.enqueue(cacheable("image/png", "png"))
+
+        // Guards the tests above: an ordinary request is stored.
+        val client = OkHttpClient.Builder().cache(cache).build()
+        client.newCall(okhttp3.Request.Builder().url(server.url("/c.png")).build()).execute().use { it.body.string() }
+
         assertEquals(1, cache.writeSuccessCount())
     }
 }

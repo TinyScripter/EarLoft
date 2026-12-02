@@ -57,7 +57,9 @@ import de.kleinabersmart.earloft.core.download.BookTransfer
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.ui.components.AlbumArt
 import de.kleinabersmart.earloft.core.data.podcast.FeedDownload
+import androidx.compose.ui.graphics.Color
 import de.kleinabersmart.earloft.ui.spoken.BookArt
+import de.kleinabersmart.earloft.ui.spoken.isGoneFromArdSounds
 import de.kleinabersmart.earloft.ui.spoken.PodcastArt
 import de.kleinabersmart.earloft.ui.spoken.transferText
 import de.kleinabersmart.earloft.ui.components.EmptyHint
@@ -231,7 +233,11 @@ private fun DownloadsContent(
     if (removingBook != null) {
         ConfirmDialog(
             title = stringResource(R.string.book_download_delete_title),
-            text = stringResource(R.string.book_download_delete_message, formatBytes(removingBook.download.bytes)),
+            text = stringResource(
+                if (removingBook.book.isGoneFromArdSounds()) R.string.book_download_delete_message_expired else R.string.book_download_delete_message,
+                formatBytes(removingBook.download.bytes),
+            ),
+            warning = removingBook.book.isGoneFromArdSounds(),
             onConfirm = { onRemoveBook(removingBook.book.id) },
             onDismiss = { bookToRemove = null },
         )
@@ -472,11 +478,11 @@ private fun DownloadedBookRow(item: DownloadedBook, transfer: BookTransfer?, onC
 }
 
 @Composable
-private fun ConfirmDialog(title: String, text: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+private fun ConfirmDialog(title: String, text: String, onConfirm: () -> Unit, onDismiss: () -> Unit, warning: Boolean = false) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = { Text(text) },
+        text = { Text(text, color = if (warning) MaterialTheme.colorScheme.error else Color.Unspecified) },
         confirmButton = {
             DestructiveTextButton(onClick = {
                 onConfirm()

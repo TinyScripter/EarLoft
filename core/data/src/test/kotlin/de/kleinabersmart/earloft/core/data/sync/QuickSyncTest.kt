@@ -84,17 +84,54 @@ class QuickSyncTest {
 
     @Test
     fun `favorites changed by another client are picked up`() = runTest {
+        nd.tracks = listOf(track("a", "First"), track("b", "Second"), track("c", "Third"))
         syncer.syncAdding(db, nd)
 
-        nd.starred = mapOf("a" to 5_000L)
+        nd.starred = mapOf("a" to 5_000L, "b" to 5_000L, "c" to 5_000L)
         assertTrue(syncer.quickSync(nd))
-        assertTrue(song().isFavorite)
+        assertEquals(listOf("First", "Second", "Third"), favoriteTitles())
         assertEquals(5_000L, db.syncDao().getSongSource("nd:a")!!.starredAt)
         assertEquals(0, db.syncDao().countActions())
 
+        nd.starred = mapOf("a" to 5_000L, "b" to 5_000L)
+        assertTrue(syncer.quickSync(nd))
+        assertEquals(listOf("First", "Second"), favoriteTitles())
+    }
+
+    @Test
+    fun `a favorites list that suddenly is empty is only adopted when a later one confirms it`() = runTest {
+        // review6 X12: an account that lost access to the library answers with empty lists and no error.
+        nd.tracks = listOf(track("a", "First"), track("b", "Second"), track("c", "Third"))
+        syncer.syncAdding(db, nd)
+        nd.starred = mapOf("a" to 5_000L, "b" to 5_000L, "c" to 5_000L)
+        syncer.quickSync(nd)
+
         nd.starred = emptyMap()
         assertTrue(syncer.quickSync(nd))
-        assertFalse(song().isFavorite)
+        assertEquals(listOf("First", "Second", "Third"), favoriteTitles())
+        assertEquals(0, db.syncDao().countActions())
+
+        // A scan right after the first confirms nothing; one after the waiting time does.
+        assertTrue(syncer.quickSync(nd))
+        assertEquals(listOf("First", "Second", "Third"), favoriteTitles())
+        val now = System.currentTimeMillis()
+        guardPrefs().edit().putLong("stars:nd", now - SweepGuard.CONFIRM_AFTER_MS - 1).putLong("stars:nd.last_seen", now - 60_000).commit()
+        assertTrue(syncer.quickSync(nd))
+        assertEquals(emptyList<String>(), favoriteTitles())
+    }
+
+    @Test
+    fun `favorites are not adopted while the sweep of the server waits for its confirmation`() = runTest {
+        nd.tracks = listOf(track("a", "First"), track("b", "Second"), track("c", "Third"))
+        syncer.syncAdding(db, nd)
+        nd.starred = mapOf("a" to 5_000L, "b" to 5_000L, "c" to 5_000L)
+        syncer.quickSync(nd)
+        guardPrefs().edit().putLong("server:nd", System.currentTimeMillis()).commit()
+
+        nd.starred = mapOf("a" to 5_000L)
+        assertTrue(syncer.quickSync(nd))
+
+        assertEquals(listOf("First", "Second", "Third"), favoriteTitles())
     }
 
     @Test
@@ -131,6 +168,11 @@ class QuickSyncTest {
         assertEquals(listOf("First"), titles())
         assertTrue(syncer.failures.value.isEmpty())
     }
+
+    private fun guardPrefs() = ApplicationProvider.getApplicationContext<android.content.Context>()
+        .getSharedPreferences("sweep_guard", android.content.Context.MODE_PRIVATE)
+
+    private suspend fun favoriteTitles() = db.libraryDao().observeSongRows().first().filter { it.isFavorite }.map { it.title }.sorted()
 
     private suspend fun titles() = db.libraryDao().observeSongRows().first().map { it.title }.sorted()
 

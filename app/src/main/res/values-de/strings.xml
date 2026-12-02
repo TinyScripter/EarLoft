@@ -847,6 +847,7 @@
     <string name="book_download_progress_unknown">%1$s geladen</string>
     <string name="book_download_delete_title">Download löschen?</string>
     <string name="book_download_delete_message">Das gibt %1$s frei. Das Buch bleibt in der Bibliothek und lässt sich weiter streamen.</string>
+    <string name="book_download_delete_message_expired">Das gibt %1$s frei. ARD Sounds führt dieses Buch nicht mehr: Ohne den Download lässt es sich nicht mehr abspielen.</string>
     <string name="book_download_delete_confirm">Löschen</string>
     <string name="book_download_failed">Download fehlgeschlagen</string>
     <string name="download_failed_because">Download fehlgeschlagen: %1$s</string>

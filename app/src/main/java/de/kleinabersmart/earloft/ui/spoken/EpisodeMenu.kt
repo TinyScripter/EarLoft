@@ -34,7 +34,6 @@ import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.data.share.ShareTarget
 import de.kleinabersmart.earloft.ui.components.ShareMediaMenuItem
-import de.kleinabersmart.earloft.ui.formatBytes
 import de.kleinabersmart.earloft.ui.components.ShareMenuItem
 import de.kleinabersmart.earloft.ui.components.WatchMenuItem
 import de.kleinabersmart.earloft.ui.components.WatchTarget
@@ -257,7 +256,7 @@ fun EpisodeMenu(
         AlertDialog(
             onDismissRequest = { confirmDeleteDownload = false },
             title = { Text(stringResource(R.string.book_download_delete_title)) },
-            text = { Text(stringResource(R.string.book_download_delete_message, formatBytes(download?.bytes ?: 0))) },
+            text = { BookDownloadDeleteText(item.book, download?.bytes ?: 0) },
             confirmButton = {
                 DestructiveTextButton(onClick = {
                     confirmDeleteDownload = false

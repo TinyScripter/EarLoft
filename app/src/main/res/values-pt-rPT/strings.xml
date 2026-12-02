@@ -878,6 +878,7 @@
     <string name="book_download_progress_unknown">%1$s transferidos</string>
     <string name="book_download_delete_title">Eliminar transferência?</string>
     <string name="book_download_delete_message">Isto liberta %1$s. O livro permanece na sua biblioteca e continua disponível por streaming.</string>
+    <string name="book_download_delete_message_expired">Liberta %1$s. O ARD Sounds já não oferece este livro: sem a transferência já não poderá ser reproduzido.</string>
     <string name="book_download_delete_confirm">Eliminar</string>
     <string name="book_download_failed">Falha na transferência</string>
     <string name="download_failed_because">Falha na transferência: %1$s</string>

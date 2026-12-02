@@ -95,6 +95,23 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import coil3.compose.AsyncImage
 
+/**
+ * Text of the confirmation to delete the download of `book`, `bytes` being freed. A book that ARD Sounds no longer offers can't be
+ * streamed again afterwards, and the usual text promises exactly that: it is replaced by a red warning (review6 X13, 5.5 A).
+ */
+@Composable
+internal fun BookDownloadDeleteText(book: Book?, bytes: Long) {
+    if (book?.isGoneFromArdSounds() == true) {
+        Text(stringResource(R.string.book_download_delete_message_expired, formatBytes(bytes)), color = MaterialTheme.colorScheme.error)
+    } else {
+        Text(stringResource(R.string.book_download_delete_message, formatBytes(bytes)))
+    }
+}
+
+/** The book comes from ARD Sounds, which has taken it down (its availability has ended). */
+internal fun Book.isGoneFromArdSounds(now: Long = System.currentTimeMillis()): Boolean =
+    isArdSounds && availableUntil?.let { it <= now } == true
+
 /** Book page: description, progress, play and chapter list (concept 12.5). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -143,7 +160,7 @@ fun BookScreen(
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.book_download_delete_title)) },
-            text = { Text(stringResource(R.string.book_download_delete_message, formatBytes(bookDownloadBytes(download, transfer, partialBytes)))) },
+            text = { BookDownloadDeleteText(book, bookDownloadBytes(download, transfer, partialBytes)) },
             confirmButton = {
                 DestructiveTextButton(onClick = {
                     viewModel.removeDownload()

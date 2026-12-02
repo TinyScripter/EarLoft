@@ -9,6 +9,7 @@ import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.spoken.ArdBooks
 import de.kleinabersmart.earloft.core.data.spoken.DeviceScans
 import de.kleinabersmart.earloft.core.data.spoken.testArdBooks
+import de.kleinabersmart.earloft.core.data.sync.SweepGuard
 import de.kleinabersmart.earloft.core.database.entity.UserArdBookEntity
 import de.kleinabersmart.earloft.core.database.entity.UserWearBookEntity
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -695,8 +696,13 @@ class UserDataBackupTest {
         assertEquals(1, user.userDataDao().progress().size)
         assertEquals(1, user.userDataDao().bookmarks().size)
 
-        // Kept rows are looked at again when user.db is read anew, at the next start.
+        // Kept rows are looked at again when user.db is read anew, at the next start. One full sync that lacks the book is no
+        // proof (review6 X8): a second one, at least half an hour later, confirms it.
         main.bookDao().upsertServer(main.bookDao().server("abs")!!.copy(lastFullSyncAt = 1_000))
+        backupFor(main).mirror()
+        assertEquals(1, user.userDataDao().progress().size)
+        assertEquals(1, user.userDataDao().bookmarks().size)
+        main.bookDao().upsertServer(main.bookDao().server("abs")!!.copy(lastFullSyncAt = 1_000 + SweepGuard.CONFIRM_AFTER_MS))
         backupFor(main).mirror()
         assertTrue(user.userDataDao().progress().isEmpty())
         assertTrue(user.userDataDao().bookmarks().isEmpty())
@@ -708,13 +714,43 @@ class UserDataBackupTest {
             restoring.restore(saved)
             val pending = restoring.pendingOf(saved)
             assertEquals(1, restoring.applySaved(saved, pending).progress.size)
+            // The first full sync here that lacks the book (remembered from above, 1 000) is too recent to confirm.
             newDevice.bookDao().upsertServer(newDevice.bookDao().server("abs")!!.copy(lastFullSyncAt = 2_000))
+            assertEquals(1, restoring.applySaved(saved, pending).progress.size)
+            newDevice.bookDao().upsertServer(newDevice.bookDao().server("abs")!!.copy(lastFullSyncAt = 2_000 + SweepGuard.CONFIRM_AFTER_MS))
             val rest = restoring.applySaved(saved, pending)
             assertTrue(rest.progress.isEmpty())
             assertTrue(rest.bookmarks.isEmpty())
         } finally {
             newDevice.close()
         }
+    }
+
+    @Test
+    fun `books of a server with hidden libraries are never taken for deleted`() = runTest {
+        // review6 X8: a sync never reads hidden libraries; their bookmarks with notes and their own speed must stay.
+        fillMain()
+        val hiddenBook = book(main, "abs", "item-1", BookKind.BOOK)
+        main.bookDao().upsertProgress(progress(hiddenBook, 300, updatedAt = 30).copy(speed = 1.4f))
+        main.bookDao().insertBookmark(bookmark(hiddenBook, 30_000, "Note", dirty = true))
+        val backup = backupFor(main)
+        backup.mirror()
+        main.bookDao().deleteBook(hiddenBook)
+
+        main.bookDao().upsertServer(main.bookDao().server("abs")!!.copy(lastFullSyncAt = 1_000, hiddenLibraries = "kids"))
+        backupFor(main).mirror()
+        main.bookDao().upsertServer(main.bookDao().server("abs")!!.copy(lastFullSyncAt = 1_000 + 2 * SweepGuard.CONFIRM_AFTER_MS))
+        backupFor(main).mirror()
+
+        assertEquals(1, user.userDataDao().progress().size)
+        assertEquals(1, user.userDataDao().bookmarks().size)
+
+        // Shown again and still missing after two full syncs: now it is gone.
+        main.bookDao().upsertServer(main.bookDao().server("abs")!!.copy(lastFullSyncAt = 5_000_000, hiddenLibraries = ""))
+        backupFor(main).mirror()
+        main.bookDao().upsertServer(main.bookDao().server("abs")!!.copy(lastFullSyncAt = 5_000_000 + SweepGuard.CONFIRM_AFTER_MS))
+        backupFor(main).mirror()
+        assertTrue(user.userDataDao().progress().isEmpty())
     }
 
     @Test

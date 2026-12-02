@@ -92,8 +92,8 @@ private fun parseJson(body: String): List<TranscriptSegment> =
         TRANSCRIPT_JSON.decodeFromString<TranscriptFile>(body).segments.map {
             TranscriptSegment(
                 text = it.body,
-                startMs = it.startTime?.takeIf { s -> s >= 0 }?.let { s -> (s * 1000).roundToLong() },
-                endMs = it.endTime?.takeIf { s -> s >= 0 }?.let { s -> (s * 1000).roundToLong() },
+                startMs = it.startTime?.takeIf { s -> s >= 0 && s.isFinite() }?.let { s -> (s * 1000).roundToLong() },
+                endMs = it.endTime?.takeIf { s -> s >= 0 && s.isFinite() }?.let { s -> (s * 1000).roundToLong() },
                 speaker = it.speaker?.trim()?.takeIf { s -> s.isNotEmpty() },
             )
         }
@@ -106,8 +106,9 @@ private fun parseJson(body: String): List<TranscriptSegment> =
 // --- SRT and WebVTT ---
 
 private val CUE_TIMING = Regex("""^\s*((?:\d+:)?\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*((?:\d+:)?\d{1,2}:\d{2}[,.]\d{1,3})""")
-private val VOICE = Regex("""<v(?:\.[^\s>]*)?\s+([^>]+)>""")
-private val TAG = Regex("""<[^>]*>""")
+// Bounded and without "<": a text with many "<" and no ">" made each search run to the end of the text, quadratic (review6 X57).
+private val VOICE = Regex("""<v(?:\.[^\s<>]{0,200})?\s+([^<>]{1,1000})>""")
+private val TAG = Regex("""<[^<>]{0,1000}>""")
 
 /** Subtitle blocks: a line with "start --> end", below it the text up to the empty line; header, NOTE, STYLE and numbers are dropped. */
 private fun parseCues(body: String): List<TranscriptSegment> {
@@ -130,11 +131,15 @@ private fun parseCues(body: String): List<TranscriptSegment> {
     return result
 }
 
-/** "01:02:03,500", "01:02:03.500" or "02:03.500" in ms. */
+/**
+ * "01:02:03,500", "01:02:03.500" or "02:03.500" in ms; `null` for anything that is no finite time: `"NaN".toDoubleOrNull()` is `NaN`, and
+ * `NaN.roundToLong()` throws (review6 X11).
+ */
 private fun cueTime(raw: String): Long? {
     val parts = raw.replace(',', '.').split(':')
-    val numbers = parts.map { it.toDoubleOrNull() ?: return null }
-    return (numbers.fold(0.0) { total, part -> total * 60 + part } * 1000).roundToLong()
+    val numbers = parts.map { it.toDoubleOrNull()?.takeIf { number -> number.isFinite() } ?: return null }
+    val seconds = numbers.fold(0.0) { total, part -> total * 60 + part }
+    return if (seconds.isFinite()) (seconds * 1000).roundToLong() else null
 }
 
 // --- HTML (Podcasting 2.0: <cite>Speaker:</cite> <time>0:00</time> <p>Text</p>) ---
@@ -147,8 +152,8 @@ private fun cueTime(raw: String): Long? {
  * Groups: 1 `p`, 2 content of a closed one, 3 of an unclosed one; 4 `cite`/`time`, 5 its content.
  */
 private val HTML_PART = Regex(
-    """<(p)\b[^>]*>(?:((?:(?!<p\b).)*?)</p\s*>|((?:(?!<(?:cite|time|p)\b).)*?)(?=<(?:cite|time|p)\b|\z))""" +
-        """|<(cite|time)\b[^>]*>((?:(?!<(?:cite|time|p)\b).)*?)(?:</\4\s*>|(?=<(?:cite|time|p)\b)|\z)""",
+    """<(p)\b[^<>]{0,1000}>(?:((?:(?!<p\b).)*?)</p\s*>|((?:(?!<(?:cite|time|p)\b).)*?)(?=<(?:cite|time|p)\b|\z))""" +
+        """|<(cite|time)\b[^<>]{0,1000}>((?:(?!<(?:cite|time|p)\b).)*?)(?:</\4\s*>|(?=<(?:cite|time|p)\b)|\z)""",
     setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
 )
 

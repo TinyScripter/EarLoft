@@ -910,6 +910,7 @@
     <string name="book_download_progress_unknown">Staženo %1$s</string>
     <string name="book_download_delete_title">Smazat stažený soubor?</string>
     <string name="book_download_delete_message">Uvolní se %1$s. Kniha zůstane ve vaší knihovně a dál ji lze streamovat.</string>
+    <string name="book_download_delete_message_expired">Uvolní se %1$s. ARD Sounds tuto knihu už nenabízí: bez stažení ji nepůjde přehrát.</string>
     <string name="book_download_delete_confirm">Smazat</string>
     <string name="book_download_failed">Stahování se nezdařilo</string>
     <string name="download_failed_because">Stahování selhalo: %1$s</string>

@@ -389,6 +389,8 @@ class PodcastFeedParserTest {
     fun `durations`() {
         assertEquals(0L, PodcastFeedParser.parseDuration(""))
         assertEquals(0L, PodcastFeedParser.parseDuration("abc"))
+        assertEquals(0L, PodcastFeedParser.parseDuration("Infinity"))
+        assertEquals(0L, PodcastFeedParser.parseDuration("NaN"))
         assertEquals(0L, PodcastFeedParser.parseDuration("1:2:3:4"))
         assertEquals(1_500L, PodcastFeedParser.parseDuration("1.5"))
         assertEquals(90_000L, PodcastFeedParser.parseDuration(" 1:30 "))

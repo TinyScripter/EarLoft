@@ -100,6 +100,32 @@ class TranscriptsTest {
     }
 
     @Test
+    fun `a time that is no number leaves the paragraph without a time instead of failing`() {
+        // review6 X11: "NaN".toDoubleOrNull() is NaN, and NaN.roundToLong() throws.
+        val html = "<cite>Anna:</cite><time>NaN:NaN</time><p>Hello.</p><time>Infinity</time><p>Again.</p>"
+        val vtt = "WEBVTT\n\nNaN:NaN.000 --> 00:02.000\nText\n"
+
+        assertEquals(
+            listOf(TranscriptSegment("Hello.", speaker = "Anna"), TranscriptSegment("Again.", speaker = "Anna")),
+            parseTranscript(html, TranscriptFormat.HTML).segments,
+        )
+        // A cue whose timing is no time at all is no cue.
+        assertTrue(parseTranscript(vtt, TranscriptFormat.VTT).segments.isEmpty())
+    }
+
+    @Test
+    fun `a million opening tags without a closing bracket are read in a few seconds`() {
+        // review6 X57: "<[^>]*>" searched to the end of the text from each "<".
+        val html = "<p ".repeat(1_000_000)
+        val started = System.nanoTime()
+
+        parseTranscript(html, TranscriptFormat.HTML)
+        parseTranscript("WEBVTT\n\n00:00.000 --> 00:01.000\n" + "<v ".repeat(1_000_000) + "\n", TranscriptFormat.VTT)
+
+        assertTrue("took ${(System.nanoTime() - started) / 1_000_000} ms", System.nanoTime() - started < 3_000_000_000L)
+    }
+
+    @Test
     fun `cite and time inside a closed paragraph stay part of its text`() {
         val html = "<p><cite>Anna:</cite> Hello there</p><p><time>0:05</time> Second</p>"
 

@@ -97,6 +97,26 @@ class PodcastTranscriptsTest {
         assertTrue(transcripts.load(episode) is TranscriptResult.Ready)
     }
 
+    @Test
+    fun `a transcript with a time of NaN opens without crashing`() = runTest {
+        // review6 X11: NaN.roundToLong() threw an IllegalArgumentException that nobody caught.
+        served = "<cite>Anna:</cite><time>NaN:NaN</time><p>Hello there.</p>"
+
+        val result = transcripts.load(episode)
+
+        assertTrue(result is TranscriptResult.Ready)
+    }
+
+    @Test
+    fun `a transcript that can't be stored is still shown`() = runTest {
+        // review6 X11: `store` was outside any try, a full storage crashed the screen and the download worker.
+        File(context.cacheDir, "transcripts").writeText("not a directory")
+        served = GOOD
+
+        assertTrue(transcripts.load(episode) is TranscriptResult.Ready)
+        transcripts.prefetch(episode)
+    }
+
     private companion object {
         const val GOOD = """{"version":"1.0.0","segments":[
             {"speaker":"Anna","startTime":0.5,"endTime":0.9,"body":"Hello"},

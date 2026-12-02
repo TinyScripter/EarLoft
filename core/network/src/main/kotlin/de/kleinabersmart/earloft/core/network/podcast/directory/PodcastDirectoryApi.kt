@@ -16,6 +16,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.CacheControl
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -198,7 +199,8 @@ class PodcastDirectoryApi internal constructor(
     }
 
     private suspend fun get(request: Request.Builder): String =
-        client.newCall(request.header("User-Agent", PODCAST_USER_AGENT).header("Accept", "application/json").build()).await()
+        // Not into the HTTP cache: searches and charts would push the covers out of it (review6 X54).
+        client.newCall(request.header("User-Agent", PODCAST_USER_AGENT).header("Accept", "application/json").cacheControl(NOT_STORED).build()).await()
             .use { response ->
                 if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
                 response.peekBody(MAX_RESPONSE_BYTES).string()
@@ -219,6 +221,7 @@ class PodcastDirectoryApi internal constructor(
         const val LIMIT = 50
         const val CHART_LIMIT = 50
         const val MAX_RESPONSE_BYTES = 2L * 1024 * 1024
+        val NOT_STORED: CacheControl = CacheControl.Builder().noStore().build()
         val JSON = Json { ignoreUnknownKeys = true; coerceInputValues = true; explicitNulls = false }
 
         fun sha1Hex(text: String): String =

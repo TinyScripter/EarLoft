@@ -81,7 +81,13 @@ class PodcastTranscripts @Inject constructor(
         try {
             val transcript = parseTranscript(text, declared)
             if (transcript.segments.isEmpty()) TranscriptResult.None else TranscriptResult.Ready(transcript)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: IOException) {
+            Log.w(TAG, "Transcript unreadable", e)
+            TranscriptResult.Unavailable
+        } catch (e: RuntimeException) {
+            // Content of a stranger must never crash the app (review6 X11: a time of "NaN:NaN").
             Log.w(TAG, "Transcript unreadable", e)
             TranscriptResult.Unavailable
         }
@@ -91,13 +97,19 @@ class PodcastTranscripts @Inject constructor(
         fileFor(url).takeIf { it.isFile }?.readText()
     }
 
+    /** A full storage only costs the offline copy: the transcript is shown anyway (review6 X11). */
     private suspend fun store(url: String, text: String) = withContext(Dispatchers.IO) {
         val file = fileFor(url)
-        file.parentFile?.mkdirs()
-        // Write completely first, then rename: an aborted write doesn't leave a half transcript behind.
         val temp = File(file.parentFile, file.name + ".tmp")
-        temp.writeText(text)
-        if (!temp.renameTo(file)) temp.delete()
+        try {
+            file.parentFile?.mkdirs()
+            // Write completely first, then rename: an aborted write doesn't leave a half transcript behind.
+            temp.writeText(text)
+            if (!temp.renameTo(file)) temp.delete()
+        } catch (e: IOException) {
+            Log.w(TAG, "Transcript not stored: ${e.message}")
+            temp.delete()
+        }
     }
 
     private suspend fun drop(url: String) = withContext(Dispatchers.IO) { fileFor(url).delete() }

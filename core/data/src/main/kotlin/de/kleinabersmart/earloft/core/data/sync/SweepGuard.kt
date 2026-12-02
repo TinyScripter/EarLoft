@@ -13,6 +13,9 @@ import javax.inject.Singleton
  * playlist entries, books and episodes with their progress. A music server whose share is not mounted, or whose music library
  * is hidden from the account, answers the same way without an error (review P2). A drop to nothing or by more than half is
  * therefore only applied when a later scan, at least [CONFIRM_AFTER_MS] after the first, still sees it.
+ *
+ * For a server that later scan has to follow within [SERVER_MAX_GAP_MS] of the one before it: an unrelated outage on another
+ * night is no confirmation of the first (review6 X47).
  */
 @Singleton
 class SweepGuard @Inject constructor(
@@ -20,28 +23,70 @@ class SweepGuard @Inject constructor(
 ) {
     private val prefs by lazy { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
 
-    /** May [area] sweep now? [known]: entries in the database before the scan, [listed]: entries the scan saw. */
+    /**
+     * May [area] sweep now? [known]: entries in the database before the scan, [listed]: entries the scan saw. [maxGapMs]: how long
+     * after the last scan that saw the drop a later one still confirms it (`null` = any time).
+     */
     @Synchronized
-    fun allows(area: String, known: Int, listed: Int, nowMs: Long = System.currentTimeMillis()): Boolean {
+    fun allows(area: String, known: Int, listed: Int, nowMs: Long = System.currentTimeMillis(), maxGapMs: Long? = null): Boolean {
         val pendingSince = prefs.getLong(area, 0).takeIf { it > 0 }
-        val (allowed, next) = decide(known, listed, pendingSince, nowMs)
+        val lastSeen = prefs.getLong(area + LAST_SEEN_SUFFIX, 0).takeIf { it > 0 } ?: pendingSince
+        val (allowed, next) = decide(known, listed, pendingSince, nowMs, lastSeen, maxGapMs)
         if (!allowed) Log.w(TAG, "$area: $listed of $known entries seen, removal postponed")
-        if (next != pendingSince) prefs.edit { if (next == null) remove(area) else putLong(area, next) }
+        if (next != pendingSince || next != null) {
+            prefs.edit {
+                if (next == null) {
+                    remove(area)
+                    remove(area + LAST_SEEN_SUFFIX)
+                } else {
+                    putLong(area, next)
+                    putLong(area + LAST_SEEN_SUFFIX, nowMs)
+                }
+            }
+        }
         return allowed
     }
+
+    /** Is a drop of [area] waiting for its confirmation? Changes nothing. */
+    @Synchronized
+    fun isPending(area: String): Boolean = prefs.getLong(area, 0) > 0
 
     companion object {
         private const val TAG = "SweepGuard"
         private const val PREFS = "sweep_guard"
+        private const val LAST_SEEN_SUFFIX = ".last_seen"
 
         /** The index rebuild after an update takes minutes; two scans right after each other confirm nothing. */
         const val CONFIRM_AFTER_MS = 30L * 60 * 1000
 
-        /** Whether to sweep, and the start of a pending drop to remember (`null` = none). */
-        internal fun decide(known: Int, listed: Int, pendingSince: Long?, nowMs: Long): Pair<Boolean, Long?> {
+        /** The follow-up scan of a server comes this long after the first (a little more than [CONFIRM_AFTER_MS]). */
+        const val FOLLOW_UP_MS = 31L * 60 * 1000
+
+        /** A server's drop is only confirmed by a scan this soon after the last one that saw it (review6 X47). */
+        const val SERVER_MAX_GAP_MS = 6L * 60 * 60 * 1000
+
+        const val SERVER_AREA_PREFIX = "server:"
+
+        /** The area of the full scan of the server [sourceId]. */
+        fun serverArea(sourceId: String): String = SERVER_AREA_PREFIX + sourceId
+
+        /**
+         * Whether to sweep, and the start of a pending drop to remember (`null` = none). [lastSeenMs]: the last scan that saw the
+         * pending drop; with [maxGapMs] a gap longer than that starts the waiting anew.
+         */
+        internal fun decide(
+            known: Int,
+            listed: Int,
+            pendingSince: Long?,
+            nowMs: Long,
+            lastSeenMs: Long? = null,
+            maxGapMs: Long? = null,
+        ): Pair<Boolean, Long?> {
             val drops = known > 0 && (listed == 0 || (known - listed) * 2 > known)
+            val stale = pendingSince != null && maxGapMs != null && nowMs - (lastSeenMs ?: pendingSince) > maxGapMs
             return when {
                 !drops -> true to null
+                stale -> false to nowMs
                 pendingSince != null && nowMs - pendingSince >= CONFIRM_AFTER_MS -> true to null
                 else -> false to (pendingSince ?: nowMs)
             }

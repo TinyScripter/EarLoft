@@ -93,6 +93,36 @@ class PodcastDirectoryApiTest {
     }
 
     @Test
+    fun `directory answers are not written to the HTTP cache`() = runTest {
+        // review6 X54: searches and charts pushed the offline covers out of the shared cache.
+        val directory = java.nio.file.Files.createTempDirectory("directory-cache").toFile()
+        val cache = okhttp3.Cache(directory, 10L * 1024 * 1024)
+        try {
+            val cached = PodcastDirectoryApi(
+                OkHttpClient.Builder().cache(cache).build(),
+                DirectoryEndpoints(
+                    apple = mockServer.url("/search"), podcastIndex = mockServer.url("/pi"), fyyd = mockServer.url("/fyyd"),
+                    appleCharts = mockServer.url("/"), appleLookup = mockServer.url("/lookup"), podcastIndexTrending = mockServer.url("/trend"),
+                ),
+                DirectoryAccess(podcastIndexKey = "KEY", podcastIndexSecret = "SECRET", fyydEnabled = true),
+                ArdSoundsApi(OkHttpClient(), mockServer.url("/graphql")),
+                clock = { 1_700_000_000_123 },
+            )
+            mockServer.enqueue(
+                MockResponse.Builder().addHeader("Content-Type", "application/json").addHeader("Cache-Control", "public, max-age=3600")
+                    .addHeader("ETag", "\"v1\"").body("""{"resultCount":0,"results":[]}""").build(),
+            )
+
+            cached.search(PodcastDirectory.APPLE, "anything", "DE")
+
+            assertEquals(0, cache.writeSuccessCount())
+        } finally {
+            cache.close()
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
     fun `fyyd results use the small image`() = runTest {
         mockServer.enqueue(
             json(

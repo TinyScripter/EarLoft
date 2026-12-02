@@ -856,6 +856,7 @@
     <string name="book_download_progress_unknown">%1$s downloaded</string>
     <string name="book_download_delete_title">Delete download?</string>
     <string name="book_download_delete_message">This frees %1$s. The book stays in your library and can still be streamed.</string>
+    <string name="book_download_delete_message_expired">This frees %1$s. ARD Sounds no longer offers this book: without the download it can no longer be played.</string>
     <string name="book_download_delete_confirm">Delete</string>
     <string name="book_download_failed">Download failed</string>
     <string name="download_failed_because">Download failed: %1$s</string>

@@ -846,6 +846,7 @@
     <string name="book_download_progress_unknown">%1$s gedownload</string>
     <string name="book_download_delete_title">Download verwijderen?</string>
     <string name="book_download_delete_message">Hiermee komt %1$s vrij. Het boek blijft in je bibliotheek en kan nog steeds worden gestreamd.</string>
+    <string name="book_download_delete_message_expired">Dit maakt %1$s vrij. ARD Sounds biedt dit boek niet meer aan: zonder de download kan het niet meer worden afgespeeld.</string>
     <string name="book_download_delete_confirm">Verwijderen</string>
     <string name="book_download_failed">Download mislukt</string>
     <string name="download_failed_because">Downloaden mislukt: %1$s</string>

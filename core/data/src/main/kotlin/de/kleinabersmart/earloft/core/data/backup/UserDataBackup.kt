@@ -14,6 +14,7 @@ import de.kleinabersmart.earloft.core.data.spoken.DeviceScans
 import de.kleinabersmart.earloft.core.data.spoken.decodeArdParts
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.BackupRowCounts
+import de.kleinabersmart.earloft.core.data.sync.SweepGuard
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.dao.PodcastDao
 import de.kleinabersmart.earloft.core.database.dao.SourceDao
@@ -312,10 +313,36 @@ class UserDataBackup @Inject constructor(
      * Book [remoteId] of the Audiobookshelf server [serverId] is not here, although the server is on and has fully synced on this
      * device (a restored one only after its first sync here): it was deleted on the server. Its progress with its own speed and its
      * bookmarks stayed in `user.db` for good, and after a restore they waited forever (review5 8.16 D5).
+     *
+     * Not for a server with hidden libraries: a sync never reads those, so their books are not here although the server has them, and
+     * their bookmarks with notes and their own speed would be lost with the next mirror. And only once a second full sync, at least
+     * [SweepGuard.CONFIRM_AFTER_MS] after the first that lacked the book, still lacks it (a book the server reported as missing at the
+     * first sync after a restore comes back later; review6 X8, 5.3 A).
      */
     private suspend fun goneFromSyncedServer(serverId: String, remoteId: String): Boolean {
         val server = bookDao.server(serverId) ?: return false
-        return server.enabled && server.lastFullSyncAt > 0 && bookDao.bookRefs(serverId, listOf(remoteId)).isEmpty()
+        if (!server.enabled || server.lastFullSyncAt <= 0 || server.hiddenLibraryIds.isNotEmpty()) return false
+        if (bookDao.bookRefs(serverId, listOf(remoteId)).isNotEmpty()) return false
+        return withContext(Dispatchers.IO) { missingConfirmed(serverId, server.lastFullSyncAt) }
+    }
+
+    /**
+     * The first full sync of [serverId] that lacked a book is remembered (outside the backup, a restored value would be of another
+     * device); the lack is confirmed by a later one at least [SweepGuard.CONFIRM_AFTER_MS] after it.
+     */
+    @Synchronized
+    private fun missingConfirmed(serverId: String, syncedAt: Long): Boolean {
+        val file = File(context.noBackupFilesDir, GONE_BASELINES)
+        val baselines = file.takeIf { it.isFile }?.readLines().orEmpty()
+            .mapNotNull { line -> line.split('\t').takeIf { it.size == 2 }?.let { it[0] to it[1].toLongOrNull() } }
+            .filter { it.second != null }.associate { it.first to it.second!! }.toMutableMap()
+        val first = baselines[serverId]
+        if (first == null) {
+            baselines[serverId] = syncedAt
+            file.writeText(baselines.entries.joinToString("\n") { "${it.key}\t${it.value}" })
+            return false
+        }
+        return syncedAt - first >= SweepGuard.CONFIRM_AFTER_MS
     }
 
     /** [serverId] has no backed-up server or subscription, nor one here. */
@@ -1168,6 +1195,7 @@ class UserDataBackup @Inject constructor(
 
         /** Feed IDs created by a restore and not synced yet, one per line ([pendingOf]). */
         const val RESTORED_FEEDS = "restored_feeds"
+        const val GONE_BASELINES = "gone_book_baselines"
         const val MIRROR_INTERVAL_MS = 60_000L
 
         /** After a removal; short, but several removals in a row (selecting, undoing) still go in one mirroring. */

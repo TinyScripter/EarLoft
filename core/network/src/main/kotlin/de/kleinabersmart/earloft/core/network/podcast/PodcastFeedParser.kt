@@ -243,7 +243,8 @@ object PodcastFeedParser {
         if (raw.isBlank() || parts.size > 3) return null
         val numbers = parts.map { it.trim().toDoubleOrNull() ?: return null }
         val seconds = numbers.fold(0.0) { total, part -> total * 60 + part }
-        return if (seconds >= 0) (seconds * 1000).roundToLong() else null
+        // "Infinity" would become Long.MAX_VALUE, "NaN" fails the comparison (review6 X11).
+        return if (seconds >= 0 && seconds.isFinite()) (seconds * 1000).roundToLong() else null
     }
 
     internal fun parseRfc1123(raw: String): Long {

@@ -89,10 +89,13 @@ class LibrarySyncer @Inject constructor(
                 val since = maxOf(entity.lastFullSyncAt, lastQuickSyncAt[source.sourceId] ?: 0L) - CLOCK_SLACK_MS
                 val added = source.tracksAddedSince(since)
                 val starred = source.starred()
+                val applyStars = starsCredible(source.sourceId, starred)
                 database.withTransaction {
                     added.forEach { mergeResolver.merge(source.sourceId, it, entity.syncGeneration, syncsFavorites = true) }
-                    mergeResolver.mergeStarred(source.sourceId, starred.songs)
-                    applyCollectionStars(source.sourceId, starred)
+                    if (applyStars) {
+                        mergeResolver.mergeStarred(source.sourceId, starred.songs)
+                        applyCollectionStars(source.sourceId, starred)
+                    }
                 }
                 if (source is RemoteLibraryActions) syncPlaylists(source, afterFullSync = false)
                 syncQueue.startIfPending()
@@ -139,7 +142,8 @@ class LibrarySyncer @Inject constructor(
             // An ejected SD card or a media index being rebuilt (review G6), a server whose share is not mounted or whose music
             // library is hidden from the account (P2) delivers a successful but incomplete list. Then nothing is removed; the
             // songs seen are already updated.
-            if (source.isWholeLibrary && !(complete && sweepGuard.allows(sweepArea(source), known, listed))) {
+            val maxGap = SweepGuard.SERVER_MAX_GAP_MS.takeIf { source.type.isServer }
+            if (source.isWholeLibrary && !(complete && sweepGuard.allows(sweepArea(source), known, listed, maxGapMs = maxGap))) {
                 Log.w(TAG, "Sweep of ${source.sourceId} postponed ($listed of $known songs seen, complete: $complete)")
                 // The generation still moves on, so the next scan compares against what this one saw. The time of the last full
                 // sync does not: it decides when the next one is due, and the confirmation would only come after the whole
@@ -171,6 +175,18 @@ class LibrarySyncer @Inject constructor(
         } finally {
             runningSyncs.update { it - 1 }
         }
+    }
+
+    /**
+     * Whether the favorites list of a server may be adopted by the intermediate sync. A list that suddenly is empty or has lost more than
+     * half, from a server whose music library is hidden from the account without an error (review P2), would unstar everything here
+     * and on the other servers. It then waits for the same second opinion as the sweep ([SweepGuard]); as long as the server's
+     * sweep is postponed, the list is not trusted either (review6 X12).
+     */
+    private suspend fun starsCredible(sourceId: String, starred: RemoteStarred): Boolean {
+        if (sweepGuard.isPending(SweepGuard.serverArea(sourceId))) return false
+        val known = syncDao.getStarStates(sourceId).count { it.starredAt != null }
+        return sweepGuard.allows(STARS_AREA_PREFIX + sourceId, known, starred.songs.size, maxGapMs = SweepGuard.SERVER_MAX_GAP_MS)
     }
 
     /** Optional like the intermediate sync: if it fails, the next one catches up. */
@@ -224,12 +240,12 @@ class LibrarySyncer @Inject constructor(
     }
 
     private fun sweepArea(source: MusicDataSource): String =
-        if (source.type == SourceType.LOCAL) LOCAL_MUSIC_AREA else SERVER_AREA_PREFIX + source.sourceId
+        if (source.type == SourceType.LOCAL) LOCAL_MUSIC_AREA else SweepGuard.serverArea(source.sourceId)
 
     private companion object {
         const val TAG = "LibrarySyncer"
         const val LOCAL_MUSIC_AREA = "music"
-        const val SERVER_AREA_PREFIX = "server:"
+        const val STARS_AREA_PREFIX = "stars:"
         const val CLOCK_SLACK_MS = 60 * 60 * 1000L
     }
 }

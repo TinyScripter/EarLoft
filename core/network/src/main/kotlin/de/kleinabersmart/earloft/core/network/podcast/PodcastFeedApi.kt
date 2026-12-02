@@ -100,12 +100,13 @@ class PodcastFeedApi internal constructor(
     }
 
     /**
-     * Text of a transcript (`podcast:transcript`) including the response's `Content-Type`. May come from the HTTP cache; on the
-     * host of a protected feed [FeedAuthInterceptor] authenticates. One that is too large is not truncated but rejected.
+     * Text of a transcript (`podcast:transcript`) including the response's `Content-Type`. Never from or into the HTTP cache: up to
+     * 5 MB per episode would push the covers out of it (review6 X54), and the text lives in `cache/transcripts` anyway. On the host
+     * of a protected feed [FeedAuthInterceptor] authenticates. One that is too large is not truncated but rejected.
      */
     suspend fun transcript(url: String): TranscriptText = withContext(Dispatchers.IO) {
         val httpUrl = url.toHttpUrlOrNull() ?: throw IOException("Invalid transcript URL")
-        val request = Request.Builder().url(httpUrl).header("User-Agent", USER_AGENT).build()
+        val request = Request.Builder().url(httpUrl).header("User-Agent", USER_AGENT).cacheControl(NETWORK_NOT_STORED).build()
         client.newCall(request).await().use { response ->
             if (!response.isSuccessful) throw HttpStatusException(response.code)
             val body = response.peekBody(MAX_TRANSCRIPT_BYTES + 1)

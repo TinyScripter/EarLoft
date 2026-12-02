@@ -846,6 +846,7 @@
     <string name="book_download_progress_unknown">%1$s nedladdat</string>
     <string name="book_download_delete_title">Vill du radera nedladdningen?</string>
     <string name="book_download_delete_message">Detta frigör %1$s. Boken finns kvar i ditt bibliotek och kan fortfarande streamas.</string>
+    <string name="book_download_delete_message_expired">Detta frigör %1$s. ARD Sounds erbjuder inte längre den här boken: utan nedladdningen går den inte längre att spela upp.</string>
     <string name="book_download_delete_confirm">Radera</string>
     <string name="book_download_failed">Nedladdningen misslyckades</string>
     <string name="download_failed_because">Nedladdningen misslyckades: %1$s</string>
