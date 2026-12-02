@@ -192,6 +192,12 @@ interface PlaybackConnection {
      */
     suspend fun queueSongIds(): List<Long> = state.value.queue.map { it.songId }
 
+    /**
+     * Those of [songIds] the current player can play: while casting only the castable ones, which is all a queue started now would
+     * hold ([SessionPlayerFactory.playableNow]). Shows no notice about the others.
+     */
+    suspend fun playableSongIds(songIds: Collection<Long>): Set<Long> = songIds.toSet()
+
     fun toggleShuffle()
 
     fun cycleRepeatMode()

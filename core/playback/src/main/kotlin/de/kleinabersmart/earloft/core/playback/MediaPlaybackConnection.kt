@@ -418,6 +418,10 @@ class MediaPlaybackConnection @Inject constructor(
         sessionPlayerFactory.orElse(null)?.fullQueue()?.mapNotNull { it.songId } ?: state.value.queue.map { it.songId }
     }
 
+    override suspend fun playableSongIds(songIds: Collection<Long>): Set<Long> = withContext(Dispatchers.Main) {
+        sessionPlayerFactory.orElse(null)?.playableNow(songIds) ?: songIds.toSet()
+    }
+
     override fun toggleShuffle() = withController { shuffleModeEnabled = !shuffleModeEnabled }
 
     override fun cycleRepeatMode() = withController { repeatMode = nextRepeatMode(repeatMode) }

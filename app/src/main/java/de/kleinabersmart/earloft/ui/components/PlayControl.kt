@@ -18,9 +18,14 @@ import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.ui.spoken.BookLauncher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
@@ -82,6 +87,19 @@ internal fun PlayerState.holdsWholeAlbum(albumSongIds: Collection<Long>): Boolea
 }
 
 /**
+ * [holdsWholeAlbum] while casting: against the whole queue ([queueSongIds], also the titles the receiver doesn't hold yet) and only
+ * the album's songs the player can play ([playable]). The receiver holds at most 50 titles, and a queue started there leaves out what
+ * it can't cast; compared with the receiver's window, ▶ on the tile started such an album anew instead of resuming it (review6 X69).
+ */
+internal fun holdsWholeAlbum(queueSongIds: List<Long>, albumSongIds: Collection<Long>, playable: Set<Long>): Boolean {
+    val album = albumSongIds.toSet()
+    val expected = album.filterTo(HashSet()) { it in playable }
+    if (expected.isEmpty()) return false
+    val run = queueSongIds.takeWhile { it in album }
+    return run.size == expected.size && run.toSet() == expected
+}
+
+/**
  * Play/pause for tiles in the overviews that have no ViewModel of their own for it (albums, search).
  * If the album or episode is playing, the button pauses; if it is loaded and paused, it resumes; otherwise it starts.
  * An album counts as loaded only if the queue is exactly this album ([queuedAlbumId], [holdsWholeAlbum]).
@@ -96,19 +114,29 @@ class PlayControlViewModel @Inject constructor(
 
     /** The album currently playing as the whole queue (not: paused). */
     val playingAlbumId: StateFlow<Long?> = playback.state
-        .mapLatest { if (it.isPlaying) loadedAlbumId(it) else null }
+        .map { if (it.isPlaying) it.queuedAlbumId() else null }
+        .distinctUntilChanged()
+        .flatMapLatest { albumId -> if (albumId == null) flowOf(null) else whileLoaded(albumId) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** The songs of the album last looked up by [loadedAlbumId]; the state changes far more often than the album. */
-    private var albumSongs: Pair<Long, List<Long>>? = null
+    /**
+     * [albumId] while it plays as the whole queue. The album's songs come from a flow of their own: the state changes far more often than
+     * the album, and a song added to or removed from the album since counts (review6 X69: a cache of them was never refreshed).
+     */
+    private fun whileLoaded(albumId: Long): Flow<Long?> =
+        combine(playback.state, library.album(albumId).map { album -> album?.songs?.map { it.id } }.distinctUntilChanged(), ::Pair)
+            .mapLatest { (state, songIds) ->
+                albumId.takeIf { songIds != null && state.isPlaying && state.queuedAlbumId() == albumId && holdsWholeAlbum(state, songIds) }
+            }
+            .distinctUntilChanged()
 
-    private suspend fun loadedAlbumId(state: PlayerState): Long? {
-        val albumId = state.queuedAlbumId() ?: return null
-        val songIds = albumSongs?.takeIf { it.first == albumId }?.second
-            ?: library.album(albumId).first()?.songs?.map { it.id }?.also { albumSongs = albumId to it }
-            ?: return null
-        return albumId.takeIf { state.holdsWholeAlbum(songIds) }
-    }
+    /** [PlayerState.holdsWholeAlbum]; while casting against the whole queue and what the receiver can play (review6 X69). */
+    private suspend fun holdsWholeAlbum(state: PlayerState, albumSongIds: List<Long>): Boolean =
+        if (!state.isRemote) {
+            state.holdsWholeAlbum(albumSongIds)
+        } else {
+            holdsWholeAlbum(playback.queueSongIds(), albumSongIds, playback.playableSongIds(albumSongIds))
+        }
 
     /** The book or episode currently playing (not: paused). */
     val playingBookId: StateFlow<Long?> = playback.state
@@ -118,11 +146,11 @@ class PlayControlViewModel @Inject constructor(
     fun playOrPauseAlbum(albumId: Long) {
         viewModelScope.launch {
             val state = playback.state.value
-            if (state.queuedAlbumId() == albumId) {
-                val songs = library.album(albumId).first()?.songs ?: return@launch
-                if (state.holdsWholeAlbum(songs.map { it.id })) playback.togglePlayPause() else playback.play(songs)
+            val songs = library.album(albumId).first()?.songs ?: return@launch
+            if (state.queuedAlbumId() == albumId && holdsWholeAlbum(state, songs.map { it.id })) {
+                playback.togglePlayPause()
             } else {
-                library.album(albumId).first()?.songs?.let { playback.play(it) }
+                playback.play(songs)
             }
         }
     }

@@ -61,4 +61,30 @@ class QueuedAlbumTest {
                 .queuedAlbumId(),
         )
     }
+
+    @Test
+    fun `while casting a long album counts by the whole queue, not the receiver's window`() {
+        // review6 X69: the receiver holds 50 of 60 titles, the rest waits on the phone.
+        val album = (1L..60L).toList()
+        val window = state(*album.take(50).map { entry(it, 7) }.toTypedArray())
+        assertFalse("The window alone isn't the album", window.holdsWholeAlbum(album))
+        assertTrue(holdsWholeAlbum(queueSongIds = album, albumSongIds = album, playable = album.toSet()))
+        assertTrue("with the mix behind it", holdsWholeAlbum(album + listOf(100L, 101L), album, album.toSet()))
+    }
+
+    @Test
+    fun `while casting a song that can't be cast is no gap in the album`() {
+        val album = listOf(1L, 2L, 3L, 4L)
+        val castable = setOf(1L, 2L, 4L)
+        assertTrue(holdsWholeAlbum(queueSongIds = listOf(1L, 2L, 4L), albumSongIds = album, playable = castable))
+        assertTrue("in any order (shuffle)", holdsWholeAlbum(listOf(4L, 1L, 2L), album, castable))
+    }
+
+    @Test
+    fun `while casting a playlist that begins with some songs of the album is still not the album`() {
+        val album = listOf(1L, 2L, 3L, 4L)
+        assertFalse(holdsWholeAlbum(queueSongIds = listOf(1L, 2L, 50L, 51L), albumSongIds = album, playable = album.toSet()))
+        assertFalse("a castable song is missing", holdsWholeAlbum(listOf(1L, 2L, 4L), album, setOf(1L, 2L, 3L, 4L)))
+        assertFalse("nothing of the album can be cast", holdsWholeAlbum(emptyList(), album, emptySet()))
+    }
 }

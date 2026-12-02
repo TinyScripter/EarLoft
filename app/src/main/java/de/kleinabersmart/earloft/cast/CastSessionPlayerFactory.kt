@@ -159,6 +159,13 @@ internal class CastSessionPlayerFactory @Inject constructor(
         return castable
     }
 
+    override suspend fun playableNow(songIds: Collection<Long>): Set<Long> {
+        val player = castPlayer ?: return songIds.toSet()
+        if (player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE) return songIds.toSet()
+        cache.prepare(songIds)
+        return songIds.filterTo(HashSet(), cache::isCastable)
+    }
+
     override fun maxQueueSize(player: Player): Int =
         if (player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE) MAX_REMOTE_QUEUE else Int.MAX_VALUE
 

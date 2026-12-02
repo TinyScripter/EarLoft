@@ -20,6 +20,9 @@ interface SessionPlayerFactory {
      */
     suspend fun playableSongIds(player: Player, songIds: Collection<Long>): Set<Long> = songIds.toSet()
 
+    /** Main thread, may suspend. Like [playableSongIds] for the current player, but without telling the user about the others. */
+    suspend fun playableNow(songIds: Collection<Long>): Set<Long> = songIds.toSet()
+
     /**
      * Maximum number of titles [player] holds in total (cast: size of one message, including the status); see [queueWindow] and
      * [roomIn]. Anything beyond that the factory holds back and hands over later ([onQueueReplaced], [appendPending]).
