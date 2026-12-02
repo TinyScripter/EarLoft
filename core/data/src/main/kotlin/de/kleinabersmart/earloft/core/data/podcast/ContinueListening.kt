@@ -54,14 +54,15 @@ class ContinueListening @Inject constructor(
 
     /**
      * Several episodes "next", in the order of [bookIds]; the frontmost episode itself stays where it is. If the
-     * row is empty, the first of the selection becomes the frontmost and the others follow it.
+     * row is empty, the first of the selection becomes the frontmost and the others follow it. @return how many were moved.
      */
-    suspend fun playNext(bookIds: List<Long>) {
+    suspend fun playNext(bookIds: List<Long>): Int {
         val head = episodes.first().firstOrNull()?.book?.id
         val rest = bookIds.filter { it != head }
         if (head == null && rest.isNotEmpty()) playNext(rest.first())
         // From the back, because each one lands right behind the frontmost.
         (if (head == null) rest.drop(1) else rest).asReversed().forEach { playNext(it) }
+        return rest.size
     }
 
     /** "Clear queue": remove all episodes of the row except [keepId] (the loaded one), as if removed individually. */

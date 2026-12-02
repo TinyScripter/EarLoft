@@ -395,7 +395,8 @@ private fun BookHeader(
                     progress != null && progress.positionMs > 0 -> R.string.spoken_resume
                     else -> R.string.spoken_play
                 }
-                Text(stringResource(label), modifier = Modifier.padding(start = 8.dp), maxLines = 1)
+                // With a large font the label ends in "…" instead of being cut off mid-letter (review6 X66).
+                Text(stringResource(label), modifier = Modifier.padding(start = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (!book.isLocal) DownloadButton(download, onDownload, onCancelDownload, onDeleteDownload, Modifier.weight(1f))
             if (queued != null) {

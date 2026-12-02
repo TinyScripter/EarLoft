@@ -43,6 +43,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -72,6 +73,16 @@ class SpokenLibraryViewModel @Inject constructor(
         if (playback.state.value.spoken?.bookId == bookId) playback.togglePlayPause() else launcher.play(bookId)
     }
 
+    /**
+     * All books, queried once for everything below: they change with every saved position (every 15 s during playback), and six
+     * queries of their own ran each time (review6 X67). A database error reaches each of the derived flows, which handle it.
+     */
+    private val sharedBooks = books.books()
+        .map { Result.success(it) }
+        .catch { emit(Result.failure(it)) }
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+    private val bookList: Flow<List<BookWithProgress>> = sharedBooks.map { it.getOrThrow() }
+
     val continueListening: StateFlow<LoadState<List<BookWithProgress>>> = books.continueListening(startOrder = queue.order)
         .asLoadState()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LoadState.Loading)
@@ -81,7 +92,7 @@ class SpokenLibraryViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LoadState.Loading)
 
     /** Start shelf "Continue series": per series the next volume with its number ([continueSeries]). */
-    val continueSeries: StateFlow<List<Pair<BookWithProgress, String?>>> = books.books()
+    val continueSeries: StateFlow<List<Pair<BookWithProgress, String?>>> = bookList
         .map { all -> all.continueSeries().map { (book, series) -> book to series.nextVolume } }
         // Recomputed on every progress row (every 15 s during playback), not on the main thread (review D12).
         .flowOn(Dispatchers.Default)
@@ -93,7 +104,7 @@ class SpokenLibraryViewModel @Inject constructor(
         .asLoadState()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LoadState.Loading)
 
-    val allBooks: StateFlow<LoadState<List<BookWithProgress>>> = books.books()
+    val allBooks: StateFlow<LoadState<List<BookWithProgress>>> = bookList
         .asLoadState()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LoadState.Loading)
 
@@ -123,7 +134,7 @@ class SpokenLibraryViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BookFilter.ALL)
 
     /** All genres of the books by name (filter of the "All" tab); empty if the server has none. */
-    val genres: StateFlow<List<String>> = books.books().map { all -> all.genreGroups().map { it.name } }
+    val genres: StateFlow<List<String>> = bookList.map { all -> all.genreGroups().map { it.name } }
         .distinctUntilChanged()
         .flowOn(Dispatchers.Default)
         .catch { emit(emptyList()) }
@@ -151,7 +162,7 @@ class SpokenLibraryViewModel @Inject constructor(
 
     /** "All" tab: by filter, genre, library and order; `null` while still loading. */
     val shownBooks: StateFlow<List<BookWithProgress>?> = combine(
-        books.books(),
+        bookList,
         combine(settings.bookSort, settings.bookFilter, ::Pair),
         books.downloads().map { map -> map.filterValues { it.state == TrackDownload.DONE }.keys },
         settings.bookGenre,
@@ -182,7 +193,7 @@ class SpokenLibraryViewModel @Inject constructor(
      * The series with their progress, grouped off the main thread: the books change with every saved position, every 15 s
      * during playback (review2 J55).
      */
-    val seriesGroups: StateFlow<List<SeriesProgress>> = combine(books.books(), settings.seriesSort) { all, sort ->
+    val seriesGroups: StateFlow<List<SeriesProgress>> = combine(bookList, settings.seriesSort) { all, sort ->
         all.seriesGroups().sortedSeries(sort).seriesProgress()
     }
         .flowOn(Dispatchers.Default)
@@ -191,7 +202,7 @@ class SpokenLibraryViewModel @Inject constructor(
 
     /** The authors, regrouped only when a book changes, not its progress (the authors page shows none). */
     val authorGroups: StateFlow<List<BookGroup>> = combine(
-        books.books().distinctUntilChangedBy { all -> all.map { it.book } },
+        bookList.distinctUntilChangedBy { all -> all.map { it.book } },
         settings.authorSort,
     ) { all, sort -> all.authorGroups().sortedAuthors(sort) }
         .flowOn(Dispatchers.Default)

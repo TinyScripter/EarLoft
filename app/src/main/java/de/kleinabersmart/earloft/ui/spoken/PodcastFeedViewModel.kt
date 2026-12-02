@@ -197,8 +197,9 @@ class PodcastFeedViewModel @AssistedInject constructor(
         viewModelScope.launch { rows.removeDownload(bookId) }
     }
 
+    /** In the app scope: leaving the page must not stop it halfway through the episodes (review6 X62, like in the feed's menu). */
     fun removeHeardDownloads() {
-        viewModelScope.launch { downloads.removeHeard(feedId) }
+        applicationScope.launch(Dispatchers.Main.immediate) { downloads.removeHeard(feedId) }
     }
 
     fun setAutoDownload(enabled: Boolean) {

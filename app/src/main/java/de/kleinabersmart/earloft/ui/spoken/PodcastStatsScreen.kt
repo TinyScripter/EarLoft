@@ -2,6 +2,9 @@ package de.kleinabersmart.earloft.ui.spoken
 
 import de.kleinabersmart.earloft.ui.components.TwoColumnMinWidth
 import de.kleinabersmart.earloft.ui.components.readableWidth
+import de.kleinabersmart.earloft.ui.LoadState
+import de.kleinabersmart.earloft.ui.valueOrNull
+import de.kleinabersmart.earloft.ui.components.LoadFailedHint
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -93,8 +96,8 @@ fun PodcastStatsScreen(
 ) {
     val stats by viewModel.stats.collectAsStateWithLifecycle()
     val history by historyViewModel.history.collectAsStateWithLifecycle()
-    val current = stats ?: run {
-        LoadingIndicator(modifier)
+    val current = stats.valueOrNull ?: run {
+        if (stats == LoadState.Loading) LoadingIndicator(modifier) else LoadFailedHint(modifier)
         return
     }
     if (current.year == null && current.totalMs == 0L && current.finishedEpisodes == 0) {

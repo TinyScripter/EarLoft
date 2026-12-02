@@ -44,6 +44,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import de.kleinabersmart.earloft.core.data.di.ApplicationScope
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = BookViewModel.Factory::class)
@@ -60,6 +63,7 @@ class BookViewModel @AssistedInject constructor(
     private val continueListening: ContinueListening,
     private val trialPages: TrialPodcastPages,
     private val rows: EpisodeRowActions,
+    @param:ApplicationScope private val applicationScope: CoroutineScope,
 ) : ViewModel() {
 
     val book: StateFlow<BookWithProgress?> = books.book(bookId)
@@ -187,7 +191,8 @@ class BookViewModel @AssistedInject constructor(
 
     /** Cancels a running download or deletes the downloaded files. */
     fun removeDownload() {
-        viewModelScope.launch { if (isEpisode) episodeDownloads.remove(bookId) else downloads.remove(bookId) }
+        // In the app scope: a book of many files must be removed completely, also if the page is left meanwhile (review6 X62).
+        applicationScope.launch(Dispatchers.Main.immediate) { if (isEpisode) episodeDownloads.remove(bookId) else downloads.remove(bookId) }
     }
 
     val chapters: StateFlow<List<BookChapter>> = books.chapters(bookId)

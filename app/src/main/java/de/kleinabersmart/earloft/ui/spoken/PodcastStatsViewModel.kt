@@ -1,7 +1,7 @@
 package de.kleinabersmart.earloft.ui.spoken
 
-import de.kleinabersmart.earloft.ui.orOnError
-import kotlinx.coroutines.flow.map
+import de.kleinabersmart.earloft.ui.LoadState
+import de.kleinabersmart.earloft.ui.asLoadState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -20,11 +20,11 @@ import javax.inject.Inject
 class PodcastStatsViewModel @Inject constructor(repository: StatsRepository) : ViewModel() {
     private val year = MutableStateFlow<Int?>(null)
 
-    /** `null` as long as the numbers are still loading. */
-    val stats: StateFlow<PodcastStats?> = year
-        // Inside, so that a failed query doesn't end the year selection; a database error used to end the app (review2 J49).
-        .flatMapLatest { repository.podcastStats(it).map<PodcastStats, PodcastStats?> { stats -> stats }.orOnError(null) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val stats: StateFlow<LoadState<PodcastStats>> = year
+        // Inside, so that a failed query doesn't end the year selection; a database error used to end the app (review2 J49), and
+        // then left the page loading for good (review6 X64).
+        .flatMapLatest { repository.podcastStats(it).asLoadState() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LoadState.Loading)
 
     /** Shows this year's numbers; `null` for "Total". */
     fun selectYear(value: Int?) {

@@ -207,8 +207,8 @@ fun EpisodeSelectionBar(
                             text = { Text(stringResource(R.string.episode_queue_add)) },
                             onClick = {
                                 menu = false
-                                viewModel.append(selected)
-                                done(quantity(resources, R.plurals.episodes_queued, count))
+                                viewModel.append(selected) { added -> snackbars.show(quantity(resources, R.plurals.episodes_queued, added)) }
+                                selection.clear()
                             },
                         )
                     }
@@ -216,8 +216,8 @@ fun EpisodeSelectionBar(
                         text = { Text(stringResource(R.string.episode_play_next)) },
                         onClick = {
                             menu = false
-                            viewModel.playNext(selected)
-                            done(quantity(resources, R.plurals.episodes_play_next, count))
+                            viewModel.playNext(selected) { moved -> snackbars.show(quantity(resources, R.plurals.episodes_play_next, moved)) }
+                            selection.clear()
                         },
                     )
                     // If all are starred: unstar; episodes of trial subscriptions can't be starred.

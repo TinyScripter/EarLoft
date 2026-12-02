@@ -18,6 +18,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -252,19 +253,29 @@ fun EpisodeMenu(
         )
     }
     if (confirmDeleteDownload) {
-        val download by remember(id) { viewModel.bookDownload(id) }.collectAsStateWithLifecycle(null)
-        AlertDialog(
-            onDismissRequest = { confirmDeleteDownload = false },
-            title = { Text(stringResource(R.string.book_download_delete_title)) },
-            text = { BookDownloadDeleteText(item.book, download?.bytes ?: 0) },
-            confirmButton = {
-                DestructiveTextButton(onClick = {
+        val size by remember(id) { viewModel.bookDownloadSize(id) }.collectAsStateWithLifecycle(null)
+        // The dialog once the size is known; with nothing on disk yet (only waiting) there is nothing to ask about (review6 X60).
+        size?.let { bytes ->
+            if (!bookRemovalNeedsConfirmation(item.book.kind, bytes)) {
+                LaunchedEffect(id) {
                     confirmDeleteDownload = false
                     viewModel.removeDownload(item)
-                }) { Text(stringResource(R.string.book_download_delete_confirm)) }
-            },
-            dismissButton = { TextButton(onClick = { confirmDeleteDownload = false }) { Text(stringResource(R.string.action_cancel)) } },
-        )
+                }
+            } else {
+                AlertDialog(
+                    onDismissRequest = { confirmDeleteDownload = false },
+                    title = { Text(stringResource(R.string.book_download_delete_title)) },
+                    text = { BookDownloadDeleteText(item.book, bytes) },
+                    confirmButton = {
+                        DestructiveTextButton(onClick = {
+                            confirmDeleteDownload = false
+                            viewModel.removeDownload(item)
+                        }) { Text(stringResource(R.string.book_download_delete_confirm)) }
+                    },
+                    dismissButton = { TextButton(onClick = { confirmDeleteDownload = false }) { Text(stringResource(R.string.action_cancel)) } },
+                )
+            }
+        }
     }
     if (confirmRemove) {
         AlertDialog(

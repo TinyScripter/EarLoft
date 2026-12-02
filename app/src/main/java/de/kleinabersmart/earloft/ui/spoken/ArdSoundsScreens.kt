@@ -54,6 +54,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -393,7 +395,10 @@ private fun ArdBookHeader(book: ArdBook, working: Boolean, onAction: (ArdBookAct
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        PodcastArt(book.imageUrl, Modifier.widthIn(max = 240.dp).fillMaxWidth())
+        // Low (small phone, landscape): a smaller cover like on the book page, so "Play" and "Download" stay visible (review6 X65).
+        val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
+        val coverMax = if (windowHeight < 700.dp) (windowHeight * 0.2f).coerceIn(96.dp, 240.dp) else 240.dp
+        PodcastArt(book.imageUrl, Modifier.widthIn(max = coverMax).fillMaxWidth())
         Text(book.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
         if (book.author.isNotBlank()) {
             Text(book.author, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
@@ -411,7 +416,7 @@ private fun ArdBookHeader(book: ArdBook, working: Boolean, onAction: (ArdBookAct
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(onClick = { onAction(ArdBookAction.PLAY) }, enabled = !working, modifier = Modifier.weight(2f)) {
                 Icon(painterResource(DesignR.drawable.ic_play), contentDescription = null)
-                Text(stringResource(R.string.spoken_play), modifier = Modifier.padding(start = 8.dp), maxLines = 1)
+                Text(stringResource(R.string.spoken_play), modifier = Modifier.padding(start = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             // Built like the download button on the book page: tonal, with its label.
             FilledTonalButton(

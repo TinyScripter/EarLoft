@@ -9,7 +9,6 @@ import de.kleinabersmart.earloft.core.data.podcast.ContinueListening
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.data.podcast.RecentlyAdded
 import de.kleinabersmart.earloft.core.data.spoken.ArdBooks
-import de.kleinabersmart.earloft.core.data.spoken.BookDownload
 import de.kleinabersmart.earloft.core.data.spoken.BookProgressSync
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.download.BookDownloads
@@ -58,8 +57,13 @@ class EpisodeMenuViewModel @Inject constructor(
     private val loadedBookIdSource = playback.state.map { it.spoken?.bookId }.orOnError(null)
     val loadedBookId: StateFlow<Long?> = loadedBookIdSource.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** Download state of a book with its size, for the question before deleting it (review G61). */
-    fun bookDownload(bookId: Long): Flow<BookDownload> = books.download(bookId)
+    /**
+     * What deleting a book's download frees, for the question before it (review G61): finished files and partial ones, as on the book
+     * page (review6 X60: a 3 GB file at 90 % showed 0 B).
+     */
+    fun bookDownloadSize(bookId: Long): Flow<Long> = books.download(bookId).map { download ->
+        bookDownloadBytes(download, null, if (download.state == TrackDownload.NONE) 0L else bookDownloads.partialBytes(bookId))
+    }
 
     /** The player is playing right now (not: paused); for the hint when swiping the loaded episode (review G60). */
     fun isPlaying(): Boolean = playback.state.value.isPlaying
@@ -287,15 +291,25 @@ class EpisodeMenuViewModel @Inject constructor(
         act { restore() }
     }
 
-    /** To the end of the queue, in the order of the selection; whatever is already in it stays where it is. */
-    fun append(items: List<BookWithProgress>) {
+    /**
+     * To the end of the queue, in the order of the selection; whatever is already in it stays where it is. [onDone] gets how many were
+     * added, for the message (review6 X63).
+     */
+    fun append(items: List<BookWithProgress>, onDone: (addedCount: Int) -> Unit = {}) {
         val inQueue = queued.value
-        act { items.filter { it.book.id !in inQueue }.forEach { continueListening.append(it.book.id) } }
+        act {
+            val added = items.filter { it.book.id !in inQueue }
+            added.forEach { continueListening.append(it.book.id) }
+            onDone(added.size)
+        }
     }
 
-    /** Directly after the frontmost episode, in the order of the selection (the frontmost one itself stays where it is). */
-    fun playNext(items: List<BookWithProgress>) {
-        act { continueListening.playNext(items.map { it.book.id }) }
+    /**
+     * Directly after the frontmost episode, in the order of the selection (the frontmost one itself stays where it is). [onDone] gets
+     * how many were moved.
+     */
+    fun playNext(items: List<BookWithProgress>, onDone: (movedCount: Int) -> Unit = {}) {
+        act { onDone(continueListening.playNext(items.map { it.book.id })) }
     }
 
     /**

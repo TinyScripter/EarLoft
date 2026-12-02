@@ -12,10 +12,12 @@ import de.kleinabersmart.earloft.core.download.EpisodeDownloads
 import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
+import de.kleinabersmart.earloft.core.playback.ServicePlayer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -40,6 +42,7 @@ class FeedMenuViewModel @Inject constructor(
     private val refresher: PodcastRefresher,
     private val launcher: BookLauncher,
     private val playback: PlaybackConnection,
+    private val servicePlayer: ServicePlayer,
     @param:ApplicationScope private val applicationScope: CoroutineScope,
 ) : ViewModel() {
 
@@ -85,7 +88,15 @@ class FeedMenuViewModel @Inject constructor(
     fun setKeepUpdated(feedId: String, keepUpdated: Boolean) = refresher.setKeepUpdated(feedId, keepUpdated)
 
     fun markAllPlayed(feedId: String) {
-        act { podcasts.setAllPlayed(feedId) }
+        act {
+            // The loaded episode through the player, as from its own menu: otherwise its next save would set it back to unplayed
+            // (review6 X61).
+            val loadedId = playback.state.value.spoken?.bookId
+            if (loadedId != null && podcasts.episodes(feedId).first().any { it.book.id == loadedId }) {
+                servicePlayer.markFinished(loadedId, playNext = false)
+            }
+            podcasts.setAllPlayed(feedId)
+        }
     }
 
     fun removeHeardDownloads(feedId: String) {
