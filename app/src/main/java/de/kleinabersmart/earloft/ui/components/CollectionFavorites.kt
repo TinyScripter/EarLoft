@@ -160,17 +160,16 @@ class CollectionFavoritesViewModel @Inject constructor(
         if (cancelled) deferredRemovals.forgetFavorite(key.kind, key.id)
     }
 
+    /**
+     * The removal stays pending until it is written: taken out before, the heart showed as set again for a moment, until the database
+     * answered (review6 9.3, X42).
+     */
     private fun commit(key: PendingKey, token: Long) {
-        var commit = false
-        pending.update { map ->
-            if (map[key]?.token == token) {
-                commit = true
-                map - key
-            } else {
-                map
-            }
+        if (pending.value[key]?.token != token) return
+        applicationScope.launch {
+            remove(key)
+            pending.update { map -> if (map[key]?.token == token) map - key else map }
         }
-        if (commit) applicationScope.launch { remove(key) }
     }
 
     private suspend fun remove(key: PendingKey) {
