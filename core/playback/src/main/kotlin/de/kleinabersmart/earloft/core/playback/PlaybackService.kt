@@ -291,6 +291,7 @@ class PlaybackService : MediaLibraryService() {
         val sessionPlayer = SpokenAwarePlayer(player).also { this.sessionPlayer = it }
         sessionPlayer.chapterTitle = chapterTitle
         sessionPlayer.bookSeek = bookListener::seekBy
+        sessionPlayer.bookStart = { bookListener.seekToTrack(0, 0) }
         // Headphones: double click or "next" to the next chapter; for episodes without a further chapter to the next episode. The
         // chapter buttons in the notification and Auto make the same jumps (M4).
         val nextChapter = {

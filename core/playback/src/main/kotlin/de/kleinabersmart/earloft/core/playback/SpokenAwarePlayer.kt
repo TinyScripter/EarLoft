@@ -43,6 +43,12 @@ internal class SpokenAwarePlayer(player: Player) : ForwardingPlayer(player) {
      */
     var bookSeek: ((deltaMs: Long) -> Boolean)? = null
 
+    /**
+     * Seeks to the start of the loaded book's first file, also when the player holds only a window of it ([bookSeek]). `false` if
+     * that is not possible. Main thread.
+     */
+    var bookStart: (() -> Boolean)? = null
+
     /** Chapter of the current book or episode; only set on the main thread. */
     var chapterTitle: String? = null
         set(value) {
@@ -114,12 +120,13 @@ internal class SpokenAwarePlayer(player: Player) : ForwardingPlayer(player) {
     /**
      * Media3 calls this to play on after the end ("Play" in the app, headset button, notification, Auto). For a book of several files
      * that is its last file, whose end is where it is: it would play the last minutes again and lift "finished". A finished book
-     * begins from the start, as from the book page (concept 12.3, review6 X39). Episodes and music keep what Media3 does.
+     * begins from the start, as from the book page (concept 12.3, review6 X39). Episodes and music keep what Media3 does. While casting
+     * a book of many files, the first item is only the start of the window: [bookStart] loads the first file (review6 9.3).
      */
     override fun seekToDefaultPosition() {
         val item = currentMediaItem
         if (playbackState == Player.STATE_ENDED && item != null && item.isSpoken && !item.isEpisode) {
-            seekTo(0, 0L)
+            if (bookStart?.invoke() != true) seekTo(0, 0L)
         } else {
             super.seekToDefaultPosition()
         }

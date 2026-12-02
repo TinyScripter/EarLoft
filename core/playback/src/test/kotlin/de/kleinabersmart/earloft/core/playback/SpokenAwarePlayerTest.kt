@@ -142,6 +142,21 @@ class SpokenAwarePlayerTest {
     }
 
     @Test
+    fun `play after the end of a cast window begins with the book's first file, not the window's`() {
+        // While casting a book of many files the player holds a window from the continuation file on (review6 9.3).
+        val window = (50..52).map { item("book:1/$it", MediaMetadata.MEDIA_TYPE_AUDIO_BOOK_CHAPTER) }
+        val fake = EndedQueuePlayer(window)
+        val player = SpokenAwarePlayer(fake)
+        var asked = 0
+        player.bookStart = { asked++; true }
+
+        player.seekToDefaultPosition()
+
+        assertEquals(1, asked)
+        assertEquals("the book's own seek loads the first file", 2, fake.index)
+    }
+
+    @Test
     fun `play after the end of an episode or a song seeks to the default position of the current item`() {
         val episodes = (0..2).map { item("book:$it/0", MediaMetadata.MEDIA_TYPE_PODCAST_EPISODE) }
         val songs = (0..2).map { item("song:$it", MediaMetadata.MEDIA_TYPE_MUSIC) }
