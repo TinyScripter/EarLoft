@@ -274,8 +274,12 @@ class SyncApplier @Inject constructor(
         if (record.deleted) return true
         val payload = ProgressPayload.serializer().decodeOrNull(record.payload) ?: return true
         val bookId = bookOf(record.key, names) ?: return false
-        // The running episode keeps this device's state; the foreign one waits until it no longer plays (concept 2.5, review6 X27).
-        if (playing.isPlaying(bookId)) return false
+        // The running episode keeps this device's position; the foreign one waits until it no longer plays (concept 2.5, review6 X27).
+        // Speed and effects are no position: they apply now, otherwise the next save here would carry the old ones back (XN3).
+        if (playing.isPlaying(bookId)) {
+            setEffectsIfChanged(bookId, payload.speed, payload.skipSilence, payload.volumeBoostDb)
+            return false
+        }
         bookDao.upsertProgress(
             BookProgressEntity(
                 bookId = bookId,
@@ -297,7 +301,7 @@ class SyncApplier @Inject constructor(
         if (record.deleted) return true
         val payload = EffectsPayload.serializer().decodeOrNull(record.payload) ?: return true
         val bookId = bookOf(record.key, names) ?: return false
-        if (playing.isPlaying(bookId)) return false
+        // Applied while the book plays too: effects are no position (review6 XN3); held back, the next save here sent the old ones.
         if (bookDao.progress(bookId) != null) {
             // Only the effects: a row read and written back would undo the position saved in between (every 15 s while playing).
             bookDao.setEffects(bookId, payload.speed, payload.skipSilence, payload.volumeBoostDb)
@@ -311,6 +315,16 @@ class SyncApplier @Inject constructor(
             )
         }
         return true
+    }
+
+    /**
+     * Speed and effects of an existing row, written only if they differ: a waiting state is retried every run, and a write without
+     * a change would still mark the table as changed.
+     */
+    private suspend fun setEffectsIfChanged(bookId: Long, speed: Float?, skipSilence: Boolean?, volumeBoostDb: Int?) {
+        val row = bookDao.progress(bookId) ?: return
+        if (row.speed == speed && row.skipSilence == skipSilence && row.volumeBoostDb == volumeBoostDb) return
+        bookDao.setEffects(bookId, speed, skipSilence, volumeBoostDb)
     }
 
     private suspend fun applyStar(record: SyncRecordEntity, names: LocalSyncState): Boolean {

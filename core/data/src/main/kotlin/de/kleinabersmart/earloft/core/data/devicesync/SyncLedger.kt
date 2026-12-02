@@ -87,7 +87,15 @@ class SyncLedger @Inject constructor(
 
     /** Whether [item] has a time of its own, after [waiting] was recorded. */
     private fun isNewerThan(item: LocalItem, waiting: SyncRecordEntity): Boolean =
-        item.changedAt?.let { clock.correct(it) > waiting.changedAt } == true
+        ownTime(item, waiting)?.let { clock.correct(it) > waiting.changedAt } == true
+
+    /**
+     * The time [item] was changed, if it has one of its own. The effects of an Audiobookshelf book carry the time of its position
+     * (the server's, after a pull): a newer position says nothing about the effects, and replacing a waiting state of another device
+     * with them would send the old speed back to it (review6 XN3).
+     */
+    private fun ownTime(item: LocalItem, waiting: SyncRecordEntity): Long? =
+        item.changedAt.takeUnless { waiting.kind == SyncKind.BOOK_EFFECTS.name }
 
     /**
      * Whether [item], a state without a time of its own (a subscription, the queue), takes the place of a state that was given up
@@ -95,7 +103,7 @@ class SyncLedger @Inject constructor(
      * and the subscription would never sync again, its settings nor its removal (review6 XN2). A state with a time keeps the
      * comparison by time: an older one must not overwrite what another device recorded later.
      */
-    private fun replacesGivenUp(item: LocalItem, waiting: SyncRecordEntity): Boolean = waiting.givenUp && item.changedAt == null
+    private fun replacesGivenUp(item: LocalItem, waiting: SyncRecordEntity): Boolean = waiting.givenUp && ownTime(item, waiting) == null
 
     /** The queue of this device, keeping the entries of [previous] whose subscription or server doesn't exist here. */
     private fun queuePayload(mine: String, previous: SyncRecordEntity?, state: LocalSyncState): String {

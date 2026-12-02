@@ -124,9 +124,9 @@ class SyncApplierTest {
 
     private fun item(url: String, guid: String) = SyncKeys.item(SyncKeys.feedScope(SyncKeys.feedKey(url)), guid)
 
-    private fun progressRecord(url: String, guid: String, changedAt: Long, positionMs: Long, finished: Boolean = false) = SyncRecord(
+    private fun progressRecord(url: String, guid: String, changedAt: Long, positionMs: Long, finished: Boolean = false, speed: Float? = null) = SyncRecord(
         SyncKind.PROGRESS, item(url, guid), changedAt, false, "other",
-        ProgressPayload.serializer().encode(ProgressPayload(positionMs = positionMs, durationMs = 60_000, finished = finished)),
+        ProgressPayload.serializer().encode(ProgressPayload(positionMs = positionMs, durationMs = 60_000, finished = finished, speed = speed)),
     )
 
     @Test
@@ -569,6 +569,66 @@ class SyncApplierTest {
         assertEquals(50_000L, db.bookDao().progress(episode)!!.positionMs)
         assertTrue(db.bookDao().progress(episode)!!.finished)
         assertTrue(db.deviceSyncDao().pendingRecords().isEmpty())
+    }
+
+    @Test
+    fun `the speed of another device applies to the playing episode and survives the next save here`() = runTest {
+        val url = "https://example.org/feed.xml"
+        actions.subscribe(url)
+        val episode = book(db.podcastDao().feedByUrl(url)!!.feedId, "guid-1")
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = episode, positionMs = 1_000, durationMs = 60_000, updatedAt = 1))
+        ledger.refreshLocked(now = 2)
+        playing.set(episode)
+
+        val result = applier.adopt(listOf(progressRecord(url, "guid-1", 200_000, positionMs = 50_000, speed = 1.5f)), applyDeletions = true)
+
+        assertEquals(1, result.pending)
+        assertEquals(1.5f, db.bookDao().progress(episode)!!.speed)
+        assertEquals(1_000L, db.bookDao().progress(episode)!!.positionMs)
+        // Played on, then paused: the position saved here is newer and replaces the waiting state, with the adopted speed.
+        db.bookDao().updatePosition(episode, 9_000, 60_000, false, 300_000, dirty = true, hidden = false)
+        playing.set(null)
+        ledger.refreshLocked(now = 300_000)
+        val record = db.deviceSyncDao().record(SyncKind.PROGRESS.name, item(url, "guid-1"))!!
+        assertFalse(record.pending)
+        assertEquals(9_000L, ProgressPayload.serializer().decodeOrNull(record.payload)!!.positionMs)
+        assertEquals(1.5f, ProgressPayload.serializer().decodeOrNull(record.payload)!!.speed)
+    }
+
+    @Test
+    fun `the effects of another device apply to the playing book`() = runTest {
+        db.bookDao().upsertServer(SpokenServerEntity(serverId = "abs-random", name = "ABS", baseUrl = "https://abs.example.org/"))
+        val book = book("abs-random", "li_1", BookKind.BOOK)
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = book, positionMs = 30_000, durationMs = 60_000, updatedAt = 4_000))
+        playing.set(book)
+        val key = SyncKeys.item(SyncKeys.absScope("https://abs.example.org"), "li_1")
+
+        val result = applier.adopt(
+            listOf(SyncRecord(SyncKind.BOOK_EFFECTS, key, 5_000, false, "other", EffectsPayload.serializer().encode(EffectsPayload(speed = 1.4f)))),
+            applyDeletions = true,
+        )
+
+        assertEquals(1, result.applied)
+        assertEquals(1.4f, db.bookDao().progress(book)!!.speed)
+    }
+
+    @Test
+    fun `waiting effects are not replaced by a newer position here`() = runTest {
+        db.bookDao().upsertServer(SpokenServerEntity(serverId = "abs-random", name = "ABS", baseUrl = "https://abs.example.org/"))
+        val key = SyncKeys.item(SyncKeys.absScope("https://abs.example.org"), "li_1")
+        // The book isn't here yet: the speed of the other device waits.
+        val effects = SyncRecord(SyncKind.BOOK_EFFECTS, key, 5_000, false, "other", EffectsPayload.serializer().encode(EffectsPayload(speed = 1.4f)))
+        assertEquals(1, applier.adopt(listOf(effects), applyDeletions = true).pending)
+        // The library sync brings the book with the server's newer position and no effects of its own.
+        val book = book("abs-random", "li_1", BookKind.BOOK)
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = book, positionMs = 40_000, durationMs = 60_000, updatedAt = 9_000))
+
+        ledger.refreshLocked(now = 10_000)
+        assertEquals("other", db.deviceSyncDao().record(SyncKind.BOOK_EFFECTS.name, key)!!.origin)
+
+        assertEquals(1, applier.retryPending())
+        assertEquals(1.4f, db.bookDao().progress(book)!!.speed)
+        assertEquals(40_000L, db.bookDao().progress(book)!!.positionMs)
     }
 
     @Test
