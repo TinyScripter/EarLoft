@@ -180,6 +180,33 @@ class PodcastFeedParserTest {
     }
 
     @Test
+    fun `an entity declaration quoted in the content is just text`() {
+        // review6 X55: a security podcast showing an XXE example in its shownotes.
+        val feed = parse(
+            """
+            <?xml version="1.0"?><!-- how <!ENTITY works -->
+            <rss version="2.0"><channel><title>Security</title>
+              <description><![CDATA[<!DOCTYPE x [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>]]></description>
+            </channel></rss>
+            """,
+        )
+        assertEquals("Security", feed.title)
+    }
+
+    @Test
+    fun `a quoted closing bracket in the doctype hides no internal subset`() {
+        for (doctype in listOf(
+            """<!DOCTYPE rss SYSTEM "a>" [<!ELEMENT rss ANY><!ENTITY lol "lol">]>""",
+            """<!ELEMENT rss ANY><!ENTITY lol "lol">""",
+        )) {
+            assertNull("$doctype<rss/>".byteInputStream().rejectingEntityDeclarations())
+        }
+        // Quoted brackets alone are no subset.
+        val quoted = """<!DOCTYPE rss SYSTEM "[x]>"><rss/>"""
+        org.junit.Assert.assertNotNull(quoted.byteInputStream().rejectingEntityDeclarations())
+    }
+
+    @Test
     fun `an attribute with an undeclared namespace prefix is a feed error, not a runtime exception`() {
         // KXmlParser throws a plain RuntimeException ("Undefined Prefix") here (review5 P3).
         val failure = runCatching {

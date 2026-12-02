@@ -21,7 +21,10 @@ internal object LocalPodcastLayout {
     /** @param untitled Name of the catch-all podcast for files without a usable album or artist tag. */
     fun group(rows: List<AudioFileRow>, untitled: String): List<LocalPodcastFiles> {
         val byName = linkedMapOf<String, MutableList<AudioFileRow>>()
-        for (row in rows) {
+        // The same path on two volumes (internal and SD card) is one episode, from one of them: otherwise two files shared a key,
+        // were read anew at every scan and swapped places (review6 X56, like the books).
+        val unique = rows.groupBy(::key).values.flatMap(LocalBookLayout::oneVolume)
+        for (row in unique) {
             val relative = LocalBookLayout.relativePath(row.path, ROOT) ?: continue
             val folders = relative.split('/').drop(1).dropLast(1)
             val name = folders.firstOrNull() ?: tagName(row) ?: untitled

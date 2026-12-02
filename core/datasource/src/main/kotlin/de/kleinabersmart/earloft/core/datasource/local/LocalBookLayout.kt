@@ -126,7 +126,7 @@ internal object LocalBookLayout {
     fun discNumber(folderName: String): Int? = DISC_FOLDER.matchEntire(folderName.trim())?.groupValues?.get(1)?.toInt()
 
     /** The files of the volume holding most of [files]; on a tie the device's own storage, then by name. */
-    private fun oneVolume(files: List<AudioFileRow>): List<AudioFileRow> {
+    internal fun oneVolume(files: List<AudioFileRow>): List<AudioFileRow> {
         val byVolume = files.groupBy { it.volume }
         if (byVolume.size < 2) return files
         return byVolume.entries.sortedWith(

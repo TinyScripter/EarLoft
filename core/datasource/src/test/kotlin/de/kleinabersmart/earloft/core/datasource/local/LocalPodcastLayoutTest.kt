@@ -31,6 +31,21 @@ class LocalPodcastLayoutTest {
     }
 
     @Test
+    fun `the same path on the device and on the SD card is one episode, from the device's own storage`() {
+        // review6 X56: two files with one key were read anew at every scan and swapped places.
+        val rows = listOf(
+            row(1, "/storage/1234-ABCD/Podcasts/Show/a.mp3").copy(volume = "1234-abcd"),
+            row(2, "/storage/emulated/0/Podcasts/Show/a.mp3").copy(volume = "external_primary"),
+            row(3, "/storage/1234-ABCD/Podcasts/Show/b.mp3").copy(volume = "1234-abcd"),
+        )
+
+        for (order in listOf(rows, rows.reversed())) {
+            val podcast = LocalPodcastLayout.group(order, untitled = "This device").single()
+            assertEquals(listOf(2L, 3L), podcast.files.map { it.id }.sorted())
+        }
+    }
+
+    @Test
     fun `episode key is the path from the Podcasts folder`() {
         assertEquals("Podcasts/A/b.mp3", LocalPodcastLayout.key(row(1, "/storage/1234-ABCD/Podcasts/A/b.mp3")))
     }

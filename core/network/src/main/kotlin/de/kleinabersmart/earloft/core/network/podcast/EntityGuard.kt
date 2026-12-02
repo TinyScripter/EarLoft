@@ -29,10 +29,11 @@ internal fun InputStream.rejectingEntityDeclarations(): InputStream? {
 
 /**
  * Whether the prolog in [text] (the start of the file) can declare entities: an `<!ENTITY` or a `<!DOCTYPE` with an internal subset.
- * Without [whole] (the file is longer), a prolog that extends beyond [text] also counts as suspicious.
+ * Without [whole] (the file is longer), a prolog that extends beyond [text] also counts as suspicious. Only the prolog counts: after
+ * the root element no declaration can follow, and `<!ENTITY` in a comment or in CDATA there is just text, e.g. shownotes that
+ * explain an XML attack (review6 X55).
  */
 internal fun declaresEntities(text: String, whole: Boolean): Boolean {
-    if (text.contains("<!ENTITY", ignoreCase = true)) return true
     var at = 0
     while (true) {
         val open = text.indexOf('<', at)
@@ -41,17 +42,36 @@ internal fun declaresEntities(text: String, whole: Boolean): Boolean {
             text.startsWith("<?", open) -> text.indexOf("?>", open + 2).let { if (it < 0) -1 else it + 2 }
             text.startsWith("<!--", open) -> text.indexOf("-->", open + 4).let { if (it < 0) -1 else it + 3 }
             text.startsWith("<!DOCTYPE", open, ignoreCase = true) -> {
-                val close = text.indexOf('>', open)
-                val subset = text.indexOf('[', open)
-                if (subset >= 0 && (close < 0 || subset < close)) return true
-                if (close < 0) -1 else close + 1
+                val (close, subset) = endOfDoctype(text, open)
+                if (subset) return true
+                close
             }
+            // A declaration outside a DOCTYPE: not well-formed, and nothing the parser should see.
+            text.startsWith("<!", open) -> return true
             // The root element: the prolog has ended.
             else -> return false
         }
         if (end < 0) return !whole
         at = end
     }
+}
+
+/**
+ * The position behind the `>` that closes the DOCTYPE starting at [open] (-1 if it doesn't close within [text]), and whether it
+ * opens an internal subset before that. `>` and `[` inside the quoted identifiers are text.
+ */
+private fun endOfDoctype(text: String, open: Int): Pair<Int, Boolean> {
+    var quote: Char? = null
+    for (i in open until text.length) {
+        val c = text[i]
+        when {
+            quote != null -> if (c == quote) quote = null
+            c == '"' || c == '\'' -> quote = c
+            c == '[' -> return -1 to true
+            c == '>' -> return i + 1 to false
+        }
+    }
+    return -1 to false
 }
 
 /**
