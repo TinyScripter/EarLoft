@@ -306,6 +306,43 @@ class SyncLedgerTest {
         assertEquals(1, dao.pendingRecords().size)
     }
 
+    @Test
+    fun `a subscription given up on and then subscribed by hand syncs again, its settings and its removal`() = runTest {
+        val foreign = FeedPayload.serializer().encode(FeedPayload(url = "https://example.org/feed.xml", speed = 2f))
+        dao.write(listOf(SyncRecordEntity(SyncKind.FEED.name, FEED_KEY, 5, false, "other", foreign, 0, pending = true, pendingSince = 5)))
+        ledger.prune(now = SyncMerge.PENDING_TTL_MS * 2)
+        assertTrue(record(SyncKind.FEED, FEED_KEY)!!.givenUp)
+        // Still missing here: no tombstone for what this device never had.
+        ledger.refreshLocked(now = SyncMerge.PENDING_TTL_MS * 2)
+        assertEquals("other", record(SyncKind.FEED, FEED_KEY)!!.origin)
+
+        feed("mine", "https://example.org/feed.xml", speed = 1.2f)
+        ledger.refreshLocked(now = SyncMerge.PENDING_TTL_MS * 3)
+
+        val mine = record(SyncKind.FEED, FEED_KEY)!!
+        assertEquals(identity.deviceId, mine.origin)
+        assertFalse(mine.pending)
+        assertEquals(1.2f, FeedPayload.serializer().decodeOrNull(mine.payload)!!.speed)
+
+        db.podcastDao().deleteFeed("mine")
+        ledger.refreshLocked(now = SyncMerge.PENDING_TTL_MS * 3 + 1)
+        assertTrue(record(SyncKind.FEED, FEED_KEY)!!.deleted)
+    }
+
+    @Test
+    fun `progress given up on keeps the comparison by time`() = runTest {
+        feed("f", "https://example.org/feed.xml")
+        val episode = book("f", "guid")
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = episode, positionMs = 1_000, durationMs = 60_000, updatedAt = 50))
+        val key = SyncKeys.item(SyncKeys.feedScope(FEED_KEY), "guid")
+        val foreign = ProgressPayload.serializer().encode(ProgressPayload(positionMs = 30_000, durationMs = 60_000))
+        dao.write(listOf(SyncRecordEntity(SyncKind.PROGRESS.name, key, 100, false, "other", foreign, 0, pending = true, pendingSince = -1)))
+
+        ledger.refreshLocked(now = 1_000)
+
+        assertEquals("other", record(SyncKind.PROGRESS, key)!!.origin)
+    }
+
     private companion object {
         val FEED_KEY = SyncKeys.feedKey("https://example.org/feed.xml")
     }

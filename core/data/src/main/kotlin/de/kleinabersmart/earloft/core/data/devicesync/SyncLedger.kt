@@ -50,7 +50,7 @@ class SyncLedger @Inject constructor(
             val previous = records[id]
             // Left alone, a waiting state is not answered with this device's old state. A state of its own that is newer than the
             // waiting one replaces it, though: applying the waiting one later would overwrite what was done here meanwhile.
-            if (previous?.pending == true && !isNewerThan(item, previous)) continue
+            if (previous?.pending == true && !isNewerThan(item, previous) && !replacesGivenUp(item, previous)) continue
             val payload = when (id.kind) {
                 SyncKind.QUEUE -> queuePayload(item.payload, previous, state)
                 SyncKind.FEED -> feedPayload(item.payload, previous)
@@ -88,6 +88,14 @@ class SyncLedger @Inject constructor(
     /** Whether [item] has a time of its own, after [waiting] was recorded. */
     private fun isNewerThan(item: LocalItem, waiting: SyncRecordEntity): Boolean =
         item.changedAt?.let { clock.correct(it) > waiting.changedAt } == true
+
+    /**
+     * Whether [item], a state without a time of its own (a subscription, the queue), takes the place of a state that was given up
+     * on ([SyncRecordEntity.givenUp]): it exists here after all, so the user made it by hand. Without a time it could never be newer,
+     * and the subscription would never sync again, its settings nor its removal (review6 XN2). A state with a time keeps the
+     * comparison by time: an older one must not overwrite what another device recorded later.
+     */
+    private fun replacesGivenUp(item: LocalItem, waiting: SyncRecordEntity): Boolean = waiting.givenUp && item.changedAt == null
 
     /** The queue of this device, keeping the entries of [previous] whose subscription or server doesn't exist here. */
     private fun queuePayload(mine: String, previous: SyncRecordEntity?, state: LocalSyncState): String {
