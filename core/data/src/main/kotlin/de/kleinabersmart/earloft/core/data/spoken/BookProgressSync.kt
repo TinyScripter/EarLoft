@@ -89,8 +89,24 @@ class BookProgressSync @Inject constructor(
         hidden: Boolean = false,
         keepHidden: Boolean = false,
     ) {
+        if (store(bookId, positionMs, durationMs, finished, force, hidden, keepHidden)) push(bookId)
+    }
+
+    /**
+     * The part of [record] on this device, without sending: for callers that store states one after the other and must not wait
+     * for the server in between (the player, review6 XN5). @return whether the state is due on the server now ([push]).
+     */
+    suspend fun store(
+        bookId: Long,
+        positionMs: Long,
+        durationMs: Long,
+        finished: Boolean,
+        force: Boolean = false,
+        hidden: Boolean = false,
+        keepHidden: Boolean = false,
+    ): Boolean {
         // Subscription ended or book deleted while still loaded in the player: no more progress (foreign key).
-        if (dao.book(bookId) == null) return
+        if (dao.book(bookId) == null) return false
         val previous = dao.progress(bookId)
         if (previous?.finished == true && !finished && positionMs > 0) reopened.add(bookId)
         val hide = hidden || (keepHidden && previous?.hidden == true)
@@ -114,7 +130,7 @@ class BookProgressSync @Inject constructor(
         }
         if (force) _held.tryEmit(bookId)
         val sinceLastPush = System.currentTimeMillis() - (lastPush[bookId] ?: 0)
-        if (force || sinceLastPush >= PUSH_INTERVAL_MS) push(bookId)
+        return force || sinceLastPush >= PUSH_INTERVAL_MS
     }
 
     /**

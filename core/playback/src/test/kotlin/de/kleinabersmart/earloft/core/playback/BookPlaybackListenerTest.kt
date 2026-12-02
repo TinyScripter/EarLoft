@@ -317,6 +317,21 @@ class BookPlaybackListenerTest {
     }
 
     @Test
+    fun `the end of the service still writes what is queued and then leaves nothing running on the app scope`() = runBlocking {
+        val bookId = book()
+        load(bookId, positionMs = 60_000)
+        player.play()
+        idle()
+        player.moveTo(90_000)
+
+        listener.finish()
+
+        eventually { assertEquals(90_000L, runBlocking { progress(bookId) }?.positionMs) }
+        // The queue's consumer held the listener and with it the ended service, once per service start.
+        eventually { assertTrue(persistScope.coroutineContext[Job]!!.children.none { it.isActive }) }
+    }
+
+    @Test
     fun `a paused book scrubbed here is not written again when the player moves on`() = runBlocking {
         val bookId = book()
         val other = book("Other")

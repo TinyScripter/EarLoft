@@ -151,7 +151,8 @@ internal class BookPlaybackListener(
 
     /**
      * The saves of progress in the order they were made. Each one on its own coroutine ran in parallel on the app scope: after three
-     * quick "-10 s" while paused the oldest could be written last and stay as the state, with the newest timestamp.
+     * quick "-10 s" while paused the oldest could be written last and stay as the state, with the newest timestamp. Only the
+     * writes on this device queue here; sending to Audiobookshelf runs beside them ([save]). Closed by [finish].
      */
     private val saves = Channel<suspend () -> Unit>(Channel.UNLIMITED)
 
@@ -479,9 +480,9 @@ internal class BookPlaybackListener(
         if (player.currentMediaItem?.bookId != bookId) return false
         touched -= bookId
         val duration = timeline?.takeIf { timelineBookId == bookId }?.durationMs?.takeIf { it > 0 }
-        saves.trySend {
+        save(bookId, finished = true, force = true) {
             val length = duration ?: books.bookNow(bookId)?.durationMs ?: 0L
-            progressSync.record(bookId, length, length, finished = true, force = true)
+            length to length
         }
         return true
     }
@@ -722,7 +723,7 @@ internal class BookPlaybackListener(
         val ended = remoteEnd.ended() ?: return
         // Whatever comes afterwards (position 0 of the unloaded file) must not overwrite this state.
         touched -= ended.bookId
-        saves.trySend { progressSync.record(ended.bookId, ended.durationMs, ended.durationMs, finished = true, force = true) }
+        save(ended.bookId, finished = true, force = true) { ended.durationMs to ended.durationMs }
         if (ended.isEpisode) onEpisodeEnded(ended.bookId)
     }
 
@@ -746,6 +747,8 @@ internal class BookPlaybackListener(
         outroJob?.cancel()
         effectsJob?.cancel()
         recordCurrent(force = true)
+        // What is queued is still written; then the consumer ends and no longer holds this listener and the service (review6 XN5).
+        saves.close()
         flushListening(force = true)
         meter.stop()
     }
@@ -814,7 +817,29 @@ internal class BookPlaybackListener(
             (player.playbackState == Player.STATE_ENDED && current)
         ownSaves.addLast(OwnSave(bookId, position, System.currentTimeMillis()))
         if (ownSaves.size > OWN_SAVES) ownSaves.removeFirst()
-        saves.trySend { progressSync.record(bookId, position, timeline.durationMs, finished, force, keepHidden = keepHidden) }
+        save(bookId, finished, force, keepHidden) { position to timeline.durationMs }
+    }
+
+    /**
+     * Queues the state of [bookId] ([at]: position and duration in the book, read when it is written) behind the saves before it.
+     * Sending it to Audiobookshelf does not hold up the queue: with the server slow or out of reach (up to 45 s), later saves landed
+     * so late that they no longer counted as this device's own and pulled the paused player back (review6 XN5).
+     */
+    private fun save(bookId: Long, finished: Boolean, force: Boolean, keepHidden: Boolean = false, at: suspend () -> Pair<Long, Long>) {
+        saves.trySend {
+            val (position, duration) = at()
+            if (progressSync.store(bookId, position, duration, finished, force, keepHidden = keepHidden)) {
+                persistScope.launch {
+                    try {
+                        progressSync.push(bookId)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Progress not sent", e)
+                    }
+                }
+            }
+        }
     }
 
     /** A window of [bookId] is on its way to the receiver ([windowLoad]). */
