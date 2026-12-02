@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings
 import android.text.format.Formatter
 import android.util.Log
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -69,12 +71,18 @@ fun StorageScreen(viewModel: StorageViewModel = hiltViewModel()) {
     val activity = LocalActivity.current
     // Whether the system would have explained the request before it: after a refusal it would, after the second not any more.
     var rationaleBefore by remember { mutableStateOf(false) }
+    // When the request went out (`elapsedRealtime`): an answer without a dialog comes at once.
+    var requestedAt by remember { mutableLongStateOf(0L) }
     val homeNetworkRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val answeredAfterMs = SystemClock.elapsedRealtime() - requestedAt
+        Log.d(TAG, "Home network permission answered after $answeredAfterMs ms, granted: $granted")
         when {
             granted -> viewModel.onHomeNetworkAllowed()
             // Refused twice: the system answers at once without a dialog, and the button did nothing. Only the settings of the
-            // app are left (review6 XN13); coming back from there starts the downloads (MainActivity.onResume).
-            activity != null && !rationaleBefore && !activity.shouldShowRequestPermissionRationale(LocalNetwork.PERMISSION) ->
+            // app are left (review6 XN13); coming back from there starts the downloads (MainActivity.onResume). Not after a dialog
+            // that was only swiped away: the rationale stays off then as well, but the answer took the user's time (9.13).
+            activity != null && !rationaleBefore && !activity.shouldShowRequestPermissionRationale(LocalNetwork.PERMISSION) &&
+                answeredAfterMs < NO_DIALOG_MS ->
                 openAppSettings(context)
         }
     }
@@ -84,6 +92,7 @@ fun StorageScreen(viewModel: StorageViewModel = hiltViewModel()) {
         removeRefused = removeRefused,
         onAllowHomeNetwork = {
             rationaleBefore = activity?.shouldShowRequestPermissionRationale(LocalNetwork.PERMISSION) == true
+            requestedAt = SystemClock.elapsedRealtime()
             homeNetworkRequest.launch(LocalNetwork.PERMISSION)
         },
         onRetry = viewModel::retryFailed,
@@ -93,13 +102,21 @@ fun StorageScreen(viewModel: StorageViewModel = hiltViewModel()) {
     )
 }
 
+private const val TAG = "StorageScreen"
+
+/**
+ * An answer to the permission request sooner than this came without a dialog. Measured on the emulator (API 37): 1–2 ms without,
+ * 3–13 s with a dialog, also when it was only swiped away.
+ */
+private const val NO_DIALOG_MS = 1_000L
+
 /** The settings of this app, where a permission the system no longer asks for can be given. */
 private fun openAppSettings(context: Context) {
     val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
     try {
         context.startActivity(intent)
     } catch (e: ActivityNotFoundException) {
-        Log.w("StorageScreen", "No settings for the app", e)
+        Log.w(TAG, "No settings for the app", e)
     }
 }
 
