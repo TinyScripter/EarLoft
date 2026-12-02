@@ -44,6 +44,21 @@ class SweepGuardTest {
     }
 
     @Test
+    fun `a drop to nothing is confirmed only while the app is used`() {
+        val gap = SweepGuard.SERVER_MAX_GAP_MS
+        val night = 1_000L
+        // The follow-up half an hour later sees nothing either: the share still sleeps. The drop stays pending.
+        val followUp = night + SweepGuard.FOLLOW_UP_MS
+        assertEquals(false to night, SweepGuard.decide(10, 0, pendingSince = night, nowMs = followUp, lastSeenMs = night, maxGapMs = gap, background = true))
+        // In the morning the list is back: nothing is removed, the drop is lifted.
+        assertEquals(true to null, SweepGuard.decide(10, 10, pendingSince = night, nowMs = followUp + gap / 2, lastSeenMs = followUp, maxGapMs = gap))
+        // Opened while the server still lists nothing: the drop is real.
+        assertEquals(true to null, SweepGuard.decide(10, 0, pendingSince = night, nowMs = followUp + gap / 2, lastSeenMs = followUp, maxGapMs = gap))
+        // A drop by more than half is confirmed in the background as before.
+        assertEquals(true to null, SweepGuard.decide(10, 4, pendingSince = night, nowMs = followUp, lastSeenMs = night, maxGapMs = gap, background = true))
+    }
+
+    @Test
     fun `a scan right after the first confirms nothing, a later one does`() {
         assertEquals(false to 1_000L, SweepGuard.decide(10, 0, pendingSince = 1_000, nowMs = 1_000 + CONFIRM_AFTER_MS - 1))
         assertEquals(true to null, SweepGuard.decide(10, 0, pendingSince = 1_000, nowMs = 1_000 + CONFIRM_AFTER_MS))

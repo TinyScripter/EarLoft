@@ -12,6 +12,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.NetworkType
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -28,7 +29,9 @@ import java.util.concurrent.TimeUnit
  *
  * A server whose sweep is postponed ([SweepGuard]: the list looks empty or much smaller) is no failure to retry: the retries (30 s,
  * 60 s, 120 s) would all fall within the 30 minutes the guard waits. The run ends with success, and one follow-up run after
- * [SweepGuard.FOLLOW_UP_MS] brings the second opinion, also for someone who rarely opens the app (review6 X46).
+ * [SweepGuard.FOLLOW_UP_MS] brings the second opinion, also for someone who rarely opens the app (review6 X46). A drop to nothing
+ * is not confirmed in the background, only lifted when the list is back; the app confirms it when it is opened (review6 XN12).
+ * The follow-up asks for no further one: for such a drop it would run every half hour as long as the phone charges.
  */
 class ServerSyncWorker(
     context: Context,
@@ -52,10 +55,10 @@ class ServerSyncWorker(
         }
         // New means, as with a manual refresh: created after the start; nothing on the first read of a server.
         val baseline = entryPoint.newSongs().begin(servers.map { it.sourceId })
-        val results = servers.map { it to entryPoint.syncer().syncSafely(it) }
+        val results = servers.map { it to entryPoint.syncer().syncSafely(it, background = true) }
         val postponed = results.filter { (server, done) -> !done && guard.isPending(SweepGuard.serverArea(server.sourceId)) }
         val allSucceeded = results.all { (_, done) -> done } || results.filter { (_, done) -> !done }.all { it in postponed }
-        if (postponed.isNotEmpty()) scheduleFollowUp(applicationContext)
+        if (postponed.isNotEmpty() && !inputData.getBoolean(KEY_FOLLOW_UP, false)) scheduleFollowUp(applicationContext)
         val albums = entryPoint.newSongs().newAlbums(baseline)
         if (albums.isNotEmpty()) entryPoint.notifier().show(NewContent.Music(albums))
         return if (allSucceeded || runAttemptCount >= MAX_ATTEMPTS) Result.success() else Result.retry()
@@ -77,17 +80,19 @@ class ServerSyncWorker(
         private const val WORK_NAME = "server-sync"
         private const val FOLLOW_UP_WORK_NAME = "server-sync-follow-up"
         private const val MAX_ATTEMPTS = 3
+        private const val KEY_FOLLOW_UP = "follow_up"
 
         /** Fully synced this recently: done in this period, not part of a retry. */
         private const val RETRY_SKIP_MS = 12 * 60 * 60 * 1000L
 
         /**
-         * One more run after [SweepGuard.FOLLOW_UP_MS], same conditions as the periodic one. Appended, not kept or replaced: the
-         * follow-up itself may ask for the next one while it is still running.
+         * One more run after [SweepGuard.FOLLOW_UP_MS], same conditions as the periodic one. Appended, not kept or replaced: a
+         * periodic run may ask for one while an earlier follow-up is still running.
          */
         internal fun scheduleFollowUp(context: Context) {
             val request = OneTimeWorkRequestBuilder<ServerSyncWorker>()
                 .setInitialDelay(SweepGuard.FOLLOW_UP_MS, TimeUnit.MILLISECONDS)
+                .setInputData(workDataOf(KEY_FOLLOW_UP to true))
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).setRequiresCharging(true).build())
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(FOLLOW_UP_WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)

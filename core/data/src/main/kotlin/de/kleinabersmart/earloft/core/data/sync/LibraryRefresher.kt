@@ -55,6 +55,7 @@ class LibraryRefresher @Inject constructor(
     private val librarySettings: LibrarySettings,
     private val scanStamp: LocalScanStamp,
     private val events: RefreshEvents,
+    private val sweepGuard: SweepGuard,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
     private val started = AtomicBoolean(false)
@@ -110,7 +111,8 @@ class LibraryRefresher @Inject constructor(
     /**
      * When opening the app, at most every [QUICK_SYNC_INTERVAL_MS]: full sync of the servers that need it, and
      * intermediate sync of the others (new albums, favorites and playlists from other clients). Below API 30 also the
-     * local music, because process start there can't detect whether it has changed.
+     * local music, because process start there can't detect whether it has changed. A server whose sweep is postponed needs
+     * it: only a sync while the app is used confirms a drop to nothing (review6 XN12).
      */
     fun refreshQuick() {
         val now = System.currentTimeMillis()
@@ -119,7 +121,9 @@ class LibraryRefresher @Inject constructor(
         scope.launch {
             if (librarySettings.useLocalMedia.first() && scanStamp.changedSinceLastScan() == null) refreshNow()
             val threshold = fullSyncThresholdMs() ?: return@launch
-            val (due, recent) = registry.servers().partition { now - (sourceDao.get(it.sourceId)?.lastFullSyncAt ?: 0) > threshold }
+            val (due, recent) = registry.servers().partition {
+                now - (sourceDao.get(it.sourceId)?.lastFullSyncAt ?: 0) > threshold || sweepGuard.isPending(SweepGuard.serverArea(it.sourceId))
+            }
             due.forEach { syncer.syncSafely(it) }
             recent.forEach { syncer.quickSync(it) }
         }

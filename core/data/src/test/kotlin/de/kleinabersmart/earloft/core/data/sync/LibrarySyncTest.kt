@@ -150,10 +150,14 @@ class LibrarySyncTest {
             assertEquals(1, cursor.getInt(0))
         }
 
-        // Still empty half an hour later: the server really has no music anymore.
+        // Still empty half an hour later.
         ApplicationProvider.getApplicationContext<android.content.Context>()
             .getSharedPreferences("sweep_guard", android.content.Context.MODE_PRIVATE)
             .edit().putLong("server:nd", System.currentTimeMillis() - SweepGuard.CONFIRM_AFTER_MS).commit()
+        // The follow-up in the background confirms nothing: the share may sleep all night (review6 XN12).
+        assertEquals(false, syncer.sync(FakeSource("nd", emptyList()), background = true))
+        assertEquals(2, db.libraryDao().observeSongRows().first().size)
+        // The app is opened and the server still lists nothing: it really has no music anymore.
         assertEquals(true, syncer.sync(FakeSource("nd", emptyList())))
         assertTrue(db.libraryDao().observeSongRows().first().isEmpty())
     }

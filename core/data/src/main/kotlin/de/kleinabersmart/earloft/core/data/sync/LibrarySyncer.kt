@@ -59,9 +59,9 @@ class LibrarySyncer @Inject constructor(
      * Like [sync], but catches errors and remembers them in [failures]. @return `true` on success; `false` also if the sweep
      * was postponed (then the scan has to run again, review G6 and P2).
      */
-    suspend fun syncSafely(source: MusicDataSource): Boolean =
+    suspend fun syncSafely(source: MusicDataSource, background: Boolean = false): Boolean =
         try {
-            val complete = sync(source)
+            val complete = sync(source, background)
             failedSyncs.update { it - source.sourceId }
             complete
         } catch (e: CancellationException) {
@@ -113,8 +113,11 @@ class LibrarySyncer @Inject constructor(
         }
     }
 
-    /** @return `false` if the sweep was postponed ([SweepGuard], review G6 and P2). */
-    suspend fun sync(source: MusicDataSource): Boolean = mutex.withLock {
+    /**
+     * @return `false` if the sweep was postponed ([SweepGuard], review G6 and P2). [background]: the periodic sync nobody started;
+     * it does not confirm a drop to nothing (review6 XN12).
+     */
+    suspend fun sync(source: MusicDataSource, background: Boolean = false): Boolean = mutex.withLock {
         runningSyncs.update { it + 1 }
         try {
             if (source.type.isServer) {
@@ -143,7 +146,7 @@ class LibrarySyncer @Inject constructor(
             // library is hidden from the account (P2) delivers a successful but incomplete list. Then nothing is removed; the
             // songs seen are already updated.
             val maxGap = SweepGuard.SERVER_MAX_GAP_MS.takeIf { source.type.isServer }
-            if (source.isWholeLibrary && !(complete && sweepGuard.allows(sweepArea(source), known, listed, maxGapMs = maxGap))) {
+            if (source.isWholeLibrary && !(complete && sweepGuard.allows(sweepArea(source), known, listed, maxGapMs = maxGap, background = background))) {
                 Log.w(TAG, "Sweep of ${source.sourceId} postponed ($listed of $known songs seen, complete: $complete)")
                 // The generation still moves on, so the next scan compares against what this one saw. The time of the last full
                 // sync does not: it decides when the next one is due, and the confirmation would only come after the whole

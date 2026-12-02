@@ -15,7 +15,9 @@ import javax.inject.Singleton
  * therefore only applied when a later scan, at least [CONFIRM_AFTER_MS] after the first, still sees it.
  *
  * For a server that later scan has to follow within [SERVER_MAX_GAP_MS] of the one before it: an unrelated outage on another
- * night is no confirmation of the first (review6 X47).
+ * night is no confirmation of the first (review6 X47). A drop to nothing is only confirmed by a scan while the app is used, not
+ * by one in the background: a share that sleeps at night is still asleep half an hour later, and a server that really lost its
+ * whole library is rare (review6 XN12). The background scan may still lift the drop when the list is back.
  */
 @Singleton
 class SweepGuard @Inject constructor(
@@ -25,13 +27,21 @@ class SweepGuard @Inject constructor(
 
     /**
      * May [area] sweep now? [known]: entries in the database before the scan, [listed]: entries the scan saw. [maxGapMs]: how long
-     * after the last scan that saw the drop a later one still confirms it (`null` = any time).
+     * after the last scan that saw the drop a later one still confirms it (`null` = any time). [background]: a scan nobody started,
+     * which does not confirm a drop to nothing.
      */
     @Synchronized
-    fun allows(area: String, known: Int, listed: Int, nowMs: Long = System.currentTimeMillis(), maxGapMs: Long? = null): Boolean {
+    fun allows(
+        area: String,
+        known: Int,
+        listed: Int,
+        nowMs: Long = System.currentTimeMillis(),
+        maxGapMs: Long? = null,
+        background: Boolean = false,
+    ): Boolean {
         val pendingSince = prefs.getLong(area, 0).takeIf { it > 0 }
         val lastSeen = prefs.getLong(area + LAST_SEEN_SUFFIX, 0).takeIf { it > 0 } ?: pendingSince
-        val (allowed, next) = decide(known, listed, pendingSince, nowMs, lastSeen, maxGapMs)
+        val (allowed, next) = decide(known, listed, pendingSince, nowMs, lastSeen, maxGapMs, background)
         if (!allowed) Log.w(TAG, "$area: $listed of $known entries seen, removal postponed")
         if (next != pendingSince || next != null) {
             prefs.edit {
@@ -72,7 +82,8 @@ class SweepGuard @Inject constructor(
 
         /**
          * Whether to sweep, and the start of a pending drop to remember (`null` = none). [lastSeenMs]: the last scan that saw the
-         * pending drop; with [maxGapMs] a gap longer than that starts the waiting anew.
+         * pending drop; with [maxGapMs] a gap longer than that starts the waiting anew. [background]: a drop to nothing stays
+         * pending, the time of the observation moves on.
          */
         internal fun decide(
             known: Int,
@@ -81,12 +92,14 @@ class SweepGuard @Inject constructor(
             nowMs: Long,
             lastSeenMs: Long? = null,
             maxGapMs: Long? = null,
+            background: Boolean = false,
         ): Pair<Boolean, Long?> {
             val drops = known > 0 && (listed == 0 || (known - listed) * 2 > known)
             val stale = pendingSince != null && maxGapMs != null && nowMs - (lastSeenMs ?: pendingSince) > maxGapMs
             return when {
                 !drops -> true to null
                 stale -> false to nowMs
+                background && listed == 0 -> false to (pendingSince ?: nowMs)
                 pendingSince != null && nowMs - pendingSince >= CONFIRM_AFTER_MS -> true to null
                 else -> false to (pendingSince ?: nowMs)
             }
