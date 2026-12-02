@@ -557,6 +557,7 @@
     <string name="watch_status_limit">Raja: %s</string>
     <string name="watch_status_none">Kellolta ei ole vielä tilatietoja</string>
     <string name="watch_status_error">Viimeisin virhe: %s</string>
+    <string name="watch_status_holding">Kello pidättää täällä poistetut, kunnes vastaat kellon kysymykseen</string>
     <string name="watch_error_server_via_phone">Palvelimeen ei saada yhteyttä, puhelin toimittaa</string>
     <string name="watch_error_server_refused_via_phone">Palvelin ei toimittanut, puhelin toimittaa</string>
     <string name="watch_error_server_no_phone_copy">Palvelimeen ei saada yhteyttä, puhelimessa ei ole kopiota</string>

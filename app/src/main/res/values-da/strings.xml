@@ -557,6 +557,7 @@
     <string name="watch_status_limit">Grænse: %s</string>
     <string name="watch_status_none">Ingen rapport fra uret endnu</string>
     <string name="watch_status_error">Seneste fejl: %s</string>
+    <string name="watch_status_holding">Uret holder det tilbage, der blev fjernet her, indtil du besvarer spørgsmålet på uret</string>
     <string name="watch_error_server_via_phone">Serveren kan ikke nås, telefonen leverer</string>
     <string name="watch_error_server_refused_via_phone">Serveren leverede ikke, telefonen leverer</string>
     <string name="watch_error_server_no_phone_copy">Serveren kan ikke nås, telefonen har ingen kopi</string>

@@ -525,6 +525,25 @@ class PhoneLibrarySyncTest {
         assertFalse(guard.held.value)
     }
 
+    @Test
+    fun `a removal of the watch's own from a new phone database does not end the window for held removals`() = runTest {
+        // review6 XN15: it passes as expected, but it is a drop; settling the new database on it let later removals through.
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "1"), podcasts = podcasts("e1", "e2", "e3"))
+        sync.sync()
+        guard.expectRemoval()
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "2"), podcasts = podcasts("e1", "e2"))
+        sync.sync()
+        assertEquals(listOf("e1", "e2"), episodeGuids())
+        // The expectation is over.
+        guard.expectRemoval(now = 0)
+
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "2"), podcasts = podcasts("e1"))
+        sync.sync()
+
+        assertTrue(guard.held.value)
+        assertEquals(listOf("e1", "e2"), episodeGuids())
+    }
+
     private fun albumManifest(key: String, vararg remoteIds: String) = WearManifest(
         selections = listOf(WearSelectionDto(key, WearSelectionKind.ALBUM, title = "Album", songKeys = remoteIds.map { "nd:$it" })),
         songs = remoteIds.map { song("nd:$it", it) },
@@ -557,6 +576,19 @@ class PhoneLibrarySyncTest {
     }
 
     @Test
+    fun `a selection under a new key that keeps only half of its songs is a drop from a new phone database`() = runTest {
+        // review6 XN15: it counts as kept by content, but two of its four songs would go.
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "1"), manifest = albumManifest("album:1", "s1", "s2", "s3", "s4"))
+        sync.sync()
+
+        publish(servers = WearServersDto(servers = listOf(navidrome), databaseId = "2"), manifest = albumManifest("album:7", "s1", "s2"))
+        sync.sync()
+
+        assertTrue(guard.held.value)
+        assertEquals(listOf("Song s1", "Song s2", "Song s3", "Song s4"), songTitles())
+    }
+
+    @Test
     fun `a new phone database empties the thumbnails fetched from the phone`() {
         val directory = java.io.File(context.cacheDir, "phone_thumbnails").apply { mkdirs() }
         java.io.File(directory, "a.jpg").writeBytes(byteArrayOf(1))
@@ -584,6 +616,22 @@ class PhoneLibrarySyncTest {
 
         assertFalse(guard.held.value)
         assertEquals(listOf("Book/"), db.bookDao().booksOf(LOCAL_BOOK_SERVER_ID).map { it.remoteId })
+    }
+
+    @Test
+    fun `disc books whose files are not in the book of the same folder are removed, not replaced`() = runTest {
+        // review6 XN15: like the phone, a disc is taken over only if its first file is one of the merged book.
+        fun book(key: String, fileMs: Long) = WearBookDto(
+            LOCAL_BOOK_SERVER_ID, key, key, durationMs = fileMs,
+            tracks = listOf(WearBookTrackDto(0, durationMs = fileMs)),
+        )
+        publish(podcasts = podcasts().copy(books = listOf(book("Book/CD 1/", 3_600_000), book("Book/CD 2/", 3_600_000))))
+        sync.sync()
+
+        publish(podcasts = podcasts().copy(books = listOf(book("Book/", 1_000))))
+        sync.sync()
+
+        assertTrue(guard.held.value)
     }
 
     @Test

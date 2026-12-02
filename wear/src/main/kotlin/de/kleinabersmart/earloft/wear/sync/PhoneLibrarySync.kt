@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.data.wear.MirroredServer
 import de.kleinabersmart.earloft.core.data.wear.WearServerMirror
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.BookDao
+import de.kleinabersmart.earloft.core.database.dao.BookRef
 import de.kleinabersmart.earloft.core.database.dao.PlaylistDao
 import de.kleinabersmart.earloft.core.database.dao.SourceDao
 import de.kleinabersmart.earloft.core.database.dao.WearDao
@@ -112,12 +113,14 @@ class PhoneLibrarySync @Inject internal constructor(
         val podcastsDto = podcasts?.let { bytes -> readOrNull("Episodes") { WearCodec.decodeCompressed<WearPodcastManifest>(bytes) } }
         // A phone that suddenly reports (almost) nothing: nothing is removed until the user confirms it or a day has passed.
         val newPhone = removalGuard.notePhoneDatabase(serversDto?.databaseId)
-        if (!removalGuard.allows(drops(serversDto, manifestDto, podcastsDto, newPhone))) {
+        val dropping = drops(serversDto, manifestDto, podcastsDto, newPhone)
+        if (!removalGuard.allows(dropping)) {
             plan(phoneBack)
             return@withLock true
         }
         // Everything of the phone's new database arrived and none of it is a drop: its removals are single ones again (review6 X80).
-        if (newPhone && serversDto != null && manifestDto != null && podcastsDto != null) removalGuard.databaseSettled()
+        // Not when it passed as a removal started on the watch: that one is a drop, and settling would end the guard early (XN15).
+        if (!dropping && newPhone && serversDto != null && manifestDto != null && podcastsDto != null) removalGuard.databaseSettled()
         if (servers != null && serversDto != null) {
             val dto = serversDto
             val renewed = serverMirror.apply((dto.servers + dto.otherServers).mapNotNull { it.toMirrored() }) +
@@ -162,8 +165,10 @@ class PhoneLibrarySync @Inject internal constructor(
             val keptByContent = selectionsKeptByContent(manifest, known.filter { it.key !in incoming })
             if (RemovalGuard.drops(known.size, known.count { it.key in incoming || it.key in keptByContent }, newPhone, atLeast = 2)) return true
             // Selections that stay but lose their songs: "Favorites" reported empty by a phone that has not synced them yet
-            // (review5 8.16 W1). Only those that stay: a removed selection takes its songs along, counted above.
+            // (review5 8.16 W1). Only those that stay: a removed selection takes its songs along, counted above. Those kept under a
+            // new key count with the songs the phone still has of them: half of an album would go otherwise (review6 XN15).
             val songs = known.mapNotNull { selection ->
+                keptByContent[selection.key]?.let { return@mapNotNull it }
                 val kept = incoming[selection.key] ?: return@mapNotNull null
                 val here = selection.refId?.let { playlistDao.getSongIds(it).size } ?: 0
                 here to minOf(here, kept.songKeys.size)
@@ -175,12 +180,20 @@ class PhoneLibrarySync @Inject internal constructor(
             val finished = bookDao.keyedProgress().filter { it.progress.finished }.mapTo(HashSet()) { it.serverId to it.remoteId }
             // Listened to the end on the phone: leaves the watch like one listened to here (review5 8.12).
             podcasts.finished.mapTo(finished) { it.serverId to it.remoteId }
-            val known = bookDao.observeBookRefs().first().map { it.serverId to it.remoteId }.filter { it !in finished }
+            val known = bookDao.observeBookRefs().first().filter { (it.serverId to it.remoteId) !in finished }
             // Disc books ("Book/CD 1/", "Book/CD 2/") that the phone merged into "Book/" are replaced, not removed (review6 X49).
-            val mergedBooks = incoming.filter { (server, key) -> server == LOCAL_BOOK_SERVER_ID && key.endsWith("/") }.map { it.second }
-            fun replaced(ref: Pair<String, String>) = ref.first == LOCAL_BOOK_SERVER_ID &&
-                mergedBooks.any { ref.second.length > it.length && ref.second.startsWith(it) }
-            if (RemovalGuard.drops(known.size, known.count { it in incoming || replaced(it) }, newPhone, atLeast = 2)) return true
+            // Like the phone (`adoptDiscBooks`), only a disc whose first file is one of the merged book: the watch knows the files of
+            // books from the phone's storage by their lengths only (review6 XN15).
+            val mergedBooks = podcasts.books.filter { it.serverId == LOCAL_BOOK_SERVER_ID && it.remoteId.endsWith("/") }
+                .associate { book -> book.remoteId to book.tracks.mapTo(HashSet()) { it.durationMs } }
+            suspend fun replaced(ref: BookRef): Boolean {
+                if (ref.serverId != LOCAL_BOOK_SERVER_ID) return false
+                val lengths = mergedBooks.entries.firstOrNull { (key, _) -> ref.remoteId.length > key.length && ref.remoteId.startsWith(key) }
+                    ?.value ?: return false
+                val first = bookDao.tracks(ref.bookId).firstOrNull()?.durationMs ?: return false
+                return first <= 0 || first in lengths
+            }
+            if (RemovalGuard.drops(known.size, known.count { (it.serverId to it.remoteId) in incoming || replaced(it) }, newPhone, atLeast = 2)) return true
         }
         return false
     }
@@ -188,18 +201,19 @@ class PhoneLibrarySync @Inject internal constructor(
     /**
      * Keys of the [candidates] (selections of the watch whose key the manifest does not contain) that the phone still has under another
      * key: at least half of their songs are in the selections of the manifest. After a restore the phone's IDs in the keys
-     * (`album:<ID>`) are new, the content is the same (review6 X10, 5.4 A).
+     * (`album:<ID>`) are new, the content is the same (review6 X10, 5.4 A). With the songs here and those of them the phone still has.
      */
-    private suspend fun selectionsKeptByContent(manifest: WearManifest, candidates: List<WearSelectionEntity>): Set<String> {
-        if (candidates.isEmpty()) return emptySet()
+    private suspend fun selectionsKeptByContent(manifest: WearManifest, candidates: List<WearSelectionEntity>): Map<String, Pair<Int, Int>> {
+        if (candidates.isEmpty()) return emptyMap()
         val servers = sourceDao.getServers().mapTo(HashSet()) { it.sourceId }
         val keysInManifest = manifest.selections.filter { it.kind != null }.flatMapTo(HashSet()) { it.songKeys }
         val uids = manifest.songs.filter { it.key in keysInManifest }.flatMap { watchSourceUids(it, servers) }
         val incomingSongIds = uids.chunked(MAX_SQL_VARIABLES).flatMap { wearDao.getSongIdsOfSources(it) }.mapTo(HashSet()) { it.songId }
-        return candidates.filter { selection ->
+        return candidates.mapNotNull { selection ->
             val songIds = selection.refId?.let { playlistDao.getSongIds(it) }.orEmpty()
-            songIds.isNotEmpty() && songIds.count { it in incomingSongIds } * 2 >= songIds.size
-        }.mapTo(HashSet()) { it.key }
+            val kept = songIds.count { it in incomingSongIds }
+            if (songIds.isNotEmpty() && kept * 2 >= songIds.size) selection.key to (songIds.size to kept) else null
+        }.toMap()
     }
 
     /**

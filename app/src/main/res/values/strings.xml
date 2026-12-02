@@ -567,6 +567,7 @@
     <string name="watch_status_limit">Limit: %s</string>
     <string name="watch_status_none">No report from the watch yet</string>
     <string name="watch_status_error">Last error: %s</string>
+    <string name="watch_status_holding">The watch holds back what was removed here until you answer the question on the watch</string>
     <string name="watch_error_server_via_phone">Server unreachable, phone delivers</string>
     <string name="watch_error_server_refused_via_phone">Server did not deliver, phone delivers</string>
     <string name="watch_error_server_no_phone_copy">Server unreachable, phone has no copy</string>

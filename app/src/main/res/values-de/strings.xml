@@ -558,6 +558,7 @@
     <string name="watch_status_limit">Grenze: %s</string>
     <string name="watch_status_none">Noch kein Bericht der Uhr</string>
     <string name="watch_status_error">Letzter Fehler: %s</string>
+    <string name="watch_status_holding">Die Uhr hält zurück, was hier entfernt wurde, bis du die Frage auf der Uhr beantwortest</string>
     <string name="watch_error_server_via_phone">Server nicht erreichbar, Telefon liefert</string>
     <string name="watch_error_server_refused_via_phone">Server liefert nicht, Telefon liefert</string>
     <string name="watch_error_server_no_phone_copy">Server nicht erreichbar, Telefon hat keine Kopie</string>

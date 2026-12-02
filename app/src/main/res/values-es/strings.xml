@@ -583,6 +583,7 @@
     <string name="watch_status_limit">Límite: %s</string>
     <string name="watch_status_none">El reloj aún no ha enviado información</string>
     <string name="watch_status_error">Último error: %s</string>
+    <string name="watch_status_holding">El reloj retiene lo que se quitó aquí hasta que respondas a la pregunta en el reloj</string>
     <string name="watch_error_server_via_phone">No se puede acceder al servidor; lo envía el teléfono</string>
     <string name="watch_error_server_refused_via_phone">El servidor no lo envió; lo envía el teléfono</string>
     <string name="watch_error_server_no_phone_copy">No se puede acceder al servidor y el teléfono no tiene copia</string>

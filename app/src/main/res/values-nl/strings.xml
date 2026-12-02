@@ -557,6 +557,7 @@
     <string name="watch_status_limit">Limiet: %s</string>
     <string name="watch_status_none">Nog geen melding van het horloge</string>
     <string name="watch_status_error">Laatste fout: %s</string>
+    <string name="watch_status_holding">Het horloge houdt tegen wat hier is verwijderd tot je de vraag op het horloge beantwoordt</string>
     <string name="watch_error_server_via_phone">Server onbereikbaar, telefoon levert</string>
     <string name="watch_error_server_refused_via_phone">Server leverde niet, telefoon levert</string>
     <string name="watch_error_server_no_phone_copy">Server onbereikbaar, telefoon heeft geen kopie</string>

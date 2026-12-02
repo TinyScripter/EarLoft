@@ -583,6 +583,7 @@
     <string name="watch_status_limit">Limite : %s</string>
     <string name="watch_status_none">Aucune information de la montre pour l’instant</string>
     <string name="watch_status_error">Dernière erreur : %s</string>
+    <string name="watch_status_holding">La montre retient ce qui a été retiré ici jusqu’à ce que vous répondiez à la question sur la montre</string>
     <string name="watch_error_server_via_phone">Serveur inaccessible, le téléphone prend le relais</string>
     <string name="watch_error_server_refused_via_phone">Le serveur n’a rien envoyé, le téléphone prend le relais</string>
     <string name="watch_error_server_no_phone_copy">Serveur inaccessible, aucune copie sur le téléphone</string>

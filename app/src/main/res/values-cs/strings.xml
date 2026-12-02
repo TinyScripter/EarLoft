@@ -609,6 +609,7 @@
     <string name="watch_status_limit">Limit: %s</string>
     <string name="watch_status_none">Hodinky zatím nic nenahlásily</string>
     <string name="watch_status_error">Poslední chyba: %s</string>
+    <string name="watch_status_holding">Hodinky zadržují, co bylo odebráno zde, dokud neodpovíš na otázku na hodinkách</string>
     <string name="watch_error_server_via_phone">Server je nedostupný, doručí telefon</string>
     <string name="watch_error_server_refused_via_phone">Server nic nedodal, doručí telefon</string>
     <string name="watch_error_server_no_phone_copy">Server je nedostupný, telefon nemá kopii</string>

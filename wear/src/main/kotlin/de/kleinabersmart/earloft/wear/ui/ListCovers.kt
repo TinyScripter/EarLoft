@@ -27,6 +27,7 @@ import de.kleinabersmart.earloft.core.data.spoken.BookCovers
 import de.kleinabersmart.earloft.core.wearsync.WearThumbnailFile
 import de.kleinabersmart.earloft.wear.download.PhoneFileFetcher
 import de.kleinabersmart.earloft.wear.sync.PhoneConnection
+import de.kleinabersmart.earloft.wear.sync.RemovalGuard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -64,16 +65,25 @@ class ListCovers @Inject constructor(
     private val bookCovers: BookCovers,
     private val phoneFiles: PhoneFileFetcher,
     private val phone: PhoneConnection,
+    private val removalGuard: RemovalGuard,
 ) {
     private val cache = LruCache<CoverRef, ImageBitmap>(CACHE_ENTRIES)
     private val phoneRequests = Semaphore(PHONE_PARALLEL)
     /** Images the phone did not deliver, with the timestamp (`elapsedRealtime`). */
     private val phoneMissing = ConcurrentHashMap<WearThumbnailFile.Ref, Long>()
 
+    /** The phone's database the images in memory belong to. */
+    @Volatile
+    private var phoneDatabase: String? = removalGuard.phoneDatabase()
+
     /** Is the image already in memory? Then the list shows it without a placeholder. */
-    fun cached(ref: CoverRef): ImageBitmap? = cache.get(ref)
+    fun cached(ref: CoverRef): ImageBitmap? {
+        forgetOldPhoneDatabase()
+        return cache.get(ref)
+    }
 
     suspend fun load(ref: CoverRef): ImageBitmap? {
+        forgetOldPhoneDatabase()
         cache.get(ref)?.let { return it }
         val bitmap = when (ref) {
             is CoverRef.Album -> withContext(Dispatchers.IO) { coverFiles.readScaled(ref.albumId, THUMBNAIL_PX) }
@@ -110,6 +120,18 @@ class ListCovers @Inject constructor(
             file.parentFile?.mkdirs()
             file.writeBytes(bytes)
         }
+    }
+
+    /**
+     * The phone's database is new: its IDs name other albums and subscriptions now. The files are gone already
+     * ([RemovalGuard.notePhoneDatabase]); the images in memory and what the old one did not deliver go as well (review6 XN15).
+     */
+    private fun forgetOldPhoneDatabase() {
+        val current = removalGuard.phoneDatabase()
+        if (current == phoneDatabase) return
+        phoneDatabase = current
+        cache.snapshot().keys.filterIsInstance<CoverRef.Phone>().forEach { cache.remove(it) }
+        phoneMissing.clear()
     }
 
     /** Identifiers of episodes can be long addresses: use their hash as the file name. */

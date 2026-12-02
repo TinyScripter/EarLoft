@@ -609,6 +609,7 @@
     <string name="watch_status_limit">Limit: %s</string>
     <string name="watch_status_none">Brak jeszcze informacji z zegarka</string>
     <string name="watch_status_error">Ostatni błąd: %s</string>
+    <string name="watch_status_holding">Zegarek wstrzymuje to, co usunięto tutaj, dopóki nie odpowiesz na pytanie na zegarku</string>
     <string name="watch_error_server_via_phone">Serwer nieosiągalny, dostarcza telefon</string>
     <string name="watch_error_server_refused_via_phone">Serwer nie dostarczył pliku, dostarcza telefon</string>
     <string name="watch_error_server_no_phone_copy">Serwer nieosiągalny, telefon nie ma kopii</string>

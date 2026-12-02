@@ -557,6 +557,7 @@
     <string name="watch_status_limit">Gräns: %s</string>
     <string name="watch_status_none">Ingen rapport från klockan än</string>
     <string name="watch_status_error">Senaste fel: %s</string>
+    <string name="watch_status_holding">Klockan håller kvar det som togs bort här tills du svarar på frågan på klockan</string>
     <string name="watch_error_server_via_phone">Servern går inte att nå, telefonen levererar</string>
     <string name="watch_error_server_refused_via_phone">Servern levererade inte, telefonen levererar</string>
     <string name="watch_error_server_no_phone_copy">Servern går inte att nå, telefonen har ingen kopia</string>

@@ -94,6 +94,9 @@ class RemovalGuard @Inject constructor(
         if (prefs.getLong(KEY_NEW_SINCE, 0) > 0) prefs.edit { remove(KEY_NEW_SINCE) }
     }
 
+    /** The database the phone reported last ([notePhoneDatabase]); `null` before the first report. */
+    fun phoneDatabase(): String? = prefs.getString(KEY_DATABASE, null)
+
     /** Whether a state from the phone is held right now (the watch's selections may not match the phone's IDs then, review6 X52). */
     fun isHolding(): Boolean = prefs.getLong(KEY_HELD_SINCE, 0) > 0
 

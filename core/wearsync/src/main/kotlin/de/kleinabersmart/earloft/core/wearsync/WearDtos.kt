@@ -375,6 +375,11 @@ data class WearStatusDto(
     val updatedAt: Long = 0,
     /** The last error as [WearDownloadError] name; the phone shows it in its own language (review2 Z20). */
     val lastErrorCode: String? = null,
+    /**
+     * The watch holds back what the phone removed until the user answers on the watch (`RemovalGuard`): the phone says so, e.g. after
+     * "Remove everything from the watch" (review6 XN15).
+     */
+    val holdingRemovals: Boolean = false,
 )
 
 /** Download errors of the watch, as reported to the phone ([WearStatusDto.lastErrorCode]); new ones only at the end. */

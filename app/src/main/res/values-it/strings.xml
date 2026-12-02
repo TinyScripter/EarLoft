@@ -583,6 +583,7 @@
     <string name="watch_status_limit">Limite: %s</string>
     <string name="watch_status_none">Ancora nessuna risposta dall’orologio</string>
     <string name="watch_status_error">Ultimo errore: %s</string>
+    <string name="watch_status_holding">L’orologio trattiene ciò che è stato rimosso qui finché non rispondi alla domanda sull’orologio</string>
     <string name="watch_error_server_via_phone">Server non raggiungibile, invia il telefono</string>
     <string name="watch_error_server_refused_via_phone">Il server non ha inviato, invia il telefono</string>
     <string name="watch_error_server_no_phone_copy">Server non raggiungibile, il telefono non ha una copia</string>

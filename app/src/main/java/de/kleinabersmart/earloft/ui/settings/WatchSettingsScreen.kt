@@ -274,6 +274,10 @@ private fun WatchStatusRows(status: WearStatusDto?) {
                 },
             )
         }
+        // Otherwise "Remove everything from the watch" and the like seem to do nothing (review6 XN15).
+        if (status.holdingRemovals) {
+            ListItem(headlineContent = { Text(stringResource(R.string.watch_status_holding), color = MaterialTheme.colorScheme.error) })
+        }
         // In the phone's language if the watch sends the code; from an older watch its text (review2 Z20).
         val error = WearDownloadError.of(status.lastErrorCode)?.let { stringResource(it.textRes) } ?: status.lastError
         error?.let {

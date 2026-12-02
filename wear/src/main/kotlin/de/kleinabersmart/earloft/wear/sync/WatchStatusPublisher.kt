@@ -42,6 +42,7 @@ class WatchStatusPublisher @Inject constructor(
     private val state: WatchState,
     private val bookDao: BookDao,
     private val planner: WearDownloadPlanner,
+    private val removalGuard: RemovalGuard,
 ) {
     fun start(scope: CoroutineScope) {
         scope.launch {
@@ -54,6 +55,7 @@ class WatchStatusPublisher @Inject constructor(
             ) { progress, _, _, _, _ ->
                 progress
             }
+                .combine(removalGuard.held) { progress, _ -> progress }
                 .conflate()
                 .collect { progress ->
                     // One failed report must not end the reports to the phone until the next start (review2 J92).
@@ -98,6 +100,7 @@ class WatchStatusPublisher @Inject constructor(
             lastError = state.lastError.value?.let { context.getString(it.textRes) },
             updatedAt = System.currentTimeMillis(),
             lastErrorCode = state.lastError.value?.name,
+            holdingRemovals = removalGuard.held.value,
         )
         // While a file is being written, the free space and the progress of the running file (not in the report) change
         // all the time: without a real change the phone isn't woken every 10 s.
