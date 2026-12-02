@@ -32,6 +32,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToLong
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -54,6 +56,9 @@ class BookProgressSync @Inject constructor(
     val playing: PlayingBook = PlayingBook(),
 ) {
     private val lastPush = ConcurrentHashMap<Long, Long>()
+
+    /** Pushes of one book wait for each other ([send]). */
+    private val pushLocks = ConcurrentHashMap<Long, Mutex>()
 
     /**
      * Books that switched from "finished" to "not finished": Audiobookshelf resets the position to 0 in the same
@@ -163,7 +168,15 @@ class BookProgressSync @Inject constructor(
      */
     suspend fun push(bookId: Long, checkServer: Boolean = false): Boolean = send(bookId, checkServer) == Pushed.DONE
 
-    private suspend fun send(bookId: Long, checkServer: Boolean): Pushed {
+    /**
+     * One after the other per book: each reads the state when it starts. Side by side, a push hanging on a slow server (up to 45 s)
+     * could arrive after a newer one; the server takes the time sent along (`lastUpdate`) and kept the older state, while the newer
+     * one counted as sent here (review6 9.13).
+     */
+    private suspend fun send(bookId: Long, checkServer: Boolean): Pushed =
+        pushLocks.computeIfAbsent(bookId) { Mutex() }.withLock { sendNow(bookId, checkServer) }
+
+    private suspend fun sendNow(bookId: Long, checkServer: Boolean): Pushed {
         val progress = dao.progress(bookId) ?: return Pushed.DONE
         if (!progress.dirty) return Pushed.DONE
         // Watch: it reports the state to the phone (Wear concept 16.2).

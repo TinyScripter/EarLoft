@@ -24,6 +24,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
@@ -40,6 +42,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
@@ -61,6 +65,9 @@ class BookLibrariesSyncTest {
     private val serverProgressAt = AtomicLong(0)
     private val serverPosition = AtomicReference(10.0)
     private val sentPositions = CopyOnWriteArrayList<Double>()
+
+    /** Holds the next progress the server receives until it is opened: a slow server. */
+    private val progressGate = AtomicReference<CountDownLatch?>(null)
 
     /** `updatedAt` per item on the server; 1 if not set. */
     private val updatedAt = ConcurrentHashMap<String, Long>()
@@ -293,6 +300,28 @@ class BookLibrariesSyncTest {
         assertEquals(590_000L, dao.progress(book)?.positionMs)
     }
 
+    @Test
+    fun `pushes of one book reach the server in the order they were made`() = runBlocking {
+        val book = offlineState()
+        val slow = CountDownLatch(1)
+        progressGate.set(slow)
+
+        // The pause state hangs on the way; meanwhile the book plays on and its next state goes out (the player sends beside its saves).
+        val first = async(Dispatchers.IO) { progressSync.push(book) }
+        withTimeout(5_000) { while (progressGate.get() != null) delay(10) }
+        Thread.sleep(5)
+        progressSync.store(book, 400_000, 600_000, finished = false)
+        val second = async(Dispatchers.IO) { progressSync.push(book) }
+        delay(300)
+        slow.countDown()
+        first.await()
+        second.await()
+
+        assertEquals(400.0, sentPositions.last(), 0.0)
+        assertEquals(400.0, serverPosition.get(), 0.0)
+        assertEquals(false, dao.progress(book)?.dirty)
+    }
+
     /** Five minutes of "Crime" listened here offline, not reported yet. */
     private suspend fun offlineState(): Long {
         val id = connect()
@@ -523,6 +552,7 @@ class BookLibrariesSyncTest {
                 path == "/api/me" -> json("""{"id":"user-1","mediaProgress":[],"bookmarks":[]}""")
                 path == "/api/session/local" -> json("{}")
                 path == "/api/me/progress/li_1" && request.method == "PATCH" -> {
+                    progressGate.getAndSet(null)?.await(10, TimeUnit.SECONDS)
                     val body = request.body?.utf8().orEmpty()
                     Regex(""""currentTime":([0-9.]+)""").find(body)?.groupValues?.get(1)?.toDouble()?.let {
                         sentPositions += it
