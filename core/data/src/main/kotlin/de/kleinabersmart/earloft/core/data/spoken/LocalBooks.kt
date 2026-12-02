@@ -122,9 +122,8 @@ class LocalBooks internal constructor(
         sync()
     }
 
-    /** Stores [book]; @return how many disc books it took over as a new book ([adoptDiscBooks]). */
+    /** Stores [book]; @return how many disc books it took over ([adoptDiscBooks]). */
     private suspend fun store(book: LocalBook, details: LocalBookDetails, generation: Long): Int {
-        val isNew = dao.bookByRemote(LOCAL_BOOK_SERVER_ID, book.key) == null
         val bookId = dao.upsertBook(
             BookEntity(
                 serverId = LOCAL_BOOK_SERVER_ID,
@@ -159,7 +158,6 @@ class LocalBooks internal constructor(
         dao.replaceDetails(bookId, tracks, chapters)
         // The cover is in the file or the folder; if something changed, the cached one is no longer valid.
         covers.invalidate(bookId)
-        if (!isNew) return 0
         val adopted = dao.adoptDiscBooks(bookId, book.key, tracks, details.durationMs)
         if (adopted > 0) Log.i(TAG, "Book ${book.key} took over $adopted disc books")
         return adopted

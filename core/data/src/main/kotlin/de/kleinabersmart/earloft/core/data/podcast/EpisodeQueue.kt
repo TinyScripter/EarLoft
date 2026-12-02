@@ -152,6 +152,17 @@ class EpisodeQueue @Inject constructor(
     /** Appends the episode at the end (if it is already in the fixed order, it stays in its place). */
     suspend fun append(bookId: Long) = edit(bookId) { key, order -> if (key in order) order else order + key }
 
+    /**
+     * Gives up the place of an episode or book that is finished: it is not in the row, and "Add to queue" must put it at the end,
+     * not back where it once was (review6 X48). Call this before it counts as open again.
+     */
+    suspend fun dropIfFinished(bookId: Long) {
+        if (bookDao.progress(bookId)?.finished != true) return
+        val key = keysOf(listOf(bookId))[bookId] ?: return
+        migrateLegacyIds()
+        context.episodeQueueDataStore.edit { prefs -> prefs.write(KEY_ORDER, prefs.read(KEY_ORDER) - key) }
+    }
+
     /** Sets the entire order (editing the queue); the episodes in it are no longer hidden. */
     suspend fun setOrder(bookIds: List<Long>) {
         val keys = keysOf(bookIds)
@@ -233,11 +244,16 @@ class EpisodeQueue @Inject constructor(
         update { order -> change(key, order) }
     }
 
-    /** Changes the order; the episodes in it are no longer hidden afterwards. */
+    /**
+     * Changes the order; the episodes in it are no longer hidden afterwards. Finished ones lose their place first: they are not in
+     * the row anyway, and otherwise the list would hold every episode and book ever started (review6 X48). Entries whose episode is
+     * not here (yet) stay.
+     */
     private suspend fun update(change: (List<String>) -> List<String>) {
         migrateLegacyIds()
+        val finished = keysOf(bookDao.finishedBookIds()).values.toSet()
         context.episodeQueueDataStore.edit { prefs ->
-            prefs.write(KEY_ORDER, change(prefs.read(KEY_ORDER)))
+            prefs.write(KEY_ORDER, change(prefs.read(KEY_ORDER).filter { it !in finished }))
             // The changed episode is now back in the row; all others keep their state.
             val keys = prefs.read(KEY_ORDER).toSet()
             prefs.write(KEY_HIDDEN, prefs.read(KEY_HIDDEN).filter { it !in keys })

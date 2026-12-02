@@ -128,19 +128,21 @@ class AudiobookshelfServers @Inject constructor(
 
     /** All enabled servers whose key can be read. */
     suspend fun all(): List<AbsServer> {
-        ensureLoaded()
-        return bookDao.servers().filter { it.enabled }.mapNotNull { registry[it.serverId] }
+        val enabled = bookDao.servers().filter { it.enabled }.map { it.serverId }
+        ensureKnows(enabled)
+        return enabled.mapNotNull { registry[it] }
     }
 
     suspend fun server(serverId: String): AbsServer? {
-        ensureLoaded()
+        ensureKnows(listOf(serverId))
         return registry[serverId]
     }
 
     /** Like [all], but also disabled servers, as with [server]. */
     suspend fun allIncludingDisabled(): List<AbsServer> {
-        ensureLoaded()
-        return bookDao.servers().mapNotNull { registry[it.serverId] }
+        val ids = bookDao.servers().map { it.serverId }
+        ensureKnows(ids)
+        return ids.mapNotNull { registry[it] }
     }
 
     suspend fun add(name: String, baseUrlInput: String, apiKey: String): AddServerResult =
@@ -378,6 +380,20 @@ class AudiobookshelfServers @Inject constructor(
     private suspend fun register(serverId: String, baseUrl: String, key: String) {
         ensureLoaded()
         AbsServer.normalizeBaseUrl(baseUrl)?.let { registry.register(AbsServer(serverId, it, key)) }
+    }
+
+    /**
+     * [ensureLoaded] loads once per process. A server that entered the database afterwards without going through this class (restored
+     * into a main database created anew while the app ran) is loaded when it is asked for (review6 X51): otherwise it would stay
+     * unusable, without sync, streaming or a hint, until the process ends.
+     */
+    private suspend fun ensureKnows(serverIds: Collection<String>) {
+        ensureLoaded()
+        serverIds.filter { registry[it] == null }.forEach { serverId ->
+            val entity = bookDao.server(serverId) ?: return@forEach
+            val key = secretStore.get(tokenKey(serverId)) ?: return@forEach
+            AbsServer.normalizeBaseUrl(entity.baseUrl)?.let { registry.register(AbsServer(serverId, it, key)) }
+        }
     }
 
     private suspend fun ensureLoaded() {

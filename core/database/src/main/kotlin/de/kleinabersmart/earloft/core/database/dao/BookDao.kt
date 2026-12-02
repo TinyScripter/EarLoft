@@ -402,6 +402,10 @@ abstract class BookDao {
     @Query("SELECT * FROM book_progress WHERE bookId = :bookId")
     abstract suspend fun progress(bookId: Long): BookProgressEntity?
 
+    /** Books and episodes that are finished. */
+    @Query("SELECT bookId FROM book_progress WHERE finished = 1")
+    abstract suspend fun finishedBookIds(): List<Long>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun upsertProgress(progress: BookProgressEntity)
 

@@ -1058,8 +1058,18 @@ class PodcastRepository @Inject constructor(
      * ID are then not followed up here (that takes the lock of the backup, never do that inside a transaction, review4 T1) but
      * added to [renames] for the caller to pass to [PodcastSourceSwitch.episodesRenamed] after the commit.
      */
-    internal suspend fun applyLocked(feed: PodcastFeedEntity, fetched: FeedFetch.Fetched, renames: MutableList<FeedRenames>): RefreshResult =
-        apply(feed, fetched, renames = renames).also { _refreshed.tryEmit(feed.feedId) }
+    internal suspend fun applyLocked(
+        feed: PodcastFeedEntity,
+        fetched: FeedFetch.Fetched,
+        renames: MutableList<FeedRenames>,
+        queued: List<String>,
+    ): RefreshResult = apply(feed, fetched, renames = renames, queuedEpisodes = queued).also { _refreshed.tryEmit(feed.feedId) }
+
+    /**
+     * The episodes of [feedId] in the queue: they stay even if the feed no longer lists them; the order lives outside the database.
+     * Not inside a transaction: the queue takes a lock of its own (review6 X53).
+     */
+    internal suspend fun queuedEpisodes(feedId: String): List<String> = queue.queuedRemoteIds(feedId).take(MAX_ARGS)
 
     /**
      * In one transaction: an ARD show brings hundreds of episodes; written individually, each episode was its own commit and
@@ -1070,9 +1080,9 @@ class PodcastRepository @Inject constructor(
         fetched: FeedFetch.Fetched,
         create: Boolean = false,
         renames: MutableList<FeedRenames>? = null,
+        queuedEpisodes: List<String>? = null,
     ): RefreshResult {
-        // Queued episodes stay even if the feed no longer lists them; the order lives outside the database.
-        val queued = queue.queuedRemoteIds(feed.feedId).take(MAX_ARGS)
+        val queued = queuedEpisodes ?: queuedEpisodes(feed.feedId)
         val renamed = mutableMapOf<String, String>()
         var url = feed.url
         val result = database.withTransaction {

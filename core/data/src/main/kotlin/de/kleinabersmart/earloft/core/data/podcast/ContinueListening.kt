@@ -71,6 +71,8 @@ class ContinueListening @Inject constructor(
 
     /** "Add to queue": at the very end of the row. */
     suspend fun append(bookId: Long) {
+        // A finished episode goes to the end, not back to the place it once had (review6 X48).
+        queue.dropIfFinished(bookId)
         podcasts.reopenIfFinished(bookId)
         queue.append(bookId)
     }

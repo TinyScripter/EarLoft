@@ -69,6 +69,27 @@ class DiscBookAdoptionTest {
     }
 
     @Test
+    fun `a book that was there before takes over the discs, its own newer progress stays`() = runTest {
+        // review6 X50: "Novel/00 Intro.mp3" was a book of its own before the discs beside it became part of it.
+        val (cd1, _) = book("Audiobooks/Novel/CD 1/", "u1" to 3_000L)
+        dao.upsertProgress(BookProgressEntity(cd1, 1_000, 3_000, updatedAt = 10))
+        dao.insertBookmark(BookmarkEntity(bookId = cd1, positionMs = 2_000, title = "One", createdAt = 1, updatedAt = 1))
+        val (merged, tracks) = book("Audiobooks/Novel/", "u0" to 500L, "u1" to 3_000L)
+        dao.upsertProgress(BookProgressEntity(merged, 200, 3_500, updatedAt = 20))
+
+        assertEquals(1, dao.adoptDiscBooks(merged, "Audiobooks/Novel/", tracks, 3_500))
+        assertEquals(200L, dao.progress(merged)!!.positionMs)
+
+        // The disc's progress is newer: taken over, and only once.
+        dao.upsertProgress(BookProgressEntity(cd1, 1_000, 3_000, updatedAt = 30))
+        dao.adoptDiscBooks(merged, "Audiobooks/Novel/", tracks, 3_500)
+        dao.adoptDiscBooks(merged, "Audiobooks/Novel/", tracks, 3_500)
+
+        assertEquals(1_500L, dao.progress(merged)!!.positionMs)
+        assertEquals(listOf(2_500L), dao.bookmarksOf(listOf(merged)).map { it.positionMs })
+    }
+
+    @Test
     fun `a finished first disc continues at the start of the next one`() = runTest {
         val (cd1, _) = book("Audiobooks/Novel/CD 1/", "u1" to 3_000L)
         book("Audiobooks/Novel/CD 2/", "u2" to 4_000L)

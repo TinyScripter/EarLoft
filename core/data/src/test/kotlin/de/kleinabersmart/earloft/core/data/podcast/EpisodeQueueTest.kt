@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
+import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.model.BookKind
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -35,12 +36,43 @@ class EpisodeQueueTest {
         BookEntity(serverId = "feed-1", kind = BookKind.EPISODE, remoteId = guid, title = guid, normTitle = guid, author = "", durationMs = 1_000),
     )
 
+    private suspend fun finish(bookId: Long, finished: Boolean) = db.bookDao().upsertProgress(
+        BookProgressEntity(bookId, positionMs = 1_000, durationMs = 1_000, finished = finished, updatedAt = 1),
+    )
+
+    @Test
+    fun `finished episodes lose their place, so the list does not grow and appending puts them at the end`() = runTest {
+        val a = episode(db, "done-a")
+        val b = episode(db, "done-b")
+        val c = episode(db, "done-c")
+        val queue = EpisodeQueue(context, db.bookDao())
+        queue.replaceStoredLists(QueueLists())
+        queue.append(a)
+        queue.append(b)
+        queue.append(c)
+
+        // Any change of the order drops what is finished.
+        finish(a, finished = true)
+        queue.moveToFront(c)
+        assertEquals(2, queue.storedLists().order.size)
+        assertEquals(listOf(c, b), queue.order.first())
+
+        // "Add to queue" for a finished one that still has a place: to the end (review6 X48).
+        finish(c, finished = true)
+        queue.dropIfFinished(c)
+        finish(c, finished = false)
+        queue.append(c)
+        assertEquals(listOf(b, c), queue.order.first())
+    }
+
     @Test
     fun `order and hidden episodes survive new book ids`() = runTest {
         val a = episode(db, "a")
         val b = episode(db, "b,with comma")
         val c = episode(db, "c")
         val queue = EpisodeQueue(context, db.bookDao())
+        // The store is one file for the whole test process.
+        queue.replaceStoredLists(QueueLists())
         queue.append(a)
         queue.moveToFront(b)
         queue.remove(c)

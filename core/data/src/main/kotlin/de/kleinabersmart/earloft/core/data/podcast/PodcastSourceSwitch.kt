@@ -124,6 +124,8 @@ class PodcastSourceSwitch @Inject constructor(
             val feed = podcastDao.feed(plan.feedId)
             val taken = podcastDao.feedByUrl(plan.newUrl)?.let { it.feedId != plan.feedId } ?: false
             if (feed == null || feed.url != plan.oldUrl || taken) return@withFeedLock false
+            // Read before the transaction: the queue has its own lock (review6 X53). The new IDs are kept by the feed anyway.
+            val queued = podcasts.queuedEpisodes(plan.feedId)
             database.withTransaction {
                 // In two steps: the new ID of one episode can be the old one of another.
                 renamed.keys.forEach { podcastDao.setRemoteId(it, TEMP_PREFIX + it) }
@@ -139,7 +141,7 @@ class PodcastSourceSwitch @Inject constructor(
                 )
                 val moved = feed.copy(url = plan.newUrl, etag = null, lastModified = null)
                 podcastDao.upsertFeed(moved)
-                podcasts.applyLocked(moved, plan.fetched, adoptedRenames)
+                podcasts.applyLocked(moved, plan.fetched, adoptedRenames, queued)
             }
             true
         }
