@@ -28,6 +28,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import de.kleinabersmart.earloft.R
@@ -103,8 +106,10 @@ fun SleepTimerSheet(
 private fun CustomDuration(onStart: (minutes: Int) -> Unit) {
     var minutes by remember { mutableFloatStateOf(CUSTOM_DEFAULT_MINUTES.toFloat()) }
     val step = SleepTimer.STEP_MINUTES
+    val customLabel = stringResource(R.string.sleep_timer_custom)
+    val minutesLabel = pluralStringResource(R.plurals.sleep_timer_minutes, minutes.roundToInt(), minutes.roundToInt())
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
-        Text(stringResource(R.string.sleep_timer_custom), style = MaterialTheme.typography.labelLarge)
+        Text(customLabel, style = MaterialTheme.typography.labelLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Slider(
                 value = minutes,
@@ -112,9 +117,13 @@ private fun CustomDuration(onStart: (minutes: Int) -> Unit) {
                 onValueChange = { minutes = (it / step).roundToInt() * step.toFloat() },
                 valueRange = step.toFloat()..SleepTimer.MAX_MINUTES.toFloat(),
                 steps = SleepTimer.MAX_MINUTES / step - 2,
-                modifier = Modifier.weight(1f),
+                // Read out as minutes, not as a percentage (review6 X41).
+                modifier = Modifier.weight(1f).semantics {
+                    contentDescription = customLabel
+                    stateDescription = minutesLabel
+                },
             )
-            Text(pluralStringResource(R.plurals.sleep_timer_minutes, minutes.roundToInt(), minutes.roundToInt()))
+            Text(minutesLabel)
         }
         Button(onClick = { onStart(minutes.roundToInt()) }, modifier = Modifier.align(Alignment.End)) {
             Text(stringResource(R.string.sleep_timer_start))

@@ -67,7 +67,7 @@ fun MiniPlayer(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .clickable(onClickLabel = stringResource(R.string.mini_player_open), onClick = onClick),
     ) {
         Column {
             LinearProgressIndicator(

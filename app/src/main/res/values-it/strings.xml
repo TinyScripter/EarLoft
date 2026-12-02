@@ -108,6 +108,7 @@
     <!-- Player -->
     <string name="player_queue">Coda</string>
     <string name="mini_player_hide">Nascondi mini player</string>
+    <string name="mini_player_open">Apri il lettore</string>
     <string name="mini_player_hidden">Mini player nascosto. Ricompare quando inizia la riproduzione.</string>
     <string name="action_undo">Annulla</string>
     <string name="duration_hours_minutes">%1$d\u00A0h\u00A0%2$d\u00A0min</string>

@@ -103,6 +103,7 @@
     <!-- Player -->
     <string name="player_queue">Kø</string>
     <string name="mini_player_hide">Skjul miniafspiller</string>
+    <string name="mini_player_open">Åbn afspiller</string>
     <string name="mini_player_hidden">Miniafspilleren er skjult. Den vender tilbage, når afspilningen starter.</string>
     <string name="action_undo">Fortryd</string>
     <string name="duration_hours_minutes">%1$d\u00A0h\u00A0%2$d\u00A0min</string>

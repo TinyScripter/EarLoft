@@ -103,6 +103,7 @@
     <!-- Player -->
     <string name="player_queue">Jono</string>
     <string name="mini_player_hide">Piilota minisoitin</string>
+    <string name="mini_player_open">Avaa soitin</string>
     <string name="mini_player_hidden">Minisoitin piilotettu. Se palaa, kun toisto alkaa.</string>
     <string name="action_undo">Kumoa</string>
     <string name="duration_hours_minutes">%1$d\u00A0t\u00A0%2$d\u00A0min</string>

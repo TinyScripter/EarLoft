@@ -111,6 +111,20 @@ internal class SpokenAwarePlayer(player: Player) : ForwardingPlayer(player) {
 
     override fun getSeekForwardIncrement(): Long = currentSteps?.forwardMs ?: super.getSeekForwardIncrement()
 
+    /**
+     * Media3 calls this to play on after the end ("Play" in the app, headset button, notification, Auto). For a book of several files
+     * that is its last file, whose end is where it is: it would play the last minutes again and lift "finished". A finished book
+     * begins from the start, as from the book page (concept 12.3, review6 X39). Episodes and music keep what Media3 does.
+     */
+    override fun seekToDefaultPosition() {
+        val item = currentMediaItem
+        if (playbackState == Player.STATE_ENDED && item != null && item.isSpoken && !item.isEpisode) {
+            seekTo(0, 0L)
+        } else {
+            super.seekToDefaultPosition()
+        }
+    }
+
     override fun seekBack() {
         currentSteps?.let { seekByMs(-it.backMs) } ?: super.seekBack()
     }

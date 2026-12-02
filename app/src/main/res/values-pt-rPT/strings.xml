@@ -108,6 +108,7 @@
     <!-- Player -->
     <string name="player_queue">Fila</string>
     <string name="mini_player_hide">Ocultar minileitor</string>
+    <string name="mini_player_open">Abrir o leitor</string>
     <string name="mini_player_hidden">Minileitor oculto. Volta a aparecer quando a reprodução começar.</string>
     <string name="action_undo">Anular</string>
     <string name="duration_hours_minutes">%1$d\u00A0h\u00A0%2$d\u00A0min</string>

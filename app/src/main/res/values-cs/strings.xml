@@ -113,6 +113,7 @@
     <!-- Player -->
     <string name="player_queue">Fronta</string>
     <string name="mini_player_hide">Skrýt minipřehrávač</string>
+    <string name="mini_player_open">Otevřít přehrávač</string>
     <string name="mini_player_hidden">Minipřehrávač je skrytý. Znovu se objeví, jakmile začne přehrávání.</string>
     <string name="action_undo">Vrátit zpět</string>
     <string name="duration_hours_minutes">%1$d\u00A0h\u00A0%2$d\u00A0min</string>

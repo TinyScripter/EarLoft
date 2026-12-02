@@ -724,7 +724,10 @@ private fun BookProgress(
     val base = dragging()?.toLong() ?: played
     val chapter = timeline?.chapterAt(base)
     val shown = chapterDragging?.let { (chapter?.startMs ?: 0) + it.toLong() } ?: base
-    val remainingTotal = timeline?.remainingBookMs(shown, speed) ?: ((durationMs - shown).coerceAtLeast(0) / speed).toLong()
+    // An episode whose feed gave no length has a timeline of length 0 until the player knows it: [durationMs] is that value then
+    // (review6 X40, otherwise "-0:00").
+    val remainingTotal = timeline?.takeIf { it.durationMs > 0 }?.remainingBookMs(shown, speed)
+        ?: ((durationMs - shown).coerceAtLeast(0) / speed).toLong()
 
     val positionLabel = stringResource(if (episode) R.string.spoken_position_episode else R.string.spoken_position)
     val positionState = stringResource(R.string.spoken_position_state, formatClock(shown), formatClock(durationMs))
@@ -1108,7 +1111,7 @@ fun SpokenMiniPlayer(
     val fraction by rememberPlaybackPosition(state.isPlaying, positionJumps, entry, refreshKey) { (fractionProvider() * 1000).toLong() }
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.mini_player_open), onClick = onClick),
     ) {
         Column {
             LinearProgressIndicator(

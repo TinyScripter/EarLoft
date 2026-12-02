@@ -108,6 +108,7 @@
     <!-- Player -->
     <string name="player_queue">File d’attente</string>
     <string name="mini_player_hide">Masquer le mini-lecteur</string>
+    <string name="mini_player_open">Ouvrir le lecteur</string>
     <string name="mini_player_hidden">Mini-lecteur masqué. Il réapparaît à la prochaine lecture.</string>
     <string name="action_undo">Annuler</string>
     <string name="duration_hours_minutes">%1$d\u00A0h\u00A0%2$d\u00A0min</string>

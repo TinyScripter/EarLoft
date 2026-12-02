@@ -39,6 +39,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Devices
@@ -66,6 +67,7 @@ import de.kleinabersmart.earloft.ui.components.MixMenuItem
 import de.kleinabersmart.earloft.core.data.mix.MixSeed
 import de.kleinabersmart.earloft.ui.components.ShareButton
 import de.kleinabersmart.earloft.core.data.share.ShareTarget
+import de.kleinabersmart.earloft.ui.components.LocalCollectionFavorites
 import de.kleinabersmart.earloft.ui.components.TwoColumnMinWidth
 import de.kleinabersmart.earloft.ui.components.formatDuration
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
@@ -81,6 +83,11 @@ fun NowPlayingScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isFavorite by viewModel.isCurrentFavorite.collectAsStateWithLifecycle()
+    // Like in the lists: removing the heart offers "Undo" and only takes effect (with the automatic downloads) when the snackbar is
+    // over; until then the heart shows as removed (review6 X42, review5 8.12).
+    val collectionFavorites = LocalCollectionFavorites.current
+    val current = state.current
+    val removing = current != null && collectionFavorites?.isSongRemovalPending(current.songId) == true
     // Read only in the leaves (slider, time, lyrics) so the whole screen isn't recomposed every 250 ms.
     val position = rememberPlaybackPosition(state.isPlaying, viewModel.positionJumps, state.current) { viewModel.currentPositionMs }
     val lyricsVisible by viewModel.lyricsVisible.collectAsStateWithLifecycle()
@@ -92,7 +99,7 @@ fun NowPlayingScreen(
         Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             NowPlayingContent(
                 state = state,
-                isFavorite = isFavorite,
+                isFavorite = isFavorite && !removing,
                 positionMs = { position.value },
                 lyricsVisible = lyricsVisible,
                 lyrics = lyrics,
@@ -106,7 +113,14 @@ fun NowPlayingScreen(
                 onSeek = viewModel::seekTo,
                 onToggleShuffle = viewModel::toggleShuffle,
                 onCycleRepeat = viewModel::cycleRepeatMode,
-                onToggleFavorite = viewModel::toggleFavorite,
+                onToggleFavorite = {
+                    when {
+                        current == null -> Unit
+                        removing -> collectionFavorites.keepSongFavorite(current.songId)
+                        isFavorite && collectionFavorites != null -> collectionFavorites.removeSongFavorite(current.songId, current.title)
+                        else -> viewModel.toggleFavorite()
+                    }
+                },
                 sleepTimerRemainingMs = sleepTimerRemainingMs,
                 sleepTimerToEnd = sleepTimerToEnd,
                 onStartSleepTimer = viewModel::startSleepTimer,
@@ -519,6 +533,9 @@ private fun SeekBar(durationMs: Long, positionMs: () -> Long, onSeek: (Long) -> 
     val position = positionMs()
     val fraction = dragFraction ?: if (durationMs > 0) (position.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
     val seekLabel = stringResource(R.string.player_seek)
+    val shownMs = dragFraction?.let { (it * durationMs).toLong() } ?: position
+    // Read out as time, not as the percentage of the slider (review6 X41), like in the book player.
+    val seekState = stringResource(R.string.spoken_position_state, formatDuration(shownMs), formatDuration(durationMs))
 
     Column(Modifier.fillMaxWidth()) {
         Slider(
@@ -529,10 +546,12 @@ private fun SeekBar(durationMs: Long, positionMs: () -> Long, onSeek: (Long) -> 
                 dragFraction = null
             },
             enabled = durationMs > 0,
-            modifier = Modifier.semantics { contentDescription = seekLabel },
+            modifier = Modifier.semantics {
+                contentDescription = seekLabel
+                stateDescription = seekState
+            },
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            val shownMs = dragFraction?.let { (it * durationMs).toLong() } ?: position
             Text(formatDuration(shownMs), style = MaterialTheme.typography.labelSmall)
             Text(formatDuration(durationMs), style = MaterialTheme.typography.labelSmall)
         }

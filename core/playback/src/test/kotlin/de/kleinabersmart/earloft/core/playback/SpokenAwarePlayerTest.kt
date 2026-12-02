@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.core.playback
 
 import android.os.Looper
 import androidx.annotation.OptIn
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -127,10 +128,65 @@ class SpokenAwarePlayerTest {
         assertEquals("Queen", player.mediaMetadata.artist.toString())
     }
 
+    @Test
+    fun `play after the end of a book of several files begins with its first file`() {
+        val files = (0..2).map { item("book:1/$it", MediaMetadata.MEDIA_TYPE_AUDIO_BOOK_CHAPTER) }
+        val fake = EndedQueuePlayer(files)
+        val player = SpokenAwarePlayer(fake)
+
+        player.seekToDefaultPosition()
+
+        assertEquals(0, fake.index)
+        assertEquals(0L, fake.positionMs)
+    }
+
+    @Test
+    fun `play after the end of an episode or a song seeks to the default position of the current item`() {
+        val episodes = (0..2).map { item("book:$it/0", MediaMetadata.MEDIA_TYPE_PODCAST_EPISODE) }
+        val songs = (0..2).map { item("song:$it", MediaMetadata.MEDIA_TYPE_MUSIC) }
+
+        for (queue in listOf(episodes, songs)) {
+            val fake = EndedQueuePlayer(queue)
+            SpokenAwarePlayer(fake).seekToDefaultPosition()
+            assertEquals(2, fake.index)
+        }
+    }
+
+    @Test
+    fun `a book that has not ended keeps its position when the default position is asked for`() {
+        val files = (0..2).map { item("book:1/$it", MediaMetadata.MEDIA_TYPE_AUDIO_BOOK_CHAPTER) }
+        val fake = EndedQueuePlayer(files, state = Player.STATE_READY)
+
+        SpokenAwarePlayer(fake).seekToDefaultPosition()
+
+        assertEquals(2, fake.index)
+    }
+
     private fun item(mediaId: String, mediaType: Int, artist: String? = null) = MediaItem.Builder()
         .setMediaId(mediaId)
         .setMediaMetadata(MediaMetadata.Builder().setMediaType(mediaType).setArtist(artist).build())
         .build()
+
+    /** A queue whose last item is current, by default at its end ([state] ended); seeking sets item and position. */
+    private class EndedQueuePlayer(private val items: List<MediaItem>, private val state: Int = Player.STATE_ENDED) :
+        SimpleBasePlayer(Looper.getMainLooper()) {
+        var index = items.lastIndex
+        var positionMs = FakePlayer.DURATION_MS
+
+        override fun getState(): State = State.Builder()
+            .setAvailableCommands(Player.Commands.Builder().addAllCommands().build())
+            .setPlaylist(items.map { MediaItemData.Builder(it.mediaId).setMediaItem(it).setDurationUs(FakePlayer.DURATION_MS * 1000).build() })
+            .setCurrentMediaItemIndex(index)
+            .setPlaybackState(state)
+            .setContentPositionMs(positionMs)
+            .build()
+
+        override fun handleSeek(mediaItemIndex: Int, positionMs: Long, seekCommand: Int): ListenableFuture<*> {
+            index = mediaItemIndex
+            this.positionMs = if (positionMs == C.TIME_UNSET) 0L else positionMs
+            return Futures.immediateVoidFuture()
+        }
+    }
 
     /** An item of ten minutes; seeking only sets the position. */
     private class FakePlayer(private val item: MediaItem, private var positionMs: Long) : SimpleBasePlayer(Looper.getMainLooper()) {
