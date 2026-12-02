@@ -16,6 +16,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.wear.ambient.AmbientLifecycleObserver
+import androidx.lifecycle.lifecycleScope
+import de.kleinabersmart.earloft.core.wearsync.WearDownloadError
+import de.kleinabersmart.earloft.wear.download.LocalNetwork
+import de.kleinabersmart.earloft.wear.download.WatchState
+import de.kleinabersmart.earloft.wear.download.WearDownloadScheduler
+import kotlinx.coroutines.launch
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -66,6 +72,8 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @Inject lateinit var listCovers: ListCovers
+    @Inject lateinit var watchState: WatchState
+    @Inject lateinit var downloadScheduler: WearDownloadScheduler
 
     /**
      * Screen the launch intent should open directly: the now playing view (chip of the running music on the
@@ -96,6 +104,21 @@ class MainActivity : ComponentActivity() {
                 WearApp(openRoute = openRoute, onRouteOpened = { openRoute = null })
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        resumeHomeNetworkDownloads()
+    }
+
+    /**
+     * Downloads that waited for the home network start as soon as it is allowed: in the dialog at the start, on the storage
+     * screen or in the settings of the app. Before, only the next sync of the phone started them (review6 XN13).
+     */
+    private fun resumeHomeNetworkDownloads() {
+        if (watchState.lastError.value != WearDownloadError.LOCAL_NETWORK_DENIED || !LocalNetwork.isGranted(this)) return
+        watchState.setLastError(null)
+        lifecycleScope.launch { downloadScheduler.enqueue(replace = true) }
     }
 
     override fun onNewIntent(intent: Intent) {
