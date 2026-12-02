@@ -474,12 +474,15 @@ abstract class LibraryDao {
 
     /**
      * The albums played most often since [since] (at least [minPlays] counted plays), on a tie the most recently
-     * played first. `songCount` counts the visible songs of the album (as on the album page), not the plays.
+     * played first. `songCount` and `addedAt` cover all visible songs of the album (as on the album page), not only the played ones.
      */
     @Query(
         """
         SELECT a.albumId, a.title, a.albumArtistDisplay, a.year,
-               (SELECT COUNT(*) FROM songs s WHERE s.albumId = a.albumId AND $SONG_VISIBLE) AS songCount
+               (SELECT COUNT(*) FROM songs s WHERE s.albumId = a.albumId AND $SONG_VISIBLE) AS songCount,
+               a.seedColor,
+               (SELECT MAX(s.dateAdded) FROM songs s WHERE s.albumId = a.albumId AND $SONG_VISIBLE) AS addedAt,
+               NULL AS lastPlayedAt
         FROM albums a
         JOIN songs s ON s.albumId = a.albumId AND $SONG_VISIBLE
         JOIN play_events pe ON pe.songId = s.songId AND pe.playedAt >= :since

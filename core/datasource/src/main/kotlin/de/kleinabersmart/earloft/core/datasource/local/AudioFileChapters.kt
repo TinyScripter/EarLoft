@@ -17,7 +17,7 @@ import javax.inject.Singleton
  * text track). For downloaded episodes whose feed names no chapters; the same readers as for files from "Podcasts".
  */
 @Singleton
-class AudioFileChapters @Inject constructor(@param:ApplicationContext context: Context) {
+class AudioFileChapters @Inject constructor(@ApplicationContext context: Context) {
     private val tagReader = LocalTagReader(context)
 
     /** Empty if the file has no chapters or isn't readable. [durationMs] bounds the last MP4 chapter. */

@@ -85,6 +85,7 @@ class PhoneRemote @Inject constructor(
      * report comes, the last one may be minutes old and its position must not be counted on (review5 P64). Ends with a report sampled
      * after the new subscription, or after [AWAIT_REPORT_MS] at the latest.
      */
+    @OptIn(ExperimentalCoroutinesApi::class)
     val awaitingReport: Flow<Boolean> = _awaitingReport
         .transformLatest { since ->
             emit(since != null)

@@ -292,6 +292,23 @@ class LibraryDaoTest {
     }
 
     @Test
+    fun `most played albums carry the seed color and the newest visible song`() = runTest {
+        sourceDao.upsert(SourceEntity(sourceId = LOCAL, type = SourceType.LOCAL, name = "Device"))
+        val takk = mergeDao.insertAlbum(album("Takk...", "Sigur Rós").copy(seedColor = 0x336699))
+        val played = insertSong(song(takk, "Glósóli", track = 2).copy(dateAdded = 100))
+        val unplayed = insertSong(song(takk, "Hoppípolla", track = 3).copy(dateAdded = 200))
+        mergeDao.insertSongSource(songSource(played, LOCAL, "1"))
+        mergeDao.insertSongSource(songSource(unplayed, LOCAL, "2"))
+        db.playbackDao().insertPlayEventIfSongExists(PlayEventEntity(songId = played, playedAt = 1_000, listenedMs = 1))
+
+        val row = libraryDao.observeMostPlayedAlbumRows(since = 0, minPlays = 1, limit = 10).first().single()
+
+        assertEquals(0x336699, row.seedColor)
+        assertEquals(200L, row.addedAt)
+        assertEquals(null, row.lastPlayedAt)
+    }
+
+    @Test
     fun `most played albums do not count songs of a switched off server`() = runTest {
         sourceDao.upsert(SourceEntity(sourceId = LOCAL, type = SourceType.LOCAL, name = "Device"))
         sourceDao.upsert(SourceEntity(sourceId = NAVIDROME, type = SourceType.SUBSONIC, name = "Navidrome", enabled = false))

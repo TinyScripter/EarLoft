@@ -40,11 +40,15 @@ data class TrialEpisodeRow(
 /** Episodes of active subscriptions: everything except trial and archived subscriptions (feeds without a row count as subscribed). */
 private const val NOT_TRIAL = "serverId NOT IN (SELECT feedId FROM podcast_feeds WHERE subscribed = 0 OR archived = 1)"
 
-/** Columns of the episode lists, **without description** (empty, see [PodcastDao.observeEpisodes]). */
+/**
+ * Columns of the episode lists: all of `books`, only **without description** (empty, see [PodcastDao.observeEpisodes]). Listed
+ * in full so that Room reports a new column that is missing here instead of quietly delivering `null`.
+ */
 private const val EPISODE_COLUMNS =
     "bookId, serverId, kind, remoteId, title, normTitle, author, narrator, series, '' AS description, durationMs, " +
-        "remoteUpdatedAt, addedAt, detailsLoaded, seenInGeneration, coverUrl, chaptersUrl, starredAt, season, episodeNumber, " +
-        "episodeType, transcriptUrl"
+        "remoteUpdatedAt, addedAt, detailsLoaded, seenInGeneration, coverUrl, chaptersUrl, webUrl, isbn, subtitle, " +
+        "publishedYear, publisher, language, chapterSource, starredAt, season, episodeNumber, episodeType, transcriptUrl, " +
+        "transcriptType, genres, libraryId, availableUntil"
 
 /**
  * Podcast subscriptions; their episodes are `books` rows with `kind = 'EPISODE'` and `serverId = feedId` (concept 12.1).
