@@ -425,6 +425,26 @@ internal fun restoredSource(source: String, deviceId: String): String {
     return if (device == deviceId) own else ListeningStatEntity.deviceSource(device)
 }
 
+/**
+ * Leaves out this device's own share as another device held it (`device:<this>`: counted and imported in one) where this device has
+ * numbers of its own for the same entry. Restored as `app` next to an `imported` row of the entry, the imported time counted twice
+ * and went out to the other devices so (review6 XN17); next to an `app` row it was skipped already.
+ */
+internal fun withoutOwnShareKnownHere(rows: List<ListeningStatEntity>, here: List<ListeningStatEntity>, deviceId: String): List<ListeningStatEntity> {
+    val share = ListeningStatEntity.deviceSource(deviceId)
+    val own = here.filter { it.source in OWN_SOURCES }.mapTo(HashSet()) { it.groupKey to it.itemKey }
+    return rows.filterNot { it.source == share && (it.groupKey to it.itemKey) in own }
+}
+
+/** Like [withoutOwnShareKnownHere], for the days. */
+internal fun withoutOwnShareDaysKnownHere(rows: List<ListeningDayEntity>, here: List<ListeningDayEntity>, deviceId: String): List<ListeningDayEntity> {
+    val share = ListeningStatEntity.deviceSource(deviceId)
+    val own = here.filter { it.source in OWN_SOURCES }.mapTo(HashSet()) { Triple(it.day, it.kind, it.groupKey) }
+    return rows.filterNot { it.source == share && Triple(it.day, it.kind, it.groupKey) in own }
+}
+
+private val OWN_SOURCES = setOf(ListeningStatEntity.SOURCE_APP, ListeningStatEntity.SOURCE_IMPORTED)
+
 /** [restoredSource] for all rows; what was counted and imported on another device becomes one share. */
 internal fun restoredStats(rows: List<ListeningStatEntity>, deviceId: String): List<ListeningStatEntity> = rows
     .map { it.copy(source = restoredSource(it.source, deviceId)) }

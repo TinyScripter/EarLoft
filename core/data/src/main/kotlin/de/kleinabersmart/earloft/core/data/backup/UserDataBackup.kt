@@ -758,8 +758,9 @@ class UserDataBackup @Inject constructor(
             saved.podcasts.values.forEach {
                 if (podcastDao.feed(it.feedId) == null && podcastDao.feedByUrl(it.url) == null) podcastDao.upsertFeed(it.toMain())
             }
-            val stats = restoredStats(saved.listeningStats.values.map { it.toMain() }, identity.deviceId)
-            val days = restoredDays(saved.listeningDays.values.map { it.toMain() }, identity.deviceId)
+            val deviceId = identity.deviceId
+            val stats = restoredStats(withoutOwnShareKnownHere(saved.listeningStats.values.map { it.toMain() }, statsDao.all(), deviceId), deviceId)
+            val days = restoredDays(withoutOwnShareDaysKnownHere(saved.listeningDays.values.map { it.toMain() }, statsDao.allDays(), deviceId), deviceId)
             if (mergeBookStats) {
                 // Book statistics of a foreign device are attached to the local server and may overlap with local ones (review3 Q15).
                 val (books, others) = stats.partition { it.kind == BookKind.BOOK }

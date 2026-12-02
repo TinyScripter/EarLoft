@@ -3,6 +3,8 @@ package de.kleinabersmart.earloft.core.data.devicesync
 import de.kleinabersmart.earloft.core.data.backup.backedUpSource
 import de.kleinabersmart.earloft.core.data.backup.restoredDays
 import de.kleinabersmart.earloft.core.data.backup.restoredStats
+import de.kleinabersmart.earloft.core.data.backup.withoutOwnShareDaysKnownHere
+import de.kleinabersmart.earloft.core.data.backup.withoutOwnShareKnownHere
 import de.kleinabersmart.earloft.core.database.entity.ListeningDayEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.model.BookKind
@@ -105,5 +107,25 @@ class ListeningSharesTest {
         )
         assertEquals(ListeningStatEntity.SOURCE_APP, restoredDays(days, "phone").single().source)
         assertEquals(setOf("phone", "tablet"), listeningShares(restored, restoredDays(days, "phone"), "phone").map { it.deviceId }.toSet())
+    }
+
+    @Test
+    fun `this device's own share from another device's backup does not add to what was imported here`() {
+        // The tablet's copy of the phone's share holds the imported time too; the phone has the entry and the day only as imported.
+        val backupOfTablet = listOf(
+            stat("https://a.org/feed", "g1", 1_500, 10, source = ListeningStatEntity.deviceSource("phone")),
+            stat("https://a.org/feed", "g2", 700, 5, source = ListeningStatEntity.deviceSource("phone")),
+        )
+        val here = listOf(stat("https://a.org/feed", "g1", 1_500, 10, source = ListeningStatEntity.SOURCE_IMPORTED))
+        val days = listOf(ListeningDayEntity(100, BookKind.EPISODE, "https://a.org/feed", 1_500, 0, ListeningStatEntity.deviceSource("phone")))
+        val daysHere = listOf(ListeningDayEntity(100, BookKind.EPISODE, "https://a.org/feed", 1_500, 0, ListeningStatEntity.SOURCE_IMPORTED))
+
+        val restored = restoredStats(withoutOwnShareKnownHere(backupOfTablet, here, "phone"), "phone")
+
+        assertEquals(listOf("g2"), restored.map { it.itemKey })
+        assertEquals(emptyList<ListeningDayEntity>(), withoutOwnShareDaysKnownHere(days, daysHere, "phone"))
+        // Another device's share stays whatever this one has.
+        val tablet = listOf(stat("https://a.org/feed", "g1", 900, 10, source = ListeningStatEntity.deviceSource("tablet")))
+        assertEquals(tablet, withoutOwnShareKnownHere(tablet, here, "phone"))
     }
 }
