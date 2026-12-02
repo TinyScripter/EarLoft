@@ -159,6 +159,9 @@ class UserDataBackup @Inject constructor(
     /** Mirroring and applying read and write the same rows. */
     private val mutex = Mutex()
 
+    /** The file of [GONE_BASELINES] ([missingConfirmed]). */
+    private val baselinesLock = Mutex()
+
     /** Counts the applies that brought restored rows into the main database; they wake the mirroring ([awaitNextMirror]). */
     private val applyRounds = MutableStateFlow(0)
 
@@ -360,26 +363,36 @@ class UserDataBackup @Inject constructor(
         val server = bookDao.server(serverId) ?: return false
         if (!server.enabled || server.lastFullSyncAt <= 0 || server.hiddenLibraryIds.isNotEmpty()) return false
         if (bookDao.bookRefs(serverId, listOf(remoteId)).isNotEmpty()) return false
-        return withContext(Dispatchers.IO) { missingConfirmed(serverId, server.lastFullSyncAt) }
+        return missingConfirmed(serverId, remoteId, server.lastFullSyncAt)
     }
 
     /**
-     * The first full sync of [serverId] that lacked a book is remembered (outside the backup, a restored value would be of another
-     * device); the lack is confirmed by a later one at least [SweepGuard.CONFIRM_AFTER_MS] after it.
+     * The first full sync of [serverId] that lacked book [remoteId] is remembered (outside the backup, a restored value would be of
+     * another device); the lack is confirmed by a later one at least [SweepGuard.CONFIRM_AFTER_MS] after it. Per book: remembered per
+     * server, the first missing book confirmed every later one at once (review6 XN11). Books that came back and servers that were
+     * removed are forgotten whenever a new one is remembered, so a book missing again later waits for its second sync as well.
      */
-    @Synchronized
-    private fun missingConfirmed(serverId: String, syncedAt: Long): Boolean {
+    private suspend fun missingConfirmed(serverId: String, remoteId: String, syncedAt: Long): Boolean = baselinesLock.withLock {
         val file = File(context.noBackupFilesDir, GONE_BASELINES)
-        val baselines = file.takeIf { it.isFile }?.readLines().orEmpty()
-            .mapNotNull { line -> line.split('\t').takeIf { it.size == 2 }?.let { it[0] to it[1].toLongOrNull() } }
-            .filter { it.second != null }.associate { it.first to it.second!! }.toMutableMap()
-        val first = baselines[serverId]
-        if (first == null) {
-            baselines[serverId] = syncedAt
-            file.writeText(baselines.entries.joinToString("\n") { "${it.key}\t${it.value}" })
-            return false
+        val baselines = withContext(Dispatchers.IO) { file.takeIf { it.isFile }?.readLines().orEmpty() }
+            .mapNotNull { line ->
+                val parts = line.split('\t').takeIf { it.size == 3 } ?: return@mapNotNull null
+                parts[2].toLongOrNull()?.let { (parts[0] to parts[1]) to it }
+            }
+            .toMap(HashMap())
+        baselines[serverId to remoteId]?.let { first -> return@withLock syncedAt - first >= SweepGuard.CONFIRM_AFTER_MS }
+        for ((server, books) in baselines.keys.groupBy({ it.first }, { it.second })) {
+            if (bookDao.server(server) == null) {
+                baselines.keys.removeAll { it.first == server }
+                continue
+            }
+            books.chunked(MAX_ARGS).flatMap { bookDao.bookRefs(server, it) }.forEach { baselines.remove(server to it.remoteId) }
         }
-        return syncedAt - first >= SweepGuard.CONFIRM_AFTER_MS
+        baselines[serverId to remoteId] = syncedAt
+        withContext(Dispatchers.IO) {
+            file.writeText(baselines.entries.joinToString("\n") { (key, at) -> "${key.first}\t${key.second}\t$at" })
+        }
+        false
     }
 
     /** [serverId] has no backed-up server or subscription, nor one here. */

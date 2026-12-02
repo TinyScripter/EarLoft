@@ -91,6 +91,17 @@ class BookSyncer @Inject constructor(
         }
 
     /**
+     * A deselected library the server no longer has is forgotten: a server with deselected libraries keeps the progress and bookmarks
+     * of books deleted on it for good (`UserDataBackup`, review5 D5), and the deleted library could never be selected again to end
+     * that (review6 XN11). Read again just before writing, so a selection changed meanwhile stays.
+     */
+    private suspend fun forgetDeletedHidden(serverId: String, hidden: Collection<String>, existing: Set<String>) {
+        if (hidden.all { it in existing }) return
+        val current = dao.server(serverId)?.hiddenLibraryIds ?: return
+        dao.setHiddenLibraries(serverId, current.filter { it in existing }.sorted().joinToString(","))
+    }
+
+    /**
      * Returns the books that are new on the server (none on the very first sync). All book libraries are synced
      * except the deselected ones (`books_improvements.md` M3); the books of a library that was just selected don't count as new.
      * The books of deselected libraries stay untouched; only those of a library the server no longer has are dropped.
@@ -99,6 +110,7 @@ class BookSyncer @Inject constructor(
         val entity = dao.server(server.serverId) ?: return@withLock emptyList()
         val libraries = api.libraries(server).filter { it.mediaType == "book" }
         dao.replaceLibraries(server.serverId, libraries.mapIndexed { index, it -> SpokenLibraryEntity(server.serverId, it.id, it.name, index) })
+        forgetDeletedHidden(server.serverId, entity.hiddenLibraryIds, libraries.mapTo(HashSet()) { it.id })
         val (shown, hidden) = libraries.partition { it.id !in entity.hiddenLibraryIds }
         if (shown.isEmpty()) return@withLock emptyList()
         val generation = entity.syncGeneration + 1

@@ -758,6 +758,34 @@ class UserDataBackupTest {
     }
 
     @Test
+    fun `a book deleted later on the same server waits for its own second sync`() = runTest {
+        fillMain()
+        val first = book(main, "abs", "item-1", BookKind.BOOK)
+        val second = book(main, "abs", "item-2", BookKind.BOOK)
+        // With a speed of their own: only then does user.db keep the progress of an Audiobookshelf book.
+        main.bookDao().upsertProgress(progress(first, 300, updatedAt = 30).copy(speed = 1.4f))
+        main.bookDao().upsertProgress(progress(second, 300, updatedAt = 30).copy(speed = 1.4f))
+        backupFor(main).mirror()
+        assertEquals(2, user.userDataDao().progress().size)
+        suspend fun synced(at: Long) {
+            main.bookDao().upsertServer(main.bookDao().server("abs")!!.copy(lastFullSyncAt = at))
+            backupFor(main).mirror()
+        }
+
+        main.bookDao().deleteBook(first)
+        synced(1_000)
+        synced(1_000 + SweepGuard.CONFIRM_AFTER_MS)
+        assertEquals(1, user.userDataDao().progress().size)
+
+        // Months later the second one goes: the first sync that lacks it proves nothing yet (review6 XN11).
+        main.bookDao().deleteBook(second)
+        synced(9_000_000_000)
+        assertEquals(1, user.userDataDao().progress().size)
+        synced(9_000_000_000 + SweepGuard.CONFIRM_AFTER_MS)
+        assertTrue(user.userDataDao().progress().isEmpty())
+    }
+
+    @Test
     fun `own speed and effects come back even when the server's position is newer`() = runTest {
         fillMain()
         main.bookDao().upsertProgress(

@@ -376,6 +376,8 @@ class BookLibrariesSyncTest {
         sync(id)
 
         assertEquals(listOf("Crime", "Novel"), dao.booksOf(id).map { it.title }.sorted())
+        // Nor does the server keep it as deselected (review6 XN11).
+        assertTrue(dao.server(id)!!.hiddenLibraryIds.isEmpty())
     }
 
     @Test
