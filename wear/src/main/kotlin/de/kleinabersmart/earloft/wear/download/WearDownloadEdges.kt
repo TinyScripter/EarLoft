@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Network
 import android.os.Build
+import android.util.Log
 import androidx.core.content.ContextCompat
 import dagger.Binds
 import dagger.Module
@@ -26,7 +27,13 @@ import de.kleinabersmart.earloft.core.download.Downloader
 import de.kleinabersmart.earloft.core.download.EpisodeDownloader
 import de.kleinabersmart.earloft.wear.sync.CredentialsRequester
 import de.kleinabersmart.earloft.wear.sync.PhoneReturn
+import java.io.IOException
+import java.net.InetAddress
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private const val TAG = "WearDownloadEdges"
 
 /** The permission for the home network, which exists from Android 17 on. */
 internal object LocalNetwork {
@@ -55,7 +62,8 @@ internal interface WearDownloadEdges {
 
     /**
      * The server of [download] is on the home network and the watch lacks the permission to reach it (Android 17,
-     * `ACCESS_LOCAL_NETWORK`): every connection would run into a timeout (review6 X84).
+     * `ACCESS_LOCAL_NETWORK`): every connection would run into a timeout (review6 X84). A name on the internet counts by what it
+     * resolves to ([ShareLinks.leadsToHomeNetwork]).
      */
     suspend fun homeNetworkBlocked(download: DownloadEntity): Boolean
 
@@ -132,7 +140,21 @@ internal class WearDownloadEdgesImpl @Inject constructor(
         return isHomeNetwork(address)
     }
 
-    private fun isHomeNetwork(address: String?): Boolean = address != null && ShareLinks.isHomeNetworkAddress(address)
+    private suspend fun isHomeNetwork(address: String?): Boolean =
+        address != null && ShareLinks.leadsToHomeNetwork(address, ::resolve)
+
+    /** The addresses of [host] as text; none if it does not resolve (no network, unknown name). */
+    private suspend fun resolve(host: String): List<String> = withContext(Dispatchers.IO) {
+        try {
+            InetAddress.getAllByName(host).mapNotNull { it.hostAddress }
+        } catch (e: IOException) {
+            Log.i(TAG, "Could not resolve a server name: ${e.javaClass.simpleName}")
+            emptyList()
+        } catch (e: SecurityException) {
+            Log.i(TAG, "Could not resolve a server name: ${e.javaClass.simpleName}")
+            emptyList()
+        }
+    }
 
     override suspend fun downloadSong(download: DownloadEntity, profile: DownloadProfile, network: Network, onProgress: TransferProgress) =
         downloader.download(download, profile, network, onProgress)

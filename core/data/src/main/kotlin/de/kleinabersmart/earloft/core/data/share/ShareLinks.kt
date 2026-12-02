@@ -107,6 +107,22 @@ object ShareLinks {
         return isLocalHost(host) && !isLoopback(host)
     }
 
+    /**
+     * Like [isHomeNetworkAddress], and also a name on the internet that leads to the home network by what it resolves to
+     * ([resolve]: the addresses of a name as text, e.g. `192.168.0.93`). A home server under a public name (a public record
+     * with a private address, or a router answering for its own network) is blocked without the permission just the same; by
+     * the text alone it ran into timeouts (review6 9.8). A name that does not resolve counts as on the internet: connecting
+     * then fails as before.
+     */
+    suspend fun leadsToHomeNetwork(url: String, resolve: suspend (host: String) -> List<String>): Boolean {
+        if (isHomeNetworkAddress(url)) return true
+        val host = url.trim().toHttpUrlOrNull()?.host ?: return false
+        return resolve(host).any { address ->
+            val ip = address.substringBefore('%').lowercase()
+            ('.' in ip || ':' in ip) && isLocalHost(ip) && !isLoopback(ip)
+        }
+    }
+
     private fun isLoopback(host: String): Boolean =
         host == "localhost" || host.endsWith(".localhost") || host == "::1" || host.startsWith("127.")
 

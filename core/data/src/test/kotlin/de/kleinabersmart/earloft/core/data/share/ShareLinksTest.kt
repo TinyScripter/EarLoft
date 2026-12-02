@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.data.share
 
+import kotlinx.coroutines.test.runTest
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -121,5 +122,33 @@ class ShareLinksTest {
         assertFalse(ShareLinks.isPrivateSource("https://www.tagesschau.de/export/podcast/hi/tagesschau-in-100-sekunden/"))
         assertFalse(ShareLinks.isPrivateSource("https://feeds.example.com/podcast.xml?format=mp3"))
         assertFalse(ShareLinks.isPrivateSource("http://172.32.0.1/feed.xml"))
+    }
+
+    @Test
+    fun `a public name that resolves to the home network leads there`() = runTest {
+        val names = mapOf(
+            "music.example.org" to listOf("192.168.0.93"),
+            "v6.example.org" to listOf("2001:db8::1", "fd00::5%wlan0"),
+            "cgnat.example.org" to listOf("100.64.1.2"),
+            "public.example.org" to listOf("93.184.216.34"),
+            "loop.example.org" to listOf("127.0.0.1", "::1"),
+        )
+        val asked = mutableListOf<String>()
+        val resolve: suspend (String) -> List<String> = { host -> asked += host; names[host].orEmpty() }
+
+        assertTrue(ShareLinks.leadsToHomeNetwork("https://music.example.org/rest", resolve))
+        assertTrue(ShareLinks.leadsToHomeNetwork("https://v6.example.org", resolve))
+        assertTrue(ShareLinks.leadsToHomeNetwork("http://cgnat.example.org:8096", resolve))
+        assertFalse(ShareLinks.leadsToHomeNetwork("https://public.example.org", resolve))
+        // Loopback needs no permission; a name that does not resolve counts as on the internet.
+        assertFalse(ShareLinks.leadsToHomeNetwork("https://loop.example.org", resolve))
+        assertFalse(ShareLinks.leadsToHomeNetwork("https://unknown.example.org", resolve))
+        assertFalse(ShareLinks.leadsToHomeNetwork("not a url", resolve))
+
+        // The text alone tells for addresses and local names: no lookup.
+        asked.clear()
+        assertTrue(ShareLinks.leadsToHomeNetwork("http://192.168.0.140:8096", resolve))
+        assertTrue(ShareLinks.leadsToHomeNetwork("http://nas.local/feed.xml", resolve))
+        assertEquals(emptyList<String>(), asked)
     }
 }
