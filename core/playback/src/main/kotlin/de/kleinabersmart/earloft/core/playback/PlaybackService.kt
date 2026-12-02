@@ -301,7 +301,8 @@ class PlaybackService : MediaLibraryService() {
             handler = Handler(Looper.getMainLooper()),
             doubleTapTimeoutMs = ViewConfiguration.getDoubleTapTimeout().toLong(),
             isSpoken = { player.currentMediaItem?.isSpoken == true },
-            playPause = { Util.handlePlayPauseButtonAction(player) },
+            // Through the session player: after the end of a book it begins from the start (review6 X39, XN7).
+            playPause = { Util.handlePlayPauseButtonAction(sessionPlayer) },
             next = nextChapter,
             previous = previousChapter,
         )

@@ -8,6 +8,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.SimpleBasePlayer
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import de.kleinabersmart.earloft.core.data.spoken.SeekSteps
@@ -153,6 +154,18 @@ class SpokenAwarePlayerTest {
     }
 
     @Test
+    fun `the headset button after the end of a book begins with its first file`() {
+        // The service hands this player to the media buttons (review6 XN7); Media3's play/pause asks it for the default position.
+        val files = (0..2).map { item("book:1/$it", MediaMetadata.MEDIA_TYPE_AUDIO_BOOK_CHAPTER) }
+        val fake = EndedQueuePlayer(files)
+
+        Util.handlePlayPauseButtonAction(SpokenAwarePlayer(fake))
+
+        assertEquals(0, fake.index)
+        assertEquals(0L, fake.positionMs)
+    }
+
+    @Test
     fun `a book that has not ended keeps its position when the default position is asked for`() {
         val files = (0..2).map { item("book:1/$it", MediaMetadata.MEDIA_TYPE_AUDIO_BOOK_CHAPTER) }
         val fake = EndedQueuePlayer(files, state = Player.STATE_READY)
@@ -186,6 +199,8 @@ class SpokenAwarePlayerTest {
             this.positionMs = if (positionMs == C.TIME_UNSET) 0L else positionMs
             return Futures.immediateVoidFuture()
         }
+
+        override fun handleSetPlayWhenReady(playWhenReady: Boolean): ListenableFuture<*> = Futures.immediateVoidFuture()
     }
 
     /** An item of ten minutes; seeking only sets the position. */
