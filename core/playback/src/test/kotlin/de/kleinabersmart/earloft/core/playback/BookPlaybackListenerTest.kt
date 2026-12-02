@@ -317,6 +317,28 @@ class BookPlaybackListenerTest {
     }
 
     @Test
+    fun `a paused book scrubbed here is not written again when the player moves on`() = runBlocking {
+        val bookId = book()
+        val other = book("Other")
+        load(bookId, positionMs = 60_000)
+        player.play()
+        idle()
+        player.pause()
+        eventually { assertEquals(60_000L, runBlocking { progress(bookId) }?.positionMs) }
+        player.seekTo(0, 50_000)
+        eventually { assertEquals(50_000L, runBlocking { progress(bookId) }?.positionMs) }
+        val saved = progress(bookId)!!.updatedAt
+        Thread.sleep(5)
+
+        // The tablet's later state hasn't arrived yet. Switching away and the service ending must not put a newer time on 50 s.
+        load(other)
+        listener.finish()
+        quiet()
+
+        assertEquals(saved, progress(bookId)!!.updatedAt)
+    }
+
+    @Test
     fun `a state that another device saved while the book was being prepared is adopted once it is loaded`() = runBlocking {
         val bookId = book()
         val older = 1_000L

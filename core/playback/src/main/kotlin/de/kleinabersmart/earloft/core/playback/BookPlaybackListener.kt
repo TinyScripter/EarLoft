@@ -606,6 +606,9 @@ internal class BookPlaybackListener(
                 seekedBookId, seeked.isEpisode, seeked.bookTrackIndex ?: 0, newPosition.positionMs, force = false,
                 keepHidden = true, seek = true,
             )
+            // Saved, as with the pause: switching away or the service ending would write it again with a new timestamp over what
+            // another device did after it (review6 XN4); playing touches it again.
+            touched -= seekedBookId
         }
     }
 
