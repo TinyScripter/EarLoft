@@ -62,7 +62,8 @@ class GpodderChannelTest {
         private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
         override fun dispatch(request: RecordedRequest): MockResponse {
-            val path = request.url.encodedPath.removePrefix("/")
+            // The API below any base path: another server is the same one under another path.
+            val path = request.url.encodedPath.let { it.substring(it.indexOf("api/2/").coerceAtLeast(0)) }
             val since = request.url.queryParameter("since")?.toLong() ?: 0
             return when {
                 path.startsWith("api/2/auth/") -> ok("")
@@ -300,10 +301,24 @@ class GpodderChannelTest {
         // Another server (or Nextcloud): nothing of it is there yet.
         connection.disconnect()
         gpodder.subEvents.clear()
-        connection.connect(GpodderDialect.GPODDER, mock.url("/").toString(), "user", "secret")
+        connection.connect(GpodderDialect.GPODDER, mock.url("/other/").toString(), "user", "secret")
         engine.run(channel)
 
         assertEquals(listOf("https://c.org/feed"), gpodder.subscriptions(connection.deviceId))
+    }
+
+    @Test
+    fun `the same account connected again doesn't get back what came from it`() = runTest {
+        // review6 9.3 (X18): whether the server merges such duplicates is unknown; they aren't sent.
+        gpodder.subEvents += FakeGpodder.SubEvent(connection.deviceId, "https://c.org/feed", added = true, ts = Long.MAX_VALUE / 2)
+        engine.run(channel)
+        connection.disconnect()
+        val events = gpodder.subEvents.size
+
+        connection.connect(GpodderDialect.GPODDER, mock.url("/").toString(), "user", "secret")
+        engine.run(channel)
+
+        assertEquals(events, gpodder.subEvents.size)
     }
 
     @Test

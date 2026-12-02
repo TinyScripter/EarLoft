@@ -57,6 +57,10 @@ class DriveChannelTest {
         var rejectToken: String? = null
         var downloads = 0
         var uploads = 0
+
+        /** What `about` answers; `null`: it fails. */
+        var account: String? = null
+        var accountQuestions = 0
         private val json = Json { ignoreUnknownKeys = true }
 
         override fun dispatch(request: RecordedRequest): MockResponse {
@@ -64,6 +68,10 @@ class DriveChannelTest {
             val path = request.url.encodedPath
             val id = path.substringAfterLast('/')
             return when {
+                path == "/drive/v3/about" -> {
+                    accountQuestions++
+                    account?.let { ok("""{"user":{"emailAddress":"$it"}}""") } ?: MockResponse.Builder().code(500).build()
+                }
                 request.method == "GET" && path == "/drive/v3/files" -> ok(
                     files.values.joinToString(",", """{"files":[""", "]}") { f ->
                         val props = f.props.entries.joinToString(",") { (k, v) -> "\"$k\":\"$v\"" }
@@ -159,6 +167,26 @@ class DriveChannelTest {
         phone.db.close()
         tablet.db.close()
         mock.close()
+    }
+
+    @Test
+    fun `the account shown is forgotten with a new consent and asked for at most hourly`() = runTest {
+        // review6 9.3 (X25): consent for another account with a failing question left the old one standing.
+        drive.account = "old@example.org"
+        phone.connection.refreshAccount(consented = true)
+        assertEquals("old@example.org", phone.settings.driveAccount.first())
+
+        drive.account = null
+        phone.connection.refreshAccount(consented = true)
+        assertNull(phone.settings.driveAccount.first())
+
+        // Unknown: opening the sync page again doesn't ask every time.
+        val before = drive.accountQuestions
+        phone.connection.refreshAccount(now = 1_000)
+        phone.connection.refreshAccount(now = 2_000)
+        assertEquals(before + 1, drive.accountQuestions)
+        phone.connection.refreshAccount(now = 1_000 + DriveConnection.ACCOUNT_RETRY_MS)
+        assertEquals(before + 2, drive.accountQuestions)
     }
 
     @Test

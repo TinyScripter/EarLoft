@@ -30,7 +30,10 @@ data class GpodderAccount(
     val username: String,
     /** This device on the server (gpodder API v2): `earloft-` and the start of [DeviceIdentity.deviceId]. */
     val deviceId: String,
-)
+) {
+    /** The account on its server, the same for every device of it. */
+    val key: String get() = "${dialect.name} $baseUrl $username"
+}
 
 @Singleton
 class DeviceSyncSettings @Inject constructor(
@@ -67,6 +70,16 @@ class DeviceSyncSettings @Inject constructor(
 
     suspend fun currentGpodder(): GpodderAccount? = gpodder.first()
 
+    /**
+     * The account ([GpodderAccount.key]) whose server brought the records with the origin `gpodder` (the last that answered a pull);
+     * kept on disconnecting (review6 9.3, X18).
+     */
+    suspend fun gpodderOrigin(): String? = context.deviceSyncDataStore.data.first()[GPODDER_ORIGIN]
+
+    suspend fun setGpodderOrigin(key: String) {
+        context.deviceSyncDataStore.edit { it[GPODDER_ORIGIN] = key }
+    }
+
     /** Sync via Google Drive is on (access granted at least once; it may need the user's consent again). */
     val driveEnabled: Flow<Boolean> = context.deviceSyncDataStore.data.map { it[DRIVE_ENABLED] == true }
 
@@ -83,8 +96,8 @@ class DeviceSyncSettings @Inject constructor(
     /** The Google account that Drive access was granted for (e-mail address), `null` if not known (review6 X25). */
     val driveAccount: Flow<String?> = context.deviceSyncDataStore.data.map { it[DRIVE_ACCOUNT] }
 
-    suspend fun setDriveAccount(account: String) {
-        context.deviceSyncDataStore.edit { it[DRIVE_ACCOUNT] = account }
+    suspend fun setDriveAccount(account: String?) {
+        context.deviceSyncDataStore.edit { if (account == null) it.remove(DRIVE_ACCOUNT) else it[DRIVE_ACCOUNT] = account }
     }
 
     /** The offset of the device clock the last exchange found ([ClockOffset]), 0 if none yet. */
@@ -100,6 +113,7 @@ class DeviceSyncSettings @Inject constructor(
         val GPODDER_URL = stringPreferencesKey("gpodder_url")
         val GPODDER_USER = stringPreferencesKey("gpodder_user")
         val GPODDER_DEVICE = stringPreferencesKey("gpodder_device")
+        val GPODDER_ORIGIN = stringPreferencesKey("gpodder_origin")
         const val GPODDER_SECRET = "devicesync:gpodder"
         val DRIVE_ENABLED = booleanPreferencesKey("drive_enabled")
         val DRIVE_ACCOUNT = stringPreferencesKey("drive_account")

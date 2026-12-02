@@ -252,7 +252,7 @@ class DeviceSyncViewModel @Inject constructor(
         applicationScope.launch {
             // Already on (consent again after it was revoked): only exchange.
             if (!settings.currentDriveEnabled()) driveConnection.enable()
-            driveConnection.refreshAccount()
+            driveConnection.refreshAccount(consented = true)
             deviceSync.onAppOpened()
             syncNow()
         }

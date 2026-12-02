@@ -25,6 +25,12 @@ interface SyncChannel {
     val carriesWholeLedger: Boolean get() = false
 
     /**
+     * Whether what carries this channel's [id] as origin came from the account connected now, also in a first exchange: then it isn't
+     * sent back to it. Otherwise a first exchange sends it all, the account may be another one (review6 X18).
+     */
+    suspend fun broughtOwnOrigin(): Boolean = false
+
+    /**
      * Sends the states of this device and of other channels that changed since the last exchange. A channel takes the kinds it can
      * carry and skips the others. [firstSync]: the first exchange since connecting; then nothing is removed on the other side.
      * @return the new state.

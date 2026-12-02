@@ -63,9 +63,14 @@ class GpodderConnection @Inject constructor(
         settings.setGpodder(GpodderAccount(dialect, baseUrl.toString(), username.trim(), deviceId), password)
     }
 
+    /**
+     * The account goes first, under the lock of the sync: a run waiting for it finds the channel off ([SyncEngine.run]). The other way
+     * round, a run starting between forgetting and clearing saw a connected channel without a cursor and sent a whole first exchange
+     * to the account being disconnected (review6 9.3, X19).
+     */
     suspend fun disconnect() {
+        ledger.lock.withLock { settings.clearGpodder() }
         engine.forget(channel)
-        settings.clearGpodder()
     }
 
     /**

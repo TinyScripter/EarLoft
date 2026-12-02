@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.data.devicesync
 
+import android.os.SystemClock
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.withLock
@@ -55,11 +56,24 @@ class DriveConnection @Inject constructor(
         engine.forget(channel)
     }
 
+    /** When [refreshAccount] last asked on its own, not right after a consent (`elapsedRealtime`). */
+    @Volatile
+    private var accountAskedAt = Long.MIN_VALUE
+
     /**
      * Asks Drive for the Google account (e-mail address) and keeps it to show it (review6 X25). Without it, nothing is shown: the
-     * authorization has no e-mail in it, the scope only covers the app's folder.
+     * authorization has no e-mail in it, the scope only covers the app's folder. Right after a consent ([consented]) the account
+     * shown so far is forgotten first: it may have been given for another one, and a failed question would leave the old one
+     * standing. Otherwise asked at most every [ACCOUNT_RETRY_MS]: every opening of the sync page asked again while it is unknown
+     * (review6 9.3).
      */
-    suspend fun refreshAccount() {
+    suspend fun refreshAccount(consented: Boolean = false, now: Long = SystemClock.elapsedRealtime()) {
+        if (consented) {
+            settings.setDriveAccount(null)
+        } else {
+            if (accountAskedAt != Long.MIN_VALUE && now - accountAskedAt < ACCOUNT_RETRY_MS) return
+            accountAskedAt = now
+        }
         val email = try {
             channel.accountEmail()
         } catch (e: CancellationException) {
@@ -75,7 +89,8 @@ class DriveConnection @Inject constructor(
 
     suspend fun removeDevice(fileId: String) = channel.removeDevice(fileId)
 
-    private companion object {
-        const val TAG = "DriveConnection"
+    internal companion object {
+        private const val TAG = "DriveConnection"
+        const val ACCOUNT_RETRY_MS = 60 * 60_000L
     }
 }

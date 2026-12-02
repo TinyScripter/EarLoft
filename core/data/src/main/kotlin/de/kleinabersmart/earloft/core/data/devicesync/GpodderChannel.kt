@@ -53,6 +53,12 @@ class GpodderChannel @Inject constructor(
 
     override suspend fun isConnected(): Boolean = settings.currentGpodder() != null
 
+    /** The same account connected again: what came from its server is there already (review6 9.3, X18). */
+    override suspend fun broughtOwnOrigin(): Boolean {
+        val key = settings.currentGpodder()?.key ?: return false
+        return key == settings.gpodderOrigin()
+    }
+
     /** The server of the connected account. @throws IOException if none is connected or its password is gone. */
     internal suspend fun server(): Pair<GpodderServer, GpodderAccount> {
         val account = settings.currentGpodder() ?: throw IOException("No gpodder account")
@@ -151,6 +157,8 @@ class GpodderChannel @Inject constructor(
         val (progress, unmatched) = toRecords(current.unmatched + incoming, current, arriving)
         records += progress
 
+        // From now on the records with this origin came (also) from this account.
+        settings.setGpodderOrigin(account.key)
         val next = current.copy(
             subscriptionsSince = subscriptions.timestamp,
             actionsSince = maxOf(until, current.actionsSince),
