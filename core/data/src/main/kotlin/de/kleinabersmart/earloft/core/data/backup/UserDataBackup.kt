@@ -216,9 +216,12 @@ class UserDataBackup @Inject constructor(
                 .conflate()
                 .collect {
                     val tables = changed.toSet().also { changed.removeAll(it) }
+                    // Before counting: an apply after this wakes the next mirroring, one before it is in the counts. The other way
+                    // round, rows applied between counting and this were in neither, and removing them right away woke nothing
+                    // (review6 9.13, seen as a flaky MusicBackupTest under load).
+                    val applied = applyRounds.value
                     // Counted before mirroring: what is removed meanwhile is either in this mirror already or shrinks the count.
                     val counts = rowCountsOrNull()
-                    val applied = applyRounds.value
                     try {
                         mutex.withLock { mirror(tables) }
                     } catch (e: CancellationException) {
@@ -558,7 +561,13 @@ class UserDataBackup @Inject constructor(
     private suspend fun applyAndWait(saved: UserDataSnapshot, pending: Pending) {
         val rest = applySaved(saved, pending)
         waiting = if (rest.isEmpty) null else Waiting(saved, rest)
-        if (rest != pending) applyRounds.value++
+        if (rest != pending) {
+            // The remembered snapshot was taken while these rows waited and so lacks them, though `user.db` has them. Removed before
+            // a mirroring saw them, the next one compared against it, found no change and kept them in `user.db` for good: they came
+            // back with the next start (review6 X43, 9.13). Re-read on the next mirroring, as after an import.
+            mirrored = null
+            applyRounds.value++
+        }
         // Synced (or removed) ones are done; the others stay restored across a restart.
         val restored = restoredFeeds()
         if (restored.isNotEmpty()) {
