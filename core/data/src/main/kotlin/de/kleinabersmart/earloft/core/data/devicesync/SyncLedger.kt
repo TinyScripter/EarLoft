@@ -45,9 +45,14 @@ class SyncLedger @Inject constructor(
         val untimed = if (records.isEmpty()) UNKNOWN_AGE else clock.correct(now)
         val origin = identity.deviceId
         val writes = ArrayList<SyncRecordEntity>()
+        val revived = ArrayList<SyncRecordEntity>()
 
         for ((id, item) in state.items) {
             val previous = records[id]
+            if (previous != null && revivesGivenUp(id.kind, item, previous)) {
+                revived += previous
+                continue
+            }
             // Left alone, a waiting state is not answered with this device's old state. A state of its own that is newer than the
             // waiting one replaces it, though: applying the waiting one later would overwrite what was done here meanwhile.
             if (previous?.pending == true && !isNewerThan(item, previous) && !replacesGivenUp(item, previous)) continue
@@ -70,7 +75,9 @@ class SyncLedger @Inject constructor(
         }
 
         dao.write(writes)
+        revived.forEach { dao.setPending(it.kind, it.key, pending = true, pendingSince = now) }
         if (writes.isNotEmpty()) Log.d(TAG, "${writes.size} changes recorded")
+        if (revived.isNotEmpty()) Log.i(TAG, "${revived.size} states given up on are tried again")
         return writes.size
     }
 
@@ -104,6 +111,15 @@ class SyncLedger @Inject constructor(
      * comparison by time: an older one must not overwrite what another device recorded later.
      */
     private fun replacesGivenUp(item: LocalItem, waiting: SyncRecordEntity): Boolean = waiting.givenUp && ownTime(item, waiting) == null
+
+    /**
+     * Whether the effects of another device, given up on while their book was missing here, are tried again instead: the book is
+     * here now and has no effects of its own ([item] has the defaults). Replaced by them ([replacesGivenUp]), they went out as the
+     * newer state and turned the other device's speed back (review6 9.13). Effects set here by hand still replace them.
+     */
+    private fun revivesGivenUp(kind: SyncKind, item: LocalItem, waiting: SyncRecordEntity): Boolean =
+        kind == SyncKind.BOOK_EFFECTS && waiting.givenUp &&
+            EffectsPayload.serializer().decodeOrNull(item.payload) == EffectsPayload()
 
     /** The queue of this device, keeping the entries of [previous] whose subscription or server doesn't exist here. */
     private fun queuePayload(mine: String, previous: SyncRecordEntity?, state: LocalSyncState): String {

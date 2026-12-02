@@ -787,6 +787,47 @@ class SyncApplierTest {
     }
 
     @Test
+    fun `effects given up on while their book was missing apply once it is here, instead of the defaults going out`() = runTest {
+        db.bookDao().upsertServer(SpokenServerEntity(serverId = "abs-random", name = "ABS", baseUrl = "https://abs.example.org/"))
+        val key = SyncKeys.item(SyncKeys.absScope("https://abs.example.org"), "li_1")
+        val effects = SyncRecord(SyncKind.BOOK_EFFECTS, key, 5_000, false, "other", EffectsPayload.serializer().encode(EffectsPayload(speed = 1.4f)))
+        assertEquals(1, applier.adopt(listOf(effects), applyDeletions = true, now = 5_000).pending)
+        ledger.prune(now = SyncMerge.PENDING_TTL_MS * 2)
+        assertTrue(db.deviceSyncDao().record(SyncKind.BOOK_EFFECTS.name, key)!!.givenUp)
+        // Months later the book comes, played here with the defaults.
+        val book = book("abs-random", "li_1", BookKind.BOOK)
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = book, positionMs = 40_000, durationMs = 60_000, updatedAt = SyncMerge.PENDING_TTL_MS * 3))
+
+        ledger.refreshLocked(now = SyncMerge.PENDING_TTL_MS * 3)
+
+        val record = db.deviceSyncDao().record(SyncKind.BOOK_EFFECTS.name, key)!!
+        assertEquals("other", record.origin)
+        assertFalse(record.givenUp)
+        assertEquals(1, applier.retryPending())
+        assertEquals(1.4f, db.bookDao().progress(book)!!.speed)
+    }
+
+    @Test
+    fun `effects set here by hand replace effects given up on`() = runTest {
+        db.bookDao().upsertServer(SpokenServerEntity(serverId = "abs-random", name = "ABS", baseUrl = "https://abs.example.org/"))
+        val key = SyncKeys.item(SyncKeys.absScope("https://abs.example.org"), "li_1")
+        val effects = SyncRecord(SyncKind.BOOK_EFFECTS, key, 5_000, false, "other", EffectsPayload.serializer().encode(EffectsPayload(speed = 1.4f)))
+        assertEquals(1, applier.adopt(listOf(effects), applyDeletions = true, now = 5_000).pending)
+        ledger.prune(now = SyncMerge.PENDING_TTL_MS * 2)
+        val book = book("abs-random", "li_1", BookKind.BOOK)
+        db.bookDao().upsertProgress(
+            BookProgressEntity(bookId = book, positionMs = 40_000, durationMs = 60_000, speed = 0.9f, updatedAt = SyncMerge.PENDING_TTL_MS * 3),
+        )
+
+        ledger.refreshLocked(now = SyncMerge.PENDING_TTL_MS * 3)
+
+        val record = db.deviceSyncDao().record(SyncKind.BOOK_EFFECTS.name, key)!!
+        assertFalse("the state of this device", record.origin == "other")
+        assertFalse(record.pending)
+        assertEquals(EffectsPayload(speed = 0.9f), EffectsPayload.serializer().decodeOrNull(record.payload))
+    }
+
+    @Test
     fun `another episode is applied while one is playing`() = runTest {
         val url = "https://example.org/feed.xml"
         actions.subscribe(url)
