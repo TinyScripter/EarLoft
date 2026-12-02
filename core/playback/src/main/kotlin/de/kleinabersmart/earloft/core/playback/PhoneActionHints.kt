@@ -13,7 +13,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
 import de.kleinabersmart.earloft.core.data.repository.PlaybackSourceResolver
-import de.kleinabersmart.earloft.core.data.share.ShareLinks
+import de.kleinabersmart.earloft.core.data.share.HomeNetworkNames
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
@@ -71,7 +71,7 @@ internal fun isHomeNetworkBlocked(
     addresses: Collection<String>,
     permissionMissing: Boolean,
     vpnActive: Boolean,
-): Boolean = permissionMissing && !vpnActive && addresses.any(ShareLinks::isHomeNetworkAddress)
+): Boolean = permissionMissing && !vpnActive && addresses.any(HomeNetworkNames::isHomeNetwork)
 
 /** A downloaded (`file://`) or local (`content://`) media file on the device: neither sign-in nor home network applies to it. */
 internal fun isLocalMediaUri(uri: Uri?): Boolean = uri?.scheme == "file" || uri?.scheme == "content"
@@ -186,11 +186,13 @@ internal class PhoneActionHints @Inject constructor(
         Build.VERSION.SDK_INT >= LOCAL_NETWORK_SDK &&
             context.checkSelfPermission(LOCAL_NETWORK_PERMISSION) != PackageManager.PERMISSION_GRANTED
 
-    private fun homeNetworkBlocked(addresses: Collection<String>): Boolean = isHomeNetworkBlocked(
-        addresses = addresses,
-        permissionMissing = isLocalNetworkPermissionMissing(),
-        vpnActive = hasActiveVpn(context),
-    )
+    /** A home server under a public name counts too: its name is looked up when it matters, without the permission and a VPN. */
+    private suspend fun homeNetworkBlocked(addresses: Collection<String>): Boolean {
+        val permissionMissing = isLocalNetworkPermissionMissing()
+        val vpnActive = hasActiveVpn(context)
+        if (permissionMissing && !vpnActive) HomeNetworkNames.learn(addresses)
+        return isHomeNetworkBlocked(addresses, permissionMissing, vpnActive)
+    }
 
     private companion object {
         const val LOCAL_NETWORK_SDK = 37

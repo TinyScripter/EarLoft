@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,7 +33,7 @@ import de.kleinabersmart.earloft.core.data.devicesync.DeviceSync
 import de.kleinabersmart.earloft.core.data.devicesync.DeviceSyncSettings
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.data.repository.ServerRepository
-import de.kleinabersmart.earloft.core.data.share.ShareLinks
+import de.kleinabersmart.earloft.core.data.share.HomeNetworkNames
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
 import de.kleinabersmart.earloft.core.data.spoken.BookSyncer
 import de.kleinabersmart.earloft.core.data.spoken.SpokenRefresher
@@ -46,6 +47,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -125,6 +127,7 @@ fun rememberLocalNetworkRequester(block: () -> Unit): () -> Unit {
 @Composable
 fun rememberHomeNetworkRequester(block: (address: String) -> Unit): (address: String) -> Unit {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val currentBlock by rememberUpdatedState(block)
     // Saveable: the system dialog may outlive the activity (rotation), its answer still belongs to this address.
     var pending by rememberSaveable { mutableStateOf<String?>(null) }
@@ -135,22 +138,32 @@ fun rememberHomeNetworkRequester(block: (address: String) -> Unit): (address: St
         }
     }
     return { address ->
-        if (LocalNetworkPermission.isGranted(context) || !isHomeNetworkInput(address)) {
+        if (LocalNetworkPermission.isGranted(context)) {
             currentBlock(address)
         } else {
-            pending = address
-            LocalNetworkPermission.askedThisProcess = true
-            launcher.launch(LocalNetworkPermission.name)
+            scope.launch {
+                // A public name may lead home as well: look it up first, it takes a moment at most.
+                HomeNetworkNames.learn(listOf(homeNetworkUrl(address)))
+                if (!isHomeNetworkInput(address)) {
+                    currentBlock(address)
+                } else {
+                    pending = address
+                    LocalNetworkPermission.askedThisProcess = true
+                    launcher.launch(LocalNetworkPermission.name)
+                }
+            }
         }
     }
 }
 
 /**
  * Whether the home network permission is granted, checked again each time the screen resumes: the way back from the app settings
- * ([openAppSettings]) has to show the result. Always `true` before Android 17.
+ * ([openAppSettings]) has to show the result. Always `true` before Android 17. Every check of an address next to it
+ * ([blockedByHomeNetwork]) also runs again when a name turned out to lead to the home network ([HomeNetworkNames.changes]).
  */
 @Composable
 fun rememberLocalNetworkGranted(): Boolean {
+    HomeNetworkNames.changes.collectAsStateWithLifecycle().value
     val context = LocalContext.current
     var granted by remember { mutableStateOf(LocalNetworkPermission.isGranted(context)) }
     LifecycleResumeEffect(Unit) {
@@ -172,9 +185,12 @@ internal fun blockedByHomeNetwork(unreachable: Boolean, address: String, granted
  * Whether [input] is an address on the home network, also as typed into a form without a scheme (`192.168.0.5:4533`, which the
  * server form then tries with https and http).
  */
-internal fun isHomeNetworkInput(input: String): Boolean {
+internal fun isHomeNetworkInput(input: String): Boolean = HomeNetworkNames.isHomeNetwork(homeNetworkUrl(input))
+
+/** [input] as an address [HomeNetworkNames] can read: a form takes it without a scheme too. */
+internal fun homeNetworkUrl(input: String): String {
     val text = input.trim()
-    return ShareLinks.isHomeNetworkAddress(if ("://" in text) text else "http://$text")
+    return if ("://" in text) text else "http://$text"
 }
 
 /** What a form shows for its connection error at a home network address (review5 P4). */
@@ -206,6 +222,8 @@ internal fun homeNetworkError(unreachable: Boolean, address: String, granted: Bo
 @Composable
 internal fun rememberHomeNetworkError(error: Any, unreachable: Boolean, address: String): HomeNetworkError {
     val context = LocalContext.current
+    // A home server under a public name: known once looked up ([rememberLocalNetworkGranted] then checks again).
+    LaunchedEffect(address, unreachable) { if (unreachable) HomeNetworkNames.learn(listOf(homeNetworkUrl(address))) }
     val granted = rememberLocalNetworkGranted()
     val grantedAtError = remember(error) { LocalNetworkPermission.isGranted(context) }
     return homeNetworkError(unreachable, address, granted, grantedAtError)
@@ -236,8 +254,8 @@ internal fun failedAtHome(targets: List<Pair<String, String>>, failures: Map<Str
         blockedByHomeNetwork(failure == null || failure is SyncFailure.Unreachable, address, granted = false)
     }.map { it.first }
 
-/** Whether any of the [addresses] of servers and feeds is on the home network. */
-internal fun needsHomeNetworkAccess(addresses: Collection<String>): Boolean = addresses.any(ShareLinks::isHomeNetworkAddress)
+/** Whether any of the [addresses] of servers and feeds is on the home network, also under a name looked up ([HomeNetworkNames]). */
+internal fun needsHomeNetworkAccess(addresses: Collection<String>): Boolean = addresses.any(HomeNetworkNames::isHomeNetwork)
 
 @HiltViewModel
 class HomeNetworkViewModel @Inject constructor(
@@ -259,8 +277,10 @@ class HomeNetworkViewModel @Inject constructor(
         podcasts.feeds,
         deviceSyncSettings.gpodder,
     ) { music, spoken, feeds, sync ->
-        needsHomeNetworkAccess(music.map { it.baseUrl } + spoken.map { it.baseUrl } + feeds.map { it.url } + listOfNotNull(sync?.baseUrl))
+        music.map { it.baseUrl } + spoken.map { it.baseUrl } + feeds.map { it.url } + listOfNotNull(sync?.baseUrl)
     }
+        // The names are looked up here, for every screen: their rows then show the home network hint as well.
+        .map { addresses -> HomeNetworkNames.learn(addresses); needsHomeNetworkAccess(addresses) }
         .orOnError(false)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 

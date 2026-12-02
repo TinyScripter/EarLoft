@@ -1,5 +1,7 @@
 package de.kleinabersmart.earloft.ui.permission
 
+import de.kleinabersmart.earloft.core.data.share.HomeNetworkNames
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -19,6 +21,20 @@ class HomeNetworkAccessTest {
         assertEquals(false, needsHomeNetworkAccess(emptyList()))
         assertEquals(false, needsHomeNetworkAccess(listOf("https://jellyfin.example.com", "https://feeds.example.org/show.xml")))
         assertEquals(false, needsHomeNetworkAccess(listOf("not an address")))
+    }
+
+    @Test
+    fun `a home server under a public name counts once its name is looked up`() = runTest {
+        // review6 9.9: "navidrome.example.net" pointing to 192.168.0.93 is blocked without the permission just the same.
+        val address = "https://navidrome-at-home.example.net"
+        assertEquals(false, needsHomeNetworkAccess(listOf(address)))
+
+        HomeNetworkNames.learn(listOf(address), now = 0) { listOf("192.168.0.93") }
+
+        assertEquals(true, needsHomeNetworkAccess(listOf(address)))
+        // In a form without a scheme too, and the error hint follows.
+        assertEquals(true, isHomeNetworkInput("navidrome-at-home.example.net"))
+        assertEquals(true, blockedByHomeNetwork(unreachable = true, address = address, granted = false))
     }
 
     @Test
