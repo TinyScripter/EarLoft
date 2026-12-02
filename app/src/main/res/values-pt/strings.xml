@@ -881,6 +881,7 @@
     <string name="book_download_delete_title">Excluir download?</string>
     <string name="book_download_delete_message">Isso libera %1$s. O livro continua na sua biblioteca e ainda pode ser reproduzido por streaming.</string>
     <string name="book_download_delete_message_expired">Libera %1$s. O ARD Sounds não oferece mais este livro: sem o download ele não poderá mais ser reproduzido.</string>
+    <string name="book_download_delete_message_partly_gone">Isso libera %1$s. Algumas partes deste livro não estão mais disponíveis na fonte: sem o download, elas não podem mais ser reproduzidas.</string>
     <string name="book_download_delete_confirm">Excluir</string>
     <string name="book_download_failed">Falha no download</string>
     <string name="download_failed_because">Falha no download: %1$s</string>
@@ -904,6 +905,12 @@
     <string name="downloads_remove_books_title">Excluir todos os downloads de livros?</string>
     <string name="downloads_remove_podcasts_title">Excluir todos os downloads de podcasts?</string>
     <string name="downloads_remove_category_text">Os arquivos baixados serão excluídos deste dispositivo. A biblioteca permanece e tudo ainda pode ser reproduzido por streaming. Os downloads automáticos os ignoram até você baixá-los de novo.</string>
+    <string name="downloads_remove_books_text_lost">Os arquivos baixados são excluídos deste dispositivo. A biblioteca é mantida. Os downloads automáticos os ignoram até que você mesmo os baixe.</string>
+    <plurals name="downloads_lost_books">
+        <item quantity="one">%1$d livro não está mais totalmente disponível na fonte: sem o download, ele não pode mais ser reproduzido por inteiro.</item>
+        <item quantity="many">%1$d livros não estão mais totalmente disponíveis na fonte: sem o download, eles não podem mais ser reproduzidos por inteiro.</item>
+        <item quantity="other">%1$d livros não estão mais totalmente disponíveis na fonte: sem o download, eles não podem mais ser reproduzidos por inteiro.</item>
+    </plurals>
     <string name="podcast_downloads_delete_title">Excluir downloads de “%1$s”?</string>
     <string name="podcast_downloads_delete_message">Isso libera %1$s. Os episódios continuam na lista e ainda podem ser reproduzidos por streaming.</string>
     <plurals name="downloads_podcast_summary">

@@ -849,6 +849,7 @@
     <string name="book_download_delete_title">Vil du slette downloaden?</string>
     <string name="book_download_delete_message">Dette frigør %1$s. Bogen bliver i dit bibliotek og kan stadig streames.</string>
     <string name="book_download_delete_message_expired">Det frigør %1$s. ARD Sounds fører ikke længere denne bog: uden download kan den ikke længere afspilles.</string>
+    <string name="book_download_delete_message_partly_gone">Det frigør %1$s. Dele af denne bog er ikke længere tilgængelige hos kilden: uden downloaden kan de ikke længere afspilles.</string>
     <string name="book_download_delete_confirm">Slet</string>
     <string name="book_download_failed">Download mislykkedes</string>
     <string name="download_failed_because">Download mislykkedes: %1$s</string>
@@ -871,6 +872,11 @@
     <string name="downloads_remove_books_title">Vil du slette alle bogdownloads?</string>
     <string name="downloads_remove_podcasts_title">Vil du slette alle podcastdownloads?</string>
     <string name="downloads_remove_category_text">De downloadede filer slettes fra denne enhed. Biblioteket bevares, og alt kan stadig streames. Automatiske downloads springer dem over, indtil du selv downloader dem igen.</string>
+    <string name="downloads_remove_books_text_lost">De downloadede filer slettes fra denne enhed. Biblioteket bevares. Automatiske downloads springer dem over, indtil du selv downloader dem igen.</string>
+    <plurals name="downloads_lost_books">
+        <item quantity="one">%1$d bog er ikke længere helt tilgængelig hos sin kilde: uden downloaden kan den ikke længere afspilles helt.</item>
+        <item quantity="other">%1$d bøger er ikke længere helt tilgængelige hos deres kilde: uden downloaden kan de ikke længere afspilles helt.</item>
+    </plurals>
     <string name="podcast_downloads_delete_title">Vil du slette downloads af »%1$s«?</string>
     <string name="podcast_downloads_delete_message">Dette frigør %1$s. Afsnittene bliver på listen og kan stadig streames.</string>
     <plurals name="downloads_podcast_summary">

@@ -546,10 +546,12 @@ abstract class BookDao {
     /**
      * Download state of all books with files, summed over their tracks. Parts that ARD Sounds no longer carries count only
      * when downloaded or downloading: without them, a book counts as fully downloaded when everything available is there.
+     * `onlyHere`: downloaded files the source no longer has; deleted, they are gone.
      */
     @Query(
         "SELECT t.bookId AS bookId, COUNT(*) AS total, " +
             "SUM(t.downloadState = 'DONE') AS done, " +
+            "SUM(t.downloadState = 'DONE' AND t.unavailableSince IS NOT NULL) AS onlyHere, " +
             "SUM(t.downloadState = 'RUNNING') AS running, " +
             "SUM(t.downloadState = 'QUEUED') AS queued, " +
             "SUM(t.downloadState = 'FAILED') AS failed, " +
@@ -745,6 +747,7 @@ data class BookDownloadRow(
     val failed: Int,
     val removed: Int,
     val bytes: Long,
+    val onlyHere: Int = 0,
 )
 
 /** A book with the key that stays the same on a new device (review K9). */

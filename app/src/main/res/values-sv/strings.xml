@@ -849,6 +849,7 @@
     <string name="book_download_delete_title">Vill du radera nedladdningen?</string>
     <string name="book_download_delete_message">Detta frigör %1$s. Boken finns kvar i ditt bibliotek och kan fortfarande streamas.</string>
     <string name="book_download_delete_message_expired">Detta frigör %1$s. ARD Sounds erbjuder inte längre den här boken: utan nedladdningen går den inte längre att spela upp.</string>
+    <string name="book_download_delete_message_partly_gone">Det frigör %1$s. Delar av den här boken finns inte längre hos källan: utan nedladdningen kan de inte längre spelas upp.</string>
     <string name="book_download_delete_confirm">Radera</string>
     <string name="book_download_failed">Nedladdningen misslyckades</string>
     <string name="download_failed_because">Nedladdningen misslyckades: %1$s</string>
@@ -871,6 +872,11 @@
     <string name="downloads_remove_books_title">Vill du radera alla boknedladdningar?</string>
     <string name="downloads_remove_podcasts_title">Vill du radera alla poddnedladdningar?</string>
     <string name="downloads_remove_category_text">De nedladdade filerna raderas från den här enheten. Biblioteket finns kvar och allt kan fortfarande streamas. Automatiska nedladdningar hoppar över dem tills du själv laddar ned dem igen.</string>
+    <string name="downloads_remove_books_text_lost">De nedladdade filerna raderas från den här enheten. Biblioteket finns kvar. Automatiska nedladdningar hoppar över dem tills du laddar ner dem själv.</string>
+    <plurals name="downloads_lost_books">
+        <item quantity="one">%1$d bok finns inte längre helt hos sin källa: utan nedladdningen kan den inte längre spelas upp helt.</item>
+        <item quantity="other">%1$d böcker finns inte längre helt hos sin källa: utan nedladdningen kan de inte längre spelas upp helt.</item>
+    </plurals>
     <string name="podcast_downloads_delete_title">Vill du radera nedladdningarna av ”%1$s”?</string>
     <string name="podcast_downloads_delete_message">Detta frigör %1$s. Avsnitten finns kvar i listan och kan fortfarande streamas.</string>
     <plurals name="downloads_podcast_summary">

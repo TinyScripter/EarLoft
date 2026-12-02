@@ -849,6 +849,7 @@
     <string name="book_download_delete_title">Poistetaanko lataus?</string>
     <string name="book_download_delete_message">Tämä vapauttaa tilaa: %1$s. Kirja pysyy kirjastossasi, ja sitä voi edelleen suoratoistaa.</string>
     <string name="book_download_delete_message_expired">Tämä vapauttaa %1$s. ARD Sounds ei enää tarjoa tätä kirjaa: ilman latausta sitä ei voi enää toistaa.</string>
+    <string name="book_download_delete_message_partly_gone">Tämä vapauttaa %1$s. Osa tämän kirjan osista ei ole enää saatavilla lähteestä: ilman latausta niitä ei voi enää toistaa.</string>
     <string name="book_download_delete_confirm">Poista</string>
     <string name="book_download_failed">Lataus epäonnistui</string>
     <string name="download_failed_because">Lataus epäonnistui: %1$s</string>
@@ -871,6 +872,11 @@
     <string name="downloads_remove_books_title">Poistetaanko kaikki kirjalataukset?</string>
     <string name="downloads_remove_podcasts_title">Poistetaanko kaikki podcast-lataukset?</string>
     <string name="downloads_remove_category_text">Ladatut tiedostot poistetaan tältä laitteelta. Kirjasto säilyy, ja kaikkea voi edelleen suoratoistaa. Automaattiset lataukset ohittavat ne, kunnes lataat ne itse uudelleen.</string>
+    <string name="downloads_remove_books_text_lost">Ladatut tiedostot poistetaan tästä laitteesta. Kirjasto säilyy. Automaattiset lataukset ohittavat ne, kunnes lataat ne itse.</string>
+    <plurals name="downloads_lost_books">
+        <item quantity="one">%1$d kirja ei ole enää kokonaan saatavilla lähteestään: ilman latausta sitä ei voi enää toistaa kokonaan.</item>
+        <item quantity="other">%1$d kirjaa ei ole enää kokonaan saatavilla lähteestään: ilman latausta niitä ei voi enää toistaa kokonaan.</item>
+    </plurals>
     <string name="podcast_downloads_delete_title">Poistetaanko podcastin ”%1$s” lataukset?</string>
     <string name="podcast_downloads_delete_message">Tämä vapauttaa tilaa: %1$s. Jaksot pysyvät listassa, ja niitä voi edelleen suoratoistaa.</string>
     <plurals name="downloads_podcast_summary">

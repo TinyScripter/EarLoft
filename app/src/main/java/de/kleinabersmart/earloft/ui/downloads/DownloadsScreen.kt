@@ -5,6 +5,7 @@ import de.kleinabersmart.earloft.ui.library.AlbumMenu
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -231,17 +232,25 @@ private fun DownloadsContent(
     }
     val removingBook = state.books.firstOrNull { it.book.id == bookToRemove }
     if (removingBook != null) {
+        val partlyGone = !removingBook.book.isGoneFromArdSounds() && removingBook.download.onlyHereFiles > 0
         ConfirmDialog(
             title = stringResource(R.string.book_download_delete_title),
             text = stringResource(
-                if (removingBook.book.isGoneFromArdSounds()) R.string.book_download_delete_message_expired else R.string.book_download_delete_message,
+                when {
+                    removingBook.book.isGoneFromArdSounds() -> R.string.book_download_delete_message_expired
+                    partlyGone -> R.string.book_download_delete_message_partly_gone
+                    else -> R.string.book_download_delete_message
+                },
                 formatBytes(removingBook.download.bytes),
             ),
-            warning = removingBook.book.isGoneFromArdSounds(),
+            warning = removingBook.lostWhenRemoved,
             onConfirm = { onRemoveBook(removingBook.book.id) },
             onDismiss = { bookToRemove = null },
         )
     }
+    // Books that can't be played again once their download is gone (review6 XN14): the texts below promise streaming otherwise.
+    val lostBooks = state.books.count { it.lostWhenRemoved }
+    val lostWarning = if (lostBooks > 0) pluralStringResource(R.plurals.downloads_lost_books, lostBooks, lostBooks) else null
     val removingFeed = state.podcasts.firstOrNull { it.feed.id == feedToRemove }
     if (removingFeed != null) {
         ConfirmDialog(
@@ -260,7 +269,10 @@ private fun DownloadsContent(
                     DownloadCategory.PODCASTS -> R.string.downloads_remove_podcasts_title
                 },
             ),
-            text = stringResource(R.string.downloads_remove_category_text),
+            text = stringResource(
+                if (category == DownloadCategory.BOOKS && lostWarning != null) R.string.downloads_remove_books_text_lost else R.string.downloads_remove_category_text,
+            ),
+            warningText = lostWarning.takeIf { category == DownloadCategory.BOOKS },
             onConfirm = { onRemoveCategory(category) },
             onDismiss = { categoryToRemove = null },
         )
@@ -269,6 +281,7 @@ private fun DownloadsContent(
         ConfirmDialog(
             title = stringResource(R.string.downloads_remove_all_title),
             text = stringResource(if (state.hiddenBytes > 0) R.string.downloads_remove_all_text_shown else R.string.downloads_remove_all_text),
+            warningText = lostWarning,
             onConfirm = onRemoveAll,
             onDismiss = { confirmRemoveAll = false },
         )
@@ -478,11 +491,23 @@ private fun DownloadedBookRow(item: DownloadedBook, transfer: BookTransfer?, onC
 }
 
 @Composable
-private fun ConfirmDialog(title: String, text: String, onConfirm: () -> Unit, onDismiss: () -> Unit, warning: Boolean = false) {
+private fun ConfirmDialog(
+    title: String,
+    text: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    warning: Boolean = false,
+    warningText: String? = null,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = { Text(text, color = if (warning) MaterialTheme.colorScheme.error else Color.Unspecified) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(text, color = if (warning) MaterialTheme.colorScheme.error else Color.Unspecified)
+                warningText?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            }
+        },
         confirmButton = {
             DestructiveTextButton(onClick = {
                 onConfirm()

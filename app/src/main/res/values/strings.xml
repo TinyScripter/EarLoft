@@ -859,6 +859,7 @@
     <string name="book_download_delete_title">Delete download?</string>
     <string name="book_download_delete_message">This frees %1$s. The book stays in your library and can still be streamed.</string>
     <string name="book_download_delete_message_expired">This frees %1$s. ARD Sounds no longer offers this book: without the download it can no longer be played.</string>
+    <string name="book_download_delete_message_partly_gone">This frees %1$s. Parts of this book are no longer available from its source: without the download they can no longer be played.</string>
     <string name="book_download_delete_confirm">Delete</string>
     <string name="book_download_failed">Download failed</string>
     <string name="download_failed_because">Download failed: %1$s</string>
@@ -881,6 +882,11 @@
     <string name="downloads_remove_books_title">Delete all book downloads?</string>
     <string name="downloads_remove_podcasts_title">Delete all podcast downloads?</string>
     <string name="downloads_remove_category_text">The downloaded files are deleted from this device. The library stays and everything can still be streamed. Automatic downloads leave them out until you download them yourself.</string>
+    <string name="downloads_remove_books_text_lost">The downloaded files are deleted from this device. The library stays. Automatic downloads leave them out until you download them yourself.</string>
+    <plurals name="downloads_lost_books">
+        <item quantity="one">%1$d book is no longer fully available from its source: without the download it can no longer be played completely.</item>
+        <item quantity="other">%1$d books are no longer fully available from their source: without the download they can no longer be played completely.</item>
+    </plurals>
     <string name="podcast_downloads_delete_title">Delete downloads of “%1$s”?</string>
     <string name="podcast_downloads_delete_message">This frees %1$s. The episodes stay in the list and can still be streamed.</string>
     <plurals name="downloads_podcast_summary">

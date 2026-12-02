@@ -7,7 +7,8 @@ import de.kleinabersmart.earloft.core.model.TrackDownload
 /**
  * Download state of a book with the size of the fully downloaded files. [doneFiles] of [totalFiles] are downloaded; with
  * [TrackDownload.FAILED] and finished files the book is [partial] – the finished ones play from the device, the rest streams.
- * [failure]: why it failed (episodes), if known.
+ * [failure]: why it failed (episodes), if known. [onlyHereFiles]: downloaded files their source no longer has; deleted, they
+ * can't be played again.
  */
 data class BookDownload(
     val state: TrackDownload,
@@ -15,6 +16,7 @@ data class BookDownload(
     val doneFiles: Int = 0,
     val totalFiles: Int = 0,
     val failure: DownloadFailure? = null,
+    val onlyHereFiles: Int = 0,
 ) {
     val partial: Boolean get() = state == TrackDownload.FAILED && doneFiles > 0
 }
@@ -32,4 +34,4 @@ fun BookDownloadRow.state(): TrackDownload = when {
     else -> TrackDownload.NONE
 }
 
-fun BookDownloadRow.toDownload(): BookDownload = BookDownload(state(), bytes, done, total)
+fun BookDownloadRow.toDownload(): BookDownload = BookDownload(state(), bytes, done, total, onlyHereFiles = onlyHere)

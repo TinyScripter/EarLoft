@@ -15,6 +15,7 @@ import de.kleinabersmart.earloft.core.download.DownloadRepository
 import de.kleinabersmart.earloft.core.download.DownloadSpace
 import de.kleinabersmart.earloft.core.download.EpisodeDownloads
 import de.kleinabersmart.earloft.core.model.Book
+import de.kleinabersmart.earloft.ui.spoken.isGoneFromArdSounds
 import de.kleinabersmart.earloft.core.model.DownloadOverview
 import de.kleinabersmart.earloft.core.model.DownloadedAlbum
 import de.kleinabersmart.earloft.core.model.SpokenMode
@@ -32,7 +33,10 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** A book that is downloaded, downloading or waiting (or whose download failed). */
-data class DownloadedBook(val book: Book, val download: BookDownload)
+data class DownloadedBook(val book: Book, val download: BookDownload) {
+    /** Its source no longer has it, or some of its downloaded files: deleted, they can't be played again (review6 XN14). */
+    val lostWhenRemoved: Boolean get() = book.isGoneFromArdSounds() || download.onlyHereFiles > 0
+}
 
 data class DownloadsUiState(
     val overview: DownloadOverview = DownloadOverview.EMPTY,

@@ -881,6 +881,7 @@
     <string name="book_download_delete_title">Supprimer le téléchargement ?</string>
     <string name="book_download_delete_message">%1$s seront libérés. Le livre reste dans votre bibliothèque et peut toujours être lu en streaming.</string>
     <string name="book_download_delete_message_expired">%1$s seront libérés. ARD Sounds ne propose plus ce livre : sans le téléchargement, il ne pourra plus être lu.</string>
+    <string name="book_download_delete_message_partly_gone">Cela libère %1$s. Certaines parties de ce livre ne sont plus disponibles à la source : sans le téléchargement, elles ne peuvent plus être lues.</string>
     <string name="book_download_delete_confirm">Supprimer</string>
     <string name="book_download_failed">Échec du téléchargement</string>
     <string name="download_failed_because">Échec du téléchargement : %1$s</string>
@@ -904,6 +905,12 @@
     <string name="downloads_remove_books_title">Supprimer tous les téléchargements de livres ?</string>
     <string name="downloads_remove_podcasts_title">Supprimer tous les téléchargements de podcasts ?</string>
     <string name="downloads_remove_category_text">Les fichiers téléchargés sont supprimés de cet appareil. La bibliothèque est conservée et tout peut toujours être lu en streaming. Les téléchargements automatiques les ignorent jusqu’à ce que vous les téléchargiez vous-même.</string>
+    <string name="downloads_remove_books_text_lost">Les fichiers téléchargés sont supprimés de cet appareil. La bibliothèque est conservée. Les téléchargements automatiques les ignorent jusqu’à ce que vous les téléchargiez vous-même.</string>
+    <plurals name="downloads_lost_books">
+        <item quantity="one">%1$d livre n’est plus entièrement disponible à la source : sans le téléchargement, il ne peut plus être lu en entier.</item>
+        <item quantity="many">%1$d livres ne sont plus entièrement disponibles à la source : sans le téléchargement, ils ne peuvent plus être lus en entier.</item>
+        <item quantity="other">%1$d livres ne sont plus entièrement disponibles à la source : sans le téléchargement, ils ne peuvent plus être lus en entier.</item>
+    </plurals>
     <string name="podcast_downloads_delete_title">Supprimer les téléchargements de « %1$s » ?</string>
     <string name="podcast_downloads_delete_message">%1$s seront libérés. Les épisodes restent dans la liste et peuvent toujours être lus en streaming.</string>
     <plurals name="downloads_podcast_summary">

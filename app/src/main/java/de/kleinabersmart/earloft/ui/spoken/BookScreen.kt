@@ -97,12 +97,15 @@ import coil3.compose.AsyncImage
 
 /**
  * Text of the confirmation to delete the download of `book`, `bytes` being freed. A book that ARD Sounds no longer offers can't be
- * streamed again afterwards, and the usual text promises exactly that: it is replaced by a red warning (review6 X13, 5.5 A).
+ * streamed again afterwards, and the usual text promises exactly that: it is replaced by a red warning (review6 X13, 5.5 A). Likewise
+ * when parts of it are downloaded that the source no longer has ([partlyGone], XN14).
  */
 @Composable
-internal fun BookDownloadDeleteText(book: Book?, bytes: Long) {
+internal fun BookDownloadDeleteText(book: Book?, bytes: Long, partlyGone: Boolean = false) {
     if (book?.isGoneFromArdSounds() == true) {
         Text(stringResource(R.string.book_download_delete_message_expired, formatBytes(bytes)), color = MaterialTheme.colorScheme.error)
+    } else if (partlyGone) {
+        Text(stringResource(R.string.book_download_delete_message_partly_gone, formatBytes(bytes)), color = MaterialTheme.colorScheme.error)
     } else {
         Text(stringResource(R.string.book_download_delete_message, formatBytes(bytes)))
     }
@@ -160,7 +163,7 @@ fun BookScreen(
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(stringResource(R.string.book_download_delete_title)) },
-            text = { BookDownloadDeleteText(book, bookDownloadBytes(download, transfer, partialBytes)) },
+            text = { BookDownloadDeleteText(book, bookDownloadBytes(download, transfer, partialBytes), partlyGone = download.onlyHereFiles > 0) },
             confirmButton = {
                 DestructiveTextButton(onClick = {
                     viewModel.removeDownload()

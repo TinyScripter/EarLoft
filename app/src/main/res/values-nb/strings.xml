@@ -849,6 +849,7 @@
     <string name="book_download_delete_title">Vil du slette nedlastingen?</string>
     <string name="book_download_delete_message">Dette frigjør %1$s. Boken blir værende i biblioteket ditt og kan fortsatt strømmes.</string>
     <string name="book_download_delete_message_expired">Dette frigjør %1$s. ARD Sounds tilbyr ikke lenger denne boken: uten nedlastingen kan den ikke lenger spilles av.</string>
+    <string name="book_download_delete_message_partly_gone">Dette frigjør %1$s. Deler av denne boken er ikke lenger tilgjengelige hos kilden: uten nedlastingen kan de ikke lenger spilles av.</string>
     <string name="book_download_delete_confirm">Slett</string>
     <string name="book_download_failed">Nedlastingen mislyktes</string>
     <string name="download_failed_because">Nedlasting mislyktes: %1$s</string>
@@ -871,6 +872,11 @@
     <string name="downloads_remove_books_title">Vil du slette alle boknedlastinger?</string>
     <string name="downloads_remove_podcasts_title">Vil du slette alle podkastnedlastinger?</string>
     <string name="downloads_remove_category_text">De nedlastede filene slettes fra denne enheten. Biblioteket beholdes, og alt kan fortsatt strømmes. Automatiske nedlastinger hopper over dem til du laster dem ned selv igjen.</string>
+    <string name="downloads_remove_books_text_lost">De nedlastede filene slettes fra denne enheten. Biblioteket beholdes. Automatiske nedlastinger hopper over dem til du laster dem ned selv.</string>
+    <plurals name="downloads_lost_books">
+        <item quantity="one">%1$d bok er ikke lenger helt tilgjengelig hos kilden: uten nedlastingen kan den ikke lenger spilles av helt.</item>
+        <item quantity="other">%1$d bøker er ikke lenger helt tilgjengelige hos kilden: uten nedlastingen kan de ikke lenger spilles av helt.</item>
+    </plurals>
     <string name="podcast_downloads_delete_title">Vil du slette nedlastingene av «%1$s»?</string>
     <string name="podcast_downloads_delete_message">Dette frigjør %1$s. Episodene blir værende i listen og kan fortsatt strømmes.</string>
     <plurals name="downloads_podcast_summary">

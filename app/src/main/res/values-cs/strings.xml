@@ -913,6 +913,7 @@
     <string name="book_download_delete_title">Smazat stažený soubor?</string>
     <string name="book_download_delete_message">Uvolní se %1$s. Kniha zůstane ve vaší knihovně a dál ji lze streamovat.</string>
     <string name="book_download_delete_message_expired">Uvolní se %1$s. ARD Sounds tuto knihu už nenabízí: bez stažení ji nepůjde přehrát.</string>
+    <string name="book_download_delete_message_partly_gone">Tím se uvolní %1$s. Části této knihy už u zdroje nejsou k dispozici: bez stažených souborů je už nelze přehrát.</string>
     <string name="book_download_delete_confirm">Smazat</string>
     <string name="book_download_failed">Stahování se nezdařilo</string>
     <string name="download_failed_because">Stahování selhalo: %1$s</string>
@@ -937,6 +938,13 @@
     <string name="downloads_remove_books_title">Smazat všechny stažené knihy?</string>
     <string name="downloads_remove_podcasts_title">Smazat všechny stažené podcasty?</string>
     <string name="downloads_remove_category_text">Stažené soubory budou z tohoto zařízení smazány. Knihovna zůstane a vše lze dál streamovat. Automatické stahování je vynechá, dokud je sami znovu nestáhnete.</string>
+    <string name="downloads_remove_books_text_lost">Stažené soubory se z tohoto zařízení smažou. Knihovna zůstane. Automatické stahování je vynechá, dokud je sám znovu nestáhneš.</string>
+    <plurals name="downloads_lost_books">
+        <item quantity="one">%1$d kniha už u svého zdroje není celá k dispozici: bez stažených souborů ji už nelze přehrát celou.</item>
+        <item quantity="few">%1$d knihy už u svého zdroje nejsou celé k dispozici: bez stažených souborů je už nelze přehrát celé.</item>
+        <item quantity="many">%1$d knihy už u svého zdroje není celé k dispozici: bez stažených souborů je už nelze přehrát celé.</item>
+        <item quantity="other">%1$d knih už u svého zdroje není celých k dispozici: bez stažených souborů je už nelze přehrát celé.</item>
+    </plurals>
     <string name="podcast_downloads_delete_title">Smazat stažené soubory podcastu „%1$s“?</string>
     <string name="podcast_downloads_delete_message">Uvolní se %1$s. Epizody zůstanou v seznamu a dál je lze streamovat.</string>
     <plurals name="downloads_podcast_summary">

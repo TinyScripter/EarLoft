@@ -127,6 +127,22 @@ class BookDownloadStateTest {
     }
 
     @Test
+    fun `downloaded files the source no longer has are counted`() = runTest {
+        val book = addBook(BookKind.BOOK, "b", files = 3)
+        db.bookDao().queueBookDownload(book)
+        repeat(3) { index ->
+            db.bookDao().markBookTrackRunning(book, index)
+            db.bookDao().markBookTrackDone(book, index, "/x/book-$book-$index.m4b", 400)
+        }
+        assertEquals(0, db.bookDao().observeBookDownloads().first().single().toDownload().onlyHereFiles)
+
+        db.bookDao().setTrackUnavailable(book, 1, since = 5)
+
+        // Deleted, it can't be played again (review6 XN14).
+        assertEquals(1, db.bookDao().observeBookDownloads().first().single().toDownload().onlyHereFiles)
+    }
+
+    @Test
     fun `new details from the server keep the download of unchanged files`() = runTest {
         val book = addBook(BookKind.BOOK, "b", files = 2)
         db.bookDao().queueBookDownload(book)

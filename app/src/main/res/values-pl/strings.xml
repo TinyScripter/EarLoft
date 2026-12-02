@@ -913,6 +913,7 @@
     <string name="book_download_delete_title">Usunąć pobrany plik?</string>
     <string name="book_download_delete_message">Zwolni to %1$s. Książka pozostanie w bibliotece i nadal będzie można ją odtwarzać strumieniowo.</string>
     <string name="book_download_delete_message_expired">Zwalnia %1$s. ARD Sounds nie oferuje już tej książki: bez pobranego pliku nie da się jej już odtworzyć.</string>
+    <string name="book_download_delete_message_partly_gone">To zwolni %1$s. Części tej książki nie są już dostępne u źródła: bez pobranych plików nie da się ich już odtworzyć.</string>
     <string name="book_download_delete_confirm">Usuń</string>
     <string name="book_download_failed">Pobieranie nie powiodło się</string>
     <string name="download_failed_because">Pobieranie nie powiodło się: %1$s</string>
@@ -937,6 +938,13 @@
     <string name="downloads_remove_books_title">Usunąć wszystkie pobrane książki?</string>
     <string name="downloads_remove_podcasts_title">Usunąć wszystkie pobrane podcasty?</string>
     <string name="downloads_remove_category_text">Pobrane pliki zostaną usunięte z tego urządzenia. Biblioteka pozostanie i wszystko nadal będzie można odtwarzać strumieniowo. Automatyczne pobieranie je pominie, dopóki sam ich ponownie nie pobierzesz.</string>
+    <string name="downloads_remove_books_text_lost">Pobrane pliki zostaną usunięte z tego urządzenia. Biblioteka pozostaje. Automatyczne pobieranie pomija je, dopóki nie pobierzesz ich sam.</string>
+    <plurals name="downloads_lost_books">
+        <item quantity="one">%1$d książka nie jest już w pełni dostępna u źródła: bez pobranych plików nie da się jej już odtworzyć w całości.</item>
+        <item quantity="few">%1$d książki nie są już w pełni dostępne u źródła: bez pobranych plików nie da się ich już odtworzyć w całości.</item>
+        <item quantity="many">%1$d książek nie jest już w pełni dostępnych u źródła: bez pobranych plików nie da się ich już odtworzyć w całości.</item>
+        <item quantity="other">%1$d książki nie jest już w pełni dostępne u źródła: bez pobranych plików nie da się ich już odtworzyć w całości.</item>
+    </plurals>
     <string name="podcast_downloads_delete_title">Usunąć pobrane odcinki podcastu „%1$s”?</string>
     <string name="podcast_downloads_delete_message">Zwolni to %1$s. Odcinki pozostaną na liście i nadal będzie można odtwarzać je strumieniowo.</string>
     <plurals name="downloads_podcast_summary">

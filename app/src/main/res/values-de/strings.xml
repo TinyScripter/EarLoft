@@ -850,6 +850,7 @@
     <string name="book_download_delete_title">Download löschen?</string>
     <string name="book_download_delete_message">Das gibt %1$s frei. Das Buch bleibt in der Bibliothek und lässt sich weiter streamen.</string>
     <string name="book_download_delete_message_expired">Das gibt %1$s frei. ARD Sounds führt dieses Buch nicht mehr: Ohne den Download lässt es sich nicht mehr abspielen.</string>
+    <string name="book_download_delete_message_partly_gone">Das gibt %1$s frei. Teile dieses Buchs gibt es bei der Quelle nicht mehr: Ohne den Download lassen sie sich nicht mehr abspielen.</string>
     <string name="book_download_delete_confirm">Löschen</string>
     <string name="book_download_failed">Download fehlgeschlagen</string>
     <string name="download_failed_because">Download fehlgeschlagen: %1$s</string>
@@ -872,6 +873,11 @@
     <string name="downloads_remove_books_title">Alle Buch-Downloads löschen?</string>
     <string name="downloads_remove_podcasts_title">Alle Podcast-Downloads löschen?</string>
     <string name="downloads_remove_category_text">Die heruntergeladenen Dateien werden von diesem Gerät gelöscht. Die Bibliothek bleibt erhalten, alles lässt sich weiter streamen. Automatische Downloads lassen sie aus, bis du sie selbst wieder lädst.</string>
+    <string name="downloads_remove_books_text_lost">Die heruntergeladenen Dateien werden von diesem Gerät gelöscht. Die Bibliothek bleibt erhalten. Automatische Downloads lassen sie aus, bis du sie selbst wieder lädst.</string>
+    <plurals name="downloads_lost_books">
+        <item quantity="one">%1$d Buch gibt es bei seiner Quelle nicht mehr vollständig: Ohne den Download lässt es sich nicht mehr ganz abspielen.</item>
+        <item quantity="other">%1$d Bücher gibt es bei ihrer Quelle nicht mehr vollständig: Ohne den Download lassen sie sich nicht mehr ganz abspielen.</item>
+    </plurals>
     <string name="podcast_downloads_delete_title">Downloads von „%1$s“ löschen?</string>
     <string name="podcast_downloads_delete_message">Das gibt %1$s frei. Die Folgen bleiben in der Liste und lassen sich weiter streamen.</string>
     <plurals name="downloads_podcast_summary">

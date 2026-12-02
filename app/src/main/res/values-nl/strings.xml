@@ -849,6 +849,7 @@
     <string name="book_download_delete_title">Download verwijderen?</string>
     <string name="book_download_delete_message">Hiermee komt %1$s vrij. Het boek blijft in je bibliotheek en kan nog steeds worden gestreamd.</string>
     <string name="book_download_delete_message_expired">Dit maakt %1$s vrij. ARD Sounds biedt dit boek niet meer aan: zonder de download kan het niet meer worden afgespeeld.</string>
+    <string name="book_download_delete_message_partly_gone">Dit maakt %1$s vrij. Delen van dit boek zijn niet meer beschikbaar bij de bron: zonder de download kunnen ze niet meer worden afgespeeld.</string>
     <string name="book_download_delete_confirm">Verwijderen</string>
     <string name="book_download_failed">Download mislukt</string>
     <string name="download_failed_because">Downloaden mislukt: %1$s</string>
@@ -871,6 +872,11 @@
     <string name="downloads_remove_books_title">Alle boekdownloads verwijderen?</string>
     <string name="downloads_remove_podcasts_title">Alle podcastdownloads verwijderen?</string>
     <string name="downloads_remove_category_text">De gedownloade bestanden worden van dit apparaat verwijderd. De bibliotheek blijft behouden en alles kan nog steeds worden gestreamd. Automatische downloads slaan ze over tot je ze zelf weer downloadt.</string>
+    <string name="downloads_remove_books_text_lost">De gedownloade bestanden worden van dit apparaat verwijderd. De bibliotheek blijft behouden. Automatische downloads slaan ze over tot je ze zelf weer downloadt.</string>
+    <plurals name="downloads_lost_books">
+        <item quantity="one">%1$d boek is niet meer volledig beschikbaar bij de bron: zonder de download kan het niet meer helemaal worden afgespeeld.</item>
+        <item quantity="other">%1$d boeken zijn niet meer volledig beschikbaar bij de bron: zonder de download kunnen ze niet meer helemaal worden afgespeeld.</item>
+    </plurals>
     <string name="podcast_downloads_delete_title">Downloads van ‘%1$s’ verwijderen?</string>
     <string name="podcast_downloads_delete_message">Hiermee komt %1$s vrij. De afleveringen blijven in de lijst en kunnen nog steeds worden gestreamd.</string>
     <plurals name="downloads_podcast_summary">
