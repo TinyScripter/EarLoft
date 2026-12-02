@@ -29,6 +29,10 @@ abstract class DeviceSyncDao {
     @Query("SELECT * FROM sync_records WHERE pending = 1 AND (pendingSince IS NULL OR pendingSince >= 0)")
     abstract suspend fun pendingRecords(): List<SyncRecordEntity>
 
+    /** Keys of the states of [kind] that still wait and are retried; no removals, not those given up on. */
+    @Query("SELECT `key` FROM sync_records WHERE kind = :kind AND deleted = 0 AND pending = 1 AND (pendingSince IS NULL OR pendingSince >= 0)")
+    abstract fun observeWaitingKeys(kind: String): Flow<List<String>>
+
     @Query("SELECT COALESCE(MAX(seq), 0) FROM sync_records")
     abstract suspend fun maxSeq(): Long
 

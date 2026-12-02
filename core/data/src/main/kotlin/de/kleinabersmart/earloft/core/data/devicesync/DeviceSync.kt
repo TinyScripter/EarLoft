@@ -93,8 +93,14 @@ class DeviceSync @Inject constructor(
         return channels.sortedBy { firstDue.getValue(it.id) }
     }
 
-    /** Subscriptions of other devices that ask for a login here and so are not subscribed ([SyncApplier.feedsNeedingLogin]). */
-    val feedsNeedingLogin: Flow<Set<String>> get() = applier.feedsNeedingLogin
+    /**
+     * Subscriptions of other devices that ask for a login here and so are not subscribed ([SyncApplier.feedsNeedingLogin]); none while
+     * no channel is connected, nothing is tried then (review6 9.13).
+     */
+    val feedsNeedingLogin: Flow<Set<String>>
+        get() = combine(applier.feedsNeedingLogin, settings.driveEnabled, settings.gpodder) { feeds, drive, gpodder ->
+            if (drive || gpodder != null) feeds else emptySet()
+        }
 
     /** State of the gpodder channel: last success and error; `null` before the first exchange. */
     val gpodderStatus: Flow<ChannelStatus?> get() = dao.observeCursor(GpodderChannel.ID).map { it?.toStatus() }

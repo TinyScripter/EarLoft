@@ -21,6 +21,7 @@ import de.kleinabersmart.earloft.core.model.FeedQueueMode
 import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
@@ -66,9 +67,11 @@ class SyncApplier @Inject constructor(
 
     /**
      * Feed keys of subscriptions of other devices that ask for a login here; the user can subscribe them by hand with it, after which
-     * they follow the other devices. Without a hint such a subscription never shows up (review6 X22). Kept between processes.
+     * they follow the other devices. Without a hint such a subscription never shows up (review6 X22). Kept between processes; only
+     * those whose state still waits here: one given up on is no longer tried, and its hint stood for good (review6 9.13).
      */
-    val feedsNeedingLogin: Flow<Set<String>> = waits.loginNeeded
+    val feedsNeedingLogin: Flow<Set<String>> =
+        combine(waits.loginNeeded, dao.observeWaitingKeys(SyncKind.FEED.name)) { marked, waiting -> marked intersect waiting.toSet() }
 
     /**
      * Adopts those of [remote] that win against the ledger and applies them. [applyDeletions] `false` during the first exchange of a

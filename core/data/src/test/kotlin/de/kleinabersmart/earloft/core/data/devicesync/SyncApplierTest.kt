@@ -529,6 +529,20 @@ class SyncApplierTest {
     }
 
     @Test
+    fun `the login hint ends when the protected feed of another device is given up on`() = runTest {
+        val url = "https://example.org/members.xml"
+        actions.loginNeeded = true
+        val now = System.currentTimeMillis()
+        applier.adopt(listOf(feedRecord(url, 10)), applyDeletions = true, now = now)
+        assertEquals(setOf(SyncKeys.feedKey(url)), applier.feedsNeedingLogin.first())
+
+        // No longer tried after 60 days: the hint stood for good, also after subscribing by hand (review6 9.13).
+        ledger.prune(now = now + SyncMerge.PENDING_TTL_MS + 1)
+
+        assertTrue(applier.feedsNeedingLogin.first().isEmpty())
+    }
+
+    @Test
     fun `the wait and the login hint outlast the process`() = runTest {
         // review6 9.3 (X22): in memory only, a new process asked again at once and the hint was gone until then.
         val waits = MemoryFeedWaits()
