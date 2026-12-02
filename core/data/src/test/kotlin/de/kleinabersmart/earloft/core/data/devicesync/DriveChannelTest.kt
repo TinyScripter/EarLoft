@@ -28,6 +28,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -123,7 +124,7 @@ class DriveChannelTest {
         }
         val channel = DriveChannel(DriveApi(OkHttpClient(), mock.url("/")), auth, settings, identity, db.deviceSyncDao(), clock)
         val engine = SyncEngine(ledger, applier, db.deviceSyncDao())
-        val connection = DriveConnection(settings, engine, channel)
+        val connection = DriveConnection(settings, engine, channel, ledger)
     }
 
     /** Subscribing creates the feed with one episode, as a fetched feed would. */
@@ -365,6 +366,33 @@ class DriveChannelTest {
         // The first exchange didn't carry the tombstone; the subscription returns to the tablet instead.
         assertNotNull(tablet.db.podcastDao().feedByUrl("https://a.org/feed"))
         assertTrue(tablet.db.deviceSyncDao().records().none { it.deleted })
+    }
+
+    @Test
+    fun `turning off with deletion removes the own file, and a run that comes after does not write it again`() = runTest {
+        phone.db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "p", url = "https://a.org/feed", title = "A"))
+        phone.engine.run(phone.channel)
+        assertEquals(1, drive.files.size)
+
+        assertTrue(phone.connection.disable(deleteOwnFile = true))
+        // A run that waited for the lock while this happened.
+        phone.engine.run(phone.channel)
+
+        assertTrue(drive.files.isEmpty())
+        assertFalse(phone.channel.isConnected())
+    }
+
+    @Test
+    fun `turning off without access is off all the same and says that the file stayed`() = runTest {
+        phone.db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "p", url = "https://a.org/feed", title = "A"))
+        phone.engine.run(phone.channel)
+        phone.token = null
+
+        assertFalse(phone.connection.disable(deleteOwnFile = true))
+
+        assertEquals(1, drive.files.size)
+        assertFalse(phone.channel.isConnected())
+        assertNull(phone.db.deviceSyncDao().cursor(DriveChannel.ID))
     }
 
     @Test

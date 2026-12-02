@@ -1,5 +1,8 @@
 package de.kleinabersmart.earloft.core.data.devicesync
 
+import android.util.Log
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -9,6 +12,7 @@ class DriveConnection @Inject constructor(
     private val settings: DeviceSyncSettings,
     private val engine: SyncEngine,
     private val channel: DriveChannel,
+    private val ledger: SyncLedger,
 ) {
     /** After the user agreed: the next exchange is a first one (nothing is removed on either side). */
     suspend fun enable() {
@@ -16,21 +20,46 @@ class DriveConnection @Inject constructor(
         settings.setDriveEnabled(true)
     }
 
-    /** Turns it off; with [deleteOwnFile] this device's file goes as well (the others keep theirs). */
-    suspend fun disable(deleteOwnFile: Boolean) {
-        if (deleteOwnFile) channel.deleteOwnFile()
-        settings.setDriveEnabled(false)
+    /**
+     * Turns it off; with [deleteOwnFile] this device's file goes as well (the others keep theirs). `false` if the file was to go and
+     * could not be deleted (no network, access revoked): syncing is off all the same, and the file stays in Drive.
+     *
+     * The file is deleted under the lock of the sync after it was turned off: a run that is going on has finished by then, and one
+     * that was waiting finds the channel off ([SyncEngine.run]); otherwise it would write the file anew (review6 X19).
+     */
+    suspend fun disable(deleteOwnFile: Boolean): Boolean {
+        var deleted = true
+        ledger.lock.withLock {
+            settings.setDriveEnabled(false)
+            if (deleteOwnFile) deleted = try {
+                channel.deleteOwnFile()
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "The own file was not deleted", e)
+                false
+            }
+        }
         engine.forget(channel)
+        return deleted
     }
 
     /** Deletes the files of all devices and turns it off here; the others write theirs anew while they stay on. */
     suspend fun deleteAll() {
-        channel.deleteAll()
-        settings.setDriveEnabled(false)
+        // Under the lock like [disable]: a run of this device would write its file again right after.
+        ledger.lock.withLock {
+            channel.deleteAll()
+            settings.setDriveEnabled(false)
+        }
         engine.forget(channel)
     }
 
     suspend fun devices(): List<DriveDevice> = channel.devices()
 
     suspend fun removeDevice(fileId: String) = channel.removeDevice(fileId)
+
+    private companion object {
+        const val TAG = "DriveConnection"
+    }
 }

@@ -4,6 +4,7 @@ import android.util.Log
 import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import de.kleinabersmart.earloft.core.data.podcast.QueueLists
 import de.kleinabersmart.earloft.core.data.spoken.BookKeys
+import de.kleinabersmart.earloft.core.data.spoken.PlayingBook
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.dao.DeviceSyncDao
 import de.kleinabersmart.earloft.core.database.dao.PodcastDao
@@ -11,6 +12,7 @@ import de.kleinabersmart.earloft.core.database.dao.StatsDao
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.BookmarkEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
+import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
 import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.BookKind
@@ -18,6 +20,11 @@ import de.kleinabersmart.earloft.core.model.EpisodeFilter
 import de.kleinabersmart.earloft.core.model.FeedQueueMode
 import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import java.util.concurrent.ConcurrentHashMap
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -52,7 +59,18 @@ class SyncApplier @Inject constructor(
     private val clock: ClockOffset,
     private val statsDao: StatsDao,
     private val identity: DeviceIdentity,
+    private val playing: PlayingBook = PlayingBook(),
 ) {
+    /** When a subscription that failed to come here may be tried again ([subscribeNew]), by feed key. In memory: a new process tries again. */
+    private val feedRetryAt = ConcurrentHashMap<String, Long>()
+    private val loginNeeded = MutableStateFlow<Set<String>>(emptySet())
+
+    /**
+     * Feed keys of subscriptions of other devices that ask for a login here; the user can subscribe them by hand with it, after which
+     * they follow the other devices. Without a hint such a subscription never shows up (review6 X22).
+     */
+    val feedsNeedingLogin: StateFlow<Set<String>> = loginNeeded.asStateFlow()
+
     /**
      * Adopts those of [remote] that win against the ledger and applies them. [applyDeletions] `false` during the first exchange of a
      * channel: then nothing is removed here.
@@ -110,7 +128,7 @@ class SyncApplier @Inject constructor(
                 feedsChanged = false
             }
             val done = try {
-                applyOne(kind, record, names)
+                applyOne(kind, record, names, now)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IOException) {
@@ -124,7 +142,13 @@ class SyncApplier @Inject constructor(
             if (done && !record.deleted && (kind == SyncKind.FEED || kind == SyncKind.ARD_BOOK)) newScopes = true
             if (done) {
                 applied++
-                dao.setPending(record.kind, record.key, pending = false, pendingSince = null)
+                // A state that waited was passed over by the channels that ran meanwhile (their episode lookup found nothing). A new
+                // sequence number offers it to them again; the pending flag alone left it behind for good (review6 X17).
+                if (record.pending) {
+                    dao.write(listOf(record.copy(pending = false, pendingSince = null)))
+                } else {
+                    dao.setPending(record.kind, record.key, pending = false, pendingSince = null)
+                }
             } else if (!record.pending) {
                 dao.setPending(record.kind, record.key, pending = true, pendingSince = now)
             }
@@ -137,8 +161,8 @@ class SyncApplier @Inject constructor(
     }
 
     /** `true` if the state is in place (or there is nothing to do), `false` if it has to wait. */
-    private suspend fun applyOne(kind: SyncKind, record: SyncRecordEntity, names: LocalSyncState): Boolean = when (kind) {
-        SyncKind.FEED -> applyFeed(record, names)
+    private suspend fun applyOne(kind: SyncKind, record: SyncRecordEntity, names: LocalSyncState, now: Long): Boolean = when (kind) {
+        SyncKind.FEED -> applyFeed(record, names, now)
         SyncKind.PROGRESS -> applyProgress(record, names)
         SyncKind.BOOK_EFFECTS -> applyEffects(record, names)
         SyncKind.STAR -> applyStar(record, names)
@@ -148,9 +172,10 @@ class SyncApplier @Inject constructor(
         SyncKind.LISTENING -> applyListening(record, names)
     }
 
-    private suspend fun applyFeed(record: SyncRecordEntity, names: LocalSyncState): Boolean {
+    private suspend fun applyFeed(record: SyncRecordEntity, names: LocalSyncState, now: Long): Boolean {
         // Not by name alone: a subscription that moved just now (below) is still listed under its old address in [names].
         val existing = names.feedIds[record.key]?.takeIf { podcastDao.feed(it)?.url?.let(SyncKeys::feedKey) == record.key }
+        if (existing != null || record.deleted) noLongerNeedsLogin(record.key)
         if (record.deleted) {
             if (existing == null) return true
             // The removal belongs to a move whose new address hasn't arrived here: keep the subscription until it does.
@@ -159,9 +184,26 @@ class SyncApplier @Inject constructor(
             return true
         }
         val payload = FeedPayload.serializer().decodeOrNull(record.payload) ?: return true
-        val feedId = existing ?: movedSubscription(payload, names)?.let { moved -> if (actions.follow(moved, payload.url)) moved else return false }
-            ?: actions.subscribe(payload.url) ?: return false
+        val movedFrom = if (existing == null) movedSubscription(payload, names) else null
+        val feedId = existing ?: movedFrom?.let { moved -> if (actions.follow(moved, payload.url)) moved else return false }
+            ?: subscribeNew(record.key, payload.url, now) ?: return false
         val before = podcastDao.feed(feedId) ?: return false
+        // gpodder knows addresses only. A subscription that first arrives from there keeps what subscribing gave it ("Subscribe new
+        // podcasts with automatic download" and the like) instead of the plain defaults of such a record (review6 X21).
+        val addressOnly = existing == null && movedFrom == null && record.origin == GpodderChannel.ID
+        if (addressOnly) {
+            if (before.archived != payload.archived) podcastDao.setArchived(feedId, payload.archived)
+        } else {
+            applySettings(feedId, payload, before)
+        }
+        when {
+            payload.archived && !before.archived -> actions.archived(feedId)
+            !payload.archived && before.archived -> actions.reactivated(feedId)
+        }
+        return true
+    }
+
+    private suspend fun applySettings(feedId: String, payload: FeedPayload, before: PodcastFeedEntity) {
         podcastDao.setSyncedSettings(
             feedId = feedId,
             archived = payload.archived,
@@ -181,11 +223,33 @@ class SyncApplier @Inject constructor(
             queueMode = FeedQueueMode.entries.firstOrNull { it.name == payload.queueMode } ?: before.queueMode,
             keepEpisodes = payload.keepEpisodes,
         )
-        when {
-            payload.archived && !before.archived -> actions.archived(feedId)
-            !payload.archived && before.archived -> actions.reactivated(feedId)
+    }
+
+    /**
+     * Subscribes to a feed that is new here. A failure is not tried again at once: every run (30 s after each pause) would ask a
+     * feed that is not there or protected again, twice (https, http). One that wants a login waits a day; the user may subscribe it by
+     * hand before.
+     */
+    private suspend fun subscribeNew(key: String, url: String, now: Long): String? {
+        if ((feedRetryAt[key] ?: 0L) > now) return null
+        val feedId = try {
+            actions.subscribe(url)
+        } catch (_: FeedLoginRequiredException) {
+            feedRetryAt[key] = now + LOGIN_RETRY_MS
+            loginNeeded.update { it + key }
+            return null
         }
-        return true
+        if (feedId == null) {
+            feedRetryAt[key] = now + UNREACHABLE_RETRY_MS
+            return null
+        }
+        feedRetryAt.remove(key)
+        noLongerNeedsLogin(key)
+        return feedId
+    }
+
+    private fun noLongerNeedsLogin(key: String) {
+        if (key in loginNeeded.value) loginNeeded.update { it - key }
     }
 
     /** The subscription here that is at one of the previous addresses of [payload]: it moved on another device. */
@@ -210,6 +274,8 @@ class SyncApplier @Inject constructor(
         if (record.deleted) return true
         val payload = ProgressPayload.serializer().decodeOrNull(record.payload) ?: return true
         val bookId = bookOf(record.key, names) ?: return false
+        // The running episode keeps this device's state; the foreign one waits until it no longer plays (concept 2.5, review6 X27).
+        if (playing.isPlaying(bookId)) return false
         bookDao.upsertProgress(
             BookProgressEntity(
                 bookId = bookId,
@@ -231,6 +297,7 @@ class SyncApplier @Inject constructor(
         if (record.deleted) return true
         val payload = EffectsPayload.serializer().decodeOrNull(record.payload) ?: return true
         val bookId = bookOf(record.key, names) ?: return false
+        if (playing.isPlaying(bookId)) return false
         if (bookDao.progress(bookId) != null) {
             // Only the effects: a row read and written back would undo the position saved in between (every 15 s while playing).
             bookDao.setEffects(bookId, payload.speed, payload.skipSilence, payload.volumeBoostDb)
@@ -340,11 +407,13 @@ class SyncApplier @Inject constructor(
         return true
     }
 
-    private companion object {
-        const val TAG = "SyncApplier"
+    internal companion object {
+        private const val TAG = "SyncApplier"
+        internal const val UNREACHABLE_RETRY_MS = 30L * 60_000
+        internal const val LOGIN_RETRY_MS = 24L * 60 * 60_000
 
         /** Subscriptions and books first: the others need them. The queue last: it needs the subscriptions only to translate. */
-        val ORDER = listOf(
+        private val ORDER = listOf(
             SyncKind.FEED, SyncKind.ARD_BOOK, SyncKind.PROGRESS, SyncKind.BOOK_EFFECTS, SyncKind.STAR, SyncKind.BOOKMARK, SyncKind.LISTENING, SyncKind.QUEUE,
         )
     }

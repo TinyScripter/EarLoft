@@ -1520,4 +1520,11 @@
         <item quantity="many">%1$d abonnements absents de cet appareil</item>
         <item quantity="other">%1$d abonnements absents de cet appareil</item>
     </plurals>
+    <string name="device_sync_drive_file_kept">Le fichier dans Google Drive n’a pas été supprimé ; la synchronisation est désactivée.</string>
+    <string name="device_sync_clock_off">L’horloge de cet appareil est décalée de plus de cinq minutes. Vérifiez la date et l’heure, sinon une modification plus récente peut perdre face à une plus ancienne.</string>
+    <plurals name="device_sync_login_needed">
+        <item quantity="one">%1$d abonnement de vos autres appareils nécessite une connexion et manque donc ici. Abonnez-vous-y avec vos identifiants ; il suivra ensuite vos autres appareils.</item>
+        <item quantity="many">%1$d abonnements de vos autres appareils nécessitent une connexion et manquent donc ici. Abonnez-vous-y avec vos identifiants ; ils suivront ensuite vos autres appareils.</item>
+        <item quantity="other">%1$d abonnements de vos autres appareils nécessitent une connexion et manquent donc ici. Abonnez-vous-y avec vos identifiants ; ils suivront ensuite vos autres appareils.</item>
+    </plurals>
 </resources>

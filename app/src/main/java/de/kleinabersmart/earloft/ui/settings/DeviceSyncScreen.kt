@@ -65,6 +65,12 @@ import de.kleinabersmart.earloft.ui.components.group
 import de.kleinabersmart.earloft.ui.components.passwordTransformation
 import de.kleinabersmart.earloft.ui.components.readableWidth
 import de.kleinabersmart.earloft.ui.library.BackButton
+import de.kleinabersmart.earloft.ui.permission.HomeNetworkBlockedHint
+import de.kleinabersmart.earloft.ui.permission.HomeNetworkError
+import de.kleinabersmart.earloft.ui.permission.blockedByHomeNetwork
+import de.kleinabersmart.earloft.ui.permission.rememberHomeNetworkError
+import de.kleinabersmart.earloft.ui.permission.rememberHomeNetworkRequester
+import de.kleinabersmart.earloft.ui.permission.rememberLocalNetworkGranted
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 
@@ -84,6 +90,7 @@ fun DeviceSyncScreen(
     var confirmDriveDelete by rememberSaveable { mutableStateOf(false) }
     var removingDevice by rememberSaveable { mutableStateOf<String?>(null) }
     val account = state.account
+    val homeNetworkGranted = rememberLocalNetworkGranted()
     LaunchedEffect(account != null) { if (account != null) viewModel.checkOtherDevices() }
     LaunchedEffect(drive.enabled) { if (drive.enabled) viewModel.loadDriveDevices() }
     val context = LocalContext.current
@@ -108,6 +115,26 @@ fun DeviceSyncScreen(
             )
         }
         if (!state.loaded) return@SettingsPage
+        // Times decide which change is newer; with a clock far off, a change made here may lose against an older one.
+        if (state.clockFarOff && (account != null || drive.enabled)) {
+            item(key = "clock-off") {
+                Text(
+                    stringResource(R.string.device_sync_clock_off),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                )
+            }
+        }
+        if (state.loginNeededFeeds > 0) {
+            item(key = "login-needed") {
+                Text(
+                    pluralStringResource(R.plurals.device_sync_login_needed, state.loginNeededFeeds, state.loginNeededFeeds),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                )
+            }
+        }
         group("drive", { stringResource(R.string.device_sync_drive_title) }) {
             if (!drive.enabled) {
                 row("drive-on") {
@@ -202,6 +229,10 @@ fun DeviceSyncScreen(
                     modifier = Modifier.clickable(enabled = !state.syncing, onClick = viewModel::syncNow),
                 )
             }
+            // Without the permission every run at a server on the home network ends in a timeout (review6 X14).
+            if (blockedByHomeNetwork(state.status?.unreachable == true, account.baseUrl, homeNetworkGranted)) {
+                row("home-network") { HomeNetworkBlockedHint(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) }
+            }
             if (state.otherFeedCount > 0) {
                 row("adopt") {
                     ClickRow(
@@ -251,17 +282,19 @@ fun DeviceSyncScreen(
             onDismissRequest = { confirmDriveOff = false },
             title = { Text(stringResource(R.string.device_sync_drive_off)) },
             text = { Text(stringResource(R.string.device_sync_drive_off_confirm)) },
+            // Three choices; stacked, since the labels are long in some languages. Cancel leaves everything as it is.
             confirmButton = {
-                DestructiveTextButton(onClick = {
-                    confirmDriveOff = false
-                    viewModel.disableDrive(deleteOwnFile = true)
-                }) { Text(stringResource(R.string.device_sync_drive_off_delete)) }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    confirmDriveOff = false
-                    viewModel.disableDrive(deleteOwnFile = false)
-                }) { Text(stringResource(R.string.device_sync_drive_off_keep)) }
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
+                    DestructiveTextButton(onClick = {
+                        confirmDriveOff = false
+                        viewModel.disableDrive(deleteOwnFile = true)
+                    }) { Text(stringResource(R.string.device_sync_drive_off_delete)) }
+                    TextButton(onClick = {
+                        confirmDriveOff = false
+                        viewModel.disableDrive(deleteOwnFile = false)
+                    }) { Text(stringResource(R.string.device_sync_drive_off_keep)) }
+                    TextButton(onClick = { confirmDriveOff = false }) { Text(stringResource(android.R.string.cancel)) }
+                }
             },
         )
     }
@@ -389,7 +422,10 @@ fun GpodderConnectScreen(
     val connecting = connectState == GpodderConnectState.Connecting
     val canConnect = !connecting && username.isNotBlank() && password.isNotEmpty() &&
         (kind == GpodderKind.GPODDER_NET || address.isNotBlank()) && (!isHttp || allowHttp)
-    val connect = { if (canConnect) viewModel.connect(kind, address, username, password) }
+    // gpodder.net is on the internet; the other kinds may be a server at home, which needs the permission from Android 17 on.
+    val homeAddress = if (kind == GpodderKind.GPODDER_NET) "" else address
+    val askAndConnect = rememberHomeNetworkRequester { viewModel.connect(kind, address, username, password) }
+    val connect = { if (canConnect) askAndConnect(homeAddress) }
 
     Column(modifier.fillMaxSize().readableWidth().imePadding()) {
         TopAppBar(title = { Text(stringResource(R.string.device_sync_connect)) }, navigationIcon = { BackButton(onBack) })
@@ -472,12 +508,16 @@ fun GpodderConnectScreen(
                 }
             }
             (connectState as? GpodderConnectState.Failed)?.let {
-                Text(
-                    stringResource(it.message),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
+                when (rememberHomeNetworkError(it, it.message == R.string.device_sync_error_unreachable, homeAddress)) {
+                    HomeNetworkError.BLOCKED -> HomeNetworkBlockedHint(Modifier.padding(top = 8.dp))
+                    HomeNetworkError.GRANTED_SINCE -> Unit
+                    HomeNetworkError.NONE -> Text(
+                        stringResource(it.message),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
             }
             Button(onClick = connect, enabled = canConnect, modifier = Modifier.padding(top = 16.dp).align(Alignment.End)) {
                 Text(stringResource(R.string.device_sync_connect_action))

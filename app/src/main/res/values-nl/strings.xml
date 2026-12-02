@@ -1452,4 +1452,10 @@
         <item quantity="one">%1$d abonnement dat hier nog ontbreekt</item>
         <item quantity="other">%1$d abonnementen die hier nog ontbreken</item>
     </plurals>
+    <string name="device_sync_drive_file_kept">Het bestand in Google Drive is niet verwijderd; synchronisatie staat uit.</string>
+    <string name="device_sync_clock_off">De klok van dit apparaat loopt meer dan vijf minuten verkeerd. Controleer datum en tijd, anders kan een nieuwere wijziging verliezen van een oudere.</string>
+    <plurals name="device_sync_login_needed">
+        <item quantity="one">%1$d abonnement van je andere apparaten vereist inloggen en ontbreekt daarom hier. Abonneer er zelf op met je inloggegevens; daarna volgt het je andere apparaten.</item>
+        <item quantity="other">%1$d abonnementen van je andere apparaten vereisen inloggen en ontbreken daarom hier. Abonneer er zelf op met je inloggegevens; daarna volgen ze je andere apparaten.</item>
+    </plurals>
 </resources>

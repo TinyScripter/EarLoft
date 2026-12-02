@@ -50,6 +50,8 @@ class BookProgressSync @Inject constructor(
     private val servers: AudiobookshelfServers,
     private val api: AbsApi,
     private val policy: PlaybackPolicy,
+    /** What the player plays now, set by the playback service; the device sync reads it ([PlayingBook]). */
+    val playing: PlayingBook = PlayingBook(),
 ) {
     private val lastPush = ConcurrentHashMap<Long, Long>()
 

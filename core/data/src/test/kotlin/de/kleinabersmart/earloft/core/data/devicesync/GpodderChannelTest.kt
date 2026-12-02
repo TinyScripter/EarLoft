@@ -289,6 +289,32 @@ class GpodderChannelTest {
         assertFalse(channel.isConnected())
     }
 
+    @Test
+    fun `a new server gets what the old one had brought`() = runTest {
+        gpodder.subEvents += FakeGpodder.SubEvent(connection.deviceId, "https://c.org/feed", added = true, ts = Long.MAX_VALUE / 2)
+        engine.run(channel)
+        assertEquals(GpodderChannel.ID, db.deviceSyncDao().record(SyncKind.FEED.name, SyncKeys.feedKey("https://c.org/feed"))!!.origin)
+
+        // Another server (or Nextcloud): nothing of it is there yet.
+        connection.disconnect()
+        gpodder.subEvents.clear()
+        connection.connect(GpodderDialect.GPODDER, mock.url("/").toString(), "user", "secret")
+        engine.run(channel)
+
+        assertEquals(listOf("https://c.org/feed"), gpodder.subscriptions(connection.deviceId))
+    }
+
+    @Test
+    fun `what came from the server is not sent back to it later`() = runTest {
+        gpodder.subEvents += FakeGpodder.SubEvent(connection.deviceId, "https://c.org/feed", added = true, ts = Long.MAX_VALUE / 2)
+        engine.run(channel)
+        gpodder.subEvents.clear()
+
+        engine.run(channel)
+
+        assertEquals(emptyList<String>(), gpodder.subscriptions(connection.deviceId))
+    }
+
     private companion object {
         val NOW = System.currentTimeMillis() - 60_000
     }

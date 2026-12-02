@@ -1588,4 +1588,12 @@
         <item quantity="many">%1$d odběru, které tu zatím chybí</item>
         <item quantity="other">%1$d odběrů, které tu zatím chybí</item>
     </plurals>
+    <string name="device_sync_drive_file_kept">Soubor na Disku Google nebyl smazán; synchronizace je vypnutá.</string>
+    <string name="device_sync_clock_off">Hodiny tohoto zařízení se liší o více než pět minut. Zkontrolujte datum a čas, jinak může novější změna prohrát se starší.</string>
+    <plurals name="device_sync_login_needed">
+        <item quantity="one">Přihlášení vyžaduje %1$d odběr z vašich ostatních zařízení, a proto tu chybí. Přihlaste se k němu a odebírejte jej sami; pak bude sledovat ostatní zařízení.</item>
+        <item quantity="few">Přihlášení vyžadují %1$d odběry z vašich ostatních zařízení, a proto tu chybí. Přihlaste se k nim a odebírejte je sami; pak budou sledovat ostatní zařízení.</item>
+        <item quantity="many">Přihlášení vyžaduje %1$d odběru z vašich ostatních zařízení, a proto tu chybí. Přihlaste se k nim a odebírejte je sami; pak budou sledovat ostatní zařízení.</item>
+        <item quantity="other">Přihlášení vyžaduje %1$d odběrů z vašich ostatních zařízení, a proto tu chybí. Přihlaste se k nim a odebírejte je sami; pak budou sledovat ostatní zařízení.</item>
+    </plurals>
 </resources>

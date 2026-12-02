@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import de.kleinabersmart.earloft.core.data.podcast.QueueLists
 import de.kleinabersmart.earloft.core.data.spoken.BookKeys
+import de.kleinabersmart.earloft.core.data.spoken.PlayingBook
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
@@ -38,20 +39,30 @@ class SyncApplierTest {
     private lateinit var applier: SyncApplier
     private val actions = FakeActions()
     private val clock = ClockOffset()
+    private val playing = PlayingBook()
 
     /** Subscribing creates the row like a fetched feed would; `reachable = false` like no connection. */
     private inner class FakeActions : SyncActions {
         var reachable = true
         var followable = true
+
+        /** "Subscribe new podcasts with automatic download" is on: what subscribing gives a new subscription. */
+        var autoDownloadNew = false
+
+        /** The feed asks for a login, as a members' feed does. */
+        var loginNeeded = false
+        var subscribeCalls = 0
         val unsubscribed = mutableListOf<String>()
         val archived = mutableListOf<String>()
         val reactivated = mutableListOf<String>()
 
         override suspend fun subscribe(url: String): String? {
+            subscribeCalls++
+            if (loginNeeded) throw FeedLoginRequiredException()
             if (!reachable) return null
             db.podcastDao().feedByUrl(url)?.let { return it.feedId }
             val feedId = "new-" + url.hashCode()
-            db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = feedId, url = url, title = url))
+            db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = feedId, url = url, title = url, autoDownload = autoDownloadNew))
             return feedId
         }
 
@@ -90,13 +101,15 @@ class SyncApplierTest {
         val identity = DeviceIdentity(context)
         val reader = SyncStateReader(db.podcastDao(), db.bookDao(), queue, db.statsDao(), identity)
         ledger = SyncLedger(db.deviceSyncDao(), reader, identity, clock)
-        applier = SyncApplier(db.deviceSyncDao(), reader, db.podcastDao(), db.bookDao(), queue, actions, clock, db.statsDao(), identity)
+        applier = SyncApplier(db.deviceSyncDao(), reader, db.podcastDao(), db.bookDao(), queue, actions, clock, db.statsDao(), identity, playing)
     }
 
     @After
     fun tearDown() {
         db.close()
     }
+
+    private fun later(ms: Long) = System.currentTimeMillis() + ms
 
     private suspend fun book(serverId: String, remoteId: String, kind: BookKind = BookKind.EPISODE, addedAt: Long = 0) =
         db.bookDao().insertBook(
@@ -353,8 +366,44 @@ class SyncApplierTest {
         assertFalse(db.deviceSyncDao().record(SyncKind.FEED.name, SyncKeys.feedKey(url))!!.deleted)
 
         actions.reachable = true
-        assertEquals(1, applier.retryPending())
+        assertEquals(1, applier.retryPending(now = later(SyncApplier.UNREACHABLE_RETRY_MS)))
         assertNotNull(db.podcastDao().feedByUrl(url))
+    }
+
+    @Test
+    fun `a subscription that can't be fetched is not asked for again with every run`() = runTest {
+        val url = "https://example.org/feed.xml"
+        actions.reachable = false
+        applier.adopt(listOf(feedRecord(url, 10)), applyDeletions = true)
+        val asked = actions.subscribeCalls
+
+        assertEquals(0, applier.retryPending())
+        assertEquals(0, applier.retryPending(now = later(SyncApplier.UNREACHABLE_RETRY_MS / 2)))
+        assertEquals(asked, actions.subscribeCalls)
+
+        assertEquals(0, applier.retryPending(now = later(SyncApplier.UNREACHABLE_RETRY_MS + 1)))
+        assertEquals(asked + 1, actions.subscribeCalls)
+    }
+
+    @Test
+    fun `a protected feed of another device is reported, waits a day and is let go of once it is subscribed by hand`() = runTest {
+        val url = "https://example.org/members.xml"
+        actions.loginNeeded = true
+        assertEquals(1, applier.adopt(listOf(feedRecord(url, 10)), applyDeletions = true).pending)
+        assertEquals(setOf(SyncKeys.feedKey(url)), applier.feedsNeedingLogin.value)
+        val asked = actions.subscribeCalls
+
+        applier.retryPending(now = later(SyncApplier.UNREACHABLE_RETRY_MS + 1))
+        assertEquals(asked, actions.subscribeCalls)
+        applier.retryPending(now = later(SyncApplier.LOGIN_RETRY_MS + 1))
+        assertEquals(asked + 1, actions.subscribeCalls)
+        assertEquals(1, applier.feedsNeedingLogin.value.size)
+
+        // The user signs in and subscribes: the waiting state applies to that subscription.
+        actions.loginNeeded = false
+        actions.subscribe(url)
+        assertEquals(1, applier.retryPending(now = later(SyncApplier.LOGIN_RETRY_MS + 2)))
+        assertTrue(applier.feedsNeedingLogin.value.isEmpty())
     }
 
     @Test
@@ -418,7 +467,7 @@ class SyncApplierTest {
         assertEquals(emptyList<String>(), queue.storedLists().order)
 
         actions.reachable = true
-        applier.retryPending()
+        applier.retryPending(now = later(SyncApplier.UNREACHABLE_RETRY_MS))
 
         val feedId = db.podcastDao().feedByUrl(url)!!.feedId
         assertEquals(listOf(BookKeys.encode(feedId, "a")), queue.storedLists().order)
@@ -446,5 +495,92 @@ class SyncApplierTest {
         applier.adopt(listOf(progressRecord(url, "guid-1", 200_000, positionMs = 5_000)), applyDeletions = true)
 
         assertEquals(200_000 - clock.offsetMs, db.bookDao().progress(episode)!!.updatedAt)
+    }
+
+    @Test
+    fun `a state that waited is offered to the channels again when it is applied`() = runTest {
+        val url = "https://example.org/feed.xml"
+        actions.subscribe(url)
+        val feedId = db.podcastDao().feedByUrl(url)!!.feedId
+
+        // Another channel's exchange passes it by: the episode isn't known yet.
+        assertEquals(1, applier.adopt(listOf(progressRecord(url, "guid-1", 200_000, positionMs = 9_000)), applyDeletions = true).pending)
+        val waiting = db.deviceSyncDao().record(SyncKind.PROGRESS.name, item(url, "guid-1"))!!
+        assertTrue(waiting.pending)
+
+        book(feedId, "guid-1")
+        assertEquals(1, applier.retryPending())
+
+        val applied = db.deviceSyncDao().record(SyncKind.PROGRESS.name, item(url, "guid-1"))!!
+        assertFalse(applied.pending)
+        assertTrue("a channel that already ran sends it now", applied.seq > waiting.seq)
+    }
+
+    @Test
+    fun `a subscription that only gpodder knows keeps the defaults of a new subscription`() = runTest {
+        actions.autoDownloadNew = true
+        val url = "https://example.org/feed.xml"
+
+        applier.adopt(listOf(feedRecord(url, 10).copy(origin = GpodderChannel.ID)), applyDeletions = false)
+
+        assertTrue(db.podcastDao().feedByUrl(url)!!.autoDownload)
+    }
+
+    @Test
+    fun `a subscription from another device brings its settings, also when they switch automatic download off`() = runTest {
+        actions.autoDownloadNew = true
+        val url = "https://example.org/feed.xml"
+
+        applier.adopt(listOf(feedRecord(url, 10, FeedPayload(url, autoDownload = false))), applyDeletions = false)
+
+        assertFalse(db.podcastDao().feedByUrl(url)!!.autoDownload)
+    }
+
+    @Test
+    fun `gpodder adding an archived subscription again reactivates it`() = runTest {
+        val url = "https://example.org/feed.xml"
+        actions.subscribe(url)
+        val feedId = db.podcastDao().feedByUrl(url)!!.feedId
+        db.podcastDao().setArchived(feedId, true)
+        ledger.refreshLocked(now = 100)
+
+        applier.adopt(listOf(feedRecord(url, 10_000).copy(origin = GpodderChannel.ID)), applyDeletions = true)
+
+        assertFalse(db.podcastDao().feed(feedId)!!.archived)
+    }
+
+    @Test
+    fun `the episode that is playing keeps its state, the foreign one waits until it stops`() = runTest {
+        val url = "https://example.org/feed.xml"
+        actions.subscribe(url)
+        val episode = book(db.podcastDao().feedByUrl(url)!!.feedId, "guid-1")
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = episode, positionMs = 1_000, durationMs = 60_000, updatedAt = 1))
+        playing.set(episode)
+
+        val result = applier.adopt(listOf(progressRecord(url, "guid-1", 200_000, positionMs = 50_000, finished = true)), applyDeletions = true)
+
+        assertEquals(AdoptResult(adopted = 1, applied = 0, pending = 1), result)
+        assertEquals(1_000L, db.bookDao().progress(episode)!!.positionMs)
+        assertFalse(db.bookDao().progress(episode)!!.finished)
+        assertEquals(0, applier.retryPending())
+
+        playing.set(null)
+        assertEquals(1, applier.retryPending())
+        assertEquals(50_000L, db.bookDao().progress(episode)!!.positionMs)
+        assertTrue(db.bookDao().progress(episode)!!.finished)
+        assertTrue(db.deviceSyncDao().pendingRecords().isEmpty())
+    }
+
+    @Test
+    fun `another episode is applied while one is playing`() = runTest {
+        val url = "https://example.org/feed.xml"
+        actions.subscribe(url)
+        val feedId = db.podcastDao().feedByUrl(url)!!.feedId
+        val playingEpisode = book(feedId, "guid-1")
+        val other = book(feedId, "guid-2")
+        playing.set(playingEpisode)
+
+        assertEquals(1, applier.adopt(listOf(progressRecord(url, "guid-2", 200_000, positionMs = 7_000)), applyDeletions = true).applied)
+        assertEquals(7_000L, db.bookDao().progress(other)!!.positionMs)
     }
 }

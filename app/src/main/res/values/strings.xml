@@ -1467,4 +1467,10 @@
         <item quantity="one">%1$d subscription not on this device yet</item>
         <item quantity="other">%1$d subscriptions not on this device yet</item>
     </plurals>
+    <string name="device_sync_drive_file_kept">The file in Google Drive was not deleted; syncing is turned off.</string>
+    <string name="device_sync_clock_off">This device’s clock is off by more than five minutes. Check the date and time, otherwise a newer change may lose against an older one.</string>
+    <plurals name="device_sync_login_needed">
+        <item quantity="one">%1$d subscription of your other devices needs a sign-in and is missing here. Subscribe to it yourself with the login; it then follows your other devices.</item>
+        <item quantity="other">%1$d subscriptions of your other devices need a sign-in and are missing here. Subscribe to them yourself with the login; they then follow your other devices.</item>
+    </plurals>
 </resources>

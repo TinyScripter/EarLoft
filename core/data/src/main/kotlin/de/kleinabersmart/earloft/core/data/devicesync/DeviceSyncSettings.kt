@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -75,7 +76,15 @@ class DeviceSyncSettings @Inject constructor(
         context.deviceSyncDataStore.edit { it[DRIVE_ENABLED] = enabled }
     }
 
+    /** The offset of the device clock the last exchange found ([ClockOffset]), 0 if none yet. */
+    suspend fun clockOffset(): Long = context.deviceSyncDataStore.data.first()[CLOCK_OFFSET] ?: 0L
+
+    suspend fun setClockOffset(offsetMs: Long) {
+        context.deviceSyncDataStore.edit { it[CLOCK_OFFSET] = offsetMs }
+    }
+
     private companion object {
+        val CLOCK_OFFSET = longPreferencesKey("clock_offset_ms")
         val GPODDER_DIALECT = stringPreferencesKey("gpodder_dialect")
         val GPODDER_URL = stringPreferencesKey("gpodder_url")
         val GPODDER_USER = stringPreferencesKey("gpodder_user")

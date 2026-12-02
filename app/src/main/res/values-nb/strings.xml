@@ -1452,4 +1452,10 @@
         <item quantity="one">%1$d abonnement som mangler her</item>
         <item quantity="other">%1$d abonnementer som mangler her</item>
     </plurals>
+    <string name="device_sync_drive_file_kept">Filen på Google Disk ble ikke slettet; synkroniseringen er slått av.</string>
+    <string name="device_sync_clock_off">Klokken på denne enheten går mer enn fem minutter feil. Sjekk dato og klokkeslett, ellers kan en nyere endring tape mot en eldre.</string>
+    <plurals name="device_sync_login_needed">
+        <item quantity="one">%1$d abonnement fra de andre enhetene dine krever pålogging og mangler derfor her. Abonner selv på det med påloggingen; deretter følger det de andre enhetene dine.</item>
+        <item quantity="other">%1$d abonnementer fra de andre enhetene dine krever pålogging og mangler derfor her. Abonner selv på dem med påloggingen; deretter følger de de andre enhetene dine.</item>
+    </plurals>
 </resources>

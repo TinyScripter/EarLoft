@@ -268,7 +268,42 @@ class SyncLedgerTest {
 
         ledger.prune(now)
 
-        assertEquals(listOf("new"), dao.records().map { it.key })
+        // The tombstone goes; the state that waited too long stays as known, but is no longer retried.
+        assertEquals(listOf("lost", "new"), dao.records().map { it.key }.sorted())
+        assertTrue(record(SyncKind.PROGRESS, "lost")!!.givenUp)
+        assertTrue(dao.pendingRecords().isEmpty())
+    }
+
+    @Test
+    fun `a state given up on does not come back with the same state, only with a newer one`() = runTest {
+        val reader = SyncStateReader(db.podcastDao(), db.bookDao(), queue, db.statsDao(), identity)
+        val actions = object : SyncActions {
+            override suspend fun subscribe(url: String): String? = null
+            override suspend fun unsubscribe(feedId: String) = Unit
+            override suspend fun archived(feedId: String) = Unit
+            override suspend fun reactivated(feedId: String) = Unit
+            override suspend fun addArdBook(key: String, addedAt: Long): Long? = null
+            override suspend fun removeArdBook(bookId: Long) = Unit
+        }
+        val applier = SyncApplier(dao, reader, db.podcastDao(), db.bookDao(), queue, actions, clock, db.statsDao(), identity)
+        val key = SyncKeys.item(SyncKeys.feedScope(SyncKeys.feedKey("https://example.org/gone.xml")), "guid")
+        fun remote(changedAt: Long, positionMs: Long = 5_000) = SyncRecord(
+            SyncKind.PROGRESS, key, changedAt, false, "other",
+            ProgressPayload.serializer().encode(ProgressPayload(positionMs = positionMs, durationMs = 60_000)),
+        )
+        assertEquals(1, applier.adopt(listOf(remote(10)), applyDeletions = true, now = 1_000).pending)
+        ledger.prune(now = SyncMerge.PENDING_TTL_MS * 2)
+        assertTrue(record(SyncKind.PROGRESS, key)!!.givenUp)
+
+        // The file of another device still carries it: nothing is adopted, nothing is looked up again.
+        assertEquals(0, applier.adopt(listOf(remote(10)), applyDeletions = true).adopted)
+        assertEquals(0, applier.retryPending())
+        assertTrue(record(SyncKind.PROGRESS, key)!!.givenUp)
+
+        // A newer state waits again.
+        assertEquals(1, applier.adopt(listOf(remote(20, positionMs = 6_000)), applyDeletions = true).adopted)
+        assertFalse(record(SyncKind.PROGRESS, key)!!.givenUp)
+        assertEquals(1, dao.pendingRecords().size)
     }
 
     private companion object {

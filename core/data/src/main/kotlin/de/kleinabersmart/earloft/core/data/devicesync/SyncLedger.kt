@@ -134,11 +134,14 @@ class SyncLedger @Inject constructor(
         SyncKind.LISTENING -> ListeningPayload.serializer().decodeOrNull(text)
     }
 
-    /** Forgets old tombstones and states that never found their place. */
+    /**
+     * Forgets old tombstones and stops retrying states that never found their place. Those stay as known: dropped, they would come
+     * back with the next change of another device's file, wait another 60 days and cost a query each run (review6 X23).
+     */
     suspend fun prune(now: Long = System.currentTimeMillis()) = lock.withLock {
         val tombstones = dao.deleteTombstonesBefore(clock.correct(now) - SyncMerge.TOMBSTONE_TTL_MS)
-        val pending = dao.deletePendingBefore(now - SyncMerge.PENDING_TTL_MS)
-        if (tombstones + pending > 0) Log.i(TAG, "Pruned $tombstones tombstones and $pending pending states")
+        val pending = dao.giveUpPendingBefore(now - SyncMerge.PENDING_TTL_MS)
+        if (tombstones + pending > 0) Log.i(TAG, "Pruned $tombstones tombstones, gave up on $pending pending states")
     }
 
     companion object {

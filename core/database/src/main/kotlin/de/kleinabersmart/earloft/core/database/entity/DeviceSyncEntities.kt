@@ -25,9 +25,18 @@ data class SyncRecordEntity(
     val payload: String?,
     val seq: Long,
     @ColumnInfo(defaultValue = "0") val pending: Boolean = false,
-    /** When the record became [pending]; `null` otherwise. */
+    /** When the record became [pending]; `null` otherwise; [PENDING_GIVEN_UP] once it is no longer retried. */
     val pendingSince: Long? = null,
-)
+) {
+    /**
+     * Waited long enough ([pending], no longer retried). The row stays as what is known of the key: a file of another device that
+     * still carries the same state doesn't bring it back, only a newer one does (review6 X23).
+     */
+    val givenUp: Boolean get() = pending && pendingSince == PENDING_GIVEN_UP
+}
+
+/** [SyncRecordEntity.pendingSince] of a state that is no longer retried. */
+const val PENDING_GIVEN_UP = -1L
 
 /**
  * Progress of a sync channel (v50): up to which [SyncRecordEntity.seq] it has sent, its own resume state (e.g. `since`

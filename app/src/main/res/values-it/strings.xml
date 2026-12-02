@@ -1520,4 +1520,11 @@
         <item quantity="many">%1$d iscrizioni non ancora presenti qui</item>
         <item quantity="other">%1$d iscrizioni non ancora presenti qui</item>
     </plurals>
+    <string name="device_sync_drive_file_kept">Il file su Google Drive non è stato eliminato; la sincronizzazione è disattivata.</string>
+    <string name="device_sync_clock_off">L’orologio di questo dispositivo è sfasato di più di cinque minuti. Controlla data e ora, altrimenti una modifica più recente può perdere contro una più vecchia.</string>
+    <plurals name="device_sync_login_needed">
+        <item quantity="one">%1$d iscrizione degli altri tuoi dispositivi richiede un accesso e quindi manca qui. Iscriviti ad essa con le tue credenziali; poi seguirà i tuoi altri dispositivi.</item>
+        <item quantity="many">%1$d iscrizioni degli altri tuoi dispositivi richiedono un accesso e quindi mancano qui. Iscriviti ad esse con le tue credenziali; poi seguiranno i tuoi altri dispositivi.</item>
+        <item quantity="other">%1$d iscrizioni degli altri tuoi dispositivi richiedono un accesso e quindi mancano qui. Iscriviti ad esse con le tue credenziali; poi seguiranno i tuoi altri dispositivi.</item>
+    </plurals>
 </resources>

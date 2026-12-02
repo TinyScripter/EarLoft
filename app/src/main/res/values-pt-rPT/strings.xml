@@ -1520,4 +1520,11 @@
         <item quantity="many">%1$d subscrições que ainda não estão aqui</item>
         <item quantity="other">%1$d subscrições que ainda não estão aqui</item>
     </plurals>
+    <string name="device_sync_drive_file_kept">O ficheiro no Google Drive não foi eliminado; a sincronização está desativada.</string>
+    <string name="device_sync_clock_off">O relógio deste dispositivo está desfasado em mais de cinco minutos. Verifique a data e a hora; caso contrário, uma alteração mais recente pode perder para uma mais antiga.</string>
+    <plurals name="device_sync_login_needed">
+        <item quantity="one">%1$d subscrição dos seus outros dispositivos requer início de sessão e por isso falta aqui. Subscreva-a com os seus dados de acesso; depois acompanhará os seus outros dispositivos.</item>
+        <item quantity="many">%1$d subscrições dos seus outros dispositivos requerem início de sessão e por isso faltam aqui. Subscreva-as com os seus dados de acesso; depois acompanharão os seus outros dispositivos.</item>
+        <item quantity="other">%1$d subscrições dos seus outros dispositivos requerem início de sessão e por isso faltam aqui. Subscreva-as com os seus dados de acesso; depois acompanharão os seus outros dispositivos.</item>
+    </plurals>
 </resources>

@@ -16,8 +16,8 @@ data class ChannelRun(val sent: Int, val adopted: AdoptResult)
 /**
  * One exchange with a channel (`sync_konzept.md` 2.6), under [SyncLedger.lock]:
  * 1. record this device's changes ([SyncLedger.refreshLocked]);
- * 2. send what changed since the last exchange and didn't come from this channel (before fetching: a server without times for its
- *    subscriptions then already knows the newest state of this device);
+ * 2. send what changed since the last exchange and didn't come from this channel, in the first exchange everything (before
+ *    fetching: a server without times for its subscriptions then already knows the newest state of this device);
  * 3. fetch, adopt what wins ([SyncApplier.adopt]), retry what waits;
  * 4. let the channel assign what fits only now, and remember how far it got.
  * Until the first exchange has finished, nothing is removed on either side.
@@ -30,13 +30,17 @@ class SyncEngine @Inject constructor(
     private val notifier: Optional<DeviceSyncNotifier> = Optional.empty(),
 ) {
     suspend fun run(channel: SyncChannel, now: () -> Long = System::currentTimeMillis): ChannelRun = ledger.lock.withLock {
+        // Turned off or disconnected while this run waited for the lock: it would write a file or account that was just given up.
+        if (!channel.isConnected()) return@withLock ChannelRun(0, AdoptResult(0, 0, 0))
         var cursor = dao.cursor(channel.id) ?: SyncCursorEntity(channel.id)
         try {
             ledger.refreshLocked(now())
             val firstSync = !cursor.firstSyncDone
             if (firstSync) ledger.dropOwnTombstonesLocked(channel.id)
             val seq = dao.maxSeq()
-            val outgoing = dao.recordsAfter(cursor.pushedSeq).filter { it.origin != channel.id }
+            // What came from this channel isn't sent back. Not in the first exchange: the account may be another one than the origin
+            // was (a new gpodder server after gpodder.net), and then none of it is there (review6 X18); the server merges duplicate actions.
+            val outgoing = dao.recordsAfter(cursor.pushedSeq).filter { firstSync || it.origin != channel.id }
             val pushedState = channel.push(outgoing, cursor.state, firstSync)
             cursor = cursor.copy(pushedSeq = seq, state = pushedState)
             dao.upsertCursor(cursor)

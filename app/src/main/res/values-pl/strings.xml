@@ -1588,4 +1588,12 @@
         <item quantity="many">%1$d subskrypcji, których tu jeszcze nie ma</item>
         <item quantity="other">%1$d subskrypcji, których tu jeszcze nie ma</item>
     </plurals>
+    <string name="device_sync_drive_file_kept">Plik na Dysku Google nie został usunięty; synchronizacja jest wyłączona.</string>
+    <string name="device_sync_clock_off">Zegar tego urządzenia różni się o ponad pięć minut. Sprawdź datę i godzinę, w przeciwnym razie nowsza zmiana może przegrać ze starszą.</string>
+    <plurals name="device_sync_login_needed">
+        <item quantity="one">%1$d subskrypcja z Twoich pozostałych urządzeń wymaga logowania, dlatego jej tu brakuje. Dodaj ją ręcznie po zalogowaniu; potem będzie podążać za pozostałymi urządzeniami.</item>
+        <item quantity="few">%1$d subskrypcje z Twoich pozostałych urządzeń wymagają logowania, dlatego ich tu brakuje. Dodaj je ręcznie po zalogowaniu; potem będą podążać za pozostałymi urządzeniami.</item>
+        <item quantity="many">%1$d subskrypcji z Twoich pozostałych urządzeń wymaga logowania, dlatego ich tu brakuje. Dodaj je ręcznie po zalogowaniu; potem będą podążać za pozostałymi urządzeniami.</item>
+        <item quantity="other">%1$d subskrypcji z Twoich pozostałych urządzeń wymaga logowania, dlatego ich tu brakuje. Dodaj je ręcznie po zalogowaniu; potem będą podążać za pozostałymi urządzeniami.</item>
+    </plurals>
 </resources>

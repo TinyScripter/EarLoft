@@ -8,7 +8,9 @@ import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import androidx.work.await
 import androidx.work.WorkerParameters
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -32,6 +34,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.sync.withLock
@@ -56,6 +60,7 @@ import javax.inject.Singleton
 class DeviceSync @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val engine: SyncEngine,
+    private val applier: SyncApplier,
     private val drive: DriveChannel,
     private val gpodder: GpodderChannel,
     private val ledger: SyncLedger,
@@ -64,10 +69,12 @@ class DeviceSync @Inject constructor(
     private val progressSync: BookProgressSync,
     private val database: EarLoftDatabase,
     private val identity: DeviceIdentity,
+    private val clock: ClockOffset,
     private val notifier: Optional<DeviceSyncNotifier>,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
     private val started = AtomicBoolean(false)
+    private val enqueueing = Mutex()
     private val runs = AtomicInteger()
     private val _running = MutableStateFlow(false)
 
@@ -86,6 +93,9 @@ class DeviceSync @Inject constructor(
         return channels.sortedBy { firstDue.getValue(it.id) }
     }
 
+    /** Subscriptions of other devices that ask for a login here and so are not subscribed ([SyncApplier.feedsNeedingLogin]). */
+    val feedsNeedingLogin: StateFlow<Set<String>> get() = applier.feedsNeedingLogin
+
     /** State of the gpodder channel: last success and error; `null` before the first exchange. */
     val gpodderStatus: Flow<ChannelStatus?> get() = dao.observeCursor(GpodderChannel.ID).map { it?.toStatus() }
 
@@ -96,6 +106,8 @@ class DeviceSync @Inject constructor(
     fun start() {
         if (!started.compareAndSet(false, true)) return
         scope.launch { dropOwnShareCopies() }
+        // The first value is the one before anything was restored or measured: it must not overwrite the stored one.
+        scope.launch { clock.offset.drop(1).distinctUntilChanged().collect { settings.setClockOffset(it) } }
         scope.launch {
             combine(settings.gpodder, settings.driveEnabled) { account, drive -> account != null || drive }
                 .distinctUntilChanged()
@@ -143,7 +155,15 @@ class DeviceSync @Inject constructor(
         }
     }
 
+    private val clockRestored = AtomicBoolean(false)
+
+    /** A new process knows no offset of the clock until a server answers; the last one found is better than none (review6 X20). */
+    private suspend fun restoreClock() {
+        if (clockRestored.compareAndSet(false, true)) clock.restore(settings.clockOffset())
+    }
+
     private suspend fun runChannels(): Boolean {
+        restoreClock()
         var ok = true
         for (channel in channelsInOrder()) {
             if (!channel.isConnected()) {
@@ -183,13 +203,17 @@ class DeviceSync @Inject constructor(
     private fun schedule(name: String, delaySeconds: Long) {
         scope.launch {
             if (channels.none { it.isConnected() }) return@launch
-            val request = OneTimeWorkRequestBuilder<DeviceSyncWorker>()
-                .setInitialDelay(delaySeconds, TimeUnit.SECONDS)
-                .setConstraints(NETWORK)
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 60, TimeUnit.SECONDS)
-                .build()
-            // A waiting run stays; it will include this change as well.
-            WorkManager.getInstance(context).enqueueUniqueWork(name, ExistingWorkPolicy.KEEP, request)
+            // Look and enqueue together: two nudges that both saw a running run would append two follow-ups.
+            enqueueing.withLock {
+                val manager = WorkManager.getInstance(context)
+                val policy = policyFor(manager.getWorkInfosForUniqueWorkFlow(name).first())
+                val request = OneTimeWorkRequestBuilder<DeviceSyncWorker>()
+                    .setInitialDelay(delaySeconds, TimeUnit.SECONDS)
+                    .setConstraints(NETWORK)
+                    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 60, TimeUnit.SECONDS)
+                    .build()
+                manager.enqueueUniqueWork(name, policy, request).await()
+            }
         }
     }
 
@@ -202,8 +226,21 @@ class DeviceSync @Inject constructor(
         }
     }
 
-    private companion object {
-        const val TAG = "DeviceSync"
+    internal companion object {
+        /**
+         * What a new nudge does to the work of the same name (X7): a run that has not started will read this change as well, so it
+         * stays. A run waiting in backoff (up to ~30 min after an error) is replaced by one in 30 s. A run that is already going has
+         * read the state at its start, so one more is appended behind it; one appended run is enough for any number of nudges.
+         */
+        fun policyFor(infos: List<WorkInfo>): ExistingWorkPolicy = when {
+            infos.any { it.state == WorkInfo.State.BLOCKED } -> ExistingWorkPolicy.KEEP
+            infos.any { it.state == WorkInfo.State.ENQUEUED && it.runAttemptCount > 0 } -> ExistingWorkPolicy.REPLACE
+            infos.any { it.state == WorkInfo.State.ENQUEUED } -> ExistingWorkPolicy.KEEP
+            infos.any { it.state == WorkInfo.State.RUNNING } -> ExistingWorkPolicy.APPEND_OR_REPLACE
+            else -> ExistingWorkPolicy.KEEP
+        }
+
+        private const val TAG = "DeviceSync"
         const val SOON_WORK = "device-sync-soon"
         const val LATER_WORK = "device-sync-later"
         const val PERIODIC_WORK = "device-sync-periodic"
@@ -222,7 +259,20 @@ data class ChannelStatus(val lastSuccessAt: Long, val lastError: String?, val la
 
     /** The server rejected the credentials. */
     val authRejected: Boolean get() = failing && lastError == SyncEngine.ERROR_AUTH
+
+    /** The last attempt did not reach the server (timeout, refused, unknown host), as opposed to a server that answered badly. */
+    val unreachable: Boolean get() = failing && lastError?.substringBefore(':') in UNREACHABLE_ERRORS
 }
+
+/** [SyncEngine] stores the simple class name of the exception; these are the ones of a connection that did not come about. */
+private val UNREACHABLE_ERRORS = setOf(
+    "SocketTimeoutException",
+    "ConnectException",
+    "UnknownHostException",
+    "NoRouteToHostException",
+    "SocketException",
+    "InterruptedIOException",
+)
 
 private fun SyncCursorEntity.toStatus() = ChannelStatus(lastSuccessAt, lastError, lastErrorAt)
 

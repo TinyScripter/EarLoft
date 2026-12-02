@@ -11,6 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.data.devicesync.ChannelStatus
+import de.kleinabersmart.earloft.core.data.devicesync.ClockOffset
 import de.kleinabersmart.earloft.core.data.devicesync.DeviceSync
 import de.kleinabersmart.earloft.core.data.devicesync.DeviceSyncSettings
 import de.kleinabersmart.earloft.core.data.devicesync.DriveConnection
@@ -54,6 +55,10 @@ data class DeviceSyncState(
     val syncing: Boolean = false,
     /** Subscriptions of other devices of the account that are not here; `null` while not checked. */
     val otherFeeds: List<OtherDeviceFeeds>? = null,
+    /** The clock of this device is far off the servers' ([ClockOffset.isFarOff]): the newest change may not win. */
+    val clockFarOff: Boolean = false,
+    /** Subscriptions of other devices that ask for a login and so are missing here; the user can add them by hand. */
+    val loginNeededFeeds: Int = 0,
 ) {
     val otherFeedCount: Int get() = otherFeeds.orEmpty().sumOf { it.urls.size }
 }
@@ -86,6 +91,7 @@ class DeviceSyncViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val settings: DeviceSyncSettings,
     private val deviceSync: DeviceSync,
+    clock: ClockOffset,
     private val connection: GpodderConnection,
     private val driveConnection: DriveConnection,
     private val driveAuth: GoogleDriveAuth,
@@ -99,7 +105,9 @@ class DeviceSyncViewModel @Inject constructor(
     val state: StateFlow<DeviceSyncState> =
         combine(settings.gpodder, deviceSync.gpodderStatus, deviceSync.running, otherFeeds) { account, status, busy, others ->
             DeviceSyncState(loaded = true, account = account, status = status, syncing = busy, otherFeeds = others)
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DeviceSyncState())
+        }.combine(clock.farOff) { state, farOff -> state.copy(clockFarOff = farOff) }
+            .combine(deviceSync.feedsNeedingLogin) { state, feeds -> state.copy(loginNeededFeeds = feeds.size) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DeviceSyncState())
 
     val drive: StateFlow<DriveUiState> =
         combine(settings.driveEnabled, deviceSync.driveStatus, driveDevices) { enabled, status, devices ->
@@ -225,7 +233,10 @@ class DeviceSyncViewModel @Inject constructor(
 
     fun disableDrive(deleteOwnFile: Boolean) {
         applicationScope.launch {
-            quietly("Drive not turned off cleanly") { driveConnection.disable(deleteOwnFile) } ?: driveConnection.disable(deleteOwnFile = false)
+            val deleted = quietly("Drive not turned off cleanly") { driveConnection.disable(deleteOwnFile) }
+                ?: driveConnection.disable(deleteOwnFile = false).let { false }
+            // Syncing is off either way; without network or access (the usual reason to turn it off) the file stays in Drive.
+            if (deleteOwnFile && !deleted) snackbars.show(context.getString(R.string.device_sync_drive_file_kept))
             driveDevices.value = null
         }
     }

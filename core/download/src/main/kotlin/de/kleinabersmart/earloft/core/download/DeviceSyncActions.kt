@@ -4,6 +4,7 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import de.kleinabersmart.earloft.core.data.devicesync.FeedLoginRequiredException
 import de.kleinabersmart.earloft.core.data.devicesync.SyncActions
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.data.podcast.PodcastSourceSwitch
@@ -26,6 +27,7 @@ internal class DeviceSyncActions @Inject constructor(
             is SubscribeResult.Added -> result.feedId
             is SubscribeResult.AlreadySubscribed -> result.feedId
             is SubscribeResult.Archived -> result.feedId
+            is SubscribeResult.CredentialsNeeded -> throw FeedLoginRequiredException()
             else -> null
         }
 

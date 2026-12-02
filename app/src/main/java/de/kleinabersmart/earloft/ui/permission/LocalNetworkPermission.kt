@@ -28,6 +28,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kleinabersmart.earloft.R
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceSync
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceSyncSettings
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.data.repository.ServerRepository
 import de.kleinabersmart.earloft.core.data.share.ShareLinks
@@ -246,15 +248,18 @@ class HomeNetworkViewModel @Inject constructor(
     private val bookSyncer: BookSyncer,
     private val bookRefresher: SpokenRefresher,
     private val playbackConnection: PlaybackConnection,
+    deviceSyncSettings: DeviceSyncSettings,
+    private val deviceSync: DeviceSync,
 ) : ViewModel() {
 
-    /** A set up music or Audiobookshelf server, or a podcast feed, is on the home network. */
+    /** A set up music or Audiobookshelf server, a podcast feed, or the gpodder or Nextcloud server of the device sync is on the home network. */
     val needed: StateFlow<Boolean> = combine(
         servers.servers(),
         spokenServers.servers,
         podcasts.feeds,
-    ) { music, spoken, feeds ->
-        needsHomeNetworkAccess(music.map { it.baseUrl } + spoken.map { it.baseUrl } + feeds.map { it.url })
+        deviceSyncSettings.gpodder,
+    ) { music, spoken, feeds, sync ->
+        needsHomeNetworkAccess(music.map { it.baseUrl } + spoken.map { it.baseUrl } + feeds.map { it.url } + listOfNotNull(sync?.baseUrl))
     }
         .orOnError(false)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
@@ -266,6 +271,8 @@ class HomeNetworkViewModel @Inject constructor(
     fun resyncFailedAtHome() {
         // A title from a server at home that failed for want of the permission plays now.
         playbackConnection.retryFailedStart()
+        // Every run since the sync server joined the home network ended in a timeout; the next one is due now, not in hours.
+        deviceSync.onAppOpened()
         viewModelScope.launch {
             val music = servers.servers().first().filter { it.enabled }.map { it.sourceId to it.baseUrl }
             failedAtHome(music, musicSyncer.failures.value).forEach(servers::syncNow)

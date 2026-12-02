@@ -1452,4 +1452,10 @@
         <item quantity="one">%1$d prenumeration som saknas här</item>
         <item quantity="other">%1$d prenumerationer som saknas här</item>
     </plurals>
+    <string name="device_sync_drive_file_kept">Filen på Google Drive togs inte bort; synkroniseringen är avstängd.</string>
+    <string name="device_sync_clock_off">Klockan på den här enheten går mer än fem minuter fel. Kontrollera datum och tid, annars kan en nyare ändring förlora mot en äldre.</string>
+    <plurals name="device_sync_login_needed">
+        <item quantity="one">%1$d prenumeration från dina andra enheter kräver inloggning och saknas därför här. Prenumerera själv på den med inloggningen; därefter följer den dina andra enheter.</item>
+        <item quantity="other">%1$d prenumerationer från dina andra enheter kräver inloggning och saknas därför här. Prenumerera själv på dem med inloggningen; därefter följer de dina andra enheter.</item>
+    </plurals>
 </resources>

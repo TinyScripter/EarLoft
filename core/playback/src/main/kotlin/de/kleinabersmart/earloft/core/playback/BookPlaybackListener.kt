@@ -172,7 +172,18 @@ internal class BookPlaybackListener(
         scope.launch { settings.restartChapter.collect { restartChapter = it } }
     }
 
+    /**
+     * Tells the device sync which book plays now, so it leaves that state alone (review6 X27). Playing or about to play counts; a
+     * paused book takes foreign states ([followStoredProgress]).
+     */
+    private fun publishPlaying() {
+        val playing = player.playWhenReady &&
+            (player.playbackState == Player.STATE_READY || player.playbackState == Player.STATE_BUFFERING)
+        progressSync.playing.set(player.currentMediaItem?.bookId.takeIf { playing })
+    }
+
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+        publishPlaying()
         syncMeter()
         // Something else than the book of the window was started: an empty queue no longer belongs to the window load. Items of
         // the book itself may come before the receiver's empty queue (the player shows the new queue at once), so they keep it.
@@ -336,6 +347,7 @@ internal class BookPlaybackListener(
     }
 
     override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+        publishPlaying()
         val item = player.currentMediaItem
         val bookId = item?.bookId ?: return
         if (!playWhenReady) {
@@ -617,6 +629,7 @@ internal class BookPlaybackListener(
     }
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
+        publishPlaying()
         syncMeter()
         // Before recording: otherwise, after the end on the receiver, position 0 of the unloaded episode would be in the state.
         if (!isPlaying) checkRemoteEnd()
@@ -651,6 +664,7 @@ internal class BookPlaybackListener(
     }
 
     override fun onPlaybackStateChanged(playbackState: Int) {
+        publishPlaying()
         if (playbackState == Player.STATE_IDLE) checkRemoteEnd()
         if (playbackState == Player.STATE_ENDED) {
             recordCurrent(force = true)
@@ -723,6 +737,7 @@ internal class BookPlaybackListener(
 
     /** Call when the service ends. */
     fun finish() {
+        progressSync.playing.set(null)
         loop?.cancel()
         chapterJob?.cancel()
         outroJob?.cancel()

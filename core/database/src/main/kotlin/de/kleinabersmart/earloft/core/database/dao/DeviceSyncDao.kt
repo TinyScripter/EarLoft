@@ -25,7 +25,8 @@ abstract class DeviceSyncDao {
     @Query("SELECT * FROM sync_records WHERE seq > :seq ORDER BY seq")
     abstract suspend fun recordsAfter(seq: Long): List<SyncRecordEntity>
 
-    @Query("SELECT * FROM sync_records WHERE pending = 1")
+    /** The states still waiting for their subscription or episode and retried; not those given up on. */
+    @Query("SELECT * FROM sync_records WHERE pending = 1 AND (pendingSince IS NULL OR pendingSince >= 0)")
     abstract suspend fun pendingRecords(): List<SyncRecordEntity>
 
     @Query("SELECT COALESCE(MAX(seq), 0) FROM sync_records")
@@ -63,9 +64,12 @@ abstract class DeviceSyncDao {
     )
     abstract suspend fun deleteOwnTombstonesSentElsewhere(origin: String, channel: String): Int
 
-    /** Adopted states whose subscription or episode never turned up. */
-    @Query("DELETE FROM sync_records WHERE pending = 1 AND pendingSince < :before")
-    abstract suspend fun deletePendingBefore(before: Long): Int
+    /**
+     * Adopted states whose subscription or episode never turned up since [before]: no longer retried. They stay in the ledger, so
+     * that the same state in the file of another device is not adopted again and again.
+     */
+    @Query("UPDATE sync_records SET pendingSince = -1 WHERE pending = 1 AND pendingSince >= 0 AND pendingSince < :before")
+    abstract suspend fun giveUpPendingBefore(before: Long): Int
 
     @Query("DELETE FROM sync_records")
     abstract suspend fun clearRecords()

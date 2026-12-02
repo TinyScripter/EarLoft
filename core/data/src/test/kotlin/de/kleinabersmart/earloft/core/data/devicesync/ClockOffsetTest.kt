@@ -33,6 +33,23 @@ class ClockOffsetTest {
     }
 
     @Test
+    fun `the offset of an earlier run counts until a server has answered`() {
+        val clock = ClockOffset()
+        clock.restore(-600_000)
+        assertEquals(-600_000, clock.offsetMs)
+        assertTrue(clock.isFarOff)
+        assertEquals(400_000, clock.correct(1_000_000))
+
+        clock.sample(serverTimeMs = 10_000, deviceTimeMs = 9_000)
+        assertEquals(0, clock.offsetMs)
+        assertFalse(clock.isFarOff)
+
+        // Measured in this process: an old value no longer replaces it.
+        clock.restore(-600_000)
+        assertEquals(0, clock.offsetMs)
+    }
+
+    @Test
     fun `only the last samples count`() {
         val clock = ClockOffset()
         repeat(ClockOffset.WINDOW) { clock.sample(serverTimeMs = 100_000, deviceTimeMs = 0) }

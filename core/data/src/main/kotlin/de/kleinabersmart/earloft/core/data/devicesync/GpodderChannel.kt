@@ -194,7 +194,7 @@ class GpodderChannel @Inject constructor(
         arriving: Set<String>,
     ): Pair<List<SyncRecord>, List<GpEpisodeAction>> {
         val names = reader.names()
-        val pendingFeeds = dao.recordsOf(SyncKind.FEED.name).filter { !it.deleted && it.pending }.map { it.key }.toSet()
+        val pendingFeeds = dao.recordsOf(SyncKind.FEED.name).filter { !it.deleted && it.pending && !it.givenUp }.map { it.key }.toSet()
         val matchers = HashMap<String, EpisodeMatcher>()
         val latest = actions
             .filter { it.action == GpEpisodeAction.PLAY || it.action == GpEpisodeAction.NEW }

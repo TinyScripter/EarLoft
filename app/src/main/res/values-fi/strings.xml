@@ -1452,4 +1452,10 @@
         <item quantity="one">%1$d tilaus, joka puuttuu täältä</item>
         <item quantity="other">%1$d tilausta, jotka puuttuvat täältä</item>
     </plurals>
+    <string name="device_sync_drive_file_kept">Tiedostoa Google Drivessa ei poistettu; synkronointi on pois päältä.</string>
+    <string name="device_sync_clock_off">Tämän laitteen kello on yli viisi minuuttia pielessä. Tarkista päivämäärä ja kellonaika, muuten uudempi muutos voi hävitä vanhemmalle.</string>
+    <plurals name="device_sync_login_needed">
+        <item quantity="one">%1$d toisen laitteesi tilaus vaatii kirjautumisen, joten se puuttuu täältä. Tilaa se itse kirjautumistiedoillasi; sen jälkeen se seuraa muita laitteitasi.</item>
+        <item quantity="other">%1$d toisten laitteidesi tilausta vaatii kirjautumisen, joten ne puuttuvat täältä. Tilaa ne itse kirjautumistiedoillasi; sen jälkeen ne seuraavat muita laitteitasi.</item>
+    </plurals>
 </resources>

@@ -1520,4 +1520,11 @@
         <item quantity="many">%1$d assinaturas que ainda não estão aqui</item>
         <item quantity="other">%1$d assinaturas que ainda não estão aqui</item>
     </plurals>
+    <string name="device_sync_drive_file_kept">O arquivo no Google Drive não foi excluído; a sincronização está desativada.</string>
+    <string name="device_sync_clock_off">O relógio deste dispositivo está errado em mais de cinco minutos. Verifique a data e a hora; caso contrário, uma alteração mais recente pode perder para uma mais antiga.</string>
+    <plurals name="device_sync_login_needed">
+        <item quantity="one">%1$d assinatura dos seus outros dispositivos exige login e por isso falta aqui. Assine-a com o login; depois ela acompanhará seus outros dispositivos.</item>
+        <item quantity="many">%1$d assinaturas dos seus outros dispositivos exigem login e por isso faltam aqui. Assine-as com o login; depois elas acompanharão seus outros dispositivos.</item>
+        <item quantity="other">%1$d assinaturas dos seus outros dispositivos exigem login e por isso faltam aqui. Assine-as com o login; depois elas acompanharão seus outros dispositivos.</item>
+    </plurals>
 </resources>

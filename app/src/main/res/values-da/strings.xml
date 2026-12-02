@@ -1452,4 +1452,10 @@
         <item quantity="one">%1$d abonnement, der mangler her</item>
         <item quantity="other">%1$d abonnementer, der mangler her</item>
     </plurals>
+    <string name="device_sync_drive_file_kept">Filen på Google Drev blev ikke slettet; synkroniseringen er slået fra.</string>
+    <string name="device_sync_clock_off">Denne enheds ur går mere end fem minutter forkert. Tjek dato og klokkeslæt, ellers kan en nyere ændring tabe mod en ældre.</string>
+    <plurals name="device_sync_login_needed">
+        <item quantity="one">%1$d abonnement fra dine andre enheder kræver login og mangler derfor her. Abonner selv på det med login; derefter følger det dine andre enheder.</item>
+        <item quantity="other">%1$d abonnementer fra dine andre enheder kræver login og mangler derfor her. Abonner selv på dem med login; derefter følger de dine andre enheder.</item>
+    </plurals>
 </resources>

@@ -1,5 +1,8 @@
 package de.kleinabersmart.earloft.core.data.devicesync
 
+/** The feed of a subscription of another device is protected: it is subscribed here once the user has signed in to it. */
+class FeedLoginRequiredException : Exception("The feed needs a login")
+
 /**
  * What applying a synced state does beyond the database (network, files). Implemented where the downloads are
  * (`:core:download`); tests use a fake.
@@ -7,7 +10,8 @@ package de.kleinabersmart.earloft.core.data.devicesync
 interface SyncActions {
     /**
      * Subscribes to [url] without starting downloads, or turns an existing trial subscription into one. The ID of the subscription,
-     * also if it existed (archived too); `null` if it can't be subscribed right now (no connection, no feed, login needed).
+     * also if it existed (archived too); `null` if it can't be subscribed right now (no connection, no feed).
+     * @throws FeedLoginRequiredException if the feed asks for a login, which only the user can enter.
      */
     suspend fun subscribe(url: String): String?
 
