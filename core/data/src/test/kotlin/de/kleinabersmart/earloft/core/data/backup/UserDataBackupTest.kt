@@ -11,7 +11,11 @@ import de.kleinabersmart.earloft.core.data.spoken.DeviceScans
 import de.kleinabersmart.earloft.core.data.spoken.testArdBooks
 import de.kleinabersmart.earloft.core.data.sync.SweepGuard
 import de.kleinabersmart.earloft.core.database.entity.UserArdBookEntity
+import de.kleinabersmart.earloft.core.database.dao.RowChanges
+import de.kleinabersmart.earloft.core.database.dao.UserDataChanges
 import de.kleinabersmart.earloft.core.database.entity.UserWearBookEntity
+import de.kleinabersmart.earloft.core.database.entity.UserWearSelectionEntity
+import de.kleinabersmart.earloft.core.model.WearSelectionKind
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
 import mockwebserver3.MockResponse
@@ -1066,6 +1070,39 @@ class UserDataBackupTest {
             marker.delete()
             noBackupFile("restored_feeds").delete()
         }
+    }
+
+    @Test
+    fun `removing everything from the watch also drops the restored selections that still wait, in user db as well`() = runTest {
+        // review6 X43: right after a restore the album and the books are not here yet; they would be created later otherwise.
+        val local = BookKey(LOCAL_BOOK_SERVER_ID, "Author/Book")
+        val podcast = BookKey("${LOCAL_PODCAST_PREFIX}feed", "Podcast/Episode.mp3")
+        val selection = UserWearSelectionEntity("album:Artist/Album", WearSelectionKind.ALBUM, "Artist", "Album", null, 1)
+        val saved = UserDataSnapshot(
+            wearSelections = mapOf(selection.key to selection),
+            wearBooks = listOf(local, podcast).associateWith { UserWearBookEntity(it.serverId, it.remoteId, 1) },
+        )
+        user.userDataDao().apply(
+            UserDataChanges(
+                wearSelections = RowChanges(upserts = listOf(selection)),
+                wearBooks = RowChanges(upserts = saved.wearBooks.values.toList()),
+            ),
+        )
+        val backup = backupFor(main)
+        backup.applyFirst(saved)
+
+        // Only the episodes: the book and the music selection keep waiting.
+        backup.forgetWaitingWatchSelections(selections = false, episodes = true, books = false)
+        assertEquals(listOf(local.remoteId), user.userDataDao().wearBooks().map { it.remoteId })
+        assertEquals(listOf(selection.key), user.userDataDao().wearSelections().map { it.key })
+
+        backup.forgetWaitingWatchSelections(selections = true, episodes = false, books = true)
+        assertTrue(user.userDataDao().wearBooks().isEmpty())
+        assertTrue(user.userDataDao().wearSelections().isEmpty())
+
+        // Nothing is left to wait for; asking again changes nothing.
+        backup.forgetWaitingWatchSelections(selections = true, episodes = true, books = true)
+        assertTrue(user.userDataDao().wearBooks().isEmpty())
     }
 
     @Test

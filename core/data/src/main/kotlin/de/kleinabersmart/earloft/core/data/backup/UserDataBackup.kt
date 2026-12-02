@@ -28,6 +28,8 @@ import de.kleinabersmart.earloft.core.database.entity.UserEpisodeStarEntity
 import de.kleinabersmart.earloft.core.database.entity.UserCollectionFavoriteEntity
 import de.kleinabersmart.earloft.core.database.entity.UserFavoriteEntity
 import de.kleinabersmart.earloft.core.database.entity.UserPlayEventEntity
+import de.kleinabersmart.earloft.core.database.dao.RowChanges
+import de.kleinabersmart.earloft.core.database.dao.UserDataChanges
 import de.kleinabersmart.earloft.core.database.entity.UserWearBookEntity
 import de.kleinabersmart.earloft.core.database.entity.UserWearSelectionEntity
 import de.kleinabersmart.earloft.core.database.entity.WearBookEntity
@@ -279,6 +281,34 @@ class UserDataBackup @Inject constructor(
         firstApplied.await()
         if (waiting == null) return
         mutex.withLock { waiting?.let { applyAndWait(it.saved, it.pending) } }
+    }
+
+    /**
+     * "Remove everything from the watch" shortly after a restore (review6 X43): the selections that still wait for their album,
+     * playlist, episode or book are dropped as well, here and in `user.db`. Otherwise they would be created once the target is there,
+     * and the watch would load again what was just removed. [selections]: music (albums, playlists, favorites); [episodes] and
+     * [books]: those chosen one by one.
+     */
+    suspend fun forgetWaitingWatchSelections(selections: Boolean, episodes: Boolean, books: Boolean) = mutex.withLock {
+        val current = waiting ?: return@withLock
+        val feedIds = current.pending.wearBooks.map { it.serverId }.distinct().filter {
+            it.startsWith(LOCAL_PODCAST_PREFIX) || it in current.saved.podcasts || podcastDao.feed(it) != null
+        }.toSet()
+        val dropSelections = current.pending.wearSelections.filter { selections }.toSet()
+        val dropBooks = current.pending.wearBooks.filter { if (it.serverId in feedIds) episodes else books }.toSet()
+        if (dropSelections.isEmpty() && dropBooks.isEmpty()) return@withLock
+        val pending = current.pending.copy(
+            wearSelections = current.pending.wearSelections.filterNot { it in dropSelections },
+            wearBooks = current.pending.wearBooks.filterNot { it in dropBooks },
+        )
+        val saved = current.saved.copy(
+            wearSelections = current.saved.wearSelections.filterValues { it !in dropSelections },
+            wearBooks = current.saved.wearBooks.filterValues { it !in dropBooks },
+        )
+        waiting = if (pending.isEmpty) null else Waiting(saved, pending)
+        // What is waiting is not in the mirrored snapshot, so mirroring would never delete it from `user.db`.
+        userDao.apply(UserDataChanges(wearSelections = RowChanges(deletes = dropSelections.toList()), wearBooks = RowChanges(deletes = dropBooks.toList())))
+        Log.i(TAG, "Dropped waiting watch selections: ${dropSelections.size} music, ${dropBooks.size} episodes and books")
     }
 
     /**

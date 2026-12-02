@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.scale
 import androidx.glance.appwidget.GlanceAppWidgetManager
@@ -204,7 +205,14 @@ class NowPlayingWidgetUpdater @Inject constructor(
         }
         scope.launch { configureLegacyWidgets(themeSettings) }
         scope.launch {
-            restore()
+            // An unreadable store must not keep the saving below from ever starting (review6 X44).
+            try {
+                restore()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "The widget state was not restored", e)
+            }
             // Save only after loading, otherwise the empty initial state would overwrite the remembered one. Only with a stopped
             // clock, so the tick doesn't write every 10 s at speed ≠ 1×; pause and end of the service stop it.
             _state
@@ -280,7 +288,13 @@ class NowPlayingWidgetUpdater @Inject constructor(
      */
     private suspend fun restore() {
         val saved = store.load()
-        val latest = saved.values.maxByOrNull { it.lastActiveAt } ?: return
+        val latest = saved.values.maxByOrNull { it.lastActiveAt }
+        if (latest == null) {
+            // Nothing remembered, or all of it dropped (a new database): the launcher still shows the widget as it was, with a "Play"
+            // for a book that no longer exists here. Draw it anew (review6 X45).
+            NowPlayingWidget().updateAll(context)
+            return
+        }
         val now = SystemClock.elapsedRealtime()
         val entries = saved.mapValues { (_, it) ->
             val bookId = it.nowPlaying.bookId

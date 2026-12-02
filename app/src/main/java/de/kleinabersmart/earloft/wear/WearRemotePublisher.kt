@@ -57,7 +57,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onEach
+import de.kleinabersmart.earloft.core.data.flow.restartOnError
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -138,7 +140,12 @@ class WearRemotePublisher @Inject constructor(
                     // Combine state changes and jumps (seeking): a track change triggers both.
                     merge(playback.state.map { }, playback.positionJumps, sleepChanges, volumeChanges()).debounce(STATE_DEBOUNCE_MS)
                 }
-            }.collect { publishState() }
+            }
+                // Lives as long as the process: one failure (full disk, Data Layer) must not freeze the watch's display until the
+                // next start (review6 X44, like [WearPublisher]).
+                .onEach { publishState() }
+                .restartOnError(TAG, "Remote state")
+                .collect()
         }
         scope.launch {
             active.flatMapLatest { subscribed ->
@@ -182,7 +189,10 @@ class WearRemotePublisher @Inject constructor(
                         )
                     }.debounce { if (first) 0L.also { first = false } else LIBRARY_DEBOUNCE_MS }
                 }
-            }.collect { publishLibrary(it) }
+            }
+                .onEach { publishLibrary(it) }
+                .restartOnError(TAG, "Remote library")
+                .collect()
         }
     }
 

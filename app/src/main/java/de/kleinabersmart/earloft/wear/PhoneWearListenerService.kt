@@ -8,6 +8,7 @@ import com.google.android.gms.wearable.MessageClient
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.WearableListenerService
 import dagger.hilt.android.AndroidEntryPoint
+import de.kleinabersmart.earloft.core.data.backup.UserDataBackup
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
 import de.kleinabersmart.earloft.core.data.wear.PhoneFile
@@ -62,6 +63,7 @@ class PhoneWearListenerService : WearableListenerService() {
     @Inject lateinit var watchSpoken: WatchSpoken
     @Inject lateinit var thumbnails: WearThumbnails
     @Inject lateinit var transfers: WatchFileTransfers
+    @Inject lateinit var userDataBackup: UserDataBackup
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
 
     override fun onMessageReceived(event: MessageEvent) {
@@ -97,6 +99,12 @@ class PhoneWearListenerService : WearableListenerService() {
                         WearClearScope.BOOKS -> watchSpoken.clear(BookKind.BOOK)
                         WearClearScope.MUSIC -> Unit
                     }
+                    // What a restore still keeps waiting must not come back later (review6 X43).
+                    userDataBackup.forgetWaitingWatchSelections(
+                        selections = scope == WearClearScope.ALL || scope == WearClearScope.MUSIC,
+                        episodes = scope == WearClearScope.ALL || scope == WearClearScope.PODCASTS,
+                        books = scope == WearClearScope.ALL || scope == WearClearScope.BOOKS,
+                    )
                 }
             }
             WearPaths.REMOTE_SUBSCRIBE -> remotePublisher.subscribe(applicationScope)

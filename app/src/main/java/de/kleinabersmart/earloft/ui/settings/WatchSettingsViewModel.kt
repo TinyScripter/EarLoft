@@ -3,6 +3,7 @@ package de.kleinabersmart.earloft.ui.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.kleinabersmart.earloft.core.data.backup.UserDataBackup
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.wear.WatchSpoken
 import de.kleinabersmart.earloft.core.data.wear.WearSelectionRepository
@@ -50,6 +51,7 @@ class WatchSettingsViewModel @Inject constructor(
     private val watchSettings: WatchSettingsRepository,
     private val selections: WearSelectionRepository,
     private val episodes: WatchSpoken,
+    private val userDataBackup: UserDataBackup,
     watchStatus: WatchStatusRepository,
     @param:ApplicationScope private val applicationScope: CoroutineScope,
 ) : ViewModel() {
@@ -89,6 +91,8 @@ class WatchSettingsViewModel @Inject constructor(
     fun clear() = launch {
         selections.clear()
         episodes.clear()
+        // What a restore still keeps waiting must not come back later (review6 X43).
+        userDataBackup.forgetWaitingWatchSelections(selections = true, episodes = true, books = true)
     }
 
     /** Changes finish in the app scope: "Undo" in the snackbar still works after leaving the page (review D13, H12). */
