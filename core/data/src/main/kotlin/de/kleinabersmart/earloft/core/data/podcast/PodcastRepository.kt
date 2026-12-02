@@ -479,6 +479,13 @@ class PodcastRepository @Inject constructor(
     }
 
     /**
+     * Whether [bookId] is an episode of [feedId], also a trailer or one "Keep episodes" hides: [setAllPlayed] marks those too, unlike
+     * the list of [episodes] (review6 9.3, X61).
+     */
+    suspend fun isEpisodeOf(bookId: Long, feedId: String): Boolean =
+        bookDao.book(bookId)?.let { it.kind == BookKind.EPISODE && it.serverId == feedId } == true
+
+    /**
      * "Mark all as played": all still open episodes of the subscription at once; returns their count. In one transaction
      * and without the show notes: a position saved in between isn't overwritten, and 2000 episodes are a few queries
      * instead of 4000 (review G45).

@@ -17,7 +17,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -90,9 +89,9 @@ class FeedMenuViewModel @Inject constructor(
     fun markAllPlayed(feedId: String) {
         act {
             // The loaded episode through the player, as from its own menu: otherwise its next save would set it back to unplayed
-            // (review6 X61).
+            // (review6 X61). Any episode of the subscription, trailers and hidden ones too: all of them are marked.
             val loadedId = playback.state.value.spoken?.bookId
-            if (loadedId != null && podcasts.episodes(feedId).first().any { it.book.id == loadedId }) {
+            if (loadedId != null && podcasts.isEpisodeOf(loadedId, feedId)) {
                 servicePlayer.markFinished(loadedId, playNext = false)
             }
             podcasts.setAllPlayed(feedId)
