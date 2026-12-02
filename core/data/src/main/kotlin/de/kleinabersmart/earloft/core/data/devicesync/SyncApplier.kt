@@ -20,11 +20,9 @@ import de.kleinabersmart.earloft.core.model.EpisodeFilter
 import de.kleinabersmart.earloft.core.model.FeedQueueMode
 import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -60,16 +58,17 @@ class SyncApplier @Inject constructor(
     private val statsDao: StatsDao,
     private val identity: DeviceIdentity,
     private val playing: PlayingBook = PlayingBook(),
+    private val waits: FeedWaits = MemoryFeedWaits(),
 ) {
-    /** When a subscription that failed to come here may be tried again ([subscribeNew]), by feed key. In memory: a new process tries again. */
-    private val feedRetryAt = ConcurrentHashMap<String, Long>()
-    private val loginNeeded = MutableStateFlow<Set<String>>(emptySet())
+    /** [waits] as read once and changed since; under [waitsLock]. */
+    private var waitState: FeedWaitState? = null
+    private val waitsLock = Mutex()
 
     /**
      * Feed keys of subscriptions of other devices that ask for a login here; the user can subscribe them by hand with it, after which
-     * they follow the other devices. Without a hint such a subscription never shows up (review6 X22).
+     * they follow the other devices. Without a hint such a subscription never shows up (review6 X22). Kept between processes.
      */
-    val feedsNeedingLogin: StateFlow<Set<String>> = loginNeeded.asStateFlow()
+    val feedsNeedingLogin: Flow<Set<String>> = waits.loginNeeded
 
     /**
      * Adopts those of [remote] that win against the ledger and applies them. [applyDeletions] `false` during the first exchange of a
@@ -244,21 +243,34 @@ class SyncApplier @Inject constructor(
      * hand before.
      */
     private suspend fun subscribeNew(key: String, url: String, now: Long): String? {
-        if ((feedRetryAt[key] ?: 0L) > now) return null
+        if (waiting(key, now)) return null
         val feedId = try {
             actions.subscribe(url)
         } catch (_: FeedLoginRequiredException) {
-            feedRetryAt[key] = now + LOGIN_RETRY_MS
-            loginNeeded.update { it + key }
+            updateWaits(now) { it.copy(retryAt = it.retryAt + (key to now + LOGIN_RETRY_MS), loginNeeded = it.loginNeeded + key) }
             return null
         }
         if (feedId == null) {
-            feedRetryAt[key] = now + UNREACHABLE_RETRY_MS
+            updateWaits(now) { it.copy(retryAt = it.retryAt + (key to now + UNREACHABLE_RETRY_MS)) }
             return null
         }
-        feedRetryAt.remove(key)
-        noLongerNeedsLogin(key)
+        updateWaits(now) { it.copy(retryAt = it.retryAt - key, loginNeeded = it.loginNeeded - key) }
         return feedId
+    }
+
+    /** Whether a failed subscription or move of [key] waits before it is tried again ([FeedWaits], review6 9.3, X22). */
+    private suspend fun waiting(key: String, now: Long): Boolean = waitsLock.withLock {
+        val state = waitState ?: waits.read().also { waitState = it }
+        (state.retryAt[key] ?: 0L) > now
+    }
+
+    /** Changes the waits and keeps them, without those that are over; written only when something changed. */
+    private suspend fun updateWaits(now: Long = System.currentTimeMillis(), change: (FeedWaitState) -> FeedWaitState) = waitsLock.withLock {
+        val current = waitState ?: waits.read()
+        val changed = change(current)
+        val next = changed.copy(retryAt = changed.retryAt.filterValues { it > now })
+        waitState = next
+        if (next != current) waits.write(next)
     }
 
     /**
@@ -266,17 +278,17 @@ class SyncApplier @Inject constructor(
      * again otherwise, for as long as the state waits (review6 XN9).
      */
     private suspend fun followMove(key: String, feedId: String, url: String, now: Long): Boolean {
-        if ((feedRetryAt[key] ?: 0L) > now) return false
+        if (waiting(key, now)) return false
         if (!actions.follow(feedId, url)) {
-            feedRetryAt[key] = now + UNREACHABLE_RETRY_MS
+            updateWaits(now) { it.copy(retryAt = it.retryAt + (key to now + UNREACHABLE_RETRY_MS)) }
             return false
         }
-        feedRetryAt.remove(key)
+        updateWaits(now) { it.copy(retryAt = it.retryAt - key) }
         return true
     }
 
-    private fun noLongerNeedsLogin(key: String) {
-        if (key in loginNeeded.value) loginNeeded.update { it - key }
+    private suspend fun noLongerNeedsLogin(key: String) {
+        updateWaits { it.copy(loginNeeded = it.loginNeeded - key) }
     }
 
     /**

@@ -16,6 +16,7 @@ import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.FeedQueueMode
 import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -511,20 +512,39 @@ class SyncApplierTest {
         val url = "https://example.org/members.xml"
         actions.loginNeeded = true
         assertEquals(1, applier.adopt(listOf(feedRecord(url, 10)), applyDeletions = true).pending)
-        assertEquals(setOf(SyncKeys.feedKey(url)), applier.feedsNeedingLogin.value)
+        assertEquals(setOf(SyncKeys.feedKey(url)), applier.feedsNeedingLogin.first())
         val asked = actions.subscribeCalls
 
         applier.retryPending(now = later(SyncApplier.UNREACHABLE_RETRY_MS + 1))
         assertEquals(asked, actions.subscribeCalls)
         applier.retryPending(now = later(SyncApplier.LOGIN_RETRY_MS + 1))
         assertEquals(asked + 1, actions.subscribeCalls)
-        assertEquals(1, applier.feedsNeedingLogin.value.size)
+        assertEquals(1, applier.feedsNeedingLogin.first().size)
 
         // The user signs in and subscribes: the waiting state applies to that subscription.
         actions.loginNeeded = false
         actions.subscribe(url)
         assertEquals(1, applier.retryPending(now = later(SyncApplier.LOGIN_RETRY_MS + 2)))
-        assertTrue(applier.feedsNeedingLogin.value.isEmpty())
+        assertTrue(applier.feedsNeedingLogin.first().isEmpty())
+    }
+
+    @Test
+    fun `the wait and the login hint outlast the process`() = runTest {
+        // review6 9.3 (X22): in memory only, a new process asked again at once and the hint was gone until then.
+        val waits = MemoryFeedWaits()
+        fun newApplier() = SyncApplier(
+            db.deviceSyncDao(), SyncStateReader(db.podcastDao(), db.bookDao(), queue, db.statsDao(), DeviceIdentity(context)), db.podcastDao(),
+            db.bookDao(), queue, actions, clock, db.statsDao(), DeviceIdentity(context), playing, waits,
+        )
+        val url = "https://example.org/members.xml"
+        actions.loginNeeded = true
+        newApplier().adopt(listOf(feedRecord(url, 10)), applyDeletions = true)
+        val asked = actions.subscribeCalls
+
+        val restarted = newApplier()
+        assertEquals(setOf(SyncKeys.feedKey(url)), restarted.feedsNeedingLogin.first())
+        restarted.retryPending()
+        assertEquals(asked, actions.subscribeCalls)
     }
 
     @Test

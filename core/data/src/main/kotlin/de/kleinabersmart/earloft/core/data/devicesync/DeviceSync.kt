@@ -94,7 +94,7 @@ class DeviceSync @Inject constructor(
     }
 
     /** Subscriptions of other devices that ask for a login here and so are not subscribed ([SyncApplier.feedsNeedingLogin]). */
-    val feedsNeedingLogin: StateFlow<Set<String>> get() = applier.feedsNeedingLogin
+    val feedsNeedingLogin: Flow<Set<String>> get() = applier.feedsNeedingLogin
 
     /** State of the gpodder channel: last success and error; `null` before the first exchange. */
     val gpodderStatus: Flow<ChannelStatus?> get() = dao.observeCursor(GpodderChannel.ID).map { it?.toStatus() }
