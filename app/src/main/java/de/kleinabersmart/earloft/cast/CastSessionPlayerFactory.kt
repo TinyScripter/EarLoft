@@ -41,8 +41,10 @@ import de.kleinabersmart.earloft.ui.snackbar.SnackbarMessage
 import de.kleinabersmart.earloft.ui.snackbar.Snackbars
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -114,6 +116,12 @@ internal class CastSessionPlayerFactory @Inject constructor(
     /** Starts the [watchRemoteLoad] check for a queue set during the session. */
     private var watchQueue: (PlayerTransferState) -> Unit = {}
 
+    /** Whether any player of this process has played on the phone; the rejoin listens to this, not to one player (review6 X16). */
+    private val playedOnPhone = PlayedOnPhone()
+
+    /** Follows the current player for [playedOnPhone]; [release] ends it. */
+    private var followPlaying: Job? = null
+
     /** Every handler that posts for the current player; [release] empties them. */
     private val handlers = mutableListOf<Handler>()
 
@@ -141,7 +149,8 @@ internal class CastSessionPlayerFactory @Inject constructor(
         watchRemoteLoad(player)
         keepQueueFilled(player)
         rememberRemoteState(player)
-        scope.launch(Dispatchers.Main) { rejoin.select(phonePlaying = player.isPlayingChanges()) }
+        followPlaying = playedOnPhone.follow(scope + Dispatchers.Main, player)
+        scope.launch(Dispatchers.Main) { rejoin.select(phonePlaying = playedOnPhone.changes) }
         return DeferredRemotePlayPlayer(
             player,
             onRemoteQueue = { state -> watchQueue(state) },
@@ -193,6 +202,8 @@ internal class CastSessionPlayerFactory @Inject constructor(
     override fun release() {
         sessionListener?.let(Cast.getSingletonInstance(appContext)::removeSessionManagerListener)
         sessionListener = null
+        followPlaying?.cancel()
+        followPlaying = null
         handlers.forEach { it.removeCallbacksAndMessages(null) }
         handlers.clear()
         refillHandler = null

@@ -12,7 +12,11 @@ import com.google.android.gms.cast.framework.CastContext
 import com.google.android.gms.cast.framework.CastSession
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.media3.common.Player
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -228,6 +232,25 @@ internal suspend fun awaitOpened(opened: Flow<Boolean>, phonePlaying: Flow<Boole
     withTimeoutOrNull(timeoutMs.coerceAtLeast(0)) {
         merge(opened.filter { it }.map { true }, phonePlaying.filter { it }.map { false }).first()
     } ?: false
+
+/**
+ * Whether the phone has played by itself since the process started, across every player the service creates (review6 X16). The
+ * rejoin waits once per process ([CastRejoin.select]) and may wait longer than the service and its player live: Android ends an idle
+ * background service while the process lives on, and "Play" on the headset then starts a new service with a new player. A play there
+ * must still end that wait; listening only to the first, released player would rejoin the receiver once the app is opened.
+ */
+internal class PlayedOnPhone {
+    private val played = MutableStateFlow(false)
+
+    /** `true` once a followed player has played; never falls back. */
+    val changes: Flow<Boolean> get() = played
+
+    /** On the player's thread. Follows [player] until it plays; cancel the returned job when the player is released. */
+    fun follow(scope: CoroutineScope, player: Player): Job = scope.launch {
+        player.isPlayingChanges().first { it }
+        played.value = true
+    }
+}
 
 /** Main thread: [Player.isPlaying] now and on every change. */
 internal fun Player.isPlayingChanges(): Flow<Boolean> = callbackFlow {
