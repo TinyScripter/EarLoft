@@ -181,12 +181,17 @@ class LibrarySyncer @Inject constructor(
      * Whether the favorites list of a server may be adopted by the intermediate sync. A list that suddenly is empty or has lost more than
      * half, from a server whose music library is hidden from the account without an error (review P2), would unstar everything here
      * and on the other servers. It then waits for the same second opinion as the sweep ([SweepGuard]); as long as the server's
-     * sweep is postponed, the list is not trusted either (review6 X12).
+     * sweep is postponed, the list is not trusted either (review6 X12). Songs, albums and artists count together: such a server
+     * empties all three, and an account with starred albums or artists only was not protected (XN6); one star removed beside
+     * others is no drop.
      */
     private suspend fun starsCredible(sourceId: String, starred: RemoteStarred): Boolean {
         if (sweepGuard.isPending(SweepGuard.serverArea(sourceId))) return false
-        val known = syncDao.getStarStates(sourceId).count { it.starredAt != null }
-        return sweepGuard.allows(STARS_AREA_PREFIX + sourceId, known, starred.songs.size, maxGapMs = SweepGuard.SERVER_MAX_GAP_MS)
+        val known = syncDao.getStarStates(sourceId).count { it.starredAt != null } +
+            syncDao.getAlbumStarStates(sourceId).count { it.starredAt != null } +
+            syncDao.getArtistStarStates(sourceId).count { it.starredAt != null }
+        val listed = starred.songs.size + starred.albums.size + starred.artists.size
+        return sweepGuard.allows(STARS_AREA_PREFIX + sourceId, known, listed, maxGapMs = SweepGuard.SERVER_MAX_GAP_MS)
     }
 
     /** Optional like the intermediate sync: if it fails, the next one catches up. */

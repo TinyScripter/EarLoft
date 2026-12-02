@@ -121,6 +121,40 @@ class QuickSyncTest {
     }
 
     @Test
+    fun `starred albums and artists alone are protected as well`() = runTest {
+        // review6 XN6: an account with no starred songs counted as nothing to lose.
+        nd.tracks = listOf(track("a", "First").copy(albumRemoteId = "al1", artists = listOf(RawArtist("Sigur Rós", remoteId = "ar1"))))
+        syncer.syncAdding(db, nd)
+        nd.starredAlbums = mapOf("al1" to 5_000L)
+        nd.starredArtists = mapOf("ar1" to 5_000L)
+        assertTrue(syncer.quickSync(nd))
+        assertEquals(1, favorites.favoriteAlbums().first().size)
+
+        nd.starredAlbums = emptyMap()
+        nd.starredArtists = emptyMap()
+        assertTrue(syncer.quickSync(nd))
+
+        assertEquals(1, favorites.favoriteAlbums().first().size)
+        assertEquals(1, favorites.favoriteArtists().first().size)
+        assertEquals(0, db.syncDao().countActions())
+    }
+
+    @Test
+    fun `one album unstarred beside other favorites is adopted at once`() = runTest {
+        nd.tracks = listOf(track("a", "First").copy(albumRemoteId = "al1"), track("b", "Second"), track("c", "Third"))
+        syncer.syncAdding(db, nd)
+        nd.starred = mapOf("b" to 5_000L, "c" to 5_000L)
+        nd.starredAlbums = mapOf("al1" to 5_000L)
+        assertTrue(syncer.quickSync(nd))
+        assertEquals(1, favorites.favoriteAlbums().first().size)
+
+        nd.starredAlbums = emptyMap()
+        assertTrue(syncer.quickSync(nd))
+
+        assertEquals(0, favorites.favoriteAlbums().first().size)
+    }
+
+    @Test
     fun `favorites are not adopted while the sweep of the server waits for its confirmation`() = runTest {
         nd.tracks = listOf(track("a", "First"), track("b", "Second"), track("c", "Third"))
         syncer.syncAdding(db, nd)

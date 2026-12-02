@@ -78,6 +78,8 @@ class CollectionFavoritesSyncTest {
     @Test
     fun `server unstar in quick sync removes the favorite after it was sent`() = runTest {
         val nd = FakeServer("nd", listOf(track("a")))
+        // Another favorite stays: the only one gone would wait for a second opinion like an emptied list (review6 XN6).
+        nd.starredAlbums = mapOf("al1" to 1_000L)
         syncer.syncAdding(db, nd)
         favorites.setCollectionFavorite(FavoriteKind.ARTIST, artistId(), true)
         assertTrue(db.syncQueueProcessor(nd).process())
