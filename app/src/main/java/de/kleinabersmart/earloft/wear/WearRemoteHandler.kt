@@ -79,6 +79,8 @@ class WearRemoteHandler @Inject constructor(
             WearRemoteAction.SLEEP_TIMER_TO_END -> withContext(Dispatchers.Main) { playback.startSleepTimerToEnd() }
             WearRemoteAction.SLEEP_TIMER_CANCEL -> withContext(Dispatchers.Main) { playback.cancelSleepTimer() }
             WearRemoteAction.ADD_BOOKMARK -> addBookmark()
+            // As the session's button: the song playing stays, the mix replaces what follows.
+            WearRemoteAction.START_MIX -> Log.d(TAG, "Mix from the watch: ${playback.startMix()}")
         }
     }
 

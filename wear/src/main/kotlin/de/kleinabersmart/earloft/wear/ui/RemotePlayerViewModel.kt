@@ -242,6 +242,16 @@ class RemotePlayerViewModel @Inject constructor(
         remote.send(WearRemoteAction.ADD_BOOKMARK).also { if (it) recheckIfAway() else onSendFailed() }
     }.await()
 
+    /** Only for music, and only if the phone takes the command (older ones do not: then no button). */
+    override val mixAvailable: StateFlow<Boolean> = remoteState.map { it?.hasMedia == true && !it.isSpoken && it.mixSupported }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** The phone builds the mix from its own library; its outcome shows in the titles that follow. */
+    override suspend fun startMix(): WatchMixStart = applicationScope.async {
+        val sent = remote.send(WearRemoteAction.START_MIX).also { if (it) recheckIfAway() else onSendFailed() }
+        WatchMixStart.OnPhone(sent)
+    }.await()
+
     private val _volume = MutableStateFlow(0f)
     override val volume: StateFlow<Float> = _volume
 

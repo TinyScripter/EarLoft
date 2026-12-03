@@ -88,6 +88,15 @@
     <string name="player_bookmark">Lägg till bokmärke här</string>
     <string name="player_bookmark_added">Bokmärke sparat i telefonen</string>
     <string name="player_bookmark_failed">Bokmärket lades inte till</string>
+    <string name="player_mix_sent">Mix startad i telefonen</string>
+    <string name="player_mix_not_sent">Mixen startades inte</string>
+    <string name="player_mix_empty">Inget passande på klockan</string>
+    <plurals name="player_mix_queued">
+        <item quantity="one">Mix med %1$d låt härnäst</item>
+        <item quantity="other">Mix med %1$d låtar härnäst</item>
+    </plurals>
+    <string name="player_more">Mer</string>
+    <string name="player_more_shuffle">Blanda</string>
     <string name="player_chapter_gone">Inte längre tillgängligt</string>
 
     <!-- Sleep timer -->

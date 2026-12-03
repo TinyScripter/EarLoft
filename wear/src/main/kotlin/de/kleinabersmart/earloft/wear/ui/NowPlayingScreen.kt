@@ -91,6 +91,13 @@ import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.QueueEntry
 import de.kleinabersmart.earloft.core.playback.SpokenEntry
 import de.kleinabersmart.earloft.wear.R
+import de.kleinabersmart.earloft.core.playback.MixStart
+import androidx.wear.compose.foundation.pager.HorizontalPager
+import androidx.wear.compose.foundation.pager.PagerDefaults
+import androidx.wear.compose.foundation.pager.rememberPagerState
+import androidx.wear.compose.material3.AnimatedPage
+import androidx.wear.compose.material3.HorizontalPagerScaffold
+import androidx.wear.compose.material3.PagerScaffoldDefaults
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -185,43 +192,132 @@ private fun NowPlayingHost(
         derivedStateOf { sleepTimer.value?.let { minutesLeft(it) * MS_PER_MINUTE } }
     }
     val bookmarksAvailable by model.bookmarksAvailable.collectAsStateWithLifecycle()
+    val mixAvailable by model.mixAvailable.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val pagerState = rememberPagerState(pageCount = { PLAYER_PAGES })
+    // If a timer is running, a tap turns it off; otherwise it opens the selection.
+    val onSleepTimer = { if (sleepTimerRemainingMs != null) model.cancelSleepTimer() else onOpenSleepTimer() }
+    val onBookmark: () -> Unit = {
+        scope.launch {
+            val added = model.addBookmark()
+            val text = if (added) R.string.player_bookmark_added else R.string.player_bookmark_failed
+            Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+        }
+    }
     AlbumColorTheme(seedColor) {
-        NowPlayingContent(
-            state = state,
-            positionMs = positionMs,
-            cover = cover,
-            volume = volume,
-            volumeVisible = volumeVisible,
-            sleepTimerAvailable = sleepTimerAvailable,
-            sleepTimerRemainingMs = sleepTimerRemainingMs,
-            // If a timer is running, a tap turns it off; otherwise it opens the selection.
-            onSleepTimer = { if (sleepTimerRemainingMs != null) model.cancelSleepTimer() else onOpenSleepTimer() },
-            chapterTitle = chapter?.title,
-            chaptersAvailable = chaptersAvailable,
-            onChapters = onOpenChapters,
-            bookmarksAvailable = bookmarksAvailable,
-            onBookmark = {
-                scope.launch {
-                    val added = model.addBookmark()
-                    val text = if (added) R.string.player_bookmark_added else R.string.player_bookmark_failed
-                    Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+        // Second page, a swipe to the left: everything named, among it the mix that has no room as a small button.
+        HorizontalPagerScaffold(pagerState = pagerState) {
+            HorizontalPager(
+                state = pagerState,
+                flingBehavior = PagerDefaults.snapFlingBehavior(
+                    state = pagerState,
+                    maxFlingPages = 1,
+                    snapPositionalThreshold = PagerScaffoldDefaults.HighSnapPositionalThreshold,
+                    snapAnimationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                ),
+                // The crown keeps changing the volume on the first page and scrolls the list on the second.
+                rotaryScrollableBehavior = null,
+            ) { page ->
+                AnimatedPage(pageIndex = page, pagerState = pagerState) {
+                    if (page == 0) {
+                        PlayerPage(state, positionMs, cover, volume, volumeVisible, sleepTimerAvailable, sleepTimerRemainingMs, onSleepTimer,
+                            chapter, chaptersAvailable, onOpenChapters, bookmarksAvailable, onBookmark, model, window, notice,
+                            crownActive = pagerState.currentPage == 0)
+                    } else {
+                        PlayerExtrasPage(
+                            state = state,
+                            mixAvailable = mixAvailable,
+                            onMix = {
+                                scope.launch {
+                                    pagerState.animateScrollToPage(0)
+                                }
+                                scope.launch {
+                                    val text = mixToast(context, model.startMix()) ?: return@launch
+                                    Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            onShuffle = model::toggleShuffle,
+                            onRepeat = model::cycleRepeat,
+                            sleepTimerAvailable = sleepTimerAvailable,
+                            sleepTimerMinutes = sleepTimerRemainingMs?.let { minutesLeft(it) },
+                            onSleepTimer = onSleepTimer,
+                            bookmarksAvailable = bookmarksAvailable,
+                            onBookmark = {
+                                scope.launch { pagerState.animateScrollToPage(0) }
+                                onBookmark()
+                            },
+                            chaptersAvailable = chaptersAvailable,
+                            onChapters = onOpenChapters,
+                        )
+                    }
                 }
-            },
-            onPrevious = model::previous,
-            onPlayPause = model::togglePlayPause,
-            onNext = model::next,
-            onSkipBack = model::skipBack,
-            onSkipForward = model::skipForward,
-            onShuffle = model::toggleShuffle,
-            onRepeat = model::cycleRepeat,
-            onOutput = { openBluetoothSettings(context) },
-            onCrown = model::onCrown,
-            onSeek = { ms -> model.seekTo(window?.toBook(ms) ?: ms) },
-            chapterRing = window != null,
-            notice = notice,
-        )
+            }
+        }
+    }
+}
+
+/** The first page: now playing itself. */
+@Composable
+private fun PlayerPage(
+    state: PlayerState,
+    positionMs: () -> Long,
+    cover: android.graphics.Bitmap?,
+    volume: Float,
+    volumeVisible: Boolean,
+    sleepTimerAvailable: Boolean,
+    sleepTimerRemainingMs: Long?,
+    onSleepTimer: () -> Unit,
+    chapter: BookChapter?,
+    chaptersAvailable: Boolean,
+    onOpenChapters: () -> Unit,
+    bookmarksAvailable: Boolean,
+    onBookmark: () -> Unit,
+    model: NowPlayingModel,
+    window: RingWindow?,
+    notice: Int?,
+    crownActive: Boolean,
+) {
+    val context = LocalContext.current
+    NowPlayingContent(
+        state = state,
+        positionMs = positionMs,
+        cover = cover,
+        volume = volume,
+        volumeVisible = volumeVisible,
+        sleepTimerAvailable = sleepTimerAvailable,
+        sleepTimerRemainingMs = sleepTimerRemainingMs,
+        onSleepTimer = onSleepTimer,
+        chapterTitle = chapter?.title,
+        chaptersAvailable = chaptersAvailable,
+        onChapters = onOpenChapters,
+        bookmarksAvailable = bookmarksAvailable,
+        onBookmark = onBookmark,
+        onPrevious = model::previous,
+        onPlayPause = model::togglePlayPause,
+        onNext = model::next,
+        onSkipBack = model::skipBack,
+        onSkipForward = model::skipForward,
+        onShuffle = model::toggleShuffle,
+        onRepeat = model::cycleRepeat,
+        onOutput = { openBluetoothSettings(context) },
+        onCrown = model::onCrown,
+        onSeek = { ms -> model.seekTo(window?.toBook(ms) ?: ms) },
+        chapterRing = window != null,
+        notice = notice,
+        crownActive = crownActive,
+    )
+}
+
+/** The confirmation after "Start mix"; `null` if there is nothing to say (no song any more, or a newer tap took over). */
+internal fun mixToast(context: Context, start: WatchMixStart): String? = when (start) {
+    is WatchMixStart.OnPhone -> context.getString(if (start.sent) R.string.player_mix_sent else R.string.player_mix_not_sent)
+    is WatchMixStart.OnWatch -> when (val result = start.start) {
+        // Shorter than the phone's text: a toast on a small round watch has two lines.
+        is MixStart.Queued -> context.resources.getQuantityString(R.plurals.player_mix_queued, result.count, result.count)
+        MixStart.Empty -> context.getString(R.string.player_mix_empty)
+        MixStart.Failed -> context.getString(R.string.player_mix_not_sent)
+        MixStart.NotStarted -> null
     }
 }
 
@@ -252,6 +348,8 @@ private fun NowPlayingContent(
     onSeek: (Long) -> Unit,
     chapterRing: Boolean = false,
     notice: Int? = null,
+    /** `false` while the second page is shown: then its list gets the crown. */
+    crownActive: Boolean = true,
 ) {
     val duration = state.durationMs
     val spoken = state.spoken
@@ -274,8 +372,8 @@ private fun NowPlayingContent(
     var hasFocus by remember { mutableStateOf(false) }
     // On a screen change the field loses focus again right away (the list before it is torn down); without focus
     // the crown never gets through. Hence request it again after every loss.
-    LaunchedEffect(hasFocus) {
-        if (!hasFocus) {
+    LaunchedEffect(hasFocus, crownActive) {
+        if (!hasFocus && crownActive) {
             delay(FOCUS_RETRY_MS)
             focusRequester.requestFocus()
         }
@@ -646,6 +744,9 @@ private fun CoverBackground(cover: android.graphics.Bitmap?, modifier: Modifier 
 }
 
 private const val FOCUS_RETRY_MS = 150L
+
+/** Now playing and the list of everything it offers ([PlayerExtrasPage]). */
+private const val PLAYER_PAGES = 2
 private const val SEEK_SETTLE_MS = 1_500L
 private const val SEEK_HOLD_MAX_MS = 2_000L
 

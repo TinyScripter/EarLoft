@@ -5,6 +5,8 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import de.kleinabersmart.earloft.core.model.Song
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -18,7 +20,8 @@ import kotlinx.coroutines.launch
  * ([SessionPlayerFactory.hasPendingItems]); whatever doesn't fit into the receiver goes back into it.
  *
  * A new tap cancels a mix still being built. If the song changed in the meantime, the result no longer belongs to it and is
- * dropped. [onFailure] reports an empty or failed mix (Android Auto shows it as a message).
+ * dropped. [onFailure] reports an empty or failed mix (Android Auto shows it as a message); [start] also hands the outcome to
+ * the controller that asked (the watch's player shows it).
  */
 internal class SessionMix(
     private val player: Player,
@@ -31,33 +34,41 @@ internal class SessionMix(
 
     private var job: Job? = null
 
-    /** Main thread. `false` if no song is playing (books, episodes, empty queue). */
-    fun start(): Boolean {
-        val seed = player.currentMediaItem?.songId ?: return false
+    /**
+     * Main thread. `null` if no song is playing (books, episodes, empty queue); otherwise the outcome once the mix is in place,
+     * [MixStart.NotStarted] if the song changed or a newer tap replaced this mix.
+     */
+    fun start(): Deferred<MixStart>? {
+        val seed = player.currentMediaItem?.songId ?: return null
         job?.cancel()
-        job = scope.launch {
-            val found = try {
-                mix(seed)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "Mix from song $seed failed", e)
-                onFailure(Failure.FAILED)
-                return@launch
-            }
-            // The starting song is playing already; it is the mix's first title.
-            val upcoming = found.filter { it.id != seed }
-            val playable = factory?.playableSongIds(player, upcoming.map { it.id }) ?: upcoming.mapTo(HashSet()) { it.id }
-            val items = upcoming.filter { it.id in playable }.map { it.toMediaItem() }
-            if (player.currentMediaItem?.songId != seed) return@launch
-            if (items.isEmpty()) {
-                onFailure(Failure.EMPTY)
-                return@launch
-            }
-            replaceUpcoming(items)
-            Log.d(TAG, "Mix after song $seed: ${items.size} tracks")
+        val outcome = CompletableDeferred<MixStart>()
+        job = scope.launch { outcome.complete(build(seed)) }
+            .apply { invokeOnCompletion { outcome.complete(MixStart.NotStarted) } }
+        return outcome
+    }
+
+    private suspend fun build(seed: Long): MixStart {
+        val found = try {
+            mix(seed)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Mix from song $seed failed", e)
+            onFailure(Failure.FAILED)
+            return MixStart.Failed
         }
-        return true
+        // The starting song is playing already; it is the mix's first title.
+        val upcoming = found.filter { it.id != seed }
+        val playable = factory?.playableSongIds(player, upcoming.map { it.id }) ?: upcoming.mapTo(HashSet()) { it.id }
+        val items = upcoming.filter { it.id in playable }.map { it.toMediaItem() }
+        if (player.currentMediaItem?.songId != seed) return MixStart.NotStarted
+        if (items.isEmpty()) {
+            onFailure(Failure.EMPTY)
+            return MixStart.Empty
+        }
+        replaceUpcoming(items)
+        Log.d(TAG, "Mix after song $seed: ${items.size} tracks")
+        return MixStart.Queued(items.size)
     }
 
     private fun replaceUpcoming(items: List<MediaItem>) {

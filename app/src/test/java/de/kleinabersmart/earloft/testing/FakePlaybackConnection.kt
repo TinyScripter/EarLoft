@@ -6,6 +6,7 @@ import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
 import de.kleinabersmart.earloft.core.data.spoken.PreparedBook
 import de.kleinabersmart.earloft.core.model.Song
+import de.kleinabersmart.earloft.core.playback.MixStart
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.core.playback.PlaybackConnectionBindings
 import de.kleinabersmart.earloft.core.playback.PlayerState
@@ -66,6 +67,14 @@ class FakePlaybackConnection @Inject constructor() : PlaybackConnection {
     override fun addToQueue(songs: List<Song>) = record(Command.Simple("addToQueue"))
     override val queuedForMusic: Flow<Int> = MutableSharedFlow()
     override fun replaceUpcoming(songs: List<Song>) = record(Command.ReplaceUpcoming(songs.map { it.id }))
+
+    /** What [startMix] answers. */
+    var mixStart: MixStart = MixStart.Queued(49)
+
+    override suspend fun startMix(): MixStart {
+        record(Command.Simple("startMix"))
+        return mixStart
+    }
     override fun togglePlayPause() = record(Command.Simple("togglePlayPause"))
     override fun retryFailedStart() = record(Command.Simple("retryFailedStart"))
     override fun pause() = record(Command.Simple("pause"))

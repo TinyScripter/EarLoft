@@ -76,6 +76,20 @@ enum class VoicePlay {
     NOT_PLAYABLE,
 }
 
+/** Outcome of "Start mix" from the current song ([PlaybackConnection.startMix]). */
+sealed interface MixStart {
+    /** [count] songs of the mix follow the current one. */
+    data class Queued(val count: Int) : MixStart
+
+    /** Nothing matching that can be played here. */
+    data object Empty : MixStart
+
+    data object Failed : MixStart
+
+    /** No song playing, the song changed meanwhile or a newer mix replaced this one. */
+    data object NotStarted : MixStart
+}
+
 /**
  * Connection of the app UI to playback. All methods must be called on the main thread (requirement of
  * `MediaController`). Implemented by [MediaPlaybackConnection]; an interface so that ViewModels are testable
@@ -159,6 +173,12 @@ interface PlaybackConnection {
 
     /** The current title keeps playing, everything after it gives way to [songs] (mix from now playing); without a queue like [play]. */
     fun replaceUpcoming(songs: List<Song>)
+
+    /**
+     * "Start mix" as the session's button does it (concept 8 "Mix"): the playing song stays, a mix from it replaces what comes after;
+     * the session builds it (on the watch only from what is on it). Returns once the mix is in place.
+     */
+    suspend fun startMix(): MixStart
 
     fun togglePlayPause()
 

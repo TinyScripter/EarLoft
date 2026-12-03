@@ -206,6 +206,7 @@ class WearRemotePublisher @Inject constructor(
                 sleepTimerToEnd = sleepNow.toEnd,
                 sleepTimerSupported = true,
                 bookmarksSupported = true,
+                mixSupported = true,
             )
         dataClient.putPayload(WearPaths.REMOTE_STATE, WearCodec.encode(dto))
         publishedState = dto

@@ -92,6 +92,15 @@
     <string name="player_bookmark">Añadir marcador aquí</string>
     <string name="player_bookmark_added">Marcador creado en el teléfono</string>
     <string name="player_bookmark_failed">No se ha añadido el marcador</string>
+    <string name="player_mix_sent">Mix iniciado en el teléfono</string>
+    <string name="player_mix_not_sent">No se inició el mix</string>
+    <string name="player_mix_empty">Nada adecuado en el reloj</string>
+    <plurals name="player_mix_queued">
+        <item quantity="one">Sigue un mix de %1$d canción</item>
+        <item quantity="other">Sigue un mix de %1$d canciones</item>
+    </plurals>
+    <string name="player_more">Más</string>
+    <string name="player_more_shuffle">Aleatorio</string>
     <string name="player_chapter_gone">Ya no está disponible</string>
 
     <!-- Sleep timer -->

@@ -92,6 +92,15 @@
     <string name="player_bookmark">Aggiungi segnalibro qui</string>
     <string name="player_bookmark_added">Segnalibro salvato sul telefono</string>
     <string name="player_bookmark_failed">Segnalibro non aggiunto</string>
+    <string name="player_mix_sent">Mix avviato sul telefono</string>
+    <string name="player_mix_not_sent">Mix non avviato</string>
+    <string name="player_mix_empty">Niente di adatto sull’orologio</string>
+    <plurals name="player_mix_queued">
+        <item quantity="one">Mix di %1$d brano in arrivo</item>
+        <item quantity="other">Mix di %1$d brani in arrivo</item>
+    </plurals>
+    <string name="player_more">Altro</string>
+    <string name="player_more_shuffle">Casuale</string>
     <string name="player_chapter_gone">Non più disponibile</string>
 
     <!-- Sleep timer -->

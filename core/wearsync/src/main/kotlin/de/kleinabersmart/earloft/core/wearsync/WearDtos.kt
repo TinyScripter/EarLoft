@@ -507,6 +507,8 @@ data class WearRemoteStateDto(
     val sleepTimerSupported: Boolean = false,
     /** The phone accepts [WearRemoteAction.ADD_BOOKMARK]; older phones report nothing, then the watch shows no button. */
     val bookmarksSupported: Boolean = false,
+    /** The phone accepts [WearRemoteAction.START_MIX]; older phones report nothing, then the watch shows no button. */
+    val mixSupported: Boolean = false,
 ) {
     val isSpoken: Boolean get() = kind != WearRemoteMediaKind.MUSIC
 
@@ -705,6 +707,12 @@ enum class WearRemoteAction {
      * [WearRemoteStateDto.bookmarksSupported].
      */
     ADD_BOOKMARK,
+
+    /**
+     * Music: "Start mix" from the song playing on the phone, which keeps playing while the mix replaces what follows (concept 8 "Mix").
+     * Only if the phone reports [WearRemoteStateDto.mixSupported].
+     */
+    START_MIX,
 }
 
 @Serializable

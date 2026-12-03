@@ -96,6 +96,17 @@
     <string name="player_bookmark">Dodaj tu zakładkę</string>
     <string name="player_bookmark_added">Zakładka zapisana w telefonie</string>
     <string name="player_bookmark_failed">Nie dodano zakładki</string>
+    <string name="player_mix_sent">Mix uruchomiony w telefonie</string>
+    <string name="player_mix_not_sent">Nie uruchomiono mixu</string>
+    <string name="player_mix_empty">Brak pasujących na zegarku</string>
+    <plurals name="player_mix_queued">
+        <item quantity="one">Mix: %1$d utwór w kolejce</item>
+        <item quantity="few">Mix: %1$d utwory w kolejce</item>
+        <item quantity="many">Mix: %1$d utworów w kolejce</item>
+        <item quantity="other">Mix: %1$d utworu w kolejce</item>
+    </plurals>
+    <string name="player_more">Więcej</string>
+    <string name="player_more_shuffle">Losowo</string>
     <string name="player_chapter_gone">Już niedostępny</string>
 
     <!-- Sleep timer -->

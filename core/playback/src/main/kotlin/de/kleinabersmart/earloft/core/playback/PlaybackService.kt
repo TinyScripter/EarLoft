@@ -312,7 +312,7 @@ class PlaybackService : MediaLibraryService() {
             this, libraryRepository, favoritesRepository, queuePersistence, bookPlaybackSource, browseTree, continueListening, factory, mainScope,
             mediaButtons = mediaButtons,
             onChapterButton = { forward -> if (forward) nextChapter() else previousChapter() },
-            onStartMix = { sessionMix?.start() ?: false },
+            onStartMix = { sessionMix?.start() },
             onRootBrowsed = { phoneActions?.onRootBrowsed() },
             onSpokenNotPlayable = { bookId -> phoneActions?.onSpokenNotPlayable(bookId) },
             onCarDisconnected = { phoneActions?.onCarDisconnected() },
@@ -327,7 +327,7 @@ class PlaybackService : MediaLibraryService() {
             .apply { sessionActivity()?.let { setSessionActivity(it) } }
             .build()
 
-        if (playbackPolicy.startMixButton) session?.let { sessionMix = sessionMixOf(player, factory, it) }
+        session?.let { sessionMix = sessionMixOf(player, factory, it) }
         session?.let {
             val defaultResolution = appLaunch()
             val homeNetworkResolution = appLaunch(APP_LAUNCH_HOME_NETWORK_REQUEST, EXTRA_REQUEST_HOME_NETWORK)
@@ -357,7 +357,7 @@ class PlaybackService : MediaLibraryService() {
         val endlessMix = EndlessMix(
             player,
             { enabled },
-            { songId -> mixRepository.mix(MixSeed.Song(songId), offlineOnly = !hasInternet()) },
+            { songId -> mixRepository.mix(MixSeed.Song(songId), offlineOnly = mixOfflineOnly()) },
             factory,
             mainScope,
         )
@@ -373,12 +373,13 @@ class PlaybackService : MediaLibraryService() {
     /**
      * "Start mix" next to the heart ([ACTION_START_MIX]). Without a network only from downloaded and local content, as with the endless
      * mix; server suggestions get [SESSION_MIX_SERVER_TIMEOUT_MS] so the button answers within two seconds (car app quality DR-1).
-     * An empty or failed mix is reported as a non-fatal error, which Android Auto shows as a message.
+     * An empty or failed mix is reported as a non-fatal error, which Android Auto shows as a message. On the watch only from what is
+     * on it ([mixOfflineOnly]).
      */
     private fun sessionMixOf(player: Player, factory: SessionPlayerFactory?, session: MediaLibrarySession) = SessionMix(
         player,
         { songId ->
-            mixRepository.mix(MixSeed.Song(songId), offlineOnly = !hasInternet(), serverTimeoutMs = SESSION_MIX_SERVER_TIMEOUT_MS)
+            mixRepository.mix(MixSeed.Song(songId), offlineOnly = mixOfflineOnly(), serverTimeoutMs = SESSION_MIX_SERVER_TIMEOUT_MS)
         },
         factory,
         mainScope,
@@ -386,6 +387,12 @@ class PlaybackService : MediaLibraryService() {
         val message = getString(if (failure == SessionMix.Failure.EMPTY) R.string.mix_empty else R.string.mix_failed)
         session.sendError(SessionError(SessionError.ERROR_UNKNOWN, message))
     }
+
+    /**
+     * A mix only from downloaded and local songs, without server suggestions: without a network, and always where nothing is streamed
+     * (the watch plays only what was loaded onto it, Wear concept 7.3).
+     */
+    private fun mixOfflineOnly(): Boolean = !playbackPolicy.allowStreaming || !hasInternet()
 
     /** A network with validated internet access (not merely connected, e.g. Wi-Fi without captive portal sign-in). */
     private fun hasInternet(): Boolean {
@@ -567,7 +574,7 @@ class PlaybackService : MediaLibraryService() {
                         .setDisplayName(getString(R.string.action_start_mix))
                         .setSessionCommand(SessionCommand(ACTION_START_MIX, Bundle.EMPTY))
                         .build()
-                    session.setMediaButtonPreferences(if (playbackPolicy.startMixButton) listOf(button, mix) else listOf(button))
+                    session.setMediaButtonPreferences(listOf(button, mix))
                 }
             }
         }

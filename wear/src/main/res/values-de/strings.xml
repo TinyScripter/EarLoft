@@ -86,6 +86,15 @@
     <string name="player_bookmark">Lesezeichen hier setzen</string>
     <string name="player_bookmark_added">Lesezeichen am Telefon gesetzt</string>
     <string name="player_bookmark_failed">Lesezeichen nicht gesetzt</string>
+    <string name="player_mix_sent">Mix am Telefon gestartet</string>
+    <string name="player_mix_not_sent">Mix nicht gestartet</string>
+    <string name="player_mix_empty">Nichts Passendes auf der Uhr</string>
+    <plurals name="player_mix_queued">
+        <item quantity="one">Mix mit %1$d Song folgt</item>
+        <item quantity="other">Mix mit %1$d Songs folgt</item>
+    </plurals>
+    <string name="player_more">Mehr</string>
+    <string name="player_more_shuffle">Zufall</string>
     <string name="player_chapter_gone">Nicht mehr abrufbar</string>
 
     <!-- Sleep timer -->

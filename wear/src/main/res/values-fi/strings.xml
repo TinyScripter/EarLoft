@@ -88,6 +88,15 @@
     <string name="player_bookmark">Lisää kirjanmerkki tähän</string>
     <string name="player_bookmark_added">Kirjanmerkki lisätty puhelimeen</string>
     <string name="player_bookmark_failed">Kirjanmerkkiä ei lisätty</string>
+    <string name="player_mix_sent">Miksi aloitettu puhelimessa</string>
+    <string name="player_mix_not_sent">Miksiä ei aloitettu</string>
+    <string name="player_mix_empty">Kellossa ei sopivaa</string>
+    <plurals name="player_mix_queued">
+        <item quantity="one">Miksi, %1$d kappale tulossa</item>
+        <item quantity="other">Miksi, %1$d kappaletta tulossa</item>
+    </plurals>
+    <string name="player_more">Lisää</string>
+    <string name="player_more_shuffle">Satunnainen</string>
     <string name="player_chapter_gone">Ei enää saatavilla</string>
 
     <!-- Sleep timer -->

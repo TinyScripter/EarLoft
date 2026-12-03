@@ -215,6 +215,13 @@ class PlayerViewModel @Inject constructor(
         return applicationScope.async { bookmarks.add(spoken.bookId, position) }.await()
     }
 
+    override val mixAvailable: StateFlow<Boolean> = playback.state.map { it.spoken == null && it.current != null }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** The playback service builds it from the songs on the watch, as for its button in the system's media controls. */
+    override suspend fun startMix(): WatchMixStart = applicationScope.async { WatchMixStart.OnWatch(playback.startMix()) }.await()
+
     private val _volumeVisible = MutableStateFlow(false)
 
     /** The volume bar is shown briefly after every turn of the crown. */

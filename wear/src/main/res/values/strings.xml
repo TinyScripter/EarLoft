@@ -89,6 +89,15 @@
     <string name="player_bookmark">Add bookmark here</string>
     <string name="player_bookmark_added">Bookmark saved on the phone</string>
     <string name="player_bookmark_failed">Bookmark not added</string>
+    <string name="player_mix_sent">Mix started on the phone</string>
+    <string name="player_mix_not_sent">Mix not started</string>
+    <string name="player_mix_empty">Nothing matching on the watch</string>
+    <plurals name="player_mix_queued">
+        <item quantity="one">Mix of %1$d song up next</item>
+        <item quantity="other">Mix of %1$d songs up next</item>
+    </plurals>
+    <string name="player_more">More</string>
+    <string name="player_more_shuffle">Shuffle</string>
     <string name="player_chapter_gone">No longer available</string>
 
     <!-- Sleep timer -->

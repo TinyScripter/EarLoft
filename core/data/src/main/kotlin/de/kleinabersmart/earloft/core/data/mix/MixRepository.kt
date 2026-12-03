@@ -6,6 +6,7 @@ import de.kleinabersmart.earloft.core.data.source.MusicDataSources
 import de.kleinabersmart.earloft.core.database.dao.LibraryDao
 import de.kleinabersmart.earloft.core.database.model.MixCandidateRow
 import de.kleinabersmart.earloft.core.datasource.RemoteSimilarSongs
+import de.kleinabersmart.earloft.core.model.Genre as LibraryGenre
 import de.kleinabersmart.earloft.core.model.Song
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
@@ -18,6 +19,9 @@ sealed interface MixSeed {
     data class Song(val songId: Long) : MixSeed
     data class Album(val albumId: Long) : MixSeed
     data class Artist(val artistId: Long) : MixSeed
+
+    /** The genre page: songs of the genre across all years and artists, without server suggestions for one of them. */
+    data class Genre(val name: String) : MixSeed
 }
 
 /**
@@ -48,20 +52,27 @@ class MixRepository @Inject constructor(
             is MixSeed.Song -> listOf(seed.songId)
             is MixSeed.Album -> libraryDao.getSongIdsOfAlbum(seed.albumId)
             is MixSeed.Artist -> libraryDao.getSongRowsOfArtist(seed.artistId).map { it.songId }
+            is MixSeed.Genre -> libraryDao.getSongRowsOfGenre(LibraryGenre.key(seed.name)).map { it.songId }
         }.shuffled(random).take(SQLITE_MAX_VARIABLES)
         val seedRows = libraryDao.getMixRows(seedIds)
         if (seedRows.isEmpty()) return emptyList()
         val first = if (seed is MixSeed.Song) seedRows.first() else seedRows.random(random)
-        val profile = MixProfile.of(seedRows, artistIds = (seed as? MixSeed.Artist)?.let { setOf(it.artistId) })
+        val profile = when (seed) {
+            // The genre alone: the year and artists of all its songs would pull the mix towards the genre's middle.
+            is MixSeed.Genre -> MixProfile(genres = mapOf(LibraryGenre.key(seed.name) to 1.0), artistIds = emptySet(), year = null)
+            is MixSeed.Artist -> MixProfile.of(seedRows, artistIds = setOf(seed.artistId))
+            else -> MixProfile.of(seedRows)
+        }
 
-        val similar = if (offlineOnly) emptyList() else similarSongIds(first.songId, serverTimeoutMs)
+        // A server's suggestions belong to the one song they start from, which for a genre is a random one.
+        val similar = if (offlineOnly || seed is MixSeed.Genre) emptyList() else similarSongIds(first.songId, serverTimeoutMs)
         val candidates = LinkedHashMap<Long, MixCandidateRow>()
         if (offlineOnly) {
             // What plays without network is usually limited: all of it; the picker makes the selection by profile.
             libraryDao.getOfflineMixCandidates(CANDIDATE_LIMIT).associateByTo(candidates) { it.songId }
         } else {
             if (similar.isNotEmpty()) libraryDao.getMixRows(similar.take(SQLITE_MAX_VARIABLES)).associateByTo(candidates) { it.songId }
-            val genres = seedRows.flatMap { it.genreKeys }.distinct().take(MAX_QUERY_GENRES)
+            val genres = profile.genres.keys.take(MAX_QUERY_GENRES)
             val year = profile.year
             libraryDao.getMixCandidates(
                 genreKeys = genres,
@@ -87,6 +98,8 @@ class MixRepository @Inject constructor(
             seedArtistLimit = seedArtistLimit,
             now = System.currentTimeMillis(),
             random = random,
+            // Someone asking for a genre wants that genre; a genre of only two albums would otherwise end after eight of its songs.
+            stayMatching = seed is MixSeed.Genre,
         )
         return libraryRepository.songs(ids)
     }

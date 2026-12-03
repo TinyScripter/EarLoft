@@ -251,6 +251,13 @@ class MediaPlaybackConnection @Inject constructor(
         } ?: VoicePlay.NOTHING_FOUND
     }
 
+    override suspend fun startMix(): MixStart = withContext(Dispatchers.Main.immediate) {
+        useController {
+            val result = sendCustomCommand(SessionCommand(ACTION_START_MIX, Bundle.EMPTY), Bundle.EMPTY).await()
+            mixStartOf(result.resultCode, result.extras)
+        } ?: MixStart.NotStarted
+    }
+
     override suspend fun playBook(bookId: Long, startPositionMs: Long?): PreparedBook? {
         // A podcast episode goes to the very front of "Continue listening" immediately, even if it can't be loaded.
         continueListening.started(bookId)

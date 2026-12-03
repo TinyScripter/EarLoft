@@ -88,6 +88,15 @@
     <string name="player_bookmark">Hier bladwijzer toevoegen</string>
     <string name="player_bookmark_added">Bladwijzer op de telefoon gezet</string>
     <string name="player_bookmark_failed">Bladwijzer niet toegevoegd</string>
+    <string name="player_mix_sent">Mix gestart op de telefoon</string>
+    <string name="player_mix_not_sent">Mix niet gestart</string>
+    <string name="player_mix_empty">Niets passends op het horloge</string>
+    <plurals name="player_mix_queued">
+        <item quantity="one">Mix met %1$d nummer volgt</item>
+        <item quantity="other">Mix met %1$d nummers volgt</item>
+    </plurals>
+    <string name="player_more">Meer</string>
+    <string name="player_more_shuffle">Shuffle</string>
     <string name="player_chapter_gone">Niet meer beschikbaar</string>
 
     <!-- Sleep timer -->

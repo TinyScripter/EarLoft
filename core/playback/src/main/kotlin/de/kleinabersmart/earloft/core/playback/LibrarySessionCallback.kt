@@ -33,6 +33,7 @@ import de.kleinabersmart.earloft.core.data.spoken.BookPlaybackSource
 import de.kleinabersmart.earloft.core.model.Song
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.guava.future
@@ -44,8 +45,38 @@ internal const val ACTION_TOGGLE_FAVORITE = "de.kleinabersmart.earloft.TOGGLE_FA
 internal const val ACTION_CHAPTER_PREVIOUS = "de.kleinabersmart.earloft.CHAPTER_PREVIOUS"
 internal const val ACTION_CHAPTER_NEXT = "de.kleinabersmart.earloft.CHAPTER_NEXT"
 
-/** "Start mix" from the current song as a button next to the heart (Android Auto, system media controls; [SessionMix]). */
+/**
+ * "Start mix" from the current song as a button next to the heart (Android Auto, system media controls; [SessionMix]) and from the
+ * watch's player. Answered once the mix is in place: `ERROR_INVALID_STATE` without a song, otherwise success with the outcome in
+ * the extras ([mixStartBundle]), so Android Auto keeps seeing a success as before and learns of an empty mix through `sendError`.
+ */
 internal const val ACTION_START_MIX = "de.kleinabersmart.earloft.START_MIX"
+private const val EXTRA_MIX_OUTCOME = "mixOutcome"
+private const val EXTRA_MIX_COUNT = "mixCount"
+
+internal fun mixStartBundle(start: MixStart): Bundle = Bundle().apply {
+    putString(
+        EXTRA_MIX_OUTCOME,
+        when (start) {
+            is MixStart.Queued -> "queued"
+            MixStart.Empty -> "empty"
+            MixStart.Failed -> "failed"
+            MixStart.NotStarted -> "notStarted"
+        },
+    )
+    if (start is MixStart.Queued) putInt(EXTRA_MIX_COUNT, start.count)
+}
+
+/** The app's reading of the session's answer to [ACTION_START_MIX]. */
+internal fun mixStartOf(resultCode: Int, extras: Bundle): MixStart {
+    if (resultCode != SessionResult.RESULT_SUCCESS) return MixStart.NotStarted
+    return when (extras.getString(EXTRA_MIX_OUTCOME)) {
+        "queued" -> MixStart.Queued(extras.getInt(EXTRA_MIX_COUNT))
+        "empty" -> MixStart.Empty
+        "failed" -> MixStart.Failed
+        else -> MixStart.NotStarted
+    }
+}
 
 /**
  * Voice request [EXTRA_VOICE_QUERY] from the app: the session sets what it finds, prepares it and plays it, all in one command.
@@ -103,8 +134,8 @@ internal class LibrarySessionCallback(
     private val mediaButtons: SpokenMediaButtons? = null,
     /** Chapter buttons ([ACTION_CHAPTER_NEXT] = `true`); on the main thread. */
     private val onChapterButton: (forward: Boolean) -> Unit = {},
-    /** [ACTION_START_MIX]; on the main thread, `false` if no song is playing. */
-    private val onStartMix: () -> Boolean = { false },
+    /** [ACTION_START_MIX]; on the main thread, `null` if no song is playing, otherwise the outcome once the mix is in place. */
+    private val onStartMix: () -> Deferred<MixStart>? = { null },
     /** Android Auto asked for the tabs ([PhoneActionPresenter.onRootBrowsed]); on the main thread. */
     private val onRootBrowsed: () -> Unit = {},
     /** A book or episode could not be prepared ([PhoneActionPresenter.onSpokenNotPlayable]); on the main thread. */
@@ -290,7 +321,10 @@ internal class LibrarySessionCallback(
             ACTION_TOGGLE_FAVORITE -> session.player.currentMediaItem?.songId?.let { favoritesRepository.toggleFavorite(it) }
             ACTION_CHAPTER_PREVIOUS -> onChapterButton(false)
             ACTION_CHAPTER_NEXT -> onChapterButton(true)
-            ACTION_START_MIX -> if (!onStartMix()) return@future SessionResult(SessionError.ERROR_INVALID_STATE)
+            ACTION_START_MIX -> {
+                val start = onStartMix() ?: return@future SessionResult(SessionError.ERROR_INVALID_STATE)
+                return@future SessionResult(SessionResult.RESULT_SUCCESS, mixStartBundle(start.await()))
+            }
             ACTION_SEEK_BOOK_TRACK -> {
                 val trackIndex = args.getInt(EXTRA_TRACK_INDEX, -1)
                 if (trackIndex < 0 || !onSeekBookTrack(trackIndex, args.getLong(EXTRA_POSITION_MS))) {

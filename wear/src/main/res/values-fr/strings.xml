@@ -92,6 +92,15 @@
     <string name="player_bookmark">Ajouter un signet ici</string>
     <string name="player_bookmark_added">Signet enregistré sur le téléphone</string>
     <string name="player_bookmark_failed">Signet non ajouté</string>
+    <string name="player_mix_sent">Mix lancé sur le téléphone</string>
+    <string name="player_mix_not_sent">Mix non lancé</string>
+    <string name="player_mix_empty">Rien d’adapté sur la montre</string>
+    <plurals name="player_mix_queued">
+        <item quantity="one">Mix de %1$d titre à suivre</item>
+        <item quantity="other">Mix de %1$d titres à suivre</item>
+    </plurals>
+    <string name="player_more">Plus</string>
+    <string name="player_more_shuffle">Aléatoire</string>
     <string name="player_chapter_gone">N’est plus disponible</string>
 
     <!-- Sleep timer -->

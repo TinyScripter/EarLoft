@@ -30,9 +30,11 @@ import de.kleinabersmart.earloft.ui.LoadState
 import de.kleinabersmart.earloft.ui.components.EmptyHint
 import de.kleinabersmart.earloft.ui.components.LoadFailedHint
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
+import de.kleinabersmart.earloft.ui.components.MixButton
+import de.kleinabersmart.earloft.core.data.mix.MixSeed
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 
-/** The albums of a genre, above them "Play" and "Shuffle" for all its songs. */
+/** The albums of a genre, above them "Play" and "Shuffle" for all its songs; "Start mix" in the bar mixes the genre. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GenreScreen(
@@ -48,6 +50,7 @@ fun GenreScreen(
         TopAppBar(
             title = { Text(genre, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             navigationIcon = { BackButton(onBack) },
+            actions = { if ((state as? LoadState.Ready)?.value?.isNotEmpty() == true) MixButton(MixSeed.Genre(genre)) },
         )
         when (val current = state) {
             LoadState.Loading -> LoadingIndicator()

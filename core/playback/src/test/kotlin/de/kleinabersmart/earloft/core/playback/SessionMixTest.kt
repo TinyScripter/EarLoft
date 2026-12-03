@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.playback
 
 import android.content.Context
+import android.os.Bundle
 import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.C
@@ -10,14 +11,19 @@ import androidx.media3.common.Player
 import androidx.media3.common.SimpleBasePlayer
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.SessionError
+import androidx.media3.session.SessionResult
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import de.kleinabersmart.earloft.core.model.Song
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -57,9 +63,10 @@ class SessionMixTest {
     fun `the mix replaces everything after the current song and shuffle ends`() {
         player.update(listOf(1, 2, 3, 4), current = 1, shuffle = true)
 
-        assertTrue(sessionMix().start())
+        val outcome = sessionMix().start()
         idle()
 
+        assertEquals(MixStart.Queued(2), outcome.done())
         assertEquals(listOf(2L), seeds)
         assertEquals(listOf(1L, 2, 7, 8), player.songIds())
         assertEquals(1, player.currentMediaItemIndex)
@@ -71,7 +78,7 @@ class SessionMixTest {
     fun `without a song nothing starts`() {
         player.update(listOf(), current = 0)
 
-        assertFalse(sessionMix().start())
+        assertNull(sessionMix().start())
         assertEquals(emptyList<Long>(), seeds)
     }
 
@@ -79,9 +86,10 @@ class SessionMixTest {
     fun `an empty mix keeps the queue and is reported`() {
         player.update(listOf(1, 2), current = 0)
 
-        sessionMix(mix = { seed -> listOf(song(seed)) }).start()
+        val outcome = sessionMix(mix = { seed -> listOf(song(seed)) }).start()
         idle()
 
+        assertEquals(MixStart.Empty, outcome.done())
         assertEquals(listOf(1L, 2), player.songIds())
         assertEquals(listOf(SessionMix.Failure.EMPTY), failures)
     }
@@ -90,9 +98,10 @@ class SessionMixTest {
     fun `a failing mix keeps the queue and is reported`() {
         player.update(listOf(1, 2), current = 0)
 
-        sessionMix(mix = { error("database gone") }).start()
+        val outcome = sessionMix(mix = { error("database gone") }).start()
         idle()
 
+        assertEquals(MixStart.Failed, outcome.done())
         assertEquals(listOf(1L, 2), player.songIds())
         assertEquals(listOf(SessionMix.Failure.FAILED), failures)
     }
@@ -102,13 +111,38 @@ class SessionMixTest {
         val slow = CompletableDeferred<Unit>()
         player.update(listOf(1, 2, 3), current = 0)
 
-        sessionMix(mix = { seed -> slow.await(); listOf(seed, 7).map(::song) }).start()
+        val outcome = sessionMix(mix = { seed -> slow.await(); listOf(seed, 7).map(::song) }).start()
         player.update(current = 1)
         slow.complete(Unit)
         idle()
 
+        assertEquals(MixStart.NotStarted, outcome.done())
         assertEquals(listOf(1L, 2, 3), player.songIds())
         assertEquals(emptyList<SessionMix.Failure>(), failures)
+    }
+
+    @Test
+    fun `a second tap replaces the mix still being built`() {
+        val slow = CompletableDeferred<Unit>()
+        player.update(listOf(1, 2), current = 0)
+        var calls = 0
+        val sessionMix = sessionMix(mix = { seed -> if (calls++ == 0) slow.await(); listOf(seed, 7).map(::song) })
+
+        val first = sessionMix.start()
+        val second = sessionMix.start()
+        idle()
+
+        assertEquals(MixStart.NotStarted, first.done())
+        assertEquals(MixStart.Queued(1), second.done())
+        assertEquals(listOf(1L, 7), player.songIds())
+    }
+
+    @Test
+    fun `the outcome survives the way through the session's answer`() {
+        for (start in listOf(MixStart.Queued(12), MixStart.Empty, MixStart.Failed, MixStart.NotStarted)) {
+            assertEquals(start, mixStartOf(SessionResult.RESULT_SUCCESS, mixStartBundle(start)))
+        }
+        assertEquals(MixStart.NotStarted, mixStartOf(SessionError.ERROR_INVALID_STATE, Bundle.EMPTY))
     }
 
     @Test
@@ -148,6 +182,9 @@ class SessionMixTest {
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+
+    /** The outcome if it is already there, `null` while the mix is still being built. */
+    private fun Deferred<MixStart>?.done(): MixStart? = this?.takeIf { it.isCompleted }?.let { runBlocking { it.await() } }
 
     private fun song(id: Long) = Song(id, "Song $id", "Artist", albumId = 1, albumTitle = "Album", durationMs = 1000, discNumber = 1, trackNumber = id.toInt(), isFavorite = false)
 

@@ -96,6 +96,17 @@
     <string name="player_bookmark">Přidat záložku sem</string>
     <string name="player_bookmark_added">Záložka uložena v telefonu</string>
     <string name="player_bookmark_failed">Záložku se nepodařilo přidat</string>
+    <string name="player_mix_sent">Mix spuštěn v telefonu</string>
+    <string name="player_mix_not_sent">Mix se nespustil</string>
+    <string name="player_mix_empty">Na hodinkách nic vhodného</string>
+    <plurals name="player_mix_queued">
+        <item quantity="one">Mix: %1$d skladba v pořadí</item>
+        <item quantity="few">Mix: %1$d skladby v pořadí</item>
+        <item quantity="many">Mix: %1$d skladeb v pořadí</item>
+        <item quantity="other">Mix: %1$d skladeb v pořadí</item>
+    </plurals>
+    <string name="player_more">Další</string>
+    <string name="player_more_shuffle">Náhodně</string>
     <string name="player_chapter_gone">Už není k dispozici</string>
 
     <!-- Sleep timer -->

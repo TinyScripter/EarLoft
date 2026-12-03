@@ -88,6 +88,15 @@
     <string name="player_bookmark">Legg til bokmerke her</string>
     <string name="player_bookmark_added">Bokmerke lagret på telefonen</string>
     <string name="player_bookmark_failed">Bokmerket ble ikke lagt til</string>
+    <string name="player_mix_sent">Miks startet på telefonen</string>
+    <string name="player_mix_not_sent">Miksen ble ikke startet</string>
+    <string name="player_mix_empty">Ingenting passende på klokken</string>
+    <plurals name="player_mix_queued">
+        <item quantity="one">Miks med %1$d sang følger</item>
+        <item quantity="other">Miks med %1$d sanger følger</item>
+    </plurals>
+    <string name="player_more">Mer</string>
+    <string name="player_more_shuffle">Tilfeldig</string>
     <string name="player_chapter_gone">Ikke lenger tilgjengelig</string>
 
     <!-- Sleep timer -->

@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.wear.ui
 
 import android.graphics.Bitmap
 import de.kleinabersmart.earloft.core.model.BookChapter
+import de.kleinabersmart.earloft.core.playback.MixStart
 import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.SpokenEntry
 import de.kleinabersmart.earloft.wear.R
@@ -65,6 +66,24 @@ interface NowPlayingModel {
      * `true` if it went out; finishes even if the view is left meanwhile.
      */
     suspend fun addBookmark(): Boolean
+
+    /** "Start mix" can be used: a song is playing (on the phone only if it accepts the command). */
+    val mixAvailable: StateFlow<Boolean>
+
+    /**
+     * "Start mix" from the song playing (concept 8 "Mix"): it keeps playing, the mix replaces what follows; on the watch only from what
+     * is on it. Finishes even if the view is left meanwhile.
+     */
+    suspend fun startMix(): WatchMixStart
+}
+
+/** What "Start mix" on the watch did. */
+sealed interface WatchMixStart {
+    /** The watch's own player built the mix. */
+    data class OnWatch(val start: MixStart) : WatchMixStart
+
+    /** The command went to the phone ([sent]), which builds the mix and doesn't report back. */
+    data class OnPhone(val sent: Boolean) : WatchMixStart
 }
 
 /** What the sleep timer views need: the timer of the watch itself ([PlayerViewModel]) or that of the phone ([RemotePlayerViewModel]). */
