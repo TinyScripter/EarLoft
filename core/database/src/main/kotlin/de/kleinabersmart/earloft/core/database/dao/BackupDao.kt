@@ -5,6 +5,7 @@ import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import de.kleinabersmart.earloft.core.database.entity.DownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.PlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.WearSelectionEntity
@@ -39,6 +40,19 @@ abstract class BackupDao {
             "WHERE ss.songId = s.songId AND src.type NOT IN $NOT_SERVER_TYPES)",
     )
     abstract suspend fun localFavorites(): List<KeyedFavorite>
+
+    // --- Removed by the user (the automations leave these songs alone) ---
+
+    /** All songs whose download the user removed; unlike favorites also those of a server, which doesn't know about it. */
+    @Query(
+        "SELECT $KEYED_SONG, e.excludedAt AS excludedAt FROM download_exclusions e " +
+            "JOIN songs s ON s.songId = e.songId JOIN albums a ON a.albumId = s.albumId",
+    )
+    abstract suspend fun downloadExclusions(): List<KeyedDownloadExclusion>
+
+    /** Keeps an existing exclusion with its time. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun insertDownloadExclusions(exclusions: List<DownloadExclusionEntity>)
 
     // --- Favorites of albums and artists ---
 
@@ -148,7 +162,8 @@ abstract class BackupDao {
             "(SELECT COUNT(*) FROM books WHERE kind = 'EPISODE' AND starredAt IS NOT NULL) AS starredEpisodes, " +
             "(SELECT COUNT(*) FROM books WHERE serverId = '$ARD_BOOK_SERVER_ID') AS ardBooks, " +
             "(SELECT COUNT(*) FROM book_tracks t JOIN books b ON b.bookId = t.bookId WHERE b.kind = 'EPISODE' AND t.trackIndex = 0 " +
-            "AND t.downloadState NOT IN ('NONE', 'REMOVED')) AS episodeDownloads, (SELECT COUNT(*) FROM wear_books) AS wearBooks",
+            "AND t.downloadState NOT IN ('NONE', 'REMOVED')) AS episodeDownloads, (SELECT COUNT(*) FROM wear_books) AS wearBooks, " +
+            "(SELECT COUNT(*) FROM download_exclusions) AS downloadExclusions",
     )
     abstract suspend fun rowCounts(): BackupRowCounts
 }
@@ -172,6 +187,7 @@ data class BackupRowCounts(
     val ardBooks: Int,
     val episodeDownloads: Int,
     val wearBooks: Int,
+    val downloadExclusions: Int,
 ) {
     /** Whether any kind has fewer rows than in [before]. */
     fun shrankSince(before: BackupRowCounts): Boolean =
@@ -180,7 +196,7 @@ data class BackupRowCounts(
             playlists < before.playlists || playlistEntries < before.playlistEntries || playEvents < before.playEvents ||
             wearSelections < before.wearSelections || listeningStats < before.listeningStats || listeningDays < before.listeningDays ||
             starredEpisodes < before.starredEpisodes || ardBooks < before.ardBooks || episodeDownloads < before.episodeDownloads ||
-            wearBooks < before.wearBooks
+            wearBooks < before.wearBooks || downloadExclusions < before.downloadExclusions
 }
 
 /**
@@ -201,6 +217,9 @@ data class KeyedSong(
 data class FavoriteState(val songId: Long, val isFavorite: Boolean, val favoriteChangedAt: Long)
 
 data class KeyedFavorite(@Embedded val song: KeyedSong, val changedAt: Long)
+
+/** A song whose download the user removed ([BackupDao.downloadExclusions]). */
+data class KeyedDownloadExclusion(@Embedded val song: KeyedSong, val excludedAt: Long)
 
 /** [year] 0: unknown, or an artist. */
 data class KeyedCollectionFavorite(val kind: FavoriteKind, val artist: String, val title: String, val changedAt: Long, val year: Int)

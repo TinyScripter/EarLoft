@@ -23,12 +23,16 @@ import de.kleinabersmart.earloft.core.data.spoken.SPOKEN_SETTINGS_MERGES
 import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.UserDatabase
+import de.kleinabersmart.earloft.core.database.entity.AlbumEntity
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
+import de.kleinabersmart.earloft.core.database.entity.DownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
+import de.kleinabersmart.earloft.core.database.entity.SongEntity
+import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
 import de.kleinabersmart.earloft.core.database.entity.WearSelectionEntity
@@ -170,6 +174,20 @@ class FullBackupTest {
         )
         bookDao().insertTracks(listOf(BookTrackEntity(id, 0, "https://example.org/$guid.mp3", 0, 1_000_000, downloadState = state)))
         return id
+    }
+
+    /** A song of the Navidrome server, as the sync creates it. */
+    private suspend fun EarLoftDatabase.addServerSong(title: String): Long {
+        val albumId = mergeDao().insertAlbum(
+            AlbumEntity(
+                title = "rot", sortTitle = "rot", normTitle = "rot", albumArtistDisplay = "element of crime", normAlbumArtist = "element of crime",
+            ),
+        )
+        val songId = mergeDao().insertSong(
+            SongEntity(albumId = albumId, title = title, normTitle = title, artistDisplay = "", trackNumber = 1, durationMs = 1_000, dateAdded = 0),
+        )
+        mergeDao().insertSongSource(SongSourceEntity(uid = "nav:$title", songId = songId, sourceId = "nav", remoteId = title, seenInGeneration = 0))
+        return songId
     }
 
     private fun entries(bytes: ByteArray): Set<String> = ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
@@ -394,6 +412,23 @@ class FullBackupTest {
         new.userData.applyWaiting()
         assertEquals(1, dao.queueLatestUnheard("feed-1", 3))
         assertEquals(TrackDownload.QUEUED, dao.trackOf(newer)!!.downloadState)
+    }
+
+    @Test
+    fun `a removed song download travels in the file and keeps the automations away from the song on the new device`() = runTest {
+        val old = Device(backgroundScope)
+        old.main.addNavidrome()
+        old.main.downloadDao().exclude(listOf(DownloadExclusionEntity(old.main.addServerSong("mehr als sie erlaubt"), excludedAt = 42)))
+        val file = ByteArrayOutputStream().also { old.backup.export(it) }.toByteArray()
+
+        val new = Device(backgroundScope)
+        new.main.addNavidrome()
+        val song = new.main.addServerSong("mehr als sie erlaubt")
+        new.backup.import(ByteArrayInputStream(file))
+
+        assertEquals(listOf(song), new.main.downloadDao().getExcluded(listOf(song)))
+        assertEquals(listOf(42L), new.main.backupDao().downloadExclusions().map { it.excludedAt })
+        assertEquals(listOf("mehr als sie erlaubt"), new.user.userDataDao().downloadExclusions().map { it.song.title })
     }
 
     @Test

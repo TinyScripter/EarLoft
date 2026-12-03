@@ -13,6 +13,7 @@ import de.kleinabersmart.earloft.core.database.entity.UserArdBookEntity
 import de.kleinabersmart.earloft.core.database.entity.UserBookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.UserBookmarkEntity
 import de.kleinabersmart.earloft.core.database.entity.UserCollectionFavoriteEntity
+import de.kleinabersmart.earloft.core.database.entity.UserDownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.UserEpisodeDownloadEntity
 import de.kleinabersmart.earloft.core.database.entity.UserEpisodeStarEntity
 import de.kleinabersmart.earloft.core.database.entity.UserFavoriteEntity
@@ -39,7 +40,8 @@ import java.io.File
  * 13 episode list and "Continue listening" per subscription; 14 bookmarks; 15 keep ready per subscription; 16 starred episodes; 17 deselected book libraries;
  * 18 books from ARD Sounds; 19 their parts; 20 album year in the keys of songs, albums and the watch selection; 21 "Keep up to date"
  * per subscription; 22 the watch's individually selected episodes and books; 23 the source of the listening time per day, and the
- * device in the source of own listening time (`app@<device>`, device sync).
+ * device in the source of own listening time (`app@<device>`, device sync); 24 download exclusions (songs whose download the user
+ * removed).
  */
 @Database(
     entities = [
@@ -60,6 +62,7 @@ import java.io.File
         UserEpisodeStarEntity::class,
         UserArdBookEntity::class,
         UserWearBookEntity::class,
+        UserDownloadExclusionEntity::class,
     ],
     version = UserDatabase.VERSION,
     exportSchema = true,
@@ -86,6 +89,7 @@ import java.io.File
         AutoMigration(from = 20, to = 21),
         AutoMigration(from = 21, to = 22),
         AutoMigration(from = 22, to = 23),
+        AutoMigration(from = 23, to = 24),
     ],
 )
 abstract class UserDatabase : RoomDatabase() {
@@ -106,7 +110,7 @@ abstract class UserDatabase : RoomDatabase() {
         const val NAME = "user.db"
 
         /** Schema version; the full backup rejects files of a newer one. */
-        const val VERSION = 23
+        const val VERSION = 24
 
         /**
          * A copy outside the app databases (full backup, `FullBackup`): older versions are migrated when

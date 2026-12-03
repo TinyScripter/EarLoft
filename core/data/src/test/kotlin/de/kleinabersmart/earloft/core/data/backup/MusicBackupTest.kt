@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.database.UserDatabase
 import de.kleinabersmart.earloft.core.database.entity.AlbumEntity
 import de.kleinabersmart.earloft.core.database.entity.AlbumSourceEntity
 import de.kleinabersmart.earloft.core.database.entity.ArtistEntity
+import de.kleinabersmart.earloft.core.database.entity.DownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.PlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntryEntity
@@ -302,6 +303,62 @@ class MusicBackupTest {
         } finally {
             newDevice.close()
         }
+    }
+
+    @Test
+    fun `removed song downloads are saved by key, also of server songs, and come back on a new device once their song is there`() = runTest {
+        sources(main)
+        val album = album(main, "element of crime", "damals hinterm mond", year = 1991)
+        val local = song(main, album, 1, "damals hinterm mond")
+        val server = song(main, album, 3, "nimm mich mit", sourceId = "nav")
+        song(main, album, 2, "kaffee und karin", sourceId = "nav")
+        main.downloadDao().exclude(listOf(DownloadExclusionEntity(local, 100), DownloadExclusionEntity(server, 200)))
+        val backup = backupFor(main)
+        backup.mirror()
+        // Unlike favorites also the server song: the server knows nothing about it.
+        assertEquals(
+            mapOf("damals hinterm mond" to 100L, "nimm mich mit" to 200L),
+            user.userDataDao().downloadExclusions().associate { it.song.title to it.excludedAt },
+        )
+        assertEquals(setOf(1991), user.userDataDao().downloadExclusions().map { it.song.year }.toSet())
+        val saved = user.userDataDao().snapshot()
+
+        val newDevice = newDatabase()
+        try {
+            val restoring = backupFor(newDevice)
+            // The servers are restored, their songs not synced yet: everything waits, and the mirror keeps it in `user.db`.
+            sources(newDevice)
+            val waiting = restoring.applySaved(saved, Pending.of(saved))
+            assertEquals(2, waiting.downloadExclusions.size)
+            restoring.mirror()
+            assertEquals(2, user.userDataDao().downloadExclusions().size)
+
+            // The sync brings the server song first, under another id.
+            val albumHere = album(newDevice, "element of crime", "damals hinterm mond", year = 1991)
+            song(newDevice, albumHere, 2, "kaffee und karin", sourceId = "nav")
+            val serverHere = song(newDevice, albumHere, 3, "nimm mich mit", sourceId = "nav")
+            val rest = restoring.applySaved(saved, waiting)
+            assertEquals(listOf("damals hinterm mond"), rest.downloadExclusions.map { it.song.title })
+            val songsHere = newDevice.backupDao().songsOfAlbum("element of crime", "damals hinterm mond").map { it.songId }
+            assertEquals(listOf(serverHere), newDevice.downloadDao().getExcluded(songsHere))
+            assertEquals(listOf(200L), newDevice.backupDao().downloadExclusions().map { it.excludedAt })
+
+            // Removed here meanwhile: keeps its own time.
+            val localHere = song(newDevice, albumHere, 1, "damals hinterm mond")
+            newDevice.downloadDao().exclude(listOf(DownloadExclusionEntity(localHere, 5)))
+            assertTrue(restoring.applySaved(saved, rest).downloadExclusions.isEmpty())
+            assertEquals(
+                mapOf("damals hinterm mond" to 5L, "nimm mich mit" to 200L),
+                newDevice.backupDao().downloadExclusions().associate { it.song.title to it.excludedAt },
+            )
+        } finally {
+            newDevice.close()
+        }
+
+        // Downloaded again by hand on the old device: the exclusion leaves the backup.
+        main.downloadDao().unexclude(listOf(server))
+        backup.mirror(setOf("download_exclusions"))
+        assertEquals(listOf("damals hinterm mond"), user.userDataDao().downloadExclusions().map { it.song.title })
     }
 
     @Test

@@ -1,11 +1,14 @@
 package de.kleinabersmart.earloft.core.download
 
+import android.util.Log
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
+import de.kleinabersmart.earloft.core.data.backup.UserDataBackup
 import de.kleinabersmart.earloft.core.data.sync.LibraryChangeListener
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
@@ -27,11 +30,15 @@ import javax.inject.Singleton
  * - **Whole servers:** at startup, when the setting changes and after every sync (new songs).
  * - **Newest and most played albums:** at startup, when the settings change, after every sync (including the songs of a
  *   new album that only arrived after it first appeared) and as soon as the selection of albums changes.
+ *
+ * Before each reconcile what the backup knows applies ([UserDataBackup.applyWaiting]): after a device change the songs whose
+ * download the user removed come back with the sync, and would be downloaded before their exclusion is restored otherwise.
  */
 @Singleton
 class AutoDownloads @Inject constructor(
     private val settings: DownloadSettings,
     private val repository: DownloadRepository,
+    private val userData: UserDataBackup,
 ) : LibraryChangeListener {
     private val started = AtomicBoolean(false)
     private val syncsFinished = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -45,11 +52,17 @@ class AutoDownloads @Inject constructor(
                 .flatMapLatest { (enabled, artists) ->
                     repository.favoriteSongIds(artists).distinctUntilChanged().map { enabled to artists }
                 }
-                .collectLatest { (enabled, artists) -> repository.reconcileFavoriteDownloads(enabled, artists) }
+                .collectLatest { (enabled, artists) ->
+                    applyBackup()
+                    repository.reconcileFavoriteDownloads(enabled, artists)
+                }
         }
         scope.launch {
             combine(settings.autoDownloadServers, syncsFinished.onStart { emit(Unit) }) { sourceIds, _ -> sourceIds }
-                .collectLatest { repository.reconcileServerDownloads(it) }
+                .collectLatest {
+                    applyBackup()
+                    repository.reconcileServerDownloads(it)
+                }
         }
         scope.launch {
             combine(
@@ -63,13 +76,29 @@ class AutoDownloads @Inject constructor(
                     repository.autoAlbumIds(rule.newest, rule.mostPlayed).distinctUntilChanged().map { it to rule }
                 }
                 .collectLatest { (albumIds, rule) ->
+                    applyBackup()
                     repository.reconcileAlbumDownloads(albumIds, rule.keepFavorites, rule.favoriteArtists)
                 }
         }
     }
 
+    /** A failed apply must not end the automation; what waits is applied again with the next change of the library. */
+    private suspend fun applyBackup() {
+        try {
+            userData.applyWaiting()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Backed-up user data not applied before the automatic downloads", e)
+        }
+    }
+
     override suspend fun onSyncFinished() {
         syncsFinished.tryEmit(Unit)
+    }
+
+    private companion object {
+        const val TAG = "AutoDownloads"
     }
 
     private data class AlbumRule(val newest: Int, val mostPlayed: Int, val keepFavorites: Boolean, val favoriteArtists: Boolean)

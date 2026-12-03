@@ -1,6 +1,8 @@
 package de.kleinabersmart.earloft.core.download
 
 import androidx.test.core.app.ApplicationProvider
+import de.kleinabersmart.earloft.core.data.backup.MusicBackup
+import de.kleinabersmart.earloft.core.data.backup.UserDataSnapshot
 import de.kleinabersmart.earloft.core.data.repository.CoverFiles
 import de.kleinabersmart.earloft.core.database.entity.AlbumArtistCrossRef
 import de.kleinabersmart.earloft.core.database.entity.ArtistEntity
@@ -41,15 +43,7 @@ class DownloadRepositoryTest {
         library = TestLibrary()
         storage = DownloadStorage(tempFolder.newFolder("downloads"))
         scheduler = RecordingScheduler()
-        repository = DownloadRepository(
-            database = library.db,
-            downloadDao = library.db.downloadDao(),
-            libraryDao = library.db.libraryDao(),
-            playlistDao = library.db.playlistDao(),
-            storage = storage,
-            scheduler = scheduler,
-            coverFiles = CoverFiles(ApplicationProvider.getApplicationContext()),
-        )
+        repository = repositoryFor(library)
         library.source("local", SourceType.LOCAL)
         library.source("home", priority = 0)
         library.source("office", priority = 5)
@@ -59,6 +53,16 @@ class DownloadRepositoryTest {
     fun tearDown() {
         library.close()
     }
+
+    private fun repositoryFor(library: TestLibrary) = DownloadRepository(
+        database = library.db,
+        downloadDao = library.db.downloadDao(),
+        libraryDao = library.db.libraryDao(),
+        playlistDao = library.db.playlistDao(),
+        storage = storage,
+        scheduler = scheduler,
+        coverFiles = CoverFiles(ApplicationProvider.getApplicationContext()),
+    )
 
     @Test
     fun `album download skips local songs and prefers the higher priority server`() = runTest {
@@ -264,6 +268,38 @@ class DownloadRepositoryTest {
         library.db.syncDao().setSongFavorite(liked, false, 2)
         repository.reconcileFavoriteDownloads(enabled = true)
         assertTrue(library.db.downloadDao().getAll().isEmpty())
+    }
+
+    @Test
+    fun `a favorite whose download was removed on the old device is not downloaded again on the new one`() = runTest {
+        val albumId = library.album("Takk")
+        val removed = library.song(albumId, "A", "home" to "a")
+        val kept = library.song(albumId, "B", "home" to "b")
+        library.db.syncDao().setSongFavorite(removed, true, 1)
+        library.db.syncDao().setSongFavorite(kept, true, 1)
+        repository.reconcileFavoriteDownloads(enabled = true)
+        repository.removeSongs(listOf(removed))
+        val saved = UserDataSnapshot.ofMain(
+            emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), downloadExclusions = library.db.backupDao().downloadExclusions(),
+        )
+
+        val newDevice = TestLibrary()
+        try {
+            newDevice.source("home")
+            // The sync creates the songs in another order, i.e. with other ids; the server keeps both as favorites.
+            val newAlbum = newDevice.album("Takk")
+            val keptHere = newDevice.song(newAlbum, "B", "home" to "b")
+            val removedHere = newDevice.song(newAlbum, "A", "home" to "a")
+            newDevice.db.syncDao().setSongFavorite(keptHere, true, 1)
+            newDevice.db.syncDao().setSongFavorite(removedHere, true, 1)
+            val music = MusicBackup(newDevice.db.backupDao(), newDevice.db.playlistDao(), newDevice.db.syncDao())
+            assertTrue(music.applyDownloadExclusions(saved.downloadExclusions.values).isEmpty())
+
+            repositoryFor(newDevice).reconcileFavoriteDownloads(enabled = true)
+            assertEquals(listOf("home:b"), newDevice.db.downloadDao().getAll().map { it.sourceUid })
+        } finally {
+            newDevice.close()
+        }
     }
 
     @Test

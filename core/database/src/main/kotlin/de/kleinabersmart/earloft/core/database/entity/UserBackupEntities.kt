@@ -228,6 +228,20 @@ data class UserFavoriteEntity(
 )
 
 /**
+ * A song whose download the user removed (`download_exclusions` of the main database, since version 24), via its key instead of
+ * the `songId`: on a new device the automations (favorites, whole server, newest and most played albums) leave it alone as well.
+ * Unlike favorites also for songs of a server: the server doesn't know about it. Comes back once its song exists again.
+ */
+@Entity(
+    tableName = "download_exclusions",
+    primaryKeys = ["song_albumArtist", "song_album", "song_disc", "song_track", "song_title", "song_year"],
+)
+data class UserDownloadExclusionEntity(
+    @Embedded(prefix = "song_") val song: UserSongKey,
+    val excludedAt: Long,
+)
+
+/**
  * Favorite of an album or artist without a server source; the server holds the others. Albums via [artist] =
  * album artist, [title] and [year] (see [UserSongKey.year]), artists via [artist] = name (and empty [title], [year] 0),
  * normalized as when merging.

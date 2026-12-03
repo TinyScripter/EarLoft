@@ -5,6 +5,7 @@ import de.kleinabersmart.earloft.core.database.dao.KeyedBook
 import de.kleinabersmart.earloft.core.database.dao.KeyedBookPart
 import de.kleinabersmart.earloft.core.database.dao.KeyedBookmark
 import de.kleinabersmart.earloft.core.database.dao.KeyedCollectionFavorite
+import de.kleinabersmart.earloft.core.database.dao.KeyedDownloadExclusion
 import de.kleinabersmart.earloft.core.database.dao.KeyedEpisodeDownload
 import de.kleinabersmart.earloft.core.database.dao.KeyedFavorite
 import de.kleinabersmart.earloft.core.database.dao.KeyedPlayEvent
@@ -28,6 +29,7 @@ import de.kleinabersmart.earloft.core.database.entity.UserArdBookEntity
 import de.kleinabersmart.earloft.core.database.entity.UserBookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.UserBookmarkEntity
 import de.kleinabersmart.earloft.core.database.entity.UserCollectionFavoriteEntity
+import de.kleinabersmart.earloft.core.database.entity.UserDownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.UserEpisodeDownloadEntity
 import de.kleinabersmart.earloft.core.database.entity.UserEpisodeStarEntity
 import de.kleinabersmart.earloft.core.database.entity.UserFavoriteEntity
@@ -68,12 +70,15 @@ data class UserDataSnapshot(
     val ardBooks: Map<String, UserArdBookEntity> = emptyMap(),
     /** Episodes and books selected individually for the watch. */
     val wearBooks: Map<BookKey, UserWearBookEntity> = emptyMap(),
+    /** Songs whose download the user removed: the automations leave them alone. */
+    val downloadExclusions: Map<UserSongKey, UserDownloadExclusionEntity> = emptyMap(),
 ) {
     val isEmpty: Boolean
         get() = servers.isEmpty() && spokenServers.isEmpty() && podcasts.isEmpty() && listeningStats.isEmpty() &&
             listeningDays.isEmpty() && progress.isEmpty() && playlists.isEmpty() && favorites.isEmpty() &&
             playEvents.isEmpty() && wearSelections.isEmpty() && episodeDownloads.isEmpty() && collectionFavorites.isEmpty() &&
-            bookmarks.isEmpty() && episodeStars.isEmpty() && ardBooks.isEmpty() && wearBooks.isEmpty()
+            bookmarks.isEmpty() && episodeStars.isEmpty() && ardBooks.isEmpty() && wearBooks.isEmpty() &&
+            downloadExclusions.isEmpty()
 
     /**
      * Whether there is any server, subscription or statistics entry. Removing the last server keeps the statistics, so a main
@@ -132,6 +137,7 @@ data class UserDataSnapshot(
             episodeStars = other.episodeStars + episodeStars,
             ardBooks = other.ardBooks + ardBooks,
             wearBooks = other.wearBooks + wearBooks,
+            downloadExclusions = other.downloadExclusions + downloadExclusions,
         )
     }
 
@@ -154,6 +160,7 @@ data class UserDataSnapshot(
         episodeStars = rowChanges(previous.episodeStars, episodeStars),
         ardBooks = rowChanges(previous.ardBooks, ardBooks),
         wearBooks = rowChanges(previous.wearBooks, wearBooks),
+        downloadExclusions = rowChanges(previous.downloadExclusions, downloadExclusions),
     )
 
     companion object {
@@ -176,6 +183,7 @@ data class UserDataSnapshot(
             episodeStars: List<UserEpisodeStarEntity> = emptyList(),
             ardBooks: List<UserArdBookEntity> = emptyList(),
             wearBooks: List<UserWearBookEntity> = emptyList(),
+            downloadExclusions: List<UserDownloadExclusionEntity> = emptyList(),
         ) = UserDataSnapshot(
             servers = servers.associateBy { it.sourceId },
             spokenServers = spokenServers.associateBy { it.serverId },
@@ -194,6 +202,7 @@ data class UserDataSnapshot(
             episodeStars = episodeStars.associateBy { BookKey(it.serverId, it.remoteId) },
             ardBooks = ardBooks.associateBy { it.remoteId },
             wearBooks = wearBooks.associateBy { BookKey(it.serverId, it.remoteId) },
+            downloadExclusions = downloadExclusions.associateBy { it.song },
         )
 
         /**
@@ -205,7 +214,8 @@ data class UserDataSnapshot(
          * downloads of episodes of backed-up subscriptions, saved episodes, the books from ARD Sounds in the library along with their parts
          * ([ardParts], per book) and the episodes and books selected for the watch ([wearBooks]; only those of a backed-up subscription or
          * Audiobookshelf server, from the device or from ARD Sounds: one of a trial subscription would never find its episode again and
-         * would hold the watch after a restore).
+         * would hold the watch after a restore), and the songs whose download the user removed ([downloadExclusions]; all of them, the
+         * server doesn't know about it).
          */
         fun ofMain(
             sources: List<SourceEntity>,
@@ -226,6 +236,7 @@ data class UserDataSnapshot(
             ardBooks: List<KeyedBook> = emptyList(),
             ardParts: List<KeyedBookPart> = emptyList(),
             wearBooks: List<KeyedWearBook> = emptyList(),
+            downloadExclusions: List<KeyedDownloadExclusion> = emptyList(),
         ) = ofUser(
             servers = sources.filter { it.type.isServer }.map { it.toUser() },
             spokenServers = spokenServers.map { it.toUser() },
@@ -267,6 +278,7 @@ data class UserDataSnapshot(
             playEvents = playEvents.map { UserPlayEventEntity(it.song.key, it.playedAt, it.listenedMs) },
             wearSelections = wearSelections,
             collectionFavorites = collectionFavorites.map { UserCollectionFavoriteEntity(it.kind, it.artist, it.title, it.changedAt, it.year) },
+            downloadExclusions = downloadExclusions.map { UserDownloadExclusionEntity(it.song.key, it.excludedAt) },
         )
     }
 }
@@ -317,6 +329,7 @@ suspend fun UserDataDao.snapshot() = UserDataSnapshot.ofUser(
     episodeStars = episodeStars(),
     ardBooks = ardBooks(),
     wearBooks = wearBooks(),
+    downloadExclusions = downloadExclusions(),
 )
 
 /** [mine] where it is at least as new as [other], otherwise [other]. */

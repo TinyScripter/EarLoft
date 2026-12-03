@@ -9,6 +9,7 @@ import de.kleinabersmart.earloft.core.database.entity.UserArdBookEntity
 import de.kleinabersmart.earloft.core.database.entity.UserBookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.UserBookmarkEntity
 import de.kleinabersmart.earloft.core.database.entity.UserCollectionFavoriteEntity
+import de.kleinabersmart.earloft.core.database.entity.UserDownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.UserEpisodeDownloadEntity
 import de.kleinabersmart.earloft.core.database.entity.UserEpisodeStarEntity
 import de.kleinabersmart.earloft.core.database.entity.UserPlaylistEntity
@@ -77,6 +78,9 @@ abstract class UserDataDao {
 
     @Query("SELECT * FROM wear_books")
     abstract suspend fun wearBooks(): List<UserWearBookEntity>
+
+    @Query("SELECT * FROM download_exclusions")
+    abstract suspend fun downloadExclusions(): List<UserDownloadExclusionEntity>
 
     @Upsert
     protected abstract suspend fun upsertServers(rows: List<UserServerEntity>)
@@ -188,6 +192,12 @@ abstract class UserDataDao {
     @Delete
     protected abstract suspend fun deleteWearBooks(rows: List<UserWearBookEntity>)
 
+    @Upsert
+    protected abstract suspend fun upsertDownloadExclusions(rows: List<UserDownloadExclusionEntity>)
+
+    @Delete
+    protected abstract suspend fun deleteDownloadExclusions(rows: List<UserDownloadExclusionEntity>)
+
     /** Like [deleteProgressKeys] for the starred episodes. */
     @Query("DELETE FROM episode_stars WHERE serverId = :serverId AND remoteId IN (:remoteIds)")
     abstract suspend fun deleteEpisodeStarKeys(serverId: String, remoteIds: List<String>)
@@ -253,6 +263,8 @@ abstract class UserDataDao {
             if (ardBooks.deletes.isNotEmpty()) deleteArdBooks(ardBooks.deletes)
             if (wearBooks.upserts.isNotEmpty()) upsertWearBooks(wearBooks.upserts)
             if (wearBooks.deletes.isNotEmpty()) deleteWearBooks(wearBooks.deletes)
+            if (downloadExclusions.upserts.isNotEmpty()) upsertDownloadExclusions(downloadExclusions.upserts)
+            if (downloadExclusions.deletes.isNotEmpty()) deleteDownloadExclusions(downloadExclusions.deletes)
             val removedServers = podcasts.deletes.map { it.feedId } + spokenServers.deletes.map { it.serverId }
             removedServers.chunked(MAX_ARGS).forEach {
                 deleteProgressOf(it)
@@ -296,10 +308,12 @@ data class UserDataChanges(
     val episodeStars: RowChanges<UserEpisodeStarEntity> = RowChanges(),
     val ardBooks: RowChanges<UserArdBookEntity> = RowChanges(),
     val wearBooks: RowChanges<UserWearBookEntity> = RowChanges(),
+    val downloadExclusions: RowChanges<UserDownloadExclusionEntity> = RowChanges(),
 ) {
     val isEmpty: Boolean
         get() = servers.isEmpty && spokenServers.isEmpty && podcasts.isEmpty && listeningStats.isEmpty && listeningDays.isEmpty &&
             progress.isEmpty && bookmarks.isEmpty && playlists.isEmpty && playlistEntries.isEmpty && favorites.isEmpty && collectionFavorites.isEmpty &&
             playEvents.isEmpty &&
-            wearSelections.isEmpty && episodeDownloads.isEmpty && episodeStars.isEmpty && ardBooks.isEmpty && wearBooks.isEmpty
+            wearSelections.isEmpty && episodeDownloads.isEmpty && episodeStars.isEmpty && ardBooks.isEmpty && wearBooks.isEmpty &&
+            downloadExclusions.isEmpty
 }

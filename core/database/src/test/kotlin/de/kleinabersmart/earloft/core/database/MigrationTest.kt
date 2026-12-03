@@ -1019,6 +1019,7 @@ class UserMigrationTest {
                 assertEquals(listOf("abs"), dao.spokenServers().map { it.serverId })
                 assertEquals(listOf(9L), dao.episodeStars().map { it.starredAt })
                 assertTrue(dao.wearBooks().isEmpty())
+                assertTrue(dao.downloadExclusions().isEmpty())
             }
             assertEquals(UserDatabase.VERSION, database.openHelper.readableDatabase.version)
         } finally {
@@ -1083,6 +1084,37 @@ class UserMigrationTest {
             db.query("SELECT COUNT(*) FROM listening_days").use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertEquals(2, cursor.getInt(0))
+            }
+        }
+    }
+
+    @Test
+    fun `v23 to v24 keeps favorites and adds empty download exclusions`() {
+        helper.createDatabase(DB_NAME, 23).use { db ->
+            db.execSQL(
+                "INSERT INTO favorites (song_albumArtist, song_album, song_disc, song_track, song_title, song_year, changedAt) " +
+                    "VALUES ('element of crime', 'damals hinterm mond', 1, 2, 'kaffee', 1991, 5)",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 24, true).use { db ->
+            db.query("SELECT song_title, song_year, changedAt FROM favorites").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("kaffee", cursor.getString(0))
+                assertEquals(1991, cursor.getInt(1))
+                assertEquals(5, cursor.getInt(2))
+            }
+            db.query("SELECT COUNT(*) FROM download_exclusions").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+            }
+            db.execSQL(
+                "INSERT INTO download_exclusions (song_albumArtist, song_album, song_disc, song_track, song_title, song_year, excludedAt) " +
+                    "VALUES ('element of crime', 'damals hinterm mond', 1, 2, 'kaffee', 1991, 7)",
+            )
+            db.query("SELECT excludedAt FROM download_exclusions WHERE song_title = 'kaffee'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(7, cursor.getInt(0))
             }
         }
     }

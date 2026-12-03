@@ -6,15 +6,18 @@ import de.kleinabersmart.earloft.core.data.repository.setCollectionFavorite
 import de.kleinabersmart.earloft.core.database.dao.BackupDao
 import de.kleinabersmart.earloft.core.database.dao.CollectionFavoriteState
 import de.kleinabersmart.earloft.core.database.dao.KeyedCollectionFavorite
+import de.kleinabersmart.earloft.core.database.dao.KeyedDownloadExclusion
 import de.kleinabersmart.earloft.core.database.dao.KeyedFavorite
 import de.kleinabersmart.earloft.core.database.dao.KeyedPlayEvent
 import de.kleinabersmart.earloft.core.database.dao.KeyedPlaylistEntry
 import de.kleinabersmart.earloft.core.database.dao.PlaylistDao
 import de.kleinabersmart.earloft.core.database.dao.SyncDao
+import de.kleinabersmart.earloft.core.database.entity.DownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.PlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntryEntity
 import de.kleinabersmart.earloft.core.database.entity.UserCollectionFavoriteEntity
+import de.kleinabersmart.earloft.core.database.entity.UserDownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.UserFavoriteEntity
 import de.kleinabersmart.earloft.core.database.entity.UserPlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.UserPlaylistEntity
@@ -28,10 +31,9 @@ import javax.inject.Inject
 
 /**
  * The music user data of the backup (review K9, stage 3): local playlists, favorites of songs, albums and artists without a
- * server, listening history
- * and the selection for the watch. Everything depends on songs and albums that only exist again on a new device after scan or
- * sync; they are found via their metadata ([UserSongKey]). Calls run in the transaction of
- * [UserDataBackup].
+ * server, listening history, the selection for the watch and the songs whose download the user removed. Everything depends on
+ * songs and albums that only exist again on a new device after scan or sync; they are found via their metadata ([UserSongKey]).
+ * Calls run in the transaction of [UserDataBackup].
  */
 class MusicBackup @Inject constructor(
     private val backupDao: BackupDao,
@@ -48,6 +50,7 @@ class MusicBackup @Inject constructor(
             playEvents = backupDao.playEvents(),
             wearSelections = wearSelections(),
             collectionFavorites = backupDao.localCollectionFavorites(),
+            downloadExclusions = backupDao.downloadExclusions(),
         )
     }
 
@@ -141,6 +144,18 @@ class MusicBackup @Inject constructor(
                 syncDao.pushFavoriteToServers(songId, favorite = true)
             }
         }
+        return saved.filter { it.song !in resolved }
+    }
+
+    /**
+     * Excludes the songs whose download the user removed from the automations again; an exclusion here keeps its time. Returns
+     * those whose song is (still) missing.
+     */
+    suspend fun applyDownloadExclusions(saved: Collection<UserDownloadExclusionEntity>): List<UserDownloadExclusionEntity> {
+        if (saved.isEmpty()) return emptyList()
+        val resolved = resolve(saved.map { it.song }.toSet())
+        val exclusions = saved.mapNotNull { row -> resolved[row.song]?.let { DownloadExclusionEntity(it, row.excludedAt) } }
+        exclusions.chunked(MAX_ARGS).forEach { backupDao.insertDownloadExclusions(it) }
         return saved.filter { it.song !in resolved }
     }
 
@@ -262,6 +277,7 @@ data class MusicData(
     val playEvents: List<KeyedPlayEvent>,
     val wearSelections: List<UserWearSelectionEntity>,
     val collectionFavorites: List<KeyedCollectionFavorite>,
+    val downloadExclusions: List<KeyedDownloadExclusion>,
 )
 
 /**

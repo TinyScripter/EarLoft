@@ -26,6 +26,7 @@ import de.kleinabersmart.earloft.core.database.entity.UserBookmarkEntity
 import de.kleinabersmart.earloft.core.database.entity.UserEpisodeDownloadEntity
 import de.kleinabersmart.earloft.core.database.entity.UserEpisodeStarEntity
 import de.kleinabersmart.earloft.core.database.entity.UserCollectionFavoriteEntity
+import de.kleinabersmart.earloft.core.database.entity.UserDownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.UserFavoriteEntity
 import de.kleinabersmart.earloft.core.database.entity.UserPlayEventEntity
 import de.kleinabersmart.earloft.core.database.dao.RowChanges
@@ -82,7 +83,9 @@ import javax.inject.Singleton
  * - **Books from ARD Sounds** are not brought back by any scan or server: [restoreArdBooks] fetches them from ARD Sounds, with the
  *   original time they were added; without a connection on the next start. After that their progress and bookmarks behave like the rest.
  * - **Music** ([MusicBackup]) likewise, as soon as its songs, albums and playlists are back: local playlists (created empty
- *   on restore), favorites of songs without a server, listening history and the selection for the watch.
+ *   on restore), favorites of songs without a server, listening history, the selection for the watch and the songs whose download
+ *   the user removed (before each decision the music download automation applies what already fits, [applyWaiting]; otherwise it
+ *   would download them again right after the sync brought them back).
  * - **Episode downloads** likewise, after progress: what was downloaded on the old device comes back, as long as it
  *   has not been played; nothing more – for a restored subscription the automation skips all other episodes after the
  *   first sync and only downloads episodes published afterwards. Before each decision it applies what already fits
@@ -731,7 +734,7 @@ class UserDataBackup @Inject constructor(
                     "${saved.progress.size} progress entries, ${saved.bookmarks.size} bookmarks, ${saved.playlists.size} playlists, ${saved.favorites.size} favorites, " +
                     "${saved.playEvents.size} listening history entries, ${saved.wearSelections.size} watch selections, " +
                     "${saved.episodeDownloads.size} episode downloads, ${saved.episodeStars.size} saved episodes, " +
-                    "${saved.wearBooks.size} episodes and books for the watch " +
+                    "${saved.wearBooks.size} episodes and books for the watch, ${saved.downloadExclusions.size} removed song downloads " +
                     "(follow with their books and songs)",
             )
         }
@@ -996,6 +999,7 @@ class UserDataBackup @Inject constructor(
                 collectionFavorites = music.applyCollectionFavorites(pending.collectionFavorites),
                 playEvents = music.applyPlayEvents(pending.playEvents),
                 wearSelections = music.applyWearSelections(pending.wearSelections),
+                downloadExclusions = music.applyDownloadExclusions(pending.downloadExclusions),
             )
         }
         val found = listOf(
@@ -1003,13 +1007,15 @@ class UserDataBackup @Inject constructor(
             "albums/artists" to pending.collectionFavorites.size - rest.collectionFavorites.size,
             "listening history" to pending.playEvents.size - rest.playEvents.size,
             "watch" to pending.wearSelections.size - rest.wearSelections.size,
+            "removed downloads" to pending.downloadExclusions.size - rest.downloadExclusions.size,
         ).filter { it.second > 0 }
         if (found.isNotEmpty() || rest.playlists != pending.playlists) {
             Log.i(
                 TAG,
                 "Music restored: ${found.joinToString { "${it.first} ${it.second}" }}; still without song: " +
                     "${rest.playlists.size} playlists, ${rest.favorites.size} favorites, " +
-                    "${rest.collectionFavorites.size} albums/artists, ${rest.playEvents.size} listening history, ${rest.wearSelections.size} watch",
+                    "${rest.collectionFavorites.size} albums/artists, ${rest.playEvents.size} listening history, " +
+                    "${rest.wearSelections.size} watch, ${rest.downloadExclusions.size} removed downloads",
             )
         }
         return rest
@@ -1151,7 +1157,10 @@ class UserDataBackup @Inject constructor(
                     BookKey(it.serverId, it.remoteId) !in waitingWearBooks &&
                     (bookDao.bookRefs(it.serverId, listOf(it.remoteId)).isNotEmpty() || current.isOrphan(it.serverId))
             }
-            val songs = music.resolve((changes.favorites.deletes.map { it.song } + changes.playEvents.deletes.map { it.song }).toSet())
+            val songs = music.resolve(
+                (changes.favorites.deletes.map { it.song } + changes.playEvents.deletes.map { it.song } +
+                    changes.downloadExclusions.deletes.map { it.song }).toSet(),
+            )
             // Rows without a year that the rows with a year here have replaced (review3 Q13): they match no edition, so the check
             // below would keep them for good.
             val replaced = AlbumsWithYear(current)
@@ -1168,6 +1177,8 @@ class UserDataBackup @Inject constructor(
                 ),
                 playEvents = changes.playEvents.copy(deletes = changes.playEvents.deletes.filter { it.song in songs || replaced.supersedes(it) }),
                 wearSelections = changes.wearSelections.copy(deletes = changes.wearSelections.deletes.filter { music.wearTarget(it) != null || replaced.supersedes(it) }),
+                // Like favorites: one whose song isn't here (yet) stays backed up.
+                downloadExclusions = changes.downloadExclusions.copy(deletes = changes.downloadExclusions.deletes.filter { it.song in songs }),
             )
         }
         if (!changes.isEmpty) userDao.apply(changes)
@@ -1219,6 +1230,7 @@ class UserDataBackup @Inject constructor(
             wearSelections = musicData?.wearSelections.orEmpty(),
             episodeDownloads = if (downloads) podcastDao.keyedEpisodeDownloads() else emptyList(),
             collectionFavorites = musicData?.collectionFavorites.orEmpty(),
+            downloadExclusions = musicData?.downloadExclusions.orEmpty(),
             bookmarks = if (bookmarks) bookDao.keyedBookmarksToBackUp() else emptyList(),
             episodeStars = if (stars) podcastDao.keyedStarredEpisodes() else emptyList(),
             ardBooks = if (ards) bookDao.keyedBooksOf(ARD_BOOK_SERVER_ID) else emptyList(),
@@ -1249,6 +1261,7 @@ class UserDataBackup @Inject constructor(
             episodeStars = if (stars) fresh.episodeStars else base.episodeStars,
             ardBooks = if (ards) fresh.ardBooks else base.ardBooks,
             wearBooks = if (wearBooks) fresh.wearBooks else base.wearBooks,
+            downloadExclusions = if (musicData != null) fresh.downloadExclusions else base.downloadExclusions,
         ) to playEventId
     }
 
@@ -1269,7 +1282,9 @@ class UserDataBackup @Inject constructor(
         /** Between two counts of the rows while waiting for a removal. */
         const val COUNT_INTERVAL_MS = 1_000L
         const val FULL_READ_INTERVAL_MS = 30 * 60_000L
-        val MUSIC_TABLES = arrayOf("songs", "albums", "artists", "playlists", "playlist_entries", "play_events", "wear_selections")
+        val MUSIC_TABLES = arrayOf(
+            "songs", "albums", "artists", "playlists", "playlist_entries", "play_events", "wear_selections", "download_exclusions",
+        )
         const val APPLY_INTERVAL_MS = 5_000L
 
         /** The longest the watch waits for its restored selections ([holdsWatch]); a full sync takes hours at most. */
@@ -1280,7 +1295,7 @@ class UserDataBackup @Inject constructor(
         const val MAX_ARGS = 500
         val MIRRORED_TABLES = arrayOf(
             "sources", "spoken_servers", "podcast_feeds", "listening_stats", "listening_days", "book_progress", "bookmarks",
-            "songs", "albums", "artists", "playlists", "playlist_entries", "play_events", "wear_selections", "book_tracks",
+            "songs", "albums", "artists", "playlists", "playlist_entries", "play_events", "wear_selections", "download_exclusions", "book_tracks",
             // Only for the saved episodes and the watch selections; then only their parts are read.
             "books", "wear_books",
         )
@@ -1311,13 +1326,14 @@ internal data class Pending(
     val episodeStars: List<UserEpisodeStarEntity> = emptyList(),
     val ardBooks: List<UserArdBookEntity> = emptyList(),
     val wearBooks: List<UserWearBookEntity> = emptyList(),
+    val downloadExclusions: List<UserDownloadExclusionEntity> = emptyList(),
     /** Restored subscriptions whose episodes are not there yet (see `PodcastDao.excludeAllFromAutomatic`). */
     val restoredFeeds: List<String> = emptyList(),
 ) {
     val isEmpty: Boolean
         get() = progress.isEmpty() && bookmarks.isEmpty() && playlists.isEmpty() && favorites.isEmpty() && collectionFavorites.isEmpty() && playEvents.isEmpty() &&
             wearSelections.isEmpty() && episodeDownloads.isEmpty() && episodeStars.isEmpty() && ardBooks.isEmpty() && wearBooks.isEmpty() &&
-            restoredFeeds.isEmpty()
+            downloadExclusions.isEmpty() && restoredFeeds.isEmpty()
 
     companion object {
         fun of(saved: UserDataSnapshot) = Pending(
@@ -1332,6 +1348,7 @@ internal data class Pending(
             episodeStars = saved.episodeStars.values.toList(),
             ardBooks = saved.ardBooks.values.toList(),
             wearBooks = saved.wearBooks.values.toList(),
+            downloadExclusions = saved.downloadExclusions.values.toList(),
         )
     }
 }
