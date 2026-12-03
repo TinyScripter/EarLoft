@@ -24,6 +24,15 @@ import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.stats.ServerStatsRepository
 import de.kleinabersmart.earloft.core.data.work.ensurePeriodicWork
 import de.kleinabersmart.earloft.core.database.dao.BookDao
+import de.kleinabersmart.earloft.core.datasource.local.MediaStoreChanges
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
@@ -61,6 +70,7 @@ class SpokenRefresher @Inject constructor(
     private val ardBooks: ArdBooks,
     private val settings: SpokenSettings,
     private val serverStats: ServerStatsRepository,
+    private val mediaStoreChanges: MediaStoreChanges,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
     private val started = AtomicBoolean(false)
@@ -81,7 +91,24 @@ class SpokenRefresher @Inject constructor(
         scope.launch {
             settings.useLocalPodcasts.distinctUntilChanged().drop(1).collect { enabled -> if (enabled) localPodcasts.sync() else localPodcasts.remove() }
         }
+        // New, changed or deleted files show up while the app runs, as with local music (A3), not only on the next opening.
+        followDeviceChanges(settings.useLocalBooks, SpokenMode.BOOKS) { localBooks.sync() }
+        followDeviceChanges(settings.useLocalPodcasts, SpokenMode.PODCASTS) { localPodcasts.sync() }
         scope.launch { schedule() }
+    }
+
+    /**
+     * Re-reads the files of an area from the device whenever the MediaStore reports a change of audio files, as long as [enabled]
+     * is on and the area is shown. Changes come in bursts (copying a book folder); [DEBOUNCE_MS] gathers them into one scan.
+     */
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    private fun followDeviceChanges(enabled: Flow<Boolean>, area: SpokenMode, sync: suspend () -> Unit) {
+        scope.launch {
+            combine(enabled, settings.areas.map { area in it }) { on, shown -> on && shown }
+                .distinctUntilChanged()
+                .flatMapLatest { active -> if (active) mediaStoreChanges.observe().debounce(DEBOUNCE_MS) else emptyFlow() }
+                .collect { sync() }
+        }
     }
 
     /** Keeps the library up to date even without the app open (Wi-Fi only), so new books can be announced. */
@@ -180,6 +207,7 @@ class SpokenRefresher @Inject constructor(
         const val BACKGROUND_INTERVAL_HOURS = 12L
         const val FULL_SYNC_INTERVAL_MS = 6 * 60 * 60 * 1000L
         const val QUICK_INTERVAL_MS = 10 * 60 * 1000L
+        const val DEBOUNCE_MS = 1_500L
     }
 }
 
