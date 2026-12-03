@@ -69,7 +69,7 @@ data class SpokenAuthorEntity(
 )
 
 /** Subscribed podcast or trial subscription (concept 12.1, 12.10). Its episodes are `books` rows with `serverId = feedId`. */
-@Entity(tableName = "podcast_feeds", indices = [Index("url", unique = true)])
+@Entity(tableName = "podcast_feeds", indices = [Index("url", unique = true), Index("podcastGuid")])
 data class PodcastFeedEntity(
     @PrimaryKey val feedId: String,
     val url: String,

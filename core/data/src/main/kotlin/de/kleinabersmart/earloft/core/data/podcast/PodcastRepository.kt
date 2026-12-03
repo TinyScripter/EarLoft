@@ -49,6 +49,7 @@ import de.kleinabersmart.earloft.core.network.podcast.ardsounds.parseArdSoundsIn
 import de.kleinabersmart.earloft.core.network.podcast.normalizeFeedUrl
 import de.kleinabersmart.earloft.core.network.podcast.splitCredentials
 import de.kleinabersmart.earloft.core.network.podcast.directory.feedKey
+import de.kleinabersmart.earloft.core.network.podcast.directory.guidKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -75,6 +76,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.File
 import java.io.IOException
 import java.util.UUID
@@ -90,6 +92,18 @@ sealed interface SubscribeResult {
 
     /** The subscription already exists but is archived; it can be brought back with [PodcastRepository.reactivate]. */
     data class Archived(val feedId: String, val title: String) : SubscribeResult
+
+    /**
+     * The loaded feed names the `podcast:guid` of a subscription, archived or trial subscription under another address
+     * ([source]: its host, concept 12.10). Nothing was created; the user goes there or adds the new address anyway.
+     */
+    data class SamePodcast(
+        val feedId: String,
+        val title: String,
+        val source: String,
+        val subscribed: Boolean,
+        val archived: Boolean,
+    ) : SubscribeResult
     data object InvalidUrl : SubscribeResult
     data object Unreachable : SubscribeResult
     data object NotAFeed : SubscribeResult
@@ -215,8 +229,15 @@ class PodcastRepository @Inject constructor(
     /** Archived subscriptions by title (Settings → Podcasts). */
     val archivedFeeds: Flow<List<PodcastFeed>> = dao.observeArchivedFeeds().map { list -> list.map { it.toModel() } }
 
-    /** The subscriptions by the [feedKey] of their address, to recognize directory hits as already subscribed. */
-    val subscribedByKey: Flow<Map<String, String>> = feeds.map { list -> list.filter { !it.isLocal }.associate { feedKey(it.url) to it.id } }
+    /**
+     * The subscriptions by the [feedKey] of their address and by the [guidKey] of their `podcast:guid`, to recognize directory
+     * hits as already subscribed, also under another address (concept 12.10).
+     */
+    val subscribedByKey: Flow<Map<String, String>> = feeds.map { list ->
+        list.filter { !it.isLocal }.flatMap { feed ->
+            listOfNotNull(feedKey(feed.url) to feed.id, feed.podcastGuid?.let { guidKey(it) to feed.id })
+        }.toMap()
+    }
 
     /** Download state per episode of a podcast (episodes without an entry are not downloaded). */
     fun downloadStates(feedId: String): Flow<Map<Long, TrackDownload>> =
@@ -530,9 +551,10 @@ class PodcastRepository @Inject constructor(
      * Subscribes to the feed at [input]. An `http://` address is first silently tried over HTTPS and stored that way
      * on success; most hosts serve both. Only if that fails is it subscribed unencrypted.
      * An archived subscription with the same address stays archived and reports [SubscribeResult.Archived]. A new subscription downloads
-     * automatically if [PodcastSettings.autoDownloadNew] is on.
+     * automatically if [PodcastSettings.autoDownloadNew] is on. With [askSamePodcast], a feed naming the `podcast:guid` of
+     * another stored feed creates nothing and reports [SubscribeResult.SamePodcast]; syncing between devices doesn't ask.
      */
-    suspend fun subscribe(input: String, auth: Credentials? = null): SubscribeResult {
+    suspend fun subscribe(input: String, auth: Credentials? = null, askSamePodcast: Boolean = false): SubscribeResult {
         val entered = FeedAddress.of(input, auth) ?: return SubscribeResult.InvalidUrl
         knownFeed(entered)?.let { feed ->
             if (feed.archived) return SubscribeResult.Archived(feed.feedId, feed.title)
@@ -541,7 +563,7 @@ class PodcastRepository @Inject constructor(
             subscribeTrial(feed.feedId)
             return SubscribeResult.Added(feed.feedId)
         }
-        return fetchAndAdd(entered, subscribed = true)
+        return fetchAndAdd(entered, subscribed = true, askSamePodcast = askSamePodcast)
     }
 
     /**
@@ -549,9 +571,9 @@ class PodcastRepository @Inject constructor(
      * a trial subscription is synced again in the process; otherwise it is loaded and created as a trial subscription (`subscribed = false`).
      * Result as with [subscribe]: [SubscribeResult.Added] or [SubscribeResult.AlreadySubscribed] carry the ID, an
      * archived subscription reports [SubscribeResult.Archived] (without sync). [imageUrl] is the image from the directory; it
-     * applies as long as the feed itself names none.
+     * applies as long as the feed itself names none. [askSamePodcast] as with [subscribe].
      */
-    suspend fun openPreview(input: String, imageUrl: String? = null): SubscribeResult {
+    suspend fun openPreview(input: String, imageUrl: String? = null, askSamePodcast: Boolean = false): SubscribeResult {
         val entered = FeedAddress.of(input) ?: return SubscribeResult.InvalidUrl
         knownFeed(entered)?.let { feed ->
             if (feed.archived) return SubscribeResult.Archived(feed.feedId, feed.title)
@@ -559,7 +581,7 @@ class PodcastRepository @Inject constructor(
             refresh(feed.feedId)
             return SubscribeResult.Added(feed.feedId)
         }
-        return fetchAndAdd(entered, subscribed = false, imageUrl)
+        return fetchAndAdd(entered, subscribed = false, askSamePodcast = askSamePodcast, imageUrl = imageUrl)
     }
 
     /** Turns the trial subscription [feedId] into a subscription, with the default for new subscriptions for the download automation. */
@@ -630,12 +652,31 @@ class PodcastRepository @Inject constructor(
     /** The `https://` variant of an `http://` address; `null` if it already is one. */
     private fun HttpUrl.secureVariant(): HttpUrl? = if (isHttps) null else newBuilder().scheme("https").build()
 
-    /** Loads the feed and creates it. */
-    private suspend fun fetchAndAdd(entered: FeedAddress, subscribed: Boolean, imageUrl: String? = null): SubscribeResult =
-        when (val source = fetchSource(entered)) {
-            is SourceFetch.Loaded -> add(source.url, source.fallbackTitle, source.fetched, subscribed, imageUrl, source.auth)
-            is SourceFetch.Failed -> source.result
-        }
+    /** Loads the feed and creates it; with [askSamePodcast] not if it is a podcast already stored under another address. */
+    private suspend fun fetchAndAdd(
+        entered: FeedAddress,
+        subscribed: Boolean,
+        askSamePodcast: Boolean,
+        imageUrl: String? = null,
+    ): SubscribeResult = when (val source = fetchSource(entered)) {
+        is SourceFetch.Loaded -> (if (askSamePodcast) samePodcastAs(source) else null)
+            ?: add(source.url, source.fallbackTitle, source.fetched, subscribed, imageUrl, source.auth)
+        is SourceFetch.Failed -> source.result
+    }
+
+    /**
+     * The stored feed under another address with the `podcast:guid` of [source] (concept 12.10): a subscription before an archived
+     * one before a trial subscription. No block: paid feeds partly take over the ID of the free one, and both may be wanted.
+     */
+    private suspend fun samePodcastAs(source: SourceFetch.Loaded): SubscribeResult.SamePodcast? {
+        val guid = source.fetched.feed.podcastGuid ?: return null
+        val stored = dao.feedsByGuid(guid)
+            .filter { it.url != source.url && !it.isLocal }
+            .minByOrNull { if (!it.subscribed) 2 else if (it.archived) 1 else 0 }
+            ?: return null
+        val host = if (ardSoundsShowId(stored.url) != null) "ARD Sounds" else stored.url.toHttpUrlOrNull()?.host ?: stored.url
+        return SubscribeResult.SamePodcast(stored.feedId, stored.title, host.removePrefix("www."), stored.subscribed, stored.archived)
+    }
 
     /**
      * Loads the feed or show at [input] without creating anything (switch source, concept 12.10). As when
@@ -1395,6 +1436,7 @@ private fun PodcastFeedEntity.toModel() = PodcastFeed(
     fundingUrl = fundingUrl,
     fundingLabel = fundingLabel.orEmpty(),
     keepUpdated = keepUpdated,
+    podcastGuid = podcastGuid,
 )
 
 /** A successful sync ends the streak of failures. */

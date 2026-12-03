@@ -45,6 +45,16 @@ sealed interface AddPodcastState {
     data class Archived(val feedId: String, val title: String) : AddPodcastState
 
     /**
+     * The feed at [input] is a podcast already stored under another address ([same], concept 12.10): the user goes there or adds
+     * it anyway (with the [credentials] entered for it).
+     */
+    data class SamePodcast(
+        val input: String,
+        val credentials: PodcastRepository.Credentials?,
+        val same: SubscribeResult.SamePodcast,
+    ) : AddPodcastState
+
+    /**
      * The feed at [input] requires authentication (concept 12.10 "protected feeds"); [rejected]: the entered credentials
      * were not accepted ([username] was their user name).
      */
@@ -52,18 +62,20 @@ sealed interface AddPodcastState {
 }
 
 /** Success: the new subscription; already subscribed: hint; protected: ask for credentials; otherwise the error message. */
-private fun SubscribeResult.toState(input: String, username: String?): AddPodcastState = when (this) {
+private fun SubscribeResult.toState(input: String, credentials: PodcastRepository.Credentials?): AddPodcastState = when (this) {
     is SubscribeResult.Added -> AddPodcastState.Done(feedId)
     is SubscribeResult.AlreadySubscribed -> AddPodcastState.Failed(R.string.podcast_already)
     is SubscribeResult.Archived -> AddPodcastState.Archived(feedId, title)
-    is SubscribeResult.CredentialsNeeded -> AddPodcastState.NeedsCredentials(input, rejected, username.orEmpty())
+    is SubscribeResult.SamePodcast -> AddPodcastState.SamePodcast(input, credentials, this)
+    is SubscribeResult.CredentialsNeeded -> AddPodcastState.NeedsCredentials(input, rejected, credentials?.username.orEmpty())
     else -> AddPodcastState.Failed(message)
 }
 
 @get:StringRes
 internal val SubscribeResult.message: Int
     get() = when (this) {
-        is SubscribeResult.Added, is SubscribeResult.AlreadySubscribed, is SubscribeResult.Archived -> R.string.podcast_already
+        is SubscribeResult.Added, is SubscribeResult.AlreadySubscribed, is SubscribeResult.Archived, is SubscribeResult.SamePodcast ->
+            R.string.podcast_already
         SubscribeResult.InvalidUrl -> R.string.podcast_error_invalid
         SubscribeResult.Unreachable -> R.string.podcast_error_unreachable
         SubscribeResult.NotAFeed -> R.string.podcast_error_not_feed
@@ -79,8 +91,9 @@ private suspend fun subscribeOutlivingScreen(
     podcasts: PodcastRepository,
     input: String,
     credentials: PodcastRepository.Credentials?,
+    askSamePodcast: Boolean,
 ): SubscribeResult =
-    scope.async { podcasts.subscribe(input, credentials) }.await()
+    scope.async { podcasts.subscribe(input, credentials, askSamePodcast) }.await()
 
 /** Search in the directories; [Done] belongs to [term]. */
 sealed interface DirectorySearchState {
@@ -110,13 +123,21 @@ class AddPodcastViewModel @Inject constructor(
     private val _add = MutableStateFlow<AddPodcastState>(AddPodcastState.Idle)
     val add: StateFlow<AddPodcastState> = _add
 
-    /** [credentials]: for a protected feed, after [AddPodcastState.NeedsCredentials]. */
-    fun subscribe(input: String, credentials: PodcastRepository.Credentials? = null) {
+    /**
+     * [credentials]: for a protected feed, after [AddPodcastState.NeedsCredentials]. [askSamePodcast] `false`: "Add anyway" after
+     * [AddPodcastState.SamePodcast].
+     */
+    fun subscribe(input: String, credentials: PodcastRepository.Credentials? = null, askSamePodcast: Boolean = true) {
         if (_add.value == AddPodcastState.Working) return
         _add.value = AddPodcastState.Working
         viewModelScope.launch {
-            _add.value = subscribeOutlivingScreen(applicationScope, podcasts, input, credentials).toState(input, credentials?.username)
+            _add.value = subscribeOutlivingScreen(applicationScope, podcasts, input, credentials, askSamePodcast).toState(input, credentials)
         }
+    }
+
+    /** "Go to subscription" after [AddPodcastState.SamePodcast]: its page takes the place of this one, as after subscribing. */
+    fun openExisting(feedId: String) {
+        _add.value = AddPodcastState.Done(feedId)
     }
 
     fun resetAdd() {
@@ -252,6 +273,9 @@ sealed interface PreviewState {
 
     /** Already subscribed but archived: reactivate only after confirmation. */
     data class Archived(val feedId: String, val title: String) : PreviewState
+
+    /** The same podcast is stored under another address (concept 12.10): go there or preview this address anyway. */
+    data class SamePodcast(val same: SubscribeResult.SamePodcast) : PreviewState
     data class Failed(@param:StringRes val message: Int) : PreviewState
 }
 
@@ -275,18 +299,25 @@ class PodcastPreviewViewModel @AssistedInject constructor(
         load()
     }
 
-    fun load() {
+    /** [askSamePodcast] `false`: "Preview anyway" after [PreviewState.SamePodcast]. */
+    fun load(askSamePodcast: Boolean = true) {
         _state.value = PreviewState.Loading
         viewModelScope.launch {
             // In the app scope: a large feed takes a few seconds; going back earlier only cancels the waiting.
-            val result = applicationScope.async { podcasts.openPreview(feedUrl, imageUrl) }.await()
+            val result = applicationScope.async { podcasts.openPreview(feedUrl, imageUrl, askSamePodcast) }.await()
             _state.value = when (result) {
                 is SubscribeResult.Added -> opened(result.feedId)
                 is SubscribeResult.AlreadySubscribed -> opened(result.feedId)
                 is SubscribeResult.Archived -> PreviewState.Archived(result.feedId, result.title)
+                is SubscribeResult.SamePodcast -> PreviewState.SamePodcast(result)
                 else -> PreviewState.Failed(result.message)
             }
         }
+    }
+
+    /** "Go to subscription" after [PreviewState.SamePodcast]: hands over to the stored podcast's page. */
+    fun openExisting(feedId: String) {
+        _state.value = opened(feedId)
     }
 
     /** Reactivates the archived subscription and then hands over to its page. */

@@ -337,6 +337,8 @@ data class PodcastFeed(
      * (no periodic job, no check on opening the app, not part of "Sync all").
      */
     val keepUpdated: Boolean = true,
+    /** Stable ID of the podcast from the feed (`podcast:guid`, lower case); `null` if the feed names none. */
+    val podcastGuid: String? = null,
 ) {
     /** From the "Podcasts" folder: no feed URL, no sync, no download, no subscription to end. */
     val isLocal: Boolean get() = id.startsWith(LOCAL_PODCAST_PREFIX)

@@ -1053,6 +1053,15 @@
     <string name="podcast_archived_title">Jo tilattu</string>
     <string name="podcast_archived_message">Olet jo tilannut podcastin ”%1$s”, mutta se on arkistoitu. Otetaanko tilaus uudelleen käyttöön? Kuuntelun edistyminen ja tilastot ovat yhä tallessa.</string>
     <string name="podcast_reactivate">Ota uudelleen käyttöön</string>
+    <string name="podcast_same_title">Podcast on jo olemassa</string>
+    <string name="podcast_same_message">Olet jo tilannut podcastin ”%1$s”, osoitteesta %2$s.</string>
+    <string name="podcast_same_message_archived">Olet jo tilannut podcastin ”%1$s” osoitteesta %2$s, mutta se on arkistoitu.</string>
+    <string name="podcast_same_message_trial">Podcast ”%1$s” on auki osoitteesta %2$s, ilman tilausta.</string>
+    <string name="podcast_same_hint">Tämä osoite ilmoittaa saman podcastin. Se voi silti olla eri syöte, esimerkiksi tukijoille tarkoitettu.</string>
+    <string name="podcast_same_open">Siirry tilaukseen</string>
+    <string name="podcast_same_open_trial">Siirry podcastiin</string>
+    <string name="podcast_same_add_anyway">Lisää silti</string>
+    <string name="podcast_same_preview_anyway">Avaa silti</string>
     <string name="podcast_reactivated">”%1$s” on taas tilattu.</string>
     <string name="podcast_reactivate_title">Otetaanko tilaus uudelleen käyttöön?</string>
     <string name="podcast_reactivate_message">”%1$s” näkyy taas etusivulla ja kirjastossa, ja se päivitetään.</string>

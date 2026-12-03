@@ -1096,6 +1096,15 @@
     <string name="podcast_archived_title">Già iscritto</string>
     <string name="podcast_archived_message">Sei già iscritto a “%1$s”, ma è archiviato. Riattivare l’iscrizione? Il tuo avanzamento e le statistiche sono ancora lì.</string>
     <string name="podcast_reactivate">Riattiva</string>
+    <string name="podcast_same_title">Podcast già presente</string>
+    <string name="podcast_same_message">Sei già iscritto a “%1$s”, tramite %2$s.</string>
+    <string name="podcast_same_message_archived">Sei già iscritto a “%1$s” tramite %2$s, ma è archiviato.</string>
+    <string name="podcast_same_message_trial">Hai “%1$s” aperto tramite %2$s, senza iscrizione.</string>
+    <string name="podcast_same_hint">Questo indirizzo indica lo stesso podcast. Può comunque essere un altro feed, per esempio uno per i sostenitori.</string>
+    <string name="podcast_same_open">Vai all’iscrizione</string>
+    <string name="podcast_same_open_trial">Vai al podcast</string>
+    <string name="podcast_same_add_anyway">Aggiungi comunque</string>
+    <string name="podcast_same_preview_anyway">Apri comunque</string>
     <string name="podcast_reactivated">Sei di nuovo iscritto a “%1$s”.</string>
     <string name="podcast_reactivate_title">Riattivare l’iscrizione?</string>
     <string name="podcast_reactivate_message">“%1$s” comparirà di nuovo in Home e in Libreria e verrà aggiornato.</string>

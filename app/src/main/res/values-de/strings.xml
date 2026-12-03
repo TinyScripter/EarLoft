@@ -1054,6 +1054,15 @@
     <string name="podcast_archived_title">Abo besteht bereits</string>
     <string name="podcast_archived_message">„%1$s“ ist bereits abonniert, aber archiviert. Soll das Abo reaktiviert werden? Hörfortschritt und Statistik sind noch da.</string>
     <string name="podcast_reactivate">Reaktivieren</string>
+    <string name="podcast_same_title">Diesen Podcast gibt es schon</string>
+    <string name="podcast_same_message">„%1$s“ ist schon abonniert, über %2$s.</string>
+    <string name="podcast_same_message_archived">„%1$s“ ist schon über %2$s abonniert, aber archiviert.</string>
+    <string name="podcast_same_message_trial">„%1$s“ ist über %2$s geöffnet, ohne Abo.</string>
+    <string name="podcast_same_hint">Diese Adresse nennt denselben Podcast. Es kann trotzdem ein anderer Feed sein, etwa einer für Unterstützer.</string>
+    <string name="podcast_same_open">Zum Abo</string>
+    <string name="podcast_same_open_trial">Zum Podcast</string>
+    <string name="podcast_same_add_anyway">Trotzdem hinzufügen</string>
+    <string name="podcast_same_preview_anyway">Trotzdem ansehen</string>
     <string name="podcast_reactivated">„%1$s“ ist wieder abonniert.</string>
     <string name="podcast_reactivate_title">Abo reaktivieren?</string>
     <string name="podcast_reactivate_message">„%1$s“ erscheint wieder in Start und Bibliothek und wird abgeglichen.</string>

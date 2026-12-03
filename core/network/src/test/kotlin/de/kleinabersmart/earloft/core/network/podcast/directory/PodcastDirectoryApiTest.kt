@@ -78,13 +78,18 @@ class PodcastDirectoryApiTest {
     @Test
     fun `podcast index requests are signed with key, secret and date`() = runTest {
         mockServer.enqueue(
-            json("""{"status":"true","feeds":[{"title":"PI","author":"A","url":"http://pi.example/feed","image":"https://pi.example/i.png","artwork":""}]}"""),
+            json(
+                """{"status":"true","feeds":[{"title":"PI","author":"A","url":"http://pi.example/feed","image":"https://pi.example/i.png","artwork":"",
+                    "podcastGuid":" 917393E3-1B1E-5CEF-ACE4-EDAA54E1F810 "}]}""",
+            ),
         )
 
         val hits = api.search(PodcastDirectory.PODCAST_INDEX, "pi", "DE")
 
         assertEquals("http://pi.example/feed", hits.single().feedUrl)
         assertEquals("https://pi.example/i.png", hits.single().imageUrl)
+        // As the feed parser stores it, so a subscription under another address is recognized.
+        assertEquals("917393e3-1b1e-5cef-ace4-edaa54e1f810", hits.single().podcastGuid)
         val request = mockServer.takeRequest()
         assertEquals("pi", request.url.queryParameter("q"))
         assertEquals("KEY", request.headers["X-Auth-Key"])
@@ -185,11 +190,14 @@ class PodcastDirectoryApiTest {
 
     @Test
     fun `podcast index trends are signed and filtered by language and category`() = runTest {
-        mockServer.enqueue(json("""{"status":"true","feeds":[{"title":"Trend","author":"T","url":"https://trend.example/feed","artwork":"https://img/t"}]}"""))
+        mockServer.enqueue(
+            json("""{"status":"true","feeds":[{"title":"Trend","author":"T","url":"https://trend.example/feed","artwork":"https://img/t","podcastGuid":""}]}"""),
+        )
 
         val hit = api.popular(PodcastDirectory.PODCAST_INDEX, PodcastCategory.HEALTH, "DE", "de").single()
 
         assertEquals("https://trend.example/feed" to "https://img/t", hit.feedUrl to hit.imageUrl)
+        assertEquals(null, hit.podcastGuid)
         val request = mockServer.takeRequest()
         assertEquals("/api/1.0/podcasts/trending", request.url.encodedPath)
         assertEquals("de,de-de", request.url.queryParameter("lang"))

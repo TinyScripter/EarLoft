@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.ui.spoken
 
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -43,6 +44,8 @@ import de.kleinabersmart.earloft.ui.components.GroupedItem
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import de.kleinabersmart.earloft.core.data.share.IncomingFeed
+import de.kleinabersmart.earloft.core.data.podcast.SubscribeResult
+import de.kleinabersmart.earloft.core.network.podcast.directory.guidKey
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -298,6 +301,16 @@ fun AddPodcastScreen(
     (add as? AddPodcastState.Archived)?.let { archived ->
         ReactivateDialog(archived.title, onReactivate = { viewModel.reactivate(archived.feedId) }, onDismiss = viewModel::resetAdd)
     }
+    (add as? AddPodcastState.SamePodcast)?.let { state ->
+        SamePodcastDialog(
+            state.same,
+            anyway = R.string.podcast_same_add_anyway,
+            onOpen = { viewModel.openExisting(state.same.feedId) },
+            onReactivate = { viewModel.reactivate(state.same.feedId) },
+            onAnyway = { viewModel.subscribe(state.input, state.credentials, askSamePodcast = false) },
+            onDismiss = viewModel::resetAdd,
+        )
+    }
     (add as? AddPodcastState.NeedsCredentials)?.let { needed ->
         FeedCredentialsDialog(
             feedUrl = needed.input,
@@ -309,8 +322,10 @@ fun AddPodcastScreen(
     }
 }
 
+/** Under its address, its ARD Sounds address or – from Podcast Index – its `podcast:guid` under another address (concept 12.10). */
 private fun DirectoryPodcast.isSubscribed(subscribed: Map<String, String>): Boolean =
-    feedKey(feedUrl) in subscribed || ardSoundsUrl?.let { feedKey(it) in subscribed } == true
+    feedKey(feedUrl) in subscribed || ardSoundsUrl?.let { feedKey(it) in subscribed } == true ||
+        podcastGuid?.let { guidKey(it) in subscribed } == true
 
 /** Search field of the directory search; pinned at the top once something has been searched. */
 private const val SearchFieldKey = "search"
@@ -432,6 +447,38 @@ private fun ReactivateDialog(title: String, onReactivate: () -> Unit, onDismiss:
         text = { Text(stringResource(R.string.podcast_archived_message, title)) },
         confirmButton = { TextButton(onClick = onReactivate) { Text(stringResource(R.string.podcast_reactivate)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+/**
+ * The podcast is already stored under another address (concept 12.10): go to the stored one (archived: reactivate it) or
+ * take this address [anyway] – paid feeds partly carry the ID of the free one, so both stay possible. Back or a tap outside cancels.
+ */
+@Composable
+private fun SamePodcastDialog(
+    same: SubscribeResult.SamePodcast,
+    @StringRes anyway: Int,
+    onOpen: () -> Unit,
+    onReactivate: () -> Unit,
+    onAnyway: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val message = when {
+        same.archived -> R.string.podcast_same_message_archived
+        !same.subscribed -> R.string.podcast_same_message_trial
+        else -> R.string.podcast_same_message
+    }
+    val open = when {
+        same.archived -> R.string.podcast_reactivate
+        !same.subscribed -> R.string.podcast_same_open_trial
+        else -> R.string.podcast_same_open
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.podcast_same_title)) },
+        text = { Text(stringResource(message, same.title, same.source) + "\n\n" + stringResource(R.string.podcast_same_hint)) },
+        confirmButton = { TextButton(onClick = if (same.archived) onReactivate else onOpen) { Text(stringResource(open)) } },
+        dismissButton = { TextButton(onClick = onAnyway) { Text(stringResource(anyway)) } },
     )
 }
 
@@ -751,6 +798,14 @@ fun PodcastPreviewScreen(
             is PreviewState.Archived -> ReactivateDialog(
                 current.title,
                 onReactivate = { viewModel.reactivate(current.feedId) },
+                onDismiss = onBack,
+            )
+            is PreviewState.SamePodcast -> SamePodcastDialog(
+                current.same,
+                anyway = R.string.podcast_same_preview_anyway,
+                onOpen = { viewModel.openExisting(current.same.feedId) },
+                onReactivate = { viewModel.reactivate(current.same.feedId) },
+                onAnyway = { viewModel.load(askSamePodcast = false) },
                 onDismiss = onBack,
             )
             else -> Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {

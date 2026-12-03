@@ -1053,6 +1053,15 @@
     <string name="podcast_archived_title">Allerede abonneret</string>
     <string name="podcast_archived_message">Du abonnerer allerede på »%1$s«, men den er arkiveret. Vil du genaktivere abonnementet? Dit lyttefremskridt og din statistik er der stadig.</string>
     <string name="podcast_reactivate">Genaktiver</string>
+    <string name="podcast_same_title">Podcasten findes allerede</string>
+    <string name="podcast_same_message">Du abonnerer allerede på »%1$s«, via %2$s.</string>
+    <string name="podcast_same_message_archived">Du abonnerer allerede på »%1$s« via %2$s, men den er arkiveret.</string>
+    <string name="podcast_same_message_trial">Du har »%1$s« åben via %2$s, uden abonnement.</string>
+    <string name="podcast_same_hint">Denne adresse angiver den samme podcast. Det kan stadig være et andet feed, f.eks. et for støtter.</string>
+    <string name="podcast_same_open">Gå til abonnement</string>
+    <string name="podcast_same_open_trial">Gå til podcast</string>
+    <string name="podcast_same_add_anyway">Tilføj alligevel</string>
+    <string name="podcast_same_preview_anyway">Åbn alligevel</string>
     <string name="podcast_reactivated">Du abonnerer igen på »%1$s«.</string>
     <string name="podcast_reactivate_title">Vil du genaktivere abonnementet?</string>
     <string name="podcast_reactivate_message">»%1$s« vises igen i Start og Bibliotek og bliver opdateret.</string>

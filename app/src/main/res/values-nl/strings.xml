@@ -1053,6 +1053,15 @@
     <string name="podcast_archived_title">Al geabonneerd</string>
     <string name="podcast_archived_message">Je bent al geabonneerd op ‘%1$s’, maar de podcast is gearchiveerd. Abonnement opnieuw activeren? Je luistervoortgang en statistieken zijn er nog.</string>
     <string name="podcast_reactivate">Opnieuw activeren</string>
+    <string name="podcast_same_title">Deze podcast is er al</string>
+    <string name="podcast_same_message">Je bent al geabonneerd op ‘%1$s’, via %2$s.</string>
+    <string name="podcast_same_message_archived">Je bent al geabonneerd op ‘%1$s’ via %2$s, maar de podcast is gearchiveerd.</string>
+    <string name="podcast_same_message_trial">Je hebt ‘%1$s’ open via %2$s, zonder abonnement.</string>
+    <string name="podcast_same_hint">Dit adres noemt dezelfde podcast. Het kan toch een andere feed zijn, bijvoorbeeld een voor supporters.</string>
+    <string name="podcast_same_open">Naar abonnement</string>
+    <string name="podcast_same_open_trial">Naar podcast</string>
+    <string name="podcast_same_add_anyway">Toch toevoegen</string>
+    <string name="podcast_same_preview_anyway">Toch openen</string>
     <string name="podcast_reactivated">Je bent weer geabonneerd op ‘%1$s’.</string>
     <string name="podcast_reactivate_title">Abonnement opnieuw activeren?</string>
     <string name="podcast_reactivate_message">‘%1$s’ verschijnt weer in Home en Bibliotheek en wordt vernieuwd.</string>

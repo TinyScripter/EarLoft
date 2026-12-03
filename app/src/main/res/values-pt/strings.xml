@@ -1096,6 +1096,15 @@
     <string name="podcast_archived_title">Inscrição já existente</string>
     <string name="podcast_archived_message">Você já está inscrito em “%1$s”, mas ele está arquivado. Reativar a inscrição? Seu progresso de audição e suas estatísticas continuam lá.</string>
     <string name="podcast_reactivate">Reativar</string>
+    <string name="podcast_same_title">Este podcast já existe</string>
+    <string name="podcast_same_message">Você já está inscrito em “%1$s”, por %2$s.</string>
+    <string name="podcast_same_message_archived">Você já está inscrito em “%1$s” por %2$s, mas ele está arquivado.</string>
+    <string name="podcast_same_message_trial">Você tem “%1$s” aberto por %2$s, sem inscrição.</string>
+    <string name="podcast_same_hint">Este endereço indica o mesmo podcast. Ainda assim pode ser outro feed, por exemplo um para apoiadores.</string>
+    <string name="podcast_same_open">Ir para a inscrição</string>
+    <string name="podcast_same_open_trial">Ir para o podcast</string>
+    <string name="podcast_same_add_anyway">Adicionar mesmo assim</string>
+    <string name="podcast_same_preview_anyway">Abrir mesmo assim</string>
     <string name="podcast_reactivated">Você está inscrito em “%1$s” de novo.</string>
     <string name="podcast_reactivate_title">Reativar inscrição?</string>
     <string name="podcast_reactivate_message">“%1$s” vai aparecer novamente em Início e Biblioteca e será atualizado.</string>

@@ -1053,6 +1053,15 @@
     <string name="podcast_archived_title">Prenumererar redan</string>
     <string name="podcast_archived_message">Du prenumererar redan på ”%1$s”, men den är arkiverad. Vill du återaktivera prenumerationen? Ditt lyssningsförlopp och din statistik finns kvar.</string>
     <string name="podcast_reactivate">Återaktivera</string>
+    <string name="podcast_same_title">Podden finns redan</string>
+    <string name="podcast_same_message">Du prenumererar redan på ”%1$s”, via %2$s.</string>
+    <string name="podcast_same_message_archived">Du prenumererar redan på ”%1$s” via %2$s, men den är arkiverad.</string>
+    <string name="podcast_same_message_trial">Du har ”%1$s” öppen via %2$s, utan prenumeration.</string>
+    <string name="podcast_same_hint">Den här adressen anger samma podd. Det kan ändå vara ett annat flöde, till exempel ett för supportrar.</string>
+    <string name="podcast_same_open">Gå till prenumerationen</string>
+    <string name="podcast_same_open_trial">Gå till podden</string>
+    <string name="podcast_same_add_anyway">Lägg till ändå</string>
+    <string name="podcast_same_preview_anyway">Öppna ändå</string>
     <string name="podcast_reactivated">Du prenumererar på ”%1$s” igen.</string>
     <string name="podcast_reactivate_title">Vill du återaktivera prenumerationen?</string>
     <string name="podcast_reactivate_message">”%1$s” visas i Start och Bibliotek igen och uppdateras.</string>

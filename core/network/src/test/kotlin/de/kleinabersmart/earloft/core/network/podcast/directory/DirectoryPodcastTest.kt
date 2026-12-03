@@ -41,6 +41,15 @@ class DirectoryPodcastTest {
         assertEquals(setOf(PodcastDirectory.APPLE, PodcastDirectory.ARD_SOUNDS), merged.directories)
     }
 
+    @Test
+    fun `a merged feed keeps the podcast guid from podcast index, whichever directory came first`() {
+        val apple = listOf(hit("Show", "https://show.example/feed", PodcastDirectory.APPLE))
+        val index = listOf(hit("Show", "https://show.example/feed", PodcastDirectory.PODCAST_INDEX).copy(podcastGuid = "g-1"))
+
+        assertEquals("g-1", mergeDirectoryResults(listOf(apple, index)).single().podcastGuid)
+        assertEquals("guid:g-1", guidKey(" G-1 "))
+    }
+
     private fun hit(title: String, url: String, directory: PodcastDirectory, author: String = "", image: String? = null) =
         DirectoryPodcast(title, author, url, image, setOf(directory))
 }

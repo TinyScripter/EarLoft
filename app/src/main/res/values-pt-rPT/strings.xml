@@ -1096,6 +1096,15 @@
     <string name="podcast_archived_title">Já subscrito</string>
     <string name="podcast_archived_message">Já subscreveu «%1$s», mas está arquivado. Reativar a subscrição? O seu progresso de audição e as estatísticas continuam lá.</string>
     <string name="podcast_reactivate">Reativar</string>
+    <string name="podcast_same_title">Este podcast já existe</string>
+    <string name="podcast_same_message">Já subscreveu «%1$s», através de %2$s.</string>
+    <string name="podcast_same_message_archived">Já subscreveu «%1$s» através de %2$s, mas está arquivado.</string>
+    <string name="podcast_same_message_trial">Tem «%1$s» aberto através de %2$s, sem subscrição.</string>
+    <string name="podcast_same_hint">Este endereço indica o mesmo podcast. Ainda assim pode ser outro feed, por exemplo um para apoiantes.</string>
+    <string name="podcast_same_open">Ir para a subscrição</string>
+    <string name="podcast_same_open_trial">Ir para o podcast</string>
+    <string name="podcast_same_add_anyway">Adicionar mesmo assim</string>
+    <string name="podcast_same_preview_anyway">Abrir mesmo assim</string>
     <string name="podcast_reactivated">«%1$s» está novamente subscrito.</string>
     <string name="podcast_reactivate_title">Reativar subscrição?</string>
     <string name="podcast_reactivate_message">«%1$s» volta a aparecer em Início e Biblioteca e será atualizado.</string>

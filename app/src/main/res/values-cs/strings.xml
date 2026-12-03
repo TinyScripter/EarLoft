@@ -1139,6 +1139,15 @@
     <string name="podcast_archived_title">Už odebíráte</string>
     <string name="podcast_archived_message">Podcast „%1$s“ už odebíráte, ale je archivovaný. Znovu aktivovat odběr? Váš průběh poslechu a statistiky jsou stále zachovány.</string>
     <string name="podcast_reactivate">Znovu aktivovat</string>
+    <string name="podcast_same_title">Tento podcast už máte</string>
+    <string name="podcast_same_message">Podcast „%1$s“ už odebíráte, přes %2$s.</string>
+    <string name="podcast_same_message_archived">Podcast „%1$s“ už odebíráte přes %2$s, ale je archivovaný.</string>
+    <string name="podcast_same_message_trial">Podcast „%1$s“ máte otevřený přes %2$s, bez odběru.</string>
+    <string name="podcast_same_hint">Tato adresa uvádí stejný podcast. Přesto může jít o jiný feed, například pro podporovatele.</string>
+    <string name="podcast_same_open">Přejít na odběr</string>
+    <string name="podcast_same_open_trial">Přejít na podcast</string>
+    <string name="podcast_same_add_anyway">Přesto přidat</string>
+    <string name="podcast_same_preview_anyway">Přesto otevřít</string>
     <string name="podcast_reactivated">Podcast „%1$s“ opět odebíráte.</string>
     <string name="podcast_reactivate_title">Znovu aktivovat odběr?</string>
     <string name="podcast_reactivate_message">Podcast „%1$s“ se znovu objeví na kartách Domů a Knihovna a bude aktualizován.</string>

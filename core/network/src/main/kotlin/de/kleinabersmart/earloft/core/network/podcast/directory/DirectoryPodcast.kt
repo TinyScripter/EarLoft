@@ -50,7 +50,12 @@ data class DirectoryPodcast(
      * chooses whether the subscription runs via the feed or via ARD Sounds (concept 12.10).
      */
     val ardSoundsUrl: String? = null,
+    /** `podcast:guid` of the feed (lower case) if the directory names it (Podcast Index); marks a subscription under another address. */
+    val podcastGuid: String? = null,
 )
+
+/** Key of a `podcast:guid` among the [feedKey]s of the subscriptions; the prefix keeps it apart from the address keys. */
+fun guidKey(podcastGuid: String): String = "guid:${podcastGuid.trim().lowercase()}"
 
 /**
  * Comparison key of a feed URL: without scheme, `www.` and trailing slash, host lower-cased. Directories
@@ -87,6 +92,7 @@ fun mergeDirectoryResults(results: List<List<DirectoryPodcast>>): List<Directory
                     imageUrl = known.imageUrl ?: hit.imageUrl,
                     directories = known.directories + hit.directories,
                     ardSoundsUrl = known.ardSoundsUrl ?: hit.ardSoundsUrl,
+                    podcastGuid = known.podcastGuid ?: hit.podcastGuid,
                 )
             }
         }

@@ -1096,6 +1096,15 @@
     <string name="podcast_archived_title">Déjà abonné</string>
     <string name="podcast_archived_message">Vous êtes déjà abonné à « %1$s », mais il est archivé. Réactiver l’abonnement ? Votre progression d’écoute et vos statistiques sont toujours là.</string>
     <string name="podcast_reactivate">Réactiver</string>
+    <string name="podcast_same_title">Podcast déjà présent</string>
+    <string name="podcast_same_message">Vous êtes déjà abonné à « %1$s », via %2$s.</string>
+    <string name="podcast_same_message_archived">Vous êtes déjà abonné à « %1$s » via %2$s, mais il est archivé.</string>
+    <string name="podcast_same_message_trial">« %1$s » est ouvert via %2$s, sans abonnement.</string>
+    <string name="podcast_same_hint">Cette adresse indique le même podcast. Il peut pourtant s’agir d’un autre flux, par exemple réservé aux soutiens.</string>
+    <string name="podcast_same_open">Aller à l’abonnement</string>
+    <string name="podcast_same_open_trial">Aller au podcast</string>
+    <string name="podcast_same_add_anyway">Ajouter quand même</string>
+    <string name="podcast_same_preview_anyway">Ouvrir quand même</string>
     <string name="podcast_reactivated">Vous êtes de nouveau abonné à « %1$s ».</string>
     <string name="podcast_reactivate_title">Réactiver l’abonnement ?</string>
     <string name="podcast_reactivate_message">« %1$s » apparaîtra de nouveau dans Accueil et Bibliothèque, et sera actualisé.</string>

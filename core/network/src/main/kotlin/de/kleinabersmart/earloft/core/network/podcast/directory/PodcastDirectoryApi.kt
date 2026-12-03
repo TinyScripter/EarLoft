@@ -129,9 +129,7 @@ class PodcastDirectoryApi internal constructor(
             .apply { if (category != null) addQueryParameter("cat", category.podcastIndex) }
             .build()
         val response = JSON.decodeFromString<PodcastIndexResponse>(get(signedForPodcastIndex(Request.Builder().url(url))))
-        return response.feeds.mapNotNull {
-            hit(it.title, it.author, it.url, it.artwork?.ifBlank { null } ?: it.image, PodcastDirectory.PODCAST_INDEX)
-        }
+        return response.feeds.mapNotNull { it.toHit() }
     }
 
     /**
@@ -173,10 +171,13 @@ class PodcastDirectoryApi internal constructor(
             .addQueryParameter("max", LIMIT.toString())
             .build()
         val response = JSON.decodeFromString<PodcastIndexResponse>(get(signedForPodcastIndex(Request.Builder().url(url))))
-        return response.feeds.mapNotNull {
-            hit(it.title, it.author, it.url, it.artwork?.ifBlank { null } ?: it.image, PodcastDirectory.PODCAST_INDEX)
-        }
+        return response.feeds.mapNotNull { it.toHit() }
     }
+
+    /** Podcast Index names the feed's `podcast:guid`, so a subscription under another address is recognized (concept 12.10). */
+    private fun PodcastIndexFeed.toHit(): DirectoryPodcast? =
+        hit(title, author, url, artwork?.ifBlank { null } ?: image, PodcastDirectory.PODCAST_INDEX)
+            ?.copy(podcastGuid = podcastGuid?.trim()?.lowercase()?.ifEmpty { null })
 
     private suspend fun fyyd(term: String): List<DirectoryPodcast> {
         val url = endpoints.fyyd.newBuilder()
@@ -268,6 +269,7 @@ private data class PodcastIndexFeed(
     val url: String? = null,
     val image: String? = null,
     val artwork: String? = null,
+    val podcastGuid: String? = null,
 )
 
 @Serializable

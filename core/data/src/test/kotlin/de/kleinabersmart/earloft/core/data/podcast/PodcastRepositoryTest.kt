@@ -38,7 +38,9 @@ import android.database.SQLException
 import de.kleinabersmart.earloft.core.data.RaceSeam
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -171,6 +173,64 @@ class PodcastRepositoryTest {
         served = podcasting20("Carla")
         repository.refresh(feedId)
         assertEquals(listOf("Carla"), db.bookDao().personsOf(feedId).map { it.name })
+    }
+
+    private fun guidFeed(title: String, guid: String?) = """
+        <rss version="2.0" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+          <channel>
+            <title>$title</title>
+            ${guid?.let { "<podcast:guid>$it</podcast:guid>" }.orEmpty()}
+            <item>
+              <title>One</title><guid>1</guid><pubDate>Thu, 30 Oct 2025 06:00:00 GMT</pubDate>
+              <enclosure url="https://example.com/1.mp3"/>
+            </item>
+          </channel>
+        </rss>
+    """.trimIndent()
+
+    @Test
+    fun `a feed naming the podcast guid of a subscription under another address asks instead of adding a second one`() = runTest {
+        servedOverrides["https://www.free.example.com/feed.xml"] = guidFeed("Free", "ABC-1")
+        servedOverrides["https://paid.example.com/feed.xml"] = guidFeed("Paid", "abc-1")
+        val free = (repository.subscribe("https://www.free.example.com/feed.xml", askSamePodcast = true) as SubscribeResult.Added).feedId
+
+        val asked = repository.subscribe("https://paid.example.com/feed.xml", askSamePodcast = true)
+
+        assertEquals(SubscribeResult.SamePodcast(free, "Free", "free.example.com", subscribed = true, archived = false), asked)
+        assertEquals(asked, repository.openPreview("https://paid.example.com/feed.xml", askSamePodcast = true))
+        assertNull(db.podcastDao().feedByUrl("https://paid.example.com/feed.xml"))
+        // Directory hits from Podcast Index are marked by the ID as well.
+        assertEquals(mapOf("free.example.com/feed.xml" to free, "guid:abc-1" to free), repository.subscribedByKey.first())
+
+        // "Add anyway" and syncing between devices don't ask: paid feeds partly carry the ID of the free one.
+        assertTrue(repository.subscribe("https://paid.example.com/feed.xml") is SubscribeResult.Added)
+        assertEquals(2, db.podcastDao().feeds().size)
+    }
+
+    @Test
+    fun `the same podcast is a subscription before an archived before a trial one, a feed without guid never asks`() = runTest {
+        servedOverrides["https://a.example.com/feed.xml"] = guidFeed("Trial", "g")
+        servedOverrides["https://b.example.com/feed.xml"] = guidFeed("Archived", "g")
+        servedOverrides["https://c.example.com/feed.xml"] = guidFeed("Subscribed", "g")
+        servedOverrides["https://d.example.com/feed.xml"] = guidFeed("New", "g")
+        servedOverrides["https://e.example.com/feed.xml"] = guidFeed("Without ID", null)
+        val trial = (repository.openPreview("https://a.example.com/feed.xml") as SubscribeResult.Added).feedId
+
+        val toTrial = repository.subscribe("https://d.example.com/feed.xml", askSamePodcast = true) as SubscribeResult.SamePodcast
+        assertEquals(trial, toTrial.feedId)
+        assertFalse(toTrial.subscribed)
+
+        val archived = (repository.subscribe("https://b.example.com/feed.xml") as SubscribeResult.Added).feedId
+        repository.archive(archived)
+        val toArchived = repository.openPreview("https://d.example.com/feed.xml", askSamePodcast = true) as SubscribeResult.SamePodcast
+        assertEquals(archived to true, toArchived.feedId to toArchived.archived)
+
+        val subscribed = (repository.subscribe("https://c.example.com/feed.xml") as SubscribeResult.Added).feedId
+        assertEquals(subscribed, (repository.subscribe("https://d.example.com/feed.xml", askSamePodcast = true) as SubscribeResult.SamePodcast).feedId)
+
+        // The address itself stays the way to an existing subscription; without an ID nothing is compared.
+        assertEquals(SubscribeResult.AlreadySubscribed(subscribed), repository.subscribe("https://c.example.com/feed.xml", askSamePodcast = true))
+        assertTrue(repository.subscribe("https://e.example.com/feed.xml", askSamePodcast = true) is SubscribeResult.Added)
     }
 
     @Test

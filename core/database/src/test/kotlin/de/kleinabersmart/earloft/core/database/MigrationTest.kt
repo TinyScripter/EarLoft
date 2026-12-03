@@ -615,6 +615,27 @@ class MigrationTest {
     }
 
     @Test
+    fun `v52 to v53 keeps the podcast guids and finds subscriptions by them`() {
+        helper.createDatabase(DB_NAME, 52).use { db ->
+            val columns = "feedId, url, title, author, description, lastRefreshAt, syncGeneration, autoDownload, podcastGuid"
+            db.execSQL("INSERT INTO podcast_feeds ($columns) VALUES ('f', 'https://example.org/feed', 'Feed', '', '', 0, 0, 0, 'abc')")
+            db.execSQL("INSERT INTO podcast_feeds ($columns) VALUES ('g', 'https://example.org/other', 'Other', '', '', 0, 0, 0, NULL)")
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 53, true).use { db ->
+            db.query("SELECT feedId FROM podcast_feeds WHERE podcastGuid = 'abc'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("f", cursor.getString(0))
+                assertEquals(1, cursor.count)
+            }
+            db.query("EXPLAIN QUERY PLAN SELECT * FROM podcast_feeds WHERE podcastGuid = 'abc'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertTrue(cursor.getString(3), cursor.getString(3).contains("index_podcast_feeds_podcastGuid"))
+            }
+        }
+    }
+
+    @Test
     fun `v44 to v45 keeps the one genre of each song and has the servers synced again`() {
         helper.createDatabase(DB_NAME, 44).use { db ->
             db.execSQL(

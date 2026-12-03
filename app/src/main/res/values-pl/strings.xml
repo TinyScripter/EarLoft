@@ -1139,6 +1139,15 @@
     <string name="podcast_archived_title">Już subskrybujesz</string>
     <string name="podcast_archived_message">Już subskrybujesz „%1$s”, ale ten podcast jest zarchiwizowany. Aktywować ponownie subskrypcję? Twój postęp słuchania i statystyki wciąż są zachowane.</string>
     <string name="podcast_reactivate">Aktywuj ponownie</string>
+    <string name="podcast_same_title">Ten podcast już jest</string>
+    <string name="podcast_same_message">Już subskrybujesz „%1$s”, przez %2$s.</string>
+    <string name="podcast_same_message_archived">Już subskrybujesz „%1$s” przez %2$s, ale ten podcast jest zarchiwizowany.</string>
+    <string name="podcast_same_message_trial">Masz „%1$s” otwarty przez %2$s, bez subskrypcji.</string>
+    <string name="podcast_same_hint">Ten adres wskazuje ten sam podcast. Może to jednak być inny kanał, na przykład dla wspierających.</string>
+    <string name="podcast_same_open">Przejdź do subskrypcji</string>
+    <string name="podcast_same_open_trial">Przejdź do podcastu</string>
+    <string name="podcast_same_add_anyway">Dodaj mimo to</string>
+    <string name="podcast_same_preview_anyway">Otwórz mimo to</string>
     <string name="podcast_reactivated">Ponownie subskrybujesz „%1$s”.</string>
     <string name="podcast_reactivate_title">Aktywować ponownie subskrypcję?</string>
     <string name="podcast_reactivate_message">Podcast „%1$s” znów pojawi się na kartach Główna i Biblioteka i zostanie odświeżony.</string>
