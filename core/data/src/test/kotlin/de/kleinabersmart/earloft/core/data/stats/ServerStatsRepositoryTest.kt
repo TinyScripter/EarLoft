@@ -104,6 +104,19 @@ class ServerStatsRepositoryTest {
     }
 
     @Test
+    fun `sync now fetches even a fresh cache`() = runTest {
+        repository.refresh("srv", now = 0)
+        val first = calls
+
+        repository.refreshNow(now = 60_000)
+        assertEquals(first + 1, calls)
+        assertEquals(60_000L, repository.stats("srv") { today }.first()!!.fetchedAt)
+
+        repository.refreshNow("srv", now = 70_000)
+        assertEquals(first + 2, calls)
+    }
+
+    @Test
     fun `offline keeps the last statistics`() = runTest {
         repository.refresh("srv", now = 0)
         response = null

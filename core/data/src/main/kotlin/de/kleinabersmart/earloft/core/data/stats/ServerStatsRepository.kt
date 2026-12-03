@@ -62,6 +62,15 @@ class ServerStatsRepository @Inject constructor(
         }
     }
 
+    /**
+     * "Sync now" (A3): fetches the statistics of [serverId], or of every server without it, however fresh the cache is. A server
+     * that can't be reached keeps its last state.
+     */
+    suspend fun refreshNow(serverId: String? = null, now: Long = System.currentTimeMillis()) {
+        val ids = serverId?.let(::listOf) ?: servers.all().map { it.serverId }
+        ids.forEach { refresh(it, maxAgeMs = 0, now = now) }
+    }
+
     private suspend fun toStats(serverId: String, stats: AbsListeningStats, fetchedAt: Long, today: LocalDate, year: Int?): ServerBookStats {
         val days = stats.days.mapNotNull { (key, seconds) ->
             try {

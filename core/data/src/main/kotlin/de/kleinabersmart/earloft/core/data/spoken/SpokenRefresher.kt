@@ -21,6 +21,7 @@ import de.kleinabersmart.earloft.core.data.refresh.RefreshEvent
 import de.kleinabersmart.earloft.core.data.refresh.RefreshEvents
 import de.kleinabersmart.earloft.core.data.refresh.RefreshKind
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
+import de.kleinabersmart.earloft.core.data.stats.ServerStatsRepository
 import de.kleinabersmart.earloft.core.data.work.ensurePeriodicWork
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import kotlinx.coroutines.CancellationException
@@ -59,6 +60,7 @@ class SpokenRefresher @Inject constructor(
     private val localPodcasts: LocalPodcasts,
     private val ardBooks: ArdBooks,
     private val settings: SpokenSettings,
+    private val serverStats: ServerStatsRepository,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
     private val started = AtomicBoolean(false)
@@ -149,6 +151,8 @@ class SpokenRefresher @Inject constructor(
                 events.emit(RefreshEvent.Started(RefreshKind.BOOKS))
                 val result = syncer.syncAll()
                 events.emit(RefreshEvent.Finished(RefreshKind.BOOKS, result.newBooks.size, failed = !result.ok))
+                // The servers' listening statistics too, not only when their tab opens (A3).
+                serverStats.refreshNow()
             } finally {
                 _refreshing.value = false
             }
@@ -163,6 +167,7 @@ class SpokenRefresher @Inject constructor(
                 events.emit(RefreshEvent.Started(RefreshKind.BOOKS))
                 val result = syncer.syncServer(serverId)
                 events.emit(RefreshEvent.Finished(RefreshKind.BOOKS, result.newBooks.size, failed = !result.ok))
+                serverStats.refreshNow(serverId)
             } finally {
                 _refreshing.value = false
             }
