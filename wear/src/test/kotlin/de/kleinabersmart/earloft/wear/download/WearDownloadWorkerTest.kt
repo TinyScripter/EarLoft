@@ -26,7 +26,9 @@ import de.kleinabersmart.earloft.core.download.DownloadOutcome
 import de.kleinabersmart.earloft.core.download.DownloadProfile
 import de.kleinabersmart.earloft.core.download.DownloadStorage
 import de.kleinabersmart.earloft.core.download.EpisodeStorage
+import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.core.model.TrackDownload
+import de.kleinabersmart.earloft.core.network.HttpStatusException
 import de.kleinabersmart.earloft.core.wearsync.WearDownloadError
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -102,6 +104,29 @@ class WearDownloadWorkerTest {
         assertEquals(List(3) { TrackDownload.DONE }, states(bookId))
         assertFalse("the count ends with the book", state.hasServerFailedTooOften(failureKey(bookId)))
         assertEquals("a finished run starts the retries from the short interval", 0, state.retryRuns)
+    }
+
+    @Test
+    fun `a login the server keeps refusing is what the watch tells when the phone has no copy either`() = runTest {
+        // A3: the storage screen only said "failed", nothing about the login.
+        book(files = 1)
+        edges.server = { DownloadOutcome.Retry(HttpStatusException(401)) }
+        edges.phone = { DownloadOutcome.Failed("Missing on the phone", failure = DownloadFailure.NOT_FOUND) }
+        repeat(3) { runWorker() }
+
+        assertEquals(listOf(0), edges.phoneCalls)
+        assertEquals(WearDownloadError.SERVER_DENIED, state.lastError.value)
+    }
+
+    @Test
+    fun `an unreachable server with no copy on the phone says nothing about the login`() = runTest {
+        book(files = 1)
+        edges.server = { DownloadOutcome.Retry(IOException("Server unreachable")) }
+        edges.phone = { DownloadOutcome.Failed("Missing on the phone", failure = DownloadFailure.NOT_FOUND) }
+        repeat(3) { runWorker() }
+
+        assertEquals(listOf(0), edges.phoneCalls)
+        assertNull(state.lastError.value)
     }
 
     @Test

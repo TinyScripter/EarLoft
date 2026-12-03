@@ -591,6 +591,7 @@
     <string name="watch_error_storage_full">O armazenamento do relógio está cheio</string>
     <string name="watch_error_phone_unreachable">Smartphone inacessível</string>
     <string name="watch_error_local_network">O relógio não pode acessar a rede doméstica. Permita no relógio em Armazenamento e downloads.</string>
+    <string name="watch_error_server_denied">O servidor recusou o login do relógio e o smartphone não tem cópia. Verifique os dados de acesso do servidor no app.</string>
     <string name="watch_selection_progress" tools:ignore="PluralsCandidate">%1$s · carregado: %2$d de %3$d</string>
     <plurals name="watch_status_missing">
         <item quantity="one">Armazenamento do relógio cheio – falta %d faixa</item>

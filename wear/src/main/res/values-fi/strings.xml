@@ -115,6 +115,7 @@
     <string name="download_error_storage_full">Kellon tallennustila on täynnä</string>
     <string name="download_error_phone_unreachable">Puhelimeen ei saada yhteyttä</string>
     <string name="download_error_local_network">Ei pääsyä kotiverkkoon</string>
+    <string name="download_error_server_denied">Palvelin hylkäsi kirjautumisen, tarkista se puhelimessa</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Tallennustila ja lataukset</string>

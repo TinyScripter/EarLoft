@@ -391,6 +391,9 @@ enum class WearDownloadError {
     STORAGE_FULL,
     PHONE_UNREACHABLE,
     LOCAL_NETWORK_DENIED,
+
+    /** The server refused the login or access, and the phone had no copy either: the credentials need a look (A3). */
+    SERVER_DENIED,
     ;
 
     companion object {

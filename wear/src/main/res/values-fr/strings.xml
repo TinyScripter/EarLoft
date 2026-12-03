@@ -121,6 +121,7 @@
     <string name="download_error_storage_full">L’espace de stockage de la montre est plein</string>
     <string name="download_error_phone_unreachable">Téléphone inaccessible</string>
     <string name="download_error_local_network">Pas d’accès au réseau domestique</string>
+    <string name="download_error_server_denied">Le serveur a refusé la connexion, vérifiez-la sur le téléphone</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Stockage et téléchargements</string>

@@ -15,4 +15,5 @@ val WearDownloadError.textRes: Int
         WearDownloadError.STORAGE_FULL -> R.string.download_error_storage_full
         WearDownloadError.PHONE_UNREACHABLE -> R.string.download_error_phone_unreachable
         WearDownloadError.LOCAL_NETWORK_DENIED -> R.string.download_error_local_network
+        WearDownloadError.SERVER_DENIED -> R.string.download_error_server_denied
     }

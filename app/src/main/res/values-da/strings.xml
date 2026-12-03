@@ -565,6 +565,7 @@
     <string name="watch_error_storage_full">Urets lagerplads er fuld</string>
     <string name="watch_error_phone_unreachable">Telefonen kan ikke nås</string>
     <string name="watch_error_local_network">Uret har ikke adgang til hjemmenetværket. Tillad det på uret under Lager og downloads.</string>
+    <string name="watch_error_server_denied">Serveren afviste urets login, og telefonen har ingen kopi. Tjek serverens login i appen.</string>
     <string name="watch_selection_progress" tools:ignore="PluralsCandidate">%1$s · overført: %2$d af %3$d</string>
     <plurals name="watch_status_missing">
         <item quantity="one">Urets lagerplads er fuld – %d nummer mangler</item>

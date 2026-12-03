@@ -591,6 +591,7 @@
     <string name="watch_error_storage_full">L’espace de stockage de la montre est plein</string>
     <string name="watch_error_phone_unreachable">Téléphone inaccessible</string>
     <string name="watch_error_local_network">La montre n’a pas accès au réseau domestique. Autorisez-le sur la montre dans Stockage et téléchargements.</string>
+    <string name="watch_error_server_denied">Le serveur a refusé la connexion de la montre et le téléphone n’a pas de copie. Vérifiez les identifiants du serveur dans l’app.</string>
     <string name="watch_selection_progress" tools:ignore="PluralsCandidate">%1$s · chargé : %2$d sur %3$d</string>
     <plurals name="watch_status_missing">
         <item quantity="one">Stockage de la montre plein – %d morceau manquant</item>

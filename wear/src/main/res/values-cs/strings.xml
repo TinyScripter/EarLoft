@@ -127,6 +127,7 @@
     <string name="download_error_storage_full">Úložiště hodinek je plné</string>
     <string name="download_error_phone_unreachable">Telefon není dostupný</string>
     <string name="download_error_local_network">Chybí přístup k domácí síti</string>
+    <string name="download_error_server_denied">Server odmítl přihlášení, zkontrolujte ho v telefonu</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Úložiště a stahování</string>

@@ -121,6 +121,7 @@
     <string name="download_error_storage_full">O armazenamento do relógio está cheio</string>
     <string name="download_error_phone_unreachable">Telemóvel inacessível</string>
     <string name="download_error_local_network">Sem acesso à rede doméstica</string>
+    <string name="download_error_server_denied">O servidor recusou o início de sessão, verifique no telemóvel</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Armazenamento e transferências</string>

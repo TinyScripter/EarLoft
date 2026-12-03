@@ -115,6 +115,7 @@
     <string name="download_error_storage_full">Klockans lagringsutrymme är fullt</string>
     <string name="download_error_phone_unreachable">Telefonen går inte att nå</string>
     <string name="download_error_local_network">Ingen åtkomst till hemnätverket</string>
+    <string name="download_error_server_denied">Servern nekade inloggningen, kontrollera den i telefonen</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Lagring och nedladdningar</string>

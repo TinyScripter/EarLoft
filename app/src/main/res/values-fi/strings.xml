@@ -565,6 +565,7 @@
     <string name="watch_error_storage_full">Kellon tallennustila on täynnä</string>
     <string name="watch_error_phone_unreachable">Puhelimeen ei saada yhteyttä</string>
     <string name="watch_error_local_network">Kello ei saa käyttää kotiverkkoa. Salli se kellon kohdassa Tallennustila ja lataukset.</string>
+    <string name="watch_error_server_denied">Palvelin hylkäsi kellon kirjautumisen, eikä puhelimessa ole kopiota. Tarkista palvelimen kirjautumistiedot sovelluksessa.</string>
     <string name="watch_selection_progress" tools:ignore="PluralsCandidate">%1$s · siirretty %2$d/%3$d</string>
     <plurals name="watch_status_missing">
         <item quantity="one">Kellon tallennustila täynnä – %d raita puuttuu</item>

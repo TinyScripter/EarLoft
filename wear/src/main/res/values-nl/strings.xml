@@ -115,6 +115,7 @@
     <string name="download_error_storage_full">De opslag van het horloge is vol</string>
     <string name="download_error_phone_unreachable">Telefoon onbereikbaar</string>
     <string name="download_error_local_network">Geen toegang tot het thuisnetwerk</string>
+    <string name="download_error_server_denied">Server weigert de aanmelding, controleer die op de telefoon</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Opslag &amp; downloads</string>

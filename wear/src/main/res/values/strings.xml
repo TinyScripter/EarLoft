@@ -116,6 +116,7 @@
     <string name="download_error_storage_full">The watch’s storage is full</string>
     <string name="download_error_phone_unreachable">Phone unreachable</string>
     <string name="download_error_local_network">No access to the home network</string>
+    <string name="download_error_server_denied">Server refused the login, check it on the phone</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Storage &amp; downloads</string>

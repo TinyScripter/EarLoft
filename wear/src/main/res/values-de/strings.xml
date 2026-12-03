@@ -113,6 +113,7 @@
     <string name="download_error_storage_full">Der Speicher der Uhr ist voll</string>
     <string name="download_error_phone_unreachable">Telefon nicht erreichbar</string>
     <string name="download_error_local_network">Kein Zugriff aufs Heimnetz</string>
+    <string name="download_error_server_denied">Server lehnt die Anmeldung ab, am Telefon prüfen</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Speicher &amp; Downloads</string>

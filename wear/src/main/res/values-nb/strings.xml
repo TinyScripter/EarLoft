@@ -115,6 +115,7 @@
     <string name="download_error_storage_full">Lagringsplassen på klokken er full</string>
     <string name="download_error_phone_unreachable">Telefonen kan ikke nås</string>
     <string name="download_error_local_network">Ingen tilgang til hjemmenettverket</string>
+    <string name="download_error_server_denied">Serveren avviste påloggingen, sjekk den på telefonen</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Lagring og nedlastinger</string>

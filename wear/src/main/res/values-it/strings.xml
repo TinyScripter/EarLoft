@@ -121,6 +121,7 @@
     <string name="download_error_storage_full">Lo spazio dell’orologio è esaurito</string>
     <string name="download_error_phone_unreachable">Telefono non raggiungibile</string>
     <string name="download_error_local_network">Nessun accesso alla rete domestica</string>
+    <string name="download_error_server_denied">Il server ha rifiutato l’accesso, controllalo sul telefono</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Spazio e download</string>

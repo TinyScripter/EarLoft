@@ -127,6 +127,7 @@
     <string name="download_error_storage_full">Pamięć zegarka jest pełna</string>
     <string name="download_error_phone_unreachable">Telefon nieosiągalny</string>
     <string name="download_error_local_network">Brak dostępu do sieci domowej</string>
+    <string name="download_error_server_denied">Serwer odrzucił logowanie, sprawdź je w telefonie</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Pamięć i pobieranie</string>

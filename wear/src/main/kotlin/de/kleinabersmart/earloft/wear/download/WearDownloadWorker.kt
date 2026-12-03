@@ -34,6 +34,7 @@ import de.kleinabersmart.earloft.core.download.DownloadProfile
 import de.kleinabersmart.earloft.core.download.DownloadStorage
 import de.kleinabersmart.earloft.core.download.EpisodeStorage
 import de.kleinabersmart.earloft.core.download.ProgressThrottle
+import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.model.isArdSoundsBook
 import de.kleinabersmart.earloft.core.wearsync.WearBookFile
@@ -219,7 +220,7 @@ class WearDownloadWorker internal constructor(
                             downloadDao.requeue(uid)
                             return retryLater()
                         }
-                        if (!viaPhone(next, serverFailed = true)) return waitForPhone()
+                        if (!viaPhone(next, serverFailed = true, denied = outcome.isAuthRejection)) return waitForPhone()
                     }
                     is DownloadOutcome.Failed -> {
                         Log.w(TAG, "Download $uid failed: ${outcome.reason}")
@@ -231,7 +232,7 @@ class WearDownloadWorker internal constructor(
                             // The reason is in the log; the display gets no internal text, but what happens now. The
                             // server was reachable but did not deliver the file (Review V16).
                             state.setLastError(WearDownloadError.SERVER_REFUSED_VIA_PHONE)
-                            if (!viaPhone(next, serverFailed = true)) return waitForPhone()
+                            if (!viaPhone(next, serverFailed = true, denied = outcome.failure == DownloadFailure.DENIED)) return waitForPhone()
                         }
                     }
                     DownloadOutcome.Done -> {
@@ -272,12 +273,12 @@ class WearDownloadWorker internal constructor(
                             podcastDao.requeueDownload(track.bookId)
                             return retryLater()
                         }
-                        if (!episodeViaPhone(track)) return waitForPhone()
+                        if (!episodeViaPhone(track, denied = outcome.isAuthRejection)) return waitForPhone()
                     }
                     is DownloadOutcome.Failed -> {
                         // Address gone, no audio file or similar: maybe the phone has downloaded it.
                         Log.w(TAG, "Episode ${track.bookId} failed: ${outcome.reason}")
-                        if (!episodeViaPhone(track)) return waitForPhone()
+                        if (!episodeViaPhone(track, denied = outcome.failure == DownloadFailure.DENIED)) return waitForPhone()
                     }
                     DownloadOutcome.Done -> {
                         state.clearServerFailures(key)
@@ -332,12 +333,12 @@ class WearDownloadWorker internal constructor(
                         // New key on the phone: the answer replaces it before the next attempt.
                         if (outcome.isAuthRejection) edges.requestCredentials(listOf(book.serverId))
                         if (failures < WatchState.SERVER_ATTEMPTS) return retryLater()
-                        if (!bookViaPhone(track)) return waitForPhone()
+                        if (!bookViaPhone(track, denied = outcome.isAuthRejection)) return waitForPhone()
                     }
                     is DownloadOutcome.Failed -> {
                         // File gone, key refused or similar: maybe the phone has downloaded the book.
                         Log.w(TAG, "Book ${track.bookId} failed: ${outcome.reason}")
-                        if (!bookViaPhone(track)) return waitForPhone()
+                        if (!bookViaPhone(track, denied = outcome.failure == DownloadFailure.DENIED)) return waitForPhone()
                     }
                     DownloadOutcome.Done -> {
                         state.clearServerFailures(key)
@@ -473,9 +474,10 @@ class WearDownloadWorker internal constructor(
 
     /**
      * Fetches an episode via the phone. @return `false` if the phone was unreachable; the episode then keeps waiting.
-     * If the phone has no file, the episode stays failed (new attempt when the phone adds it to the manifest again).
+     * If the phone has no file, the episode stays failed (new attempt when the phone adds it to the manifest again). [denied]: the
+     * server refused the login or access before; with no copy on the phone either, that is what the watch tells (A3).
      */
-    private suspend fun episodeViaPhone(track: BookTrackEntity): Boolean {
+    private suspend fun episodeViaPhone(track: BookTrackEntity, denied: Boolean = false): Boolean {
         releaseWifi()
         return when (val outcome = downloadSpoken(track) { onProgress -> edges.episodeFromPhone(track, onProgress) }) {
             DownloadOutcome.Done -> {
@@ -487,6 +489,7 @@ class WearDownloadWorker internal constructor(
             is DownloadOutcome.Failed -> {
                 state.clearPhoneUnreachable()
                 Log.w(TAG, "Episode ${track.bookId} not loaded from the phone: ${outcome.reason}")
+                if (denied) state.setLastError(WearDownloadError.SERVER_DENIED)
                 true
             }
             is DownloadOutcome.NoSpace -> {
@@ -506,7 +509,7 @@ class WearDownloadWorker internal constructor(
     }
 
     /** Like [episodeViaPhone] for a book file. */
-    private suspend fun bookViaPhone(track: BookTrackEntity): Boolean {
+    private suspend fun bookViaPhone(track: BookTrackEntity, denied: Boolean = false): Boolean {
         releaseWifi()
         return when (val outcome = downloadSpoken(track) { onProgress -> edges.bookTrackFromPhone(track, onProgress) }) {
             DownloadOutcome.Done -> {
@@ -518,6 +521,7 @@ class WearDownloadWorker internal constructor(
             is DownloadOutcome.Failed -> {
                 state.clearPhoneUnreachable()
                 Log.w(TAG, "Book ${track.bookId} file ${track.trackIndex} not loaded from the phone: ${outcome.reason}")
+                if (denied) state.setLastError(WearDownloadError.SERVER_DENIED)
                 true
             }
             is DownloadOutcome.NoSpace -> {
@@ -682,10 +686,11 @@ class WearDownloadWorker internal constructor(
 
     /**
      * Fetches [download] in its original form from the phone (Wear concept 8.4). [serverFailed]: the server did not manage it
-     * (otherwise only the phone has it); this determines the error text if the phone has nothing either.
+     * (otherwise only the phone has it); this determines the error text if the phone has nothing either, as does [denied] (the server
+     * refused the login or access: the credentials need a look, A3).
      * @return `false` if the phone was unreachable; the entry then keeps waiting.
      */
-    private suspend fun viaPhone(download: DownloadEntity, serverFailed: Boolean): Boolean {
+    private suspend fun viaPhone(download: DownloadEntity, serverFailed: Boolean, denied: Boolean = false): Boolean {
         releaseWifi()
         val uid = download.sourceUid
         if (serverFailed && !originalFits(uid)) {
@@ -716,6 +721,7 @@ class WearDownloadWorker internal constructor(
                 state.clearPhoneUnreachable()
                 Log.w(TAG, "$uid not loaded from the phone: ${outcome.reason}")
                 when {
+                    serverFailed && denied -> state.setLastError(WearDownloadError.SERVER_DENIED)
                     serverFailed -> state.setLastError(WearDownloadError.SERVER_NO_PHONE_COPY)
                     else -> state.setLastError(WearDownloadError.PHONE_NO_COPY)
                 }
