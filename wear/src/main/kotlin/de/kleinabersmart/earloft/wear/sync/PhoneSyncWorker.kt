@@ -19,15 +19,21 @@ import java.util.concurrent.TimeUnit
  * Applies server and manifest from the phone ([PhoneLibrarySync]). As a worker because the
  * `WatchListenerService` only runs briefly and a large manifest takes longer.
  */
-class PhoneSyncWorker(
+class PhoneSyncWorker internal constructor(
     context: Context,
     params: WorkerParameters,
+    /** [PhoneLibrarySync.sync]; `null` = the app's. */
+    private val syncOverride: (suspend () -> Boolean)?,
 ) : CoroutineWorker(context, params) {
 
+    constructor(context: Context, params: WorkerParameters) : this(context, params, syncOverride = null)
+
+    private suspend fun sync(): Boolean = syncOverride?.invoke()
+        ?: EntryPointAccessors.fromApplication(applicationContext, PhoneSyncEntryPoint::class.java).phoneLibrarySync().sync()
+
     override suspend fun doWork(): Result {
-        val entryPoint = EntryPointAccessors.fromApplication(applicationContext, PhoneSyncEntryPoint::class.java)
         return try {
-            if (entryPoint.phoneLibrarySync().sync()) {
+            if (sync()) {
                 Result.success()
             } else if (runAttemptCount >= MAX_ATTEMPTS) {
                 // Without a new change on the phone nothing would apply it until the process restarts: again later (review6 X81).
@@ -90,9 +96,9 @@ class PhoneSyncWorker(
             )
         }
 
-        private const val LATER_WORK_NAME = "phone-sync-later"
-        private const val LATER_DELAY_MINUTES = 15L
-        private const val KEY_LATER_ROUND = "later_round"
+        internal const val LATER_WORK_NAME = "phone-sync-later"
+        internal const val LATER_DELAY_MINUTES = 15L
+        internal const val KEY_LATER_ROUND = "later_round"
 
         /** About two hours; after that the next change or start of the app applies it. */
         private const val MAX_LATER_ROUNDS = 8
