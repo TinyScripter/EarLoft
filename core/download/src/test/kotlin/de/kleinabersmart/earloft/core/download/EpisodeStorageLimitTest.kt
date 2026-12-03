@@ -85,6 +85,20 @@ class EpisodeStorageLimitTest {
     }
 
     @Test
+    fun `played episodes stay if deleting them would not make the download fit`() = runTest {
+        val played = downloaded(size = 100, finishedDaysAgo = 9)
+        downloaded(size = 850)
+        val next = queued(automatic = true)
+
+        // 850 + 300 > 1000 even without the played episode.
+        assertFalse(limit.admit(next, automatic = true, bytes = 300))
+
+        assertEquals(emptyList<Long>(), removed)
+        assertEquals(TrackDownload.DONE, state(played))
+        assertEquals(TrackDownload.NONE, state(next))
+    }
+
+    @Test
     fun `without a size an automatic download starts only while there is room left`() = runTest {
         downloaded(size = 1_000)
         val next = queued(automatic = true)

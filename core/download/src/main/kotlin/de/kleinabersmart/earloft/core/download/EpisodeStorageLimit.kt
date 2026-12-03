@@ -32,7 +32,8 @@ internal class EpisodeStorageLimit(
 
     /**
      * Whether the episode may download [bytes] more (`null`: size not known yet, the download may start while there is
-     * room left). Makes room by deleting played episodes first. A refused automatic download is no longer queued.
+     * room left). Makes room by deleting played episodes first, but only if the download fits afterwards: a refused one
+     * costs no files. A refused automatic download is no longer queued.
      */
     suspend fun admit(bookId: Long, automatic: Boolean, bytes: Long?): Boolean = lock.withLock {
         val limit = limitBytes()
@@ -42,9 +43,12 @@ internal class EpisodeStorageLimit(
         }
         val others = claims.filterKeys { it != bookId }.values.sum()
         val needed = bytes ?: 0
-        val used = makeRoom(target = limit - others - needed)
-        val fits = if (bytes == null) used + others < limit else used + others + needed <= limit
+        val used = dao.episodeDownloadBytes()
+        val removable = heardOverLimit(used, target = limit - others - needed)
+        val after = used - removable.sumOf { it.sizeBytes }
+        val fits = if (bytes == null) after + others < limit else after + others + needed <= limit
         if (fits) {
+            removable.forEach { remove(it.bookId) }
             claims[bookId] = needed
         } else {
             claims -= bookId
@@ -61,23 +65,17 @@ internal class EpisodeStorageLimit(
         val limit = limitBytes() ?: return@withLock 0
         val before = dao.episodeDownloadBytes()
         val target = limit - claims.values.sum()
-        if (before <= target) return@withLock 0
-        removeHeard(before, target)
+        heardOverLimit(before, target).onEach { remove(it.bookId) }.size
     }
 
-    /** @return the size of the downloaded episodes afterwards. */
-    private suspend fun makeRoom(target: Long): Long {
-        val used = dao.episodeDownloadBytes()
-        if (used <= target) return used
-        removeHeard(used, target)
-        return dao.episodeDownloadBytes()
-    }
-
-    private suspend fun removeHeard(used: Long, target: Long): Int {
+    /** The played episodes whose downloads would go to get from [used] down to [target] bytes; nothing is deleted yet. */
+    private suspend fun heardOverLimit(used: Long, target: Long): List<HeardDownload> {
+        if (used <= target) return emptyList()
         val loaded = loadedBookId()
         val heard = dao.observeFinishedDownloads().first()
             .filter { it.bookId != loaded }
             .map { HeardDownload(it.bookId, it.finishedAt, it.filePath?.let(::File)?.lastModified() ?: 0L, it.fileSize) }
-        return heardDownloadsOverLimit(heard, used, target, now()).onEach { remove(it) }.size
+        val ids = heardDownloadsOverLimit(heard, used, target, now()).toSet()
+        return heard.filter { it.bookId in ids }
     }
 }
