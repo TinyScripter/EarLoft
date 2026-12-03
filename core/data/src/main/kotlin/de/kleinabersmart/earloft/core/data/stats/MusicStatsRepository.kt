@@ -77,17 +77,18 @@ class MusicStatsRepository @Inject constructor(private val libraryDao: LibraryDa
 
     /**
      * The review of [year] (concept 8 "Music statistics", year review), from the same plays as [musicStats]; `null` if
-     * nothing was played in that year. Read once: the page shows a finished picture, not a live count.
+     * nothing was played in that year. Read once: the page shows a finished picture, not a live count. Off the main thread as a
+     * whole: the filters go over every play of the history.
      */
     suspend fun yearReview(
         year: Int,
         zone: ZoneId = ZoneId.systemDefault(),
         today: LocalDate = LocalDate.now(zone),
-    ): MusicYearReview? {
+    ): MusicYearReview? = withContext(Dispatchers.Default) {
         val (fromMs, toMs) = millisOf(year, zone)
         val plays = libraryDao.observeMusicPlays().first()
         val inYear = plays.filter { it.playedAt in fromMs until toMs }
-        if (inYear.isEmpty()) return null
+        if (inYear.isEmpty()) return@withContext null
         val artists = libraryDao.observeTopArtists(fromMs, toMs, ALL).first()
         val songs = libraryDao.observeTopSongs(fromMs, toMs, ALL).first()
         val albums = libraryDao.observeTopAlbums(fromMs, toMs, REVIEW_TOP).first()
@@ -95,7 +96,7 @@ class MusicStatsRepository @Inject constructor(private val libraryDao: LibraryDa
         val newArtistIds = libraryDao.getArtistFirstPlays(Long.MIN_VALUE, Long.MAX_VALUE)
             .filter { it.firstPlayedAt in fromMs until toMs }
             .mapTo(HashSet()) { it.artistId }
-        return withContext(Dispatchers.Default) {
+        run {
             val (previousFromMs, previousToMs) = millisOf(year - 1, zone)
             val firstPlayOfAlbum = plays.groupBy { it.albumId }.mapValues { (_, rows) -> rows.minOf { it.playedAt } }
             val first = inYear.minBy { it.playedAt }
