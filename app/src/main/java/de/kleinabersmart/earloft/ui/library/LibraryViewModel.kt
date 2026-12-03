@@ -46,7 +46,7 @@ enum class FavoritesChip { ALBUMS, GENRES, ARTISTS, SONGS }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class LibraryViewModel @Inject constructor(
+class LibraryViewModel internal constructor(
     private val libraryRepository: LibraryRepository,
     serverRepository: ServerRepository,
     private val librarySettings: LibrarySettings,
@@ -55,7 +55,25 @@ class LibraryViewModel @Inject constructor(
     private val favoritesRepository: FavoritesRepository,
     private val albumColorRepository: AlbumColorRepository,
     private val savedStateHandle: SavedStateHandle,
+    /** [FavoritesRepository.favoriteAlbumIds]. */
+    favoriteAlbumIdsSource: Flow<Set<Long>>,
+    /** [FavoritesRepository.favoriteArtistIds]. */
+    favoriteArtistIdsSource: Flow<Set<Long>>,
 ) : ViewModel(), SongActions {
+
+    @Inject constructor(
+        libraryRepository: LibraryRepository,
+        serverRepository: ServerRepository,
+        librarySettings: LibrarySettings,
+        playlistRepository: PlaylistRepository,
+        playbackConnection: PlaybackConnection,
+        favoritesRepository: FavoritesRepository,
+        albumColorRepository: AlbumColorRepository,
+        savedStateHandle: SavedStateHandle,
+    ) : this(
+        libraryRepository, serverRepository, librarySettings, playlistRepository, playbackConnection, favoritesRepository,
+        albumColorRepository, savedStateHandle, favoritesRepository.favoriteAlbumIds(), favoritesRepository.favoriteArtistIds(),
+    )
 
     val albumSort: StateFlow<AlbumSort> = librarySettings.albumSort.stateInViewModel(AlbumSort.TITLE)
     val artistSort: StateFlow<ArtistSort> = librarySettings.artistSort.stateInViewModel(ArtistSort.NAME)
@@ -94,9 +112,9 @@ class LibraryViewModel @Inject constructor(
      * filtering against an empty set first flashed "No matches", and crate, carousel and grid lost their place (review5 P59).
      */
     private val loadedFavoriteAlbumIds: StateFlow<Set<Long>?> =
-        favoritesRepository.favoriteAlbumIds().map<Set<Long>, Set<Long>?> { it }.stateInViewModel(null)
+        favoriteAlbumIdsSource.map<Set<Long>, Set<Long>?> { it }.stateInViewModel(null)
     private val loadedFavoriteArtistIds: StateFlow<Set<Long>?> =
-        favoritesRepository.favoriteArtistIds().map<Set<Long>, Set<Long>?> { it }.stateInViewModel(null)
+        favoriteArtistIdsSource.map<Set<Long>, Set<Long>?> { it }.stateInViewModel(null)
     val favoriteAlbumIds: StateFlow<Set<Long>> = loadedFavoriteAlbumIds.map { it.orEmpty() }.stateInViewModel(emptySet())
     val favoriteArtistIds: StateFlow<Set<Long>> = loadedFavoriteArtistIds.map { it.orEmpty() }.stateInViewModel(emptySet())
 
