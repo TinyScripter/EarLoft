@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.wear.ui
 
 import de.kleinabersmart.earloft.core.playback.MixStart
+import de.kleinabersmart.earloft.core.wearsync.Reply
 import de.kleinabersmart.earloft.core.wearsync.WearCodec
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteAction
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteCommand
@@ -8,6 +9,7 @@ import de.kleinabersmart.earloft.core.wearsync.WearRemoteCommandResult
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteOutcome
 import de.kleinabersmart.earloft.wear.R
 import de.kleinabersmart.earloft.wear.sync.CommandAnswer
+import de.kleinabersmart.earloft.wear.sync.commandAnswerOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -43,6 +45,16 @@ class PhoneCommandAnswerTest {
         assertEquals(MixStart.NotStarted, phoneMixStartOf(answered(WearRemoteOutcome.NOT_STARTED)))
         assertEquals(MixStart.Failed, phoneMixStartOf(CommandAnswer.NotSent))
         assertNull(phoneMixStartOf(CommandAnswer.NoAnswer))
+    }
+
+    @Test
+    fun `a command that never left the watch counts as not sent, not as unanswered`() {
+        val result = WearRemoteCommandResult("r", WearRemoteOutcome.DONE)
+
+        assertEquals(CommandAnswer.NotSent, commandAnswerOf(Reply.NotSent) { result })
+        assertEquals(CommandAnswer.NoAnswer, commandAnswerOf(Reply.NoReply) { result })
+        assertEquals(CommandAnswer.Answered(result), commandAnswerOf(Reply.Received(ByteArray(0))) { result })
+        assertEquals(CommandAnswer.NoAnswer, commandAnswerOf(Reply.Received(ByteArray(0))) { null })
     }
 
     @Test

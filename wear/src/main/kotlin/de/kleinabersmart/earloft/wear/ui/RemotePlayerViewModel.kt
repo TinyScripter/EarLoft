@@ -258,7 +258,8 @@ class RemotePlayerViewModel @Inject constructor(
         when (it) {
             CommandAnswer.NotSent -> onSendFailed()
             is CommandAnswer.Answered -> recheckIfAway()
-            CommandAnswer.NoAnswer -> Unit
+            // The phone may be gone: its status is checked again, the notice shows if so.
+            CommandAnswer.NoAnswer -> phoneConnection.refresh()
         }
     }
 

@@ -160,15 +160,36 @@ suspend fun MessageClient.sendAndAwait(
     responsePath: String,
     timeoutMs: Long,
     accept: (ByteArray) -> Boolean,
-): ByteArray? {
+): ByteArray? = (sendAndAwaitReply(nodeId, path, payload, responsePath, timeoutMs, accept) as? Reply.Received)?.bytes
+
+/** What came of [sendAndAwaitReply]. */
+sealed interface Reply {
+    /** The message didn't go out (no connection to [nodeId] any more, or the Data Layer failed). */
+    data object NotSent : Reply
+
+    /** Sent, but no matching answer in time. */
+    data object NoReply : Reply
+
+    class Received(val bytes: ByteArray) : Reply
+}
+
+/** Like [sendAndAwait], telling a message that didn't go out apart from one that got no answer. */
+suspend fun MessageClient.sendAndAwaitReply(
+    nodeId: String,
+    path: String,
+    payload: ByteArray,
+    responsePath: String,
+    timeoutMs: Long,
+    accept: (ByteArray) -> Boolean,
+): Reply {
     val response = CompletableDeferred<ByteArray>()
     val listener = MessageClient.OnMessageReceivedListener { event ->
         if (event.path == responsePath && accept(event.data)) response.complete(event.data)
     }
-    runCatchingApi("Await response $responsePath") { addListener(listener).await(); Unit } ?: return null
+    runCatchingApi("Await response $responsePath") { addListener(listener).await(); Unit } ?: return Reply.NotSent
     try {
-        if (!sendPayload(nodeId, path, payload)) return null
-        return withTimeoutOrNull(timeoutMs) { response.await() }
+        if (!sendPayload(nodeId, path, payload)) return Reply.NotSent
+        return withTimeoutOrNull(timeoutMs) { response.await() }?.let { Reply.Received(it) } ?: Reply.NoReply
     } finally {
         removeListener(listener)
     }

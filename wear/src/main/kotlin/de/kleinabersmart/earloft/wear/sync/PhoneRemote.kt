@@ -23,8 +23,10 @@ import de.kleinabersmart.earloft.core.wearsync.WearRemoteTracksRequest
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteTracksResult
 import de.kleinabersmart.earloft.core.wearsync.assetPayloadsAt
 import de.kleinabersmart.earloft.core.wearsync.changesAt
+import de.kleinabersmart.earloft.core.wearsync.Reply
 import de.kleinabersmart.earloft.core.wearsync.payloadsAt
 import de.kleinabersmart.earloft.core.wearsync.sendAndAwait
+import de.kleinabersmart.earloft.core.wearsync.sendAndAwaitReply
 import de.kleinabersmart.earloft.core.wearsync.sendPayload
 import java.util.UUID
 import javax.inject.Inject
@@ -140,16 +142,15 @@ class PhoneRemote @Inject constructor(
     suspend fun ask(action: WearRemoteAction): CommandAnswer {
         val nodeId = phoneConnection.connectedPhoneNodeId() ?: return CommandAnswer.NotSent
         val requestId = UUID.randomUUID().toString()
-        val answer = messageClient.sendAndAwait(
+        val reply = messageClient.sendAndAwaitReply(
             nodeId = nodeId,
             path = WearPaths.REMOTE_COMMAND,
             payload = WearCodec.encode(WearRemoteCommand(action, requestId = requestId)),
             responsePath = WearPaths.REMOTE_COMMAND_RESULT,
             timeoutMs = COMMAND_TIMEOUT_MS,
         ) { decodeCommandResult(it)?.requestId == requestId }
-        return answer?.let(::decodeCommandResult)?.let { CommandAnswer.Answered(it) } ?: run {
-            Log.w(TAG, "No answer to $action")
-            CommandAnswer.NoAnswer
+        return commandAnswerOf(reply, ::decodeCommandResult).also {
+            if (it == CommandAnswer.NoAnswer) Log.w(TAG, "No answer to $action")
         }
     }
 
@@ -241,6 +242,16 @@ class PhoneRemote @Inject constructor(
         /** A mix waits up to 1.2 s for the server's suggestions; a bookmark is stored at once. */
         const val COMMAND_TIMEOUT_MS = 5_000L
     }
+}
+
+/**
+ * The watch's reading of the [reply] to a command: a message that never left the watch (the phone dropped out within the node
+ * cache) is "not sent", not "no answer", which reads as "maybe done" (review6 9.19 recheck).
+ */
+internal fun commandAnswerOf(reply: Reply, decode: (ByteArray) -> WearRemoteCommandResult?): CommandAnswer = when (reply) {
+    Reply.NotSent -> CommandAnswer.NotSent
+    Reply.NoReply -> CommandAnswer.NoAnswer
+    is Reply.Received -> decode(reply.bytes)?.let { CommandAnswer.Answered(it) } ?: CommandAnswer.NoAnswer
 }
 
 /** What came of a command sent with [PhoneRemote.ask]. */
