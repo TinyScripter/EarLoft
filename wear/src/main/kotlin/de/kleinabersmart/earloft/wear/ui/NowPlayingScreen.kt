@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -83,6 +85,7 @@ import androidx.media3.common.Player
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.IconButton
 import androidx.wear.compose.material3.IconButtonDefaults
+import androidx.wear.compose.material3.LocalContentColor
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
@@ -537,7 +540,7 @@ private fun NowPlayingContent(
 }
 
 /** A small button below play/pause; [sleepTimer] marks the one that can show the timer's remaining minutes. */
-private data class SmallButton(
+internal data class SmallButton(
     val iconRes: Int,
     val descriptionRes: Int,
     val onClick: () -> Unit,
@@ -552,7 +555,7 @@ private data class SmallButton(
  * the buttons; where there is no room for them inside the ring, the sleep timer button shows the number instead of its icon.
  */
 @Composable
-private fun SecondaryButtons(buttons: List<SmallButton>, sleepTimerMinutes: Int?, modifier: Modifier = Modifier) {
+internal fun SecondaryButtons(buttons: List<SmallButton>, sleepTimerMinutes: Int?, modifier: Modifier = Modifier) {
     val screen = LocalWindowInfo.current.containerSize
     val density = LocalDensity.current
     val badge = sleepTimerMinutes?.let { stringResource(R.string.sleep_timer_badge, it) }
@@ -600,7 +603,8 @@ private fun SecondaryButtons(buttons: List<SmallButton>, sleepTimerMinutes: Int?
                 )
             }
             if (badgeBelow) {
-                Text(badge, style = badgeStyle, color = MaterialTheme.colorScheme.primary)
+                // The sleep timer button already says it (stateText); TalkBack read the minutes twice (review6 9.19 R15).
+                Text(badge, style = badgeStyle, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clearAndSetSemantics {})
             }
         },
         modifier = modifier,
@@ -608,14 +612,18 @@ private fun SecondaryButtons(buttons: List<SmallButton>, sleepTimerMinutes: Int?
         val placeables = measurables.map { it.measure(Constraints()) }
         val centerX = constraints.maxWidth / 2f
         val centerY = constraints.maxHeight / 2f
+        // Relative: in right-to-left languages the buttons are mirrored like a row would be (review6 9.19 R15).
         layout(constraints.maxWidth, constraints.maxHeight) {
             placement.centers.forEachIndexed { index, center ->
                 val placeable = placeables[index]
-                placeable.place((centerX + center.x - placeable.width / 2f).roundToInt(), (centerY + center.y - placeable.height / 2f).roundToInt())
+                placeable.placeRelative(
+                    (centerX + center.x - placeable.width / 2f).roundToInt(),
+                    (centerY + center.y - placeable.height / 2f).roundToInt(),
+                )
             }
             if (badgeBelow) {
                 val placeable = placeables.last()
-                placeable.place((centerX - placeable.width / 2f).roundToInt(), (centerY + placement.badgeTop).roundToInt())
+                placeable.placeRelative((centerX - placeable.width / 2f).roundToInt(), (centerY + placement.badgeTop).roundToInt())
             }
         }
     }
@@ -854,6 +862,10 @@ private fun PositionIndicator(positionMs: () -> Long, durationMs: Long, modifier
 private val VOLUME_BAR_WIDTH = 110.dp
 private val VOLUME_BAR_HEIGHT = 8.dp
 
+/** The sleep timer minutes in place of the icon: a little room to the edge, never smaller than this. */
+private val NUMBER_PADDING = 2.dp
+private val NUMBER_MIN_FONT = 8.sp
+
 /** [active]: filled in the accent color, otherwise muted on the cover. */
 @Composable
 private fun ControlButton(
@@ -876,12 +888,15 @@ private fun ControlButton(
         colors = if (active) IconButtonDefaults.filledIconButtonColors() else IconButtonDefaults.filledTonalIconButtonColors(),
     ) {
         if (number != null) {
-            Text(
+            val style = MaterialTheme.typography.titleSmall
+            BasicText(
                 number.toString(),
                 // Read as the button's name; the minutes come with the state description.
-                modifier = Modifier.clearAndSetSemantics { contentDescription = description },
-                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(horizontal = NUMBER_PADDING).clearAndSetSemantics { contentDescription = description },
+                style = style.copy(color = LocalContentColor.current, textAlign = TextAlign.Center),
                 maxLines = 1,
+                // Three digits (up to SleepTimer.MAX_MINUTES) in a button of 32 dp were cut off (review6 9.19 R15).
+                autoSize = TextAutoSize.StepBased(minFontSize = NUMBER_MIN_FONT, maxFontSize = style.fontSize),
             )
         } else {
             Icon(
