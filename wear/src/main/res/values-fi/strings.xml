@@ -29,8 +29,8 @@
     <string name="list_artists">Artistit</string>
     <string name="list_favorites">Suosikit</string>
     <string name="list_songs">Kappaleet</string>
-    <string name="list_favorite_albums">Suosikkialbumit</string>
-    <string name="list_favorite_artists">Suosikkiartistit</string>
+    <string name="list_favorite_albums">Suosikki­albumit</string>
+    <string name="list_favorite_artists">Suosikki­artistit</string>
     <string name="list_playlists">Soittolistat</string>
     <string name="list_empty_watch">Kellossa ei ole vielä mitään. Valitse jotain puhelimessa tai alempaa kohdasta ”Puhelin”.</string>
     <string name="removal_held_text">Puhelin poisti sen, mitä tässä kellossa on. Se pysyy täällä huomiseen, ellet poista sitä nyt.</string>
