@@ -11,7 +11,7 @@ class QueueReserveTest {
     fun `removeIf drops only the matching items on both sides`() {
         val reserve = QueueReserve<Int>().apply { reset(before = listOf(1, 2, 3), after = listOf(7, 8, 9)) }
 
-        reserve.removeIf { it % 2 == 0 }
+        reserve.removeIf(window = listOf(50)) { it % 2 == 0 }
 
         assertEquals(listOf(1, 3, 50, 7, 9) to 2, reserve.complete(listOf(50), 0))
     }
@@ -118,9 +118,23 @@ class QueueReserveTest {
         val reserve = QueueReserve<Int>().apply { reset(before = listOf(1, 2), after = emptyList()) }
         assertTrue(reserve.nextRound())
 
-        reserve.removeIf { it == 1 }
+        reserve.removeIf(window = listOf(3, 4)) { it == 1 }
 
         assertEquals(listOf(2, 3, 4) to 1, reserve.complete(listOf(3, 4), windowIndex = 0))
+    }
+
+    @Test
+    fun `complete turns the list back when the first title was removed after the next round was handed over`() {
+        // List 0..5 with "repeat all": 0 and 1 start the second round and are on the receiver already, 2 and 3 were played since.
+        val reserve = QueueReserve<Int>().apply { reset(before = listOf(0, 1), after = emptyList()) }
+        assertTrue(reserve.nextRound())
+        assertEquals(listOf(0, 1), reserve.take(2))
+        reserve.keepBefore(listOf(2, 3))
+
+        // Song 0 is deleted on the server: it leaves the receiver's window, which the reserve never held.
+        reserve.removeIf(window = listOf(4, 5, 0, 1)) { it == 0 }
+
+        assertEquals(listOf(1, 2, 3, 4, 5) to 3, reserve.complete(listOf(4, 5, 1), windowIndex = 0))
     }
 
     @Test

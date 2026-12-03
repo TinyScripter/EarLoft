@@ -71,13 +71,17 @@ class QueueReserve<T>(private val keyOf: (T) -> Any? = { it }) {
     }
 
     /**
-     * Drops the titles [matches] selects (e.g. songs that no longer exist) from both sides; the rest keeps its order. Titles that
-     * [nextRound] moved behind the others (the end of [after]) no longer count for the rotation (review4 rest, A3).
+     * Drops the titles [matches] selects (e.g. songs that no longer exist) from both sides; the rest keeps its order. [window] is
+     * what the player held before it dropped them: titles that [nextRound] moved behind the others (the end of the whole list, by
+     * then mostly handed over to the player) no longer count for the rotation (review4 rest, A3).
      */
-    fun removeIf(matches: (T) -> Boolean) {
+    fun removeIf(window: List<T>, matches: (T) -> Boolean) {
         if (rotated) {
-            val moved = after.takeLast(minOf(rotatedBy, after.size))
-            rotatedBy = (rotatedBy - moved.count(matches)).coerceAtLeast(0)
+            val all = before + window + after
+            if (all.isNotEmpty()) {
+                val moved = all.takeLast(rotatedBy % all.size)
+                rotatedBy = rotatedBy % all.size - moved.count(matches)
+            }
         }
         before = before.filterNot(matches)
         after.removeAll(matches)

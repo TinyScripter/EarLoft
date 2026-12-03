@@ -182,8 +182,10 @@ internal class CastSessionPlayerFactory @Inject constructor(
         if (player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE) MAX_REMOTE_QUEUE else Int.MAX_VALUE
 
     override fun removeMissing(isMissing: (MediaItem) -> Boolean, removeFromPlayer: () -> Unit) {
+        // The window before the removal: the rotation of the reserve counts the removed titles in it too.
+        val window = castPlayer?.let { player -> List(player.mediaItemCount, player::getMediaItemAt) }.orEmpty()
         sessionPlayer?.withoutClearing(removeFromPlayer) ?: removeFromPlayer()
-        reserve.removeIf(isMissing)
+        reserve.removeIf(window, isMissing)
         heldBackListener?.invoke()
     }
 
