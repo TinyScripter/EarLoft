@@ -97,6 +97,7 @@
     <string name="player_mix_empty">Nada adecuado en el reloj</string>
     <plurals name="player_mix_queued">
         <item quantity="one">Sigue un mix de %1$d canción</item>
+        <item quantity="many">Sigue un mix de %1$d canciones</item>
         <item quantity="other">Sigue un mix de %1$d canciones</item>
     </plurals>
     <string name="player_more">Más</string>

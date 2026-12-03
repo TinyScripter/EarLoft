@@ -97,6 +97,7 @@
     <string name="player_mix_empty">Niente di adatto sull’orologio</string>
     <plurals name="player_mix_queued">
         <item quantity="one">Mix di %1$d brano in arrivo</item>
+        <item quantity="many">Mix di %1$d brani in arrivo</item>
         <item quantity="other">Mix di %1$d brani in arrivo</item>
     </plurals>
     <string name="player_more">Altro</string>
