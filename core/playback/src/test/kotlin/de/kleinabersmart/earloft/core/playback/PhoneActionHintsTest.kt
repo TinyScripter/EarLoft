@@ -12,6 +12,7 @@ import de.kleinabersmart.earloft.core.model.SpokenMode.PODCASTS
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -96,6 +97,19 @@ class PhoneActionHintsTest {
         assertFalse(isHomeNetworkBlocked(listOf("http://192.168.0.140:8096/stream"), permissionMissing = true, vpnActive = true))
         assertFalse(isHomeNetworkBlocked(listOf("http://192.168.0.140:8096/stream"), permissionMissing = false, vpnActive = false))
         assertFalse(isHomeNetworkBlocked(emptyList(), permissionMissing = true, vpnActive = false))
+    }
+
+    @Test
+    fun `a home network hint goes once a VPN carries the traffic or the permission is granted, with or without a book`() = runBlocking {
+        // review5 P12: the hint from onSpokenNotPlayable stood until the car browsed again.
+        val blockedBook: suspend () -> Boolean = { true }
+        val reachableBook: suspend () -> Boolean = { false }
+        assertTrue(isHomeNetworkStillBlocked(permissionMissing = true, vpnActive = false, bookBlocked = null))
+        assertTrue(isHomeNetworkStillBlocked(permissionMissing = true, vpnActive = false, bookBlocked = blockedBook))
+        assertFalse("VPN switched on", isHomeNetworkStillBlocked(permissionMissing = true, vpnActive = true, bookBlocked = null))
+        assertFalse("VPN switched on", isHomeNetworkStillBlocked(permissionMissing = true, vpnActive = true, bookBlocked = blockedBook))
+        assertFalse("granted", isHomeNetworkStillBlocked(permissionMissing = false, vpnActive = false, bookBlocked = blockedBook))
+        assertFalse("the book's server moved", isHomeNetworkStillBlocked(permissionMissing = true, vpnActive = false, bookBlocked = reachableBook))
     }
 
     @Test
