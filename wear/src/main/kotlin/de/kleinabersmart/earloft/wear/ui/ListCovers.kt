@@ -59,14 +59,29 @@ sealed interface CoverRef {
  * cancelled), it only asks for again after [PHONE_RETRY_MS].
  */
 @Singleton
-class ListCovers @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+class ListCovers internal constructor(
+    private val context: Context,
     private val coverFiles: CoverFiles,
-    private val bookCovers: BookCovers,
-    private val phoneFiles: PhoneFileFetcher,
-    private val phone: PhoneConnection,
-    private val removalGuard: RemovalGuard,
+    /** [BookCovers.thumbnail]. */
+    private val bookThumbnail: suspend (bookId: Long, px: Int) -> Bitmap?,
+    /** [PhoneFileFetcher.fetchThumbnail]. */
+    private val fetchThumbnail: suspend (WearThumbnailFile.Ref) -> ByteArray?,
+    /** [PhoneConnection.connectedPhoneNodeId]; `null` without a phone. */
+    private val phoneNodeId: suspend () -> String?,
+    /** [RemovalGuard.phoneDatabase]. */
+    private val currentPhoneDatabase: () -> String?,
 ) {
+    @Inject constructor(
+        @ApplicationContext context: Context,
+        coverFiles: CoverFiles,
+        bookCovers: BookCovers,
+        phoneFiles: PhoneFileFetcher,
+        phone: PhoneConnection,
+        removalGuard: RemovalGuard,
+    ) : this(
+        context, coverFiles, { id, px -> bookCovers.thumbnail(id, px) }, phoneFiles::fetchThumbnail, { phone.connectedPhoneNodeId() }, removalGuard::phoneDatabase,
+    )
+
     private val cache = LruCache<CoverRef, ImageBitmap>(CACHE_ENTRIES)
     private val phoneRequests = Semaphore(PHONE_PARALLEL)
     /** Images the phone did not deliver, with the timestamp (`elapsedRealtime`). */
@@ -74,7 +89,7 @@ class ListCovers @Inject constructor(
 
     /** The phone's database the images in memory belong to. */
     @Volatile
-    private var phoneDatabase: String? = removalGuard.phoneDatabase()
+    private var phoneDatabase: String? = currentPhoneDatabase()
 
     /** Is the image already in memory? Then the list shows it without a placeholder. */
     fun cached(ref: CoverRef): ImageBitmap? {
@@ -87,7 +102,7 @@ class ListCovers @Inject constructor(
         cache.get(ref)?.let { return it }
         val bitmap = when (ref) {
             is CoverRef.Album -> withContext(Dispatchers.IO) { coverFiles.readScaled(ref.albumId, THUMBNAIL_PX) }
-            is CoverRef.Book -> bookCovers.thumbnail(ref.bookId, THUMBNAIL_PX)
+            is CoverRef.Book -> bookThumbnail(ref.bookId, THUMBNAIL_PX)
             is CoverRef.Phone -> fromPhone(ref.thumbnail)
         } ?: return null
         return bitmap.asImageBitmap().also { cache.put(ref, it) }
@@ -109,8 +124,8 @@ class ListCovers @Inject constructor(
         val missedAt = phoneMissing[thumbnail]
         if (missedAt != null && SystemClock.elapsedRealtime() - missedAt < PHONE_RETRY_MS) return
         // Without a phone, do not remember anything as "missing": the image should come after connecting.
-        phone.connectedPhoneNodeId() ?: return
-        val bytes = phoneRequests.withPermit { phoneFiles.fetchThumbnail(thumbnail) }
+        phoneNodeId() ?: return
+        val bytes = phoneRequests.withPermit { fetchThumbnail(thumbnail) }
         if (bytes == null) {
             phoneMissing[thumbnail] = SystemClock.elapsedRealtime()
             return
@@ -127,7 +142,7 @@ class ListCovers @Inject constructor(
      * ([RemovalGuard.notePhoneDatabase]); the images in memory and what the old one did not deliver go as well (review6 XN15).
      */
     private fun forgetOldPhoneDatabase() {
-        val current = removalGuard.phoneDatabase()
+        val current = currentPhoneDatabase()
         if (current == phoneDatabase) return
         phoneDatabase = current
         cache.snapshot().keys.filterIsInstance<CoverRef.Phone>().forEach { cache.remove(it) }
