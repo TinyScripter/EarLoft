@@ -56,6 +56,15 @@ interface NowPlayingModel {
 
     /** The crown was turned by [pixels]: changes the volume. */
     fun onCrown(pixels: Float)
+
+    /** A bookmark can be set in the book or episode playing (on the phone only if it accepts the command). */
+    val bookmarksAvailable: StateFlow<Boolean>
+
+    /**
+     * Sets a bookmark at the current position (`books_improvements.md` M1); it lands on the phone, named with chapter and time.
+     * `true` if it went out; finishes even if the view is left meanwhile.
+     */
+    suspend fun addBookmark(): Boolean
 }
 
 /** What the sleep timer views need: the timer of the watch itself ([PlayerViewModel]) or that of the phone ([RemotePlayerViewModel]). */

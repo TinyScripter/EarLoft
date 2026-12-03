@@ -85,6 +85,9 @@
     <string name="player_volume">Volym</string>
     <string name="player_volume_percent">%d %%</string>
     <string name="player_chapters">Kapitel</string>
+    <string name="player_bookmark">Lägg till bokmärke här</string>
+    <string name="player_bookmark_added">Bokmärke tillagt. Det finns på telefonen.</string>
+    <string name="player_bookmark_failed">Bokmärket lades inte till</string>
     <string name="player_chapter_gone">Inte längre tillgängligt</string>
 
     <!-- Sleep timer -->

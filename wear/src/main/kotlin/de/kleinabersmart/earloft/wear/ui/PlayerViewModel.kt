@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.repository.AlbumColorRepository
 import de.kleinabersmart.earloft.core.data.repository.ArtworkRepository
 import de.kleinabersmart.earloft.core.data.repository.seedColorOf
@@ -18,7 +19,10 @@ import de.kleinabersmart.earloft.core.model.BookTimeline
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.SpokenEntry
+import de.kleinabersmart.earloft.wear.sync.WatchBookmarks
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,6 +56,8 @@ class PlayerViewModel @Inject constructor(
     albumColors: AlbumColorRepository,
     bookCovers: BookCovers,
     books: BookRepository,
+    private val bookmarks: WatchBookmarks,
+    @param:ApplicationScope private val applicationScope: CoroutineScope,
 ) : ViewModel(), NowPlayingModel, ChaptersModel, SleepTimerModel {
 
     private val audioManager = context.getSystemService(AudioManager::class.java)
@@ -195,6 +201,19 @@ class PlayerViewModel @Inject constructor(
     override fun startSleepTimerToEnd() = playback.startSleepTimerToEnd()
 
     override fun cancelSleepTimer() = playback.cancelSleepTimer()
+
+    /** Every book and episode on the watch comes from the phone, which takes the bookmark. */
+    override val bookmarksAvailable: StateFlow<Boolean> = playback.state.map { it.spoken != null }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** At the position playing now (read fresh, not the 500 ms tick), in the whole book like on the phone. */
+    override suspend fun addBookmark(): Boolean {
+        val spoken = playback.state.value.spoken ?: return false
+        val timeline = timeline.value.of(spoken) ?: return false
+        val position = timeline.toBookPosition(spoken.trackIndex, playback.currentPositionMs)
+        return applicationScope.async { bookmarks.add(spoken.bookId, position) }.await()
+    }
 
     private val _volumeVisible = MutableStateFlow(false)
 

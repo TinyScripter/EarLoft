@@ -360,6 +360,21 @@ data class WearEpisodeStateDto(val feedId: String, val guid: String, val progres
 @Serializable
 data class WearEpisodeListeningDto(val feedId: String, val guid: String, val listenedMs: Long, val at: Long)
 
+/**
+ * A bookmark set on the watch (watch → phone, [WearPaths.BOOKMARKS_PREFIX]) at [positionMs] in the whole book, set at [createdAt].
+ * Key as in [WearEpisodeStateDto]: `feedId`/guid of an episode, `serverId`/`remoteId` of a book. The phone names it like
+ * one set in its own player (chapter and time).
+ */
+@Serializable
+data class WearBookmarkDto(
+    /** Against duplicate import, as with [WearPlaysDto]. */
+    val packetId: String,
+    val feedId: String,
+    val guid: String,
+    val positionMs: Long,
+    val createdAt: Long,
+)
+
 // ---- Watch → phone ----
 
 @Serializable
@@ -490,6 +505,8 @@ data class WearRemoteStateDto(
     val sleepTimerToEnd: Boolean = false,
     /** The phone accepts the sleep timer commands; older phones report nothing, then the watch shows no button. */
     val sleepTimerSupported: Boolean = false,
+    /** The phone accepts [WearRemoteAction.ADD_BOOKMARK]; older phones report nothing, then the watch shows no button. */
+    val bookmarksSupported: Boolean = false,
 ) {
     val isSpoken: Boolean get() = kind != WearRemoteMediaKind.MUSIC
 
@@ -682,6 +699,12 @@ enum class WearRemoteAction {
     SLEEP_TIMER_START,
     SLEEP_TIMER_TO_END,
     SLEEP_TIMER_CANCEL,
+
+    /**
+     * Spoken content: a bookmark at the phone's current position, named as in its player. Only if the phone reports
+     * [WearRemoteStateDto.bookmarksSupported].
+     */
+    ADD_BOOKMARK,
 }
 
 @Serializable

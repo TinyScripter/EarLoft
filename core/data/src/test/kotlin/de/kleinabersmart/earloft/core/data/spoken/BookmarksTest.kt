@@ -7,6 +7,8 @@ import androidx.work.Configuration
 import androidx.work.WorkManager
 import de.kleinabersmart.earloft.core.data.repository.PlaybackPolicy
 import de.kleinabersmart.earloft.core.data.security.SecretStore
+import de.kleinabersmart.earloft.core.data.wear.WatchBookmark
+import de.kleinabersmart.earloft.core.data.wear.WatchBookmarkImporter
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
@@ -206,5 +208,37 @@ class BookmarksTest {
 
         db.bookDao().upsertServer(SpokenServerEntity("srv", "Server", "https://abs.example/", enabled = false))
         assertTrue(bookmarks.all(BookKind.BOOK).first().isEmpty())
+    }
+
+    @Test
+    fun `a bookmark from the watch is added once, named here, with its time and reported to the server`() = runTest {
+        val importer = WatchBookmarkImporter(ApplicationProvider.getApplicationContext(), db.bookDao(), bookmarks)
+        val fromWatch = WatchBookmark("packet-1", "srv", "item-1", positionMs = 754_321, createdAt = 5_000)
+        val named = mutableListOf<Pair<Long, Long>>()
+
+        assertTrue(importer.import(fromWatch) { id, position -> named += id to position; "Chapter 3 · 12:34" })
+        // The DataItem arrives again (the phone ended before deleting it): not a second time.
+        assertTrue(importer.import(fromWatch) { _, _ -> "Again" })
+
+        assertEquals(listOf(bookId to 754_321L), named)
+        val saved = bookmarks.of(bookId).first().single()
+        assertEquals(754_000, saved.positionMs)
+        assertEquals("Chapter 3 · 12:34", saved.title)
+        assertEquals(5_000, saved.createdAt)
+        assertEquals("""POST /api/me/item/item-1/bookmark {"time":754.0,"title":"Chapter 3 · 12:34"}""", requests.single())
+    }
+
+    @Test
+    fun `a bookmark from the watch for an unknown item waits during a restore, otherwise it is dropped, episodes stay here`() = runTest {
+        val importer = WatchBookmarkImporter(ApplicationProvider.getApplicationContext(), db.bookDao(), bookmarks)
+        val unknown = WatchBookmark("packet-2", "srv", "item-9", positionMs = 1_000, createdAt = 1)
+
+        assertFalse(importer.import(unknown, deferUnknown = true) { _, _ -> "Unknown" })
+        assertTrue(importer.import(unknown) { _, _ -> "Unknown" })
+        assertTrue(importer.import(WatchBookmark("packet-3", "feed", "guid", positionMs = 61_500, createdAt = 2)) { _, _ -> "Intro · 1:01" })
+
+        assertTrue(bookmarks.of(bookId).first().isEmpty())
+        assertEquals(listOf(61_500L to "Intro · 1:01"), bookmarks.of(episodeId).first().map { it.positionMs to it.title })
+        assertTrue(requests.isEmpty())
     }
 }

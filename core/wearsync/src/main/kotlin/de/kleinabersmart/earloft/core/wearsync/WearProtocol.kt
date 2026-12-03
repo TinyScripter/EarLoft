@@ -81,6 +81,12 @@ object WearPaths {
     /** DataItem per package, watch → phone: [WearEpisodeReportDto]; the phone deletes it after import. */
     const val EPISODES_PREFIX = "/earloft/episodes/"
 
+    /**
+     * DataItem per bookmark, watch → phone: [WearBookmarkDto], set in a book or episode playing on the watch; the phone adds it
+     * like one set in its own player and deletes the DataItem. An older phone doesn't read the path, the item just stays.
+     */
+    const val BOOKMARKS_PREFIX = "/earloft/bookmarks/"
+
     // ---- Remote control of the phone from the watch ----
 
     /** DataItem, phone → watch: [WearRemoteStateDto] – what the phone is currently playing. */
@@ -122,6 +128,8 @@ object WearPaths {
     fun plays(packetId: String) = "$PLAYS_PREFIX$packetId"
 
     fun episodes(packetId: String) = "$EPISODES_PREFIX$packetId"
+
+    fun bookmark(packetId: String) = "$BOOKMARKS_PREFIX$packetId"
 
     fun fileChannel(sourceUid: String) = "$FILE_CHANNEL_PREFIX$sourceUid"
 

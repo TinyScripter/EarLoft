@@ -220,6 +220,14 @@
                     android:pathPrefix="/earloft/episodes/"
                     android:scheme="wear" />
             </intent-filter>
+            <!-- Bookmarks set on the watch (/earloft/bookmarks/<uuid>). -->
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/earloft/bookmarks/"
+                    android:scheme="wear" />
+            </intent-filter>
             <!-- The watch waits for the phone (review V1); delivered as soon as both are connected again. -->
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />

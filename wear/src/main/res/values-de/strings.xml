@@ -83,6 +83,9 @@
     <string name="player_volume">Lautstärke</string>
     <string name="player_volume_percent">%d %%</string>
     <string name="player_chapters">Kapitel</string>
+    <string name="player_bookmark">Lesezeichen hier setzen</string>
+    <string name="player_bookmark_added">Lesezeichen gesetzt. Es liegt auf dem Telefon.</string>
+    <string name="player_bookmark_failed">Lesezeichen nicht gesetzt</string>
     <string name="player_chapter_gone">Nicht mehr abrufbar</string>
 
     <!-- Sleep timer -->

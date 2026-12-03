@@ -93,6 +93,9 @@
     <string name="player_volume">Hlasitost</string>
     <string name="player_volume_percent">%d %%</string>
     <string name="player_chapters">Kapitoly</string>
+    <string name="player_bookmark">Přidat záložku sem</string>
+    <string name="player_bookmark_added">Záložka přidána. Najdete ji v telefonu.</string>
+    <string name="player_bookmark_failed">Záložku se nepodařilo přidat</string>
     <string name="player_chapter_gone">Už není k dispozici</string>
 
     <!-- Sleep timer -->

@@ -89,6 +89,9 @@
     <string name="player_volume">Volumen</string>
     <string name="player_volume_percent">%d %%</string>
     <string name="player_chapters">Capítulos</string>
+    <string name="player_bookmark">Añadir marcador aquí</string>
+    <string name="player_bookmark_added">Marcador añadido. Está en el teléfono.</string>
+    <string name="player_bookmark_failed">No se ha añadido el marcador</string>
     <string name="player_chapter_gone">Ya no está disponible</string>
 
     <!-- Sleep timer -->

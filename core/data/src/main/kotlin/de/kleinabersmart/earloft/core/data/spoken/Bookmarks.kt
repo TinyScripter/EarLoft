@@ -50,15 +50,26 @@ class Bookmarks @Inject constructor(
     /** All bookmarks in books or episodes ([kind]), newest first. */
     fun all(kind: BookKind): Flow<List<BookmarkEntry>> = dao.observeAllBookmarks(kind).map { list -> list.map { it.toEntry() } }
 
-    /** Sets a bookmark at [positionMs]; `null` if the book no longer exists. */
-    suspend fun add(bookId: Long, positionMs: Long, title: String, note: String = ""): Long? {
+    /**
+     * Sets a bookmark at [positionMs]; `null` if the book no longer exists. [createdAt] earlier than now for one set on the watch
+     * (it sorts the collected list).
+     */
+    suspend fun add(bookId: Long, positionMs: Long, title: String, note: String = "", createdAt: Long? = null): Long? {
         val book = dao.book(bookId) ?: return null
         val synced = syncsWithServer(book)
         // Audiobookshelf identifies bookmarks by time; whole seconds compare reliably.
         val position = positionMs.coerceAtLeast(0).let { if (synced) it / 1000 * 1000 else it }
         val now = System.currentTimeMillis()
         val id = dao.insertBookmark(
-            BookmarkEntity(bookId = bookId, positionMs = position, title = title, note = note, createdAt = now, updatedAt = now, dirty = synced),
+            BookmarkEntity(
+                bookId = bookId,
+                positionMs = position,
+                title = title,
+                note = note,
+                createdAt = createdAt ?: now,
+                updatedAt = now,
+                dirty = synced,
+            ),
         )
         if (synced) push(id)
         return id

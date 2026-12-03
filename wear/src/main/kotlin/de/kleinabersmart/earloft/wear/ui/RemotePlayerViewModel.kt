@@ -22,6 +22,7 @@ import de.kleinabersmart.earloft.wear.sync.PhoneRemote
 import de.kleinabersmart.earloft.wear.sync.PhoneStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -231,6 +232,15 @@ class RemotePlayerViewModel @Inject constructor(
     override fun startSleepTimer(minutes: Int) = send(WearRemoteAction.SLEEP_TIMER_START, minutes.toLong())
 
     override fun startSleepTimerToEnd() = send(WearRemoteAction.SLEEP_TIMER_TO_END)
+
+    /** Only for spoken content, and only if the phone takes the command (older ones do not: then no button). */
+    override val bookmarksAvailable: StateFlow<Boolean> = remoteState.map { it?.hasMedia == true && it.isSpoken && it.bookmarksSupported }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** The phone takes its own position, which is what is playing; the watch only extrapolates it. */
+    override suspend fun addBookmark(): Boolean = applicationScope.async {
+        remote.send(WearRemoteAction.ADD_BOOKMARK).also { if (it) recheckIfAway() else onSendFailed() }
+    }.await()
 
     private val _volume = MutableStateFlow(0f)
     override val volume: StateFlow<Float> = _volume

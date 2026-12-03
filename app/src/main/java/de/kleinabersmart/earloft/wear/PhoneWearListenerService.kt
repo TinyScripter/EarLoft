@@ -141,6 +141,7 @@ class PhoneWearListenerService : WearableListenerService() {
             when {
                 path.startsWith(WearPaths.PLAYS_PREFIX) -> applicationScope.launch { watchPackets.importPlays(uri, payload) }
                 path.startsWith(WearPaths.EPISODES_PREFIX) -> applicationScope.launch { watchPackets.importEpisodes(uri, payload) }
+                path.startsWith(WearPaths.BOOKMARKS_PREFIX) -> applicationScope.launch { watchPackets.importBookmark(uri, payload) }
                 path == WearPaths.PHONE_WANTED -> uri.host?.let { watchNode ->
                     Log.d(TAG, "Watch $watchNode is waiting for the phone, answering")
                     applicationScope.launch { messageClient.sendPayload(watchNode, WearPaths.PHONE_BACK, payload) }

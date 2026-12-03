@@ -201,7 +201,12 @@ class WearRemotePublisher @Inject constructor(
         val positionInTrack = withContext(Dispatchers.Main) { playback.currentPositionMs }
         val sleepNow = sleep
         val dto = (if (state.spoken != null) spokenState(state, positionInTrack) else musicState(state, positionInTrack))
-            .copy(sleepTimerRemainingMs = sleepNow.remainingMs, sleepTimerToEnd = sleepNow.toEnd, sleepTimerSupported = true)
+            .copy(
+                sleepTimerRemainingMs = sleepNow.remainingMs,
+                sleepTimerToEnd = sleepNow.toEnd,
+                sleepTimerSupported = true,
+                bookmarksSupported = true,
+            )
         dataClient.putPayload(WearPaths.REMOTE_STATE, WearCodec.encode(dto))
         publishedState = dto
         // After a pause without subscription the watch may have an old cover: rewrite on a new subscription.

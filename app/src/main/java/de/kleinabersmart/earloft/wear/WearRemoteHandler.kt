@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.data.podcast.ContinueListening
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.data.repository.PlaylistRepository
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
+import de.kleinabersmart.earloft.core.data.spoken.Bookmarks
 import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.model.Song
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
@@ -29,6 +30,7 @@ import de.kleinabersmart.earloft.core.wearsync.WearRemoteTracksRequest
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteTracksResult
 import de.kleinabersmart.earloft.core.wearsync.sendPayload
 import de.kleinabersmart.earloft.ui.spoken.BookLauncher
+import de.kleinabersmart.earloft.ui.spoken.bookmarkTitle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -56,6 +58,7 @@ class WearRemoteHandler @Inject constructor(
     private val podcasts: PodcastRepository,
     private val continueListening: ContinueListening,
     private val bookLauncher: BookLauncher,
+    private val bookmarks: Bookmarks,
 ) {
     suspend fun command(command: WearRemoteCommand) {
         when (command.action) {
@@ -75,7 +78,22 @@ class WearRemoteHandler @Inject constructor(
             }
             WearRemoteAction.SLEEP_TIMER_TO_END -> withContext(Dispatchers.Main) { playback.startSleepTimerToEnd() }
             WearRemoteAction.SLEEP_TIMER_CANCEL -> withContext(Dispatchers.Main) { playback.cancelSleepTimer() }
+            WearRemoteAction.ADD_BOOKMARK -> addBookmark()
         }
+    }
+
+    /** As the bookmark button in the player: at the position playing now, named with chapter and time. */
+    private suspend fun addBookmark() {
+        val spoken = playback.state.value.spoken ?: return
+        val positionInTrack = withContext(Dispatchers.Main) { playback.currentPositionMs }
+        val timeline = books.timeline(spoken.bookId)
+        // Without a timeline the book's files are unknown; then there is nothing to name or locate.
+        if (timeline == null) {
+            Log.w(TAG, "Bookmark from the watch: no timeline for ${spoken.bookId}")
+            return
+        }
+        val position = timeline.toBookPosition(spoken.trackIndex, positionInTrack)
+        bookmarks.add(spoken.bookId, position, bookmarkTitle(context.resources, timeline, position))
     }
 
     /** For books the target is a position in the whole book; the timeline finds the matching file. */

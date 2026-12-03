@@ -85,6 +85,9 @@
     <string name="player_volume">Volume</string>
     <string name="player_volume_percent">%d%%</string>
     <string name="player_chapters">Hoofdstukken</string>
+    <string name="player_bookmark">Hier bladwijzer toevoegen</string>
+    <string name="player_bookmark_added">Bladwijzer toegevoegd. Hij staat op de telefoon.</string>
+    <string name="player_bookmark_failed">Bladwijzer niet toegevoegd</string>
     <string name="player_chapter_gone">Niet meer beschikbaar</string>
 
     <!-- Sleep timer -->

@@ -30,6 +30,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -89,6 +90,7 @@ import de.kleinabersmart.earloft.core.playback.SpokenEntry
 import de.kleinabersmart.earloft.wear.R
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.min
@@ -99,7 +101,8 @@ import kotlin.math.sqrt
  * controls, play/pause exactly in the center. Accent colors come from the cover, the crown changes the volume.
  * Without a suitable output (headphones) playback pauses; a tap on the hint opens the Bluetooth settings.
  * For a book or episode the buttons next to play/pause skip by the skip intervals, and there is no shuffle then;
- * with chapters the current one is shown above the title, and a button next to the sleep timer opens the list. For books with
+ * with chapters the current one is shown above the title, and a button next to the sleep timer opens the list; another one sets
+ * a bookmark, which goes to the phone. For books with
  * chapters the ring only shows the current chapter ([RingWindow]).
  */
 @Composable
@@ -177,7 +180,9 @@ private fun NowPlayingHost(
     val sleepTimerRemainingMs by remember(sleepTimer) {
         derivedStateOf { sleepTimer.value?.let { minutesLeft(it) * MS_PER_MINUTE } }
     }
+    val bookmarksAvailable by model.bookmarksAvailable.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     AlbumColorTheme(seedColor) {
         NowPlayingContent(
             state = state,
@@ -192,6 +197,14 @@ private fun NowPlayingHost(
             chapterTitle = chapter?.title,
             chaptersAvailable = chaptersAvailable,
             onChapters = onOpenChapters,
+            bookmarksAvailable = bookmarksAvailable,
+            onBookmark = {
+                scope.launch {
+                    val added = model.addBookmark()
+                    val text = if (added) R.string.player_bookmark_added else R.string.player_bookmark_failed
+                    Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+                }
+            },
             onPrevious = model::previous,
             onPlayPause = model::togglePlayPause,
             onNext = model::next,
@@ -221,6 +234,8 @@ private fun NowPlayingContent(
     chapterTitle: String?,
     chaptersAvailable: Boolean,
     onChapters: () -> Unit,
+    bookmarksAvailable: Boolean,
+    onBookmark: () -> Unit,
     onPrevious: () -> Unit,
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
@@ -403,6 +418,9 @@ private fun NowPlayingContent(
                                 onSleepTimer,
                                 active = sleepTimerRemainingMs != null,
                             )
+                        }
+                        if (spoken != null && bookmarksAvailable) {
+                            ControlButton(R.drawable.ic_bookmark_add, R.string.player_bookmark, SECONDARY_BUTTON_SIZE, onBookmark)
                         }
                         if (spoken != null && chaptersAvailable) {
                             ControlButton(R.drawable.ic_list, R.string.player_chapters, SECONDARY_BUTTON_SIZE, onChapters)
@@ -728,6 +746,8 @@ private fun NowPlayingPreview() {
                 chapterTitle = null,
                 chaptersAvailable = false,
                 onChapters = {},
+                bookmarksAvailable = false,
+                onBookmark = {},
                 onPrevious = {},
                 onPlayPause = {},
                 onNext = {},
@@ -764,6 +784,8 @@ private fun NowPlayingBookPreview() {
                 chapterTitle = "Chapter 3: The Storm",
                 chaptersAvailable = true,
                 onChapters = {},
+                bookmarksAvailable = true,
+                onBookmark = {},
                 onPrevious = {},
                 onPlayPause = {},
                 onNext = {},
