@@ -29,11 +29,16 @@ enum class StatsRefresh { IDLE, RUNNING, FAILED }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class BookStatsViewModel @Inject constructor(
+class BookStatsViewModel internal constructor(
     stats: StatsRepository,
     private val serverStats: ServerStatsRepository,
     audiobookServers: AudiobookshelfServers,
+    /** Fetches a server's state if it is old ([ServerStatsRepository.refresh]); `true` if it is current. */
+    private val fetch: suspend (serverId: String) -> Boolean,
 ) : ViewModel() {
+    @Inject constructor(stats: StatsRepository, serverStats: ServerStatsRepository, audiobookServers: AudiobookshelfServers) :
+        this(stats, serverStats, audiobookServers, fetch = { serverStats.refresh(it) })
+
     /** What this app counted itself; `null` while loading. */
     private val yearFlow = MutableStateFlow<Int?>(null)
 
@@ -92,7 +97,7 @@ class BookStatsViewModel @Inject constructor(
         // Ended by a server change: no state of its own left behind.
         var result = StatsRefresh.IDLE
         try {
-            if (!serverStats.refresh(serverId)) result = StatsRefresh.FAILED
+            if (!fetch(serverId)) result = StatsRefresh.FAILED
         } finally {
             refreshStates.update { it + (serverId to result) }
         }
