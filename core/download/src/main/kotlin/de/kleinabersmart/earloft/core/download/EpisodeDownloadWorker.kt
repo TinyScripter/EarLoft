@@ -263,7 +263,14 @@ internal class EpisodeDownloadEdgesImpl @Inject constructor(
     private val downloads: EpisodeDownloads,
 ) : EpisodeDownloadEdges {
     override suspend fun download(track: BookTrackEntity, onProgress: suspend (Long, Long?) -> Unit) = try {
-        downloader.download(track, onProgress = onProgress, admit = { bytes -> downloads.admit(track.bookId, track.autoDownload, bytes) })
+        downloader.download(
+            track,
+            onProgress = { done, total ->
+                downloads.progress(track.bookId, track.autoDownload, done)
+                onProgress(done, total)
+            },
+            admit = { bytes -> downloads.admit(track.bookId, track.autoDownload, bytes) },
+        )
     } finally {
         // Only now: a finished file is recorded and counts as downloaded instead of as claimed.
         withContext(NonCancellable) { downloads.release(track.bookId) }

@@ -73,12 +73,16 @@ class EpisodeDownloads @Inject constructor(
         limitBytes = { settings.episodeLimitGb.first().takeIf { it > PodcastSettings.NO_EPISODE_LIMIT }?.let { it * BYTES_PER_GB } },
         loadedBookId = { loadedBookId.first() },
         remove = ::remove,
+        partBytes = { storage.partFileFor(it).length() },
     )
 
     /** The storage limit's say on a download ([EpisodeStorageLimit.admit]); [release] once it has ended. */
     internal suspend fun admit(bookId: Long, automatic: Boolean, bytes: Long?): Boolean = limit.admit(bookId, automatic, bytes)
 
     internal suspend fun release(bookId: Long) = limit.release(bookId)
+
+    /** [EpisodeStorageLimit.progress]. */
+    internal suspend fun progress(bookId: Long, automatic: Boolean, bytesDone: Long) = limit.progress(bookId, automatic, bytesDone)
 
     /** Deletes played episodes while the downloaded episodes take more than the storage limit. @return count. */
     suspend fun enforceLimit(): Int = limit.enforce()

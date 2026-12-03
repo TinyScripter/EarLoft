@@ -585,6 +585,13 @@ abstract class PodcastDao {
     )
     abstract suspend fun countPendingDownloads(): Int
 
+    /** Waiting and running episode downloads (for the storage limit: their partial files take room). */
+    @Query(
+        "SELECT t.bookId FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +
+            "WHERE b.kind = 'EPISODE' AND t.trackIndex = 0 AND t.downloadState IN ('QUEUED', 'RUNNING')",
+    )
+    abstract suspend fun pendingEpisodeDownloadIds(): List<Long>
+
     /** Waiting and running episode downloads (for the watch's storage budget). */
     @Query(
         "SELECT t.* FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +

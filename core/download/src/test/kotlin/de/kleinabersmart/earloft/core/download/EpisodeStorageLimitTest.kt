@@ -37,6 +37,9 @@ class EpisodeStorageLimitTest {
     private var loaded: Long? = null
     private val removed = mutableListOf<Long>()
 
+    /** Partial files left by earlier attempts, by episode. */
+    private val parts = mutableMapOf<Long, Long>()
+
     private val limit = EpisodeStorageLimit(
         dao,
         limitBytes = { limitBytes },
@@ -47,6 +50,7 @@ class EpisodeStorageLimitTest {
             dao.markDownloadRemoved(bookId)
             path?.let(::File)?.delete()
         },
+        partBytes = { parts[it] ?: 0 },
         now = { now },
     )
 
@@ -135,6 +139,59 @@ class EpisodeStorageLimitTest {
 
         limit.release(manual)
         assertTrue(limit.admit(queued(automatic = true), automatic = true, bytes = 200))
+    }
+
+    @Test
+    fun `the partial file of a waiting episode takes room`() = runTest {
+        downloaded(size = 500)
+        val interrupted = queued(automatic = true)
+        parts[interrupted] = 300
+
+        // 500 downloaded, 300 partial: 300 more don't fit into 1000 (review6 9.19 R16).
+        assertFalse(limit.admit(queued(automatic = true), automatic = true, bytes = 300))
+        // Resumed, the episode counts with its whole file instead of its partial one.
+        assertTrue(limit.admit(interrupted, automatic = true, bytes = 500))
+    }
+
+    @Test
+    fun `a finished download is not counted twice before its claim ends`() = runTest {
+        downloaded(size = 500)
+        val manual = queued(automatic = false)
+        assertTrue(limit.admit(manual, automatic = false, bytes = 400))
+        // Recorded as downloaded; the worker releases the claim only afterwards.
+        dao.markDownloadRunning(manual)
+        dao.markDownloadDone(manual, File(dir, "$manual.mp3").apply { writeBytes(ByteArray(400)) }.absolutePath, 400)
+
+        assertTrue(limit.admit(queued(automatic = true), automatic = true, bytes = 100))
+    }
+
+    @Test
+    fun `a download of unknown size claims what it has written and stops once that no longer fits`() = runTest {
+        downloaded(size = 600)
+        val chunked = queued(automatic = true)
+        assertTrue(limit.admit(chunked, automatic = true, bytes = null))
+        dao.markDownloadRunning(chunked)
+
+        limit.progress(chunked, automatic = true, bytesDone = 300)
+        // 600 + 300 written: a parallel one of 200 no longer fits.
+        assertFalse(limit.admit(queued(automatic = true), automatic = true, bytes = 200))
+        assertEquals(TrackDownload.RUNNING, state(chunked))
+
+        limit.progress(chunked, automatic = true, bytesDone = 500)
+        assertEquals(TrackDownload.NONE, state(chunked))
+    }
+
+    @Test
+    fun `a manual download of unknown size goes on beyond the limit`() = runTest {
+        downloaded(size = 600)
+        val manual = queued(automatic = false)
+        assertTrue(limit.admit(manual, automatic = false, bytes = null))
+        dao.markDownloadRunning(manual)
+
+        limit.progress(manual, automatic = false, bytesDone = 900)
+
+        assertEquals(TrackDownload.RUNNING, state(manual))
+        assertFalse(limit.admit(queued(automatic = true), automatic = true, bytes = 1))
     }
 
     @Test

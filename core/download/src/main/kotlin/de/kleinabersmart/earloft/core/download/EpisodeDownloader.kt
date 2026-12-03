@@ -34,14 +34,14 @@ class EpisodeDownloader @Inject constructor(
      * On [DownloadOutcome.Retry] the entry stays `RUNNING` and the partial file is kept, so the next attempt continues
      * there; the caller re-enqueues or marks it. With [network] the connection runs over exactly this
      * network (the watch downloads over Wi-Fi, as with the [Downloader]). [admit] is asked before the request without a size
-     * and once the server has answered with the bytes still missing; `false` ends the download as [DownloadOutcome.Cancelled]
+     * and once the server has answered with the file's size; `false` ends the download as [DownloadOutcome.Cancelled]
      * (the phone's storage limit for episodes, [EpisodeStorageLimit], which also resets the episode's state).
      */
     suspend fun download(
         track: BookTrackEntity,
         network: Network? = null,
         onProgress: suspend (bytesDone: Long, bytesTotal: Long?) -> Unit = { _, _ -> },
-        admit: suspend (missingBytes: Long?) -> Boolean = { true },
+        admit: suspend (fileBytes: Long?) -> Boolean = { true },
     ): DownloadOutcome {
         val bookId = track.bookId
         // Without a request while nothing fits anyway.

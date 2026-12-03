@@ -411,7 +411,7 @@ class ResumableTransferTest {
     }
 
     @Test
-    fun `a refused admission ends the transfer with the missing size and discards the partial file`() = runTest {
+    fun `a refused admission ends the transfer with the whole size and discards the partial file`() = runTest {
         val kept = interrupt()
         server.enqueue(rest(kept))
         var asked: Long? = null
@@ -420,7 +420,8 @@ class ResumableTransferTest {
         val result = transfer.run(request, bookId = 7, trackIndex = 0, onProgress = progress, admit = { asked = it; false })
 
         assertEquals(TransferResult.Cancelled, result)
-        assertEquals(audio.size - kept, asked)
+        // The partial file takes room as well (review6 9.19 R16).
+        assertEquals(audio.size.toLong(), asked)
         assertFalse(storage.partFileFor(7, 0).exists())
     }
 
