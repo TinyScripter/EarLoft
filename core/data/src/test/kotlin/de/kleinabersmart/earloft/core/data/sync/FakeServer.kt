@@ -40,6 +40,9 @@ internal class FakeServer(
     var whileReplacing: (suspend () -> Unit)? = null
     val playlists = LinkedHashMap<String, RemotePlaylist>()
     val lyrics = HashMap<String, Lyrics>()
+
+    /** Runs while lyrics are asked for (the query is then in flight). */
+    var onLyrics: suspend () -> Unit = {}
     /** For the quick sync: new albums and favorites (`remoteId` → timestamp). */
     var newTracks: List<RawTrack> = emptyList()
     var starred: Map<String, Long> = emptyMap()
@@ -108,6 +111,7 @@ internal class FakeServer(
     override suspend fun lyrics(remoteId: String, artist: String, title: String): Lyrics {
         failure?.let { throw it }
         calls += "lyrics $remoteId"
+        onLyrics()
         return lyrics[remoteId] ?: Lyrics.None
     }
 

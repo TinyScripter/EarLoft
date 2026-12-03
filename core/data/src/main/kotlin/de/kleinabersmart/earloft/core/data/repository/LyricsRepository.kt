@@ -124,6 +124,10 @@ class LyricsRepository @Inject constructor(
                 best = serverBest
                 origin = serverOrigin
             }
+            // Switched on during the query: plain or no lyrics stay unstored, otherwise LRCLIB would never be asked for this song.
+            if (!online && best !is Lyrics.Synced && settings.onlineLyrics.first()) {
+                return@withLock SongLyrics(if (best == Lyrics.None && failed) Lyrics.Unavailable else best)
+            }
             if (best == Lyrics.None) {
                 if (failed) return@withLock SongLyrics(Lyrics.Unavailable)
                 lyricsDao.upsert(LyricsEntity(songId, LyricsKind.NONE, "", origin = "", fetchedAt = System.currentTimeMillis()))

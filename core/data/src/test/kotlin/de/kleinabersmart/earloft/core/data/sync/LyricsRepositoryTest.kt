@@ -287,6 +287,16 @@ class LyricsRepositoryTest {
     }
 
     @Test
+    fun `switched on during a server query, plain lyrics are not stored so LRCLIB is asked next time`() = runTest {
+        nd.lyrics["a"] = Lyrics.Plain("From the server")
+        nd.onLyrics = { lyrics.setOnlineLyrics(true) }
+        val id = songId("a")
+
+        assertEquals(Lyrics.Plain("From the server"), lyrics.lyrics(id))
+        assertNull(db.lyricsDao().get(id))
+    }
+
+    @Test
     fun `a short rate limit is waited out once, a long one counts as unreachable`() = runTest {
         lyrics.setOnlineLyrics(true)
         lrclibFirst += MockResponse.Builder().code(429).addHeader("Retry-After", "0").build()
