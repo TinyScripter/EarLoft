@@ -278,6 +278,8 @@
     <string name="settings_album_covers_summary">Recherche les pochettes sur MusicBrainz et Cover Art Archive. Le titre de l’album et l’artiste sont envoyés à cet effet.</string>
     <string name="settings_online_lyrics">Rechercher les paroles en ligne</string>
     <string name="settings_online_lyrics_summary">Complète les paroles manquantes et ajoute des paroles synchronisées depuis LRCLIB. Le titre du morceau et l’artiste sont envoyés à LRCLIB à cet effet.</string>
+    <string name="settings_mini_player_lyrics">Paroles dans le mini-lecteur</string>
+    <string name="settings_mini_player_lyrics_summary">Pendant la lecture d’un titre, le mini-lecteur affiche la ligne en cours des paroles synchronisées à la place de l’artiste. Les paroles de LRCLIB seulement une fois chargées par le lecteur.</string>
     <string name="settings_local_media">Utiliser la musique de cet appareil</string>
     <string name="settings_local_media_summary">Désactivé : la bibliothèque n’affiche que la musique des serveurs.</string>
     <string name="settings_local_books">Utiliser les livres de cet appareil</string>

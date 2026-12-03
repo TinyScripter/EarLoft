@@ -10,6 +10,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kleinabersmart.earloft.core.data.repository.AlbumColorRepository
 import de.kleinabersmart.earloft.core.data.repository.FavoritesRepository
 import de.kleinabersmart.earloft.core.data.repository.LyricsRepository
+import de.kleinabersmart.earloft.core.data.repository.LyricsSettings
+import de.kleinabersmart.earloft.core.model.LyricLine
 import de.kleinabersmart.earloft.core.data.repository.SongLyrics
 import de.kleinabersmart.earloft.core.model.Lyrics
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
@@ -39,6 +41,7 @@ class PlayerViewModel @Inject constructor(
     private val playbackConnection: PlaybackConnection,
     private val favoritesRepository: FavoritesRepository,
     private val lyricsRepository: LyricsRepository,
+    lyricsSettings: LyricsSettings,
     private val albumColorRepository: AlbumColorRepository,
     private val miniPlayerVisibility: MiniPlayerVisibility,
     private val libraryRepository: LibraryRepository,
@@ -130,6 +133,35 @@ class PlayerViewModel @Inject constructor(
                 emit(null)
                 emit(lyricsRepository.songLyrics(songId))
             }.catch { emit(SongLyrics(Lyrics.Unavailable)) }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** The song [miniPlayerLyrics] last read lyrics for. */
+    private var miniPlayerLyricsSong: Long? = null
+
+    /**
+     * Synced lyrics of the current song for the mini player, if switched on there (Settings → Music → Playback); `null` without (also
+     * while loading). Never asks LRCLIB ([LyricsRepository.songLyrics] without `askOnline`), but uses what the player found there:
+     * once the player shows synced lyrics, they are read again from the store.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val miniPlayerLyrics: StateFlow<List<LyricLine>?> = combine(
+        lyricsSettings.miniPlayerLyrics,
+        state.map { it.current?.songId }.distinctUntilChanged(),
+        lyrics.map { it?.lyrics is Lyrics.Synced }.distinctUntilChanged(),
+    ) { enabled, songId, playerSynced -> songId.takeIf { enabled }?.let { it to playerSynced } }
+        .distinctUntilChanged()
+        .flatMapLatest { key ->
+            if (key == null) {
+                flowOf(null)
+            } else {
+                flow {
+                    // A new song drops the last one's lines at once; reading the same song again keeps them (no flicker).
+                    if (key.first != miniPlayerLyricsSong) emit(null)
+                    miniPlayerLyricsSong = key.first
+                    emit((lyricsRepository.songLyrics(key.first, askOnline = false).lyrics as? Lyrics.Synced)?.lines)
+                }.catch { emit(null) }
+            }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

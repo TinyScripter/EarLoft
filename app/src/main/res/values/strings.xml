@@ -265,6 +265,8 @@
     <string name="settings_album_covers_summary">Looks up covers on MusicBrainz and the Cover Art Archive. Album title and artist are sent for this.</string>
     <string name="settings_online_lyrics">Look up lyrics online</string>
     <string name="settings_online_lyrics_summary">Fills in missing lyrics and adds synced ones from LRCLIB. Song title and artist are sent to LRCLIB for this.</string>
+    <string name="settings_mini_player_lyrics">Lyrics in the mini player</string>
+    <string name="settings_mini_player_lyrics_summary">While a song plays, the mini player shows the current line of synced lyrics instead of the artist. Lyrics from LRCLIB only once the player has loaded them.</string>
     <string name="settings_local_media">Use music on this device</string>
     <string name="settings_local_media_summary">Off: the library only shows music from servers.</string>
     <string name="settings_local_books">Use books on this device</string>

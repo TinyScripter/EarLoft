@@ -128,6 +128,7 @@ data class SettingsUiState(
     val albumCovers: Boolean = false,
     val authorImages: Boolean = false,
     val onlineLyrics: Boolean = false,
+    val miniPlayerLyrics: Boolean = false,
     val podcastRefreshHours: Int = PodcastSettings.DEFAULT_REFRESH_HOURS,
     val podcastMobileData: Boolean = false,
     val podcastDeleteHeardDays: Int = PodcastSettings.DEFAULT_DELETE_HEARD_DAYS,
@@ -282,8 +283,8 @@ class SettingsViewModel @Inject constructor(
             artistImages = general.artistImages,
             albumCovers = general.albumCovers,
         )
-    }.combine(combine(artworkSettings.authorImages, lyricsSettings.onlineLyrics, ::Pair)) { state, (authors, lyrics) ->
-        state.copy(authorImages = authors, onlineLyrics = lyrics)
+    }.combine(combine(artworkSettings.authorImages, lyricsSettings.onlineLyrics, lyricsSettings.miniPlayerLyrics, ::Triple)) { state, (authors, lyrics, miniPlayer) ->
+        state.copy(authorImages = authors, onlineLyrics = lyrics, miniPlayerLyrics = miniPlayer)
     }.combine(combine(themeSettings.alwaysShowNavigationBar, themeSettings.systemColors, ::Pair)) { state, (always, systemColors) ->
         state.copy(alwaysShowNavigationBar = always, systemColors = systemColors)
     }.combine(combine(themeSettings.playerCoverColors, themeSettings.hideMiniPlayerOnScroll, ::Pair)) { state, (player, hideMini) ->
@@ -556,6 +557,10 @@ class SettingsViewModel @Inject constructor(
     /** The repository forgets the texts that may change as a result. */
     fun setOnlineLyrics(enabled: Boolean) {
         viewModelScope.launch { lyricsRepository.setOnlineLyrics(enabled) }
+    }
+
+    fun setMiniPlayerLyrics(enabled: Boolean) {
+        viewModelScope.launch { lyricsSettings.setMiniPlayerLyrics(enabled) }
     }
 
     /** When turned off, the author images already downloaded from the internet are deleted. */

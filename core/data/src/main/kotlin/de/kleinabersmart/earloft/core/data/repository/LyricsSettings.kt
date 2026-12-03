@@ -14,7 +14,10 @@ import javax.inject.Singleton
 
 internal val Context.lyricsSettingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "lyrics_settings")
 
-/** Lyrics from the internet. Off by default because title and artist are sent to third parties (LRCLIB). */
+/**
+ * Lyrics settings: lyrics from the internet (off by default because title and artist are sent to third parties, LRCLIB) and the
+ * current line in the mini player (off by default).
+ */
 @Singleton
 class LyricsSettings @Inject constructor(
     @param:ApplicationContext private val context: Context,
@@ -26,7 +29,15 @@ class LyricsSettings @Inject constructor(
         context.lyricsSettingsDataStore.edit { it[KEY_ONLINE_LYRICS] = enabled }
     }
 
+    /** The mini player shows the current line of synced lyrics instead of the artist. */
+    val miniPlayerLyrics: Flow<Boolean> = context.lyricsSettingsDataStore.data.map { it[KEY_MINI_PLAYER_LYRICS] ?: false }
+
+    suspend fun setMiniPlayerLyrics(enabled: Boolean) {
+        context.lyricsSettingsDataStore.edit { it[KEY_MINI_PLAYER_LYRICS] = enabled }
+    }
+
     private companion object {
         val KEY_ONLINE_LYRICS = booleanPreferencesKey("online_lyrics")
+        val KEY_MINI_PLAYER_LYRICS = booleanPreferencesKey("mini_player_lyrics")
     }
 }

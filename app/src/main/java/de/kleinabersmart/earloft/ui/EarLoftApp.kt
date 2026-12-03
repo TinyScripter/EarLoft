@@ -854,6 +854,8 @@ private fun MiniPlayerHost(playerViewModel: PlayerViewModel, playerState: State<
         }
     } else if (state.hasMedia) {
         val seedColor by playerViewModel.seedColor.collectAsStateWithLifecycle()
+        // Collected only here: music only, and the lyrics are only read while the mini player is there.
+        val lyrics by playerViewModel.miniPlayerLyrics.collectAsStateWithLifecycle()
         PlayerColorTheme(seedColor) {
             MiniPlayer(
                 state = state,
@@ -863,6 +865,7 @@ private fun MiniPlayerHost(playerViewModel: PlayerViewModel, playerState: State<
                 onTogglePlayPause = playerViewModel::togglePlayPause,
                 onNext = playerViewModel::next,
                 modifier = dismiss,
+                lyrics = lyrics,
             )
         }
     }

@@ -264,6 +264,8 @@
     <string name="settings_album_covers_summary">Zoekt covers op MusicBrainz en het Cover Art Archive. Albumtitel en artiest worden daarvoor verstuurd.</string>
     <string name="settings_online_lyrics">Songteksten online zoeken</string>
     <string name="settings_online_lyrics_summary">Vult ontbrekende songteksten aan en voegt gesynchroniseerde toe van LRCLIB. Titel en artiest van het nummer worden daarvoor naar LRCLIB gestuurd.</string>
+    <string name="settings_mini_player_lyrics">Songtekst in de minispeler</string>
+    <string name="settings_mini_player_lyrics_summary">Terwijl een nummer speelt, toont de minispeler de huidige regel van een gesynchroniseerde songtekst in plaats van de artiest. Songteksten van LRCLIB pas als de speler ze heeft geladen.</string>
     <string name="settings_local_media">Muziek op dit apparaat gebruiken</string>
     <string name="settings_local_media_summary">Uit: de bibliotheek toont alleen muziek van servers.</string>
     <string name="settings_local_books">Boeken op dit apparaat gebruiken</string>

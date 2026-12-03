@@ -292,6 +292,8 @@
     <string name="settings_album_covers_summary">Hledá obaly ve službách MusicBrainz a Cover Art Archive. Odesílá se přitom název alba a interpret.</string>
     <string name="settings_online_lyrics">Hledat texty online</string>
     <string name="settings_online_lyrics_summary">Doplní chybějící texty a přidá synchronizované texty z LRCLIB. Název skladby a interpret se přitom odesílají do LRCLIB.</string>
+    <string name="settings_mini_player_lyrics">Text písně v mini přehrávači</string>
+    <string name="settings_mini_player_lyrics_summary">Během přehrávání skladby ukazuje mini přehrávač místo interpreta aktuální řádek synchronizovaného textu. Texty z LRCLIB až poté, co je načte přehrávač.</string>
     <string name="settings_local_media">Používat hudbu v tomto zařízení</string>
     <string name="settings_local_media_summary">Vypnuto: knihovna zobrazuje jen hudbu ze serverů.</string>
     <string name="settings_local_books">Používat knihy v tomto zařízení</string>

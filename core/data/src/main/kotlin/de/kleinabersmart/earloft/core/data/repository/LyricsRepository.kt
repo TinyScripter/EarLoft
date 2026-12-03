@@ -42,8 +42,12 @@ class LyricsRepository @Inject constructor(
 
     suspend fun lyrics(songId: Long): Lyrics = songLyrics(songId).lyrics
 
-    /** Like [lyrics], plus whether the lyrics come from LRCLIB (the display then names the source). */
-    suspend fun songLyrics(songId: Long): SongLyrics {
+    /**
+     * Like [lyrics], plus whether the lyrics come from LRCLIB (the display then names the source). Without [askOnline] LRCLIB isn't
+     * asked even if enabled (mini player: no request per played song); stored lyrics from it still count. Then only synced lyrics
+     * are stored while LRCLIB is enabled: plain or no lyrics would keep the player from asking LRCLIB later.
+     */
+    suspend fun songLyrics(songId: Long, askOnline: Boolean = true): SongLyrics {
         val cached = lyricsDao.get(songId)
         if (cached != null && (cached.kind != LyricsKind.NONE || System.currentTimeMillis() - cached.fetchedAt < NO_LYRICS_TTL_MS)) {
             return SongLyrics(LyricsCodec.decode(cached.kind, cached.content), fromLrclib = cached.origin == LRCLIB)
@@ -87,6 +91,9 @@ class LyricsRepository @Inject constructor(
             }
         }
 
+        if (online && !askOnline && best !is Lyrics.Synced) {
+            return SongLyrics(if (best == Lyrics.None && failed) Lyrics.Unavailable else best)
+        }
         val serverBest = best
         val serverOrigin = origin
         if (online && best !is Lyrics.Synced) {

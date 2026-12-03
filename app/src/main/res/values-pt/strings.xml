@@ -278,6 +278,8 @@
     <string name="settings_album_covers_summary">Busca capas no MusicBrainz e no Cover Art Archive. Para isso, o título do álbum e o artista são enviados.</string>
     <string name="settings_online_lyrics">Buscar letras on-line</string>
     <string name="settings_online_lyrics_summary">Completa letras ausentes e adiciona letras sincronizadas do LRCLIB. Para isso, o título da música e o artista são enviados ao LRCLIB.</string>
+    <string name="settings_mini_player_lyrics">Letra no miniplayer</string>
+    <string name="settings_mini_player_lyrics_summary">Enquanto uma música toca, o miniplayer mostra a linha atual da letra sincronizada no lugar do artista. Letras do LRCLIB só depois que o player as carregar.</string>
     <string name="settings_local_media">Usar músicas deste dispositivo</string>
     <string name="settings_local_media_summary">Desativado: a biblioteca mostra apenas músicas de servidores.</string>
     <string name="settings_local_books">Usar livros deste dispositivo</string>

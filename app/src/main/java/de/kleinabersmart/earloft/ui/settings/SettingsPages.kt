@@ -436,6 +436,15 @@ fun MusicSettingsScreen(
                     onCheckedChange = viewModel::setEndlessMix,
                 )
             }
+            row("mini-player-lyrics") {
+                SwitchRow(
+                    title = stringResource(R.string.settings_mini_player_lyrics),
+                    summary = stringResource(R.string.settings_mini_player_lyrics_summary),
+                    icon = DesignR.drawable.ic_lyrics,
+                    checked = state.miniPlayerLyrics,
+                    onCheckedChange = viewModel::setMiniPlayerLyrics,
+                )
+            }
         }
 
         group("downloads", R.string.nav_downloads) {

@@ -292,6 +292,8 @@
     <string name="settings_album_covers_summary">Wyszukuje okładki w MusicBrainz i Cover Art Archive. W tym celu wysyłane są tytuł albumu i wykonawca.</string>
     <string name="settings_online_lyrics">Wyszukuj teksty utworów online</string>
     <string name="settings_online_lyrics_summary">Uzupełnia brakujące teksty i dodaje zsynchronizowane z LRCLIB. W tym celu tytuł utworu i wykonawca są wysyłane do LRCLIB.</string>
+    <string name="settings_mini_player_lyrics">Tekst w miniodtwarzaczu</string>
+    <string name="settings_mini_player_lyrics_summary">Podczas odtwarzania utworu miniodtwarzacz pokazuje bieżący wiersz zsynchronizowanego tekstu zamiast wykonawcy. Teksty z LRCLIB dopiero po wczytaniu ich przez odtwarzacz.</string>
     <string name="settings_local_media">Używaj muzyki z tego urządzenia</string>
     <string name="settings_local_media_summary">Wyłączone: biblioteka pokazuje tylko muzykę z serwerów.</string>
     <string name="settings_local_books">Używaj książek z tego urządzenia</string>

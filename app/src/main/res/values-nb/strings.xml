@@ -264,6 +264,8 @@
     <string name="settings_album_covers_summary">Søker etter omslag på MusicBrainz og i Cover Art Archive. Albumtittel og artist sendes for dette.</string>
     <string name="settings_online_lyrics">Søk etter sangtekster på nettet</string>
     <string name="settings_online_lyrics_summary">Fyller inn manglende sangtekster og legger til synkroniserte fra LRCLIB. Sangtittel og artist sendes til LRCLIB for dette.</string>
+    <string name="settings_mini_player_lyrics">Sangtekst i minispilleren</string>
+    <string name="settings_mini_player_lyrics_summary">Mens en sang spilles, viser minispilleren den gjeldende linjen i en synkronisert sangtekst i stedet for artisten. Sangtekster fra LRCLIB først når spilleren har lastet dem.</string>
     <string name="settings_local_media">Bruk musikk på denne enheten</string>
     <string name="settings_local_media_summary">Av: Biblioteket viser bare musikk fra servere.</string>
     <string name="settings_local_books">Bruk bøker på denne enheten</string>

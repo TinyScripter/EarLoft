@@ -264,6 +264,8 @@
     <string name="settings_album_covers_summary">Söker efter omslag på MusicBrainz och Cover Art Archive. Albumtitel och artist skickas för detta.</string>
     <string name="settings_online_lyrics">Sök efter låttexter online</string>
     <string name="settings_online_lyrics_summary">Fyller i saknade låttexter och lägger till synkade från LRCLIB. Låttitel och artist skickas till LRCLIB för detta.</string>
+    <string name="settings_mini_player_lyrics">Låttext i minispelaren</string>
+    <string name="settings_mini_player_lyrics_summary">Medan en låt spelas visar minispelaren den aktuella raden i en synkroniserad låttext i stället för artisten. Låttexter från LRCLIB först när spelaren har läst in dem.</string>
     <string name="settings_local_media">Använd musik på den här enheten</string>
     <string name="settings_local_media_summary">Av: biblioteket visar bara musik från servrar.</string>
     <string name="settings_local_books">Använd böcker på den här enheten</string>

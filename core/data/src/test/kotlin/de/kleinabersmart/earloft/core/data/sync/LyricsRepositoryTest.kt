@@ -163,6 +163,41 @@ class LyricsRepositoryTest {
     }
 
     @Test
+    fun `without asking online, LRCLIB stays silent and plain or missing lyrics are not stored while it is enabled`() = runTest {
+        lyrics.setOnlineLyrics(true)
+        lrclibResponses["/api/get"] = entry(synced = "[00:01.00] Online")
+        nd.lyrics["a"] = Lyrics.Plain("From the server")
+
+        assertEquals(SongLyrics(Lyrics.Plain("From the server")), lyrics.songLyrics(songId("a"), askOnline = false))
+        assertEquals(SongLyrics(Lyrics.None), lyrics.songLyrics(songId("b"), askOnline = false))
+        assertEquals(0, lrclibRequests.size)
+        assertNull(db.lyricsDao().get(songId("a")))
+        assertNull(db.lyricsDao().get(songId("b")))
+
+        // The player still asks LRCLIB afterwards; what it found then also serves the mini player.
+        val online = Lyrics.Synced(listOf(LyricLine(1_000, "Online")))
+        assertEquals(SongLyrics(online, fromLrclib = true), lyrics.songLyrics(songId("b")))
+        assertEquals(SongLyrics(online, fromLrclib = true), lyrics.songLyrics(songId("b"), askOnline = false))
+        assertEquals(1, lrclibRequests.size)
+    }
+
+    @Test
+    fun `without asking online, synced server lyrics are stored as usual`() = runTest {
+        lyrics.setOnlineLyrics(true)
+        nd.lyrics["a"] = synced
+
+        assertEquals(SongLyrics(synced), lyrics.songLyrics(songId("a"), askOnline = false))
+        assertEquals("nd", db.lyricsDao().get(songId("a"))!!.origin)
+        assertEquals(0, lrclibRequests.size)
+    }
+
+    @Test
+    fun `without asking online and LRCLIB off, everything is stored as usual`() = runTest {
+        assertEquals(SongLyrics(Lyrics.None), lyrics.songLyrics(songId("b"), askOnline = false))
+        assertEquals(LyricsKind.NONE, db.lyricsDao().get(songId("b"))!!.kind)
+    }
+
+    @Test
     fun `without a hit for the full artist the first one is asked`() = runTest {
         lyrics.setOnlineLyrics(true)
         lrclibResponses["/api/get"] = MockResponse.Builder().code(404).build()

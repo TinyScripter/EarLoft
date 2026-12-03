@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.player
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -19,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +42,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
+import de.kleinabersmart.earloft.core.model.LyricLine
 import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.QueueEntry
 import de.kleinabersmart.earloft.ui.components.AlbumArt
@@ -50,6 +53,10 @@ import kotlin.math.roundToInt
 import kotlin.math.sign
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 
+/**
+ * Mini player of music. With [lyrics] (synced lines, the mini player setting) the second line shows the line being sung instead of
+ * the artist; before the first line, in pauses and without lyrics the artist.
+ */
 @Composable
 fun MiniPlayer(
     state: PlayerState,
@@ -59,9 +66,12 @@ fun MiniPlayer(
     onTogglePlayPause: () -> Unit,
     onNext: () -> Unit,
     modifier: Modifier = Modifier,
+    lyrics: List<LyricLine>? = null,
 ) {
     val current = state.current ?: return
     val position by rememberPlaybackPosition(state.isPlaying, positionJumps, current, positionProvider = positionProvider)
+    // Derived, so the mini player recomposes when the line changes, not with every position update.
+    val lyricLine by remember(lyrics) { derivedStateOf { lyrics?.let { currentLyricLine(it, position) } } }
 
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -91,13 +101,15 @@ fun MiniPlayer(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
-                        current.artist,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Crossfade(lyricLine ?: current.artist, label = "mini-player-line") { line ->
+                        Text(
+                            line,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
                 IconButton(onClick = onTogglePlayPause) {
                     Icon(
@@ -112,6 +124,10 @@ fun MiniPlayer(
         }
     }
 }
+
+/** The line of [lines] sung at [positionMs]; `null` before the first line and for empty lines (instrumental parts). */
+internal fun currentLyricLine(lines: List<LyricLine>, positionMs: Long): String? =
+    lines.lastOrNull { it.startMs <= positionMs }?.text?.trim()?.takeIf { it.isNotEmpty() }
 
 /** Swiped this far down (or fast enough), the mini player disappears; otherwise it springs back. */
 private val DISMISS_DISTANCE_DOWN = 48.dp

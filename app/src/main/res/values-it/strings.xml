@@ -278,6 +278,8 @@
     <string name="settings_album_covers_summary">Cerca le copertine su MusicBrainz e nel Cover Art Archive. A questo scopo vengono inviati titolo dell’album e artista.</string>
     <string name="settings_online_lyrics">Cerca i testi online</string>
     <string name="settings_online_lyrics_summary">Aggiunge i testi mancanti e quelli sincronizzati da LRCLIB. A questo scopo titolo del brano e artista vengono inviati a LRCLIB.</string>
+    <string name="settings_mini_player_lyrics">Testo nel mini player</string>
+    <string name="settings_mini_player_lyrics_summary">Durante la riproduzione di un brano, il mini player mostra la riga corrente del testo sincronizzato al posto dell’artista. I testi di LRCLIB solo dopo che il player li ha caricati.</string>
     <string name="settings_local_media">Usa la musica su questo dispositivo</string>
     <string name="settings_local_media_summary">Disattivato: la libreria mostra solo la musica dei server.</string>
     <string name="settings_local_books">Usa i libri su questo dispositivo</string>

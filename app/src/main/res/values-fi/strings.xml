@@ -264,6 +264,8 @@
     <string name="settings_album_covers_summary">Hakee kansikuvia MusicBrainzista ja Cover Art Archivesta. Tätä varten lähetetään albumin nimi ja artisti.</string>
     <string name="settings_online_lyrics">Hae sanat verkosta</string>
     <string name="settings_online_lyrics_summary">Täydentää puuttuvat sanat ja lisää synkronoidut sanat LRCLIBistä. Tätä varten LRCLIBiin lähetetään kappaleen nimi ja artisti.</string>
+    <string name="settings_mini_player_lyrics">Sanoitukset minisoittimessa</string>
+    <string name="settings_mini_player_lyrics_summary">Kun kappale soi, minisoitin näyttää esittäjän sijaan synkronoitujen sanoitusten nykyisen rivin. LRCLIBin sanoitukset vasta, kun soitin on ladannut ne.</string>
     <string name="settings_local_media">Käytä tämän laitteen musiikkia</string>
     <string name="settings_local_media_summary">Pois: kirjasto näyttää vain palvelinten musiikin.</string>
     <string name="settings_local_books">Käytä tämän laitteen kirjoja</string>

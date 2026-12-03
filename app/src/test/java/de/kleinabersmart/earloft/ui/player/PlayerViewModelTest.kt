@@ -7,6 +7,7 @@ import de.kleinabersmart.earloft.core.data.repository.AlbumColorRepository
 import de.kleinabersmart.earloft.core.data.repository.FavoritesRepository
 import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
 import de.kleinabersmart.earloft.core.data.repository.LyricsRepository
+import de.kleinabersmart.earloft.core.data.repository.LyricsSettings
 import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.SpokenEntry
 import de.kleinabersmart.earloft.testing.FakePlaybackConnection
@@ -42,11 +43,12 @@ class PlayerViewModelTest {
     @Inject lateinit var playback: FakePlaybackConnection
     @Inject lateinit var favorites: FavoritesRepository
     @Inject lateinit var lyrics: LyricsRepository
+    @Inject lateinit var lyricsSettings: LyricsSettings
     @Inject lateinit var albumColors: AlbumColorRepository
     @Inject lateinit var visibility: MiniPlayerVisibility
     @Inject lateinit var library: LibraryRepository
 
-    private val viewModel by lazy { PlayerViewModel(playback, favorites, lyrics, albumColors, visibility, library) }
+    private val viewModel by lazy { PlayerViewModel(playback, favorites, lyrics, lyricsSettings, albumColors, visibility, library) }
 
     @Before
     fun setUp() {
