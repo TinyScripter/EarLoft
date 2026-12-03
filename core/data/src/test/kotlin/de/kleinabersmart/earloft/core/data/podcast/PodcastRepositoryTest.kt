@@ -35,6 +35,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
+import android.database.SQLException
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -1644,6 +1645,27 @@ class PodcastRepositoryTest {
         assertTrue(db.bookDao().booksOf(good).any { it.title == "New" })
         assertEquals(1, db.podcastDao().feed(bad)!!.failedRefreshes)
         assertEquals(FeedError.NOT_A_FEED, db.podcastDao().feed(bad)!!.lastError)
+    }
+
+    @Test
+    fun `a database error fails the sync instead of marking every subscription as not a feed`() = runTest {
+        val first = (repository.subscribe("https://example.com/first.xml") as SubscribeResult.Added).feedId
+        val second = (repository.subscribe("https://example.com/second.xml") as SubscribeResult.Added).feedId
+        served = feed("New" to "Fri, 31 Oct 2025 06:00:00 GMT", "A" to "Thu, 30 Oct 2025 06:00:00 GMT")
+        // A real database error while the new episodes are written, like a full disk (review5 P3, 8.12).
+        db.openHelper.writableDatabase.execSQL(
+            "CREATE TEMP TRIGGER full_disk BEFORE INSERT ON books BEGIN SELECT RAISE(ABORT, 'database or disk is full'); END",
+        )
+
+        val thrown = runCatching { repository.refreshAll() }.exceptionOrNull()
+
+        db.openHelper.writableDatabase.execSQL("DROP TRIGGER full_disk")
+        assertTrue("$thrown", thrown is SQLException)
+        listOf(first, second).forEach { feedId ->
+            val feed = db.podcastDao().feed(feedId)!!
+            assertEquals(0, feed.failedRefreshes)
+            assertEquals(null, feed.lastError)
+        }
     }
 
     @Test
