@@ -261,12 +261,13 @@ abstract class EarLoftDatabase : RoomDatabase() {
     }
 
     /**
-     * v54 → v55: the `podcast:guid` of a resolved recommendation (review6 9.19 R10). Entries found by their address alone are
-     * looked up again the next time their info page is opened, so a subscription under another address gets its check mark.
+     * v54 → v55: the `podcast:guid` of a resolved recommendation (review6 9.19 R10). Every entry found before is looked up again
+     * the next time its info page is opened, so a subscription under another address or with the feed's own id (the podroll may
+     * name none or an outdated one) gets its check mark.
      */
     class ResolvePodrollGuids : AutoMigrationSpec {
         override fun onPostMigrate(db: SupportSQLiteDatabase) {
-            db.execSQL("UPDATE podcast_podroll SET resolvedAt = 0 WHERE feedGuid IS NULL AND url IS NOT NULL")
+            db.execSQL("UPDATE podcast_podroll SET resolvedAt = 0 WHERE url IS NOT NULL")
         }
     }
 

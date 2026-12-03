@@ -668,7 +668,7 @@ class MigrationTest {
     }
 
     @Test
-    fun `v54 to v55 looks up again the recommendations found only by their address`() {
+    fun `v54 to v55 looks up again the recommendations found before`() {
         helper.createDatabase(DB_NAME, 54).use { db ->
             db.execSQL(
                 "INSERT INTO podcast_podroll (feedId, position, feedGuid, feedUrl, title, url, resolvedAt) VALUES " +
@@ -685,8 +685,8 @@ class MigrationTest {
                     cursor.moveToFirst()
                     assertTrue(cursor.isNull(3))
                 }
-                // Only the found entry without an id is looked up again; one that was not found stays so.
-                assertEquals(listOf(Triple(0, 0L, "A"), Triple(1, 5L, "B"), Triple(2, 5L, null)), rows)
+                // Found entries are looked up again for the feed's own id; one that was not found waits for its own retry.
+                assertEquals(listOf(Triple(0, 0L, "A"), Triple(1, 0L, "B"), Triple(2, 5L, null)), rows)
             }
         }
     }
