@@ -13,6 +13,21 @@ import org.junit.Test
 class LocalPodcastLayoutTest {
 
     @Test
+    fun `files the player can't read are no episodes`() {
+        val podcasts = LocalPodcastLayout.group(
+            listOf(
+                row(1, "/storage/emulated/0/Podcasts/My podcast/a.mp3"),
+                row(2, "/storage/emulated/0/Podcasts/My podcast/b.aiff").copy(mimeType = "audio/aiff"),
+                row(3, "/storage/emulated/0/Podcasts/Other/c.ape").copy(mimeType = "audio/x-ape"),
+            ),
+            untitled = "This device",
+        )
+
+        assertEquals(listOf("My podcast"), podcasts.map { it.name })
+        assertEquals(listOf(1L), podcasts.single().files.map { it.id })
+    }
+
+    @Test
     fun `a subfolder is a podcast, loose files go by album then artist then the shared name`() {
         val podcasts = LocalPodcastLayout.group(
             listOf(

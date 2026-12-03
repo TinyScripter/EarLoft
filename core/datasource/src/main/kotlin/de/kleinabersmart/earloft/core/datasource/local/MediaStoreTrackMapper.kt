@@ -75,7 +75,9 @@ internal object MediaStoreTrackMapper {
             ?: track.albumArtists,
     )
 
-    fun map(rows: List<MediaStoreRow>, names: FallbackNames): List<RawTrack> {
+    /** Files the player can't read are left out ([PlayableFormats]), also when deriving an album artist. */
+    fun map(allRows: List<MediaStoreRow>, names: FallbackNames): List<RawTrack> {
+        val rows = allRows.filter { PlayableFormats.isPlayable(it.mimeType) }
         val artistsPerAlbum = rows.groupBy { it.albumId }
             .mapValues { (_, albumRows) -> albumRows.map { it.artist.orUnknown(names.unknownArtist) }.toSet() }
 

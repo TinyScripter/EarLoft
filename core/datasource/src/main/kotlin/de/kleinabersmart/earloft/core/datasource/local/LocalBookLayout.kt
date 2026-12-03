@@ -56,10 +56,12 @@ internal object LocalBookLayout {
         return if (root >= 0 && root < segments.lastIndex) segments.drop(root).joinToString("/") else null
     }
 
+    /** Files the player can't read are no part of a book ([PlayableFormats]). */
     fun group(rows: List<AudioFileRow>): List<LocalBookFiles> {
         val inRoot = mutableListOf<Pair<String, AudioFileRow>>()
         val folders = linkedMapOf<String, MutableList<FileOfBook>>()
         for (row in rows) {
+            if (!PlayableFormats.isPlayable(row.mimeType)) continue
             val relative = relativePath(row.path) ?: continue
             val folder = relative.substringBeforeLast('/')
             if (folder.equals(ROOT, ignoreCase = true)) {

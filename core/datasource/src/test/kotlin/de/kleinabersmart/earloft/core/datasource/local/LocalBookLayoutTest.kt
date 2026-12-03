@@ -24,6 +24,20 @@ class LocalBookLayoutTest {
     }
 
     @Test
+    fun `files the player can't read are no part of a book`() {
+        val books = LocalBookLayout.group(
+            listOf(
+                row(1, "/storage/emulated/0/Audiobooks/Ringe/a.mp3"),
+                row(2, "/storage/emulated/0/Audiobooks/Ringe/b.aiff").copy(mimeType = "audio/x-aiff"),
+                row(3, "/storage/emulated/0/Audiobooks/Lied.wma").copy(mimeType = "audio/x-ms-wma"),
+            ),
+        )
+
+        assertEquals(listOf("Audiobooks/Ringe/"), books.map { it.key })
+        assertEquals(listOf(1L), books.single().files.map { it.id })
+    }
+
+    @Test
     fun `the same book on two volumes is taken from one of them`() {
         // review5 P36: while moving to the SD card, the chapters came twice and the m4b swapped places at every scan.
         val books = LocalBookLayout.group(

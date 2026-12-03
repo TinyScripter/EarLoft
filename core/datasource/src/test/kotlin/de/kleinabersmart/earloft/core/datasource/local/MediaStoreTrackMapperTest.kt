@@ -15,6 +15,25 @@ class MediaStoreTrackMapperTest {
     )
 
     @Test
+    fun `files the player can't read are left out and don't count for the album artist`() {
+        // review6 9.23: an AIFF file stopped the album's playback with a source error.
+        val tracks = MediaStoreTrackMapper.map(
+            listOf(
+                row(id = 1, artist = "Air", albumId = 10),
+                row(id = 2, artist = "Air", albumId = 10),
+                row(id = 3, artist = "Somebody else", albumId = 10).copy(mimeType = "audio/x-aiff"),
+                row(id = 4, artist = "Air", albumId = 10).copy(mimeType = "audio/x-ms-wma"),
+                row(id = 5, artist = "Air", albumId = 10).copy(mimeType = null),
+                row(id = 6, artist = "Air", albumId = 10).copy(mimeType = "audio/x-matroska"),
+            ),
+            names,
+        )
+
+        assertEquals(listOf("1", "2", "5", "6"), tracks.map { it.remoteId })
+        assertEquals(setOf("Air"), tracks.map { it.albumArtistDisplay }.toSet())
+    }
+
+    @Test
     fun `splits disc and track number`() {
         val track = MediaStoreTrackMapper.map(listOf(row(id = 1, track = 2005)), names).single()
 
