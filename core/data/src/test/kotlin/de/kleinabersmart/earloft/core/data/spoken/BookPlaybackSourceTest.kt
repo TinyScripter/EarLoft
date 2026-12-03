@@ -6,7 +6,7 @@ import de.kleinabersmart.earloft.core.data.podcast.testFeedCredentials
 import android.content.Context
 import de.kleinabersmart.earloft.core.datasource.local.AudioFileChapters
 import android.net.Uri
-import androidx.room.Room
+import de.kleinabersmart.earloft.core.data.RaceSeam
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.Configuration
 import androidx.work.WorkManager
@@ -33,6 +33,7 @@ import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,6 +44,7 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 class BookPlaybackSourceTest {
 
+    private lateinit var seam: RaceSeam
     private lateinit var db: EarLoftDatabase
     private lateinit var source: BookPlaybackSource
     private val policy = PlaybackPolicy()
@@ -57,7 +59,8 @@ class BookPlaybackSourceTest {
         } catch (e: IllegalStateException) {
             // already initialized
         }
-        db = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
+        seam = RaceSeam.inMemory(context)
+        db = seam.db
         // A book from the device: no server, so no network in the test.
         val client = OkHttpClient()
         val api = AbsApi(client)
@@ -198,6 +201,24 @@ class BookPlaybackSourceTest {
         db.podcastDao().setTrack(BookTrackEntity(episode, trackIndex = 0, remoteFileId = "https://example.org/episode.mp3", startMs = 0, durationMs = 0))
 
         assertEquals(45_000L, source.prepare(episode)!!.startPositionMs)
+    }
+
+    @Test
+    fun `a state that arrives while the book is prepared is where playback starts`() = runTest {
+        // Another device's state (device sync) lands after the pull has read the old one, while the files are looked up (review6 XN18).
+        val arrivedAt = System.currentTimeMillis() - 60_000
+        seam.arm(after = "SELECT * FROM book_progress WHERE bookId", before = "SELECT * FROM book_tracks") {
+            execSQL("UPDATE book_progress SET positionMs = 1200000, updatedAt = $arrivedAt WHERE bookId = $bookId")
+        }
+
+        val prepared = source.prepare(bookId)!!
+
+        assertTrue("no state in between", seam.raced)
+        assertEquals(1_200_000L, prepared.startPositionMs)
+        val stored = db.bookDao().progress(bookId)!!
+        assertEquals(1_200_000L, stored.positionMs)
+        assertTrue(stored.updatedAt >= arrivedAt)
+        assertEquals(stored.updatedAt, prepared.storedAt)
     }
 
     private companion object {

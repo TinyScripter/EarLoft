@@ -1,8 +1,8 @@
 package de.kleinabersmart.earloft.core.data.devicesync
 
 import android.content.Context
-import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import de.kleinabersmart.earloft.core.data.RaceSeam
 import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import de.kleinabersmart.earloft.core.data.podcast.QueueLists
 import de.kleinabersmart.earloft.core.data.spoken.BookKeys
@@ -34,6 +34,7 @@ import java.io.IOException
 class SyncApplierTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
+    private lateinit var seam: RaceSeam
     private lateinit var db: EarLoftDatabase
     private lateinit var queue: EpisodeQueue
     private lateinit var ledger: SyncLedger
@@ -98,7 +99,8 @@ class SyncApplierTest {
 
     @Before
     fun setUp() = runTest {
-        db = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
+        seam = RaceSeam.inMemory(context)
+        db = seam.db
         queue = EpisodeQueue(context, db.bookDao())
         queue.replaceStoredLists(QueueLists())
         val identity = DeviceIdentity(context)
@@ -476,6 +478,29 @@ class SyncApplierTest {
         assertEquals(true, progress.skipSilence)
         assertEquals(30_000L, progress.positionMs)
         assertEquals(4_000L, progress.updatedAt)
+    }
+
+    @Test
+    fun `the effects of another device don't undo a position saved while they are applied`() = runTest {
+        db.bookDao().upsertServer(SpokenServerEntity(serverId = "abs-random", name = "ABS", baseUrl = "https://abs.example.org/"))
+        val book = book("abs-random", "li_1", BookKind.BOOK)
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = book, positionMs = 30_000, durationMs = 60_000, updatedAt = 4_000))
+        val key = SyncKeys.item(SyncKeys.absScope("https://abs.example.org"), "li_1")
+        // The 15-s save of the player lands after the applier has read the state of the book and before it writes (review6 X26).
+        seam.arm(after = "SELECT * FROM book_progress WHERE bookId", before = "BEGIN") {
+            execSQL("UPDATE book_progress SET positionMs = 45000, updatedAt = 6000 WHERE bookId = $book")
+        }
+
+        applier.adopt(
+            listOf(SyncRecord(SyncKind.BOOK_EFFECTS, key, 5_000, false, "other", EffectsPayload.serializer().encode(EffectsPayload(speed = 1.4f)))),
+            applyDeletions = true,
+        )
+
+        assertTrue("no save in between", seam.raced)
+        val progress = db.bookDao().progress(book)!!
+        assertEquals(1.4f, progress.speed)
+        assertEquals(45_000L, progress.positionMs)
+        assertEquals(6_000L, progress.updatedAt)
     }
 
     @Test
