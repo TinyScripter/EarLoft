@@ -90,7 +90,7 @@
     <string name="player_volume_percent">%d %%</string>
     <string name="player_chapters">Chapitres</string>
     <string name="player_bookmark">Ajouter un signet ici</string>
-    <string name="player_bookmark_added">Signet ajouté. Il se trouve sur le téléphone.</string>
+    <string name="player_bookmark_added">Signet enregistré sur le téléphone</string>
     <string name="player_bookmark_failed">Signet non ajouté</string>
     <string name="player_chapter_gone">N’est plus disponible</string>
 

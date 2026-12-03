@@ -86,7 +86,7 @@
     <string name="player_volume_percent">%d %%</string>
     <string name="player_chapters">Kapitler</string>
     <string name="player_bookmark">Tilføj bogmærke her</string>
-    <string name="player_bookmark_added">Bogmærke tilføjet. Det ligger på telefonen.</string>
+    <string name="player_bookmark_added">Bogmærke gemt på telefonen</string>
     <string name="player_bookmark_failed">Bogmærket blev ikke tilføjet</string>
     <string name="player_chapter_gone">Ikke længere tilgængelig</string>
 

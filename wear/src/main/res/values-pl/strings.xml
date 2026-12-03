@@ -94,7 +94,7 @@
     <string name="player_volume_percent">%d%%</string>
     <string name="player_chapters">Rozdziały</string>
     <string name="player_bookmark">Dodaj tu zakładkę</string>
-    <string name="player_bookmark_added">Dodano zakładkę. Znajdziesz ją w telefonie.</string>
+    <string name="player_bookmark_added">Zakładka zapisana w telefonie</string>
     <string name="player_bookmark_failed">Nie dodano zakładki</string>
     <string name="player_chapter_gone">Już niedostępny</string>
 

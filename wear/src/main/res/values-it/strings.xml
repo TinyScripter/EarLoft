@@ -90,7 +90,7 @@
     <string name="player_volume_percent">%d%%</string>
     <string name="player_chapters">Capitoli</string>
     <string name="player_bookmark">Aggiungi segnalibro qui</string>
-    <string name="player_bookmark_added">Segnalibro aggiunto. Si trova sul telefono.</string>
+    <string name="player_bookmark_added">Segnalibro salvato sul telefono</string>
     <string name="player_bookmark_failed">Segnalibro non aggiunto</string>
     <string name="player_chapter_gone">Non più disponibile</string>
 

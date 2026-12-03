@@ -90,7 +90,7 @@
     <string name="player_volume_percent">%d%%</string>
     <string name="player_chapters">Capítulos</string>
     <string name="player_bookmark">Adicionar marcador aqui</string>
-    <string name="player_bookmark_added">Marcador adicionado. Ele está no celular.</string>
+    <string name="player_bookmark_added">Marcador salvo no celular</string>
     <string name="player_bookmark_failed">Marcador não adicionado</string>
     <string name="player_chapter_gone">Não está mais disponível</string>
 
