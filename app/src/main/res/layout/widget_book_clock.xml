@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Play time in the widget while a book plays at 1×: counts up in the launcher itself (see NowPlayingWidget). -->
+<!-- Play time in the widget while a book plays at 1×: counts up in the launcher itself (see NowPlayingWidget). "Position / length"
+     reads left to right in every language, like the player's times. -->
 <Chronometer xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_book_clock"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:gravity="center"
     android:maxLines="1"
+    android:textDirection="ltr"
     android:textSize="12sp" />

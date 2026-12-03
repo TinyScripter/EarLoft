@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -59,6 +60,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -76,6 +78,7 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.createBitmap
@@ -478,27 +481,29 @@ private fun NowPlayingContent(
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CONTROL_SPACING)) {
-                    if (spoken != null) {
-                        val back = spoken.seek.backSeconds
-                        SeekButton(R.drawable.ic_replay, back, pluralStringResource(R.plurals.player_skip_back, back, back), onSkipBack)
-                    } else {
-                        ControlButton(R.drawable.ic_skip_previous, R.string.player_previous, SKIP_BUTTON_SIZE, onPrevious)
-                    }
-                    // Waiting for headphones is a start that can be called off: pause, not play (review4 T60).
-                    val playing = state.isPlaying || state.outputSuppressed
-                    ControlButton(
-                        if (playing) R.drawable.ic_pause else R.drawable.ic_play,
-                        if (playing) R.string.player_pause else R.string.player_play,
-                        PLAY_BUTTON_SIZE,
-                        onPlayPause,
-                        active = true,
-                    )
-                    if (spoken != null) {
-                        val forward = spoken.seek.forwardSeconds
-                        SeekButton(R.drawable.ic_forward, forward, pluralStringResource(R.plurals.player_skip_forward, forward, forward), onSkipForward)
-                    } else {
-                        ControlButton(R.drawable.ic_skip_next, R.string.player_next, SKIP_BUTTON_SIZE, onNext)
+                PlaybackLeftToRight {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CONTROL_SPACING)) {
+                        if (spoken != null) {
+                            val back = spoken.seek.backSeconds
+                            SeekButton(R.drawable.ic_replay, back, pluralStringResource(R.plurals.player_skip_back, back, back), onSkipBack)
+                        } else {
+                            ControlButton(R.drawable.ic_skip_previous, R.string.player_previous, SKIP_BUTTON_SIZE, onPrevious)
+                        }
+                        // Waiting for headphones is a start that can be called off: pause, not play (review4 T60).
+                        val playing = state.isPlaying || state.outputSuppressed
+                        ControlButton(
+                            if (playing) R.drawable.ic_pause else R.drawable.ic_play,
+                            if (playing) R.string.player_pause else R.string.player_play,
+                            PLAY_BUTTON_SIZE,
+                            onPlayPause,
+                            active = true,
+                        )
+                        if (spoken != null) {
+                            val forward = spoken.seek.forwardSeconds
+                            SeekButton(R.drawable.ic_forward, forward, pluralStringResource(R.plurals.player_skip_forward, forward, forward), onSkipForward)
+                        } else {
+                            ControlButton(R.drawable.ic_skip_next, R.string.player_next, SKIP_BUTTON_SIZE, onNext)
+                        }
                     }
                 }
                 // Same weight as the text above: play/pause stays exactly in the center. The small buttons are placed over the whole
@@ -533,7 +538,7 @@ private fun NowPlayingContent(
                 sleepTimerMinutes = sleepTimerRemainingMs?.let { minutesLeft(it) },
                 modifier = Modifier.fillMaxSize(),
             )
-            if (dragProgress != null) PositionIndicator(shownPositionMs, duration)
+            if (dragProgress != null) PlaybackLeftToRight { PositionIndicator(shownPositionMs, duration) }
             if (volumeVisible) VolumeIndicator(volume)
         }
     }
@@ -846,7 +851,19 @@ private fun VolumeIndicator(volume: Float, modifier: Modifier = Modifier) {
     }
 }
 
-/** Time while dragging the ring: "1:23 / 3:45". */
+/**
+ * Playback controls and positions stay left to right in right-to-left languages too: they follow the direction of time, not of
+ * reading (Material, bidirectionality: media controls are not mirrored). The small buttons below ([SecondaryButtons]) do mirror.
+ */
+@Composable
+private fun PlaybackLeftToRight(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content = content)
+}
+
+/**
+ * Time while dragging the ring: "1:23 / 3:45", left to right ([PlaybackLeftToRight]). Each time starts with U+200E: with
+ * Arabic-Indic digits the slash between the two times would otherwise turn right to left even in a left-to-right line.
+ */
 @Composable
 private fun PositionIndicator(positionMs: () -> Long, durationMs: Long, modifier: Modifier = Modifier) {
     Box(
@@ -855,7 +872,10 @@ private fun PositionIndicator(positionMs: () -> Long, durationMs: Long, modifier
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(horizontal = 20.dp, vertical = 12.dp),
     ) {
-        Text("${formatPosition(positionMs())} / ${formatPosition(durationMs)}", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "\u200E${formatPosition(positionMs())} / \u200E${formatPosition(durationMs)}",
+            style = MaterialTheme.typography.titleMedium,
+        )
     }
 }
 

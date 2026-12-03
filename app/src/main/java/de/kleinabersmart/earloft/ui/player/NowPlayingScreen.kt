@@ -470,52 +470,65 @@ private fun TrackInfoAndControls(
             )
         }
         Spacer(Modifier.height(16.dp))
-        SeekBar(durationMs = state.durationMs, positionMs = positionMs, onSeek = onSeek)
+        PlaybackLeftToRight { SeekBar(durationMs = state.durationMs, positionMs = positionMs, onSeek = onSeek) }
         Spacer(Modifier.height(8.dp))
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ToggleIconButton(
-                icon = DesignR.drawable.ic_shuffle,
-                active = state.shuffle,
-                label = stringResource(if (state.shuffle) R.string.player_shuffle_on else R.string.player_shuffle_off),
-                onClick = onToggleShuffle,
-            )
-            IconButton(onClick = onPrevious, modifier = Modifier.size(56.dp)) {
-                Icon(
-                    painterResource(DesignR.drawable.ic_skip_previous),
-                    contentDescription = stringResource(R.string.action_previous),
-                    modifier = Modifier.size(32.dp),
-                )
-            }
-            FilledIconButton(onClick = onTogglePlayPause, modifier = Modifier.size(72.dp)) {
-                Icon(
-                    painterResource(playPauseIcon(state.isPlaying)),
-                    contentDescription = stringResource(playPauseLabel(state.isPlaying)),
-                    modifier = Modifier.size(36.dp),
-                )
-            }
-            IconButton(onClick = onNext, modifier = Modifier.size(56.dp)) {
-                Icon(
-                    painterResource(DesignR.drawable.ic_skip_next),
-                    contentDescription = stringResource(R.string.action_next),
-                    modifier = Modifier.size(32.dp),
-                )
-            }
-            val (repeatIcon, repeatLabel) = when (state.repeatMode) {
-                Player.REPEAT_MODE_ONE -> DesignR.drawable.ic_repeat_one to R.string.player_repeat_one
-                Player.REPEAT_MODE_ALL -> DesignR.drawable.ic_repeat to R.string.player_repeat_all
-                else -> DesignR.drawable.ic_repeat to R.string.player_repeat_off
-            }
-            ToggleIconButton(
-                icon = repeatIcon,
-                active = state.repeatMode != Player.REPEAT_MODE_OFF,
-                label = stringResource(repeatLabel),
-                onClick = onCycleRepeat,
+        PlaybackLeftToRight { PlaybackControlRow(state, onToggleShuffle, onPrevious, onTogglePlayPause, onNext, onCycleRepeat) }
+    }
+}
+
+/** Shuffle, previous, play/pause, next, repeat; left to right in every language ([PlaybackLeftToRight]). */
+@Composable
+private fun PlaybackControlRow(
+    state: PlayerState,
+    onToggleShuffle: () -> Unit,
+    onPrevious: () -> Unit,
+    onTogglePlayPause: () -> Unit,
+    onNext: () -> Unit,
+    onCycleRepeat: () -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ToggleIconButton(
+            icon = DesignR.drawable.ic_shuffle,
+            active = state.shuffle,
+            label = stringResource(if (state.shuffle) R.string.player_shuffle_on else R.string.player_shuffle_off),
+            onClick = onToggleShuffle,
+        )
+        IconButton(onClick = onPrevious, modifier = Modifier.size(56.dp)) {
+            Icon(
+                painterResource(DesignR.drawable.ic_skip_previous),
+                contentDescription = stringResource(R.string.action_previous),
+                modifier = Modifier.size(32.dp),
             )
         }
+        FilledIconButton(onClick = onTogglePlayPause, modifier = Modifier.size(72.dp)) {
+            Icon(
+                painterResource(playPauseIcon(state.isPlaying)),
+                contentDescription = stringResource(playPauseLabel(state.isPlaying)),
+                modifier = Modifier.size(36.dp),
+            )
+        }
+        IconButton(onClick = onNext, modifier = Modifier.size(56.dp)) {
+            Icon(
+                painterResource(DesignR.drawable.ic_skip_next),
+                contentDescription = stringResource(R.string.action_next),
+                modifier = Modifier.size(32.dp),
+            )
+        }
+        val (repeatIcon, repeatLabel) = when (state.repeatMode) {
+            Player.REPEAT_MODE_ONE -> DesignR.drawable.ic_repeat_one to R.string.player_repeat_one
+            Player.REPEAT_MODE_ALL -> DesignR.drawable.ic_repeat to R.string.player_repeat_all
+            else -> DesignR.drawable.ic_repeat to R.string.player_repeat_off
+        }
+        ToggleIconButton(
+            icon = repeatIcon,
+            active = state.repeatMode != Player.REPEAT_MODE_OFF,
+            label = stringResource(repeatLabel),
+            onClick = onCycleRepeat,
+        )
     }
 }
 

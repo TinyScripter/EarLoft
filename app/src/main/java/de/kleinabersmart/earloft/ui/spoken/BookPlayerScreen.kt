@@ -107,6 +107,7 @@ import de.kleinabersmart.earloft.core.data.share.ShareTarget
 import de.kleinabersmart.earloft.core.data.spoken.SeekSteps
 import de.kleinabersmart.earloft.ui.components.TwoColumnMinWidth
 import de.kleinabersmart.earloft.ui.player.CoverThenCentered
+import de.kleinabersmart.earloft.ui.player.PlaybackLeftToRight
 import de.kleinabersmart.earloft.ui.player.PlayerTopBar
 import de.kleinabersmart.earloft.ui.player.ShortHeight
 import de.kleinabersmart.earloft.ui.player.SleepTimerLine
@@ -195,16 +196,18 @@ private fun BookPlayerContent(
     val speedLabel = stringResource(R.string.spoken_speed_description, formatSpeed(speed))
 
     val progress: @Composable () -> Unit = {
-        BookProgress(
-            positionMs = { position.value },
-            dragging = { dragging.value },
-            onDrag = { dragging.value = it },
-            timeline = tl,
-            durationMs = duration,
-            speed = speed,
-            episode = episode,
-            onSeek = viewModel::seekToBook,
-        )
+        PlaybackLeftToRight {
+            BookProgress(
+                positionMs = { position.value },
+                dragging = { dragging.value },
+                onDrag = { dragging.value = it },
+                timeline = tl,
+                durationMs = duration,
+                speed = speed,
+                episode = episode,
+                onSeek = viewModel::seekToBook,
+            )
+        }
     }
     val hasChapters = tl?.hasChapters == true
     val sleepEnd = sleepTimerEnd(episode, hasChapters)
@@ -223,47 +226,49 @@ private fun BookPlayerContent(
     val shortHeight = !currentWindowAdaptiveInfoV2().windowSizeClass
         .isHeightAtLeastBreakpoint(WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND)
     val controls: @Composable () -> Unit = {
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = if (shortHeight) 4.dp else 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // Every button gets the same amount of space and shrinks if needed; only play keeps its size.
-            // Episodes without chapters: restart at the far left, next episode of the queue at the far right.
-            if (episode && !hasChapters) {
-                ControlCell {
-                    IconButton(onClick = viewModel::restartEpisode) {
-                        Icon(painterResource(DesignR.drawable.ic_restart), contentDescription = stringResource(R.string.spoken_restart_episode))
+        PlaybackLeftToRight {
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = if (shortHeight) 4.dp else 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Every button gets the same amount of space and shrinks if needed; only play keeps its size.
+                // Episodes without chapters: restart at the far left, next episode of the queue at the far right.
+                if (episode && !hasChapters) {
+                    ControlCell {
+                        IconButton(onClick = viewModel::restartEpisode) {
+                            Icon(painterResource(DesignR.drawable.ic_restart), contentDescription = stringResource(R.string.spoken_restart_episode))
+                        }
                     }
                 }
-            }
-            // Chapter buttons for books and episodes with chapters (at the start of the first chapter "previous" restarts).
-            if (hasChapters) {
-                ControlCell {
-                    IconButton(onClick = viewModel::previousChapter) {
-                        Icon(painterResource(DesignR.drawable.ic_skip_previous), contentDescription = stringResource(R.string.spoken_previous_chapter))
+                // Chapter buttons for books and episodes with chapters (at the start of the first chapter "previous" restarts).
+                if (hasChapters) {
+                    ControlCell {
+                        IconButton(onClick = viewModel::previousChapter) {
+                            Icon(painterResource(DesignR.drawable.ic_skip_previous), contentDescription = stringResource(R.string.spoken_previous_chapter))
+                        }
                     }
                 }
-            }
-            ControlCell { SeekBackButton(seek.backSeconds, viewModel::skipBack) }
-            FilledIconButton(onClick = viewModel::togglePlayPause, modifier = Modifier.size(if (shortHeight) 56.dp else 72.dp)) {
-                Icon(
-                    painterResource(playPauseIcon(state.isPlaying)),
-                    contentDescription = stringResource(playPauseLabel(state.isPlaying)),
-                    modifier = Modifier.size(if (shortHeight) 28.dp else 36.dp),
-                )
-            }
-            ControlCell { SeekForwardButton(seek.forwardSeconds, viewModel::skipForward) }
-            if (hasChapters && !(episode && lastChapter)) {
-                ControlCell {
-                    IconButton(onClick = viewModel::nextChapter, enabled = !lastChapter) {
-                        Icon(painterResource(DesignR.drawable.ic_skip_next), contentDescription = stringResource(R.string.spoken_next_chapter))
+                ControlCell { SeekBackButton(seek.backSeconds, viewModel::skipBack) }
+                FilledIconButton(onClick = viewModel::togglePlayPause, modifier = Modifier.size(if (shortHeight) 56.dp else 72.dp)) {
+                    Icon(
+                        painterResource(playPauseIcon(state.isPlaying)),
+                        contentDescription = stringResource(playPauseLabel(state.isPlaying)),
+                        modifier = Modifier.size(if (shortHeight) 28.dp else 36.dp),
+                    )
+                }
+                ControlCell { SeekForwardButton(seek.forwardSeconds, viewModel::skipForward) }
+                if (hasChapters && !(episode && lastChapter)) {
+                    ControlCell {
+                        IconButton(onClick = viewModel::nextChapter, enabled = !lastChapter) {
+                            Icon(painterResource(DesignR.drawable.ic_skip_next), contentDescription = stringResource(R.string.spoken_next_chapter))
+                        }
                     }
                 }
-            }
-            if (episode && (!hasChapters || lastChapter)) {
-                ControlCell {
-                    IconButton(onClick = viewModel::skipToNextEpisode, enabled = hasNextEpisode) {
-                        Icon(painterResource(DesignR.drawable.ic_last_page), contentDescription = stringResource(R.string.spoken_next_episode))
+                if (episode && (!hasChapters || lastChapter)) {
+                    ControlCell {
+                        IconButton(onClick = viewModel::skipToNextEpisode, enabled = hasNextEpisode) {
+                            Icon(painterResource(DesignR.drawable.ic_last_page), contentDescription = stringResource(R.string.spoken_next_episode))
+                        }
                     }
                 }
             }
@@ -1114,11 +1119,13 @@ fun SpokenMiniPlayer(
         modifier = modifier.fillMaxWidth().clickable(onClickLabel = stringResource(R.string.mini_player_open), onClick = onClick),
     ) {
         Column {
-            LinearProgressIndicator(
-                progress = { (fraction / 1000f).coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth(),
-                drawStopIndicator = {},
-            )
+            PlaybackLeftToRight {
+                LinearProgressIndicator(
+                    progress = { (fraction / 1000f).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth(),
+                    drawStopIndicator = {},
+                )
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
@@ -1134,11 +1141,15 @@ fun SpokenMiniPlayer(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                SeekBackButton(entry.seek.backSeconds, onSkipBack)
-                IconButton(onClick = onTogglePlayPause) {
-                    Icon(painterResource(playPauseIcon(state.isPlaying)), contentDescription = stringResource(playPauseLabel(state.isPlaying)))
+                PlaybackLeftToRight {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SeekBackButton(entry.seek.backSeconds, onSkipBack)
+                        IconButton(onClick = onTogglePlayPause) {
+                            Icon(painterResource(playPauseIcon(state.isPlaying)), contentDescription = stringResource(playPauseLabel(state.isPlaying)))
+                        }
+                        SeekForwardButton(entry.seek.forwardSeconds, onSkipForward)
+                    }
                 }
-                SeekForwardButton(entry.seek.forwardSeconds, onSkipForward)
             }
         }
     }

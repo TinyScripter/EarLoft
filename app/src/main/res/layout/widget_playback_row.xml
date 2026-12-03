@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Row of the widget's playback buttons (filled by Glance, see NowPlayingWidget): left to right in every language, like the
+     app's players; a Glance row has no direction of its own and would mirror in a right-to-left layout. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_playback_row"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center"
+    android:layoutDirection="ltr"
+    android:orientation="horizontal" />

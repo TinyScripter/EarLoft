@@ -235,10 +235,13 @@ private fun NowPlayingContent(state: WidgetState, entry: WidgetEntry?, areas: Se
 
             Spacer(modifier = GlanceModifier.defaultWeight())
 
-            // 3. Playback controls
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalAlignment = Alignment.CenterHorizontally
+            // 3. Playback controls, left to right in every language as in the app (`PlaybackLeftToRight`): a Glance row has no
+            // direction of its own and would mirror in a right-to-left layout, so the buttons sit in a native row that doesn't.
+            // Without a size, the frame around the RemoteViews fills the column and the row no longer stays centered.
+            AndroidRemoteViews(
+                RemoteViews(context.packageName, R.layout.widget_playback_row),
+                R.id.widget_playback_row,
+                GlanceModifier.wrapContentSize(),
             ) {
                 if (controls != null) {
                     // For books and episodes, seeking instead of track skipping (as in the book player and in the notification).
@@ -351,6 +354,13 @@ private val TOUCH_TARGET = 48.dp
 private val SUBTITLE_TEXT_SIZE = 12.sp
 private val SUBTITLE_PADDING = 2.dp
 
+/** U+200E: strongly left to right, without width. */
+private const val LEFT_TO_RIGHT_MARK = "\u200E"
+
+/** U+2066 … U+2069: the text between runs left to right, whatever the direction of the line around it. */
+private const val LEFT_TO_RIGHT_ISOLATE = "\u2066"
+private const val POP_DIRECTIONAL_ISOLATE = "\u2069"
+
 @Composable
 private fun Subtitle(text: String) {
     Text(
@@ -375,7 +385,12 @@ private fun Subtitle(text: String) {
 private fun BookClockLine(clock: BookClock) {
     val context = LocalContext.current
     if (!clock.ticksItself) {
-        Subtitle(bookClockText(clock.positionMs, clock.durationMs))
+        // "Position / length" reads left to right in every language, like the player's times ([PlaybackLeftToRight]). A Glance
+        // text has no direction of its own (the chronometer: its layout) and stays right to left in a right-to-left layout,
+        // whatever it starts with; an isolate makes the line left to right inside. The mark before the length: with
+        // Arabic-Indic digits the slash between the two times would otherwise still turn right to left.
+        val text = bookClockText(clock.positionMs, clock.durationMs).replace(" / ", " / $LEFT_TO_RIGHT_MARK")
+        Subtitle("$LEFT_TO_RIGHT_ISOLATE$text$POP_DIRECTIONAL_ISOLATE")
         return
     }
     val color = GlanceTheme.colors.onSurfaceVariant

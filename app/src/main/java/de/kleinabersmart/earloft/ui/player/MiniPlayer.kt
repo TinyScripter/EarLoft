@@ -80,11 +80,13 @@ fun MiniPlayer(
             .clickable(onClickLabel = stringResource(R.string.mini_player_open), onClick = onClick),
     ) {
         Column {
-            LinearProgressIndicator(
-                progress = { if (state.durationMs > 0) (position.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f },
-                modifier = Modifier.fillMaxWidth(),
-                drawStopIndicator = {},
-            )
+            PlaybackLeftToRight {
+                LinearProgressIndicator(
+                    progress = { if (state.durationMs > 0) (position.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f },
+                    modifier = Modifier.fillMaxWidth(),
+                    drawStopIndicator = {},
+                )
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
@@ -111,14 +113,18 @@ fun MiniPlayer(
                         )
                     }
                 }
-                IconButton(onClick = onTogglePlayPause) {
-                    Icon(
-                        painterResource(playPauseIcon(state.isPlaying)),
-                        contentDescription = stringResource(playPauseLabel(state.isPlaying)),
-                    )
-                }
-                IconButton(onClick = onNext) {
-                    Icon(painterResource(DesignR.drawable.ic_skip_next), contentDescription = stringResource(R.string.action_next))
+                PlaybackLeftToRight {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = onTogglePlayPause) {
+                            Icon(
+                                painterResource(playPauseIcon(state.isPlaying)),
+                                contentDescription = stringResource(playPauseLabel(state.isPlaying)),
+                            )
+                        }
+                        IconButton(onClick = onNext) {
+                            Icon(painterResource(DesignR.drawable.ic_skip_next), contentDescription = stringResource(R.string.action_next))
+                        }
+                    }
                 }
             }
         }
