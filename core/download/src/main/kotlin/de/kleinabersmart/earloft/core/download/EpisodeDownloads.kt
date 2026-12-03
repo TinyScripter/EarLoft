@@ -161,7 +161,11 @@ class EpisodeDownloads @Inject constructor(
         // "Only the newest" in Continue listening: keep only the newest ready as well; otherwise the subscription's count or the default.
         val newestOnly = feed.queueMode == FeedQueueMode.NEWEST_ONLY
         val count = if (newestOnly) 1 else feed.autoDownloadCount ?: settings.autoDownloadCount.first()
-        if (dao.queueLatestUnheard(feedId, count) > 0) enqueueWorker()
+        if (dao.queueLatestUnheard(feedId, count) > 0) {
+            // Refused for the storage limit before and still too large: no worker, no request (review6 9.19 R2).
+            limit.dropStillRefused()
+            if (dao.countPendingDownloads() > 0) enqueueWorker()
+        }
         if (newestOnly) removeSuperseded(feedId)
     }
 

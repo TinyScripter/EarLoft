@@ -99,6 +99,23 @@ class EpisodeStorageLimitTest {
     }
 
     @Test
+    fun `a refused episode queued again stays back without a request until it fits`() = runTest {
+        downloaded(size = 900)
+        val next = queued(automatic = true)
+        assertFalse(limit.admit(next, automatic = true, bytes = 300))
+
+        // The next sync queues it again: still too large, so back right away (the worker would ask the server again).
+        assertEquals(1, dao.queueLatestUnheard("feed", 5))
+        assertEquals(1, limit.dropStillRefused())
+        assertEquals(TrackDownload.NONE, state(next))
+
+        limitBytes = 2_000
+        assertEquals(1, dao.queueLatestUnheard("feed", 5))
+        assertEquals(0, limit.dropStillRefused())
+        assertEquals(TrackDownload.QUEUED, state(next))
+    }
+
+    @Test
     fun `without a size an automatic download starts only while there is room left`() = runTest {
         downloaded(size = 1_000)
         val next = queued(automatic = true)

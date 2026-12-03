@@ -33,7 +33,8 @@ internal class EpisodeStorageLimit(
     /**
      * Whether the episode may download [bytes] more (`null`: size not known yet, the download may start while there is
      * room left). Makes room by deleting played episodes first, but only if the download fits afterwards: a refused one
-     * costs no files. A refused automatic download is no longer queued.
+     * costs no files. A refused automatic download is no longer queued and keeps the size it was refused with
+     * ([dropStillRefused]).
      */
     suspend fun admit(bookId: Long, automatic: Boolean, bytes: Long?): Boolean = lock.withLock {
         val limit = limitBytes()
@@ -41,20 +42,43 @@ internal class EpisodeStorageLimit(
             claims[bookId] = bytes ?: 0
             return@withLock true
         }
-        val others = claims.filterKeys { it != bookId }.values.sum()
         val needed = bytes ?: 0
-        val used = dao.episodeDownloadBytes()
-        val removable = heardOverLimit(used, target = limit - others - needed)
-        val after = used - removable.sumOf { it.sizeBytes }
-        val fits = if (bytes == null) after + others < limit else after + others + needed <= limit
-        if (fits) {
+        val removable = roomFor(bookId, limit, needed, sizeKnown = bytes != null)
+        if (removable != null) {
             removable.forEach { remove(it.bookId) }
             claims[bookId] = needed
         } else {
             claims -= bookId
-            dao.unqueueAutomaticDownload(bookId)
+            dao.unqueueAutomaticDownload(bookId, refusedBytes = needed)
         }
-        fits
+        removable != null
+    }
+
+    /**
+     * Automatic downloads the automation queued again although they were refused with a known size and still don't fit: back
+     * to "never downloaded" right away, so the worker doesn't start and no request goes out for them (a refused episode was
+     * otherwise asked for again after every sync and app start). They come back once played episodes go or the limit grows.
+     * @return count.
+     */
+    suspend fun dropStillRefused(): Int = lock.withLock {
+        val limit = limitBytes() ?: return@withLock 0
+        dao.queuedRefusedAutomaticDownloads()
+            .filter { roomFor(it.bookId, limit, it.fileSize, sizeKnown = true) == null }
+            .onEach { dao.unqueueAutomaticDownload(it.bookId, refusedBytes = it.fileSize) }
+            .size
+    }
+
+    /**
+     * The played episodes to delete so [needed] bytes fit next to the downloaded episodes and the other running downloads;
+     * `null` if it doesn't fit even then. Deletes nothing.
+     */
+    private suspend fun roomFor(bookId: Long, limit: Long, needed: Long, sizeKnown: Boolean): List<HeardDownload>? {
+        val others = claims.filterKeys { it != bookId }.values.sum()
+        val used = dao.episodeDownloadBytes()
+        val removable = heardOverLimit(used, target = limit - others - needed)
+        val after = used - removable.sumOf { it.sizeBytes }
+        val fits = if (sizeKnown) after + others + needed <= limit else after + others < limit
+        return removable.takeIf { fits }
     }
 
     /** After a download ended, whatever the outcome; a finished file now counts as downloaded. */

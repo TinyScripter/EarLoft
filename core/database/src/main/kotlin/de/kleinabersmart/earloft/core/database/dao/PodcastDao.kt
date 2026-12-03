@@ -23,6 +23,9 @@ data class FeedDownloadRow(val feedId: String, val episodes: Int, val bytes: Lon
 /** Downloaded episode that has been listened to the end; [finishedAt] is when (before that was stored: the last change to its progress). */
 data class FinishedDownloadRow(val bookId: Long, val finishedAt: Long, val filePath: String?, val fileSize: Long)
 
+/** An automatic download queued again after the storage limit refused it with [fileSize] bytes. */
+data class RefusedDownloadRow(val bookId: Long, val fileSize: Long)
+
 /** Start of an episode's description (see [PodcastDao.descriptionStarts]). */
 data class EpisodeDescriptionRow(val bookId: Long, val description: String)
 
@@ -629,13 +632,23 @@ abstract class PodcastDao {
 
     /**
      * An automatic download that doesn't fit under the storage limit: back to "never downloaded" (not removed), so the automation
-     * queues it again once there is room. Manual and finished downloads stay as they are.
+     * queues it again once there is room. [refusedBytes] (if known, otherwise the size from an earlier refusal stays) is kept in
+     * `fileSize`, which only counts for finished downloads; [queuedRefusedAutomaticDownloads] reads it. Manual and finished
+     * downloads stay as they are.
      */
     @Query(
-        "UPDATE book_tracks SET downloadState = 'NONE' " +
+        "UPDATE book_tracks SET downloadState = 'NONE', " +
+            "fileSize = CASE WHEN :refusedBytes > 0 THEN :refusedBytes ELSE fileSize END " +
             "WHERE bookId = :bookId AND trackIndex = 0 AND autoDownload = 1 AND downloadState IN ('QUEUED', 'RUNNING')",
     )
-    abstract suspend fun unqueueAutomaticDownload(bookId: Long): Int
+    abstract suspend fun unqueueAutomaticDownload(bookId: Long, refusedBytes: Long = 0): Int
+
+    /** Waiting automatic downloads that the storage limit refused before with a known size ([unqueueAutomaticDownload]). */
+    @Query(
+        "SELECT t.bookId AS bookId, t.fileSize AS fileSize FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +
+            "WHERE b.kind = 'EPISODE' AND t.trackIndex = 0 AND t.autoDownload = 1 AND t.downloadState = 'QUEUED' AND t.fileSize > 0",
+    )
+    abstract suspend fun queuedRefusedAutomaticDownloads(): List<RefusedDownloadRow>
 
     /** Size of all fully downloaded episodes (for the storage limit). */
     @Query(
