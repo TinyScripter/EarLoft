@@ -455,9 +455,7 @@ fun EarLoftApp(
         entry<AddPodcastRoute>(metadata = detailPane()) { route ->
             AddPodcastScreen(
                 onBack = { navigator.goBack(route) },
-                // The new subscription takes the place of the page, as after the dialog previously. In the wizard it goes back to
-                // its podcast page instead, which counts the subscriptions.
-                onFeedAdded = { if (navigator.inSetup) navigator.returnToSetup() else navigator.replaceTop(PodcastRoute(it)) },
+                onFeedAdded = navigator::showAddedFeed,
                 onOpenFeed = openPodcast,
                 onPreview = { navigator.navigate(PodcastPreviewRoute(it.feedUrl, it.title, it.author, it.imageUrl)) },
                 onOpenSettings = { navigator.navigate(SettingsPodcastsRoute) },

@@ -118,6 +118,19 @@ class Navigator(private val state: NavigationState) {
         stack.add(route)
     }
 
+    /**
+     * After the add page subscribed to [feedId], or found it subscribed already and the user asked to see it ([existing]): its
+     * page takes the place of the add page. In the wizard a new subscription goes back to the wizard, which counts them; an
+     * existing one opens on top of the add page there, so "Go to subscription" doesn't just close the dialog (review6 9.19 R11).
+     */
+    fun showAddedFeed(feedId: String, existing: Boolean) {
+        when {
+            !inSetup -> replaceTop(PodcastRoute(feedId))
+            existing -> navigate(PodcastRoute(feedId))
+            else -> returnToSetup()
+        }
+    }
+
     /** Opens the page of podcast [feedId]; if it is directly beneath the current page, goes back to it. */
     fun showFeed(feedId: String) {
         val stack = currentStack()

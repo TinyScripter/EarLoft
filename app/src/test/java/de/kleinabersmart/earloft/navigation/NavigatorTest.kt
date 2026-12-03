@@ -292,6 +292,32 @@ class NavigatorTest {
     }
 
     @Test
+    fun `in the wizard a new subscription goes back to it, an existing one asked for opens on top`() {
+        navigator.showSetup()
+        navigator.navigate(SetupRoute(SetupPage.PODCASTS))
+        navigator.navigate(AddPodcastRoute())
+
+        navigator.showAddedFeed("old", existing = true)
+        assertEquals("old", (navigator.currentRoute as PodcastRoute).feedId)
+        navigator.goBack()
+        assertTrue(navigator.currentRoute is AddPodcastRoute)
+
+        navigator.showAddedFeed("new", existing = false)
+        assertEquals(SetupRoute(SetupPage.PODCASTS), navigator.currentRoute)
+    }
+
+    @Test
+    fun `outside the wizard an added or existing subscription takes the place of the add page`() {
+        navigator.navigate(AddPodcastRoute())
+
+        navigator.showAddedFeed("old", existing = true)
+
+        val stack = state.backStacks.getValue(HomeRoute).toList()
+        assertEquals(2, stack.size)
+        assertEquals("old", (stack.last() as PodcastRoute).feedId)
+    }
+
+    @Test
     fun `returning to setup outside the wizard changes nothing`() {
         navigator.navigate(AlbumDetail)
 

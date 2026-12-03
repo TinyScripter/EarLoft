@@ -39,7 +39,8 @@ sealed interface AddPodcastState {
     data object Idle : AddPodcastState
     data object Working : AddPodcastState
     data class Failed(@param:StringRes val message: Int) : AddPodcastState
-    data class Done(val feedId: String) : AddPodcastState
+    /** Subscribed to [feedId]; [existing]: it was subscribed already and its page was asked for. */
+    data class Done(val feedId: String, val existing: Boolean = false) : AddPodcastState
 
     /** The subscription already exists but is archived: the user decides whether it is reactivated. */
     data class Archived(val feedId: String, val title: String) : AddPodcastState
@@ -137,7 +138,7 @@ class AddPodcastViewModel @Inject constructor(
 
     /** "Go to subscription" after [AddPodcastState.SamePodcast]: its page takes the place of this one, as after subscribing. */
     fun openExisting(feedId: String) {
-        _add.value = AddPodcastState.Done(feedId)
+        _add.value = AddPodcastState.Done(feedId, existing = true)
     }
 
     fun resetAdd() {

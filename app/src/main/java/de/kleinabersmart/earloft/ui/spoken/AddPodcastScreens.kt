@@ -102,7 +102,7 @@ import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 @Composable
 fun AddPodcastScreen(
     onBack: () -> Unit,
-    onFeedAdded: (String) -> Unit,
+    onFeedAdded: (feedId: String, existing: Boolean) -> Unit,
     onOpenFeed: (String) -> Unit,
     onPreview: (DirectoryPodcast) -> Unit,
     onOpenSettings: () -> Unit,
@@ -132,7 +132,7 @@ fun AddPodcastScreen(
         val state = add
         if (state is AddPodcastState.Done) {
             viewModel.resetAdd()
-            onFeedAdded(state.feedId)
+            onFeedAdded(state.feedId, state.existing)
         }
     }
     LaunchedEffect(viewModel) {
