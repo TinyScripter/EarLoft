@@ -1,11 +1,13 @@
 package de.kleinabersmart.earloft.core.playback
 
 import android.os.Handler
+import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.DeviceInfo
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSession.MediaItemsWithStartPosition
 import kotlinx.coroutines.CoroutineScope
 
@@ -27,6 +29,7 @@ internal class SessionQueues(
      * the receiver (review4 T11). With [shuffle] the cast receiver gets the queue already shuffled, also a short one: it knows no
      * shuffle and played a resumed queue (headphones, car, voice) in list order (review5 C3).
      */
+    @OptIn(UnstableApi::class)
     fun windowed(
         player: Player,
         items: List<MediaItem>,
