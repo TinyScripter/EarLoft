@@ -14,6 +14,7 @@ import de.kleinabersmart.earloft.core.data.wear.WearSelectionRepository
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
 import de.kleinabersmart.earloft.wear.WatchConnection
 import de.kleinabersmart.earloft.wear.WatchStatusRepository
+import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.DownloadDao
 import de.kleinabersmart.earloft.core.database.dao.MergeDao
 import de.kleinabersmart.earloft.core.database.dao.SourceDao
@@ -82,6 +83,7 @@ class OfflineAndFavoritesUndoTest {
     @Inject lateinit var watchSpoken: WatchSpoken
     @Inject lateinit var watchConnection: WatchConnection
     @Inject lateinit var watchStatus: WatchStatusRepository
+    @Inject lateinit var database: EarLoftDatabase
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val appScope = CoroutineScope(Dispatchers.Unconfined)
@@ -315,7 +317,26 @@ class OfflineAndFavoritesUndoTest {
         favoritesViewModel.removeSongFavorite(songId, "Svefn-g-englar")
         val gone = awaitReal { messages.receive() }
         assertTrue(favoritesRepository.isFavorite(songId).first())
+        // Another write holds the database, so the removal can't be written yet.
+        val holding = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        val holder = Thread {
+            val writable = database.openHelper.writableDatabase
+            writable.beginTransaction()
+            holding.countDown()
+            release.await()
+            writable.endTransaction()
+        }.apply { start() }
+        holding.await()
+
         gone.onDismissed!!.invoke()
+        Thread.sleep(100)
+
+        // Until the removal is written, the heart keeps showing as removed instead of flickering back (review6 9.3, X42).
+        assertTrue("shown as set again before the removal was written", songId in favoritesViewModel.pendingSongRemovals.value)
+        release.countDown()
+        holder.join()
         awaitReal { favoritesRepository.isFavorite(songId).first { !it } }
+        awaitReal { while (songId in favoritesViewModel.pendingSongRemovals.value) delay(10.milliseconds) }
     }
 }

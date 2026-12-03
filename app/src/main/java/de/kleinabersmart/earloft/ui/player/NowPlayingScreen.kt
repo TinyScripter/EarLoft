@@ -67,10 +67,24 @@ import de.kleinabersmart.earloft.ui.components.MixMenuItem
 import de.kleinabersmart.earloft.core.data.mix.MixSeed
 import de.kleinabersmart.earloft.ui.components.ShareButton
 import de.kleinabersmart.earloft.core.data.share.ShareTarget
+import de.kleinabersmart.earloft.ui.components.CollectionFavoritesController
 import de.kleinabersmart.earloft.ui.components.LocalCollectionFavorites
 import de.kleinabersmart.earloft.ui.components.TwoColumnMinWidth
 import de.kleinabersmart.earloft.ui.components.formatDuration
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+
+/**
+ * A tap on the heart of the song playing. Like in the lists, removing it offers "Undo" and only takes effect (with the automatic
+ * downloads) once the snackbar is over; tapped again meanwhile, it stays (review6 X42, review5 8.12). Without [favorites] (preview,
+ * tests) and for adding, [toggle] of the player.
+ */
+internal fun tapPlayerHeart(songId: Long, title: String, isFavorite: Boolean, favorites: CollectionFavoritesController?, toggle: () -> Unit) {
+    when {
+        favorites?.isSongRemovalPending(songId) == true -> favorites.keepSongFavorite(songId)
+        isFavorite && favorites != null -> favorites.removeSongFavorite(songId, title)
+        else -> toggle()
+    }
+}
 
 @Composable
 fun NowPlayingScreen(
@@ -114,12 +128,7 @@ fun NowPlayingScreen(
                 onToggleShuffle = viewModel::toggleShuffle,
                 onCycleRepeat = viewModel::cycleRepeatMode,
                 onToggleFavorite = {
-                    when {
-                        current == null -> Unit
-                        removing -> collectionFavorites.keepSongFavorite(current.songId)
-                        isFavorite && collectionFavorites != null -> collectionFavorites.removeSongFavorite(current.songId, current.title)
-                        else -> viewModel.toggleFavorite()
-                    }
+                    if (current != null) tapPlayerHeart(current.songId, current.title, isFavorite, collectionFavorites, viewModel::toggleFavorite)
                 },
                 sleepTimerRemainingMs = sleepTimerRemainingMs,
                 sleepTimerToEnd = sleepTimerToEnd,

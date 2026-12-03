@@ -142,6 +142,8 @@ dependencies {
     testImplementation(libs.hilt.android.testing)
     // Write test data directly into the database.
     testImplementation(projects.core.database)
+    // Hold the database in a test, e.g. to keep a write pending.
+    testImplementation(libs.androidx.room.runtime)
     kspTest(libs.hilt.compiler)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
