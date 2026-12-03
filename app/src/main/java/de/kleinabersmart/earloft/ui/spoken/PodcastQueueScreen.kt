@@ -316,7 +316,7 @@ fun PodcastQueueSearchScreen(
  * as many entries as possible should fit at a glance. Colors as with `ListItem`.
  */
 @Composable
-private fun QueueRow(
+internal fun QueueRow(
     item: BookWithProgress,
     current: Boolean,
     withTime: Boolean,
