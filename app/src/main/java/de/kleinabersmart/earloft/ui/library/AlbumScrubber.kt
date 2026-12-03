@@ -108,7 +108,8 @@ internal fun AlbumScrubber(
             val range = (currentTrackPx - thumbPx).coerceAtLeast(1f)
             (((at - thumbPx / 2) / range).coerceIn(0f, 1f) * currentLast).roundToInt()
         }
-        val thumbStart = { if (last > 0) ((position() / last).coerceIn(0f, 1f) * rangePx).roundToInt() else 0 }
+        val thumbAt = { at: Float -> if (last > 0) ((at / last).coerceIn(0f, 1f) * rangePx).roundToInt() else 0 }
+        val thumbStart = { thumbAt(position()) }
         val start: (Offset) -> Unit = { offset ->
             dragging = true
             currentSlide(true)
@@ -154,11 +155,12 @@ internal fun AlbumScrubber(
                     .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(4.dp)),
             )
             // At the screen's edge the system's back gesture would take a drag on the handle (review4 T55). Only around the handle:
-            // the system honors at most 200 dp per edge.
+            // the system honors at most 200 dp per edge. At the front album, not the moving handle: every move hands the window
+            // manager new rects, during an animation once per frame (review4 rest, A3); at rest both are the same.
             if (vertical) Box(
                 Modifier
                     .align(Alignment.TopCenter)
-                    .offset { IntOffset(0, thumbStart() - GESTURE_MARGIN.roundToPx()) }
+                    .offset { IntOffset(0, thumbAt(frontIndex.toFloat()) - GESTURE_MARGIN.roundToPx()) }
                     .fillMaxWidth()
                     .height(THUMB_LENGTH + GESTURE_MARGIN * 2)
                     .systemGestureExclusion(),

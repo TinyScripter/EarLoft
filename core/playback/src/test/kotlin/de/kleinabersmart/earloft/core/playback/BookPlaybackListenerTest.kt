@@ -94,6 +94,10 @@ class BookPlaybackListenerTest {
     /** Jumps to a file outside the player's window (book, track index, offset). */
     private val outsideWindow = mutableListOf<Triple<Long, Int, Long>>()
 
+    /** A window load is still on its way (as `PlaybackService.bookWindowJob`), and how many were stopped. */
+    private var windowPending = false
+    private var cancelledWindows = 0
+
     @Before
     fun setUp() = runBlocking {
         db = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
@@ -130,7 +134,14 @@ class BookPlaybackListenerTest {
             effects = effects,
             seekOutsideWindow = { bookId, trackIndex, offsetMs ->
                 outsideWindow += Triple(bookId, trackIndex, offsetMs)
+                windowPending = true
                 true
+            },
+            cancelWindowLoad = {
+                val pending = windowPending
+                if (pending) cancelledWindows++
+                windowPending = false
+                pending
             },
         )
         // SimpleBasePlayer reads its first state on first access without events: that has to be the empty one.
@@ -594,6 +605,21 @@ class BookPlaybackListenerTest {
         idle()
         assertEquals(1, player.currentMediaItemIndex)
         assertEquals(30_000L, player.currentPosition)
+    }
+
+    @Test
+    fun `a jump inside the cast window stops a window still loading for an earlier jump outside`() = runBlocking {
+        // review4 rest (A3): chapter 12 (outside), then quickly chapter 2 (inside): the late window took the receiver back to 12.
+        val bookId = book(files = 3)
+        load(bookId, positionMs = FILE_MS + 10_000, windowStart = 1)
+
+        assertTrue(listener.seekToTrack(0, 30_000))
+        assertTrue(listener.seekToTrack(2, 10_000))
+
+        assertEquals(1, cancelledWindows)
+        idle()
+        assertEquals(1, player.currentMediaItemIndex)
+        eventually { assertEquals(2 * FILE_MS + 10_000, runBlocking { progress(bookId) }?.positionMs) }
     }
 
     @Test

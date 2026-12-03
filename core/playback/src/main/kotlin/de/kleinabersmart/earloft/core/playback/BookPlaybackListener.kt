@@ -66,6 +66,11 @@ internal class BookPlaybackListener(
      * window around it. `true` if that has started (it completes asynchronously), `false` if it is not possible.
      */
     private val seekOutsideWindow: (bookId: Long, trackIndex: Int, offsetMs: Long) -> Boolean = { _, _, _ -> false },
+    /**
+     * Stops a window [seekOutsideWindow] is still loading, before it reaches the player: a later jump inside the current window wins
+     * (review4 rest, A3). `true` if one was stopped.
+     */
+    private val cancelWindowLoad: () -> Boolean = { false },
 ) : Player.Listener {
 
     private var timelineBookId: Long? = null
@@ -430,6 +435,8 @@ internal class BookPlaybackListener(
             }
             return true
         }
+        // A window still loading for an earlier jump outside would otherwise arrive afterwards and take the receiver back there.
+        if (cancelWindowLoad()) windowLoad = null
         player.seekTo(index, offsetMs)
         return true
     }

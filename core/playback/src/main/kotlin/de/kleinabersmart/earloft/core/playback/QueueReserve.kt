@@ -70,8 +70,15 @@ class QueueReserve<T>(private val keyOf: (T) -> Any? = { it }) {
         rotatedBy = 0
     }
 
-    /** Drops the titles [matches] selects (e.g. songs that no longer exist) from both sides; the rest keeps its order. */
+    /**
+     * Drops the titles [matches] selects (e.g. songs that no longer exist) from both sides; the rest keeps its order. Titles that
+     * [nextRound] moved behind the others (the end of [after]) no longer count for the rotation (review4 rest, A3).
+     */
     fun removeIf(matches: (T) -> Boolean) {
+        if (rotated) {
+            val moved = after.takeLast(minOf(rotatedBy, after.size))
+            rotatedBy = (rotatedBy - moved.count(matches)).coerceAtLeast(0)
+        }
         before = before.filterNot(matches)
         after.removeAll(matches)
     }
@@ -103,10 +110,15 @@ class QueueReserve<T>(private val keyOf: (T) -> Any? = { it }) {
         // After [nextRound] the list is rotated; it goes back to the phone in its original order.
         // If the first title occurs more than once, the one where the rotation puts the start (review G41); titles added since
         // shift it only a little, so the nearest occurrence counts.
-        val matches = if (rotated) all.indices.filter { keyOf(all[it]) == listStart } else emptyList()
-        if (matches.isEmpty()) return all to index
+        if (!rotated || all.isEmpty()) return all to index
+        val matches = all.indices.filter { keyOf(all[it]) == listStart }
         val expected = (all.size - rotatedBy % all.size) % all.size
-        val start = matches.minBy { minOf(Math.floorMod(it - expected, all.size), Math.floorMod(expected - it, all.size)) }
+        // The first title itself was removed (review4 rest, A3): the rotation still says where the list began.
+        val start = if (matches.isEmpty()) {
+            expected
+        } else {
+            matches.minBy { minOf(Math.floorMod(it - expected, all.size), Math.floorMod(expected - it, all.size)) }
+        }
         if (start == 0) return all to index
         val unrotated = all.subList(start, all.size) + all.subList(0, start)
         return unrotated to if (index < 0) index else (index - start + all.size) % all.size

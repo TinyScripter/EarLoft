@@ -330,6 +330,7 @@ private fun CrateStack(
 
         // Deepest first, so the front sleeve is drawn last; the one flipped forward (depth < 0) on top of all.
         val last = minOf(albums.lastIndex, first + BEHIND + 1)
+        val haptics = LocalHapticFeedback.current
         for (index in last downTo first) {
             val album = albums[index]
             key(album.id) {
@@ -369,7 +370,17 @@ private fun CrateStack(
                                         onClickLabel = stringResource(R.string.album_crate_open),
                                         onClick = { if (settled) onAlbumClick(album.id) else onHold() },
                                         onLongClickLabel = stringResource(R.string.action_more),
-                                        onLongClick = { if (settled) menu = true },
+                                        // Vibrates only when the menu opens: while moving, a long press holds the crate like a tap
+                                        // (review4 rest, A3: it buzzed and did nothing).
+                                        hapticFeedbackEnabled = false,
+                                        onLongClick = {
+                                            if (settled) {
+                                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                menu = true
+                                            } else {
+                                                onHold()
+                                            }
+                                        },
                                     )
                                     .then(
                                         if (settled) Modifier.semantics { contentDescription = "${album.title}, ${album.artist}" }

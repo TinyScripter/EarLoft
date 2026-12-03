@@ -275,6 +275,8 @@ class PlaybackService : MediaLibraryService() {
             applyAudio = audioEffects::apply,
             skippedSilenceMs = skippedSilence::drainMs,
             seekOutsideWindow = { bookId, trackIndex, offsetMs -> loadBookWindow(player, factory, bookId, trackIndex, offsetMs) },
+            // Main thread like the window load itself: an active job has not set its items yet.
+            cancelWindowLoad = { bookWindowJob?.takeIf { it.isActive }?.let { it.cancel(); true } ?: false },
         )
         player.addListener(bookListener)
         servicePlayer.attach(player) { bookId, playNext -> markFinished(player, bookId, playNext) }
