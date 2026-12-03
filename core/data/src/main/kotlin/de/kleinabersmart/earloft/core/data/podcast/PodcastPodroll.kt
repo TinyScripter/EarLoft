@@ -6,6 +6,7 @@ import de.kleinabersmart.earloft.core.database.entity.PodrollEntity
 import de.kleinabersmart.earloft.core.network.HttpStatusException
 import de.kleinabersmart.earloft.core.network.podcast.FeedFetch
 import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedApi
+import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedException
 import de.kleinabersmart.earloft.core.network.podcast.directory.DirectoryPodcast
 import de.kleinabersmart.earloft.core.network.podcast.directory.PodcastDirectory
 import de.kleinabersmart.earloft.core.network.podcast.directory.PodcastDirectoryApi
@@ -130,8 +131,13 @@ class PodcastPodroll internal constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: HttpStatusException) {
-            // Only "gone" is final; anything else may work next time.
-            if (e.status == 404 || e.status == 410) Found(null) else null
+            // "Gone" and "not for everyone" (a private feed) are final; anything else may work next time.
+            if (e.status in FINAL_STATUS) Found(null) else null
+        } catch (e: PodcastFeedException) {
+            // Not a feed (e.g. a web page) or one that can't be read: the next try would load the same again, on every visit
+            // of the info page (review6 9.19 R8).
+            Log.w(TAG, "Recommended address is no feed: ${url.host}", e)
+            Found(null)
         } catch (e: IOException) {
             // Host names only: private feeds carry their access key in the path or query.
             Log.w(TAG, "Recommended feed not loaded: ${url.host}", e)
@@ -142,5 +148,8 @@ class PodcastPodroll internal constructor(
     private companion object {
         const val TAG = "PodcastPodroll"
         const val PARALLEL = 4
+
+        /** Answers after which a recommended feed is not loaded again. */
+        val FINAL_STATUS = setOf(401, 403, 404, 410)
     }
 }

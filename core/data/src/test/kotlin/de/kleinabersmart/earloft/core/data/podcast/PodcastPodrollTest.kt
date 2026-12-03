@@ -34,6 +34,7 @@ class PodcastPodrollTest {
     /** Feed bodies by address; a missing address is unreachable, [gone] answers 404. */
     private val served = mutableMapOf<String, String>()
     private val gone = mutableSetOf<String>()
+    private val forbidden = mutableSetOf<String>()
     private val requested = mutableListOf<String>()
 
     private var indexOn = false
@@ -50,8 +51,12 @@ class PodcastPodrollTest {
             .addInterceptor { chain ->
                 val url = chain.request().url.toString()
                 synchronized(requested) { requested += url }
-                val code = if (url in gone) 404 else 200
-                val body = if (code == 404) "" else served[url] ?: throw IOException("offline")
+                val code = when (url) {
+                    in gone -> 404
+                    in forbidden -> 403
+                    else -> 200
+                }
+                val body = if (code != 200) "" else served[url] ?: throw IOException("offline")
                 Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("OK")
                     .body(body.toResponseBody("application/rss+xml".toMediaType())).build()
             }
@@ -147,6 +152,20 @@ class PodcastPodrollTest {
         served["https://offline.example/feed"] = feed("Back")
         podroll.resolve(FEED)
         assertEquals(listOf("Back"), podroll.recommendations(FEED).first().map { it.title })
+    }
+
+    @Test
+    fun `a web page or a protected feed is not loaded again on every visit`() = runTest {
+        store(null to "https://page.example/podcast.html", null to "https://private.example/feed")
+        served["https://page.example/podcast.html"] = "<html><body>Our podcast</body></html>"
+        forbidden += "https://private.example/feed"
+
+        podroll.resolve(FEED)
+        requested.clear()
+        podroll.resolve(FEED)
+
+        assertEquals(emptyList<String>(), requested)
+        assertTrue(podroll.recommendations(FEED).first().isEmpty())
     }
 
     @Test
