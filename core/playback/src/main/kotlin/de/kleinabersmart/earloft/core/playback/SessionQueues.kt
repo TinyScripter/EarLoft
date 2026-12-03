@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.playback
 
+import android.os.Handler
 import androidx.media3.common.C
 import androidx.media3.common.DeviceInfo
 import androidx.media3.common.MediaItem
@@ -47,15 +48,24 @@ internal class SessionQueues(
 
     /**
      * Saves the music queue of [player] while casting whenever it changes: titles added, moved or removed on the receiver, or only
-     * among the held-back ones, which the player's timeline doesn't report ([SessionPlayerFactory.setHeldBackListener]).
+     * among the held-back ones, which the player's timeline doesn't report ([SessionPlayerFactory.setHeldBackListener]). A burst
+     * of changes (dragging, several titles added) is saved once, [SAVE_DELAY_MS] after the last; the queue, current title and
+     * position are read then, not at the change: a title that started meanwhile was otherwise saved back to the one before, near its
+     * end, over what [QueuePersistence.saveRemotePosition] had just written.
      */
     fun attach(player: Player) {
+        val handler = Handler(player.applicationLooper)
+        val save = Runnable { saveChanged(player) }
+        fun changed() {
+            handler.removeCallbacks(save)
+            handler.postDelayed(save, SAVE_DELAY_MS)
+        }
         player.addListener(object : Player.Listener {
             override fun onTimelineChanged(timeline: Timeline, reason: Int) {
-                if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) saveChanged(player)
+                if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) changed()
             }
         })
-        playerFactory?.setHeldBackListener { saveChanged(player) }
+        playerFactory?.setHeldBackListener { changed() }
     }
 
     /** A music queue set while casting, saved in list order right away. */
@@ -76,8 +86,12 @@ internal class SessionQueues(
         val (items, index) = playerFactory?.remoteQueue() ?: return
         val songIds = items.map { it.songId ?: return }
         if (songIds.isEmpty()) return
-        queuePersistence.saveRemoteQueue(songIds, index.coerceIn(0, songIds.lastIndex), player.currentPosition, scope, debounced = true)
+        queuePersistence.saveRemoteQueue(songIds, index.coerceIn(0, songIds.lastIndex), player.currentPosition, scope)
     }
 
     private val Player.isCasting: Boolean get() = deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE
+
+    private companion object {
+        const val SAVE_DELAY_MS = 1_000L
+    }
 }

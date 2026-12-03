@@ -36,6 +36,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import java.io.File
+import java.time.Duration
 
 /**
  * New queues and the saved music queue while casting ([SessionQueues]): what comes back after the process ended without a rejoin.
@@ -91,6 +92,7 @@ class SessionQueuesTest {
 
     /** Waits for every save launched so far, the delayed ones too. */
     private suspend fun settled() {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
         job.complete()
         job.join()
     }
@@ -155,6 +157,26 @@ class SessionQueuesTest {
     }
 
     @Test
+    fun `a title that starts while a change waits to be saved is the one saved`() = runBlocking {
+        val ids = songs(4)
+        val player = QueuePlayer(casting = true, items = ids.take(2).map(::song), positionMs = 59_000)
+        queues.attach(player)
+
+        // A title is added in the last second of the current one ...
+        factory.remote = ids.map(::song) to 1
+        player.replace(ids.take(3).map(::song))
+        // ... and the next one starts before the change is saved.
+        factory.remote = ids.map(::song) to 2
+        player.seek(0)
+        settled()
+
+        val restored = persistence.restore()!!
+        assertEquals(ids, restored.items.map { it.songId })
+        assertEquals(2, restored.startIndex)
+        assertEquals(0L, restored.startPositionMs)
+    }
+
+    @Test
     fun `titles that only change among the held-back ones are saved too`() = runBlocking {
         val ids = songs(3)
         val player = QueuePlayer(casting = true, items = ids.take(1).map(::song))
@@ -211,7 +233,7 @@ class SessionQueuesTest {
     private class QueuePlayer(
         casting: Boolean,
         private var items: List<MediaItem> = emptyList(),
-        private val positionMs: Long = 0,
+        private var positionMs: Long = 0,
     ) : SimpleBasePlayer(Looper.getMainLooper()) {
         private val deviceInfo = DeviceInfo.Builder(if (casting) DeviceInfo.PLAYBACK_TYPE_REMOTE else DeviceInfo.PLAYBACK_TYPE_LOCAL).build()
 
@@ -222,6 +244,12 @@ class SessionQueuesTest {
 
         fun replace(items: List<MediaItem>) {
             this.items = items
+            invalidateState()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+
+        fun seek(positionMs: Long) {
+            this.positionMs = positionMs
             invalidateState()
             shadowOf(Looper.getMainLooper()).idle()
         }

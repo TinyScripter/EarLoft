@@ -315,10 +315,10 @@ class QueuePersistenceTest {
         val (a, b, c, d) = songs("A", "B", "C", "D")
         settled { persistence.saveRemoteQueue(listOf(a, b, c), index = 0, position = 0, scope = it) }
 
-        // Added, then removed and moved in quick succession: only the last state is written, after the delay.
+        // Added, then removed and moved in quick succession: a save not written yet gives way to the newer one.
         coroutineScope {
-            persistence.saveRemoteQueue(listOf(a, b, c, d), index = 0, position = 1_000, scope = this, debounced = true)
-            persistence.saveRemoteQueue(listOf(a, d, b), index = 2, position = 2_000, scope = this, debounced = true)
+            persistence.saveRemoteQueue(listOf(a, b, c, d), index = 0, position = 1_000, scope = this)
+            persistence.saveRemoteQueue(listOf(a, d, b), index = 2, position = 2_000, scope = this)
         }
 
         val restored = persistence(db).restore()!!
