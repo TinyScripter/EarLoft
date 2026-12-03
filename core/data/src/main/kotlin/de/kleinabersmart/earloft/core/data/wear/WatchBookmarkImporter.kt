@@ -39,19 +39,25 @@ class WatchBookmarkImporter @Inject constructor(
         bookmark: WatchBookmark,
         deferUnknown: Boolean = false,
         title: suspend (bookId: Long, positionMs: Long) -> String,
-    ): Boolean = mutex.withLock {
-        if (bookmark.packetId in importedPackets) return true
-        val book = bookDao.bookByRemote(bookmark.feedId, bookmark.guid)
-        if (book == null) {
-            if (deferUnknown) return false
-            Log.d(TAG, "${bookmark.feedId}/${bookmark.guid} unknown, bookmark dropped")
-            return true
+    ): Boolean {
+        val added = mutex.withLock {
+            if (bookmark.packetId in importedPackets) return true
+            val book = bookDao.bookByRemote(bookmark.feedId, bookmark.guid)
+            if (book == null) {
+                if (deferUnknown) return false
+                Log.d(TAG, "${bookmark.feedId}/${bookmark.guid} unknown, bookmark dropped")
+                return true
+            }
+            val position = bookmark.positionMs.coerceAtLeast(0)
+            val id = bookmarks.add(book.bookId, position, title(book.bookId, position), createdAt = bookmark.createdAt, report = false)
+            // Right after adding: a crash in between rather brings the bookmark twice than not at all. Reported to the server
+            // only afterwards (like [WatchEpisodeImporter]): the process may die while it waits for the server, and the packet
+            // read again then added the bookmark a second time (review6 9.19 R4).
+            importedPackets.remember(bookmark.packetId)
+            id
         }
-        val position = bookmark.positionMs.coerceAtLeast(0)
-        bookmarks.add(book.bookId, position, title(book.bookId, position), createdAt = bookmark.createdAt)
-        // After adding: a crash in between rather brings the bookmark twice than not at all.
-        importedPackets.remember(bookmark.packetId)
-        true
+        added?.let { bookmarks.push(it) }
+        return true
     }
 
     private companion object {

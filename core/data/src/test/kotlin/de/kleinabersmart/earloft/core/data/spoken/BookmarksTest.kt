@@ -7,6 +7,7 @@ import androidx.work.Configuration
 import androidx.work.WorkManager
 import de.kleinabersmart.earloft.core.data.repository.PlaybackPolicy
 import de.kleinabersmart.earloft.core.data.security.SecretStore
+import de.kleinabersmart.earloft.core.data.wear.ImportedPackets
 import de.kleinabersmart.earloft.core.data.wear.WatchBookmark
 import de.kleinabersmart.earloft.core.data.wear.WatchBookmarkImporter
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
@@ -45,6 +46,9 @@ class BookmarksTest {
     private lateinit var bookmarks: Bookmarks
     private val requests: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
     private var offline = false
+
+    /** Runs while the fake server answers a request. */
+    private var onRequest: () -> Unit = {}
     private var bookId = 0L
     private var episodeId = 0L
 
@@ -62,6 +66,7 @@ class BookmarksTest {
                 val request = chain.request()
                 val body = Buffer().also { request.body?.writeTo(it) }.readUtf8()
                 if (offline) throw java.io.IOException("offline")
+                onRequest()
                 requests += "${request.method} ${request.url.encodedPath} $body".trim()
                 Response.Builder()
                     .request(request).protocol(Protocol.HTTP_1_1).code(200).message("x")
@@ -226,6 +231,21 @@ class BookmarksTest {
         assertEquals("Chapter 3 · 12:34", saved.title)
         assertEquals(5_000, saved.createdAt)
         assertEquals("""POST /api/me/item/item-1/bookmark {"time":754.0,"title":"Chapter 3 · 12:34"}""", requests.single())
+    }
+
+    @Test
+    fun `a bookmark from the watch counts as imported before the server is asked`() = runTest {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val importer = WatchBookmarkImporter(context, db.bookDao(), bookmarks)
+        var importedWhileAsking: Boolean? = null
+        // The process may die while the server takes its time; the packet read again after a restart must not count twice.
+        onRequest = { importedWhileAsking = "packet-4" in ImportedPackets(context, "watch_bookmarks") }
+
+        assertTrue(importer.import(WatchBookmark("packet-4", "srv", "item-1", positionMs = 60_000, createdAt = 1)) { _, _ -> "One" })
+
+        assertEquals(true, importedWhileAsking)
+        assertEquals(1, requests.size)
+        assertTrue(db.bookDao().dirtyBookmarks().isEmpty())
     }
 
     @Test

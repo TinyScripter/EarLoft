@@ -52,9 +52,17 @@ class Bookmarks @Inject constructor(
 
     /**
      * Sets a bookmark at [positionMs]; `null` if the book no longer exists. [createdAt] earlier than now for one set on the watch
-     * (it sorts the collected list).
+     * (it sorts the collected list). Without [report] an Audiobookshelf book's bookmark is only marked for the server; the caller
+     * reports it with [push] (or [pushPending] does later).
      */
-    suspend fun add(bookId: Long, positionMs: Long, title: String, note: String = "", createdAt: Long? = null): Long? {
+    suspend fun add(
+        bookId: Long,
+        positionMs: Long,
+        title: String,
+        note: String = "",
+        createdAt: Long? = null,
+        report: Boolean = true,
+    ): Long? {
         val book = dao.book(bookId) ?: return null
         val synced = syncsWithServer(book)
         // Audiobookshelf identifies bookmarks by time; whole seconds compare reliably.
@@ -71,7 +79,7 @@ class Bookmarks @Inject constructor(
                 dirty = synced,
             ),
         )
-        if (synced) push(id)
+        if (synced && report) push(id)
         return id
     }
 
