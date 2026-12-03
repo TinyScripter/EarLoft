@@ -71,8 +71,13 @@ class LyricsRepository @Inject constructor(
         val online = settings.onlineLyrics.first()
         val serverSources = lyricsDao.getServerSources(songId)
         if (serverSources.isEmpty() && !online) {
-            lyricsDao.upsert(LyricsEntity(songId, LyricsKind.NONE, "", origin = "", fetchedAt = System.currentTimeMillis()))
-            return SongLyrics(Lyrics.None)
+            return storeLock.withLock {
+                // Switched on meanwhile: stays unstored as below, otherwise LRCLIB wasn't asked for this song for a week.
+                if (!settings.onlineLyrics.first()) {
+                    lyricsDao.upsert(LyricsEntity(songId, LyricsKind.NONE, "", origin = "", fetchedAt = System.currentTimeMillis()))
+                }
+                SongLyrics(Lyrics.None)
+            }
         }
 
         var best: Lyrics = Lyrics.None

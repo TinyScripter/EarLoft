@@ -16,6 +16,7 @@ import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.SavedMusicQueue
 import de.kleinabersmart.earloft.ui.orOnError
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -153,10 +154,16 @@ class PlayerViewModel @Inject constructor(
             } else {
                 lyricsRepository.storedChanges(songId)
                     .mapLatest {
-                        (lyricsRepository.songLyrics(songId, askOnline = false).lyrics as? Lyrics.Synced)
-                            ?.let { MiniPlayerLyrics(songId, it.lines) }
+                        // Per read: one that fails (the song deleted by a sync meanwhile) doesn't end the observation.
+                        try {
+                            (lyricsRepository.songLyrics(songId, askOnline = false).lyrics as? Lyrics.Synced)
+                                ?.let { MiniPlayerLyrics(songId, it.lines) }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            null
+                        }
                     }
-                    .catch { emit(null) }
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
