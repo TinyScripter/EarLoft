@@ -698,6 +698,23 @@ class PodcastRepositoryTest {
     }
 
     @Test
+    fun `two guids of a republished episode without a timestamp keep apart in the most played`() = runTest {
+        subscribe()
+        fun stat(item: String) = ListeningStatEntity(
+            source = ListeningStatEntity.SOURCE_IMPORTED, kind = BookKind.EPISODE, groupKey = "https://example.com/old.xml",
+            groupTitle = "Gone", itemKey = item, itemTitle = "Rerun", listenedMs = 60_000, lastListenedAt = 0,
+        )
+        db.statsDao().upsertAll(listOf(stat("guid-1"), stat("guid-2")))
+
+        val mostPlayed = repository.mostPlayed().first()
+
+        // Everything visible is the same; the list needs a unique key per row (a duplicate crashes it).
+        assertEquals(2, mostPlayed.size)
+        assertEquals(1, mostPlayed.map { listOf(it.title, it.podcast, it.feedId, it.bookId, it.lastListenedAt) }.distinct().size)
+        assertEquals(2, mostPlayed.map { it.key }.distinct().size)
+    }
+
+    @Test
     fun `play next goes right behind the first episode and clearing keeps only the loaded one`() = runTest {
         val feedId = subscribe()
         val (a, b, c) = listOf("A", "B", "C").map { idOf(feedId, it) }

@@ -95,9 +95,6 @@ fun StarredEpisodes(
     }
 }
 
-/** Key of a row: episodes that no longer exist have no `bookId`. */
-private val EpisodeHistoryEntry.key: String get() = "$feedId|$bookId|$podcast|$title|$lastListenedAt"
-
 /** This many recently played episodes are shown in the statistics; the rest is on its own "Recently played" page. */
 private const val HISTORY_PREVIEW = 3
 

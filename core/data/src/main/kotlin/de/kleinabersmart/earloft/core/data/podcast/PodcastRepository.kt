@@ -147,8 +147,11 @@ data class FeedDownload(val feed: PodcastFeed, val episodes: Int, val bytes: Lon
 /**
  * A played episode in the history; title as last played. [feedId] and [bookId] are missing if the subscription or the episode no
  * longer exists; [listenedMs] is the content time. [lastListenedAt] is 0 if unknown (some imports, only in the most played).
+ * [key] is unique in a list (podcast and episode as stored in the statistics): the visible fields are not, e.g. two imported
+ * guids of a republished episode without a timestamp.
  */
 data class EpisodeHistoryEntry(
+    val key: String,
     val title: String,
     val podcast: String,
     val lastListenedAt: Long,
@@ -472,6 +475,7 @@ class PodcastRepository @Inject constructor(
             val byBook = progress.associateBy { it.bookId }
             rows.map { row ->
                 EpisodeHistoryEntry(
+                    key = "${row.groupKey}|${row.itemKey}",
                     title = row.itemTitle,
                     podcast = row.groupTitle,
                     lastListenedAt = row.lastListenedAt,
