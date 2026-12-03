@@ -636,6 +636,38 @@ class MigrationTest {
     }
 
     @Test
+    fun `v53 to v54 keeps the subscriptions and adds an empty podroll that the next full sync fills`() {
+        helper.createDatabase(DB_NAME, 53).use { db ->
+            db.execSQL(
+                "INSERT INTO podcast_feeds (feedId, url, title, author, description, lastRefreshAt, syncGeneration, autoDownload, podcastGuid, " +
+                    "etag, lastModified) VALUES ('f', 'https://example.org/feed', 'Feed', '', '', 1, 3, 0, 'abc', 'e1', 'yesterday')",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 54, true).use { db ->
+            db.query("SELECT title, syncGeneration, podcastGuid, etag, lastModified FROM podcast_feeds WHERE feedId = 'f'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Feed", cursor.getString(0))
+                assertEquals(3, cursor.getInt(1))
+                assertEquals("abc", cursor.getString(2))
+                // Without validators an unchanged feed is read fully once, so its podroll arrives.
+                assertTrue(cursor.isNull(3))
+                assertTrue(cursor.isNull(4))
+            }
+            db.query("SELECT COUNT(*) FROM podcast_podroll").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+            }
+            db.execSQL("INSERT INTO podcast_podroll (feedId, position, feedGuid, feedUrl) VALUES ('f', 0, 'g', NULL)")
+            db.query("SELECT resolvedAt, url FROM podcast_podroll").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+                assertTrue(cursor.isNull(1))
+            }
+        }
+    }
+
+    @Test
     fun `v44 to v45 keeps the one genre of each song and has the servers synced again`() {
         helper.createDatabase(DB_NAME, 44).use { db ->
             db.execSQL(

@@ -990,6 +990,7 @@
     <string name="podcast_search">Hae tästä podcastista</string>
     <string name="podcast_no_description">Kuvausta ei ole saatavilla.</string>
     <string name="podcast_feed_url">Syötteen osoite (kopioi napauttamalla)</string>
+    <string name="podcast_recommendations">Podcastin suositukset</string>
     <string name="podcast_ard_sounds_page">Näytä ARD Soundsissa</string>
     <string name="podcast_url_copied">Osoite kopioitu</string>
     <string name="podcast_feed_unencrypted">Salaamaton (HTTP): syötteen ja sen osoitteen voi lukea verkossa.</string>

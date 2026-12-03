@@ -8,7 +8,9 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kleinabersmart.earloft.R
+import de.kleinabersmart.earloft.core.data.podcast.PodcastPodroll
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRefresher
+import de.kleinabersmart.earloft.core.network.podcast.directory.DirectoryPodcast
 import de.kleinabersmart.earloft.core.data.podcast.TrialPodcastPages
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
@@ -60,6 +62,7 @@ class PodcastFeedViewModel @AssistedInject constructor(
     spokenSettings: SpokenSettings,
     podcastSettings: PodcastSettings,
     @param:ApplicationScope private val applicationScope: CoroutineScope,
+    private val podroll: PodcastPodroll,
 ) : ViewModel() {
 
     init {
@@ -88,6 +91,24 @@ class PodcastFeedViewModel @AssistedInject constructor(
     val feed: StateFlow<LoadState<PodcastFeed>> = podcasts.feed(feedId)
         .asLoadStateOrMissing()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LoadState.Loading)
+
+    /** Recommendations of the podcaster (`podcast:podroll`) found so far, for the info page (concept 12.10). */
+    val recommendations: StateFlow<List<DirectoryPodcast>> = podroll.recommendations(feedId)
+        .orOnError(emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Subscriptions by address and `podcast:guid`, to mark recommendations already subscribed. */
+    val subscribedKeys: StateFlow<Map<String, String>> = podcasts.subscribedByKey
+        .orOnError(emptyMap())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /**
+     * Looks up the recommendations when the info page is shown, never during a sync. In the app scope: what was found is
+     * stored even if the page is left meanwhile, and the next visit doesn't ask again.
+     */
+    fun resolveRecommendations() {
+        applicationScope.launch { podroll.resolve(feedId) }
+    }
 
     val episodes: StateFlow<LoadState<List<BookWithProgress>>> = podcasts.episodes(feedId)
         .asLoadState()

@@ -990,6 +990,7 @@
     <string name="podcast_search">Sök i den här podden</string>
     <string name="podcast_no_description">Ingen beskrivning tillgänglig.</string>
     <string name="podcast_feed_url">Flödesadress (tryck för att kopiera)</string>
+    <string name="podcast_recommendations">Poddens rekommendationer</string>
     <string name="podcast_ard_sounds_page">Visa i ARD Sounds</string>
     <string name="podcast_url_copied">Adressen har kopierats</string>
     <string name="podcast_feed_unencrypted">Okrypterat (HTTP): flödet och dess adress kan läsas i nätverket.</string>

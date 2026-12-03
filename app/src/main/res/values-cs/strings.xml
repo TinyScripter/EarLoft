@@ -1068,6 +1068,7 @@
     <string name="podcast_search">Hledat v tomto podcastu</string>
     <string name="podcast_no_description">Popis není k dispozici.</string>
     <string name="podcast_feed_url">Adresa kanálu (klepnutím zkopírujete)</string>
+    <string name="podcast_recommendations">Doporučení podcastu</string>
     <string name="podcast_ard_sounds_page">Pořad v ARD Sounds</string>
     <string name="podcast_url_copied">Adresa zkopírována</string>
     <string name="podcast_feed_unencrypted">Nešifrováno (HTTP): kanál a jeho adresu lze v síti přečíst.</string>

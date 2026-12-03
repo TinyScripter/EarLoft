@@ -990,6 +990,7 @@
     <string name="podcast_search">Deze podcast doorzoeken</string>
     <string name="podcast_no_description">Geen beschrijving beschikbaar.</string>
     <string name="podcast_feed_url">Feedadres (tik om te kopiëren)</string>
+    <string name="podcast_recommendations">Aanbevolen door de podcast</string>
     <string name="podcast_ard_sounds_page">Programma in ARD Sounds</string>
     <string name="podcast_url_copied">Adres gekopieerd</string>
     <string name="podcast_feed_unencrypted">Onversleuteld (HTTP): de feed en het adres zijn leesbaar op het netwerk.</string>

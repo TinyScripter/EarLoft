@@ -3,6 +3,7 @@ package de.kleinabersmart.earloft.ui.spoken
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import de.kleinabersmart.earloft.core.data.podcast.PodcastPodroll
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRefresher
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.data.podcast.PodcastSettings
@@ -58,12 +59,14 @@ class PodcastFeedViewModelTest {
     @Inject lateinit var podcastSettings: PodcastSettings
     @Inject lateinit var bookDao: BookDao
     @Inject lateinit var podcastDao: PodcastDao
+    @Inject lateinit var podroll: PodcastPodroll
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     private val viewModel by lazy {
         PodcastFeedViewModel(
             FEED, podcasts, rows, downloads, downloadProgress, refresher, trialPages, effects, spokenSettings, podcastSettings, applicationScope,
+            podroll,
         )
     }
 

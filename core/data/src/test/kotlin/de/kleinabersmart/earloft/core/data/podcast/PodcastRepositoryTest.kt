@@ -234,6 +234,36 @@ class PodcastRepositoryTest {
     }
 
     @Test
+    fun `the podroll comes with the sync, keeps what was found while unchanged and goes with the subscription`() = runTest {
+        fun withPodroll(vararg urls: String) = """
+            <rss version="2.0" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+              <channel>
+                <title>P</title>
+                <podcast:podroll>${urls.joinToString("") { "<podcast:remoteItem feedUrl=\"$it\"/>" }}</podcast:podroll>
+                <item><title>One</title><guid>1</guid><enclosure url="https://example.com/1.mp3"/></item>
+              </channel>
+            </rss>
+        """.trimIndent()
+        val dao = db.podcastDao()
+        served = withPodroll("https://a.example/feed", "https://b.example/feed")
+        val feedId = subscribe()
+        assertEquals(listOf("https://a.example/feed", "https://b.example/feed"), dao.podroll(feedId).map { it.feedUrl })
+        // Nothing is looked up during the sync.
+        assertEquals(listOf("https://example.com/feed.xml"), requested)
+
+        dao.setPodrollResolved(feedId, 0, null, "https://a.example/feed", "A", null, null, "https://a.example/feed", 5)
+        repository.refresh(feedId)
+        assertEquals(listOf(5L, 0L), dao.podroll(feedId).map { it.resolvedAt })
+
+        served = withPodroll("https://b.example/feed")
+        repository.refresh(feedId)
+        assertEquals(listOf("https://b.example/feed" to 0L), dao.podroll(feedId).map { it.feedUrl to it.resolvedAt })
+
+        repository.unsubscribe(feedId)
+        assertTrue(dao.podroll(feedId).isEmpty())
+    }
+
+    @Test
     fun `settings changed during a sync are not overwritten by it`() = runTest {
         val feedId = subscribe()
         duringFetch = {

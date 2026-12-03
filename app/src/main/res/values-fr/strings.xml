@@ -1029,6 +1029,7 @@
     <string name="podcast_search">Rechercher dans ce podcast</string>
     <string name="podcast_no_description">Aucune description disponible.</string>
     <string name="podcast_feed_url">Adresse du flux (appuyez pour copier)</string>
+    <string name="podcast_recommendations">Recommandations du podcast</string>
     <string name="podcast_ard_sounds_page">Afficher dans ARD Sounds</string>
     <string name="podcast_url_copied">Adresse copiée</string>
     <string name="podcast_feed_unencrypted">Non chiffré (HTTP) : le flux et son adresse peuvent être lus sur le réseau.</string>

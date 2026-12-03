@@ -8,6 +8,7 @@ import androidx.room.Transaction
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
+import de.kleinabersmart.earloft.core.database.entity.PodrollEntity
 import de.kleinabersmart.earloft.core.database.model.EpisodeDuration
 import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.core.model.EpisodeFilter
@@ -226,12 +227,53 @@ abstract class PodcastDao {
     @Query("DELETE FROM books WHERE serverId = :feedId")
     abstract suspend fun deleteEpisodesOf(feedId: String)
 
-    /** Removes the subscription along with its episodes and their progress (foreign keys). */
+    /** Removes the subscription along with its episodes and their progress (foreign keys) and its recommendations. */
     @Transaction
     open suspend fun deleteFeed(feedId: String) {
         deleteEpisodesOf(feedId)
+        deletePodrollOf(feedId)
         deleteFeedRow(feedId)
     }
+
+    /** Recommendations of the podcaster (`podcast:podroll`) in feed order. */
+    @Query("SELECT * FROM podcast_podroll WHERE feedId = :feedId ORDER BY position")
+    abstract suspend fun podroll(feedId: String): List<PodrollEntity>
+
+    @Query("SELECT * FROM podcast_podroll WHERE feedId = :feedId ORDER BY position")
+    abstract fun observePodroll(feedId: String): Flow<List<PodrollEntity>>
+
+    @Query("DELETE FROM podcast_podroll WHERE feedId = :feedId")
+    abstract suspend fun deletePodrollOf(feedId: String)
+
+    @Insert
+    abstract suspend fun insertPodroll(rows: List<PodrollEntity>)
+
+    /** A changed list from the feed replaces the old one, together with what was resolved for it. */
+    @Transaction
+    open suspend fun replacePodroll(feedId: String, rows: List<PodrollEntity>) {
+        deletePodrollOf(feedId)
+        insertPodroll(rows)
+    }
+
+    /**
+     * Stores what was found for the recommendation at [position] (`url` `null`: nothing); only if the entry is still the one
+     * that was resolved – a sync in between may have replaced the list.
+     */
+    @Query(
+        "UPDATE podcast_podroll SET title = :title, author = :author, imageUrl = :imageUrl, url = :url, resolvedAt = :resolvedAt " +
+            "WHERE feedId = :feedId AND position = :position AND feedGuid IS :feedGuid AND feedUrl IS :feedUrl",
+    )
+    abstract suspend fun setPodrollResolved(
+        feedId: String,
+        position: Int,
+        feedGuid: String?,
+        feedUrl: String?,
+        title: String?,
+        author: String?,
+        imageUrl: String?,
+        url: String?,
+        resolvedAt: Long,
+    )
 
     /**
      * All episodes, newest first, **without description** (empty): the "Unplayed" and "Continue listening" lists don't need it,

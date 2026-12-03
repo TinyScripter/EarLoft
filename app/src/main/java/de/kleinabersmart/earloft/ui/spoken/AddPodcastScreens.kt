@@ -323,7 +323,7 @@ fun AddPodcastScreen(
 }
 
 /** Under its address, its ARD Sounds address or – from Podcast Index – its `podcast:guid` under another address (concept 12.10). */
-private fun DirectoryPodcast.isSubscribed(subscribed: Map<String, String>): Boolean =
+internal fun DirectoryPodcast.isSubscribed(subscribed: Map<String, String>): Boolean =
     feedKey(feedUrl) in subscribed || ardSoundsUrl?.let { feedKey(it) in subscribed } == true ||
         podcastGuid?.let { guidKey(it) in subscribed } == true
 

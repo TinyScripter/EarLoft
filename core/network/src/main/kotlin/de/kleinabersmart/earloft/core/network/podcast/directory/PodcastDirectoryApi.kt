@@ -55,6 +55,7 @@ internal data class DirectoryEndpoints(
     /** Feed URLs for the chart IDs (the charts don't include any). */
     val appleLookup: HttpUrl = "https://itunes.apple.com/lookup".toHttpUrl(),
     val podcastIndexTrending: HttpUrl = "https://api.podcastindex.org/api/1.0/podcasts/trending".toHttpUrl(),
+    val podcastIndexByGuid: HttpUrl = "https://api.podcastindex.org/api/1.0/podcasts/byguid".toHttpUrl(),
 )
 
 /** Search in public podcast directories. Every search is a single request, without paging. */
@@ -172,6 +173,23 @@ class PodcastDirectoryApi internal constructor(
             .build()
         val response = JSON.decodeFromString<PodcastIndexResponse>(get(signedForPodcastIndex(Request.Builder().url(url))))
         return response.feeds.mapNotNull { it.toHit() }
+    }
+
+    /**
+     * The podcast with the `podcast:guid` [guid] from Podcast Index (a recommendation in `podcast:podroll`, concept 12.10); `null`
+     * if the index doesn't know it (it answers with an empty `feed`). Throws [IOException] on network, HTTP or format errors.
+     */
+    suspend fun podcastByGuid(guid: String): DirectoryPodcast? = withContext(Dispatchers.IO) {
+        check(access.allows(PodcastDirectory.PODCAST_INDEX)) { "Podcast Index is not enabled in this build" }
+        val url = endpoints.podcastIndexByGuid.newBuilder().addQueryParameter("guid", guid).build()
+        try {
+            val feed = JSON.parseToJsonElement(get(signedForPodcastIndex(Request.Builder().url(url)))).jsonObject["feed"] as? JsonObject
+            feed?.let { JSON.decodeFromJsonElement(PodcastIndexFeed.serializer(), it).toHit() }
+        } catch (e: SerializationException) {
+            throw IOException("Unreadable response from Podcast Index", e)
+        } catch (e: IllegalArgumentException) {
+            throw IOException("Unreadable response from Podcast Index", e)
+        }
     }
 
     /** Podcast Index names the feed's `podcast:guid`, so a subscription under another address is recognized (concept 12.10). */

@@ -159,6 +159,7 @@ import de.kleinabersmart.earloft.ui.settings.SwitchRow
 import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
 import kotlinx.coroutines.launch
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.network.podcast.directory.DirectoryPodcast
 
 /**
  * Start in "Podcasts" mode: Continue listening (started episodes, the most recently played on the left, new ones at the end), recently
@@ -995,17 +996,25 @@ fun PodcastSearchScreen(
     }
 }
 
-/** Info page: the full description and the feed address (a tap copies it to the clipboard). */
+/**
+ * Info page: the full description, the feed address (a tap copies it to the clipboard) and the podcaster's recommendations
+ * (`podcast:podroll`, concept 12.10); a tap on one opens it like a directory hit ([onRecommendation]).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PodcastInfoScreen(
     feedId: String,
     onBack: () -> Unit,
+    onRecommendation: (DirectoryPodcast) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PodcastFeedViewModel = hiltViewModel<PodcastFeedViewModel, PodcastFeedViewModel.Factory> { it.create(feedId) },
 ) {
     val feed by viewModel.feed.collectAsStateWithLifecycle()
+    val recommendations by viewModel.recommendations.collectAsStateWithLifecycle()
+    val subscribedKeys by viewModel.subscribedKeys.collectAsStateWithLifecycle()
     val current = feed.valueOrNull
+    // Looked up only now, never during a sync.
+    LaunchedEffect(viewModel) { viewModel.resolveRecommendations() }
     val clipboard = LocalClipboard.current
     val snackbars = LocalSnackbars.current
     val copiedText = stringResource(R.string.podcast_url_copied)
@@ -1058,6 +1067,48 @@ fun PodcastInfoScreen(
                     )
                 }
             }
+            // Missing as long as nothing is found (and for podcasts without a podroll).
+            if (recommendations.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.podcast_recommendations),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 16.dp),
+                )
+                recommendations.forEach { hit ->
+                    RecommendationRow(hit, subscribed = hit.isSubscribed(subscribedKeys)) { onRecommendation(hit) }
+                }
+            }
+        }
+    }
+}
+
+/** A recommended podcast: cover, title, author and a check mark if it is subscribed (by address or `podcast:guid`). */
+@Composable
+private fun RecommendationRow(hit: DirectoryPodcast, subscribed: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small).clickable(onClick = onClick).padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PodcastArt(hit.imageUrl, Modifier.size(48.dp))
+        Column(Modifier.weight(1f).padding(start = 16.dp)) {
+            Text(hit.title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (hit.author.isNotBlank()) {
+                Text(
+                    hit.author,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (subscribed) {
+            Icon(
+                painterResource(DesignR.drawable.ic_check),
+                contentDescription = stringResource(R.string.podcast_directory_subscribed),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 8.dp),
+            )
         }
     }
 }

@@ -991,6 +991,7 @@
     <string name="podcast_search">In diesem Podcast suchen</string>
     <string name="podcast_no_description">Keine Beschreibung vorhanden.</string>
     <string name="podcast_feed_url">Feed-Adresse (Tipp kopiert sie)</string>
+    <string name="podcast_recommendations">Empfehlungen des Podcasts</string>
     <string name="podcast_ard_sounds_page">Sendung in ARD Sounds</string>
     <string name="podcast_url_copied">Adresse kopiert</string>
     <string name="podcast_feed_unencrypted">Unverschlüsselt (HTTP): Feed und Adresse sind im Netz lesbar.</string>

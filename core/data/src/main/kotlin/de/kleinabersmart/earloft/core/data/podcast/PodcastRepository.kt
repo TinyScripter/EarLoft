@@ -16,6 +16,7 @@ import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.database.entity.EpisodePersonEntity
 import de.kleinabersmart.earloft.core.model.EpisodeType
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
+import de.kleinabersmart.earloft.core.database.entity.PodrollEntity
 import de.kleinabersmart.earloft.core.data.refresh.NewEpisodes
 import de.kleinabersmart.earloft.core.data.spoken.toModel
 import de.kleinabersmart.earloft.core.datasource.local.AudioFileChapters
@@ -41,6 +42,7 @@ import de.kleinabersmart.earloft.core.network.podcast.OpmlFeed
 import de.kleinabersmart.earloft.core.network.podcast.ParsedEpisode
 import de.kleinabersmart.earloft.core.network.podcast.ParsedFeed
 import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedApi
+import de.kleinabersmart.earloft.core.network.podcast.PodrollItem
 import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedException
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdSoundsApi
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ardSoundsBridgeUrl
@@ -1193,6 +1195,10 @@ class PodcastRepository @Inject constructor(
             }
             if (stored != listOf(track)) dao.setTrack(track)
             if (episode.chapters.isNotEmpty()) storeChapters(id, episode.chapters, ChapterSource.FEED, track.durationMs, existing?.chapterSource)
+        }
+        // The recommendations only when the list changed: what was resolved for them stays until then (concept 12.10).
+        if (dao.podroll(feed.feedId).map { PodrollItem(it.feedGuid, it.feedUrl) } != parsed.podroll) {
+            dao.replacePodroll(feed.feedId, parsed.podroll.mapIndexed { index, item -> PodrollEntity(feed.feedId, index, item.feedGuid, item.feedUrl) })
         }
         if (shrinksPlausibly(known.values, parsed.episodes.mapTo(HashSet()) { it.guid } + renamed.keys)) {
             dao.deleteUnseenEpisodes(feed.feedId, generation, queued)

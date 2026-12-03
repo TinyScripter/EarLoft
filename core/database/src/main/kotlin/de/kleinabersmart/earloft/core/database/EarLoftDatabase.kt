@@ -45,6 +45,7 @@ import de.kleinabersmart.earloft.core.database.entity.LyricsEntity
 import de.kleinabersmart.earloft.core.database.entity.PlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
+import de.kleinabersmart.earloft.core.database.entity.PodrollEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntryEntity
 import de.kleinabersmart.earloft.core.database.entity.QueueItemEntity
 import de.kleinabersmart.earloft.core.database.entity.ServerStatsCacheEntity
@@ -93,6 +94,7 @@ import java.io.File
         BookChapterEntity::class,
         BookProgressEntity::class,
         PodcastFeedEntity::class,
+        PodrollEntity::class,
         ListeningStatEntity::class,
         ListeningDayEntity::class,
         ServerStatsCacheEntity::class,
@@ -107,7 +109,7 @@ import java.io.File
         SyncRecordEntity::class,
         SyncCursorEntity::class,
     ],
-    version = 53,
+    version = 54,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = EarLoftDatabase.AddSearchIndex::class),
@@ -162,6 +164,7 @@ import java.io.File
         AutoMigration(from = 50, to = 51),
         AutoMigration(from = 51, to = 52),
         AutoMigration(from = 52, to = 53),
+        AutoMigration(from = 53, to = 54, spec = EarLoftDatabase.ReadPodroll::class),
     ],
 )
 abstract class EarLoftDatabase : RoomDatabase() {
@@ -241,6 +244,16 @@ abstract class EarLoftDatabase : RoomDatabase() {
      * (Podcasting 2.0, concept 12.5). Without validators the next sync reads every feed fully once.
      */
     class ReadPodcasting20 : AutoMigrationSpec {
+        override fun onPostMigrate(db: SupportSQLiteDatabase) {
+            db.execSQL("UPDATE podcast_feeds SET etag = NULL, lastModified = NULL")
+        }
+    }
+
+    /**
+     * v53 → v54: recommendations of the podcaster (`podcast:podroll`, concept 12.10). Without validators the next sync reads every
+     * feed fully once; otherwise an unchanged feed (304) would bring its list only with its next episode.
+     */
+    class ReadPodroll : AutoMigrationSpec {
         override fun onPostMigrate(db: SupportSQLiteDatabase) {
             db.execSQL("UPDATE podcast_feeds SET etag = NULL, lastModified = NULL")
         }

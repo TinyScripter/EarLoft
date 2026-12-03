@@ -489,10 +489,41 @@ class PodcastFeedParserTest {
     }
 
     @Test
+    fun `the podroll keeps podcasts with an id or address, in order, once and at most twenty`() {
+        val many = (1..25).joinToString("") { "<podcast:remoteItem feedGuid=\"g$it\"/>" }
+        val feed = parse(
+            """
+            <rss xmlns:podcast="https://podcastindex.org/namespace/1.0">
+              <channel>
+                <title>P</title>
+                <podcast:podroll>
+                  <podcast:remoteItem feedGuid=" ABC " feedUrl="https://a.example/feed"/>
+                  <podcast:remoteItem feedUrl="https://b.example/feed" medium="Podcast"/>
+                  <podcast:remoteItem feedGuid="music" medium="music"/>
+                  <podcast:remoteItem feedUrl="ftp://c.example/feed"/>
+                  <podcast:remoteItem/>
+                  <podcast:remoteItem feedGuid="abc" feedUrl="https://a.example/feed"/>
+                  <podcast:remoteItem feedGuid="only-id" feedUrl="javascript:alert(1)"/>
+                </podcast:podroll>
+              </channel>
+            </rss>
+            """,
+        )
+        assertEquals(
+            listOf(PodrollItem("abc", "https://a.example/feed"), PodrollItem(null, "https://b.example/feed"), PodrollItem("only-id", null)),
+            feed.podroll,
+        )
+
+        val long = parse("<rss xmlns:podcast=\"https://podcastindex.org/namespace/1.0\"><channel><title>P</title><podcast:podroll>$many</podcast:podroll></channel></rss>")
+        assertEquals((1..MAX_PODROLL).map { PodrollItem("g$it", null) }, long.podroll)
+    }
+
+    @Test
     fun `without podcasting 2 0 nothing is set`() {
         val feed = parse("<rss><channel><title>P</title><item><enclosure url=\"https://e.com/1.mp3\"/></item></channel></rss>")
         assertNull(feed.podcastGuid)
         assertNull(feed.fundingUrl)
+        assertTrue(feed.podroll.isEmpty())
         val episode = feed.episodes.single()
         assertNull(episode.season)
         assertNull(episode.episodeType)

@@ -990,6 +990,7 @@
     <string name="podcast_search">Søk i denne podkasten</string>
     <string name="podcast_no_description">Ingen beskrivelse tilgjengelig.</string>
     <string name="podcast_feed_url">Feedadresse (trykk for å kopiere)</string>
+    <string name="podcast_recommendations">Podkastens anbefalinger</string>
     <string name="podcast_ard_sounds_page">Programmet i ARD Sounds</string>
     <string name="podcast_url_copied">Adressen er kopiert</string>
     <string name="podcast_feed_unencrypted">Ukryptert (HTTP): Feeden og adressen kan leses på nettverket.</string>

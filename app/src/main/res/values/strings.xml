@@ -1000,6 +1000,7 @@
     <string name="podcast_search">Search this podcast</string>
     <string name="podcast_no_description">No description available.</string>
     <string name="podcast_feed_url">Feed address (tap to copy)</string>
+    <string name="podcast_recommendations">Recommended by the podcast</string>
     <string name="podcast_ard_sounds_page">Show in ARD Sounds</string>
     <string name="podcast_url_copied">Address copied</string>
     <string name="podcast_feed_unencrypted">Unencrypted (HTTP): the feed and its address can be read on the network.</string>

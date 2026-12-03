@@ -1068,6 +1068,7 @@
     <string name="podcast_search">Szukaj w tym podcaście</string>
     <string name="podcast_no_description">Brak opisu.</string>
     <string name="podcast_feed_url">Adres kanału (dotknij, aby skopiować)</string>
+    <string name="podcast_recommendations">Polecane przez podcast</string>
     <string name="podcast_ard_sounds_page">Audycja w ARD Sounds</string>
     <string name="podcast_url_copied">Skopiowano adres</string>
     <string name="podcast_feed_unencrypted">Nieszyfrowany (HTTP): kanał i jego adres mogą zostać odczytane w sieci.</string>

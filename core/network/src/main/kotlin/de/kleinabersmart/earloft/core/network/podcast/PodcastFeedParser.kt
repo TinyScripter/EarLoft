@@ -33,7 +33,18 @@ data class ParsedFeed(
     /** First support page (`<podcast:funding url="…">Text</podcast:funding>`), only http(s); the text may be empty. */
     val fundingUrl: String? = null,
     val fundingLabel: String = "",
+    /** Recommendations of the podcaster (`podcast:podroll`), in feed order, at most [MAX_PODROLL]. */
+    val podroll: List<PodrollItem> = emptyList(),
 )
+
+/**
+ * A podcast recommended in `podcast:podroll` (`<podcast:remoteItem feedGuid="…" feedUrl="…"/>`): its `podcast:guid` (lower case)
+ * and/or its feed address (only http(s)); at least one of them is set.
+ */
+data class PodrollItem(val feedGuid: String?, val feedUrl: String?)
+
+/** More recommendations than this are cut off: the info page shows a short list, not a directory. */
+const val MAX_PODROLL = 20
 
 data class ParsedEpisode(
     /** Stable ID from the feed (`guid` or `id`); if missing, the audio URL is used. */
@@ -161,15 +172,31 @@ object PodcastFeedParser {
         ).withPodcasting20(feed)
     }
 
-    /** `podcast:guid` and `podcast:funding` of the channel or Atom feed (concept 12.10). */
+    /** `podcast:guid`, `podcast:funding` and `podcast:podroll` of the channel or Atom feed (concept 12.10). */
     private fun ParsedFeed.withPodcasting20(channel: Node): ParsedFeed {
         val funding = channel.podcastChildren("funding").firstOrNull { webAddress(it.attr("url")) != null }
         return copy(
             podcastGuid = channel.podcastChild("guid")?.text?.toString()?.trim()?.lowercase()?.takeIf { it.isNotEmpty() },
             fundingUrl = funding?.let { webAddress(it.attr("url")) },
             fundingLabel = funding?.let { decodeHtmlEntities(it.text.toString().trim()) }.orEmpty(),
+            podroll = channel.podroll(),
         )
     }
+
+    /**
+     * `<podcast:podroll><podcast:remoteItem feedGuid="…" feedUrl="…" medium="podcast"/>…`: only podcasts (no `medium` or
+     * `podcast`; music or video feeds are left out), each once, at most [MAX_PODROLL].
+     */
+    private fun Node.podroll(): List<PodrollItem> =
+        podcastChild("podroll")?.podcastChildren("remoteItem").orEmpty()
+            .filter { it.attr("medium")?.trim()?.lowercase().let { medium -> medium.isNullOrEmpty() || medium == "podcast" } }
+            .mapNotNull { item ->
+                val guid = item.attr("feedGuid")?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+                val url = webAddress(item.attr("feedUrl"))
+                if (guid == null && url == null) null else PodrollItem(guid, url)
+            }
+            .distinct()
+            .take(MAX_PODROLL)
 
     /**
      * Season, number, type, contributors and transcript of an episode (concept 12.5 "Podcasting 2.0"). iTunes takes precedence

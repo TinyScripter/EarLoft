@@ -30,6 +30,7 @@ class PodcastDirectoryApiTest {
                 appleCharts = mockServer.url("/"),
                 appleLookup = mockServer.url("/lookup"),
                 podcastIndexTrending = mockServer.url("/api/1.0/podcasts/trending"),
+                podcastIndexByGuid = mockServer.url("/api/1.0/podcasts/byguid"),
             ),
             DirectoryAccess(podcastIndexKey = "KEY", podcastIndexSecret = "SECRET", fyydEnabled = true),
             ArdSoundsApi(OkHttpClient(), mockServer.url("/graphql")),
@@ -95,6 +96,26 @@ class PodcastDirectoryApiTest {
         assertEquals("KEY", request.headers["X-Auth-Key"])
         assertEquals("1700000000", request.headers["X-Auth-Date"])
         assertEquals(sha1("KEYSECRET1700000000"), request.headers["Authorization"])
+    }
+
+    @Test
+    fun `podcast index finds a podcast by its guid and says when it doesn't know it`() = runTest {
+        mockServer.enqueue(
+            json(
+                """{"status":"true","feed":{"title":"Rec","author":"R","url":"https://rec.example/feed","artwork":"https://img/r",
+                    "podcastGuid":"G-1"}}""",
+            ),
+        )
+        mockServer.enqueue(json("""{"status":"true","feed":[],"description":"No feeds match this guid."}"""))
+
+        val hit = api.podcastByGuid("g-1")!!
+
+        assertEquals(listOf("Rec", "R", "https://rec.example/feed", "https://img/r", "g-1"), listOf(hit.title, hit.author, hit.feedUrl, hit.imageUrl, hit.podcastGuid))
+        val request = mockServer.takeRequest()
+        assertEquals("/api/1.0/podcasts/byguid", request.url.encodedPath)
+        assertEquals("g-1", request.url.queryParameter("guid"))
+        assertEquals(sha1("KEYSECRET1700000000"), request.headers["Authorization"])
+        assertEquals(null, api.podcastByGuid("unknown"))
     }
 
     @Test
