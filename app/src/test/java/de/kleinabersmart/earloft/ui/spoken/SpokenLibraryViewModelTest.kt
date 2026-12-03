@@ -12,8 +12,21 @@ import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.testing.FakePlaybackConnection
 import de.kleinabersmart.earloft.testing.MainDispatcherRule
 import de.kleinabersmart.earloft.testing.awaitReal
+import de.kleinabersmart.earloft.core.data.spoken.BookGroup
+import de.kleinabersmart.earloft.core.database.dao.BookDao
+import de.kleinabersmart.earloft.core.database.entity.BookEntity
+import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
+import de.kleinabersmart.earloft.core.model.BookKind
+import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
+import de.kleinabersmart.earloft.navigation.BookGroupKind
+import de.kleinabersmart.earloft.ui.LoadState
+import de.kleinabersmart.earloft.ui.valueOrNull
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -43,6 +56,7 @@ class SpokenLibraryViewModelTest {
     @Inject lateinit var refresher: SpokenRefresher
     @Inject lateinit var settings: SpokenSettings
     @Inject lateinit var ardBooks: ArdBooks
+    @Inject lateinit var bookDao: BookDao
 
     private val viewModel by lazy {
         SpokenLibraryViewModel(books, servers, launcher, playback, queue, refresher, settings, ardBooks)
@@ -66,4 +80,35 @@ class SpokenLibraryViewModelTest {
 
         assertEquals(true, awaitReal { viewModel.hasServer.first { it != null } })
     }
+
+    @Test
+    fun `an author's page only gets something new when its own books change, not with every saved position of another book`() = runTest {
+        // review5 P47: the page grouped the whole library anew every 15 s while any book played.
+        settings.setUseLocalBooks(true)
+        val first = book("First", "Anna Author")
+        book("Second", "Anna Author")
+        val other = book("Elsewhere", "Bert Writer")
+        val pages = CopyOnWriteArrayList<LoadState<BookGroup?>>()
+        backgroundScope.launch(Dispatchers.Unconfined) { viewModel.bookGroup(BookGroupKind.AUTHOR, "Anna Author").collect { pages += it } }
+        awaitReal { while (pages.none { (it as? LoadState.Ready)?.value?.books?.size == 2 }) delay(10) }
+        val before = pages.size
+
+        // Another author's book plays and saves its position.
+        bookDao.upsertProgress(BookProgressEntity(other, positionMs = 15_000, durationMs = 60_000, updatedAt = 1))
+        awaitReal { viewModel.allBooks.first { state -> state.valueOrNull?.any { it.book.id == other && it.progress != null } == true } }
+        // Real time: the page is grouped on another thread.
+        Thread.sleep(300)
+        assertEquals("nothing new for this page", before, pages.size)
+
+        // One of its own books: it does.
+        bookDao.upsertProgress(BookProgressEntity(first, positionMs = 15_000, durationMs = 60_000, updatedAt = 2))
+        awaitReal { while (pages.size == before) delay(10) }
+    }
+
+    private suspend fun book(title: String, author: String): Long = bookDao.upsertBook(
+        BookEntity(
+            serverId = LOCAL_BOOK_SERVER_ID, kind = BookKind.BOOK, remoteId = title, title = title, normTitle = title.lowercase(),
+            author = author, durationMs = 60_000, detailsLoaded = true,
+        ),
+    )
 }
