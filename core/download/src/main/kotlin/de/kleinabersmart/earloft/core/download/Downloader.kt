@@ -166,6 +166,8 @@ class Downloader @Inject constructor(
                                 failure = when {
                                     error == null -> DownloadFailure.NOT_AUDIO
                                     error.code == SUBSONIC_NOT_AUTHORIZED -> DownloadFailure.DENIED
+                                    // Navidrome answers a song deleted on the server like this, not with 404.
+                                    error.code == SUBSONIC_NOT_FOUND -> DownloadFailure.NOT_FOUND
                                     else -> DownloadFailure.SERVER
                                 },
                             )
@@ -272,6 +274,9 @@ class Downloader @Inject constructor(
 
         /** Subsonic: "User is not authorized for the given operation" (e.g. no download permission). */
         const val SUBSONIC_NOT_AUTHORIZED = 50
+
+        /** Subsonic: "The requested data was not found". */
+        const val SUBSONIC_NOT_FOUND = 70
 
         /** Error responses are small; never read more than this. */
         const val MAX_ERROR_BODY_BYTES = 16L * 1024

@@ -150,13 +150,23 @@ class DownloaderTest {
 
     @Test
     fun `subsonic error with status 200 is not saved as audio`() = runTest {
-        mockServer.enqueue(subsonicError(70))
+        mockServer.enqueue(subsonicError(0))
 
         val outcome = downloader.download(queued())
 
-        assertEquals("Subsonic error 70", (outcome as DownloadOutcome.Failed).reason)
+        assertEquals("Subsonic error 0", (outcome as DownloadOutcome.Failed).reason)
         assertNull(library.db.downloadDao().get(uid)!!.filePath)
         assertEquals(DownloadFailure.SERVER, library.db.downloadDao().get(uid)!!.failure)
+    }
+
+    @Test
+    fun `a song deleted on a Subsonic server counts as no longer on the server`() = runTest {
+        // Navidrome answers with HTTP 200 and error 70 ("data not found"), not with 404.
+        mockServer.enqueue(subsonicError(70))
+
+        downloader.download(queued())
+
+        assertEquals(DownloadFailure.NOT_FOUND, library.db.downloadDao().get(uid)!!.failure)
     }
 
     @Test
