@@ -176,8 +176,8 @@ data class WidgetState(
  * app UI isn't running.
  */
 @Singleton
-class NowPlayingWidgetUpdater @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+class NowPlayingWidgetUpdater internal constructor(
+    private val context: Context,
     private val artworkRepository: ArtworkRepository,
     private val albumColorRepository: AlbumColorRepository,
     private val bookCovers: BookCovers,
@@ -186,8 +186,26 @@ class NowPlayingWidgetUpdater @Inject constructor(
     private val store: WidgetStateStore,
     spokenSettings: SpokenSettings,
     themeSettings: ThemeSettings,
-    @ApplicationScope scope: CoroutineScope,
+    scope: CoroutineScope,
+    /** Draws all placed widgets anew from [state]. */
+    private val redraw: suspend () -> Unit,
 ) : NowPlayingObserver {
+
+    @Inject constructor(
+        @ApplicationContext context: Context,
+        artworkRepository: ArtworkRepository,
+        albumColorRepository: AlbumColorRepository,
+        bookCovers: BookCovers,
+        books: BookRepository,
+        servicePlayer: ServicePlayer,
+        store: WidgetStateStore,
+        spokenSettings: SpokenSettings,
+        themeSettings: ThemeSettings,
+        @ApplicationScope scope: CoroutineScope,
+    ) : this(
+        context, artworkRepository, albumColorRepository, bookCovers, books, servicePlayer, store, spokenSettings, themeSettings, scope,
+        redraw = { NowPlayingWidget().updateAll(context) },
+    )
 
     private val powerManager = context.getSystemService(PowerManager::class.java)
     private val keyguardManager = context.getSystemService(KeyguardManager::class.java)
@@ -228,7 +246,7 @@ class NowPlayingWidgetUpdater @Inject constructor(
         combine(spokenSettings.bookSeek, spokenSettings.podcastSeek, ::Pair)
             .onEach { (book, podcast) ->
                 _state.value = _state.value.copy(bookSeek = book, podcastSeek = podcast)
-                NowPlayingWidget().updateAll(context)
+                redraw()
             }
             .restartOnError(TAG, "Widget skip steps")
             .launchIn(scope)
@@ -243,7 +261,7 @@ class NowPlayingWidgetUpdater @Inject constructor(
             .flatMapLatest { (nowPlaying, placed) -> if (placed) clockUpdates(nowPlaying) else emptyFlow() }
             .onEach { clock ->
                 _state.update { it.withClock(clock, SystemClock.elapsedRealtime()) }
-                NowPlayingWidget().updateAll(context)
+                redraw()
             }
             .restartOnError(TAG, "Widget clock")
             .launchIn(scope)
@@ -292,7 +310,7 @@ class NowPlayingWidgetUpdater @Inject constructor(
         if (latest == null) {
             // Nothing remembered, or all of it dropped (a new database): the launcher still shows the widget as it was, with a "Play"
             // for a book that no longer exists here. Draw it anew (review6 X45).
-            NowPlayingWidget().updateAll(context)
+            redraw()
             return
         }
         val now = SystemClock.elapsedRealtime()
@@ -309,7 +327,7 @@ class NowPlayingWidgetUpdater @Inject constructor(
         _state.update { state ->
             state.copy(entries = entries + state.entries, currentArea = state.currentArea ?: latest.nowPlaying.area)
         }
-        if (!nowPlaying.compareAndSet(null, latest.nowPlaying)) NowPlayingWidget().updateAll(context)
+        if (!nowPlaying.compareAndSet(null, latest.nowPlaying)) redraw()
     }
 
     /** What is stored for the area of [entry]: paused, with the playing time where it currently is. */
@@ -447,7 +465,7 @@ class NowPlayingWidgetUpdater @Inject constructor(
                 clock = state.clock?.takeIf { bookId != null && it.bookId == bookId } ?: entry.clock,
             )
         }
-        NowPlayingWidget().updateAll(context)
+        redraw()
         revokeUnusedCovers()
     }
 
