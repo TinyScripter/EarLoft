@@ -167,6 +167,24 @@ class StatsRepositoryTest {
     }
 
     @Test
+    fun `the last days read today once, finished episodes of a later day stay out like its listening`() = runTest {
+        val a = bookId("guid-A")
+        val tomorrow = today.plusDays(1)
+        // Midnight passes while the page is open: listened and finished on the new day.
+        val tomorrowNoon = tomorrow.atTime(12, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
+        stats.recordEpisodeListening(a, 60_000, now = tomorrowNoon, zone = ZoneOffset.UTC)
+        db.bookDao().upsertProgress(BookProgressEntity(a, 600_000, 600_000, finished = true, updatedAt = tomorrowNoon, finishedAt = tomorrowNoon))
+        var reads = 0
+
+        val week = stats.podcastStats(zone = ZoneOffset.UTC, recentDays = 7, today = { if (reads++ == 0) today else tomorrow }).first()
+
+        assertEquals(7, week.days.size)
+        assertEquals(today, LocalDate.ofEpochDay(week.days.last().epochDay))
+        assertEquals(0, week.totalMs)
+        assertEquals(0, week.finishedEpisodes)
+    }
+
+    @Test
     fun `the last days count only those days up to today, each day on its own`() = runTest {
         val a = bookId("guid-A")
         fun at(date: String) = Instant.parse("${date}T12:00:00Z").toEpochMilli()

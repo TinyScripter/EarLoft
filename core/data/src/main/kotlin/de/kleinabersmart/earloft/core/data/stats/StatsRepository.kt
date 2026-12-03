@@ -134,10 +134,15 @@ class StatsRepository @Inject constructor(
     ): Flow<PodcastStats> {
         require(year == null || recentDays == null) { "Either a year or recent days" }
         require(recentDays == null || recentDays > 0) { "recentDays must be positive" }
-        val recentFrom = recentDays?.let { today().minusDays(it - 1L) }
-        val (fromMs, toMs) = recentFrom?.let { it.atStartOfDay(zone).toInstant().toEpochMilli() to Long.MAX_VALUE } ?: millisOf(year, zone)
+        // Read once: twice could straddle midnight (8 days). Finished episodes end with the same day as the daily values, so a
+        // page left open past midnight counts neither the new day's listening nor its finished episodes.
+        val lastDay = recentDays?.let { today() }
+        val recentFrom = recentDays?.let { lastDay!!.minusDays(it - 1L) }
+        val (fromMs, toMs) = recentFrom?.let {
+            it.atStartOfDay(zone).toInstant().toEpochMilli() to lastDay!!.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        } ?: millisOf(year, zone)
         val fromDay = recentFrom?.toEpochDay() ?: year?.let { LocalDate.of(it, 1, 1).toEpochDay() } ?: Long.MIN_VALUE
-        val toDay = recentFrom?.let { today().toEpochDay() } ?: year?.let { LocalDate.of(it, 12, 31).toEpochDay() } ?: Long.MAX_VALUE
+        val toDay = lastDay?.toEpochDay() ?: year?.let { LocalDate.of(it, 12, 31).toEpochDay() } ?: Long.MAX_VALUE
         val periodOnly = year != null || recentDays != null
         return combine(
             statsDao.observeTotalListenedMs(BookKind.EPISODE),
