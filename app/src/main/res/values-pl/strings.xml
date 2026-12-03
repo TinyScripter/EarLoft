@@ -1235,6 +1235,10 @@
         <item quantity="many">Po %d dniach</item>
         <item quantity="other">Po %d dniach</item>
     </plurals>
+    <string name="settings_podcast_episode_limit">Miejsce na odcinki</string>
+    <string name="settings_podcast_episode_limit_none">Bez limitu</string>
+    <string name="settings_podcast_episode_limit_gb">Maksymalnie %1$d GB</string>
+    <string name="settings_podcast_episode_limit_summary">Powyżej limitu najpierw usuwane są pobrane odsłuchane odcinki, zaczynając od odsłuchanego najdawniej. Automatyczne pobieranie czeka na miejsce; odcinki pobierane przez Ciebie są pobierane zawsze. Nieodsłuchane odcinki i odcinki z gwiazdką nigdy nie są usuwane.</string>
     <string name="settings_resume_after">Cofaj po pauzie dłuższej niż</string>
     <string name="settings_resume_rewind">Cofaj o</string>
     <string name="settings_resume_rewind_off">Wyłączone</string>

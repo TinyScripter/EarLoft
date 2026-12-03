@@ -449,6 +449,14 @@ internal fun podcastDeleteHeardLabel(days: Int): String = when (days) {
 }
 
 @Composable
+internal fun podcastEpisodeLimitLabel(gigabytes: Int): String =
+    if (gigabytes == PodcastSettings.NO_EPISODE_LIMIT) {
+        stringResource(R.string.settings_podcast_episode_limit_none)
+    } else {
+        stringResource(R.string.settings_podcast_episode_limit_gb, gigabytes)
+    }
+
+@Composable
 internal fun syncIntervalLabel(days: Int): String = stringResource(
     when (days) {
         LibrarySettings.SYNC_NEVER -> R.string.settings_sync_never

@@ -33,17 +33,25 @@ class EpisodeDownloader @Inject constructor(
     /**
      * On [DownloadOutcome.Retry] the entry stays `RUNNING` and the partial file is kept, so the next attempt continues
      * there; the caller re-enqueues or marks it. With [network] the connection runs over exactly this
-     * network (the watch downloads over Wi-Fi, as with the [Downloader]).
+     * network (the watch downloads over Wi-Fi, as with the [Downloader]). [admit] is asked before the request without a size
+     * and once the server has answered with the bytes still missing; `false` ends the download as [DownloadOutcome.Cancelled]
+     * (the phone's storage limit for episodes, [EpisodeStorageLimit], which also resets the episode's state).
      */
     suspend fun download(
         track: BookTrackEntity,
         network: Network? = null,
         onProgress: suspend (bytesDone: Long, bytesTotal: Long?) -> Unit = { _, _ -> },
+        admit: suspend (missingBytes: Long?) -> Boolean = { true },
     ): DownloadOutcome {
         val bookId = track.bookId
+        // Without a request while nothing fits anyway.
+        if (!admit(null)) {
+            storage.deletePart(bookId, 0)
+            return DownloadOutcome.Cancelled
+        }
         if (dao.markDownloadRunning(bookId) == 0) return DownloadOutcome.Cancelled
         return try {
-            fetch(track, network, onProgress).also { outcome ->
+            fetch(track, network, onProgress, admit).also { outcome ->
                 if (outcome is DownloadOutcome.Failed) dao.markDownloadFailed(bookId, outcome.failure)
                 if (outcome is DownloadOutcome.Failed || outcome is DownloadOutcome.Cancelled) storage.deletePart(bookId, 0)
             }
@@ -61,14 +69,19 @@ class EpisodeDownloader @Inject constructor(
         }
     }
 
-    private suspend fun fetch(track: BookTrackEntity, network: Network?, onProgress: suspend (Long, Long?) -> Unit): DownloadOutcome {
+    private suspend fun fetch(
+        track: BookTrackEntity,
+        network: Network?,
+        onProgress: suspend (Long, Long?) -> Unit,
+        admit: suspend (Long?) -> Boolean,
+    ): DownloadOutcome {
         // The process may have been started for the download before the credentials of all subscriptions are available.
         val auth = dao.feedIdOf(track.bookId)?.let { credentials.forFeed(it) }
         val request = api.audioRequest(track.remoteFileId, auth)
             ?: return DownloadOutcome.Failed("Invalid address", failure = DownloadFailure.INVALID_ADDRESS)
         val transfer = if (network == null) transfer else ResumableTransfer(clientFor(network), storage)
         // "Remove download" resets the state; without this check the transfer would keep running to the end.
-        return when (val result = transfer.run(request, track.bookId, 0, onProgress, { stillRunning(track.bookId) })) {
+        return when (val result = transfer.run(request, track.bookId, 0, onProgress, { stillRunning(track.bookId) }, admit)) {
             is TransferResult.Failed -> DownloadOutcome.Failed(result.reason, failure = result.failure)
             TransferResult.Cancelled -> DownloadOutcome.Cancelled
             is TransferResult.NoSpace -> DownloadOutcome.NoSpace(result.totalBytes)

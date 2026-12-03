@@ -1139,6 +1139,10 @@
         <item quantity="one">Na %d dag</item>
         <item quantity="other">Na %d dagen</item>
     </plurals>
+    <string name="settings_podcast_episode_limit">Opslag voor afleveringen</string>
+    <string name="settings_podcast_episode_limit_none">Geen limiet</string>
+    <string name="settings_podcast_episode_limit_gb">Maximaal %1$d GB</string>
+    <string name="settings_podcast_episode_limit_summary">Boven de limiet worden eerst de downloads van beluisterde afleveringen verwijderd, de langst geleden beluisterde eerst. Automatische downloads wachten op ruimte; afleveringen die je zelf downloadt, worden altijd gedownload. Onbeluisterde afleveringen en afleveringen met ster worden nooit verwijderd.</string>
     <string name="settings_resume_after">Terugspoelen na een pauze van</string>
     <string name="settings_resume_rewind">Terugspoelen met</string>
     <string name="settings_resume_rewind_off">Uit</string>

@@ -1139,6 +1139,10 @@
         <item quantity="one">Efter %d dag</item>
         <item quantity="other">Efter %d dagar</item>
     </plurals>
+    <string name="settings_podcast_episode_limit">Lagring för avsnitt</string>
+    <string name="settings_podcast_episode_limit_none">Ingen gräns</string>
+    <string name="settings_podcast_episode_limit_gb">Högst %1$d GB</string>
+    <string name="settings_podcast_episode_limit_summary">Över gränsen raderas nedladdningar av hörda avsnitt först, det som hördes för längst sedan först. Automatiska nedladdningar väntar på plats; avsnitt du själv laddar ned laddas alltid ned. Ohörda och stjärnmärkta avsnitt raderas aldrig.</string>
     <string name="settings_resume_after">Spola tillbaka efter en paus på</string>
     <string name="settings_resume_rewind">Spola tillbaka</string>
     <string name="settings_resume_rewind_off">Av</string>

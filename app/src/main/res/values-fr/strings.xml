@@ -1187,6 +1187,10 @@
         <item quantity="many">Après %d jours</item>
         <item quantity="other">Après %d jours</item>
     </plurals>
+    <string name="settings_podcast_episode_limit">Stockage pour les épisodes</string>
+    <string name="settings_podcast_episode_limit_none">Sans limite</string>
+    <string name="settings_podcast_episode_limit_gb">%1$d Go maximum</string>
+    <string name="settings_podcast_episode_limit_summary">Au-delà de la limite, les téléchargements des épisodes écoutés sont supprimés en premier, en commençant par celui écouté il y a le plus longtemps. Les téléchargements automatiques attendent qu’il y ait de la place ; les épisodes que vous téléchargez vous-même sont toujours téléchargés. Les épisodes non écoutés et étoilés ne sont jamais supprimés.</string>
     <string name="settings_resume_after">Revenir en arrière après une pause de</string>
     <string name="settings_resume_rewind">Revenir en arrière de</string>
     <string name="settings_resume_rewind_off">Désactivé</string>

@@ -1139,6 +1139,10 @@
         <item quantity="one">Efter %d dag</item>
         <item quantity="other">Efter %d dage</item>
     </plurals>
+    <string name="settings_podcast_episode_limit">Lagerplads til afsnit</string>
+    <string name="settings_podcast_episode_limit_none">Ingen grænse</string>
+    <string name="settings_podcast_episode_limit_gb">Højst %1$d GB</string>
+    <string name="settings_podcast_episode_limit_summary">Over grænsen slettes downloads af hørte afsnit først, det afsnit, der blev hørt for længst siden, først. Automatiske downloads venter på plads; afsnit, du selv downloader, hentes altid. Ikke-hørte og stjernemarkerede afsnit slettes aldrig.</string>
     <string name="settings_resume_after">Spol tilbage efter en pause på</string>
     <string name="settings_resume_rewind">Spol tilbage med</string>
     <string name="settings_resume_rewind_off">Fra</string>

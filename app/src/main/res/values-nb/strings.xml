@@ -1139,6 +1139,10 @@
         <item quantity="one">Etter %d dag</item>
         <item quantity="other">Etter %d dager</item>
     </plurals>
+    <string name="settings_podcast_episode_limit">Lagring for episoder</string>
+    <string name="settings_podcast_episode_limit_none">Ingen grense</string>
+    <string name="settings_podcast_episode_limit_gb">Maks %1$d GB</string>
+    <string name="settings_podcast_episode_limit_summary">Over grensen slettes nedlastinger av hørte episoder først, den som ble hørt for lengst siden først. Automatiske nedlastinger venter på plass; episoder du laster ned selv, lastes alltid ned. Uhørte og stjernemerkede episoder slettes aldri.</string>
     <string name="settings_resume_after">Spol tilbake etter en pause på</string>
     <string name="settings_resume_rewind">Spol tilbake med</string>
     <string name="settings_resume_rewind_off">Av</string>

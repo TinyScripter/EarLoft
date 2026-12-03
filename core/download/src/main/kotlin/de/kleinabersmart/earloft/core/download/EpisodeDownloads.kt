@@ -21,6 +21,7 @@ import de.kleinabersmart.earloft.core.database.dao.PodcastDao
 import de.kleinabersmart.earloft.core.model.FeedQueueMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
@@ -35,6 +36,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -65,6 +67,21 @@ class EpisodeDownloads @Inject constructor(
 
     /** The episode or book loaded in the player (from [start]); its file is kept when cleaning up played episodes. */
     private var loadedBookId: Flow<Long?> = flowOf(null)
+
+    private val limit = EpisodeStorageLimit(
+        dao,
+        limitBytes = { settings.episodeLimitGb.first().takeIf { it > PodcastSettings.NO_EPISODE_LIMIT }?.let { it * BYTES_PER_GB } },
+        loadedBookId = { loadedBookId.first() },
+        remove = ::remove,
+    )
+
+    /** The storage limit's say on a download ([EpisodeStorageLimit.admit]); [release] once it has ended. */
+    internal suspend fun admit(bookId: Long, automatic: Boolean, bytes: Long?): Boolean = limit.admit(bookId, automatic, bytes)
+
+    internal suspend fun release(bookId: Long) = limit.release(bookId)
+
+    /** Deletes played episodes while the downloaded episodes take more than the storage limit. @return count. */
+    suspend fun enforceLimit(): Int = limit.enforce()
 
     /**
      * Enqueues the episode if it isn't downloaded or downloading yet. The result tells whether the download starts
@@ -98,8 +115,12 @@ class EpisodeDownloads @Inject constructor(
         return DownloadedEpisodeFile(file, track.mimeType)
     }
 
-    /** Deletes the episode's file (including a waiting or running download). The automation doesn't download it again. */
-    suspend fun remove(bookId: Long) {
+    /**
+     * Deletes the episode's file (including a waiting or running download). The automation doesn't download it again.
+     * Not cancellable: the cleanups run in `collectLatest`, and their own first deletion restarts them; cancelled between the
+     * database and the file, the entry said "removed" and the file stayed (found while checking the storage limit).
+     */
+    suspend fun remove(bookId: Long) = withContext(NonCancellable) {
         val track = dao.trackOf(bookId)
         dao.markDownloadRemoved(bookId)
         storage.delete(bookId, track?.filePath)
@@ -213,6 +234,30 @@ class EpisodeDownloads @Inject constructor(
                     }
                 }
         }
+        // Storage limit: checked whenever the downloaded episodes, the played ones or the limit change (a manual download may
+        // have gone beyond it, a lower limit applies at once); the played ones go after "Undo" is no longer possible.
+        scope.launch {
+            combine(
+                dao.observeEpisodeDownloadBytes(),
+                dao.observeFinishedDownloads(),
+                settings.episodeLimitGb,
+                loadedBookId,
+            ) { bytes, finished, gb, loaded -> Triple(bytes to finished, loaded, gb) }
+                .distinctUntilChanged()
+                .collectLatest { (_, _, gb) ->
+                    if (gb == PodcastSettings.NO_EPISODE_LIMIT) return@collectLatest
+                    enforceLimit()
+                    delay(HEARD_UNDO_GRACE_MS)
+                    enforceLimit()
+                }
+        }
+        // A different limit: a larger one (or none) fetches what had to wait for room. With a smaller one, what gets queued and
+        // doesn't fit goes back to "never downloaded" in the worker, without a request.
+        scope.launch {
+            settings.episodeLimitGb.distinctUntilChanged().drop(1).collect {
+                dao.feeds().filter { it.autoDownload }.forEach { queueAutomatic(it.feedId) }
+            }
+        }
         scope.launch { HeardCleanupWorker.schedule(context) }
         scope.launch {
             // After a process death entries may still be RUNNING/QUEUED. KEEP: if the worker itself started the process,
@@ -247,5 +292,6 @@ class EpisodeDownloads @Inject constructor(
 
     private companion object {
         const val WORK_NAME = "episode-downloads"
+        const val BYTES_PER_GB = 1_000_000_000L
     }
 }

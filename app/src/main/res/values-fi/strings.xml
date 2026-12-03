@@ -1139,6 +1139,10 @@
         <item quantity="one">%d päivän kuluttua</item>
         <item quantity="other">%d päivän kuluttua</item>
     </plurals>
+    <string name="settings_podcast_episode_limit">Tallennustila jaksoille</string>
+    <string name="settings_podcast_episode_limit_none">Ei rajaa</string>
+    <string name="settings_podcast_episode_limit_gb">Enintään %1$d Gt</string>
+    <string name="settings_podcast_episode_limit_summary">Rajan ylittyessä poistetaan ensin kuunneltujen jaksojen lataukset, kauimmin sitten kuunneltu ensin. Automaattiset lataukset odottavat tilaa; itse lataamasi jaksot ladataan aina. Kuuntelemattomia ja tähdellisiä jaksoja ei koskaan poisteta.</string>
     <string name="settings_resume_after">Kelaa taaksepäin, jos tauko on vähintään</string>
     <string name="settings_resume_rewind">Kelauksen pituus</string>
     <string name="settings_resume_rewind_off">Pois</string>

@@ -1140,6 +1140,10 @@
         <item quantity="one">Nach %d Tag</item>
         <item quantity="other">Nach %d Tagen</item>
     </plurals>
+    <string name="settings_podcast_episode_limit">Speicher für Folgen</string>
+    <string name="settings_podcast_episode_limit_none">Unbegrenzt</string>
+    <string name="settings_podcast_episode_limit_gb">Höchstens %1$d GB</string>
+    <string name="settings_podcast_episode_limit_summary">Über der Grenze werden zuerst die Downloads gehörter Folgen gelöscht, die am längsten gehörte zuerst. Automatische Downloads warten auf Platz; Folgen, die du selbst lädst, werden immer geladen. Ungehörte und gemerkte Folgen werden nie gelöscht.</string>
     <string name="settings_resume_after">Zurückspulen nach einer Pause von</string>
     <string name="settings_resume_rewind">Zurückspulen um</string>
     <string name="settings_resume_rewind_off">Aus</string>

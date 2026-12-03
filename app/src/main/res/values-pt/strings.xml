@@ -1187,6 +1187,10 @@
         <item quantity="many">Após %d dias</item>
         <item quantity="other">Após %d dias</item>
     </plurals>
+    <string name="settings_podcast_episode_limit">Armazenamento para episódios</string>
+    <string name="settings_podcast_episode_limit_none">Sem limite</string>
+    <string name="settings_podcast_episode_limit_gb">No máximo %1$d GB</string>
+    <string name="settings_podcast_episode_limit_summary">Acima do limite, os downloads de episódios ouvidos são excluídos primeiro, começando pelo ouvido há mais tempo. Os downloads automáticos esperam ter espaço; os episódios que você baixa sempre são baixados. Episódios não ouvidos e com estrela nunca são excluídos.</string>
     <string name="settings_resume_after">Retroceder após uma pausa de</string>
     <string name="settings_resume_rewind">Retroceder</string>
     <string name="settings_resume_rewind_off">Desativado</string>

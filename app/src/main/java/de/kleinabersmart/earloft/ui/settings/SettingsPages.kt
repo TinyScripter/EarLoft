@@ -600,6 +600,7 @@ fun PodcastsSettingsScreen(
     var choosingRefresh by rememberSaveable { mutableStateOf(false) }
     var choosingDeleteHeard by rememberSaveable { mutableStateOf(false) }
     var choosingAutoCount by rememberSaveable { mutableStateOf(false) }
+    var choosingEpisodeLimit by rememberSaveable { mutableStateOf(false) }
     var confirmingStatsReset by rememberSaveable { mutableStateOf(false) }
     var choosingCountry by rememberSaveable { mutableStateOf(false) }
     var editingBridge by rememberSaveable { mutableStateOf(false) }
@@ -791,6 +792,14 @@ fun PodcastsSettingsScreen(
                     value = podcastDeleteHeardLabel(state.podcastDeleteHeardDays),
                     icon = DesignR.drawable.ic_delete,
                     onClick = { choosingDeleteHeard = true },
+                )
+            }
+            row("podcast-episode-limit") {
+                ClickRow(
+                    title = stringResource(R.string.settings_podcast_episode_limit),
+                    value = podcastEpisodeLimitLabel(state.podcastEpisodeLimitGb),
+                    icon = DesignR.drawable.ic_download_done,
+                    onClick = { choosingEpisodeLimit = true },
                 )
             }
         }
@@ -1005,6 +1014,20 @@ fun PodcastsSettingsScreen(
                 choosingDeleteHeard = false
             },
             onDismiss = { choosingDeleteHeard = false },
+        )
+    }
+    if (choosingEpisodeLimit) {
+        ChoiceDialog(
+            title = stringResource(R.string.settings_podcast_episode_limit),
+            options = PodcastSettings.EPISODE_LIMIT_CHOICES_GB,
+            selected = state.podcastEpisodeLimitGb,
+            label = { podcastEpisodeLimitLabel(it) },
+            description = stringResource(R.string.settings_podcast_episode_limit_summary),
+            onSelect = {
+                viewModel.setPodcastEpisodeLimitGb(it)
+                choosingEpisodeLimit = false
+            },
+            onDismiss = { choosingEpisodeLimit = false },
         )
     }
 }

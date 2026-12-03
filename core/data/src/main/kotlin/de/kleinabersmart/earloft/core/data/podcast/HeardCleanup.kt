@@ -2,8 +2,8 @@ package de.kleinabersmart.earloft.core.data.podcast
 
 private const val DAY_MS = 24 * 60 * 60 * 1000L
 
-/** A downloaded episode marked as played: when it was played to the end and when its file was finished. */
-data class HeardDownload(val bookId: Long, val finishedAt: Long, val downloadedAt: Long)
+/** A downloaded episode marked as played: when it was played to the end, when its file was finished and its size. */
+data class HeardDownload(val bookId: Long, val finishedAt: Long, val downloadedAt: Long, val sizeBytes: Long = 0)
 
 /**
  * How long "Delete played: immediately" waits after "Played": until then, "Undo" in the snackbar can bring the episode back, and
@@ -22,4 +22,22 @@ fun expiredHeardDownloads(heard: List<HeardDownload>, afterDays: Int, now: Long)
     return heard
         .filter { it.finishedAt > it.downloadedAt && now - it.finishedAt >= after }
         .map { it.bookId }
+}
+
+/**
+ * Played episodes whose download goes so the episodes take at most [targetBytes] (the storage limit minus what the running
+ * downloads still need) instead of [usedBytes]: the one played longest ago first, regardless of "Delete downloads of heard
+ * episodes". The same as for [expiredHeardDownloads] stays: one played less than [HEARD_UNDO_GRACE_MS] ago, and one downloaded
+ * again after it was played. Unplayed episodes never go, so the result may not reach the target.
+ */
+fun heardDownloadsOverLimit(heard: List<HeardDownload>, usedBytes: Long, targetBytes: Long, now: Long): List<Long> {
+    var used = usedBytes
+    val removed = mutableListOf<Long>()
+    for (episode in heard.sortedWith(compareBy({ it.finishedAt }, { it.bookId }))) {
+        if (used <= targetBytes) break
+        if (episode.finishedAt <= episode.downloadedAt || now - episode.finishedAt < HEARD_UNDO_GRACE_MS) continue
+        removed += episode.bookId
+        used -= episode.sizeBytes
+    }
+    return removed
 }

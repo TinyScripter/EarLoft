@@ -1235,6 +1235,10 @@
         <item quantity="many">Po %d dnech</item>
         <item quantity="other">Po %d dnech</item>
     </plurals>
+    <string name="settings_podcast_episode_limit">Úložiště pro epizody</string>
+    <string name="settings_podcast_episode_limit_none">Bez omezení</string>
+    <string name="settings_podcast_episode_limit_gb">Nejvýše %1$d GB</string>
+    <string name="settings_podcast_episode_limit_summary">Nad limitem se nejdřív mažou stažené soubory poslechnutých epizod, nejdříve ty poslechnuté nejdávněji. Automatická stahování čekají na místo; epizody, které stáhnete sami, se stáhnou vždy. Neposlechnuté epizody a epizody s hvězdičkou se nikdy nemažou.</string>
     <string name="settings_resume_after">Přetočit zpět po pauze delší než</string>
     <string name="settings_resume_rewind">Přetočit zpět o</string>
     <string name="settings_resume_rewind_off">Vypnuto</string>

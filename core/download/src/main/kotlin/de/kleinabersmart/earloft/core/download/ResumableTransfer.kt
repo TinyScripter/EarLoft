@@ -57,13 +57,18 @@ internal class ResumableTransfer(
         stillWanted: suspend () -> Boolean = { true },
     ): TransferResult = run(Request.Builder().url(url).build(), bookId, trackIndex, onProgress, stillWanted)
 
-    /** As above; [base] carries its own headers (podcast feeds: User-Agent). */
+    /**
+     * As above; [base] carries its own headers (podcast feeds: User-Agent). [admit] is asked once the server has answered, with
+     * the bytes still missing (`null` if unknown); `false` ends the transfer as [TransferResult.Cancelled] and discards the
+     * partial file (episodes: the storage limit).
+     */
     suspend fun run(
         base: Request,
         bookId: Long,
         trackIndex: Int,
         onProgress: suspend (bytesDone: Long, bytesTotal: Long?) -> Unit,
         stillWanted: suspend () -> Boolean = { true },
+        admit: suspend (missingBytes: Long?) -> Boolean = { true },
     ): TransferResult {
         // Before the fingerprint: for the very first book on the device (e.g. on the watch) the folder doesn't exist yet.
         onDevice { storage.ensureDirectory() }
@@ -133,6 +138,10 @@ internal class ResumableTransfer(
 
                     // What Android lets the download use and what the parallel downloads still need (review H7).
                     val missing = total?.let { it - offset }
+                    if (!admit(missing)) {
+                        storage.deletePart(bookId, trackIndex)
+                        return@withContext TransferResult.Cancelled
+                    }
                     val key = "${storage.javaClass.simpleName}:$bookId:$trackIndex"
                     if (missing != null && !RunningDownloads.claim(key, missing, storage.allocatableBytes(), FREE_SPACE_RESERVE_BYTES)) {
                         storage.deletePart(bookId, trackIndex)

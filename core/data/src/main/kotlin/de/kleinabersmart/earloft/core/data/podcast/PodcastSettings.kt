@@ -56,6 +56,16 @@ class PodcastSettings @Inject constructor(
     }
 
     /**
+     * How much room the downloaded episodes may take, in GB; [NO_EPISODE_LIMIT] (0, the default) = only what the device has.
+     * Over it, played episodes go first (the oldest played first); automatic downloads wait for room, manual ones still load.
+     */
+    val episodeLimitGb: Flow<Int> = context.podcastSettingsDataStore.data.map { it[KEY_EPISODE_LIMIT_GB] ?: NO_EPISODE_LIMIT }
+
+    suspend fun setEpisodeLimitGb(gigabytes: Int) {
+        context.podcastSettingsDataStore.edit { it[KEY_EPISODE_LIMIT_GB] = gigabytes.coerceAtLeast(NO_EPISODE_LIMIT) }
+    }
+
+    /**
      * Default for new subscriptions: download new episodes automatically (default: off). Only applies when subscribing; the
      * setting of existing subscriptions stays when it changes.
      */
@@ -199,6 +209,10 @@ class PodcastSettings @Inject constructor(
         val DELETE_HEARD_CHOICES = listOf(DELETE_HEARD_IMMEDIATELY, 1, 3, 7, 14, 30, DELETE_HEARD_NEVER)
         const val DEFAULT_DELETE_HEARD_DAYS = 3
 
+        const val NO_EPISODE_LIMIT = 0
+        val EPISODE_LIMIT_CHOICES_GB = listOf(NO_EPISODE_LIMIT, 1, 2, 5, 10, 20, 50)
+
+        private val KEY_EPISODE_LIMIT_GB = intPreferencesKey("episode_limit_gb")
         private val KEY_DELETE_HEARD_DAYS = intPreferencesKey("delete_heard_days")
         private val KEY_REFRESH_HOURS = intPreferencesKey("refresh_hours")
         private val KEY_MOBILE = booleanPreferencesKey("mobile_data")

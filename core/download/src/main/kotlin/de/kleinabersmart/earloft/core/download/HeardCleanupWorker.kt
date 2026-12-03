@@ -14,7 +14,8 @@ import de.kleinabersmart.earloft.core.data.work.ensurePeriodicWork
 import java.util.concurrent.TimeUnit
 
 /**
- * Once a day deletes the downloads of fully played episodes whose period has expired ([EpisodeDownloads.removeExpiredHeard]).
+ * Once a day deletes the downloads of fully played episodes whose period has expired ([EpisodeDownloads.removeExpiredHeard])
+ * or that are over the storage limit for episodes ([EpisodeDownloads.enforceLimit]).
  * While the app is running it also checks on every change; without this job, however, cleanup would only happen while the
  * process happens to be alive.
  */
@@ -27,6 +28,8 @@ class HeardCleanupWorker(
         val entryPoint = EntryPointAccessors.fromApplication(applicationContext, CleanupEntryPoint::class.java)
         val removed = entryPoint.episodeDownloads().removeExpiredHeard()
         if (removed > 0) Log.i(TAG, "Deleted $removed heard episodes")
+        val overLimit = entryPoint.episodeDownloads().enforceLimit()
+        if (overLimit > 0) Log.i(TAG, "Deleted $overLimit heard episodes over the storage limit")
         val finishedBooks = entryPoint.bookDownloads().removeExpiredFinished()
         if (finishedBooks > 0) Log.i(TAG, "Deleted $finishedBooks finished books")
         val orphans = entryPoint.episodeDownloads().deleteOrphans() + entryPoint.bookDownloads().deleteOrphans()

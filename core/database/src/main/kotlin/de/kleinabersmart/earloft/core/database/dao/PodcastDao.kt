@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.Flow
 data class FeedDownloadRow(val feedId: String, val episodes: Int, val bytes: Long)
 
 /** Downloaded episode that has been listened to the end; [finishedAt] is when (before that was stored: the last change to its progress). */
-data class FinishedDownloadRow(val bookId: Long, val finishedAt: Long, val filePath: String?)
+data class FinishedDownloadRow(val bookId: Long, val finishedAt: Long, val filePath: String?, val fileSize: Long)
 
 /** Start of an episode's description (see [PodcastDao.descriptionStarts]). */
 data class EpisodeDescriptionRow(val bookId: Long, val description: String)
@@ -612,6 +612,30 @@ abstract class PodcastDao {
     )
     abstract suspend fun markDownloadRemoved(bookId: Long)
 
+    /**
+     * An automatic download that doesn't fit under the storage limit: back to "never downloaded" (not removed), so the automation
+     * queues it again once there is room. Manual and finished downloads stay as they are.
+     */
+    @Query(
+        "UPDATE book_tracks SET downloadState = 'NONE' " +
+            "WHERE bookId = :bookId AND trackIndex = 0 AND autoDownload = 1 AND downloadState IN ('QUEUED', 'RUNNING')",
+    )
+    abstract suspend fun unqueueAutomaticDownload(bookId: Long): Int
+
+    /** Size of all fully downloaded episodes (for the storage limit). */
+    @Query(
+        "SELECT COALESCE(SUM(t.fileSize), 0) FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +
+            "WHERE b.kind = 'EPISODE' AND t.downloadState = 'DONE'",
+    )
+    abstract suspend fun episodeDownloadBytes(): Long
+
+    /** Like [episodeDownloadBytes], as a flow. */
+    @Query(
+        "SELECT COALESCE(SUM(t.fileSize), 0) FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +
+            "WHERE b.kind = 'EPISODE' AND t.downloadState = 'DONE'",
+    )
+    abstract fun observeEpisodeDownloadBytes(): Flow<Long>
+
     @Query(
         "SELECT t.* FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +
             "WHERE b.kind = 'EPISODE' AND (t.downloadState = 'DONE' OR t.filePath IS NOT NULL)",
@@ -619,7 +643,8 @@ abstract class PodcastDao {
     abstract suspend fun downloadedTracks(): List<BookTrackEntity>
 
     @Query(
-        "SELECT t.bookId AS bookId, COALESCE(p.finishedAt, p.updatedAt) AS finishedAt, t.filePath AS filePath FROM book_tracks t " +
+        "SELECT t.bookId AS bookId, COALESCE(p.finishedAt, p.updatedAt) AS finishedAt, t.filePath AS filePath, t.fileSize AS fileSize " +
+            "FROM book_tracks t " +
             "JOIN books b ON b.bookId = t.bookId JOIN book_progress p ON p.bookId = t.bookId " +
             "WHERE b.kind = 'EPISODE' AND t.downloadState = 'DONE' AND p.finished = 1 AND b.starredAt IS NULL",
     )

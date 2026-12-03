@@ -132,6 +132,7 @@ data class SettingsUiState(
     val podcastMobileData: Boolean = false,
     val podcastDeleteHeardDays: Int = PodcastSettings.DEFAULT_DELETE_HEARD_DAYS,
     val podcastAutoDownloadCount: Int = PodcastSettings.DEFAULT_AUTO_DOWNLOAD_COUNT,
+    val podcastEpisodeLimitGb: Int = PodcastSettings.NO_EPISODE_LIMIT,
     val podcastAutoDownloadNew: Boolean = false,
     val podcastAutoPlayNext: Boolean = true,
     val podcastSwipeActions: Boolean = true,
@@ -303,8 +304,10 @@ class SettingsViewModel @Inject constructor(
         combine(podcastSettings.refreshHours, podcastSettings.useMobileData, podcastSettings.deleteHeardAfterDays, ::Triple),
     ) { state, (hours, mobile, deleteHeardDays) ->
         state.copy(podcastRefreshHours = hours, podcastMobileData = mobile, podcastDeleteHeardDays = deleteHeardDays)
-    }.combine(combine(podcastSettings.autoDownloadCount, podcastSettings.autoDownloadNew, ::Pair)) { state, (count, autoNew) ->
-        state.copy(podcastAutoDownloadCount = count, podcastAutoDownloadNew = autoNew)
+    }.combine(
+        combine(podcastSettings.autoDownloadCount, podcastSettings.autoDownloadNew, podcastSettings.episodeLimitGb, ::Triple),
+    ) { state, (count, autoNew, limitGb) ->
+        state.copy(podcastAutoDownloadCount = count, podcastAutoDownloadNew = autoNew, podcastEpisodeLimitGb = limitGb)
     }.combine(combine(podcastSettings.autoPlayNext, podcastSettings.swipeActions, ::Pair)) { state, (autoPlay, swipe) ->
         state.copy(podcastAutoPlayNext = autoPlay, podcastSwipeActions = swipe)
     }.combine(combine(spokenSettings.bookResume, spokenSettings.podcastResume, spokenSettings.restartChapter, ::Triple)) { state, (book, podcast, chapter) ->
@@ -351,6 +354,11 @@ class SettingsViewModel @Inject constructor(
     /** The auto-cleanup (EpisodeDownloads) follows the setting. */
     fun setPodcastDeleteHeardDays(days: Int) {
         viewModelScope.launch { podcastSettings.setDeleteHeardAfterDays(days) }
+    }
+
+    /** EpisodeDownloads follows the setting: a lower limit deletes played episodes, a higher one fetches what waited. */
+    fun setPodcastEpisodeLimitGb(gigabytes: Int) {
+        viewModelScope.launch { podcastSettings.setEpisodeLimitGb(gigabytes) }
     }
 
     /** With a larger number, the auto-download (EpisodeDownloads) fetches episodes right away. */

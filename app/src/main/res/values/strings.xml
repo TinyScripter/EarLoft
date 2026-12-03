@@ -1149,6 +1149,10 @@
         <item quantity="one">After %d day</item>
         <item quantity="other">After %d days</item>
     </plurals>
+    <string name="settings_podcast_episode_limit">Storage for episodes</string>
+    <string name="settings_podcast_episode_limit_none">No limit</string>
+    <string name="settings_podcast_episode_limit_gb">At most %1$d GB</string>
+    <string name="settings_podcast_episode_limit_summary">Above the limit, the downloads of played episodes go first, the one played longest ago first. Automatic downloads wait for room; episodes you download yourself always load. Unplayed and starred episodes are never deleted.</string>
     <string name="settings_resume_after">Rewind after a pause of</string>
     <string name="settings_resume_rewind">Rewind by</string>
     <string name="settings_resume_rewind_off">Off</string>

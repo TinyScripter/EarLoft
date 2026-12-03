@@ -249,7 +249,7 @@ class EpisodeDownloadWorker internal constructor(
  * (review2 section 5).
  */
 internal interface EpisodeDownloadEdges {
-    /** Like [EpisodeDownloader.download]: updates the state of the episode itself. */
+    /** Like [EpisodeDownloader.download]: updates the state of the episode itself, within the storage limit for episodes. */
     suspend fun download(track: BookTrackEntity, onProgress: suspend (bytesDone: Long, bytesTotal: Long?) -> Unit): DownloadOutcome
 
     /** After a download: chapters from the file, the transcript for offline use and the automation's bookkeeping. */
@@ -262,8 +262,12 @@ internal class EpisodeDownloadEdgesImpl @Inject constructor(
     private val transcripts: PodcastTranscripts,
     private val downloads: EpisodeDownloads,
 ) : EpisodeDownloadEdges {
-    override suspend fun download(track: BookTrackEntity, onProgress: suspend (Long, Long?) -> Unit) =
-        downloader.download(track, onProgress = onProgress)
+    override suspend fun download(track: BookTrackEntity, onProgress: suspend (Long, Long?) -> Unit) = try {
+        downloader.download(track, onProgress = onProgress, admit = { bytes -> downloads.admit(track.bookId, track.autoDownload, bytes) })
+    } finally {
+        // Only now: a finished file is recorded and counts as downloaded instead of as claimed.
+        withContext(NonCancellable) { downloads.release(track.bookId) }
+    }
 
     override suspend fun downloaded(bookId: Long) {
         // If the feed lists no chapters, they may be in the file (concept 12.5 "chapter sources").

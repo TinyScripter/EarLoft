@@ -411,6 +411,20 @@ class ResumableTransferTest {
     }
 
     @Test
+    fun `a refused admission ends the transfer with the missing size and discards the partial file`() = runTest {
+        val kept = interrupt()
+        server.enqueue(rest(kept))
+        var asked: Long? = null
+
+        val request = okhttp3.Request.Builder().url(server.url("/file")).build()
+        val result = transfer.run(request, bookId = 7, trackIndex = 0, onProgress = progress, admit = { asked = it; false })
+
+        assertEquals(TransferResult.Cancelled, result)
+        assertEquals(audio.size - kept, asked)
+        assertFalse(storage.partFileFor(7, 0).exists())
+    }
+
+    @Test
     fun `a partial file that can no longer be completed is discarded`() = runTest {
         val kept = interrupt()
         assertTrue(kept > 0)

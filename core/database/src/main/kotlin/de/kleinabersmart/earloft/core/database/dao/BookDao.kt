@@ -589,8 +589,8 @@ abstract class BookDao {
 
     /** Files of finished books (one row per file) with the time the book was finished. */
     @Query(
-        "SELECT t.bookId AS bookId, COALESCE(p.finishedAt, p.updatedAt) AS finishedAt, t.filePath AS filePath FROM book_tracks t " +
-            "JOIN books b ON b.bookId = t.bookId JOIN book_progress p ON p.bookId = t.bookId " +
+        "SELECT t.bookId AS bookId, COALESCE(p.finishedAt, p.updatedAt) AS finishedAt, t.filePath AS filePath, t.fileSize AS fileSize " +
+            "FROM book_tracks t JOIN books b ON b.bookId = t.bookId JOIN book_progress p ON p.bookId = t.bookId " +
             "WHERE b.kind = 'BOOK' AND t.downloadState = 'DONE' AND p.finished = 1",
     )
     abstract fun observeFinishedBookDownloads(): Flow<List<FinishedDownloadRow>>
