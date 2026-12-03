@@ -865,7 +865,8 @@ private fun MiniPlayerHost(playerViewModel: PlayerViewModel, playerState: State<
                 onTogglePlayPause = playerViewModel::togglePlayPause,
                 onNext = playerViewModel::next,
                 modifier = dismiss,
-                lyrics = lyrics,
+                // Back after a pause, the last value may still belong to the previous song until it is read again.
+                lyrics = lyrics?.takeIf { it.songId == state.current?.songId }?.lines,
             )
         }
     }

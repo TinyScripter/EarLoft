@@ -11,7 +11,10 @@ import de.kleinabersmart.earloft.core.datasource.RemoteLyrics
 import de.kleinabersmart.earloft.core.model.Lyrics
 import de.kleinabersmart.earloft.core.model.LyricsCodec
 import de.kleinabersmart.earloft.core.model.LyricsKind
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
@@ -41,6 +44,10 @@ class LyricsRepository @Inject constructor(
     private val storeLock = Mutex()
 
     suspend fun lyrics(songId: Long): Lyrics = songLyrics(songId).lyrics
+
+    /** Emits once at the start and whenever the stored lyrics of the song change (e.g. the player found some on LRCLIB). */
+    fun storedChanges(songId: Long): Flow<Unit> =
+        lyricsDao.observe(songId).map { it?.kind to it?.origin }.distinctUntilChanged().map { }
 
     /**
      * Like [lyrics], plus whether the lyrics come from LRCLIB (the display then names the source). Without [askOnline] LRCLIB isn't

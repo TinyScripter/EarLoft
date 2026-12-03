@@ -8,16 +8,26 @@ import de.kleinabersmart.earloft.core.data.repository.FavoritesRepository
 import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
 import de.kleinabersmart.earloft.core.data.repository.LyricsRepository
 import de.kleinabersmart.earloft.core.data.repository.LyricsSettings
+import de.kleinabersmart.earloft.core.database.dao.LyricsDao
+import de.kleinabersmart.earloft.core.database.dao.MergeDao
+import de.kleinabersmart.earloft.core.database.entity.AlbumEntity
+import de.kleinabersmart.earloft.core.database.entity.LyricsEntity
+import de.kleinabersmart.earloft.core.database.entity.SongEntity
+import de.kleinabersmart.earloft.core.model.LyricsKind
 import de.kleinabersmart.earloft.core.playback.PlayerState
+import de.kleinabersmart.earloft.core.playback.QueueEntry
 import de.kleinabersmart.earloft.core.playback.SpokenEntry
 import de.kleinabersmart.earloft.testing.FakePlaybackConnection
 import de.kleinabersmart.earloft.testing.MainDispatcherRule
+import de.kleinabersmart.earloft.testing.awaitReal
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -47,12 +57,37 @@ class PlayerViewModelTest {
     @Inject lateinit var albumColors: AlbumColorRepository
     @Inject lateinit var visibility: MiniPlayerVisibility
     @Inject lateinit var library: LibraryRepository
+    @Inject lateinit var lyricsDao: LyricsDao
+    @Inject lateinit var mergeDao: MergeDao
 
     private val viewModel by lazy { PlayerViewModel(playback, favorites, lyrics, lyricsSettings, albumColors, visibility, library) }
 
     @Before
     fun setUp() {
         hilt.inject()
+    }
+
+    @Test
+    fun `the mini player shows synced lyrics as soon as another screen stored them`() = runTest {
+        lyricsSettings.setMiniPlayerLyrics(true)
+        val albumId = mergeDao.insertAlbum(AlbumEntity(title = "Dawn", sortTitle = "Dawn", normTitle = "dawn", albumArtistDisplay = "B", normAlbumArtist = "b"))
+        val songId = mergeDao.insertSong(
+            SongEntity(albumId = albumId, title = "Sunrise", normTitle = "sunrise", artistDisplay = "B", durationMs = 1, dateAdded = 0),
+        )
+        playback.state.value = PlayerState(current = QueueEntry(songId = songId, title = "Sunrise", artist = "B", albumId = albumId))
+        val job = launch { viewModel.miniPlayerLyrics.collect {} }
+        advanceUntilIdle()
+        assertNull(viewModel.miniPlayerLyrics.value)
+
+        // The full player (its own view model) found synced lyrics, e.g. on LRCLIB, and stored them.
+        lyricsDao.upsert(LyricsEntity(songId, LyricsKind.SYNCED, "1000\tFirst line", origin = "lrclib", fetchedAt = System.currentTimeMillis()))
+
+        // Room reports the change on its own thread.
+        val shown = awaitReal { viewModel.miniPlayerLyrics.first { it != null } }
+        assertEquals(songId, shown?.songId)
+        assertEquals("First line", shown?.lines?.single()?.text)
+        job.cancel()
+        lyricsSettings.setMiniPlayerLyrics(false)
     }
 
     @Test

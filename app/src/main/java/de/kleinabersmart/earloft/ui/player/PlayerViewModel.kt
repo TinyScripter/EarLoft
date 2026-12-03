@@ -1,6 +1,5 @@
 package de.kleinabersmart.earloft.ui.player
 
-import kotlinx.coroutines.flow.mapLatest
 import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
 import de.kleinabersmart.earloft.core.model.Artist
 import de.kleinabersmart.earloft.core.playback.QueueEntry
@@ -11,7 +10,6 @@ import de.kleinabersmart.earloft.core.data.repository.AlbumColorRepository
 import de.kleinabersmart.earloft.core.data.repository.FavoritesRepository
 import de.kleinabersmart.earloft.core.data.repository.LyricsRepository
 import de.kleinabersmart.earloft.core.data.repository.LyricsSettings
-import de.kleinabersmart.earloft.core.model.LyricLine
 import de.kleinabersmart.earloft.core.data.repository.SongLyrics
 import de.kleinabersmart.earloft.core.model.Lyrics
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
@@ -31,6 +29,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -136,31 +135,28 @@ class PlayerViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** The song [miniPlayerLyrics] last read lyrics for. */
-    private var miniPlayerLyricsSong: Long? = null
-
     /**
      * Synced lyrics of the current song for the mini player, if switched on there (Settings → Music → Playback); `null` without (also
      * while loading). Never asks LRCLIB ([LyricsRepository.songLyrics] without `askOnline`), but uses what the player found there:
-     * once the player shows synced lyrics, they are read again from the store.
+     * whenever the song's stored lyrics change, they are read again (the full player has its own instance of this view model, so
+     * the store is what they share). The lines carry their song: after a pause the last value may still belong to the previous one.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val miniPlayerLyrics: StateFlow<List<LyricLine>?> = combine(
+    val miniPlayerLyrics: StateFlow<MiniPlayerLyrics?> = combine(
         lyricsSettings.miniPlayerLyrics,
         state.map { it.current?.songId }.distinctUntilChanged(),
-        lyrics.map { it?.lyrics is Lyrics.Synced }.distinctUntilChanged(),
-    ) { enabled, songId, playerSynced -> songId.takeIf { enabled }?.let { it to playerSynced } }
+    ) { enabled, songId -> songId.takeIf { enabled } }
         .distinctUntilChanged()
-        .flatMapLatest { key ->
-            if (key == null) {
+        .flatMapLatest { songId ->
+            if (songId == null) {
                 flowOf(null)
             } else {
-                flow {
-                    // A new song drops the last one's lines at once; reading the same song again keeps them (no flicker).
-                    if (key.first != miniPlayerLyricsSong) emit(null)
-                    miniPlayerLyricsSong = key.first
-                    emit((lyricsRepository.songLyrics(key.first, askOnline = false).lyrics as? Lyrics.Synced)?.lines)
-                }.catch { emit(null) }
+                lyricsRepository.storedChanges(songId)
+                    .mapLatest {
+                        (lyricsRepository.songLyrics(songId, askOnline = false).lyrics as? Lyrics.Synced)
+                            ?.let { MiniPlayerLyrics(songId, it.lines) }
+                    }
+                    .catch { emit(null) }
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

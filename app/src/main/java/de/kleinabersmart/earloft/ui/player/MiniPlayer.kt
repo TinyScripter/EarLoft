@@ -125,6 +125,9 @@ fun MiniPlayer(
     }
 }
 
+/** Synced lyrics for the mini player, with the song they belong to ([PlayerViewModel.miniPlayerLyrics]). */
+data class MiniPlayerLyrics(val songId: Long, val lines: List<LyricLine>)
+
 /** The line of [lines] sung at [positionMs]; `null` before the first line and for empty lines (instrumental parts). */
 internal fun currentLyricLine(lines: List<LyricLine>, positionMs: Long): String? =
     lines.lastOrNull { it.startMs <= positionMs }?.text?.trim()?.takeIf { it.isNotEmpty() }

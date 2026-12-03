@@ -5,6 +5,7 @@ import androidx.room.Query
 import androidx.room.Upsert
 import de.kleinabersmart.earloft.core.database.entity.LyricsEntity
 import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
+import kotlinx.coroutines.flow.Flow
 
 /** Lyrics cache (incl. negative cache `NONE`) and the server sources that are asked for them. */
 @Dao
@@ -12,6 +13,10 @@ interface LyricsDao {
 
     @Query("SELECT * FROM lyrics WHERE songId = :songId")
     suspend fun get(songId: Long): LyricsEntity?
+
+    /** Like [get], as a flow: the mini player reads lyrics again once another screen stored them. */
+    @Query("SELECT * FROM lyrics WHERE songId = :songId")
+    fun observe(songId: Long): Flow<LyricsEntity?>
 
     @Upsert
     suspend fun upsert(lyrics: LyricsEntity)
