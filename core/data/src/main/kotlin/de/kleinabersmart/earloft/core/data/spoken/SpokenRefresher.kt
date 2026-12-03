@@ -107,7 +107,16 @@ class SpokenRefresher @Inject constructor(
             combine(enabled, settings.areas.map { area in it }) { on, shown -> on && shown }
                 .distinctUntilChanged()
                 .flatMapLatest { active -> if (active) mediaStoreChanges.observe().debounce(DEBOUNCE_MS) else emptyFlow() }
-                .collect { sync() }
+                .collect {
+                    // One failed scan (e.g. a full disk) must not end the watching until the app restarts.
+                    try {
+                        sync()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Files of $area from the device not synced after a change", e)
+                    }
+                }
         }
     }
 
@@ -178,11 +187,12 @@ class SpokenRefresher @Inject constructor(
                 events.emit(RefreshEvent.Started(RefreshKind.BOOKS))
                 val result = syncer.syncAll()
                 events.emit(RefreshEvent.Finished(RefreshKind.BOOKS, result.newBooks.size, failed = !result.ok))
-                // The servers' listening statistics too, not only when their tab opens (A3).
-                serverStats.refreshNow()
             } finally {
                 _refreshing.value = false
             }
+            // The servers' listening statistics too, not only when their tab opens (A3); after the spinner, which would otherwise
+            // wait another connect timeout for each server that just couldn't be reached.
+            serverStats.refreshNow()
         }
     }
 
@@ -194,10 +204,10 @@ class SpokenRefresher @Inject constructor(
                 events.emit(RefreshEvent.Started(RefreshKind.BOOKS))
                 val result = syncer.syncServer(serverId)
                 events.emit(RefreshEvent.Finished(RefreshKind.BOOKS, result.newBooks.size, failed = !result.ok))
-                serverStats.refreshNow(serverId)
             } finally {
                 _refreshing.value = false
             }
+            serverStats.refreshNow(serverId)
         }
     }
 
