@@ -265,29 +265,11 @@ class MediaPlaybackConnection @Inject constructor(
     override fun resumeMusic(index: Int?) {
         scope.launch {
             val restored = queuePersistence.restore() ?: return@launch
-            // A title other than the saved one starts from the beginning.
-            val start = index?.takeIf { it in restored.items.indices && it != restored.startIndex }
             useController {
-                repeatMode = restored.repeatMode
-                // While casting with shuffle, shuffled here too (review5 P14).
-                setQueue(restored.items, start ?: restored.startIndex, if (start != null) 0 else restored.startPositionMs, restored.shuffle)
+                setSavedMusicQueue(restored, index)
                 prepare()
                 playSetItems()
             }
-        }
-    }
-
-    /**
-     * Sets a new music queue with [shuffle]. The cast receiver knows no shuffle and plays in list order: started at a random place,
-     * the titles before it never came (review G42), and a resumed queue played in list order (review5 P14). Like at the handover
-     * (E11) the list goes over already shuffled, with the start title first ([castShuffleOrder]).
-     */
-    private fun MediaController.setQueue(items: List<MediaItem>, startIndex: Int, startPositionMs: Long, shuffle: Boolean) {
-        if (shuffle && deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE) {
-            setMediaItems(castShuffleOrder(items, startIndex), 0, startPositionMs)
-        } else {
-            shuffleModeEnabled = shuffle
-            setMediaItems(items, startIndex, startPositionMs)
         }
     }
 
