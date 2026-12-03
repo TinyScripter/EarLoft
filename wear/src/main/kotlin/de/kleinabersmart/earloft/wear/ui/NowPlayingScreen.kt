@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,10 +55,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -94,6 +97,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
@@ -382,61 +386,125 @@ private fun NowPlayingContent(
                         ControlButton(R.drawable.ic_skip_next, R.string.player_next, SKIP_BUTTON_SIZE, onNext)
                     }
                 }
-                // The small buttons spaced away from play/pause so that nobody hits the sleep timer when pausing.
-                Column(
-                    Modifier.weight(1f).fillMaxWidth().padding(top = SECONDARY_ROW_GAP),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(SECONDARY_SPACING)) {
-                        if (spoken == null) {
-                            ControlButton(
-                                R.drawable.ic_shuffle,
-                                R.string.player_shuffle,
-                                SECONDARY_BUTTON_SIZE,
-                                onShuffle,
-                                active = state.shuffle,
-                                toggle = true,
-                            )
-                            // Cycles as on the phone: off → all → track; the description names the state.
-                            ControlButton(
-                                if (state.repeatMode == Player.REPEAT_MODE_ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat,
-                                when (state.repeatMode) {
-                                    Player.REPEAT_MODE_ONE -> R.string.player_repeat_one
-                                    Player.REPEAT_MODE_ALL -> R.string.player_repeat_all
-                                    else -> R.string.player_repeat_off
-                                },
-                                SECONDARY_BUTTON_SIZE,
-                                onRepeat,
-                                active = state.repeatMode != Player.REPEAT_MODE_OFF,
-                            )
-                        }
-                        if (sleepTimerAvailable) {
-                            ControlButton(
-                                R.drawable.ic_bedtime,
-                                R.string.sleep_timer_title,
-                                SECONDARY_BUTTON_SIZE,
-                                onSleepTimer,
-                                active = sleepTimerRemainingMs != null,
-                            )
-                        }
-                        if (spoken != null && bookmarksAvailable) {
-                            ControlButton(R.drawable.ic_bookmark_add, R.string.player_bookmark, SECONDARY_BUTTON_SIZE, onBookmark)
-                        }
-                        if (spoken != null && chaptersAvailable) {
-                            ControlButton(R.drawable.ic_list, R.string.player_chapters, SECONDARY_BUTTON_SIZE, onChapters)
-                        }
-                    }
-                    if (sleepTimerRemainingMs != null) {
-                        Text(
-                            stringResource(R.string.sleep_timer_badge, minutesLeft(sleepTimerRemainingMs)),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
+                // Same weight as the text above: play/pause stays exactly in the center. The small buttons are placed over the whole
+                // screen ([SecondaryButtons]), so that on a round watch they can follow the circle.
+                Spacer(Modifier.weight(1f))
             }
+            val buttons = buildList {
+                if (spoken == null) {
+                    add(SmallButton(R.drawable.ic_shuffle, R.string.player_shuffle, onShuffle, active = state.shuffle, toggle = true))
+                    // Cycles as on the phone: off → all → track; the description names the state.
+                    add(
+                        SmallButton(
+                            if (state.repeatMode == Player.REPEAT_MODE_ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat,
+                            when (state.repeatMode) {
+                                Player.REPEAT_MODE_ONE -> R.string.player_repeat_one
+                                Player.REPEAT_MODE_ALL -> R.string.player_repeat_all
+                                else -> R.string.player_repeat_off
+                            },
+                            onRepeat,
+                            active = state.repeatMode != Player.REPEAT_MODE_OFF,
+                        ),
+                    )
+                }
+                if (sleepTimerAvailable) {
+                    add(SmallButton(R.drawable.ic_bedtime, R.string.sleep_timer_title, onSleepTimer, active = sleepTimerRemainingMs != null, sleepTimer = true))
+                }
+                if (spoken != null && bookmarksAvailable) add(SmallButton(R.drawable.ic_bookmark_add, R.string.player_bookmark, onBookmark))
+                if (spoken != null && chaptersAvailable) add(SmallButton(R.drawable.ic_list, R.string.player_chapters, onChapters))
+            }
+            SecondaryButtons(
+                buttons = buttons,
+                sleepTimerMinutes = sleepTimerRemainingMs?.let { minutesLeft(it) },
+                modifier = Modifier.fillMaxSize(),
+            )
             if (dragProgress != null) PositionIndicator(shownPositionMs, duration)
             if (volumeVisible) VolumeIndicator(volume)
+        }
+    }
+}
+
+/** A small button below play/pause; [sleepTimer] marks the one that can show the timer's remaining minutes. */
+private data class SmallButton(
+    val iconRes: Int,
+    val descriptionRes: Int,
+    val onClick: () -> Unit,
+    val active: Boolean = false,
+    val toggle: Boolean = false,
+    val sleepTimer: Boolean = false,
+)
+
+/**
+ * The small buttons below play/pause over the whole screen, placed by [placeSecondaryButtons]: a straight row where it fits inside the
+ * cover, on small watches an arc along its edge. The remaining minutes of a running sleep timer ([sleepTimerMinutes]) stand below
+ * the buttons; where there is no room for them inside the ring, the sleep timer button shows the number instead of its icon.
+ */
+@Composable
+private fun SecondaryButtons(buttons: List<SmallButton>, sleepTimerMinutes: Int?, modifier: Modifier = Modifier) {
+    val screen = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current
+    val badge = sleepTimerMinutes?.let { stringResource(R.string.sleep_timer_badge, it) }
+    val badgeStyle = MaterialTheme.typography.labelSmall
+    val measurer = rememberTextMeasurer()
+    val badgeSize = badge?.let { measurer.measure(it, badgeStyle).size }
+    val placement = remember(buttons.size, screen, density, badgeSize) {
+        with(density) {
+            val radius = min(screen.width, screen.height) / 2f
+            placeSecondaryButtons(
+                count = buttons.size,
+                geometry = SecondaryGeometry(
+                    coverRadius = radius - COVER_INSET.toPx(),
+                    badgeRadius = radius - RING_STROKE.toPx() - BADGE_RING_GAP.toPx(),
+                    playHalf = PLAY_BUTTON_SIZE.toPx() / 2,
+                    skipCenterX = (PLAY_BUTTON_SIZE / 2 + CONTROL_SPACING + SKIP_BUTTON_SIZE / 2).toPx(),
+                    skipHalf = SKIP_BUTTON_SIZE.toPx() / 2,
+                    rowGap = SECONDARY_ROW_GAP.toPx(),
+                    spacing = SECONDARY_SPACING.toPx(),
+                    clearance = SECONDARY_CLEARANCE.toPx(),
+                    maxSize = SECONDARY_BUTTON_SIZE.toPx(),
+                    minSize = SECONDARY_BUTTON_MIN_SIZE.toPx(),
+                    sizeStep = SECONDARY_SIZE_STEP.toPx(),
+                ),
+                badgeHeight = badgeSize?.height?.toFloat() ?: 0f,
+                badgeWidth = badgeSize?.width?.toFloat() ?: 0f,
+            )
+        }
+    }
+    val size = with(density) { placement.size.toDp() }
+    val badgeBelow = badge != null && placement.badgeBelow
+    Layout(
+        content = {
+            buttons.forEach { button ->
+                ControlButton(
+                    button.iconRes,
+                    button.descriptionRes,
+                    size,
+                    button.onClick,
+                    active = button.active,
+                    toggle = button.toggle,
+                    // No room below: the minutes take the icon's place, the description keeps naming the button.
+                    number = sleepTimerMinutes.takeIf { button.sleepTimer && badge != null && !badgeBelow },
+                    stateText = badge.takeIf { button.sleepTimer },
+                )
+            }
+            if (badgeBelow) {
+                Text(badge, style = badgeStyle, color = MaterialTheme.colorScheme.primary)
+            }
+        },
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val placeables = measurables.map { it.measure(Constraints()) }
+        val centerX = constraints.maxWidth / 2f
+        val centerY = constraints.maxHeight / 2f
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            placement.centers.forEachIndexed { index, center ->
+                val placeable = placeables[index]
+                placeable.place((centerX + center.x - placeable.width / 2f).roundToInt(), (centerY + center.y - placeable.height / 2f).roundToInt())
+            }
+            if (badgeBelow) {
+                val placeable = placeables.last()
+                placeable.place((centerX - placeable.width / 2f).roundToInt(), (centerY + placement.badgeTop).roundToInt())
+            }
         }
     }
 }
@@ -607,10 +675,20 @@ private val SKIP_BUTTON_SIZE = 52.dp
 private val SEEK_ICON_SIZE = 38.dp
 private val CONTROL_SPACING = 2.dp
 
-/** Shuffle, sleep timer and chapters: smaller than the main controls and clearly set apart from them. */
+/** Shuffle, sleep timer, bookmark and chapters: smaller than the main controls and clearly set apart from them. */
 private val SECONDARY_BUTTON_SIZE = 40.dp
+
+/** On a small round watch they get smaller only as far as needed to keep [SECONDARY_CLEARANCE] to the skip buttons, not below this. */
+private val SECONDARY_BUTTON_MIN_SIZE = 32.dp
+private val SECONDARY_SIZE_STEP = 2.dp
 private val SECONDARY_ROW_GAP = 10.dp
 private val SECONDARY_SPACING = 8.dp
+
+/** Air between the small buttons and play/pause or the skip buttons when they follow the arc. */
+private val SECONDARY_CLEARANCE = 4.dp
+
+/** The sleep timer's remaining time below the buttons keeps this distance to the ring. */
+private val BADGE_RING_GAP = 2.dp
 
 /** Volume bar in the center while the crown is being turned. */
 @Composable
@@ -670,18 +748,33 @@ private fun ControlButton(
     onClick: () -> Unit,
     active: Boolean = false,
     toggle: Boolean = false,
+    number: Int? = null,
+    stateText: String? = null,
 ) {
+    val description = stringResource(descriptionRes)
     IconButton(
         onClick = onClick,
         // Otherwise the active state is only recognizable by color; screen readers get it as "selected".
-        modifier = Modifier.size(size).then(if (toggle) Modifier.semantics { selected = active } else Modifier),
+        modifier = Modifier.size(size)
+            .then(if (toggle) Modifier.semantics { selected = active } else Modifier)
+            .then(if (stateText != null) Modifier.semantics { stateDescription = stateText } else Modifier),
         colors = if (active) IconButtonDefaults.filledIconButtonColors() else IconButtonDefaults.filledTonalIconButtonColors(),
     ) {
-        Icon(
-            painterResource(iconRes),
-            contentDescription = stringResource(descriptionRes),
-            modifier = Modifier.size(IconButtonDefaults.iconSizeFor(size)),
-        )
+        if (number != null) {
+            Text(
+                number.toString(),
+                // Read as the button's name; the minutes come with the state description.
+                modifier = Modifier.clearAndSetSemantics { contentDescription = description },
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+            )
+        } else {
+            Icon(
+                painterResource(iconRes),
+                contentDescription = description,
+                modifier = Modifier.size(IconButtonDefaults.iconSizeFor(size)),
+            )
+        }
     }
 }
 
