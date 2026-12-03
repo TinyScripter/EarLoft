@@ -8,7 +8,8 @@ import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 /**
  * Test seam for races with a write of another part of the app in between (a save of the player, a state of another device): once a
  * statement starting with [after] has run, the next statement starting with [before] first runs [write] directly on the database.
- * Room calls the query callback on the calling thread before each statement, so [write] lands exactly between the two.
+ * Room calls the query callback on the calling thread before each statement, so [write] lands exactly between the two. Also keeps
+ * the [statements] run since the last [clearStatements], to check what was written.
  */
 class RaceSeam {
     private var after: String? = null
@@ -23,6 +24,13 @@ class RaceSeam {
     lateinit var db: EarLoftDatabase
         private set
 
+    private val log = java.util.Collections.synchronizedList(mutableListOf<String>())
+
+    /** The statements run since the last [clearStatements], as Room prepared them (`?` for the arguments). */
+    val statements: List<String> get() = synchronized(log) { log.toList() }
+
+    fun clearStatements() = log.clear()
+
     fun arm(after: String, before: String, write: SupportSQLiteDatabase.() -> Unit) {
         this.after = after
         this.before = before
@@ -32,8 +40,9 @@ class RaceSeam {
     }
 
     private fun onStatement(sql: String) {
-        val write = write ?: return
         val trimmed = sql.trimStart()
+        log += trimmed
+        val write = write ?: return
         when {
             seen && before?.let(trimmed::startsWith) == true -> {
                 this.write = null

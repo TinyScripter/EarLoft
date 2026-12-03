@@ -1,6 +1,5 @@
 package de.kleinabersmart.earloft.core.data.podcast
 
-import androidx.room.Room
 import de.kleinabersmart.earloft.core.datasource.local.AudioFileChapters
 import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
@@ -36,6 +35,7 @@ import okhttp3.Protocol
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import android.database.SQLException
+import de.kleinabersmart.earloft.core.data.RaceSeam
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -52,6 +52,7 @@ import java.time.format.DateTimeFormatter
 @RunWith(RobolectricTestRunner::class)
 class PodcastRepositoryTest {
 
+    private lateinit var seam: RaceSeam
     private lateinit var db: EarLoftDatabase
     private lateinit var repository: PodcastRepository
     private val settings = PodcastSettings(ApplicationProvider.getApplicationContext())
@@ -81,9 +82,8 @@ class PodcastRepositoryTest {
 
     @Before
     fun setUp() {
-        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), EarLoftDatabase::class.java)
-            .allowMainThreadQueries()
-            .build()
+        seam = RaceSeam.inMemory(ApplicationProvider.getApplicationContext())
+        db = seam.db
         val client = OkHttpClient.Builder()
             .addInterceptor { chain ->
                 requested += chain.request().url.toString()
@@ -1645,6 +1645,30 @@ class PodcastRepositoryTest {
         assertTrue(db.bookDao().booksOf(good).any { it.title == "New" })
         assertEquals(1, db.podcastDao().feed(bad)!!.failedRefreshes)
         assertEquals(FeedError.NOT_A_FEED, db.podcastDao().feed(bad)!!.lastError)
+    }
+
+    @Test
+    fun `a sync with new content does not rewrite the files of downloaded or unavailable episodes`() = runTest {
+        val feedId = subscribe()
+        // A downloaded automatically, B no longer available, C known to another source by an item id (review5 P27).
+        val (a, b, c) = listOf("A", "B", "C").map { idOf(feedId, it) }
+        db.bookDao().queueBookDownload(a)
+        db.bookDao().markBookTrackRunning(a, 0)
+        db.bookDao().markBookTrackDone(a, 0, "/data/a.mp3", 1_000)
+        db.openHelper.writableDatabase.execSQL("UPDATE book_tracks SET autoDownload = 1 WHERE bookId = $a")
+        db.bookDao().setTrackUnavailable(b, 0, since = 5)
+        db.openHelper.writableDatabase.execSQL("UPDATE book_tracks SET remoteItemId = 'item-c' WHERE bookId = $c")
+        served = feed(
+            "New" to "Fri, 31 Oct 2025 06:00:00 GMT", "A" to "Thu, 30 Oct 2025 06:00:00 GMT", "B" to "Wed, 29 Oct 2025 06:00:00 GMT",
+            "C" to "Tue, 28 Oct 2025 06:00:00 GMT",
+        )
+        seam.clearStatements()
+
+        repository.refresh(feedId)!!
+
+        assertEquals(emptyList<String>(), seam.statements.filter { it.startsWith("UPDATE book_tracks") })
+        assertEquals(1, seam.statements.count { it.startsWith("INSERT") && it.contains("book_tracks") })
+        assertTrue(db.bookDao().tracks(a).single().autoDownload)
     }
 
     @Test
