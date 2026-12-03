@@ -15,6 +15,7 @@ import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.download.BookDownloads
 import de.kleinabersmart.earloft.core.download.EpisodeDownloads
+import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.Book
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.BookWithProgress
@@ -179,6 +180,30 @@ class EpisodeMenuViewModelTest {
         // The order itself is checked in ReinsertAtOldPlacesTest.
         awaitReal { continueListening.episodes.first { list -> list.map { it.book.id } == listOf(c, a, b) } }
     }
+
+    @Test
+    fun `a book from ARD Sounds that is loaded in the player stays, even where nobody watches the player`() = runTest {
+        // review5 P46: the check read a value only kept while someone collected it, which book tiles and the book page don't.
+        val playing = ardBook("playing")
+        val other = ardBook("other")
+        playback.state.value = PlayerState(spoken = SpokenEntry(bookId = playing, trackIndex = 0, title = "playing", author = "", isEpisode = false))
+
+        viewModel.removeFromLibrary(ardItem(playing))
+        viewModel.removeFromLibrary(ardItem(other))
+        awaitIdle(applicationScope)
+
+        assertNull("not loaded: removed", bookDao.book(other))
+        assertNotNull("loaded: stays", bookDao.book(playing))
+    }
+
+    private suspend fun ardBook(title: String): Long = bookDao.upsertBook(
+        BookEntity(serverId = ARD_BOOK_SERVER_ID, kind = BookKind.BOOK, remoteId = title, title = title, normTitle = title, author = "", durationMs = 60_000),
+    )
+
+    private fun ardItem(id: Long) = BookWithProgress(
+        Book(id = id, serverId = ARD_BOOK_SERVER_ID, kind = BookKind.BOOK, title = "ard$id", author = "", durationMs = 60_000, remoteId = "ard$id"),
+        progress = null,
+    )
 
     private suspend fun episode(guid: String, feedId: String = "menu-sub"): Long = bookDao.upsertBook(
         BookEntity(serverId = feedId, kind = BookKind.EPISODE, remoteId = guid, title = guid, normTitle = guid, author = "", durationMs = 60_000),
