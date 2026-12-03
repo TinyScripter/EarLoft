@@ -2,6 +2,35 @@ package de.kleinabersmart.earloft.core.playback
 
 import android.os.Handler
 import android.view.KeyEvent
+import androidx.media3.common.Player
+import androidx.media3.common.util.Util
+
+/** The player the media session gets and the media buttons that act on it ([spokenControls]). */
+internal data class SpokenControls(val sessionPlayer: SpokenAwarePlayer, val mediaButtons: SpokenMediaButtons)
+
+/**
+ * Wraps [player] for the media session and builds its media buttons. Play/pause goes through the [SpokenAwarePlayer]: after the end
+ * of a book a headset click begins with its first file instead of playing the last one again (review6 X39, XN7). Built together so
+ * the buttons can't be handed the raw player.
+ */
+internal fun spokenControls(
+    player: Player,
+    handler: Handler,
+    doubleTapTimeoutMs: Long,
+    next: () -> Unit,
+    previous: () -> Unit,
+): SpokenControls {
+    val sessionPlayer = SpokenAwarePlayer(player)
+    val mediaButtons = SpokenMediaButtons(
+        handler = handler,
+        doubleTapTimeoutMs = doubleTapTimeoutMs,
+        isSpoken = { player.currentMediaItem?.isSpoken == true },
+        playPause = { Util.handlePlayPauseButtonAction(sessionPlayer) },
+        next = next,
+        previous = previous,
+    )
+    return SpokenControls(sessionPlayer, mediaButtons)
+}
 
 /**
  * Headphone and media buttons for books and episodes (concept 12.4): double click and "next" jump to the next

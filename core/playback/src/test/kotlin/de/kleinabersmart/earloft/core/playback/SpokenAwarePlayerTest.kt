@@ -1,6 +1,8 @@
 package de.kleinabersmart.earloft.core.playback
 
+import android.os.Handler
 import android.os.Looper
+import android.view.KeyEvent
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -13,9 +15,12 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import de.kleinabersmart.earloft.core.data.spoken.SeekSteps
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import java.time.Duration
 
 @OptIn(UnstableApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -175,6 +180,20 @@ class SpokenAwarePlayerTest {
         val fake = EndedQueuePlayer(files)
 
         Util.handlePlayPauseButtonAction(SpokenAwarePlayer(fake))
+
+        assertEquals(0, fake.index)
+        assertEquals(0L, fake.positionMs)
+    }
+
+    @Test
+    fun `the service's headset button after the end of a book begins with its first file`() {
+        // The wiring of the service (review6 XN7): its media buttons act on the session player, not on the raw one.
+        val files = (0..2).map { item("book:1/$it", MediaMetadata.MEDIA_TYPE_AUDIO_BOOK_CHAPTER) }
+        val fake = EndedQueuePlayer(files)
+        val controls = spokenControls(fake, Handler(Looper.getMainLooper()), doubleTapTimeoutMs = 300, next = {}, previous = {})
+
+        assertTrue(controls.mediaButtons.onMediaButton(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_HEADSETHOOK), external = true))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300))
 
         assertEquals(0, fake.index)
         assertEquals(0L, fake.positionMs)

@@ -21,7 +21,6 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.common.util.Util
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.SimpleCache
@@ -289,26 +288,24 @@ class PlaybackService : MediaLibraryService() {
                 .collect { (mode, preAmpDb) -> replayGain.setSettings(mode, preAmpDb) }
         }
 
-        // Books and episodes have their own configurable skip distances, see SpokenAwarePlayer.
-        val sessionPlayer = SpokenAwarePlayer(player).also { this.sessionPlayer = it }
-        sessionPlayer.chapterTitle = chapterTitle
-        sessionPlayer.bookSeek = bookListener::seekBy
-        sessionPlayer.bookStart = { bookListener.seekToTrack(0, 0) }
         // Headphones: double click or "next" to the next chapter; for episodes without a further chapter to the next episode. The
         // chapter buttons in the notification and Auto make the same jumps (M4).
         val nextChapter = {
             if (!bookListener.skipChapter(forward = true)) player.currentMediaItem?.takeIf { it.isEpisode }?.bookId?.let { skipToNextEpisode(player, it) }
         }
         val previousChapter = { if (!bookListener.skipChapter(forward = false)) player.seekToPrevious() }
-        val mediaButtons = SpokenMediaButtons(
+        // Books and episodes have their own configurable skip distances, see SpokenAwarePlayer; the media buttons act on it.
+        val (sessionPlayer, mediaButtons) = spokenControls(
+            player,
             handler = Handler(Looper.getMainLooper()),
             doubleTapTimeoutMs = ViewConfiguration.getDoubleTapTimeout().toLong(),
-            isSpoken = { player.currentMediaItem?.isSpoken == true },
-            // Through the session player: after the end of a book it begins from the start (review6 X39, XN7).
-            playPause = { Util.handlePlayPauseButtonAction(sessionPlayer) },
             next = nextChapter,
             previous = previousChapter,
         )
+        this.sessionPlayer = sessionPlayer
+        sessionPlayer.chapterTitle = chapterTitle
+        sessionPlayer.bookSeek = bookListener::seekBy
+        sessionPlayer.bookStart = { bookListener.seekToTrack(0, 0) }
         val callback = LibrarySessionCallback(
             this, libraryRepository, favoritesRepository, queuePersistence, bookPlaybackSource, browseTree, continueListening, factory, mainScope,
             mediaButtons = mediaButtons,
