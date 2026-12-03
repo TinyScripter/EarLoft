@@ -1066,6 +1066,17 @@
     <string name="stats_year_all">Totaal</string>
     <string name="stats_year_note">Alleen tijd die door deze app is geteld, heeft datums. Geïmporteerde tijd verschijnt alleen onder Totaal.</string>
     <string name="stats_year_empty">Niets geteld in %1$d.</string>
+    <plurals name="stats_recent_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dagen</item>
+    </plurals>
+    <plurals name="stats_recent_empty">
+        <item quantity="one">Niets geteld in de afgelopen %1$d dag.</item>
+        <item quantity="other">Niets geteld in de afgelopen %1$d dagen.</item>
+    </plurals>
+    <string name="podcast_stats_minutes_per_day">Minuten per dag</string>
+    <string name="podcast_stats_per_day_max">Per dag, maximaal %1$s</string>
+    <string name="podcast_stats_most_played">Meest beluisterde afleveringen</string>
     <string name="settings_section_stats">Statistieken</string>
     <string name="settings_stats_reset">Statistieken resetten</string>
     <string name="settings_stats_reset_summary">Verwijdert alle luistertijd, geteld en geïmporteerd</string>

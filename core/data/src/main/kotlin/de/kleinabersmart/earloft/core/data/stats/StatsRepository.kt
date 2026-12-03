@@ -7,6 +7,7 @@ import de.kleinabersmart.earloft.core.database.dao.StatsDao
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.BookListening
+import de.kleinabersmart.earloft.core.model.DayListening
 import de.kleinabersmart.earloft.core.model.DeviceBookStats
 import de.kleinabersmart.earloft.core.model.isArdSoundsBook
 import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
@@ -120,15 +121,24 @@ class StatsRepository @Inject constructor(
     /** Deletes the listening time of books counted by the device and imported. The server's numbers stay. */
     suspend fun resetBookStats() = statsDao.clear(BookKind.BOOK)
 
-    /** Like [bookStats], for podcasts; with [year] the per-podcast list comes from the daily values and has no episode count. */
+    /**
+     * Like [bookStats], for podcasts; with [year] the per-podcast list comes from the daily values and has no episode count.
+     * [recentDays] instead of a year: the last that many days up to and including today, from the daily values in the same
+     * way, with the days themselves instead of months. Today is read once, when the flow starts.
+     */
     fun podcastStats(
         year: Int? = null,
         zone: ZoneId = ZoneId.systemDefault(),
+        recentDays: Int? = null,
         today: () -> LocalDate = LocalDate::now,
     ): Flow<PodcastStats> {
-        val (fromMs, toMs) = millisOf(year, zone)
-        val fromDay = year?.let { LocalDate.of(it, 1, 1).toEpochDay() } ?: Long.MIN_VALUE
-        val toDay = year?.let { LocalDate.of(it, 12, 31).toEpochDay() } ?: Long.MAX_VALUE
+        require(year == null || recentDays == null) { "Either a year or recent days" }
+        require(recentDays == null || recentDays > 0) { "recentDays must be positive" }
+        val recentFrom = recentDays?.let { today().minusDays(it - 1L) }
+        val (fromMs, toMs) = recentFrom?.let { it.atStartOfDay(zone).toInstant().toEpochMilli() to Long.MAX_VALUE } ?: millisOf(year, zone)
+        val fromDay = recentFrom?.toEpochDay() ?: year?.let { LocalDate.of(it, 1, 1).toEpochDay() } ?: Long.MIN_VALUE
+        val toDay = recentFrom?.let { today().toEpochDay() } ?: year?.let { LocalDate.of(it, 12, 31).toEpochDay() } ?: Long.MAX_VALUE
+        val periodOnly = year != null || recentDays != null
         return combine(
             statsDao.observeTotalListenedMs(BookKind.EPISODE),
             statsDao.observeByGroup(BookKind.EPISODE),
@@ -145,12 +155,13 @@ class StatsRepository @Inject constructor(
             val feedByUrl = feeds.associateBy { it.url }
             val archivedUrls = archived.mapTo(HashSet()) { it.url }
             val titles = groups.associate { it.groupKey to it.groupTitle }
+            val inPeriod = if (periodOnly) days.filter { it.day in fromDay..toDay } else days
             PodcastStats(
-                totalMs = if (year == null) total else days.inYear(year).sumOf { it.listenedMs },
-                silenceSavedMs = (if (year == null) days else days.inYear(year)).sumOf { it.savedMs },
+                totalMs = if (periodOnly) inPeriod.sumOf { it.listenedMs } else total,
+                silenceSavedMs = inPeriod.sumOf { it.savedMs },
                 finishedEpisodes = finished,
                 subscriptions = subscribed.size,
-                podcasts = if (year == null) {
+                podcasts = if (!periodOnly) {
                     groups.map {
                         PodcastListening(
                             it.groupKey, it.groupTitle, it.listenedMs, it.items, feedByUrl[it.groupKey]?.feedId, it.groupKey in archivedUrls,
@@ -168,9 +179,15 @@ class StatsRepository @Inject constructor(
                         )
                     }
                 },
-                months = if (year == null) monthsOf(days, today()) else monthsOfYear(days, year),
+                months = when {
+                    recentDays != null -> emptyList()
+                    year == null -> monthsOf(days, today())
+                    else -> monthsOfYear(days, year)
+                },
                 years = yearsOf(days, year),
                 year = year,
+                recentDays = recentDays,
+                days = if (recentFrom == null) emptyList() else daysFrom(inPeriod, fromDay..toDay),
             )
         }
     }
@@ -205,6 +222,12 @@ class StatsRepository @Inject constructor(
             val sums = days.inYear(year).groupBy { LocalDate.ofEpochDay(it.day).monthValue }
                 .mapValues { (_, rows) -> rows.sumOf { it.listenedMs } }
             return (1..12).map { MonthListening(year, it, sums[it] ?: 0) }
+        }
+
+        /** Every day of [range] with its listening time, oldest first, without gaps. */
+        fun daysFrom(days: List<DayListeningRow>, range: LongRange): List<DayListening> {
+            val sums = days.groupBy { it.day }.mapValues { (_, rows) -> rows.sumOf { it.listenedMs } }
+            return range.map { DayListening(it, sums[it] ?: 0) }
         }
 
         /** The last [MONTHS] months up to and including that of [today], oldest first, without gaps. */

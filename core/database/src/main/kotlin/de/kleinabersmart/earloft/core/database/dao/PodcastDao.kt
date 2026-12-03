@@ -333,6 +333,21 @@ abstract class PodcastDao {
     abstract fun observeHistory(limit: Int): Flow<List<HistoryRow>>
 
     /**
+     * Most played episodes: like [observeHistory], by listening time (own and imported together, also without a timestamp), the
+     * most first; on a tie the more recently played first.
+     */
+    @Query(
+        "SELECT s.groupKey AS groupKey, s.itemKey AS itemKey, MAX(s.groupTitle) AS groupTitle, MAX(s.itemTitle) AS itemTitle, " +
+            "SUM(s.listenedMs) AS listenedMs, MAX(s.lastListenedAt) AS lastListenedAt, f.feedId AS feedId, b.bookId AS bookId, " +
+            "COALESCE(b.coverUrl, f.imageUrl) AS imageUrl, b.durationMs AS durationMs " +
+            "FROM listening_stats s LEFT JOIN podcast_feeds f ON f.url = s.groupKey AND f.subscribed = 1 " +
+            "LEFT JOIN books b ON b.kind = 'EPISODE' AND b.serverId = f.feedId AND b.remoteId = s.itemKey " +
+            "WHERE s.kind = 'EPISODE' GROUP BY s.groupKey, s.itemKey HAVING SUM(s.listenedMs) > 0 " +
+            "ORDER BY listenedMs DESC, lastListenedAt DESC LIMIT :limit",
+    )
+    abstract fun observeMostPlayed(limit: Int): Flow<List<HistoryRow>>
+
+    /**
      * The first [chars] characters of the description per episode in [bookIds]: for a short summary in lists, without
      * keeping the full show notes of many episodes in memory (see [observeEpisodes]).
      */

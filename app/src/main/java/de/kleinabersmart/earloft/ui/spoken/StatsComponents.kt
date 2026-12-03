@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,14 +24,30 @@ import de.kleinabersmart.earloft.R
 // Building blocks of the statistics pages (podcasts, books).
 
 const val HOUR_MS = 60 * 60 * 1000L
+private const val MINUTE_MS = 60 * 1000L
 private const val CHART_HEIGHT_DP = 100
 
-/** One bar: [label] below it, [valueMs] determines the height and the hours above it. */
-data class StatBar(val label: String, val valueMs: Long)
+/**
+ * One bar: [label] below it (may be empty), [valueMs] determines the height and the hours above it. [spokenLabel] names the bar
+ * for screen readers.
+ */
+data class StatBar(val label: String, val valueMs: Long, val spokenLabel: String = label)
 
-/** Bar chart; the hours are above the bars, bars without a value stay empty. */
+/**
+ * Bar chart; the hours (with [minutes] the minutes) are above the bars, bars without a value stay empty. Without [values] there
+ * are no numbers above the bars (too many bars for them). With [wideLabels] a label may reach beyond its bar, for charts that
+ * label only every few bars.
+ */
 @Composable
-fun BarChart(bars: List<StatBar>, caption: String, modifier: Modifier = Modifier) {
+fun BarChart(
+    bars: List<StatBar>,
+    caption: String,
+    modifier: Modifier = Modifier,
+    minutes: Boolean = false,
+    values: Boolean = true,
+    wideLabels: Boolean = false,
+) {
+    val unitMs = if (minutes) MINUTE_MS else HOUR_MS
     val max = bars.maxOfOrNull { it.valueMs }?.coerceAtLeast(1) ?: 1
     Column(modifier.fillMaxWidth()) {
         Text(
@@ -42,7 +59,7 @@ fun BarChart(bars: List<StatBar>, caption: String, modifier: Modifier = Modifier
         Row(Modifier.fillMaxWidth()) {
             bars.forEach { bar ->
                 // One announcement per bar ("Mon: 2 h") instead of loose hour numbers and labels (review2 J97).
-                val spoken = stringResource(R.string.action_for_item, bar.label, formatListened(bar.valueMs))
+                val spoken = stringResource(R.string.action_for_item, bar.spokenLabel, formatListened(bar.valueMs))
                 Column(
                     Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -50,11 +67,13 @@ fun BarChart(bars: List<StatBar>, caption: String, modifier: Modifier = Modifier
                     Box(Modifier.height(CHART_HEIGHT_DP.dp + 16.dp).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
                             if (bar.valueMs > 0) {
-                                Text(
-                                    if (bar.valueMs < HOUR_MS) "<1" else (bar.valueMs / HOUR_MS).toString(),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                                if (values) {
+                                    Text(
+                                        if (bar.valueMs < unitMs) "<1" else (bar.valueMs / unitMs).toString(),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                                 val height = (CHART_HEIGHT_DP * bar.valueMs.toFloat() / max).coerceAtLeast(2f)
                                 Box(
                                     Modifier
@@ -65,7 +84,13 @@ fun BarChart(bars: List<StatBar>, caption: String, modifier: Modifier = Modifier
                             }
                         }
                     }
-                    Text(bar.label, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    Text(
+                        bar.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = if (wideLabels) Modifier.wrapContentWidth(unbounded = true) else Modifier,
+                    )
                 }
             }
         }

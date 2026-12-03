@@ -16,10 +16,14 @@ data class PodcastListening(
 /** Listening time in a calendar month (only what the app counted itself). */
 data class MonthListening(val year: Int, val month: Int, val listenedMs: Long)
 
+/** Listening time on a calendar day ([epochDay], only what the app counted itself). */
+data class DayListening(val epochDay: Long, val listenedMs: Long)
+
 /**
  * Podcast statistics. [year] is `null` for "Total" (then [months] are the last twelve months, the current one
  * last), otherwise the selected year (then [months] are January to December and only self-counted time is included).
- * [years] are the selectable years, newest first.
+ * With [recentDays] the last that many days up to today instead (then [days] holds them, oldest first, and [months] is
+ * empty; only self-counted time as in a year). [years] are the selectable years, newest first.
  */
 data class PodcastStats(
     val totalMs: Long,
@@ -31,9 +35,14 @@ data class PodcastStats(
     val year: Int? = null,
     /** Time saved by "Trim silence" (wall clock), in the selected year or in total; only self-counted. */
     val silenceSavedMs: Long = 0,
+    val recentDays: Int? = null,
+    val days: List<DayListening> = emptyList(),
 ) {
     /** Whether the history has any numbers at all (otherwise the UI shows no chart). */
-    val hasHistory: Boolean get() = months.any { it.listenedMs > 0 }
+    val hasHistory: Boolean get() = months.any { it.listenedMs > 0 } || days.any { it.listenedMs > 0 }
+
+    /** Whether a period is selected (a year or the last days) rather than "Total". */
+    val isPeriod: Boolean get() = year != null || recentDays != null
 }
 
 /** Listening time of a book. [bookId] is `null` if the book no longer exists in the app. */

@@ -128,6 +128,20 @@ internal fun LazyListScope.recentHistory(
 }
 
 /**
+ * "Most played episodes" section in the "Statistics" tab (under "Total", below "Recently played"): the episodes with the most
+ * listening time, the most first; nothing without played episodes.
+ */
+internal fun LazyListScope.mostPlayedEpisodes(
+    episodes: List<EpisodeHistoryEntry>,
+    onEpisodeClick: (Long) -> Unit,
+    onFeedClick: (String) -> Unit,
+) {
+    if (episodes.isEmpty()) return
+    item(key = "most-played") { SectionHeader(stringResource(R.string.podcast_stats_most_played)) }
+    groupedItems(episodes, key = { "most-played-${it.key}" }) { entry -> HistoryRow(entry, onEpisodeClick, onFeedClick) }
+}
+
+/**
  * "Recently played" page (the history of played episodes): the most recently played episodes, newest first, including ones no longer in the feed or whose subscription
  * has ended (then without tap).
  */
@@ -176,7 +190,8 @@ private fun HistoryRow(entry: EpisodeHistoryEntry, onEpisodeClick: (Long) -> Uni
             Column {
                 Text(entry.podcast, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val facts = listOfNotNull(
-                    formatEpisodeDay(entry.lastListenedAt, withTime = true),
+                    // Some imports don't know when (only in the most played).
+                    entry.lastListenedAt.takeIf { it > 0 }?.let { formatEpisodeDay(it, withTime = true) },
                     formatListened(entry.listenedMs),
                     stringResource(R.string.spoken_finished).takeIf { entry.finished },
                     when {

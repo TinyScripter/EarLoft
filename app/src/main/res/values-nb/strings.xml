@@ -1066,6 +1066,17 @@
     <string name="stats_year_all">Totalt</string>
     <string name="stats_year_note">Bare tid som er telt av denne appen, har datoer. Importert tid vises bare under Totalt.</string>
     <string name="stats_year_empty">Ingenting telt i %1$d.</string>
+    <plurals name="stats_recent_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dager</item>
+    </plurals>
+    <plurals name="stats_recent_empty">
+        <item quantity="one">Ingenting telt den siste %1$d dagen.</item>
+        <item quantity="other">Ingenting telt de siste %1$d dagene.</item>
+    </plurals>
+    <string name="podcast_stats_minutes_per_day">Minutter per dag</string>
+    <string name="podcast_stats_per_day_max">Per dag, maks %1$s</string>
+    <string name="podcast_stats_most_played">Mest hørte episoder</string>
     <string name="settings_section_stats">Statistikk</string>
     <string name="settings_stats_reset">Tilbakestill statistikken</string>
     <string name="settings_stats_reset_summary">Sletter all lyttetid, både telt og importert</string>

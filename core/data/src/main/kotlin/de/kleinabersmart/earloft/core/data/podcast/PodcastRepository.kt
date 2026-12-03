@@ -8,6 +8,7 @@ import androidx.room.withTransaction
 import de.kleinabersmart.earloft.core.common.normalizeForMerge
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.BookDao
+import de.kleinabersmart.earloft.core.database.dao.HistoryRow
 import de.kleinabersmart.earloft.core.database.dao.PodcastDao
 import de.kleinabersmart.earloft.core.database.entity.BookChapterEntity
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
@@ -145,7 +146,7 @@ data class FeedDownload(val feed: PodcastFeed, val episodes: Int, val bytes: Lon
 
 /**
  * A played episode in the history; title as last played. [feedId] and [bookId] are missing if the subscription or the episode no
- * longer exists; [listenedMs] is the content time.
+ * longer exists; [listenedMs] is the content time. [lastListenedAt] is 0 if unknown (some imports, only in the most played).
  */
 data class EpisodeHistoryEntry(
     val title: String,
@@ -458,8 +459,16 @@ class PodcastRepository @Inject constructor(
      * History of played episodes ([limit] most recently played), from the statistics: including episodes no longer in the feed
      * and those of ended subscriptions; the episode itself only as long as it exists.
      */
-    fun history(limit: Int = HISTORY_LIMIT): Flow<List<EpisodeHistoryEntry>> =
-        combine(dao.observeHistory(limit), bookDao.observeAllProgress()) { rows, progress ->
+    fun history(limit: Int = HISTORY_LIMIT): Flow<List<EpisodeHistoryEntry>> = historyEntries(dao.observeHistory(limit))
+
+    /**
+     * The [limit] episodes with the most listening time (statistics, "Most played"), like [history] including those that no longer
+     * exist. Only in total: the per-day numbers don't know the episode.
+     */
+    fun mostPlayed(limit: Int = MOST_PLAYED_LIMIT): Flow<List<EpisodeHistoryEntry>> = historyEntries(dao.observeMostPlayed(limit))
+
+    private fun historyEntries(source: Flow<List<HistoryRow>>): Flow<List<EpisodeHistoryEntry>> =
+        combine(source, bookDao.observeAllProgress()) { rows, progress ->
             val byBook = progress.associateBy { it.bookId }
             rows.map { row ->
                 EpisodeHistoryEntry(
@@ -1382,6 +1391,7 @@ class PodcastRepository @Inject constructor(
 
         /** Length of the history: enough to find things again without loading every episode ever played. */
         const val HISTORY_LIMIT = 200
+        const val MOST_PLAYED_LIMIT = 10
 
         /** SQLite limit for parameters per query, with margin. */
         const val MAX_ARGS = 500

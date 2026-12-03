@@ -1066,6 +1066,17 @@
     <string name="stats_year_all">Totalt</string>
     <string name="stats_year_note">Bara tid som räknats av den här appen har datum. Importerad tid visas bara under Totalt.</string>
     <string name="stats_year_empty">Inget räknat under %1$d.</string>
+    <plurals name="stats_recent_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dagar</item>
+    </plurals>
+    <plurals name="stats_recent_empty">
+        <item quantity="one">Inget räknat under den senaste %1$d dagen.</item>
+        <item quantity="other">Inget räknat under de senaste %1$d dagarna.</item>
+    </plurals>
+    <string name="podcast_stats_minutes_per_day">Minuter per dag</string>
+    <string name="podcast_stats_per_day_max">Per dag högst %1$s</string>
+    <string name="podcast_stats_most_played">Mest hörda avsnitt</string>
     <string name="settings_section_stats">Statistik</string>
     <string name="settings_stats_reset">Återställ statistik</string>
     <string name="settings_stats_reset_summary">Raderar all lyssningstid, både räknad och importerad</string>

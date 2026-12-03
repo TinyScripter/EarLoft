@@ -40,6 +40,11 @@ class PodcastStarredHistoryViewModel @Inject constructor(
         .asLoadState()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LoadState.Loading)
 
+    /** The episodes with the most listening time (statistics, "Total"). */
+    val mostPlayed: StateFlow<LoadState<List<EpisodeHistoryEntry>>> = podcasts.mostPlayed()
+        .asLoadState()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LoadState.Loading)
+
     val downloadStates: StateFlow<Map<Long, TrackDownload>> = podcasts.episodeDownloadStates()
         .orOnError(emptyMap())
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())

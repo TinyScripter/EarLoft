@@ -1156,6 +1156,21 @@
     <string name="stats_year_all">Celkem</string>
     <string name="stats_year_note">Data má jen čas započítaný touto aplikací. Importovaný čas se objevuje jen v položce Celkem.</string>
     <string name="stats_year_empty">V roce %1$d nic nezapočítáno.</string>
+    <plurals name="stats_recent_days">
+        <item quantity="one">%1$d den</item>
+        <item quantity="few">%1$d dny</item>
+        <item quantity="many">%1$d dní</item>
+        <item quantity="other">%1$d dní</item>
+    </plurals>
+    <plurals name="stats_recent_empty">
+        <item quantity="one">Za poslední %1$d den nic nezapočítáno.</item>
+        <item quantity="few">Za poslední %1$d dny nic nezapočítáno.</item>
+        <item quantity="many">Za posledních %1$d dní nic nezapočítáno.</item>
+        <item quantity="other">Za posledních %1$d dní nic nezapočítáno.</item>
+    </plurals>
+    <string name="podcast_stats_minutes_per_day">Minuty za den</string>
+    <string name="podcast_stats_per_day_max">Za den nejvýše %1$s</string>
+    <string name="podcast_stats_most_played">Nejposlouchanější epizody</string>
     <string name="settings_section_stats">Statistiky</string>
     <string name="settings_stats_reset">Vynulovat statistiky</string>
     <string name="settings_stats_reset_summary">Smaže veškerou dobu poslechu, započítanou i importovanou</string>

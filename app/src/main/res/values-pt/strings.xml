@@ -1111,6 +1111,19 @@
     <string name="stats_year_all">Total</string>
     <string name="stats_year_note">Apenas o tempo contado por este app tem datas. O tempo importado aparece só em Total.</string>
     <string name="stats_year_empty">Nada contado em %1$d.</string>
+    <plurals name="stats_recent_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="many">%1$d dias</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
+    <plurals name="stats_recent_empty">
+        <item quantity="one">Nada contado no último %1$d dia.</item>
+        <item quantity="many">Nada contado nos últimos %1$d dias.</item>
+        <item quantity="other">Nada contado nos últimos %1$d dias.</item>
+    </plurals>
+    <string name="podcast_stats_minutes_per_day">Minutos por dia</string>
+    <string name="podcast_stats_per_day_max">Por dia, no máximo %1$s</string>
+    <string name="podcast_stats_most_played">Episódios mais ouvidos</string>
     <string name="settings_section_stats">Estatísticas</string>
     <string name="settings_stats_reset">Redefinir estatísticas</string>
     <string name="settings_stats_reset_summary">Exclui todo o tempo de audição, contado e importado</string>

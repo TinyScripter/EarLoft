@@ -1066,6 +1066,17 @@
     <string name="stats_year_all">Yhteensä</string>
     <string name="stats_year_note">Vain tämän sovelluksen laskemalla ajalla on päivämäärät. Tuotu aika näkyy vain kohdassa Yhteensä.</string>
     <string name="stats_year_empty">Vuonna %1$d ei laskettu mitään.</string>
+    <plurals name="stats_recent_days">
+        <item quantity="one">%1$d päivä</item>
+        <item quantity="other">%1$d päivää</item>
+    </plurals>
+    <plurals name="stats_recent_empty">
+        <item quantity="one">Viimeisen %1$d päivän aikana ei laskettu mitään.</item>
+        <item quantity="other">Viimeisten %1$d päivän aikana ei laskettu mitään.</item>
+    </plurals>
+    <string name="podcast_stats_minutes_per_day">Minuutteja päivässä</string>
+    <string name="podcast_stats_per_day_max">Päivässä enintään %1$s</string>
+    <string name="podcast_stats_most_played">Kuunnelluimmat jaksot</string>
     <string name="settings_section_stats">Tilastot</string>
     <string name="settings_stats_reset">Nollaa tilastot</string>
     <string name="settings_stats_reset_summary">Poistaa kaiken kuunteluajan, lasketun ja tuodun</string>

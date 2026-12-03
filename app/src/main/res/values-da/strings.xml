@@ -1066,6 +1066,17 @@
     <string name="stats_year_all">I alt</string>
     <string name="stats_year_note">Kun tid, der er talt af denne app, har datoer. Importeret tid vises kun under I alt.</string>
     <string name="stats_year_empty">Intet talt i %1$d.</string>
+    <plurals name="stats_recent_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dage</item>
+    </plurals>
+    <plurals name="stats_recent_empty">
+        <item quantity="one">Intet talt den seneste %1$d dag.</item>
+        <item quantity="other">Intet talt de seneste %1$d dage.</item>
+    </plurals>
+    <string name="podcast_stats_minutes_per_day">Minutter pr. dag</string>
+    <string name="podcast_stats_per_day_max">Pr. dag højst %1$s</string>
+    <string name="podcast_stats_most_played">Mest hørte afsnit</string>
     <string name="settings_section_stats">Statistik</string>
     <string name="settings_stats_reset">Nulstil statistik</string>
     <string name="settings_stats_reset_summary">Sletter al lyttetid, både talt og importeret</string>

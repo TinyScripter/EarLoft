@@ -1111,6 +1111,19 @@
     <string name="stats_year_all">Total</string>
     <string name="stats_year_note">Seul le temps comptabilisé par cette application est daté. Le temps importé n’apparaît que sous Total.</string>
     <string name="stats_year_empty">Rien n’a été comptabilisé en %1$d.</string>
+    <plurals name="stats_recent_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <plurals name="stats_recent_empty">
+        <item quantity="one">Rien n’a été comptabilisé le dernier %1$d jour.</item>
+        <item quantity="many">Rien n’a été comptabilisé au cours des %1$d derniers jours.</item>
+        <item quantity="other">Rien n’a été comptabilisé au cours des %1$d derniers jours.</item>
+    </plurals>
+    <string name="podcast_stats_minutes_per_day">Minutes par jour</string>
+    <string name="podcast_stats_per_day_max">Par jour, %1$s maximum</string>
+    <string name="podcast_stats_most_played">Épisodes les plus écoutés</string>
     <string name="settings_section_stats">Statistiques</string>
     <string name="settings_stats_reset">Réinitialiser les statistiques</string>
     <string name="settings_stats_reset_summary">Supprime tout le temps d’écoute, comptabilisé et importé</string>

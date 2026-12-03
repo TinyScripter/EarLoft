@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kleinabersmart.earloft.R
+import de.kleinabersmart.earloft.core.model.DayListening
 import de.kleinabersmart.earloft.core.model.PodcastListening
 import de.kleinabersmart.earloft.core.model.PodcastStats
 import de.kleinabersmart.earloft.ui.components.EmptyHint
@@ -45,8 +46,13 @@ import de.kleinabersmart.earloft.ui.components.groupedItems
 import de.kleinabersmart.earloft.ui.components.keepHorizontalScroll
 import de.kleinabersmart.earloft.ui.formatPercent
 import de.kleinabersmart.earloft.ui.valueOrNull
+import android.text.format.DateFormat
+import androidx.compose.runtime.remember
+import java.time.LocalDate
 import java.time.Month
+import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
+import java.util.Locale
 
 /** Summary or chart of the statistics as its own surface (like a list group). */
 @Composable
@@ -58,23 +64,60 @@ internal fun StatCard(modifier: Modifier = Modifier, content: @Composable () -> 
  * [YearChips] as a sticky header of a statistics list: the selection stays at the top while scrolling, its own background lets
  * the entries below scroll underneath instead of showing through.
  */
-internal fun LazyListScope.yearChipsHeader(years: List<Int>, selected: Int?, onSelect: (Int?) -> Unit) {
+internal fun LazyListScope.yearChipsHeader(
+    years: List<Int>,
+    selected: Int?,
+    onSelect: (Int?) -> Unit,
+    recentDays: List<Int> = emptyList(),
+    selectedDays: Int? = null,
+    onSelectDays: (Int) -> Unit = {},
+) {
     if (years.isEmpty()) return
     stickyHeader(key = "years") {
-        YearChips(years, selected, onSelect, Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background))
+        YearChips(
+            years,
+            selected,
+            onSelect,
+            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background),
+            recentDays,
+            selectedDays,
+            onSelectDays,
+        )
     }
 }
 
-/** Selection "Total" and individual years (all three statistics pages). */
+/**
+ * Selection "Total" and individual years (all three statistics pages); with [recentDays] also "last N days" between them (podcasts),
+ * [selectedDays] being the selected one.
+ */
 @Composable
-internal fun YearChips(years: List<Int>, selected: Int?, onSelect: (Int?) -> Unit, modifier: Modifier = Modifier) {
+internal fun YearChips(
+    years: List<Int>,
+    selected: Int?,
+    onSelect: (Int?) -> Unit,
+    modifier: Modifier = Modifier,
+    recentDays: List<Int> = emptyList(),
+    selectedDays: Int? = null,
+    onSelectDays: (Int) -> Unit = {},
+) {
     if (years.isEmpty()) return
     val chipScroll = rememberScrollState()
     Row(
         modifier.keepHorizontalScroll(chipScroll).horizontalScroll(chipScroll).padding(horizontal = GroupMargin + 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text(stringResource(R.string.stats_year_all)) })
+        FilterChip(
+            selected = selected == null && selectedDays == null,
+            onClick = { onSelect(null) },
+            label = { Text(stringResource(R.string.stats_year_all)) },
+        )
+        recentDays.forEach { days ->
+            FilterChip(
+                selected = days == selectedDays,
+                onClick = { onSelectDays(days) },
+                label = { Text(pluralStringResource(R.plurals.stats_recent_days, days, days)) },
+            )
+        }
         years.forEach { year ->
             FilterChip(selected = year == selected, onClick = { onSelect(year) }, label = { Text(year.toString()) })
         }
@@ -96,24 +139,34 @@ fun PodcastStatsScreen(
 ) {
     val stats by viewModel.stats.collectAsStateWithLifecycle()
     val history by historyViewModel.history.collectAsStateWithLifecycle()
+    val mostPlayed by historyViewModel.mostPlayed.collectAsStateWithLifecycle()
     val current = stats.valueOrNull ?: run {
         if (stats == LoadState.Loading) LoadingIndicator(modifier) else LoadFailedHint(modifier)
         return
     }
-    if (current.year == null && current.totalMs == 0L && current.finishedEpisodes == 0) {
+    if (!current.isPeriod && current.totalMs == 0L && current.finishedEpisodes == 0) {
         Box(modifier.fillMaxSize()) { EmptyHint(stringResource(R.string.podcast_stats_empty), Modifier.padding(16.dp)) }
         return
     }
     LazyColumn(modifier.fillMaxSize().readableWidth(TwoColumnMinWidth)) {
-        yearChipsHeader(current.years, current.year, viewModel::selectYear)
-        current.year?.let { year ->
-            if (current.totalMs == 0L && current.finishedEpisodes == 0) {
-                item(key = "year-empty") { EmptyHint(stringResource(R.string.stats_year_empty, year), Modifier.padding(16.dp)) }
-                return@LazyColumn
+        yearChipsHeader(
+            current.years,
+            current.year,
+            viewModel::selectYear,
+            PodcastStatsViewModel.RECENT_DAYS,
+            current.recentDays,
+            viewModel::selectRecentDays,
+        )
+        if (current.isPeriod && current.totalMs == 0L && current.finishedEpisodes == 0) {
+            item(key = "period-empty") {
+                val text = current.year?.let { stringResource(R.string.stats_year_empty, it) }
+                    ?: current.recentDays?.let { pluralStringResource(R.plurals.stats_recent_empty, it, it) }.orEmpty()
+                EmptyHint(text, Modifier.padding(16.dp))
             }
+            return@LazyColumn
         }
         item(key = "summary") { StatCard { Summary(current) } }
-        if (current.year != null) {
+        if (current.isPeriod) {
             item(key = "year-note") {
                 Text(
                     stringResource(R.string.stats_year_note),
@@ -134,19 +187,57 @@ fun PodcastStatsScreen(
             if (current.hasHistory) {
                 val locale = LocalConfiguration.current.locales[0]
                 StatCard {
-                    BarChart(
-                        current.months.map { StatBar(Month.of(it.month).getDisplayName(TextStyle.SHORT, locale), it.listenedMs) },
-                        stringResource(R.string.podcast_stats_hours_per_month),
-                        Modifier.padding(16.dp),
-                    )
+                    if (current.recentDays != null) {
+                        DayChart(current.days, locale)
+                    } else {
+                        BarChart(
+                            current.months.map { StatBar(Month.of(it.month).getDisplayName(TextStyle.SHORT, locale), it.listenedMs) },
+                            stringResource(R.string.podcast_stats_hours_per_month),
+                            Modifier.padding(16.dp),
+                        )
+                    }
                 }
             } else {
                 EmptyHint(stringResource(R.string.podcast_stats_history_empty), Modifier.padding(horizontal = 16.dp))
             }
         }
-        if (current.year == null) recentHistory(history.valueOrNull.orEmpty(), onEpisodeClick, onFeedClick, onOpenHistory)
+        if (!current.isPeriod) {
+            recentHistory(history.valueOrNull.orEmpty(), onEpisodeClick, onFeedClick, onOpenHistory)
+            mostPlayedEpisodes(mostPlayed.valueOrNull.orEmpty(), onEpisodeClick, onFeedClick)
+        }
         item(key = "end") { Box(Modifier.height(16.dp)) }
     }
+}
+
+/** Up to this many days, every bar gets its weekday and its minutes; beyond that only every [DAY_LABEL_STEP]th bar a date. */
+private const val LABEL_EVERY_DAY = 7
+private const val DAY_LABEL_STEP = 7
+
+/**
+ * The days of "last N days", today on the right: for a week minutes per day with the weekday below, for longer periods without
+ * numbers above the bars (too narrow) and a date below every [DAY_LABEL_STEP]th bar counted back from today; the caption names the
+ * highest day instead.
+ */
+@Composable
+private fun DayChart(days: List<DayListening>, locale: Locale) {
+    val everyDay = days.size <= LABEL_EVERY_DAY
+    val shortDate = remember(locale) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dM"), locale) }
+    val spokenDate = remember(locale) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
+    val bars = days.mapIndexed { index, day ->
+        val date = LocalDate.ofEpochDay(day.epochDay)
+        val label = when {
+            everyDay -> date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
+            (days.size - 1 - index) % DAY_LABEL_STEP == 0 -> date.format(shortDate)
+            else -> ""
+        }
+        StatBar(label, day.listenedMs, spokenLabel = date.format(spokenDate))
+    }
+    val caption = if (everyDay) {
+        stringResource(R.string.podcast_stats_minutes_per_day)
+    } else {
+        stringResource(R.string.podcast_stats_per_day_max, formatListened(days.maxOf { it.listenedMs }))
+    }
+    BarChart(bars, caption, Modifier.padding(16.dp), minutes = true, values = everyDay, wideLabels = !everyDay)
 }
 
 @Composable

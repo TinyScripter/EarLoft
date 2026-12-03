@@ -1156,6 +1156,21 @@
     <string name="stats_year_all">Łącznie</string>
     <string name="stats_year_note">Daty ma tylko czas zliczony przez tę aplikację. Zaimportowany czas pojawia się tylko w pozycji „Łącznie”.</string>
     <string name="stats_year_empty">Nic nie zliczono w roku %1$d.</string>
+    <plurals name="stats_recent_days">
+        <item quantity="one">%1$d dzień</item>
+        <item quantity="few">%1$d dni</item>
+        <item quantity="many">%1$d dni</item>
+        <item quantity="other">%1$d dni</item>
+    </plurals>
+    <plurals name="stats_recent_empty">
+        <item quantity="one">Nic nie zliczono w ciągu ostatniego %1$d dnia.</item>
+        <item quantity="few">Nic nie zliczono w ciągu ostatnich %1$d dni.</item>
+        <item quantity="many">Nic nie zliczono w ciągu ostatnich %1$d dni.</item>
+        <item quantity="other">Nic nie zliczono w ciągu ostatnich %1$d dni.</item>
+    </plurals>
+    <string name="podcast_stats_minutes_per_day">Minuty dziennie</string>
+    <string name="podcast_stats_per_day_max">Dziennie maksymalnie %1$s</string>
+    <string name="podcast_stats_most_played">Najczęściej słuchane odcinki</string>
     <string name="settings_section_stats">Statystyki</string>
     <string name="settings_stats_reset">Resetuj statystyki</string>
     <string name="settings_stats_reset_summary">Usuwa cały czas słuchania, zliczony i zaimportowany</string>

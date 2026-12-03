@@ -18,16 +18,29 @@ import javax.inject.Inject
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class PodcastStatsViewModel @Inject constructor(repository: StatsRepository) : ViewModel() {
-    private val year = MutableStateFlow<Int?>(null)
+    /** The selected period: a year, the last days, or neither ("Total"). */
+    private data class Period(val year: Int? = null, val recentDays: Int? = null)
 
-    val stats: StateFlow<LoadState<PodcastStats>> = year
+    private val period = MutableStateFlow(Period())
+
+    val stats: StateFlow<LoadState<PodcastStats>> = period
         // Inside, so that a failed query doesn't end the year selection; a database error used to end the app (review2 J49), and
         // then left the page loading for good (review6 X64).
-        .flatMapLatest { repository.podcastStats(it).asLoadState() }
+        .flatMapLatest { repository.podcastStats(year = it.year, recentDays = it.recentDays).asLoadState() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LoadState.Loading)
 
     /** Shows this year's numbers; `null` for "Total". */
     fun selectYear(value: Int?) {
-        year.value = value
+        period.value = Period(year = value)
+    }
+
+    /** Shows the numbers of the last [days] days up to today. */
+    fun selectRecentDays(days: Int) {
+        period.value = Period(recentDays = days)
+    }
+
+    companion object {
+        /** The selectable "last N days" next to "Total" and the years. */
+        val RECENT_DAYS = listOf(7, 30)
     }
 }

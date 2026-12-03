@@ -167,6 +167,61 @@ class StatsRepositoryTest {
     }
 
     @Test
+    fun `the last days count only those days up to today, each day on its own`() = runTest {
+        val a = bookId("guid-A")
+        fun at(date: String) = Instant.parse("${date}T12:00:00Z").toEpochMilli()
+        stats.recordEpisodeListening(a, 60_000, now = noon, zone = ZoneOffset.UTC, savedMs = 3_000)
+        stats.recordEpisodeListening(a, 20_000, now = at("2026-10-27"), zone = ZoneOffset.UTC, savedMs = 1_000)
+        // Day 8 back: in 30 days, not in 7.
+        stats.recordEpisodeListening(a, 40_000, now = at("2026-10-26"), zone = ZoneOffset.UTC)
+        // Day 31 back: in neither.
+        stats.recordEpisodeListening(a, 50_000, now = at("2026-10-03"), zone = ZoneOffset.UTC)
+        db.statsDao().upsertAll(
+            listOf(ListeningStatEntity(source = ListeningStatEntity.SOURCE_IMPORTED, kind = BookKind.EPISODE, groupKey = FEED_URL, groupTitle = "Test", itemKey = "x", itemTitle = "X", listenedMs = 5_000, lastListenedAt = 1)),
+        )
+        // Finished today and before the week.
+        db.bookDao().upsertProgress(BookProgressEntity(a, 600_000, 600_000, finished = true, updatedAt = noon, finishedAt = noon))
+        db.bookDao().upsertProgress(
+            BookProgressEntity(bookId("guid-B"), 600_000, 600_000, finished = true, updatedAt = at("2026-10-20"), finishedAt = at("2026-10-20")),
+        )
+
+        val week = stats.podcastStats(zone = ZoneOffset.UTC, today = { today }, recentDays = 7).first()
+        val month = stats.podcastStats(zone = ZoneOffset.UTC, today = { today }, recentDays = 30).first()
+
+        assertEquals(7, week.recentDays)
+        assertNull(week.year)
+        assertTrue(week.isPeriod)
+        assertEquals(80_000, week.totalMs)
+        assertEquals(4_000, week.silenceSavedMs)
+        assertEquals(1, week.finishedEpisodes)
+        assertEquals(listOf(80_000L), week.podcasts.map { it.listenedMs })
+        assertEquals(0, week.podcasts.single().episodes)
+        assertTrue(week.months.isEmpty())
+        assertEquals((0L..6L).map { today.minusDays(6 - it).toEpochDay() }, week.days.map { it.epochDay })
+        assertEquals(listOf(20_000L, 0, 0, 0, 0, 0, 60_000), week.days.map { it.listenedMs })
+        assertTrue(week.hasHistory)
+        assertEquals(listOf(2026), week.years)
+
+        assertEquals(120_000, month.totalMs)
+        assertEquals(2, month.finishedEpisodes)
+        assertEquals(30, month.days.size)
+        assertEquals(today, LocalDate.ofEpochDay(month.days.last().epochDay))
+        assertEquals(40_000, month.days.single { it.epochDay == LocalDate.of(2026, 10, 26).toEpochDay() }.listenedMs)
+    }
+
+    @Test
+    fun `the last days without listening are empty but keep the years`() = runTest {
+        stats.recordEpisodeListening(bookId("guid-A"), 60_000, now = Instant.parse("2025-03-10T12:00:00Z").toEpochMilli(), zone = ZoneOffset.UTC)
+
+        val week = stats.podcastStats(zone = ZoneOffset.UTC, today = { today }, recentDays = 7).first()
+
+        assertEquals(0, week.totalMs)
+        assertFalse(week.hasHistory)
+        assertTrue(week.podcasts.isEmpty())
+        assertEquals(listOf(2025), week.years)
+    }
+
+    @Test
     fun `time saved by shortening silence adds up per day and year`() = runTest {
         val a = bookId("guid-A")
         stats.recordEpisodeListening(a, 60_000, now = noon, zone = ZoneOffset.UTC, savedMs = 4_000)

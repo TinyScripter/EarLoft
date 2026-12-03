@@ -668,6 +668,36 @@ class PodcastRepositoryTest {
     }
 
     @Test
+    fun `most played sums all sources per episode, the most first, also without a timestamp`() = runTest {
+        val feedId = subscribe()
+        val a = idOf(feedId, "A")
+        fun stat(source: String, item: String, title: String, ms: Long, at: Long, group: String = "https://example.com/feed.xml") =
+            ListeningStatEntity(source = source, kind = BookKind.EPISODE, groupKey = group, groupTitle = "Test-Podcast", itemKey = item, itemTitle = title, listenedMs = ms, lastListenedAt = at)
+        db.statsDao().upsertAll(
+            listOf(
+                stat(ListeningStatEntity.SOURCE_APP, "guid-A", "A", 60_000, 300),
+                stat(ListeningStatEntity.SOURCE_IMPORTED, "guid-A", "A", 30_000, 100),
+                // Imported without a timestamp still counts here.
+                stat(ListeningStatEntity.SOURCE_IMPORTED, "guid-B", "B", 120_000, 0),
+                // A tie: the more recently played first.
+                stat(ListeningStatEntity.SOURCE_APP, "guid-old", "Old", 10_000, 200),
+                stat(ListeningStatEntity.SOURCE_IMPORTED, "x", "Foreign", 10_000, 400, group = "https://example.com/gone.xml"),
+                // Nothing listened: not in the list.
+                stat(ListeningStatEntity.SOURCE_APP, "guid-C", "C", 0, 500),
+                ListeningStatEntity(source = ListeningStatEntity.SOURCE_APP, kind = BookKind.BOOK, groupKey = "server", groupTitle = "S", itemKey = "book", itemTitle = "Book", listenedMs = 999_000, lastListenedAt = 600),
+            ),
+        )
+
+        val mostPlayed = repository.mostPlayed().first()
+
+        assertEquals(listOf("B", "A", "Foreign", "Old"), mostPlayed.map { it.title })
+        assertEquals(listOf(120_000L, 90_000L, 10_000L, 10_000L), mostPlayed.map { it.listenedMs })
+        assertEquals(0L, mostPlayed[0].lastListenedAt)
+        assertEquals(a, mostPlayed[1].bookId)
+        assertEquals(2, repository.mostPlayed(limit = 2).first().size)
+    }
+
+    @Test
     fun `play next goes right behind the first episode and clearing keeps only the loaded one`() = runTest {
         val feedId = subscribe()
         val (a, b, c) = listOf("A", "B", "C").map { idOf(feedId, it) }
