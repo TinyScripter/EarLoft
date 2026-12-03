@@ -708,6 +708,41 @@ class BookPlaybackListenerTest {
         assertEquals(0L, player.currentPosition)
     }
 
+    @Test
+    fun `the device sync learns which book plays, also while it buffers, and none once it pauses, ends or music plays`() = runBlocking {
+        // review6 X27: the sync leaves the state of exactly this book alone.
+        val playing = progressSync.playing
+        val bookId = book()
+        load(bookId, positionMs = 60_000)
+        assertFalse("only loaded", playing.isPlaying(bookId))
+
+        player.play()
+        eventually { assertTrue(playing.isPlaying(bookId)) }
+        player.buffer()
+        assertTrue("buffering with play requested", playing.isPlaying(bookId))
+        player.ready()
+
+        player.pause()
+        eventually { assertFalse(playing.isPlaying(bookId)) }
+
+        player.play()
+        eventually { assertTrue(playing.isPlaying(bookId)) }
+        player.end()
+        eventually { assertFalse("ended", playing.isPlaying(bookId)) }
+
+        load(bookId, positionMs = 60_000)
+        player.play()
+        eventually { assertTrue(playing.isPlaying(bookId)) }
+        player.load(listOf(MediaItem.Builder().setMediaId(MediaIds.song(7)).build()), 0, 0)
+        eventually { assertFalse("music", playing.isPlaying(bookId)) }
+
+        load(bookId, positionMs = 60_000)
+        player.play()
+        eventually { assertTrue(playing.isPlaying(bookId)) }
+        listener.finish()
+        assertFalse("service ended", playing.isPlaying(bookId))
+    }
+
     /** Holds seeks back while [holdSeeks], as the cast player does while it refills the receiver's queue; [releaseSeeks] carries them out. */
     private class HoldingPlayer(player: Player) : ForwardingPlayer(player) {
         var holdSeeks = false
@@ -745,6 +780,19 @@ class BookPlaybackListenerTest {
         /** Playback went on to [positionMs] in the current file. */
         fun moveTo(positionMs: Long) {
             this.positionMs = positionMs
+            invalidateState()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+
+        /** Waits for data, as a stream does. */
+        fun buffer() {
+            state = Player.STATE_BUFFERING
+            invalidateState()
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+
+        fun ready() {
+            state = Player.STATE_READY
             invalidateState()
             shadowOf(Looper.getMainLooper()).idle()
         }
