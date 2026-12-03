@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.core.model.DownloadState
 import de.kleinabersmart.earloft.core.model.LyricsKind
 import de.kleinabersmart.earloft.core.model.SyncActionType
@@ -31,6 +32,8 @@ data class DownloadEntity(
     val bytesTotal: Long? = null,
     /** Who triggered the download, e.g. "album:12", "playlist:3", "manual". */
     val pinnedBy: String? = null,
+    /** Why the download failed (v52), as long as [state] is `FAILED`; `null` if unknown (failed before v52). */
+    val failure: DownloadFailure? = null,
 )
 
 /**

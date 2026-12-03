@@ -586,6 +586,35 @@ class MigrationTest {
     }
 
     @Test
+    fun `v51 to v52 keeps song downloads without a failure reason`() {
+        helper.createDatabase(DB_NAME, 51).use { db ->
+            db.execSQL(
+                "INSERT INTO sources (sourceId, type, name, baseUrl, username, priority, syncGeneration, lastFullSyncAt) " +
+                    "VALUES ('s', 'NAVIDROME', 'S', 'https://s', 'u', 0, 1, 0)",
+            )
+            db.execSQL(
+                "INSERT INTO albums (albumId, title, sortTitle, normTitle, albumArtistDisplay, normAlbumArtist, isCompilation) " +
+                    "VALUES (1, 'Album', 'album', 'album', 'Band', 'band', 0)",
+            )
+            db.execSQL(
+                "INSERT INTO songs (songId, albumId, title, normTitle, artistDisplay, discNumber, trackNumber, durationMs, isFavorite, favoriteChangedAt, dateAdded) " +
+                    "VALUES (1, 1, 'Song', 'song', 'Band', 1, 1, 1000, 0, 0, 0)",
+            )
+            db.execSQL("INSERT INTO song_sources (uid, songId, sourceId, remoteId, seenInGeneration) VALUES ('s:1', 1, 's', '1', 1)")
+            db.execSQL("INSERT INTO downloads (sourceUid, songId, state, bytesDone, pinnedBy) VALUES ('s:1', 1, 'FAILED', 0, 'manual')")
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 52, true).use { db ->
+            db.query("SELECT state, pinnedBy, failure FROM downloads WHERE sourceUid = 's:1'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("FAILED", cursor.getString(0))
+                assertEquals("manual", cursor.getString(1))
+                assertTrue(cursor.isNull(2))
+            }
+        }
+    }
+
+    @Test
     fun `v44 to v45 keeps the one genre of each song and has the servers synced again`() {
         helper.createDatabase(DB_NAME, 44).use { db ->
             db.execSQL(

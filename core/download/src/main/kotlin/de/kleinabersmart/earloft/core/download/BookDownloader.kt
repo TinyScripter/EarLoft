@@ -5,6 +5,7 @@ import android.util.Log
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
+import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.model.isArdSoundsBook
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
@@ -47,7 +48,7 @@ class BookDownloader @Inject constructor(
         return try {
             fetch(track, network, onProgress).also { outcome ->
                 // Only this file: the others keep downloading, the book is then partially downloaded.
-                if (outcome is DownloadOutcome.Failed) dao.markBookTrackFailed(bookId, index)
+                if (outcome is DownloadOutcome.Failed) dao.markBookTrackFailed(bookId, index, outcome.failure)
                 if (outcome is DownloadOutcome.Failed || outcome is DownloadOutcome.Cancelled) storage.deletePart(bookId, index)
             }
         } catch (e: CancellationException) {
@@ -68,7 +69,7 @@ class BookDownloader @Inject constructor(
         val book = dao.book(track.bookId) ?: return DownloadOutcome.Cancelled
         // Books from ARD Sounds: the file ID is the file's URL (`books_improvements.md` M9).
         val url = if (isArdSoundsBook(book.serverId)) {
-            track.remoteFileId.toHttpUrlOrNull() ?: return DownloadOutcome.Failed("No address")
+            track.remoteFileId.toHttpUrlOrNull() ?: return DownloadOutcome.Failed("No address", failure = DownloadFailure.INVALID_ADDRESS)
         } else {
             val server = servers.server(book.serverId) ?: return DownloadOutcome.Failed("Server not set up")
             api.fileUrl(server, book.remoteId, track.remoteFileId)
@@ -78,8 +79,8 @@ class BookDownloader @Inject constructor(
         return when (val result = transfer.run(url, track.bookId, track.trackIndex, onProgress, { stillRunning(track) })) {
             is TransferResult.Failed -> {
                 // If the server denies access, that applies to every file of the book: don't request each one individually.
-                if (result.forbidden) dao.markBookDownloadFailed(track.bookId)
-                DownloadOutcome.Failed(result.reason)
+                if (result.forbidden) dao.markBookDownloadFailed(track.bookId, result.failure)
+                DownloadOutcome.Failed(result.reason, failure = result.failure)
             }
             TransferResult.Cancelled -> DownloadOutcome.Cancelled
             is TransferResult.NoSpace -> DownloadOutcome.NoSpace(result.totalBytes)

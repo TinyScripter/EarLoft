@@ -9,6 +9,7 @@ import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
 import de.kleinabersmart.earloft.core.datasource.RemoteTranscoding
 import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.core.network.HttpStatusException
+import de.kleinabersmart.earloft.core.network.ServerApiException
 import de.kleinabersmart.earloft.core.network.isAuthRejection
 import de.kleinabersmart.earloft.core.network.subsonic.subsonicErrorIn
 import kotlinx.coroutines.CancellationException
@@ -30,7 +31,7 @@ sealed interface DownloadOutcome {
 
     /**
      * Failed permanently (e.g. file gone from the server). [sourceUnavailable]: this device doesn't know the source at all,
-     * which affects all of its tracks. [failure]: the reason for the user (episodes store it).
+     * which affects all of its tracks. [failure]: the reason for the user (stored with the failed song, book file or episode).
      */
     data class Failed(
         val reason: String,
@@ -54,7 +55,7 @@ sealed interface DownloadOutcome {
         val failure: DownloadFailure
             get() = when {
                 isAuthRejection -> DownloadFailure.DENIED
-                cause is HttpStatusException -> DownloadFailure.SERVER
+                cause is HttpStatusException || cause is ServerApiException -> DownloadFailure.SERVER
                 cause is DeviceStorageException -> DownloadFailure.OTHER
                 else -> DownloadFailure.NETWORK
             }
@@ -96,7 +97,7 @@ class Downloader @Inject constructor(
         val part = storage.partFileFor(uid)
         return try {
             fetch(uid, profile, network, onProgress).also { outcome ->
-                if (outcome is DownloadOutcome.Failed) downloadDao.markFailed(uid)
+                if (outcome is DownloadOutcome.Failed) downloadDao.markFailed(uid, outcome.failure)
                 if (outcome !is DownloadOutcome.Done) part.delete()
             }
         } catch (e: CancellationException) {
@@ -133,7 +134,7 @@ class Downloader @Inject constructor(
             ?: return DownloadOutcome.Failed("No server source")
 
         val url = location.uri.toString().toHttpUrlOrNull()
-            ?: return DownloadOutcome.Failed("Invalid address")
+            ?: return DownloadOutcome.Failed("Invalid address", failure = DownloadFailure.INVALID_ADDRESS)
         val request = Request.Builder()
             .url(url)
             .cacheControl(CacheControl.Builder().noStore().build())
@@ -145,21 +146,37 @@ class Downloader @Inject constructor(
                     val contentType = response.header("Content-Type").orEmpty()
                     when {
                         // Overloaded or rate-limited is temporary (review G25): 408 Request Timeout, 425 Too Early, 429 Too Many Requests.
+                        // As HttpStatusException, so that a song that gives up after the retries says "server error".
                         response.code in 500..599 || response.code == 408 || response.code == 425 || response.code == 429 ->
-                            throw IOException("HTTP ${response.code}")
+                            throw HttpStatusException(response.code)
                         // Rejected credentials are temporary: the password or token may have changed.
                         response.code == HTTP_UNAUTHORIZED -> throw HttpStatusException(response.code)
-                        !response.isSuccessful -> return@withContext DownloadOutcome.Failed("HTTP ${response.code}")
+                        response.code == HTTP_FORBIDDEN ->
+                            return@withContext DownloadOutcome.Failed("HTTP ${response.code}", failure = DownloadFailure.DENIED)
+                        response.code == HTTP_NOT_FOUND || response.code == HTTP_GONE ->
+                            return@withContext DownloadOutcome.Failed("HTTP ${response.code}", failure = DownloadFailure.NOT_FOUND)
+                        !response.isSuccessful ->
+                            return@withContext DownloadOutcome.Failed("HTTP ${response.code}", failure = DownloadFailure.SERVER)
                         // Subsonic reports errors (e.g. auth) as JSON/XML with HTTP 200, other servers via status.
                         contentType.startsWith("application/json") || contentType.contains("xml") -> {
                             val error = subsonicErrorIn(response.peekBody(MAX_ERROR_BODY_BYTES).string())
                             if (error?.isRejectedCredentials == true) throw error
-                            return@withContext DownloadOutcome.Failed(error?.message ?: "Server error instead of audio file")
+                            return@withContext DownloadOutcome.Failed(
+                                error?.message ?: "Server error instead of audio file",
+                                failure = when {
+                                    error == null -> DownloadFailure.NOT_AUDIO
+                                    error.code == SUBSONIC_NOT_AUTHORIZED -> DownloadFailure.DENIED
+                                    else -> DownloadFailure.SERVER
+                                },
+                            )
                         }
                         // The login page of a proxy, a captive portal or a maintenance page is no audio, however complete it arrives;
                         // book and episode downloads reject it as well (review4 T4).
                         contentType.trim().lowercase().startsWith("text/") ->
-                            return@withContext DownloadOutcome.Failed("Not an audio file (${contentType.substringBefore(';').trim()})")
+                            return@withContext DownloadOutcome.Failed(
+                                "Not an audio file (${contentType.substringBefore(';').trim()})",
+                                failure = DownloadFailure.NOT_AUDIO,
+                            )
                     }
                     // What Android lets the download use and what the parallel downloads still need (review H7).
                     val total = response.body.contentLength().takeIf { it >= 0 }
@@ -249,6 +266,12 @@ class Downloader @Inject constructor(
         const val PROGRESS_INTERVAL_NANOS = 500_000_000L
         const val FREE_SPACE_RESERVE_BYTES = 100L * 1024 * 1024
         const val HTTP_UNAUTHORIZED = 401
+        const val HTTP_FORBIDDEN = 403
+        const val HTTP_NOT_FOUND = 404
+        const val HTTP_GONE = 410
+
+        /** Subsonic: "User is not authorized for the given operation" (e.g. no download permission). */
+        const val SUBSONIC_NOT_AUTHORIZED = 50
 
         /** Error responses are small; never read more than this. */
         const val MAX_ERROR_BODY_BYTES = 16L * 1024

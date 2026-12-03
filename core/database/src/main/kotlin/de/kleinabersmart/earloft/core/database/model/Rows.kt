@@ -140,6 +140,12 @@ data class DownloadTotalsRow(
     val runningBytesTotal: Long,
 )
 
+/** Number of failed song downloads with this [failure] (`null`: unknown). */
+data class DownloadFailureCount(
+    val failure: de.kleinabersmart.earloft.core.model.DownloadFailure?,
+    val count: Int,
+)
+
 data class PlaylistRow(
     val playlistId: Long,
     val name: String,

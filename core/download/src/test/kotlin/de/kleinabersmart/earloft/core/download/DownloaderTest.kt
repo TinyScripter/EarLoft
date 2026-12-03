@@ -1,7 +1,9 @@
 package de.kleinabersmart.earloft.core.download
 
 import de.kleinabersmart.earloft.core.database.entity.DownloadEntity
+import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.core.model.DownloadState
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -129,7 +131,21 @@ class DownloaderTest {
 
         assertTrue(outcome is DownloadOutcome.Failed)
         assertEquals(DownloadState.FAILED, library.db.downloadDao().get(uid)!!.state)
+        // The overview tells why (A3): a file that is gone stays gone.
+        assertEquals(DownloadFailure.NOT_FOUND, library.db.downloadDao().get(uid)!!.failure)
         assertTrue(storage.directory.listFiles().orEmpty().isEmpty())
+    }
+
+    @Test
+    fun `the reason of a failed song goes again with a retry`() = runTest {
+        mockServer.enqueue(MockResponse.Builder().code(410).build())
+        downloader.download(queued())
+        assertEquals(DownloadFailure.NOT_FOUND, library.db.downloadDao().observeFailureCounts().first().single().failure)
+
+        library.db.downloadDao().retryFailed()
+
+        assertNull(library.db.downloadDao().get(uid)!!.failure)
+        assertTrue(library.db.downloadDao().observeFailureCounts().first().isEmpty())
     }
 
     @Test
@@ -140,6 +156,7 @@ class DownloaderTest {
 
         assertEquals("Subsonic error 70", (outcome as DownloadOutcome.Failed).reason)
         assertNull(library.db.downloadDao().get(uid)!!.filePath)
+        assertEquals(DownloadFailure.SERVER, library.db.downloadDao().get(uid)!!.failure)
     }
 
     @Test
@@ -153,6 +170,7 @@ class DownloaderTest {
 
         assertEquals("Not an audio file (text/html)", (outcome as DownloadOutcome.Failed).reason)
         assertEquals(DownloadState.FAILED, library.db.downloadDao().get(uid)!!.state)
+        assertEquals(DownloadFailure.NOT_AUDIO, library.db.downloadDao().get(uid)!!.failure)
         assertNull(library.db.downloadDao().get(uid)!!.filePath)
         assertTrue(storage.directory.listFiles().orEmpty().isEmpty())
     }
@@ -165,6 +183,7 @@ class DownloaderTest {
 
         assertTrue(outcome is DownloadOutcome.Failed)
         assertEquals(DownloadState.FAILED, library.db.downloadDao().get(uid)!!.state)
+        assertEquals(DownloadFailure.DENIED, library.db.downloadDao().get(uid)!!.failure)
     }
 
     @Test
@@ -201,6 +220,8 @@ class DownloaderTest {
         val outcome = downloader.download(queued())
 
         assertFalse((outcome as DownloadOutcome.Retry).isAuthRejection)
+        // Given up after the retries, the song says "server error", not "server unreachable".
+        assertEquals(DownloadFailure.SERVER, outcome.failure)
         assertEquals(DownloadState.RUNNING, library.db.downloadDao().get(uid)!!.state)
         assertTrue(storage.directory.listFiles().orEmpty().isEmpty())
     }

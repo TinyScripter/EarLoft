@@ -74,8 +74,8 @@ class PhoneFileFetcher @Inject internal constructor(
             }
             when (received) {
                 FileReceive.Missing -> {
-                    downloadDao.markFailed(uid)
-                    DownloadOutcome.Failed(MISSING_ON_PHONE)
+                    downloadDao.markFailed(uid, DownloadFailure.NOT_FOUND)
+                    DownloadOutcome.Failed(MISSING_ON_PHONE, failure = DownloadFailure.NOT_FOUND)
                 }
                 is FileReceive.Received -> finish(uid, songSource.mimeType, received.bytes)
             }
@@ -218,8 +218,8 @@ class PhoneFileFetcher @Inject internal constructor(
             }
             when (received) {
                 FileReceive.Missing -> {
-                    bookDao.markBookDownloadFailed(bookId)
-                    DownloadOutcome.Failed(MISSING_ON_PHONE)
+                    bookDao.markBookDownloadFailed(bookId, DownloadFailure.NOT_FOUND)
+                    DownloadOutcome.Failed(MISSING_ON_PHONE, failure = DownloadFailure.NOT_FOUND)
                 }
                 is FileReceive.Received -> {
                     val target = bookStorage.freeFileFor(bookId, index, track.mimeType, bookDao.otherTrackFiles(bookId, index))

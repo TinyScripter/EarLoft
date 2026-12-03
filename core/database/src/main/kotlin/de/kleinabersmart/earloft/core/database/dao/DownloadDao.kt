@@ -9,8 +9,10 @@ import de.kleinabersmart.earloft.core.database.entity.DownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
 import de.kleinabersmart.earloft.core.database.model.AlbumDownloadRow
 import de.kleinabersmart.earloft.core.database.model.AlbumDownloadSummaryRow
+import de.kleinabersmart.earloft.core.database.model.DownloadFailureCount
 import de.kleinabersmart.earloft.core.database.model.DownloadTotalsRow
 import de.kleinabersmart.earloft.core.database.model.SongOfflineRow
+import de.kleinabersmart.earloft.core.model.DownloadFailure
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -115,8 +117,9 @@ interface DownloadDao {
     )
     suspend fun markDone(sourceUid: String, filePath: String, sizeBytes: Long): Int
 
-    @Query("UPDATE downloads SET state = 'FAILED' WHERE sourceUid = :sourceUid AND state = 'RUNNING'")
-    suspend fun markFailed(sourceUid: String)
+    /** [failure] is shown with the error (downloads overview). */
+    @Query("UPDATE downloads SET state = 'FAILED', failure = :failure WHERE sourceUid = :sourceUid AND state = 'RUNNING'")
+    suspend fun markFailed(sourceUid: String, failure: DownloadFailure)
 
     /** Back into the queue, e.g. when the network is gone or the worker was cancelled. */
     @Query("UPDATE downloads SET state = 'QUEUED', bytesDone = 0 WHERE sourceUid = :sourceUid AND state = 'RUNNING'")
@@ -126,19 +129,23 @@ interface DownloadDao {
     @Query("UPDATE downloads SET state = 'QUEUED', bytesDone = 0 WHERE state = 'RUNNING'")
     suspend fun requeueRunning()
 
-    @Query("UPDATE downloads SET state = 'QUEUED', bytesDone = 0 WHERE state = 'FAILED'")
+    @Query("UPDATE downloads SET state = 'QUEUED', bytesDone = 0, failure = NULL WHERE state = 'FAILED'")
     suspend fun retryFailed(): Int
 
-    @Query("UPDATE downloads SET state = 'QUEUED', bytesDone = 0 WHERE state = 'FAILED' AND sourceUid IN (:sourceUids)")
+    @Query("UPDATE downloads SET state = 'QUEUED', bytesDone = 0, failure = NULL WHERE state = 'FAILED' AND sourceUid IN (:sourceUids)")
     suspend fun retryFailed(sourceUids: List<String>): Int
 
     /** Rejected credentials: all waiting downloads of the server at once, instead of requesting each one individually. */
-    @Query("UPDATE downloads SET state = 'FAILED' WHERE state = 'QUEUED' AND sourceUid LIKE :sourceId || ':%'")
+    @Query("UPDATE downloads SET state = 'FAILED', failure = 'DENIED' WHERE state = 'QUEUED' AND sourceUid LIKE :sourceId || ':%'")
     suspend fun failQueuedOfSource(sourceId: String): Int
 
     /** After new credentials: requeues the server's failed downloads. */
-    @Query("UPDATE downloads SET state = 'QUEUED', bytesDone = 0 WHERE state = 'FAILED' AND sourceUid LIKE :sourceId || ':%'")
+    @Query("UPDATE downloads SET state = 'QUEUED', bytesDone = 0, failure = NULL WHERE state = 'FAILED' AND sourceUid LIKE :sourceId || ':%'")
     suspend fun retryFailedOfSource(sourceId: String): Int
+
+    /** Why the failed downloads failed, most frequent first (`null`: unknown, failed before v52); for the overview. */
+    @Query("SELECT failure, COUNT(*) AS count FROM downloads WHERE state = 'FAILED' GROUP BY failure ORDER BY count DESC")
+    fun observeFailureCounts(): Flow<List<DownloadFailureCount>>
 
     @Query("SELECT COUNT(*) FROM downloads WHERE state IN ('QUEUED', 'RUNNING')")
     suspend fun countPending(): Int

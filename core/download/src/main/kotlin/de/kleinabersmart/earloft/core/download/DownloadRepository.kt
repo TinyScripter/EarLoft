@@ -361,8 +361,9 @@ class DownloadRepository @Inject constructor(
         }
 
     fun overview(): Flow<DownloadOverview> =
-        downloadDao.observeTotals().map { totals ->
+        combine(downloadDao.observeTotals(), downloadDao.observeFailureCounts()) { totals, failures ->
             DownloadOverview(
+                failure = failures.firstOrNull { it.failure != null }?.failure,
                 downloadedSongs = totals.doneCount,
                 pendingSongs = totals.pendingCount,
                 failedSongs = totals.failedCount,

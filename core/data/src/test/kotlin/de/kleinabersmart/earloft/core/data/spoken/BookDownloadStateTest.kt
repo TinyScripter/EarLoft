@@ -3,10 +3,12 @@ package de.kleinabersmart.earloft.core.data.spoken
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
+import de.kleinabersmart.earloft.core.database.dao.BookDownloadFailureRow
 import de.kleinabersmart.earloft.core.database.dao.BookDownloadRow
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.model.BookKind
+import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -93,14 +95,16 @@ class BookDownloadStateTest {
         assertEquals(1, db.bookDao().nextQueuedBookTrack()!!.trackIndex)
 
         db.bookDao().markBookTrackRunning(book, 1)
-        db.bookDao().markBookDownloadFailed(book)
+        db.bookDao().markBookDownloadFailed(book, DownloadFailure.DENIED)
 
         assertNull(db.bookDao().nextQueuedBookTrack())
         val state = db.bookDao().observeBookDownloads().first().single().state()
         assertEquals(TrackDownload.FAILED, state)
-        // The finished file stays, a new attempt only downloads the missing ones.
+        assertEquals(listOf(BookDownloadFailureRow(book, DownloadFailure.DENIED)), db.bookDao().observeBookDownloadFailures().first())
+        // The finished file stays, a new attempt only downloads the missing ones, and the reason is gone.
         assertEquals(2, db.bookDao().queueBookDownload(book))
         assertEquals(1, db.bookDao().nextQueuedBookTrack()!!.trackIndex)
+        assertTrue(db.bookDao().observeBookDownloadFailures().first().isEmpty())
     }
 
     @Test
@@ -109,7 +113,7 @@ class BookDownloadStateTest {
         db.bookDao().queueBookDownload(book)
 
         db.bookDao().markBookTrackRunning(book, 0)
-        db.bookDao().markBookTrackFailed(book, 0)
+        db.bookDao().markBookTrackFailed(book, 0, DownloadFailure.NOT_FOUND)
 
         assertEquals(1, db.bookDao().nextQueuedBookTrack()!!.trackIndex)
         db.bookDao().markBookTrackRunning(book, 1)
@@ -121,6 +125,8 @@ class BookDownloadStateTest {
         assertEquals(TrackDownload.FAILED, download.state)
         assertTrue(download.partial)
         assertEquals(2 to 3, download.doneFiles to download.totalFiles)
+        // The book page and the downloads overview tell why (A3).
+        assertEquals(listOf(BookDownloadFailureRow(book, DownloadFailure.NOT_FOUND)), db.bookDao().observeBookDownloadFailures().first())
         // "Download again" only takes the missing file.
         assertEquals(1, db.bookDao().queueBookDownload(book))
         assertEquals(0, db.bookDao().nextQueuedBookTrack()!!.trackIndex)

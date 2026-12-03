@@ -98,10 +98,10 @@ class BookDownloadWorker internal constructor(
                         return Result.retry()
                     }
                     if (outcome.isAuthRejection) {
-                        dao.markBookDownloadFailed(next.bookId)
+                        dao.markBookDownloadFailed(next.bookId, outcome.failure)
                     } else {
                         // Only this file gives up; "Retry" later downloads exactly the missing ones.
-                        dao.markBookTrackFailed(next.bookId, next.trackIndex)
+                        dao.markBookTrackFailed(next.bookId, next.trackIndex, outcome.failure)
                         storage.deletePart(next.bookId, next.trackIndex)
                     }
                 }

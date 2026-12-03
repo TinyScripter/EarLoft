@@ -17,6 +17,7 @@ import de.kleinabersmart.earloft.core.download.DownloadOutcome
 import de.kleinabersmart.earloft.core.download.DownloadStorage
 import de.kleinabersmart.earloft.core.download.EpisodeStorage
 import de.kleinabersmart.earloft.core.model.BookKind
+import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.core.model.DownloadState
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.model.TrackDownload
@@ -146,7 +147,7 @@ class PhoneFileFetcherTest {
         val download = queuedSong()
         channel.answer = { _, _ -> FileReceive.Missing }
 
-        assertEquals(DownloadOutcome.Failed(PhoneFileFetcher.MISSING_ON_PHONE), fetcher.fetch(download))
+        assertEquals(DownloadOutcome.Failed(PhoneFileFetcher.MISSING_ON_PHONE, failure = DownloadFailure.NOT_FOUND), fetcher.fetch(download))
 
         assertEquals(DownloadState.FAILED, db.downloadDao().get(download.sourceUid)!!.state)
     }
@@ -263,7 +264,7 @@ class PhoneFileFetcherTest {
         val bookId = spoken(BookKind.BOOK)
         channel.answer = { _, _ -> FileReceive.Missing }
 
-        assertEquals(DownloadOutcome.Failed(PhoneFileFetcher.MISSING_ON_PHONE), fetcher.fetchBookTrack(db.bookDao().tracks(bookId).single()))
+        assertEquals(DownloadOutcome.Failed(PhoneFileFetcher.MISSING_ON_PHONE, failure = DownloadFailure.NOT_FOUND), fetcher.fetchBookTrack(db.bookDao().tracks(bookId).single()))
 
         assertEquals(TrackDownload.FAILED, trackState(bookId))
     }

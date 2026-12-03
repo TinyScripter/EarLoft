@@ -76,7 +76,7 @@ class DownloadWorker internal constructor(
                         downloadDao.requeue(next.sourceUid)
                         return Result.retry()
                     }
-                    downloadDao.markFailed(next.sourceUid)
+                    downloadDao.markFailed(next.sourceUid, outcome.failure)
                     // The other songs of this server would fail the same way (thousands of requests with "download everything"); new
                     // credentials in the server form re-enqueue them.
                     if (outcome.isAuthRejection) downloadDao.failQueuedOfSource(next.sourceUid.substringBefore(':'))

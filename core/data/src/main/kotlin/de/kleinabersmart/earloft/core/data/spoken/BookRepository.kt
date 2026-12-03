@@ -116,15 +116,22 @@ class BookRepository @Inject constructor(
     fun observeIdByRemote(serverId: String, remoteId: String): Flow<Long?> =
         dao.observeBookIdByRemote(serverId, remoteId).distinctUntilChanged()
 
-    /** Download state of all books; books without a loaded file list are missing (= [TrackDownload.NONE]). */
+    /**
+     * Download state of all books with the reason of failed files; books without a loaded file list are missing
+     * (= [TrackDownload.NONE]).
+     */
     fun downloads(): Flow<Map<Long, BookDownload>> =
-        dao.observeBookDownloads().map { rows -> rows.associate { it.bookId to it.toDownload() } }
+        combine(dao.observeBookDownloads(), dao.observeBookDownloadFailures()) { rows, failures ->
+            val reasons = failures.associate { it.bookId to it.failure }
+            rows.associate { row ->
+                val download = row.toDownload()
+                row.bookId to download.copy(failure = reasons[row.bookId].takeIf { download.state == TrackDownload.FAILED })
+            }
+        }
 
-    /** Download state of the book; [TrackDownload.NONE] without a loaded file list. */
+    /** Download state of the book with the reason of failed files; [TrackDownload.NONE] without a loaded file list. */
     fun download(bookId: Long): Flow<BookDownload> =
-        dao.observeBookDownloads().map { rows ->
-            rows.firstOrNull { it.bookId == bookId }?.toDownload() ?: BookDownload(TrackDownload.NONE, 0)
-        }.distinctUntilChanged()
+        downloads().map { it[bookId] ?: BookDownload(TrackDownload.NONE, 0) }.distinctUntilChanged()
 
     suspend fun progressNow(bookId: Long): BookProgress? = dao.progress(bookId)?.toModel()
 

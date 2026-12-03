@@ -22,6 +22,7 @@ import de.kleinabersmart.earloft.core.database.model.BookSearchRow
 import de.kleinabersmart.earloft.core.database.model.BookSeriesRow
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.ChapterSource
+import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import kotlinx.coroutines.flow.Flow
 
@@ -567,7 +568,8 @@ abstract class BookDao {
      * automation has already queued counts as manual from now on (`autoDownload = 0`) and may thus download over cellular.
      */
     @Query(
-        "UPDATE book_tracks SET downloadState = CASE WHEN downloadState = 'RUNNING' THEN 'RUNNING' ELSE 'QUEUED' END, autoDownload = 0 " +
+        "UPDATE book_tracks SET downloadState = CASE WHEN downloadState = 'RUNNING' THEN 'RUNNING' ELSE 'QUEUED' END, autoDownload = 0, " +
+            "downloadFailure = NULL " +
             "WHERE bookId = :bookId AND unavailableSince IS NULL " +
             "AND (downloadState IN ('NONE', 'FAILED', 'REMOVED') OR (downloadState IN ('QUEUED', 'RUNNING') AND autoDownload = 1))",
     )
@@ -646,20 +648,32 @@ abstract class BookDao {
 
     /**
      * All still-waiting files of the book fail with: rejected login (doesn't change by waiting), on the
-     * watch a file that is also missing on the phone.
+     * watch a file that is also missing on the phone. [failure] is shown with the error.
      */
     @Query(
-        "UPDATE book_tracks SET downloadState = 'FAILED', filePath = NULL, fileSize = 0 " +
+        "UPDATE book_tracks SET downloadState = 'FAILED', filePath = NULL, fileSize = 0, downloadFailure = :failure " +
             "WHERE bookId = :bookId AND downloadState IN ('QUEUED', 'RUNNING')",
     )
-    abstract suspend fun markBookDownloadFailed(bookId: Long)
+    abstract suspend fun markBookDownloadFailed(bookId: Long, failure: DownloadFailure)
 
     /** Only this file fails; the others keep downloading, and the book is then partially downloaded. */
     @Query(
-        "UPDATE book_tracks SET downloadState = 'FAILED', filePath = NULL, fileSize = 0 " +
+        "UPDATE book_tracks SET downloadState = 'FAILED', filePath = NULL, fileSize = 0, downloadFailure = :failure " +
             "WHERE bookId = :bookId AND trackIndex = :trackIndex AND downloadState IN ('QUEUED', 'RUNNING')",
     )
-    abstract suspend fun markBookTrackFailed(bookId: Long, trackIndex: Int)
+    abstract suspend fun markBookTrackFailed(bookId: Long, trackIndex: Int, failure: DownloadFailure)
+
+    /**
+     * Why files of books failed: per book the reason of its first failed file with a known reason (failed before v48: unknown,
+     * missing). Episodes go through [PodcastDao.observeDownloadFailure].
+     */
+    @Query(
+        "SELECT t.bookId AS bookId, t.downloadFailure AS failure FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +
+            "WHERE b.kind = 'BOOK' AND t.downloadState = 'FAILED' AND t.downloadFailure IS NOT NULL " +
+            "AND t.trackIndex = (SELECT MIN(f.trackIndex) FROM book_tracks f WHERE f.bookId = t.bookId " +
+            "AND f.downloadState = 'FAILED' AND f.downloadFailure IS NOT NULL)",
+    )
+    abstract fun observeBookDownloadFailures(): Flow<List<BookDownloadFailureRow>>
 
     /**
      * Watch: the storage ran full while this file (of a book or an episode) was arriving. Back to "never downloaded", so the
@@ -672,12 +686,12 @@ abstract class BookDao {
     abstract suspend fun unqueueTrack(bookId: Long, trackIndex: Int)
 
     /** Watch, "Retry": releases failed files of books and episodes for downloading again. @return count. */
-    @Query("UPDATE book_tracks SET downloadState = 'NONE' WHERE downloadState = 'FAILED'")
+    @Query("UPDATE book_tracks SET downloadState = 'NONE', downloadFailure = NULL WHERE downloadState = 'FAILED'")
     abstract suspend fun resetFailedDownloads(): Int
 
     /** `0` if the entry has been removed or reset in the meantime. */
     @Query(
-        "UPDATE book_tracks SET downloadState = 'DONE', filePath = :path, fileSize = :size " +
+        "UPDATE book_tracks SET downloadState = 'DONE', filePath = :path, fileSize = :size, downloadFailure = NULL " +
             "WHERE bookId = :bookId AND trackIndex = :trackIndex AND downloadState = 'RUNNING'",
     )
     abstract suspend fun markBookTrackDone(bookId: Long, trackIndex: Int, path: String, size: Long): Int
@@ -686,7 +700,10 @@ abstract class BookDao {
     @Query("SELECT filePath FROM book_tracks WHERE bookId = :bookId AND trackIndex != :trackIndex AND filePath IS NOT NULL")
     abstract suspend fun otherTrackFiles(bookId: Long, trackIndex: Int): List<String>
 
-    @Query("UPDATE book_tracks SET downloadState = 'REMOVED', filePath = NULL, fileSize = 0 WHERE bookId = :bookId AND downloadState != 'NONE'")
+    @Query(
+        "UPDATE book_tracks SET downloadState = 'REMOVED', filePath = NULL, fileSize = 0, downloadFailure = NULL " +
+            "WHERE bookId = :bookId AND downloadState != 'NONE'",
+    )
     abstract suspend fun markBookDownloadRemoved(bookId: Long)
 
     /** Waiting and running files of all books (watch storage planning). */
@@ -749,6 +766,9 @@ data class BookDownloadRow(
     val bytes: Long,
     val onlyHere: Int = 0,
 )
+
+/** Why files of the book failed ([BookDao.observeBookDownloadFailures]). */
+data class BookDownloadFailureRow(val bookId: Long, val failure: DownloadFailure)
 
 /** A book with the key that stays the same on a new device (review K9). */
 data class BookRef(val bookId: Long, val serverId: String, val remoteId: String)

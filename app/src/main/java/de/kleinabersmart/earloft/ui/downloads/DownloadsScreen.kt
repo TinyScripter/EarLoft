@@ -61,6 +61,8 @@ import de.kleinabersmart.earloft.core.data.podcast.FeedDownload
 import androidx.compose.ui.graphics.Color
 import de.kleinabersmart.earloft.ui.spoken.BookArt
 import de.kleinabersmart.earloft.ui.spoken.isGoneFromArdSounds
+import de.kleinabersmart.earloft.ui.spoken.label
+import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.ui.spoken.PodcastArt
 import de.kleinabersmart.earloft.ui.spoken.transferText
 import de.kleinabersmart.earloft.ui.components.EmptyHint
@@ -167,7 +169,7 @@ private fun DownloadsContent(
                     group("status") {
                         if (state.storageShort) row("no-room") { NoRoomRow() }
                         if (overview.pendingSongs > 0) row("pending") { PendingRow(overview) }
-                        if (overview.failedSongs > 0) row("failed") { FailedRow(overview.failedSongs, onRetryFailed) }
+                        if (overview.failedSongs > 0) row("failed") { FailedRow(overview.failedSongs, overview.failure, onRetryFailed) }
                     }
                     if (state.albums.isNotEmpty()) {
                         item(key = "albums-header") {
@@ -351,9 +353,11 @@ private fun NoRoomRow() {
 }
 
 @Composable
-private fun FailedRow(count: Int, onRetry: () -> Unit) {
+private fun FailedRow(count: Int, failure: DownloadFailure?, onRetry: () -> Unit) {
     ListItem(
         headlineContent = { Text(pluralStringResource(R.plurals.download_album_failed, count, count)) },
+        // Tells whether "Retry" can help: a file that is gone stays gone, a server that was down may be back.
+        supportingContent = failure?.let { { Text(stringResource(it.label), color = MaterialTheme.colorScheme.error) } },
         leadingContent = {
             Icon(painterResource(DesignR.drawable.ic_error), contentDescription = null, tint = MaterialTheme.colorScheme.error)
         },
@@ -463,15 +467,27 @@ private fun DownloadedBookRow(item: DownloadedBook, transfer: BookTransfer?, onC
                 Text(item.book.authorLine, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 when (state) {
                     TrackDownload.DONE -> Text(formatBytes(item.download.bytes), style = MaterialTheme.typography.bodySmall)
-                    TrackDownload.FAILED -> Text(
-                        if (item.download.partial) {
-                            pluralStringResource(R.plurals.book_download_partial, item.download.totalFiles, item.download.doneFiles, item.download.totalFiles)
-                        } else {
-                            stringResource(R.string.book_download_failed)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
+                    TrackDownload.FAILED -> {
+                        val failure = item.download.failure
+                        Text(
+                            when {
+                                item.download.partial -> pluralStringResource(
+                                    R.plurals.book_download_partial,
+                                    item.download.totalFiles,
+                                    item.download.doneFiles,
+                                    item.download.totalFiles,
+                                )
+                                failure != null -> stringResource(R.string.download_failed_because, stringResource(failure.label))
+                                else -> stringResource(R.string.book_download_failed)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                        // Tells whether "Retry" can help, as on the book page.
+                        if (item.download.partial && failure != null) {
+                            Text(stringResource(failure.label), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        }
+                    }
                     else -> Text(transferText(transfer), style = MaterialTheme.typography.bodySmall)
                 }
             }

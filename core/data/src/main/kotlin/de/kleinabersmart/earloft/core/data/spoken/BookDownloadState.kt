@@ -7,7 +7,7 @@ import de.kleinabersmart.earloft.core.model.TrackDownload
 /**
  * Download state of a book with the size of the fully downloaded files. [doneFiles] of [totalFiles] are downloaded; with
  * [TrackDownload.FAILED] and finished files the book is [partial] – the finished ones play from the device, the rest streams.
- * [failure]: why it failed (episodes), if known. [onlyHereFiles]: downloaded files their source no longer has; deleted, they
+ * [failure]: why it failed (for a book, the reason of most of its failed files), if known. [onlyHereFiles]: downloaded files their source no longer has; deleted, they
  * can't be played again.
  */
 data class BookDownload(

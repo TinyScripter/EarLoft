@@ -113,6 +113,8 @@ data class DownloadOverview(
     val freeBytes: Long,
     /** Progress of the currently running download (0..1), otherwise `null`. */
     val currentProgress: Float?,
+    /** Why most of the [failedSongs] failed, as far as known (songs that failed before the reason was stored don't count). */
+    val failure: DownloadFailure? = null,
 ) {
     companion object {
         val EMPTY = DownloadOverview(0, 0, 0, 0, 0, null)
