@@ -345,10 +345,17 @@ data class PodcastFeed(
     val isPaused: Boolean get() = !keepUpdated && !isLocal
 
     /**
-     * If the sync has been failing for [FEED_PROBLEM_AFTER] attempts, the app shows it (concept 12.10). Not for a paused
-     * subscription: nothing syncs it on its own, so an old streak would stay forever.
+     * Synced along with the others: kept up to date, or paused but never synced yet (restored or imported, as
+     * `PodcastRepository` does), so that it gets its episodes once.
      */
-    val hasProblem: Boolean get() = !isPaused && failedRefreshes >= FEED_PROBLEM_AFTER
+    val syncsWithOthers: Boolean get() = !isLocal && (keepUpdated || lastRefreshAt == 0L)
+
+    /**
+     * If the sync has been failing for [FEED_PROBLEM_AFTER] attempts, the app shows it (concept 12.10). Not for a paused
+     * subscription: nothing syncs it on its own, so an old streak would stay forever. A paused one that never got its first
+     * sync does show it (e.g. a restored protected feed without its login, review4 rest, A3).
+     */
+    val hasProblem: Boolean get() = syncsWithOthers && failedRefreshes >= FEED_PROBLEM_AFTER
 }
 
 /** From this many consecutive failed syncs on, a subscription counts as broken; a single failure is normal. */

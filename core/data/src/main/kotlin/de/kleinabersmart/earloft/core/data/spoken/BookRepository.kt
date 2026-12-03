@@ -28,16 +28,16 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Read access to books, chapters and progress for the UI and the player (concept 12). */
+/** Access to books, chapters and progress for the UI and the player (concept 12). */
 @Singleton
 class BookRepository @Inject constructor(
     private val dao: BookDao,
     private val syncer: BookSyncer,
 ) {
-    /** All books alphabetically, each with its progress. */
     /** Whether [books] has anything; changes only when that changes. */
     fun hasBooks(): Flow<Boolean> = dao.observeHasBooks().distinctUntilChanged()
 
+    /** All books (no episodes) of the shown libraries, alphabetically, each with its progress. */
     fun books(): Flow<List<BookWithProgress>> =
         combine(dao.observeBooks(), dao.observeAllProgress()) { books, progress ->
             val byBook = progress.associateBy { it.bookId }
@@ -45,8 +45,9 @@ class BookRepository @Inject constructor(
         }
 
     /**
-     * Started, not yet finished books, most recently started or played first. A book counts from the start, even
-     * at position 0 (see [touchProgress]); removed ones ([BookProgressEntity.hidden]) are missing until they play again.
+     * Started, not yet finished books: those in [startOrder] first, in that order, then by their last change; at most [limit].
+     * A book counts from the start, even at position 0 (see [touchProgress]); removed ones ([BookProgressEntity.hidden]) are
+     * missing until they play again.
      */
     fun continueListening(limit: Int = 12, startOrder: Flow<List<Long>> = flowOf(emptyList())): Flow<List<BookWithProgress>> =
         combine(dao.observeBooks(), dao.observeAllProgress(), startOrder) { books, progress, order ->
@@ -72,8 +73,9 @@ class BookRepository @Inject constructor(
         }
 
     /**
-     * The book is started: it immediately appears at the very front of "Continue listening". Position, speed and effects stay
-     * as they are after reconciling with the server; the timestamp is set to now.
+     * The book is started: it immediately appears at the very front of "Continue listening". The position becomes
+     * [startPositionMs] (the start after reconciling with the server), finished and hidden are cleared, the timestamp is set to
+     * now; speed and effects stay. Creates the row if there is none yet.
      */
     suspend fun touchProgress(bookId: Long, startPositionMs: Long, durationMs: Long) {
         val old = dao.progress(bookId)
