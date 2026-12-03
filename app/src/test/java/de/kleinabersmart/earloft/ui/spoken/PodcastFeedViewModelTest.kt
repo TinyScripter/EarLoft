@@ -21,14 +21,12 @@ import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.testing.MainDispatcherRule
 import de.kleinabersmart.earloft.testing.awaitReal
-import de.kleinabersmart.earloft.ui.valueOrNull
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -95,17 +93,17 @@ class PodcastFeedViewModelTest {
     fun `deleting played downloads is offered only when a played episode is downloaded`() = runTest {
         // review5 P48: any finished download showed it, and confirming deleted nothing.
         podcastDao.upsertFeed(PodcastFeedEntity(feedId = FEED, url = "https://example.org/feed.xml", title = "Podcast"))
-        val downloadedUnheard = episode("downloaded", downloaded = true, heard = false)
+        val downloaded = episode("downloaded", downloaded = true, heard = true)
         episode("heard", downloaded = false, heard = true)
         backgroundScope.launch { viewModel.hasHeardDownloads.collect {} }
-        backgroundScope.launch { viewModel.episodes.collect {} }
-        backgroundScope.launch { viewModel.downloadStates.collect {} }
-        awaitReal { viewModel.downloadStates.first { it[downloadedUnheard] == TrackDownload.DONE } }
-        awaitReal { viewModel.episodes.first { it.valueOrNull?.size == 2 } }
+        // First computed as true, so the check below can't pass on the initial false of the state.
+        awaitReal { viewModel.hasHeardDownloads.first { it } }
 
-        assertFalse(viewModel.hasHeardDownloads.value)
+        // The downloaded episode isn't played any more, only one that isn't downloaded.
+        bookDao.upsertProgress(BookProgressEntity(downloaded, positionMs = 0, durationMs = 60_000, finished = false, updatedAt = 2))
+        awaitReal { viewModel.hasHeardDownloads.first { !it } }
 
-        bookDao.upsertProgress(BookProgressEntity(downloadedUnheard, positionMs = 60_000, durationMs = 60_000, finished = true, updatedAt = 2))
+        bookDao.upsertProgress(BookProgressEntity(downloaded, positionMs = 60_000, durationMs = 60_000, finished = true, updatedAt = 3))
         awaitReal { viewModel.hasHeardDownloads.first { it } }
     }
 
