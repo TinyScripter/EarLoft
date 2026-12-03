@@ -41,6 +41,7 @@ class PodcastPodroll internal constructor(
     private val indexEnabled: suspend () -> Boolean,
     /** The podcast with a `podcast:guid` from Podcast Index; `null` if unknown, [IOException] if not reachable. */
     private val byGuid: suspend (String) -> DirectoryPodcast?,
+    private val now: () -> Long = System::currentTimeMillis,
 ) {
     @Inject constructor(dao: PodcastDao, feeds: PodcastFeedApi, directory: PodcastDirectoryApi, directorySearch: PodcastDirectorySearch) :
         this(
@@ -77,10 +78,12 @@ class PodcastPodroll internal constructor(
     /**
      * Looks up the entries of [feedId] not resolved yet, at most [PARALLEL] at once. An entry that couldn't be looked up now
      * (offline, or only a `podcast:guid` with Podcast Index off) is tried again the next time; one the index or the feed's host
-     * doesn't know is remembered as such.
+     * doesn't know is remembered as such and tried again after [RETRY_NOT_FOUND_MS]: a 403 from a bot check or a sign-in page of a
+     * hotel network looks the same as a feed that is gone, and hid the recommendation for good (review6 9.19 recheck).
      */
     suspend fun resolve(feedId: String) = locks.getOrPut(feedId) { Mutex() }.withLock {
-        val open = dao.podroll(feedId).filter { it.resolvedAt == 0L }
+        val now = now()
+        val open = dao.podroll(feedId).filter { it.resolvedAt == 0L || (it.url == null && now - it.resolvedAt >= RETRY_NOT_FOUND_MS) }
         if (open.isEmpty()) return@withLock
         val byIndex = indexEnabled()
         val limit = Semaphore(PARALLEL)
@@ -91,7 +94,7 @@ class PodcastPodroll internal constructor(
                     dao.setPodrollResolved(
                         feedId, row.position, row.feedGuid, row.feedUrl,
                         found.hit?.title, found.hit?.author, found.hit?.imageUrl, found.hit?.feedUrl, found.hit?.podcastGuid,
-                        System.currentTimeMillis(),
+                        now,
                     )
                 }
             }
@@ -150,6 +153,9 @@ class PodcastPodroll internal constructor(
     private companion object {
         const val TAG = "PodcastPodroll"
         const val PARALLEL = 4
+
+        /** How long an entry that wasn't found stays hidden before it is looked up again. */
+        const val RETRY_NOT_FOUND_MS = 7 * 24 * 60 * 60 * 1000L
 
         /** Answers after which a recommended feed is not loaded again. */
         val FINAL_STATUS = setOf(401, 403, 404, 410)

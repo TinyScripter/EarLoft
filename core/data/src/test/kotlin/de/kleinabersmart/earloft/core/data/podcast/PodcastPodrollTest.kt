@@ -38,6 +38,7 @@ class PodcastPodrollTest {
     private val requested = mutableListOf<String>()
 
     private var indexOn = false
+    private var now = 1_000_000_000_000L
     private val index = mutableMapOf<String, DirectoryPodcast>()
     private val asked = mutableListOf<String>()
 
@@ -69,6 +70,7 @@ class PodcastPodrollTest {
                 synchronized(asked) { asked += guid }
                 index[guid]
             },
+            now = { now },
         )
     }
 
@@ -182,6 +184,25 @@ class PodcastPodrollTest {
     }
 
     @Test
+    fun `an entry not found is looked up again after a week`() = runTest {
+        store(null to "https://private.example/feed")
+        // A bot check or a sign-in page answers for a while.
+        forbidden += "https://private.example/feed"
+        podroll.resolve(FEED)
+        forbidden.clear()
+        served["https://private.example/feed"] = feed("Back")
+
+        now += 6 * DAY
+        requested.clear()
+        podroll.resolve(FEED)
+        assertEquals(emptyList<String>(), requested)
+
+        now += DAY
+        podroll.resolve(FEED)
+        assertEquals(listOf("Back"), podroll.recommendations(FEED).first().map { it.title })
+    }
+
+    @Test
     fun `a lookup for a list that changed meanwhile is dropped`() = runTest {
         store(null to "https://a.example/feed")
         served["https://a.example/feed"] = feed("Old")
@@ -195,5 +216,6 @@ class PodcastPodrollTest {
 
     private companion object {
         const val FEED = "feed"
+        const val DAY = 24 * 60 * 60 * 1000L
     }
 }
