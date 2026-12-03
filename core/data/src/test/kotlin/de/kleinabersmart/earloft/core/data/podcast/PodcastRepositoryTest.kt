@@ -251,7 +251,7 @@ class PodcastRepositoryTest {
         // Nothing is looked up during the sync.
         assertEquals(listOf("https://example.com/feed.xml"), requested)
 
-        dao.setPodrollResolved(feedId, 0, null, "https://a.example/feed", "A", null, null, "https://a.example/feed", 5)
+        dao.setPodrollResolved(feedId, 0, null, "https://a.example/feed", "A", null, null, "https://a.example/feed", null, 5)
         repository.refresh(feedId)
         assertEquals(listOf(5L, 0L), dao.podroll(feedId).map { it.resolvedAt })
 

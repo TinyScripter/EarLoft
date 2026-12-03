@@ -668,6 +668,30 @@ class MigrationTest {
     }
 
     @Test
+    fun `v54 to v55 looks up again the recommendations found only by their address`() {
+        helper.createDatabase(DB_NAME, 54).use { db ->
+            db.execSQL(
+                "INSERT INTO podcast_podroll (feedId, position, feedGuid, feedUrl, title, url, resolvedAt) VALUES " +
+                    "('f', 0, NULL, 'https://a.example/feed', 'A', 'https://a.example/feed', 5), " +
+                    "('f', 1, 'g', 'https://b.example/feed', 'B', 'https://b.example/feed', 5), " +
+                    "('f', 2, NULL, 'https://gone.example/feed', NULL, NULL, 5)",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 55, true).use { db ->
+            db.query("SELECT position, resolvedAt, title, urlGuid FROM podcast_podroll ORDER BY position").use { cursor ->
+                val rows = buildList {
+                    while (cursor.moveToNext()) add(Triple(cursor.getInt(0), cursor.getLong(1), cursor.getString(2)))
+                    cursor.moveToFirst()
+                    assertTrue(cursor.isNull(3))
+                }
+                // Only the found entry without an id is looked up again; one that was not found stays so.
+                assertEquals(listOf(Triple(0, 0L, "A"), Triple(1, 5L, "B"), Triple(2, 5L, null)), rows)
+            }
+        }
+    }
+
+    @Test
     fun `v44 to v45 keeps the one genre of each song and has the servers synced again`() {
         helper.createDatabase(DB_NAME, 44).use { db ->
             db.execSQL(

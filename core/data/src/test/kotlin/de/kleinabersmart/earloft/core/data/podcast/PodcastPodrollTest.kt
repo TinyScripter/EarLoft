@@ -77,10 +77,11 @@ class PodcastPodrollTest {
         db.close()
     }
 
-    private fun feed(title: String, author: String = "", image: String? = null) = """
-        <rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
+    private fun feed(title: String, author: String = "", image: String? = null, guid: String? = null) = """
+        <rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0"><channel>
           <title>$title</title><itunes:author>$author</itunes:author>
           ${image?.let { "<itunes:image href=\"$it\"/>" }.orEmpty()}
+          ${guid?.let { "<podcast:guid>$it</podcast:guid>" }.orEmpty()}
         </channel></rss>
     """.trimIndent()
 
@@ -169,13 +170,25 @@ class PodcastPodrollTest {
     }
 
     @Test
+    fun `an entry named only by its address carries the id its feed declares`() = runTest {
+        store(null to "https://a.example/feed", "g-old" to "https://b.example/feed")
+        served["https://a.example/feed"] = feed("Ay", guid = "g-a")
+        served["https://b.example/feed"] = feed("Bee", guid = "g-b")
+
+        podroll.resolve(FEED)
+
+        // The id marks the entry as subscribed when the subscription uses another address (review6 9.19 R10).
+        assertEquals(listOf("g-a", "g-b"), podroll.recommendations(FEED).first().map { it.podcastGuid })
+    }
+
+    @Test
     fun `a lookup for a list that changed meanwhile is dropped`() = runTest {
         store(null to "https://a.example/feed")
         served["https://a.example/feed"] = feed("Old")
         val old = db.podcastDao().podroll(FEED).single()
         db.podcastDao().replacePodroll(FEED, listOf(PodrollEntity(FEED, 0, null, "https://new.example/feed")))
 
-        db.podcastDao().setPodrollResolved(FEED, 0, old.feedGuid, old.feedUrl, "Old", null, null, "https://a.example/feed", 1)
+        db.podcastDao().setPodrollResolved(FEED, 0, old.feedGuid, old.feedUrl, "Old", null, null, "https://a.example/feed", null, 1)
 
         assertEquals(0L, db.podcastDao().podroll(FEED).single().resolvedAt)
     }

@@ -67,7 +67,8 @@ class PodcastPodroll internal constructor(
                     feedUrl = url,
                     imageUrl = row.imageUrl,
                     directories = emptySet(),
-                    podcastGuid = row.feedGuid,
+                    // The feed's own id first: the podroll may name none, or an outdated one (review6 9.19 R10).
+                    podcastGuid = row.urlGuid ?: row.feedGuid,
                 )
             }
         }
@@ -89,7 +90,8 @@ class PodcastPodroll internal constructor(
                     val found = limit.withPermit { lookUp(row, byIndex) } ?: return@launch
                     dao.setPodrollResolved(
                         feedId, row.position, row.feedGuid, row.feedUrl,
-                        found.hit?.title, found.hit?.author, found.hit?.imageUrl, found.hit?.feedUrl, System.currentTimeMillis(),
+                        found.hit?.title, found.hit?.author, found.hit?.imageUrl, found.hit?.feedUrl, found.hit?.podcastGuid,
+                        System.currentTimeMillis(),
                     )
                 }
             }

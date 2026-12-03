@@ -109,7 +109,7 @@ import java.io.File
         SyncRecordEntity::class,
         SyncCursorEntity::class,
     ],
-    version = 54,
+    version = 55,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = EarLoftDatabase.AddSearchIndex::class),
@@ -165,6 +165,7 @@ import java.io.File
         AutoMigration(from = 51, to = 52),
         AutoMigration(from = 52, to = 53),
         AutoMigration(from = 53, to = 54, spec = EarLoftDatabase.ReadPodroll::class),
+        AutoMigration(from = 54, to = 55, spec = EarLoftDatabase.ResolvePodrollGuids::class),
     ],
 )
 abstract class EarLoftDatabase : RoomDatabase() {
@@ -256,6 +257,16 @@ abstract class EarLoftDatabase : RoomDatabase() {
     class ReadPodroll : AutoMigrationSpec {
         override fun onPostMigrate(db: SupportSQLiteDatabase) {
             db.execSQL("UPDATE podcast_feeds SET etag = NULL, lastModified = NULL")
+        }
+    }
+
+    /**
+     * v54 → v55: the `podcast:guid` of a resolved recommendation (review6 9.19 R10). Entries found by their address alone are
+     * looked up again the next time their info page is opened, so a subscription under another address gets its check mark.
+     */
+    class ResolvePodrollGuids : AutoMigrationSpec {
+        override fun onPostMigrate(db: SupportSQLiteDatabase) {
+            db.execSQL("UPDATE podcast_podroll SET resolvedAt = 0 WHERE feedGuid IS NULL AND url IS NOT NULL")
         }
     }
 

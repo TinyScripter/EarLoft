@@ -263,7 +263,8 @@ abstract class PodcastDao {
      * that was resolved – a sync in between may have replaced the list.
      */
     @Query(
-        "UPDATE podcast_podroll SET title = :title, author = :author, imageUrl = :imageUrl, url = :url, resolvedAt = :resolvedAt " +
+        "UPDATE podcast_podroll SET title = :title, author = :author, imageUrl = :imageUrl, url = :url, urlGuid = :urlGuid, " +
+            "resolvedAt = :resolvedAt " +
             "WHERE feedId = :feedId AND position = :position AND feedGuid IS :feedGuid AND feedUrl IS :feedUrl",
     )
     abstract suspend fun setPodrollResolved(
@@ -275,6 +276,7 @@ abstract class PodcastDao {
         author: String?,
         imageUrl: String?,
         url: String?,
+        urlGuid: String?,
         resolvedAt: Long,
     )
 

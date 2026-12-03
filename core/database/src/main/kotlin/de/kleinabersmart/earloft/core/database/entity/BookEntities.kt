@@ -138,7 +138,8 @@ data class PodcastFeedEntity(
 /**
  * A recommendation of the podcaster (`podcast:podroll`, v54, concept 12.10) at [position] in the feed: its [feedGuid] and/or
  * [feedUrl] as the feed names them. Written by the sync only when the list changes; resolved only when the info page is
- * looked at ([resolvedAt] > 0): [url] is then the address to subscribe to, `null` if nothing was found. No foreign key: the
+ * looked at ([resolvedAt] > 0): [url] is then the address to subscribe to, `null` if nothing was found, and [urlGuid] the
+ * `podcast:guid` found there (v55), which marks the entry as subscribed even under another address. No foreign key: the
  * feed row is written with `REPLACE`, which would delete the list every time; `PodcastDao.deleteFeed` removes it. Not in
  * `user.db` or the backup – it comes with the feed.
  */
@@ -153,6 +154,7 @@ data class PodrollEntity(
     val imageUrl: String? = null,
     val url: String? = null,
     @ColumnInfo(defaultValue = "0") val resolvedAt: Long = 0,
+    val urlGuid: String? = null,
 )
 
 @Entity(
