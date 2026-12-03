@@ -10,7 +10,6 @@ import android.os.Build
 import android.view.KeyEvent
 import androidx.annotation.OptIn
 import androidx.media3.common.C
-import androidx.media3.common.DeviceInfo
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -117,6 +116,9 @@ internal class LibrarySessionCallback(
     /** Waits until the service has restored the last queue ([PlaybackService.restoreQueue]). */
     private val awaitRestore: suspend () -> Unit = {},
 ) : MediaLibrarySession.Callback {
+
+    /** Every new queue goes through [SessionQueues.windowed]; while casting it saves a music queue right away. */
+    private val queues = SessionQueues(queuePersistence, playerFactory, scope)
 
     /**
      * Must complete immediately: for old `MediaBrowser`s (Android Auto, system) Media3 answers `onGetRoot` on the
@@ -408,41 +410,8 @@ internal class LibrarySessionCallback(
         return windowed(player, resolved.map { it.second }, start.index, start.positionMs, player.shuffleModeEnabled)
     }
 
-    /**
-     * A music queue set while casting is saved in list order right away: the player only holds a window of it and isn't saved
-     * while casting ([QueuePersistence.saveRemoteQueue]). Books and episodes keep their progress elsewhere.
-     */
-    private fun saveCastQueue(items: List<MediaItem>, startIndex: Int, startPositionMs: Long) {
-        val songIds = items.map { it.songId ?: return }
-        if (songIds.isEmpty()) return
-        val position = if (startPositionMs == C.TIME_UNSET) 0L else startPositionMs
-        queuePersistence.saveRemoteQueue(songIds, startIndex.coerceIn(0, songIds.lastIndex), position, scope)
-    }
-
-    /**
-     * A new queue for [player]: if it is longer than the player allows (cast: 50 titles, one message to the receiver), a window
-     * containing the start title ([queueWindow]); the factory hands over the rest later ([SessionPlayerFactory.onQueueReplaced]).
-     * Every new queue goes through here: a book with 120 files or a restored music queue in one message would be discarded by
-     * the receiver (review4 T11). With [shuffle] the cast receiver gets the queue already shuffled, also a short one: it knows no
-     * shuffle and played a resumed queue (headphones, car, voice) in list order (review5 C3).
-     */
-    private fun windowed(
-        player: Player,
-        items: List<MediaItem>,
-        startIndex: Int,
-        startPositionMs: Long,
-        shuffle: Boolean,
-    ): MediaItemsWithStartPosition {
-        val forwardOnly = player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE
-        if (forwardOnly) saveCastQueue(items, startIndex, startPositionMs)
-        val window = sessionWindow(items, startIndex, maxQueueSize(player), shuffle, forwardOnly)
-        if (window == null) {
-            playerFactory?.onQueueReplaced(emptyList(), emptyList())
-            return MediaItemsWithStartPosition(items, startIndex, startPositionMs)
-        }
-        playerFactory?.onQueueReplaced(window.before, window.after)
-        return MediaItemsWithStartPosition(window.items, window.startIndex, startPositionMs)
-    }
+    private fun windowed(player: Player, items: List<MediaItem>, startIndex: Int, startPositionMs: Long, shuffle: Boolean) =
+        queues.windowed(player, items, startIndex, startPositionMs, shuffle)
 
     /**
      * A single song from a list (Android Auto only sends the media ID) becomes the whole list with this
@@ -515,8 +484,6 @@ internal class LibrarySessionCallback(
         player.setPlaybackSpeed(prepared.speed)
         return windowed(player, prepared.toMediaItems(), start.trackIndex, start.offsetMs, shuffle = false)
     }
-
-    private fun maxQueueSize(player: Player): Int = playerFactory?.maxQueueSize(player) ?: Int.MAX_VALUE
 
     /** Rebuilt items along with their position in [mediaItems]; unknown and unplayable songs are missing. */
     private suspend fun resolve(player: Player, mediaItems: List<MediaItem>): List<Pair<Int, MediaItem>> {
