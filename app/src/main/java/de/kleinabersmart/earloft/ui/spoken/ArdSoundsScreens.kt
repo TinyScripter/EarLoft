@@ -39,6 +39,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -94,20 +95,8 @@ fun ArdSoundsScreen(
     val library by viewModel.library.collectAsStateWithLifecycle()
     val subscribed by viewModel.subscribed.collectAsStateWithLifecycle()
     val subscriptions by viewModel.subscriptions.collectAsStateWithLifecycle()
-    // By its show, saveable: the question used to go away when the screen was rotated (review5 P51).
-    var unsubscribingId by rememberSaveable { mutableStateOf<String?>(null) }
-    val unsubscribing = unsubscribingId?.let { id -> subscriptions.firstOrNull { it.showId == id } }
-    // Ended elsewhere while the question was open: forget it, or it would come back with a new subscription to the show. Only once
-    // the subscription was seen: right after a rotation the list may still be loading (review5 8.12).
-    var unsubscribingSeen by remember { mutableStateOf(false) }
-    LaunchedEffect(unsubscribing != null) {
-        if (unsubscribing != null) {
-            unsubscribingSeen = true
-        } else if (unsubscribingSeen) {
-            unsubscribingSeen = false
-            unsubscribingId = null
-        }
-    }
+    val question = rememberUnsubscribeQuestion(subscriptions)
+    val unsubscribing = question.subscription
     val category by viewModel.category.collectAsStateWithLifecycle()
     val shows by viewModel.shows.collectAsStateWithLifecycle()
     val search by viewModel.search.collectAsStateWithLifecycle()
@@ -126,16 +115,16 @@ fun ArdSoundsScreen(
 
     unsubscribing?.let { subscription ->
         AlertDialog(
-            onDismissRequest = { unsubscribingId = null },
+            onDismissRequest = question::close,
             title = { Text(stringResource(R.string.ard_books_unsubscribe)) },
             text = { Text(stringResource(R.string.ard_books_unsubscribe_confirm, subscription.title)) },
             confirmButton = {
                 DestructiveTextButton(onClick = {
                     viewModel.unsubscribe(subscription.showId)
-                    unsubscribingId = null
+                    question.close()
                 }) { Text(stringResource(R.string.ard_books_unsubscribe)) }
             },
-            dismissButton = { TextButton(onClick = { unsubscribingId = null }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { TextButton(onClick = question::close) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 
@@ -192,7 +181,7 @@ fun ArdSoundsScreen(
                                 Icon(painterResource(DesignR.drawable.ic_notifications), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             },
                             trailingContent = {
-                                IconButton(onClick = { unsubscribingId = subscription.showId }) {
+                                IconButton(onClick = { question.ask(subscription.showId) }) {
                                     Icon(painterResource(DesignR.drawable.ic_close), contentDescription = stringResource(R.string.ard_books_unsubscribe))
                                 }
                             },
@@ -232,6 +221,38 @@ fun ArdSoundsScreen(
 }
 
 private const val CategoriesKey = "categories"
+
+/** The question "End ARD subscription?" in "My series"; [subscription] the one asked about, `null` if none. */
+internal class UnsubscribeQuestion(private val showId: MutableState<String?>, val subscription: ArdSubscription?) {
+    fun ask(showId: String) {
+        this.showId.value = showId
+    }
+
+    fun close() {
+        showId.value = null
+    }
+}
+
+/**
+ * The question by its show, saveable: it used to go away when the screen was rotated (review5 P51). Ended elsewhere while the question
+ * was open: forgotten, or it would come back with a new subscription to the show. Only once the subscription was seen: right after a
+ * rotation the list may still be loading (review5 8.12).
+ */
+@Composable
+internal fun rememberUnsubscribeQuestion(subscriptions: List<ArdSubscription>): UnsubscribeQuestion {
+    val showId = rememberSaveable { mutableStateOf<String?>(null) }
+    val asked = showId.value?.let { id -> subscriptions.firstOrNull { it.showId == id } }
+    var seen by remember { mutableStateOf(false) }
+    LaunchedEffect(asked != null) {
+        if (asked != null) {
+            seen = true
+        } else if (seen) {
+            seen = false
+            showId.value = null
+        }
+    }
+    return UnsubscribeQuestion(showId, asked)
+}
 
 /**
  * After a category change the list starts again directly below the chips if it was already scrolled past them;
