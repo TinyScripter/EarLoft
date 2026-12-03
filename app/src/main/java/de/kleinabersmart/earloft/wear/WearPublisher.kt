@@ -50,8 +50,8 @@ import javax.inject.Singleton
  * DataItems only live locally with Play services.
  */
 @Singleton
-class WearPublisher @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+class WearPublisher internal constructor(
+    private val context: Context,
     private val dataClient: DataClient,
     private val selections: WearSelectionRepository,
     private val packets: WatchPackets,
@@ -61,8 +61,32 @@ class WearPublisher @Inject constructor(
     private val watchSpoken: WatchSpoken,
     private val audiobookshelf: AudiobookshelfServers,
     private val spokenSettings: SpokenSettings,
-    private val userDataBackup: UserDataBackup,
+    /** [UserDataBackup.awaitRestore]. */
+    private val awaitRestore: suspend () -> Unit,
+    /** [UserDataBackup.holdsWatch]. */
+    private val holdsWatch: Flow<Boolean>,
+    /** [UserDataBackup.databaseId]. */
+    private val databaseId: suspend () -> String?,
 ) {
+    @Inject constructor(
+        @ApplicationContext context: Context,
+        dataClient: DataClient,
+        selections: WearSelectionRepository,
+        packets: WatchPackets,
+        servers: WearServerMirror,
+        watchSettings: WatchSettingsRepository,
+        replayGainSettings: ReplayGainSettings,
+        watchSpoken: WatchSpoken,
+        audiobookshelf: AudiobookshelfServers,
+        spokenSettings: SpokenSettings,
+        userDataBackup: UserDataBackup,
+    ) : this(
+        context, dataClient, selections, packets, servers, watchSettings, replayGainSettings, watchSpoken, audiobookshelf, spokenSettings,
+        awaitRestore = userDataBackup::awaitRestore,
+        holdsWatch = userDataBackup.holdsWatch,
+        databaseId = userDataBackup::databaseId,
+    )
+
     /** Last written manifest; `null` = still check with the Data Layer. */
     private var publishedHash: String? = null
 
@@ -75,7 +99,7 @@ class WearPublisher @Inject constructor(
      */
     fun start(scope: CoroutineScope) {
         scope.launch {
-            userDataBackup.awaitRestore()
+            awaitRestore()
             publish(this)
         }
     }
@@ -86,7 +110,7 @@ class WearPublisher @Inject constructor(
         // with songs not known here yet stay, and come in once it lets go.
         // Every collector here lives as long as the process: one failure (full disk, Data Layer) must not end it (review5 P20).
         scope.launch {
-            userDataBackup.holdsWatch.onEach { hold -> if (!hold) packets.catchUp() }.restartOnError(TAG, "Catching up watch packets").collect()
+            holdsWatch.onEach { hold -> if (!hold) packets.catchUp() }.restartOnError(TAG, "Catching up watch packets").collect()
         }
         scope.launch {
             // Every finished download on the phone changes a song's phone file, the watch's fallback when its server fails.
@@ -123,7 +147,7 @@ class WearPublisher @Inject constructor(
         }
         scope.launch {
             // The time the database was created: a new one makes the watch hold back removals (review5 P1).
-            val databaseId = userDataBackup.databaseId()
+            val databaseId = databaseId()
             combine(servers.servers(), audiobookshelf.mirrored) { music, spoken ->
                 val (subsonic, other) = music.partition { it.type == SourceType.SUBSONIC }
                 WearServersDto(
@@ -178,7 +202,7 @@ class WearPublisher @Inject constructor(
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun <T : Any> Flow<T>.unlessHeld(): Flow<T> =
-        userDataBackup.holdsWatch.flatMapLatest { hold -> if (hold) emptyFlow() else this }
+        holdsWatch.flatMapLatest { hold -> if (hold) emptyFlow() else this }
 
     private fun WearManifest.withoutPhoneFiles() = copy(songs = songs.map { it.copy(phoneFile = null) })
 
