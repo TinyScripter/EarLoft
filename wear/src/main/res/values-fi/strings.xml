@@ -44,6 +44,7 @@
 
     <!-- Phone remote control -->
     <string name="remote_unreachable">Puhelimeen ei saada yhteyttä</string>
+    <string name="remote_no_answer">Puhelin ei vastaa</string>
     <string name="remote_missing">Ei enää puhelimessa</string>
     <string name="remote_no_library">Avaa EarLoft kerran puhelimessa</string>
     <string name="remote_truncated">Vain ensimmäiset raidat näytetään</string>
@@ -87,10 +88,12 @@
     <string name="player_chapters">Luvut</string>
     <string name="player_bookmark">Lisää kirjanmerkki tähän</string>
     <string name="player_bookmark_added">Kirjanmerkki lisätty puhelimeen</string>
+    <string name="player_bookmark_saved">Kirjanmerkki tallennettu</string>
     <string name="player_bookmark_failed">Kirjanmerkkiä ei lisätty</string>
     <string name="player_mix_sent">Miksi aloitettu puhelimessa</string>
     <string name="player_mix_not_sent">Miksiä ei aloitettu</string>
     <string name="player_mix_empty">Kellossa ei sopivaa</string>
+    <string name="player_mix_empty_phone">Puhelimessa ei sopivaa</string>
     <plurals name="player_mix_queued">
         <item quantity="one">Miksi, %1$d kappale tulossa</item>
         <item quantity="other">Miksi, %1$d kappaletta tulossa</item>

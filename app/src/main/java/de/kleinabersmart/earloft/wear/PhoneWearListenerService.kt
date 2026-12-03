@@ -111,7 +111,7 @@ class PhoneWearListenerService : WearableListenerService() {
             WearPaths.REMOTE_COMMAND -> {
                 val command = decodeOrNull<WearRemoteCommand>(event) ?: return
                 // Immediately on the message's thread: commands stay in order, only seeking within a book waits for the timeline.
-                applicationScope.launch(start = CoroutineStart.UNDISPATCHED) { remote.command(command) }
+                applicationScope.launch(start = CoroutineStart.UNDISPATCHED) { remote.command(command, event.sourceNodeId) }
             }
             WearPaths.REMOTE_PLAY -> {
                 val request = decodeOrNull<WearRemotePlayRequest>(event) ?: return

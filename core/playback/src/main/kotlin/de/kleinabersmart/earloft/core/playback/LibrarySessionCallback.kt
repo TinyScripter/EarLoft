@@ -69,7 +69,9 @@ internal fun mixStartBundle(start: MixStart): Bundle = Bundle().apply {
 
 /** The app's reading of the session's answer to [ACTION_START_MIX]. */
 internal fun mixStartOf(resultCode: Int, extras: Bundle): MixStart {
-    if (resultCode != SessionResult.RESULT_SUCCESS) return MixStart.NotStarted
+    // No song playing is the one answer that needs no message; any other error (a session gone meanwhile) did not start the mix.
+    if (resultCode == SessionError.ERROR_INVALID_STATE) return MixStart.NotStarted
+    if (resultCode != SessionResult.RESULT_SUCCESS) return MixStart.Failed
     return when (extras.getString(EXTRA_MIX_OUTCOME)) {
         "queued" -> MixStart.Queued(extras.getInt(EXTRA_MIX_COUNT))
         "empty" -> MixStart.Empty

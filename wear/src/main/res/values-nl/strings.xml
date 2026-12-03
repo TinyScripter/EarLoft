@@ -44,6 +44,7 @@
 
     <!-- Phone remote control -->
     <string name="remote_unreachable">Telefoon niet bereikbaar</string>
+    <string name="remote_no_answer">Geen antwoord van de telefoon</string>
     <string name="remote_missing">Niet meer op de telefoon</string>
     <string name="remote_no_library">Open EarLoft één keer op de telefoon</string>
     <string name="remote_truncated">Alleen de eerste tracks worden getoond</string>
@@ -87,10 +88,12 @@
     <string name="player_chapters">Hoofdstukken</string>
     <string name="player_bookmark">Hier bladwijzer toevoegen</string>
     <string name="player_bookmark_added">Bladwijzer op de telefoon gezet</string>
+    <string name="player_bookmark_saved">Bladwijzer opgeslagen</string>
     <string name="player_bookmark_failed">Bladwijzer niet toegevoegd</string>
     <string name="player_mix_sent">Mix gestart op de telefoon</string>
     <string name="player_mix_not_sent">Mix niet gestart</string>
     <string name="player_mix_empty">Niets passends op het horloge</string>
+    <string name="player_mix_empty_phone">Niets passends op de telefoon</string>
     <plurals name="player_mix_queued">
         <item quantity="one">Mix met %1$d nummer volgt</item>
         <item quantity="other">Mix met %1$d nummers volgt</item>

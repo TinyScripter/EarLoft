@@ -110,6 +110,12 @@ object WearPaths {
     /** Message, watch → phone: [WearRemoteCommand]. */
     const val REMOTE_COMMAND = "/earloft/remote/command"
 
+    /**
+     * Message, phone → watch: [WearRemoteCommandResult], the answer to a [WearRemoteCommand] with a
+     * [WearRemoteCommand.requestId] (review6 9.19 R14).
+     */
+    const val REMOTE_COMMAND_RESULT = "/earloft/remote/command/result"
+
     /** Message, watch → phone: [WearRemotePlayRequest]. */
     const val REMOTE_PLAY = "/earloft/remote/play"
 

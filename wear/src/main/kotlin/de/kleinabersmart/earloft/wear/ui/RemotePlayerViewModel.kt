@@ -8,6 +8,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.spoken.SeekSteps
 import de.kleinabersmart.earloft.core.model.BookChapter
+import de.kleinabersmart.earloft.core.playback.MixStart
 import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.QueueEntry
 import de.kleinabersmart.earloft.core.playback.SpokenEntry
@@ -15,8 +16,10 @@ import de.kleinabersmart.earloft.core.playback.nextRepeatMode
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteAction
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteChaptersDto
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteMediaKind
+import de.kleinabersmart.earloft.core.wearsync.WearRemoteOutcome
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteStateDto
 import de.kleinabersmart.earloft.wear.R
+import de.kleinabersmart.earloft.wear.sync.CommandAnswer
 import de.kleinabersmart.earloft.wear.sync.PhoneConnection
 import de.kleinabersmart.earloft.wear.sync.PhoneRemote
 import de.kleinabersmart.earloft.wear.sync.PhoneStatus
@@ -238,19 +241,26 @@ class RemotePlayerViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /** The phone takes its own position, which is what is playing; the watch only extrapolates it. */
-    override suspend fun addBookmark(): Boolean = applicationScope.async {
-        remote.send(WearRemoteAction.ADD_BOOKMARK).also { if (it) recheckIfAway() else onSendFailed() }
+    override suspend fun addBookmark(): BookmarkOutcome = applicationScope.async {
+        bookmarkOutcomeOf(ask(WearRemoteAction.ADD_BOOKMARK))
     }.await()
 
     /** Only for music, and only if the phone takes the command (older ones do not: then no button). */
     override val mixAvailable: StateFlow<Boolean> = remoteState.map { it?.hasMedia == true && !it.isSpoken && it.mixSupported }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
-    /** The phone builds the mix from its own library; its outcome shows in the titles that follow. */
+    /** The phone builds the mix from its own library and says how it went. */
     override suspend fun startMix(): WatchMixStart = applicationScope.async {
-        val sent = remote.send(WearRemoteAction.START_MIX).also { if (it) recheckIfAway() else onSendFailed() }
-        WatchMixStart.OnPhone(sent)
+        WatchMixStart.OnPhone(phoneMixStartOf(ask(WearRemoteAction.START_MIX)))
     }.await()
+
+    private suspend fun ask(action: WearRemoteAction): CommandAnswer = remote.ask(action).also {
+        when (it) {
+            CommandAnswer.NotSent -> onSendFailed()
+            is CommandAnswer.Answered -> recheckIfAway()
+            CommandAnswer.NoAnswer -> Unit
+        }
+    }
 
     private val _volume = MutableStateFlow(0f)
     override val volume: StateFlow<Float> = _volume
@@ -354,6 +364,26 @@ class RemotePlayerViewModel @Inject constructor(
 
         /** How often the phone's status is checked again while it counts as away. */
         const val RECHECK_MS = 10_000L
+    }
+}
+
+/** The phone's answer to "Add bookmark"; only a stored bookmark counts as one (review6 9.19 R14). */
+internal fun bookmarkOutcomeOf(answer: CommandAnswer): BookmarkOutcome = when (answer) {
+    CommandAnswer.NotSent -> BookmarkOutcome.FAILED
+    CommandAnswer.NoAnswer -> BookmarkOutcome.NO_ANSWER
+    is CommandAnswer.Answered ->
+        if (answer.result.outcome == WearRemoteOutcome.DONE) BookmarkOutcome.ON_PHONE else BookmarkOutcome.FAILED
+}
+
+/** The phone's answer to "Start mix"; `null` if it didn't answer. */
+internal fun phoneMixStartOf(answer: CommandAnswer): MixStart? = when (answer) {
+    CommandAnswer.NotSent -> MixStart.Failed
+    CommandAnswer.NoAnswer -> null
+    is CommandAnswer.Answered -> when (answer.result.outcome) {
+        WearRemoteOutcome.DONE -> MixStart.Queued(answer.result.count)
+        WearRemoteOutcome.EMPTY -> MixStart.Empty
+        WearRemoteOutcome.FAILED -> MixStart.Failed
+        WearRemoteOutcome.NOT_STARTED -> MixStart.NotStarted
     }
 }
 

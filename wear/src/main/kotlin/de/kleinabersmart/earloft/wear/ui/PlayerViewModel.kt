@@ -207,12 +207,16 @@ class PlayerViewModel @Inject constructor(
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
-    /** At the position playing now (read fresh, not the 500 ms tick), in the whole book like on the phone. */
-    override suspend fun addBookmark(): Boolean {
-        val spoken = playback.state.value.spoken ?: return false
-        val timeline = timeline.value.of(spoken) ?: return false
+    /**
+     * At the position playing now (read fresh, not the 500 ms tick), in the whole book like on the phone. Stored here; it reaches
+     * the phone with the next connection, so the watch doesn't claim it is there already (review6 9.19 R14).
+     */
+    override suspend fun addBookmark(): BookmarkOutcome {
+        val spoken = playback.state.value.spoken ?: return BookmarkOutcome.FAILED
+        val timeline = timeline.value.of(spoken) ?: return BookmarkOutcome.FAILED
         val position = timeline.toBookPosition(spoken.trackIndex, playback.currentPositionMs)
-        return applicationScope.async { bookmarks.add(spoken.bookId, position) }.await()
+        val saved = applicationScope.async { bookmarks.add(spoken.bookId, position) }.await()
+        return if (saved) BookmarkOutcome.SAVED else BookmarkOutcome.FAILED
     }
 
     override val mixAvailable: StateFlow<Boolean> = playback.state.map { it.spoken == null && it.current != null }

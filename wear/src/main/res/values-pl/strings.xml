@@ -48,6 +48,7 @@
 
     <!-- Phone remote control -->
     <string name="remote_unreachable">Telefon jest nieosiągalny</string>
+    <string name="remote_no_answer">Brak odpowiedzi z telefonu</string>
     <string name="remote_missing">Już nie ma na telefonie</string>
     <string name="remote_no_library">Otwórz raz EarLoft na telefonie</string>
     <string name="remote_truncated">Widać tylko pierwsze utwory</string>
@@ -95,10 +96,12 @@
     <string name="player_chapters">Rozdziały</string>
     <string name="player_bookmark">Dodaj tu zakładkę</string>
     <string name="player_bookmark_added">Zakładka zapisana w telefonie</string>
+    <string name="player_bookmark_saved">Zakładka zapisana</string>
     <string name="player_bookmark_failed">Nie dodano zakładki</string>
     <string name="player_mix_sent">Mix uruchomiony w telefonie</string>
     <string name="player_mix_not_sent">Nie uruchomiono mixu</string>
     <string name="player_mix_empty">Brak pasujących na zegarku</string>
+    <string name="player_mix_empty_phone">Brak pasujących w telefonie</string>
     <plurals name="player_mix_queued">
         <item quantity="one">Mix: %1$d utwór w kolejce</item>
         <item quantity="few">Mix: %1$d utwory w kolejce</item>

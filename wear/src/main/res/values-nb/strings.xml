@@ -44,6 +44,7 @@
 
     <!-- Phone remote control -->
     <string name="remote_unreachable">Telefonen kan ikke nås</string>
+    <string name="remote_no_answer">Ikke noe svar fra telefonen</string>
     <string name="remote_missing">Ikke lenger på telefonen</string>
     <string name="remote_no_library">Åpne EarLoft på telefonen én gang</string>
     <string name="remote_truncated">Bare de første sporene vises</string>
@@ -87,10 +88,12 @@
     <string name="player_chapters">Kapitler</string>
     <string name="player_bookmark">Legg til bokmerke her</string>
     <string name="player_bookmark_added">Bokmerke lagret på telefonen</string>
+    <string name="player_bookmark_saved">Bokmerke lagret</string>
     <string name="player_bookmark_failed">Bokmerket ble ikke lagt til</string>
     <string name="player_mix_sent">Miks startet på telefonen</string>
     <string name="player_mix_not_sent">Miksen ble ikke startet</string>
     <string name="player_mix_empty">Ingenting passende på klokken</string>
+    <string name="player_mix_empty_phone">Ingenting passende på telefonen</string>
     <plurals name="player_mix_queued">
         <item quantity="one">Miks med %1$d sang følger</item>
         <item quantity="other">Miks med %1$d sanger følger</item>

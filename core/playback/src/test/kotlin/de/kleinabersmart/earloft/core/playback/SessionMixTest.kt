@@ -143,6 +143,9 @@ class SessionMixTest {
             assertEquals(start, mixStartOf(SessionResult.RESULT_SUCCESS, mixStartBundle(start)))
         }
         assertEquals(MixStart.NotStarted, mixStartOf(SessionError.ERROR_INVALID_STATE, Bundle.EMPTY))
+        // A session that went away is no reason for silence (review6 9.19 R14).
+        assertEquals(MixStart.Failed, mixStartOf(SessionError.ERROR_SESSION_DISCONNECTED, Bundle.EMPTY))
+        assertEquals(MixStart.Failed, mixStartOf(SessionError.ERROR_UNKNOWN, Bundle.EMPTY))
     }
 
     @Test

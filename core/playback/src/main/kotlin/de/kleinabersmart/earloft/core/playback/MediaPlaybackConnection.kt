@@ -255,7 +255,7 @@ class MediaPlaybackConnection @Inject constructor(
         useController {
             val result = sendCustomCommand(SessionCommand(ACTION_START_MIX, Bundle.EMPTY), Bundle.EMPTY).await()
             mixStartOf(result.resultCode, result.extras)
-        } ?: MixStart.NotStarted
+        } ?: MixStart.Failed
     }
 
     override suspend fun playBook(bookId: Long, startPositionMs: Long?): PreparedBook? {

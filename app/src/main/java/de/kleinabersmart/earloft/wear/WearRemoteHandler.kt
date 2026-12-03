@@ -14,6 +14,7 @@ import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.data.spoken.Bookmarks
 import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.model.Song
+import de.kleinabersmart.earloft.core.playback.MixStart
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.core.playback.SleepTimer
 import de.kleinabersmart.earloft.core.wearsync.WearCodec
@@ -21,9 +22,11 @@ import de.kleinabersmart.earloft.core.wearsync.WearPaths
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteAction
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteBookDto
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteCommand
+import de.kleinabersmart.earloft.core.wearsync.WearRemoteCommandResult
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteEpisodesRequest
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteEpisodesResult
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteListKind
+import de.kleinabersmart.earloft.core.wearsync.WearRemoteOutcome
 import de.kleinabersmart.earloft.core.wearsync.WearRemotePlayRequest
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteTrackDto
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteTracksRequest
@@ -60,7 +63,8 @@ class WearRemoteHandler @Inject constructor(
     private val bookLauncher: BookLauncher,
     private val bookmarks: Bookmarks,
 ) {
-    suspend fun command(command: WearRemoteCommand) {
+    /** [nodeId]: the watch that sent [command]; it gets the outcome if it asked for one ([WearRemoteCommand.requestId]). */
+    suspend fun command(command: WearRemoteCommand, nodeId: String) {
         when (command.action) {
             WearRemoteAction.PLAY_PAUSE -> playback.togglePlayPause()
             WearRemoteAction.NEXT -> playback.next()
@@ -78,24 +82,43 @@ class WearRemoteHandler @Inject constructor(
             }
             WearRemoteAction.SLEEP_TIMER_TO_END -> withContext(Dispatchers.Main) { playback.startSleepTimerToEnd() }
             WearRemoteAction.SLEEP_TIMER_CANCEL -> withContext(Dispatchers.Main) { playback.cancelSleepTimer() }
-            WearRemoteAction.ADD_BOOKMARK -> addBookmark()
+            WearRemoteAction.ADD_BOOKMARK -> addBookmark { reply(nodeId, command, it) }
             // As the session's button: the song playing stays, the mix replaces what follows.
-            WearRemoteAction.START_MIX -> Log.d(TAG, "Mix from the watch: ${playback.startMix()}")
+            WearRemoteAction.START_MIX -> reply(nodeId, command, playback.startMix().toResult())
         }
     }
 
-    /** As the bookmark button in the player: at the position playing now, named with chapter and time. */
-    private suspend fun addBookmark() {
-        val spoken = playback.state.value.spoken ?: return
+    /**
+     * The watch confirms only after this answer; before, it said "saved" or "started" as soon as the command was out, also when the
+     * phone then found no book or nothing matching (review6 9.19 R14).
+     */
+    private suspend fun reply(nodeId: String, command: WearRemoteCommand, result: Pair<WearRemoteOutcome, Int>) {
+        Log.d(TAG, "${command.action} from the watch: ${result.first}")
+        val requestId = command.requestId ?: return
+        messageClient.sendPayload(
+            nodeId,
+            WearPaths.REMOTE_COMMAND_RESULT,
+            WearCodec.encode(WearRemoteCommandResult(requestId, result.first, result.second)),
+        )
+    }
+
+    /**
+     * As the bookmark button in the player: at the position playing now, named with chapter and time. [answer] comes as soon as it
+     * is stored, before Audiobookshelf is told, which can take as long as the server needs.
+     */
+    private suspend fun addBookmark(answer: suspend (Pair<WearRemoteOutcome, Int>) -> Unit) {
+        val spoken = playback.state.value.spoken ?: return answer(WearRemoteOutcome.NOT_STARTED to 0)
         val positionInTrack = withContext(Dispatchers.Main) { playback.currentPositionMs }
         val timeline = books.timeline(spoken.bookId)
         // Without a timeline the book's files are unknown; then there is nothing to name or locate.
         if (timeline == null) {
             Log.w(TAG, "Bookmark from the watch: no timeline for ${spoken.bookId}")
-            return
+            return answer(WearRemoteOutcome.FAILED to 0)
         }
         val position = timeline.toBookPosition(spoken.trackIndex, positionInTrack)
-        bookmarks.add(spoken.bookId, position, bookmarkTitle(context.resources, timeline, position))
+        val id = bookmarks.add(spoken.bookId, position, bookmarkTitle(context.resources, timeline, position), report = false)
+        answer((if (id != null) WearRemoteOutcome.DONE else WearRemoteOutcome.FAILED) to 0)
+        id?.let { bookmarks.push(it) }
     }
 
     /** For books the target is a position in the whole book; the timeline finds the matching file. */
@@ -188,6 +211,13 @@ class WearRemoteHandler @Inject constructor(
         const val TAG = "WearRemoteHandler"
         const val MAX_VOLUME_STEPS = 25L
     }
+}
+
+private fun MixStart.toResult(): Pair<WearRemoteOutcome, Int> = when (this) {
+    is MixStart.Queued -> WearRemoteOutcome.DONE to count
+    MixStart.Empty -> WearRemoteOutcome.EMPTY to 0
+    MixStart.Failed -> WearRemoteOutcome.FAILED to 0
+    MixStart.NotStarted -> WearRemoteOutcome.NOT_STARTED to 0
 }
 
 /** Started and not fully played. */

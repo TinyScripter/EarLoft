@@ -48,6 +48,7 @@
 
     <!-- Phone remote control -->
     <string name="remote_unreachable">Telefon není dostupný</string>
+    <string name="remote_no_answer">Telefon neodpovídá</string>
     <string name="remote_missing">Už není v telefonu</string>
     <string name="remote_no_library">Jednou otevřete EarLoft v telefonu</string>
     <string name="remote_truncated">Zobrazují se jen první skladby</string>
@@ -95,10 +96,12 @@
     <string name="player_chapters">Kapitoly</string>
     <string name="player_bookmark">Přidat záložku sem</string>
     <string name="player_bookmark_added">Záložka uložena v telefonu</string>
+    <string name="player_bookmark_saved">Záložka uložena</string>
     <string name="player_bookmark_failed">Záložku se nepodařilo přidat</string>
     <string name="player_mix_sent">Mix spuštěn v telefonu</string>
     <string name="player_mix_not_sent">Mix se nespustil</string>
     <string name="player_mix_empty">Na hodinkách nic vhodného</string>
+    <string name="player_mix_empty_phone">V telefonu nic vhodného</string>
     <plurals name="player_mix_queued">
         <item quantity="one">Mix: %1$d skladba v pořadí</item>
         <item quantity="few">Mix: %1$d skladby v pořadí</item>

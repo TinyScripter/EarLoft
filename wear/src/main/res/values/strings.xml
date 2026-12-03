@@ -45,6 +45,7 @@
 
     <!-- Phone remote control -->
     <string name="remote_unreachable">Phone not reachable</string>
+    <string name="remote_no_answer">No answer from the phone</string>
     <string name="remote_missing">No longer on the phone</string>
     <string name="remote_no_library">Open EarLoft on the phone once</string>
     <string name="remote_truncated">Only the first tracks are shown</string>
@@ -88,10 +89,12 @@
     <string name="player_chapters">Chapters</string>
     <string name="player_bookmark">Add bookmark here</string>
     <string name="player_bookmark_added">Bookmark saved on the phone</string>
+    <string name="player_bookmark_saved">Bookmark saved</string>
     <string name="player_bookmark_failed">Bookmark not added</string>
     <string name="player_mix_sent">Mix started on the phone</string>
     <string name="player_mix_not_sent">Mix not started</string>
     <string name="player_mix_empty">Nothing matching on the watch</string>
+    <string name="player_mix_empty_phone">Nothing matching on the phone</string>
     <plurals name="player_mix_queued">
         <item quantity="one">Mix of %1$d song up next</item>
         <item quantity="other">Mix of %1$d songs up next</item>

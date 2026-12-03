@@ -704,19 +704,37 @@ enum class WearRemoteAction {
 
     /**
      * Spoken content: a bookmark at the phone's current position, named as in its player. Only if the phone reports
-     * [WearRemoteStateDto.bookmarksSupported].
+     * [WearRemoteStateDto.bookmarksSupported]; it answers a [WearRemoteCommand.requestId] with [WearRemoteCommandResult].
      */
     ADD_BOOKMARK,
 
     /**
      * Music: "Start mix" from the song playing on the phone, which keeps playing while the mix replaces what follows (concept 8 "Mix").
-     * Only if the phone reports [WearRemoteStateDto.mixSupported].
+     * Only if the phone reports [WearRemoteStateDto.mixSupported]; it answers a [WearRemoteCommand.requestId] with
+     * [WearRemoteCommandResult].
      */
     START_MIX,
 }
 
+/** [requestId]: the watch waits for a [WearRemoteCommandResult]; only for [WearRemoteAction.ADD_BOOKMARK] and [WearRemoteAction.START_MIX]. */
 @Serializable
-data class WearRemoteCommand(val action: WearRemoteAction, val value: Long = 0)
+data class WearRemoteCommand(val action: WearRemoteAction, val value: Long = 0, val requestId: String? = null)
+
+/** What the phone did with a [WearRemoteCommand]; [count] the songs of a mix that follow ([WearRemoteOutcome.DONE]). */
+@Serializable
+data class WearRemoteCommandResult(val requestId: String, val outcome: WearRemoteOutcome, val count: Int = 0)
+
+@Serializable
+enum class WearRemoteOutcome {
+    DONE,
+
+    /** A mix found nothing matching. */
+    EMPTY,
+    FAILED,
+
+    /** Nothing to do any more: no song or book playing, or a newer mix took over. */
+    NOT_STARTED,
+}
 
 /**
  * The phone should play a title list, from [startIndex] or the title [startSongId] (in case the list has shifted).

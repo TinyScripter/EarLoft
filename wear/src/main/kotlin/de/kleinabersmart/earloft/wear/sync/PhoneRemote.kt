@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.wearsync.WearPaths
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteAction
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteChaptersDto
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteCommand
+import de.kleinabersmart.earloft.core.wearsync.WearRemoteCommandResult
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteEpisodesRequest
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteEpisodesResult
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteLibraryDto
@@ -132,6 +133,33 @@ class PhoneRemote @Inject constructor(
     suspend fun send(action: WearRemoteAction, value: Long = 0): Boolean =
         sendToPhone(WearPaths.REMOTE_COMMAND, WearCodec.encode(WearRemoteCommand(action, value)))
 
+    /**
+     * Sends [action] and waits for the phone's [WearRemoteCommandResult] (review6 9.19 R14): for commands whose outcome the watch
+     * shows, a bookmark or a mix.
+     */
+    suspend fun ask(action: WearRemoteAction): CommandAnswer {
+        val nodeId = phoneConnection.connectedPhoneNodeId() ?: return CommandAnswer.NotSent
+        val requestId = UUID.randomUUID().toString()
+        val answer = messageClient.sendAndAwait(
+            nodeId = nodeId,
+            path = WearPaths.REMOTE_COMMAND,
+            payload = WearCodec.encode(WearRemoteCommand(action, requestId = requestId)),
+            responsePath = WearPaths.REMOTE_COMMAND_RESULT,
+            timeoutMs = COMMAND_TIMEOUT_MS,
+        ) { decodeCommandResult(it)?.requestId == requestId }
+        return answer?.let(::decodeCommandResult)?.let { CommandAnswer.Answered(it) } ?: run {
+            Log.w(TAG, "No answer to $action")
+            CommandAnswer.NoAnswer
+        }
+    }
+
+    private fun decodeCommandResult(bytes: ByteArray): WearRemoteCommandResult? = try {
+        WearCodec.decode<WearRemoteCommandResult>(bytes)
+    } catch (e: SerializationException) {
+        Log.w(TAG, "Command result not readable", e)
+        null
+    }
+
     suspend fun play(request: WearRemotePlayRequest): Boolean = sendToPhone(WearPaths.REMOTE_PLAY, WearCodec.encode(request))
 
     /**
@@ -209,5 +237,19 @@ class PhoneRemote @Inject constructor(
     private companion object {
         const val TAG = "PhoneRemote"
         const val TRACKS_TIMEOUT_MS = 10_000L
+
+        /** A mix waits up to 1.2 s for the server's suggestions; a bookmark is stored at once. */
+        const val COMMAND_TIMEOUT_MS = 5_000L
     }
+}
+
+/** What came of a command sent with [PhoneRemote.ask]. */
+sealed interface CommandAnswer {
+    /** No phone connected, nothing went out. */
+    data object NotSent : CommandAnswer
+
+    /** Sent, but the phone didn't answer in time (or sending failed on the way). */
+    data object NoAnswer : CommandAnswer
+
+    data class Answered(val result: WearRemoteCommandResult) : CommandAnswer
 }

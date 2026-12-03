@@ -6,6 +6,7 @@ import android.content.Intent
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -200,9 +201,7 @@ private fun NowPlayingHost(
     val onSleepTimer = { if (sleepTimerRemainingMs != null) model.cancelSleepTimer() else onOpenSleepTimer() }
     val onBookmark: () -> Unit = {
         scope.launch {
-            val added = model.addBookmark()
-            val text = if (added) R.string.player_bookmark_added else R.string.player_bookmark_failed
-            Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, bookmarkToast(model.addBookmark()), Toast.LENGTH_SHORT).show()
         }
     }
     AlbumColorTheme(seedColor) {
@@ -309,9 +308,24 @@ private fun PlayerPage(
     )
 }
 
+/** The confirmation after "Add bookmark". */
+@StringRes
+internal fun bookmarkToast(outcome: BookmarkOutcome): Int = when (outcome) {
+    BookmarkOutcome.ON_PHONE -> R.string.player_bookmark_added
+    BookmarkOutcome.SAVED -> R.string.player_bookmark_saved
+    BookmarkOutcome.FAILED -> R.string.player_bookmark_failed
+    BookmarkOutcome.NO_ANSWER -> R.string.remote_no_answer
+}
+
 /** The confirmation after "Start mix"; `null` if there is nothing to say (no song any more, or a newer tap took over). */
 internal fun mixToast(context: Context, start: WatchMixStart): String? = when (start) {
-    is WatchMixStart.OnPhone -> context.getString(if (start.sent) R.string.player_mix_sent else R.string.player_mix_not_sent)
+    is WatchMixStart.OnPhone -> when (start.start) {
+        null -> context.getString(R.string.remote_no_answer)
+        is MixStart.Queued -> context.getString(R.string.player_mix_sent)
+        MixStart.Empty -> context.getString(R.string.player_mix_empty_phone)
+        MixStart.Failed -> context.getString(R.string.player_mix_not_sent)
+        MixStart.NotStarted -> null
+    }
     is WatchMixStart.OnWatch -> when (val result = start.start) {
         // Shorter than the phone's text: a toast on a small round watch has two lines.
         is MixStart.Queued -> context.resources.getQuantityString(R.plurals.player_mix_queued, result.count, result.count)

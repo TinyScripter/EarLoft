@@ -63,9 +63,9 @@ interface NowPlayingModel {
 
     /**
      * Sets a bookmark at the current position (`books_improvements.md` M1); it lands on the phone, named with chapter and time.
-     * `true` if it went out; finishes even if the view is left meanwhile.
+     * Finishes even if the view is left meanwhile.
      */
-    suspend fun addBookmark(): Boolean
+    suspend fun addBookmark(): BookmarkOutcome
 
     /** "Start mix" can be used: a song is playing (on the phone only if it accepts the command). */
     val mixAvailable: StateFlow<Boolean>
@@ -77,13 +77,26 @@ interface NowPlayingModel {
     suspend fun startMix(): WatchMixStart
 }
 
+/** What became of "Add bookmark" on the watch. */
+enum class BookmarkOutcome {
+    /** The phone stored it ([RemotePlayerViewModel]). */
+    ON_PHONE,
+
+    /** Stored on the watch; it goes to the phone with the next connection ([PlayerViewModel]). */
+    SAVED,
+    FAILED,
+
+    /** Sent, but the phone didn't say whether it stored it. */
+    NO_ANSWER,
+}
+
 /** What "Start mix" on the watch did. */
 sealed interface WatchMixStart {
     /** The watch's own player built the mix. */
     data class OnWatch(val start: MixStart) : WatchMixStart
 
-    /** The command went to the phone ([sent]), which builds the mix and doesn't report back. */
-    data class OnPhone(val sent: Boolean) : WatchMixStart
+    /** The phone built the mix; [start] `null` if it didn't answer (review6 9.19 R14). */
+    data class OnPhone(val start: MixStart?) : WatchMixStart
 }
 
 /** What the sleep timer views need: the timer of the watch itself ([PlayerViewModel]) or that of the phone ([RemotePlayerViewModel]). */
