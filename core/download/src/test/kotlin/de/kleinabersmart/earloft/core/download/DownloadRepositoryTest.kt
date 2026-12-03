@@ -7,6 +7,7 @@ import de.kleinabersmart.earloft.core.data.repository.CoverFiles
 import de.kleinabersmart.earloft.core.database.entity.AlbumArtistCrossRef
 import de.kleinabersmart.earloft.core.database.entity.ArtistEntity
 import de.kleinabersmart.earloft.core.database.entity.DownloadEntity
+import de.kleinabersmart.earloft.core.database.entity.DownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.PlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntryEntity
@@ -300,6 +301,24 @@ class DownloadRepositoryTest {
         } finally {
             newDevice.close()
         }
+    }
+
+    @Test
+    fun `a song queued by an automation just before its backed-up exclusion arrived is dropped at the next reconcile`() = runTest {
+        // The sync brings the songs in steps; the favorites automation may queue one before the backup's exclusion is applied.
+        val albumId = library.album("Takk")
+        val removed = library.song(albumId, "A", "home" to "a")
+        val kept = library.song(albumId, "B", "home" to "b")
+        val manual = library.song(albumId, "C", "home" to "c")
+        listOf(removed, kept).forEach { library.db.syncDao().setSongFavorite(it, true, 1) }
+        repository.reconcileFavoriteDownloads(enabled = true)
+        repository.downloadSongs(listOf(manual))
+        library.db.downloadDao().exclude(listOf(DownloadExclusionEntity(removed, 1), DownloadExclusionEntity(manual, 1)))
+
+        repository.reconcileFavoriteDownloads(enabled = true)
+
+        // A song the user downloads themselves is no automation's business.
+        assertEquals(listOf("home:b", "home:c"), library.db.downloadDao().getAll().map { it.sourceUid }.sorted())
     }
 
     @Test

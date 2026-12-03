@@ -194,6 +194,19 @@ interface DownloadDao {
     @Query("SELECT songId FROM download_exclusions WHERE songId IN (:songIds)")
     suspend fun getExcluded(songIds: List<Long>): List<Long>
 
+    /**
+     * Downloads an automation ([pins], or a `pinnedBy` starting with [pinPrefix]) holds for songs the user excluded. Normally
+     * there are none, as the automations skip excluded songs; after a device change the backed-up exclusion can arrive just
+     * after the sync brought the song and an automation queued it.
+     */
+    @Query(
+        """
+        SELECT d.* FROM downloads d JOIN download_exclusions e ON e.songId = d.songId
+        WHERE d.pinnedBy IN (:pins) OR d.pinnedBy LIKE :pinPrefix || '%'
+        """,
+    )
+    suspend fun getAutomaticOfExcluded(pins: List<String>, pinPrefix: String): List<DownloadEntity>
+
     // --- Favorite downloads (smart downloads) ---
 
     /** Songs the favorites automation should download (see [FAVORITE_WANTED]). */

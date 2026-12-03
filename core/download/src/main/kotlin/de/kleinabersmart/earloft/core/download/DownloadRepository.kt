@@ -195,6 +195,15 @@ class DownloadRepository @Inject constructor(
         remove(downloads)
     }
 
+    /**
+     * Drops what an automation queued or downloaded for a song the user excluded. The automations skip excluded songs, but the
+     * exclusions of a backup are applied while the sync brings the songs, not atomically with a reconcile: a song can be queued
+     * just before its exclusion arrives, and no later reconcile would remove it (it is still a favorite or on the server).
+     */
+    private suspend fun dropExcludedAutomatic() {
+        remove(downloadDao.getAutomaticOfExcluded(listOf(PINNED_FAVORITES, PINNED_AUTO_ALBUMS), PINNED_SERVER_PREFIX))
+    }
+
     private suspend fun exclude(songIds: List<Long>) {
         val now = System.currentTimeMillis()
         songIds.distinct().chunked(SQLITE_MAX_VARIABLES).forEach { chunk ->
@@ -216,6 +225,7 @@ class DownloadRepository @Inject constructor(
             return
         }
         remove(downloadDao.getPinnedByWithoutFavorite(PINNED_FAVORITES, withArtists))
+        dropExcludedAutomatic()
         // Don't retry failed ones on every change: otherwise a broken song slows down every reconcile.
         enqueue(downloadDao.getFavoriteSongIds(withArtists), PINNED_FAVORITES, retryFailed = false)
     }
@@ -234,6 +244,7 @@ class DownloadRepository @Inject constructor(
         downloadDao.getPinnedByWithPrefix(PINNED_SERVER_PREFIX)
             .filter { it.removePrefix(PINNED_SERVER_PREFIX) !in sourceIds }
             .forEach { downloadDao.repinAll(it, PINNED_MANUAL) }
+        if (sourceIds.isNotEmpty()) dropExcludedAutomatic()
         sourceIds.forEach { sourceId ->
             // As with favorites: don't retry failed ones on every reconcile.
             enqueue(downloadDao.getSongIdsOfSource(sourceId), PINNED_SERVER_PREFIX + sourceId, retryFailed = false)
@@ -271,6 +282,7 @@ class DownloadRepository @Inject constructor(
         }
         if (keepFavorites) downloadDao.repinFavoritesOutsideAlbums(PINNED_AUTO_ALBUMS, PINNED_FAVORITES, albumIds, favoriteArtists)
         remove(downloadDao.getPinnedByOutsideAlbums(PINNED_AUTO_ALBUMS, albumIds))
+        dropExcludedAutomatic()
         // As with favorites: don't retry failed ones on every reconcile.
         enqueue(albumIds.flatMap { libraryDao.getSongIdsOfAlbum(it) }, PINNED_AUTO_ALBUMS, retryFailed = false)
     }
