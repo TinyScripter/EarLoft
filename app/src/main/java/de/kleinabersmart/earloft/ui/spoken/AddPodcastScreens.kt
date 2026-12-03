@@ -146,8 +146,8 @@ fun AddPodcastScreen(
     LaunchedEffect(term.isBlank()) { if (term.isBlank()) viewModel.clearSearch() }
     LaunchedEffect(discoverable) { discoverable?.let { viewModel.discover(viewModel.discover.value?.category, it) } }
     val openHit: (DirectoryPodcast) -> Unit = { hit ->
-        // The result counts as subscribed if it is one of the two sources; then it opens the subscription right away.
-        val feedId = subscribed[feedKey(hit.feedUrl)] ?: hit.ardSoundsUrl?.let { subscribed[feedKey(it)] }
+        // The result counts as subscribed if it is one of the two sources or has its guid; then it opens the subscription right away.
+        val feedId = hit.subscribedFeedId(subscribed)
         when {
             feedId != null -> onOpenFeed(feedId)
             hit.ardSoundsUrl != null -> choosingSource = feedKey(hit.feedUrl)
@@ -322,10 +322,15 @@ fun AddPodcastScreen(
     }
 }
 
-/** Under its address, its ARD Sounds address or – from Podcast Index – its `podcast:guid` under another address (concept 12.10). */
-internal fun DirectoryPodcast.isSubscribed(subscribed: Map<String, String>): Boolean =
-    feedKey(feedUrl) in subscribed || ardSoundsUrl?.let { feedKey(it) in subscribed } == true ||
-        podcastGuid?.let { guidKey(it) in subscribed } == true
+/**
+ * The subscription of this hit: under its address, its ARD Sounds address or – from Podcast Index – its `podcast:guid` under
+ * another address (concept 12.10); `null` if there is none.
+ */
+internal fun DirectoryPodcast.subscribedFeedId(subscribed: Map<String, String>): String? =
+    subscribed[feedKey(feedUrl)] ?: ardSoundsUrl?.let { subscribed[feedKey(it)] } ?: podcastGuid?.let { subscribed[guidKey(it)] }
+
+/** Marked as subscribed; a tap then opens the subscription ([subscribedFeedId]). */
+internal fun DirectoryPodcast.isSubscribed(subscribed: Map<String, String>): Boolean = subscribedFeedId(subscribed) != null
 
 /** Search field of the directory search; pinned at the top once something has been searched. */
 private const val SearchFieldKey = "search"

@@ -480,6 +480,7 @@ fun EarLoftApp(
                 onBack = { navigator.goBack(route) },
                 // A recommendation opens like a directory hit: as a preview, or the subscription if it already exists.
                 onRecommendation = { navigator.navigate(PodcastPreviewRoute(it.feedUrl, it.title, it.author, it.imageUrl)) },
+                onOpenFeed = openPodcast,
             )
         }
         entry<PodcastSettingsRoute>(metadata = nestedDetailPane()) { route ->

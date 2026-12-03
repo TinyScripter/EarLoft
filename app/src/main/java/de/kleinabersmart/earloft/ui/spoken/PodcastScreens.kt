@@ -998,7 +998,8 @@ fun PodcastSearchScreen(
 
 /**
  * Info page: the full description, the feed address (a tap copies it to the clipboard) and the podcaster's recommendations
- * (`podcast:podroll`, concept 12.10); a tap on one opens it like a directory hit ([onRecommendation]).
+ * (`podcast:podroll`, concept 12.10); a tap on one opens it like a directory hit: the subscription if there is one ([onOpenFeed],
+ * also under another address with the same guid), otherwise [onRecommendation].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -1006,6 +1007,7 @@ fun PodcastInfoScreen(
     feedId: String,
     onBack: () -> Unit,
     onRecommendation: (DirectoryPodcast) -> Unit,
+    onOpenFeed: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PodcastFeedViewModel = hiltViewModel<PodcastFeedViewModel, PodcastFeedViewModel.Factory> { it.create(feedId) },
 ) {
@@ -1075,7 +1077,10 @@ fun PodcastInfoScreen(
                     modifier = Modifier.padding(top = 16.dp),
                 )
                 recommendations.forEach { hit ->
-                    RecommendationRow(hit, subscribed = hit.isSubscribed(subscribedKeys)) { onRecommendation(hit) }
+                    val subscription = hit.subscribedFeedId(subscribedKeys)
+                    RecommendationRow(hit, subscribed = subscription != null) {
+                        if (subscription != null) onOpenFeed(subscription) else onRecommendation(hit)
+                    }
                 }
             }
         }
