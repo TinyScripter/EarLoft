@@ -170,6 +170,21 @@ class SettingsViewModelTest {
         awaitReal { texts.first { list -> list.count { it == started } == 2 } }
     }
 
+    @Test
+    fun `import and exports from or to a file whose permission was taken back report the failure`() = runTest {
+        // review5 P44: a SecurityException only went to the log, and the import stayed at "started".
+        val revoked = revokedFile(context)
+        awaitSnackbar(snackbars, transferMessageText(context.resources, TransferMessage.DatabaseImportFailed)) {
+            viewModel.importImportData(revoked)
+        }
+        awaitSnackbar(snackbars, transferMessageText(context.resources, TransferMessage.DatabaseExportFailed)) {
+            viewModel.exportDatabase(revoked)
+        }
+        awaitSnackbar(snackbars, transferMessageText(context.resources, TransferMessage.ExportFailed)) {
+            viewModel.exportOpml(revoked, "Podcasts")
+        }
+    }
+
     /** A server whose full sync returns [scan]. */
     private class FakeSource(private val scan: suspend FlowCollector<SourceBatch>.() -> Unit) : MusicDataSource {
         override val sourceId = SERVER_ID
