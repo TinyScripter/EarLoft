@@ -22,13 +22,17 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.UserDatabase
+import de.kleinabersmart.earloft.core.database.entity.AlbumEntity
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.database.entity.BookmarkEntity
+import de.kleinabersmart.earloft.core.database.entity.DownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningDayEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
+import de.kleinabersmart.earloft.core.database.entity.SongEntity
+import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenLibraryEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
@@ -629,6 +633,42 @@ class UserDataBackupTest {
         } finally {
             newDevice.close()
         }
+    }
+
+    @Test
+    fun `a removed download still waiting stays backed up when its song arrives before the next apply`() = runTest {
+        fillMain()
+        main.downloadDao().exclude(listOf(DownloadExclusionEntity(serverSong(main, "kaffee"), excludedAt = 42)))
+        backupFor(main).mirror()
+        assertEquals(1, user.userDataDao().downloadExclusions().size)
+
+        val newDevice = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            val backup = backupFor(newDevice)
+            // Before the first sync the song isn't here: the exclusion waits.
+            backup.applyFirst(user.userDataDao().snapshot())
+            // The sync brings the song, and the mirror runs before the next apply.
+            serverSong(newDevice, "kaffee")
+            backup.mirror()
+
+            // Otherwise it was gone from user.db, and with the end of the process from the waiting list too.
+            assertEquals(listOf(42L), user.userDataDao().downloadExclusions().map { it.excludedAt })
+        } finally {
+            newDevice.close()
+        }
+    }
+
+    /** A song of the Navidrome server, as the sync creates it. */
+    private suspend fun serverSong(db: EarLoftDatabase, title: String): Long {
+        if (db.sourceDao().get("nav") == null) db.sourceDao().upsert(SourceEntity(sourceId = "nav", type = SourceType.SUBSONIC, name = "Navidrome"))
+        val albumId = db.mergeDao().insertAlbum(
+            AlbumEntity(title = "rot", sortTitle = "rot", normTitle = "rot", albumArtistDisplay = "element of crime", normAlbumArtist = "element of crime"),
+        )
+        val songId = db.mergeDao().insertSong(
+            SongEntity(albumId = albumId, title = title, normTitle = title, artistDisplay = "", trackNumber = 1, durationMs = 1_000, dateAdded = 0),
+        )
+        db.mergeDao().insertSongSource(SongSourceEntity(uid = "nav:$title", songId = songId, sourceId = "nav", remoteId = title, seenInGeneration = 0))
+        return songId
     }
 
     private suspend fun book(db: EarLoftDatabase, serverId: String, remoteId: String, kind: BookKind = BookKind.EPISODE) =

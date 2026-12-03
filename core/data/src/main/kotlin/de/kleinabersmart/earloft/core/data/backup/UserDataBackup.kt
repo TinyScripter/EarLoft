@@ -1127,6 +1127,7 @@ class UserDataBackup @Inject constructor(
         val waitingStars = stillWaiting?.episodeStars.orEmpty().map { BookKey(it.serverId, it.remoteId) }.toSet()
         val waitingWearBooks = stillWaiting?.wearBooks.orEmpty().map { BookKey(it.serverId, it.remoteId) }.toSet()
         val waitingArdBooks = stillWaiting?.ardBooks.orEmpty().map { it.remoteId }.toSet()
+        val waitingExclusions = stillWaiting?.downloadExclusions.orEmpty().map { it.song }.toSet()
         val changes = current.changesSince(previous).let { changes ->
             // A book from ARD Sounds that has not been fetched back yet stays backed up, otherwise it would be dropped before fetching.
             val ardBookDeletes = changes.ardBooks.deletes.filter { it.remoteId !in waitingArdBooks }
@@ -1177,8 +1178,11 @@ class UserDataBackup @Inject constructor(
                 ),
                 playEvents = changes.playEvents.copy(deletes = changes.playEvents.deletes.filter { it.song in songs || replaced.supersedes(it) }),
                 wearSelections = changes.wearSelections.copy(deletes = changes.wearSelections.deletes.filter { music.wearTarget(it) != null || replaced.supersedes(it) }),
-                // Like favorites: one whose song isn't here (yet) stays backed up.
-                downloadExclusions = changes.downloadExclusions.copy(deletes = changes.downloadExclusions.deletes.filter { it.song in songs }),
+                // Like favorites: one whose song isn't here (yet) stays backed up; so does one whose song came with the sync but
+                // that isn't applied yet (otherwise it was gone if the process ended before the next apply).
+                downloadExclusions = changes.downloadExclusions.copy(
+                    deletes = changes.downloadExclusions.deletes.filter { it.song !in waitingExclusions && it.song in songs },
+                ),
             )
         }
         if (!changes.isEmpty) userDao.apply(changes)
