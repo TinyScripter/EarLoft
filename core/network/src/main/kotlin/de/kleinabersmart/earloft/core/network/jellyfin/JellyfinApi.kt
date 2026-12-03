@@ -172,7 +172,8 @@ class JellyfinApi @Inject constructor(
      * A play like a player does it: start and end (at [durationMs], i.e. fully played). Jellyfin and Emby already count
      * it at the start (`PlayCount`, "played" with the server time); scrobble plugins and the session need the end.
      * Once the start has arrived, the play counts as reported even if the end fails – reported again later, the server
-     * would count it twice.
+     * would count it twice. Emby 4.10 shows the count only for a single item (`Users/{id}/Items/{itemId}`): item lists always
+     * report `PlayCount` 0, even with `Played` (checked with curl, review6 A3), so a song there looks "played" without a count.
      */
     suspend fun reportPlayback(server: JellyfinServer, itemId: String, durationMs: Long) {
         val session = UUID.randomUUID().toString()
