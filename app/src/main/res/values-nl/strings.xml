@@ -374,6 +374,37 @@
     <string name="music_stats_top_albums">Topalbums</string>
     <string name="music_stats_top_songs">Topnummers</string>
     <string name="music_stats_top_genres">Topgenres</string>
+    <string name="music_review_title">Jouw muziekjaar %1$d</string>
+    <string name="music_review_open">Terugblik op %1$d</string>
+    <string name="music_review_open_summary">Artiest en nummer van het jaar, ontdekkingen en meer</string>
+    <string name="music_review_so_far">Tot nu toe, stand %1$s</string>
+    <string name="music_review_previous_total">%1$d in totaal: %2$s</string>
+    <string name="music_review_more_than">%1$s meer dan in %2$d</string>
+    <string name="music_review_less_than">%1$s minder dan in %2$d</string>
+    <string name="music_review_artist_of_year">Artiest van het jaar</string>
+    <string name="music_review_song_of_year">Nummer van het jaar</string>
+    <string name="music_review_album_of_year">Album van het jaar</string>
+    <string name="music_review_play_top_songs">Topnummers afspelen</string>
+    <string name="music_review_discoveries">Ontdekkingen</string>
+    <string name="music_review_discovery">Ontdekking van het jaar</string>
+    <string name="music_review_moments">Momenten</string>
+    <string name="music_review_first_song">Eerste nummer van het jaar</string>
+    <string name="music_review_top_month">Drukste maand</string>
+    <string name="music_review_top_day">Drukste dag</string>
+    <string name="music_review_streak">Langste reeks</string>
+    <string name="music_review_day_part">Meestal geluisterd</string>
+    <string name="music_review_morning">’s Ochtends</string>
+    <string name="music_review_afternoon">’s Middags</string>
+    <string name="music_review_evening">’s Avonds</string>
+    <string name="music_review_night">’s Nachts</string>
+    <plurals name="music_review_new_artists">
+        <item quantity="one">%1$d artiest voor het eerst gehoord</item>
+        <item quantity="other">%1$d artiesten voor het eerst gehoord</item>
+    </plurals>
+    <plurals name="music_review_streak_days">
+        <item quantity="one">%1$d dag op rij</item>
+        <item quantity="other">%1$d dagen op rij</item>
+    </plurals>
     <string name="favorites_title">Favorieten</string>
     <string name="favorites_empty">Nog geen favorieten. Tik op het hartje in de speler of gebruik het nummermenu.</string>
     <string name="favorites_albums_empty">Nog geen favoriete albums. Tik op het hartje bij een album of gebruik het albummenu.</string>

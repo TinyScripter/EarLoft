@@ -374,6 +374,37 @@
     <string name="music_stats_top_albums">Topalbum</string>
     <string name="music_stats_top_songs">Topsange</string>
     <string name="music_stats_top_genres">Topgenrer</string>
+    <string name="music_review_title">Dit musikår %1$d</string>
+    <string name="music_review_open">Tilbageblik %1$d</string>
+    <string name="music_review_open_summary">Årets kunstner og sang, opdagelser og mere</string>
+    <string name="music_review_so_far">Indtil videre, pr. %1$s</string>
+    <string name="music_review_previous_total">%1$d i alt: %2$s</string>
+    <string name="music_review_more_than">%1$s mere end i %2$d</string>
+    <string name="music_review_less_than">%1$s mindre end i %2$d</string>
+    <string name="music_review_artist_of_year">Årets kunstner</string>
+    <string name="music_review_song_of_year">Årets sang</string>
+    <string name="music_review_album_of_year">Årets album</string>
+    <string name="music_review_play_top_songs">Afspil topsangene</string>
+    <string name="music_review_discoveries">Opdagelser</string>
+    <string name="music_review_discovery">Årets opdagelse</string>
+    <string name="music_review_moments">Øjeblikke</string>
+    <string name="music_review_first_song">Årets første sang</string>
+    <string name="music_review_top_month">Mest aktive måned</string>
+    <string name="music_review_top_day">Mest aktive dag</string>
+    <string name="music_review_streak">Længste stime</string>
+    <string name="music_review_day_part">Lytter mest</string>
+    <string name="music_review_morning">Om morgenen</string>
+    <string name="music_review_afternoon">Om eftermiddagen</string>
+    <string name="music_review_evening">Om aftenen</string>
+    <string name="music_review_night">Om natten</string>
+    <plurals name="music_review_new_artists">
+        <item quantity="one">%1$d kunstner hørt for første gang</item>
+        <item quantity="other">%1$d kunstnere hørt for første gang</item>
+    </plurals>
+    <plurals name="music_review_streak_days">
+        <item quantity="one">%1$d dag i træk</item>
+        <item quantity="other">%1$d dage i træk</item>
+    </plurals>
     <string name="favorites_title">Favoritter</string>
     <string name="favorites_empty">Ingen favoritter endnu. Tryk på hjertet i afspilleren, eller brug sangmenuen.</string>
     <string name="favorites_albums_empty">Ingen favoritalbum endnu. Tryk på hjertet ved et album, eller brug albummenuen.</string>

@@ -101,6 +101,7 @@ import de.kleinabersmart.earloft.navigation.AddServerRoute
 import de.kleinabersmart.earloft.navigation.AlbumRoute
 import de.kleinabersmart.earloft.navigation.ArtistRoute
 import de.kleinabersmart.earloft.navigation.GenreRoute
+import de.kleinabersmart.earloft.navigation.MusicYearReviewRoute
 import de.kleinabersmart.earloft.navigation.DownloadsRoute
 import de.kleinabersmart.earloft.navigation.EditAudiobookshelfRoute
 import de.kleinabersmart.earloft.navigation.EditServerRoute
@@ -149,6 +150,7 @@ import de.kleinabersmart.earloft.ui.home.HomeScreen
 import de.kleinabersmart.earloft.ui.library.AlbumScreen
 import de.kleinabersmart.earloft.ui.library.ArtistScreen
 import de.kleinabersmart.earloft.ui.library.GenreScreen
+import de.kleinabersmart.earloft.ui.library.MusicYearReviewScreen
 import de.kleinabersmart.earloft.ui.library.FavoritesScreen
 import de.kleinabersmart.earloft.ui.library.LibraryScreen
 import de.kleinabersmart.earloft.R
@@ -366,6 +368,7 @@ fun EarLoftApp(
                             onAlbumClick = openAlbum,
                             onArtistClick = openArtist,
                             onGenreClick = openGenre,
+                            onYearReviewClick = { navigator.navigate(MusicYearReviewRoute(it)) },
                             onFavoritesClick = { navigator.navigate(FavoritesRoute) },
                             onPlaylistClick = { navigator.navigate(PlaylistRoute(it)) },
                             onAddServer = addMusicServer,
@@ -541,6 +544,15 @@ fun EarLoftApp(
         }
         entry<GenreRoute>(metadata = detailPane()) { route ->
             GenreScreen(genre = route.name, onBack = { navigator.goBack(route) }, onAlbumClick = openAlbum)
+        }
+        entry<MusicYearReviewRoute>(metadata = detailPane()) { route ->
+            MusicYearReviewScreen(
+                year = route.year,
+                onBack = { navigator.goBack(route) },
+                onAlbumClick = openAlbum,
+                onArtistClick = openArtist,
+                onGenreClick = openGenre,
+            )
         }
         entry<ArtistRoute>(metadata = detailPane()) { route ->
             ArtistScreen(artistId = route.artistId, onBack = { navigator.goBack(route) }, onAlbumClick = openAlbum)

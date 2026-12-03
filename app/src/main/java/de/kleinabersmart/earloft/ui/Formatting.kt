@@ -27,11 +27,14 @@ fun formatBytes(bytes: Long, locale: Locale = Locale.getDefault()): String {
     return measureFormat(locale, decimals).format(Measure(value, UNITS[unit]))
 }
 
-/** A share between 0 and 1 as a whole percentage the way [locale] writes it ("42%" in English, "42 %" in German and French). */
-fun formatPercent(fraction: Double, locale: Locale = Locale.getDefault()): String {
+/**
+ * A share between 0 and [max] (a change can exceed 1) as a whole percentage the way [locale] writes it ("42%" in English,
+ * "42 %" in German and French).
+ */
+fun formatPercent(fraction: Double, locale: Locale = Locale.getDefault(), max: Double = 1.0): String {
     val format = percentFormats.getOrPut(locale) { NumberFormat.getPercentInstance(locale).apply { maximumFractionDigits = 0 } }
     // NumberFormat is not thread-safe; sizes and percentages are also formatted for notifications.
-    return synchronized(format) { format.format(fraction.coerceIn(0.0, 1.0)) }
+    return synchronized(format) { format.format(fraction.coerceIn(0.0, max)) }
 }
 
 // Formatters are built once per locale (download rows format several times a second). MeasureFormat is immutable and

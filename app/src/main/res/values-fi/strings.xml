@@ -374,6 +374,37 @@
     <string name="music_stats_top_albums">Top-albumit</string>
     <string name="music_stats_top_songs">Top-kappaleet</string>
     <string name="music_stats_top_genres">Top-genret</string>
+    <string name="music_review_title">Musiikkivuotesi %1$d</string>
+    <string name="music_review_open">Vuosikatsaus %1$d</string>
+    <string name="music_review_open_summary">Vuoden artisti ja kappale, löydöt ja muuta</string>
+    <string name="music_review_so_far">Tähän mennessä, %1$s</string>
+    <string name="music_review_previous_total">Vuonna %1$d yhteensä: %2$s</string>
+    <string name="music_review_more_than">%1$s enemmän kuin vuonna %2$d</string>
+    <string name="music_review_less_than">%1$s vähemmän kuin vuonna %2$d</string>
+    <string name="music_review_artist_of_year">Vuoden artisti</string>
+    <string name="music_review_song_of_year">Vuoden kappale</string>
+    <string name="music_review_album_of_year">Vuoden albumi</string>
+    <string name="music_review_play_top_songs">Soita suosituimmat kappaleet</string>
+    <string name="music_review_discoveries">Löydöt</string>
+    <string name="music_review_discovery">Vuoden löytö</string>
+    <string name="music_review_moments">Hetket</string>
+    <string name="music_review_first_song">Vuoden ensimmäinen kappale</string>
+    <string name="music_review_top_month">Vilkkain kuukausi</string>
+    <string name="music_review_top_day">Vilkkain päivä</string>
+    <string name="music_review_streak">Pisin putki</string>
+    <string name="music_review_day_part">Kuuntelet eniten</string>
+    <string name="music_review_morning">Aamuisin</string>
+    <string name="music_review_afternoon">Iltapäivisin</string>
+    <string name="music_review_evening">Iltaisin</string>
+    <string name="music_review_night">Öisin</string>
+    <plurals name="music_review_new_artists">
+        <item quantity="one">%1$d artisti kuultu ensimmäistä kertaa</item>
+        <item quantity="other">%1$d artistia kuultu ensimmäistä kertaa</item>
+    </plurals>
+    <plurals name="music_review_streak_days">
+        <item quantity="one">%1$d päivä putkeen</item>
+        <item quantity="other">%1$d päivää putkeen</item>
+    </plurals>
     <string name="favorites_title">Suosikit</string>
     <string name="favorites_empty">Ei vielä suosikkeja. Napauta sydäntä soittimessa tai käytä kappaleen valikkoa.</string>
     <string name="favorites_albums_empty">Ei vielä suosikkialbumeja. Napauta albumin sydäntä tai käytä albumin valikkoa.</string>

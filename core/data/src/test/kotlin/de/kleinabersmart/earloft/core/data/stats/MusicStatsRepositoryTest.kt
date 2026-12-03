@@ -4,15 +4,20 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.entity.AlbumEntity
+import de.kleinabersmart.earloft.core.database.entity.ArtistEntity
+import de.kleinabersmart.earloft.core.database.entity.SongArtistCrossRef
 import de.kleinabersmart.earloft.core.database.entity.PlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
+import de.kleinabersmart.earloft.core.model.DayPart
 import de.kleinabersmart.earloft.core.model.SourceType
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -87,6 +92,74 @@ class MusicStatsRepositoryTest {
         assertEquals(listOf(8 * 60_000L, 2 * 60_000L), year.months.filter { it.listenedMs > 0 }.map { it.listenedMs })
         assertEquals(listOf("A", "B", "C").sorted(), year.topSongs.map { it.title }.sorted())
         assertTrue(stats.musicStats(year = 2024, zone = zone, today = { today }).first().topSongs.isEmpty())
+    }
+
+    @Test
+    fun `the year review finds the year's top, discoveries, first song, best day and streak`() = runTest {
+        db.sourceDao().upsert(SourceEntity(sourceId = "local", type = SourceType.LOCAL, name = "Device"))
+        val library = db.mergeDao()
+        suspend fun artist(name: String) = library.insertArtist(ArtistEntity(name = name, sortName = name, normName = name.lowercase()))
+        val old = artist("Old")
+        val newcomer = artist("Newcomer")
+        val other = artist("Other")
+        suspend fun songBy(artistId: Long, title: String): Long {
+            val albumId = library.insertAlbum(album("$title album"))
+            val songId = library.insertSong(song(albumId, title))
+            library.insertSongArtist(SongArtistCrossRef(songId, artistId, 0))
+            library.insertSongSource(SongSourceEntity(uid = "local:$songId", songId = songId, sourceId = "local", remoteId = "$songId", seenInGeneration = 1))
+            return songId
+        }
+        val a = songBy(old, "A")
+        val c = songBy(newcomer, "C")
+        val d = songBy(other, "D")
+        fun play(songId: Long, time: String, minutes: Long) =
+            PlayEventEntity(songId = songId, playedAt = at(time), listenedMs = minutes * 60_000)
+        listOf(
+            play(a, "2025-12-31T23:30:00", 4), // still 2025 in zone +1
+            play(d, "2026-01-01T08:00:00", 1), // the year's first song, in the morning
+            play(a, "2026-03-10T20:00:00", 3),
+            play(c, "2026-03-11T20:00:00", 5),
+            play(c, "2026-03-12T21:00:00", 5), // as long as the 11th: the earlier day wins
+            play(c, "2026-06-01T23:30:00", 2), // at night
+        ).forEach { db.playbackDao().insertPlayEventIfSongExists(it) }
+
+        val review = stats.yearReview(2026, zone, today)!!
+        assertFalse(review.complete)
+        assertEquals(16 * 60_000L, review.totalMs)
+        assertEquals(5, review.plays)
+        assertEquals(3, review.songs)
+        assertEquals(3, review.artists)
+        assertEquals(3, review.albums)
+        assertEquals(4 * 60_000L, review.previousYearMs)
+        assertEquals(listOf("Newcomer", "Old", "Other"), review.topArtists.map { it.title })
+        assertEquals("C", review.topSongs.first().title)
+        assertTrue(review.historyBeforeYear)
+        assertEquals(2, review.newArtists)
+        assertEquals(2, review.newAlbums)
+        assertEquals("Newcomer", review.discovery?.title)
+        assertEquals("D", review.firstSong?.title)
+        assertEquals(at("2026-01-01T08:00:00"), review.firstPlayedAt)
+        assertEquals(3, review.topMonth.month)
+        assertEquals(13 * 60_000L, review.topMonth.listenedMs)
+        assertEquals(LocalDate.of(2026, 3, 11).toEpochDay(), review.topDay)
+        assertEquals(3, review.longestStreak)
+        assertEquals(listOf(1L, 0L, 13L, 2L).map { it * 60_000 }, review.dayParts.map { it.listenedMs })
+        assertEquals(DayPart.EVENING, review.topDayPart)
+        assertEquals(12, review.months.size)
+
+        assertTrue(stats.yearReview(2026, zone, LocalDate.of(2027, 1, 2))!!.complete)
+        // The history begins in 2025: everything there is new, the page leaves the discoveries out.
+        val first = stats.yearReview(2025, zone, today)!!
+        assertFalse(first.historyBeforeYear)
+        assertNull(first.previousYearMs)
+        assertNull(stats.yearReview(2024, zone, today))
+    }
+
+    @Test
+    fun `the longest streak counts consecutive days only`() {
+        assertEquals(0, MusicStatsRepository.longestStreak(emptyList()))
+        assertEquals(1, MusicStatsRepository.longestStreak(listOf(5L)))
+        assertEquals(4, MusicStatsRepository.longestStreak(listOf(10L, 1L, 2L, 11L, 12L, 0L, 13L, 5L)))
     }
 
     private fun album(title: String) = AlbumEntity(

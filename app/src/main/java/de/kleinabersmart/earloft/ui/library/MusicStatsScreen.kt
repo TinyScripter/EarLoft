@@ -63,13 +63,15 @@ private enum class TopKind(@StringRes val title: Int) {
 
 /**
  * "Statistics" tab of the music library (concept 8 "Music statistics"): listening time and plays, top lists,
- * history per month and weekday; selectable per year like the statistics of podcasts and books.
+ * history per month and weekday; selectable per year like the statistics of podcasts and books. A year leads to its review
+ * ([onYearReviewClick]).
  */
 @Composable
 fun MusicStatsScreen(
     onAlbumClick: (Long) -> Unit,
     onArtistClick: (Long) -> Unit,
     onGenreClick: (String) -> Unit,
+    onYearReviewClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MusicStatsViewModel = hiltViewModel(),
 ) {
@@ -107,6 +109,7 @@ fun MusicStatsScreen(
                 return@LazyColumn
             }
         }
+        current.year?.let { year -> item(key = "review") { YearReviewLink(year, onClick = { onYearReviewClick(year) }) } }
         item(key = "summary") { StatCard { Summary(current) } }
         topList(TopKind.ARTISTS, current.topArtists, onClick)
         topList(TopKind.ALBUMS, current.topAlbums, onClick)
@@ -148,6 +151,22 @@ private fun LazyListScope.topList(kind: TopKind, entries: List<MusicTopEntry>, o
     // Genres have no ID; their name stays unchanged, because the query only merges ASCII spellings.
     groupedItems(entries, key = { "$kind-${it.id ?: it.title}" }) { entry ->
         TopRow(kind, entry, share = entry.plays.toFloat() / max, onClick = { onClick(kind, entry) })
+    }
+}
+
+/** The way from a year's numbers to its review. */
+@Composable
+private fun YearReviewLink(year: Int, onClick: () -> Unit) {
+    StatCard {
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.music_review_open, year)) },
+            supportingContent = { Text(stringResource(R.string.music_review_open_summary)) },
+            leadingContent = {
+                Icon(painterResource(DesignR.drawable.ic_auto_awesome), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            },
+            trailingContent = { Icon(painterResource(DesignR.drawable.ic_chevron_right), contentDescription = null) },
+            modifier = Modifier.clickable(onClick = onClick),
+        )
     }
 }
 

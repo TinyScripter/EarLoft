@@ -9,6 +9,7 @@ import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.model.AlbumGenreRow
 import de.kleinabersmart.earloft.core.database.model.AlbumLookupRow
 import de.kleinabersmart.earloft.core.database.model.AlbumRow
+import de.kleinabersmart.earloft.core.database.model.ArtistFirstPlayRow
 import de.kleinabersmart.earloft.core.database.model.ArtistRow
 import de.kleinabersmart.earloft.core.database.model.DecadeRow
 import de.kleinabersmart.earloft.core.database.model.GenreRow
@@ -400,6 +401,23 @@ abstract class LibraryDao {
         """,
     )
     abstract fun observeTopGenres(from: Long, to: Long, limit: Int): Flow<List<TopPlayedRow>>
+
+    /**
+     * When each artist was first heard between [from] and [to] (the year review's discoveries: the whole history); the
+     * artist of a play as in [observeTopArtists]. Only plays of visible songs count, like everywhere in the music statistics.
+     */
+    @Query(
+        """
+        SELECT ar.artistId, MIN(pe.playedAt) AS firstPlayedAt
+        $FROM_PLAYS_IN_RANGE
+        JOIN artists ar ON ar.artistId = COALESCE(
+            (SELECT sa.artistId FROM song_artists sa WHERE sa.songId = s.songId ORDER BY sa.position LIMIT 1),
+            (SELECT aa.artistId FROM album_artists aa WHERE aa.albumId = s.albumId ORDER BY aa.position LIMIT 1)
+        )
+        GROUP BY ar.artistId
+        """,
+    )
+    abstract suspend fun getArtistFirstPlays(from: Long, to: Long): List<ArtistFirstPlayRow>
 
     /** The songs the source [sourceId] carries under [remoteIds] (at most ~900). */
     @Query("SELECT remoteId, songId FROM song_sources WHERE sourceId = :sourceId AND remoteId IN (:remoteIds)")

@@ -273,6 +273,9 @@ data class SongSourceInfoRow(
 /** A counted play of a visible song (music statistics). */
 data class MusicPlayRow(val songId: Long, val albumId: Long, val playedAt: Long, val listenedMs: Long)
 
+/** The first counted play of an artist (year review). */
+data class ArtistFirstPlayRow(val artistId: Long, val firstPlayedAt: Long)
+
 /**
  * A row of the music statistics' top lists: song, album, artist or genre. [id] is the ID (`null` for
  * genres), [albumId] the album for the cover (`null` for artists and genres).

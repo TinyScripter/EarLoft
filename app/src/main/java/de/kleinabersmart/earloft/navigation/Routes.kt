@@ -35,6 +35,14 @@ data class GenreRoute(
     @EncodeDefault val instanceId: String = newInstanceId(),
 ) : NavKey
 
+/** The year review of the music statistics for [year]. */
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class MusicYearReviewRoute(
+    val year: Int,
+    @EncodeDefault val instanceId: String = newInstanceId(),
+) : NavKey
+
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class PlaylistRoute(
@@ -249,6 +257,7 @@ private fun NavKey.withoutInstance(): NavKey = when (this) {
     is AlbumRoute -> copy(instanceId = "")
     is ArtistRoute -> copy(instanceId = "")
     is GenreRoute -> copy(instanceId = "")
+    is MusicYearReviewRoute -> copy(instanceId = "")
     is PlaylistRoute -> copy(instanceId = "")
     is BookRoute -> copy(instanceId = "")
     is PodcastRoute -> copy(instanceId = "")

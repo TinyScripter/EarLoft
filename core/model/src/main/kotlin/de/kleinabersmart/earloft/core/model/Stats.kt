@@ -110,3 +110,58 @@ data class MusicStats(
 ) {
     val hasHistory: Boolean get() = months.any { it.listenedMs > 0 }
 }
+
+/** Part of the day a play started in, local time: morning 5–12, afternoon 12–17, evening 17–22, night 22–5. */
+enum class DayPart {
+    MORNING, AFTERNOON, EVENING, NIGHT;
+
+    companion object {
+        fun ofHour(hour: Int): DayPart = when (hour) {
+            in 5 until 12 -> MORNING
+            in 12 until 17 -> AFTERNOON
+            in 17 until 22 -> EVENING
+            else -> NIGHT
+        }
+    }
+}
+
+/** Listening time in a [DayPart]. */
+data class DayPartListening(val part: DayPart, val listenedMs: Long)
+
+/**
+ * A year of music in review (concept 8 "Music statistics", year review), from the counted plays of [year] like [MusicStats].
+ * [complete] is `false` while the year is still running. [previousYearMs] is the listening time of the year before, `null`
+ * without plays then. [newArtists] and [newAlbums] were heard for the very first time in [year], [discovery] is the most
+ * played of those artists; all three only mean something if the history began before [year] ([historyBeforeYear]).
+ * [firstSong] is the song of the year's first play at [firstPlayedAt]. [topDay] is the epoch day with the most listening,
+ * [longestStreak] the most consecutive days with music.
+ */
+data class MusicYearReview(
+    val year: Int,
+    val complete: Boolean,
+    val totalMs: Long,
+    val plays: Int,
+    val songs: Int,
+    val artists: Int,
+    val albums: Int,
+    val previousYearMs: Long?,
+    val topArtists: List<MusicTopEntry>,
+    val topAlbums: List<MusicTopEntry>,
+    val topSongs: List<MusicTopEntry>,
+    val topGenres: List<MusicTopEntry>,
+    val historyBeforeYear: Boolean,
+    val newArtists: Int,
+    val newAlbums: Int,
+    val discovery: MusicTopEntry?,
+    val firstSong: MusicTopEntry?,
+    val firstPlayedAt: Long,
+    val topMonth: MonthListening,
+    val topDay: Long,
+    val topDayMs: Long,
+    val longestStreak: Int,
+    val dayParts: List<DayPartListening>,
+    val months: List<MonthListening>,
+) {
+    /** The part of the day with the most listening. */
+    val topDayPart: DayPart get() = dayParts.maxBy { it.listenedMs }.part
+}

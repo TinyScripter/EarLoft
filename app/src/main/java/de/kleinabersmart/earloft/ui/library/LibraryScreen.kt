@@ -111,6 +111,7 @@ fun LibraryScreen(
     onAlbumClick: (Long) -> Unit,
     onArtistClick: (Long) -> Unit,
     onGenreClick: (String) -> Unit,
+    onYearReviewClick: (Int) -> Unit,
     onFavoritesClick: () -> Unit,
     onPlaylistClick: (Long) -> Unit,
     onAddServer: () -> Unit,
@@ -320,7 +321,7 @@ fun LibraryScreen(
                     onPlaylistClick = onPlaylistClick,
                     onCreate = { name, serverSourceId -> viewModel.createPlaylist(name, serverSourceId, onPlaylistClick) },
                 )
-                LibraryTab.STATS -> MusicStatsScreen(onAlbumClick, onArtistClick, onGenreClick)
+                LibraryTab.STATS -> MusicStatsScreen(onAlbumClick, onArtistClick, onGenreClick, onYearReviewClick)
             }
         }
     }
