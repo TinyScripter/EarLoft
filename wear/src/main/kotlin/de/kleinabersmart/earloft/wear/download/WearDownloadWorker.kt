@@ -170,7 +170,7 @@ class WearDownloadWorker internal constructor(
                 val uid = next.sourceUid
                 if (state.hasServerFailedTooOften(uid)) {
                     // The server has already failed several times (switch elsewhere, retried later).
-                    if (!viaPhone(next, serverFailed = true)) return waitForPhone()
+                    if (!viaPhone(next, serverFailed = true, denied = state.wasServerDenied(uid))) return waitForPhone()
                     continue
                 }
                 if (!edges.knowsSource(uid)) {
@@ -209,11 +209,12 @@ class WearDownloadWorker internal constructor(
                         // An unreachable server affects all waiting songs from it: otherwise each would need three runs of its
                         // own, and WorkManager's backoff would keep growing meanwhile.
                         val sourceId = downloadDao.getSongSource(uid)?.sourceId
-                        if (sourceId != null) {
-                            state.recordServerFailures(downloadDao.queuedUidsOfSource(sourceId).filter { it != uid })
-                            // New password or token on the phone: the answer replaces the credentials before the next attempt.
-                            if (outcome.isAuthRejection) edges.requestCredentials(listOf(sourceId))
-                        }
+                        val others = sourceId?.let { downloadDao.queuedUidsOfSource(it).filter { other -> other != uid } }.orEmpty()
+                        state.recordServerFailures(others)
+                        // The other songs of the server reach the phone in this run without an attempt of their own.
+                        state.setServerDenied(others + uid, outcome.isAuthRejection)
+                        // New password or token on the phone: the answer replaces the credentials before the next attempt.
+                        if (sourceId != null && outcome.isAuthRejection) edges.requestCredentials(listOf(sourceId))
                         // The text is logged explicitly: Log.w with a Throwable prints no stack trace for UnknownHostException.
                         Log.w(TAG, "Download $uid interrupted (failed attempt $failures of ${WatchState.SERVER_ATTEMPTS}): ${outcome.cause}", outcome.cause)
                         if (failures < WatchState.SERVER_ATTEMPTS) {
@@ -248,7 +249,7 @@ class WearDownloadWorker internal constructor(
                 val track = podcastDao.nextQueuedDownload(waitingAtHome) ?: break
                 val key = episodeFailureKey(track.bookId)
                 if (track.isPhoneOnly || state.hasServerFailedTooOften(key)) {
-                    if (!episodeViaPhone(track)) return waitForPhone()
+                    if (!episodeViaPhone(track, denied = state.wasServerDenied(key))) return waitForPhone()
                     continue
                 }
                 if (edges.homeNetworkBlocked(track)) {
@@ -268,6 +269,7 @@ class WearDownloadWorker internal constructor(
                             return waitForWifi()
                         }
                         val failures = state.recordServerFailure(key)
+                        state.setServerDenied(listOf(key), outcome.isAuthRejection)
                         Log.w(TAG, "Episode ${track.bookId} interrupted (failed attempt $failures of ${WatchState.SERVER_ATTEMPTS}): ${outcome.cause}", outcome.cause)
                         if (failures < WatchState.SERVER_ATTEMPTS) {
                             podcastDao.requeueDownload(track.bookId)
@@ -297,7 +299,7 @@ class WearDownloadWorker internal constructor(
                 val track = bookDao.nextQueuedBookTrack(waitingAtHome) ?: break
                 val key = bookFailureKey(track.bookId)
                 if (track.isPhoneOnlyBook || state.hasServerFailedTooOften(key)) {
-                    if (!bookViaPhone(track)) return waitForPhone()
+                    if (!bookViaPhone(track, denied = state.wasServerDenied(key))) return waitForPhone()
                     continue
                 }
                 val book = bookDao.book(track.bookId) ?: break
@@ -311,6 +313,7 @@ class WearDownloadWorker internal constructor(
                 if (!isArdSoundsBook(book.serverId) && !edges.hasBookServer(book.serverId)) {
                     // The key is still on its way (request to the phone running) or missing there; counts as a failed attempt.
                     val failures = state.recordServerFailure(key)
+                    state.setServerDenied(listOf(key), false)
                     Log.w(TAG, "Book ${track.bookId}: Audiobookshelf without key (failed attempt $failures of ${WatchState.SERVER_ATTEMPTS})")
                     if (failures < WatchState.SERVER_ATTEMPTS) return retryLater()
                     if (!bookViaPhone(track)) return waitForPhone()
@@ -327,6 +330,7 @@ class WearDownloadWorker internal constructor(
                             return waitForWifi()
                         }
                         val failures = state.recordServerFailure(key)
+                        state.setServerDenied(listOf(key), outcome.isAuthRejection)
                         Log.w(TAG, "Book ${track.bookId} file ${track.trackIndex} interrupted (failed attempt $failures of ${WatchState.SERVER_ATTEMPTS}): ${outcome.cause}", outcome.cause)
                         // The partial file stays; the next run resumes there.
                         bookDao.requeueBookTrack(track.bookId, track.trackIndex)

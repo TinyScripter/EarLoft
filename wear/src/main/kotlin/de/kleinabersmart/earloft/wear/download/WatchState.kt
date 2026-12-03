@@ -144,6 +144,18 @@ class WatchState @Inject constructor(@ApplicationContext context: Context) {
     fun hasServerFailedTooOften(sourceUid: String): Boolean = serverFailures.getInt(sourceUid, 0) >= SERVER_ATTEMPTS
 
     /**
+     * Notes whether the last failed attempt for these keys was a login or access the server refused. Kept with the failed
+     * attempts, so a song or book that goes to the phone later (other songs of the same server, or a later run after the phone
+     * was away) still tells the login if the phone has no copy either (A3).
+     */
+    fun setServerDenied(keys: Collection<String>, denied: Boolean) {
+        if (keys.isEmpty()) return
+        serverFailures.edit { keys.forEach { if (denied) putBoolean(DENIED_PREFIX + it, true) else remove(DENIED_PREFIX + it) } }
+    }
+
+    fun wasServerDenied(key: String): Boolean = serverFailures.getBoolean(DENIED_PREFIX + key, false)
+
+    /**
      * Notes that these songs now come via the phone although the server does not count any failed attempts (yet), e.g. because
      * the watch does not know the source. Only for displaying the remaining time; the server is still asked first.
      */
@@ -156,8 +168,9 @@ class WatchState @Inject constructor(@ApplicationContext context: Context) {
 
     fun clearServerFailures(sourceUid: String) {
         val viaPhoneKey = VIA_PHONE_PREFIX + sourceUid
-        if (serverFailures.contains(sourceUid) || serverFailures.contains(viaPhoneKey)) {
-            serverFailures.edit { remove(sourceUid).remove(viaPhoneKey) }
+        val deniedKey = DENIED_PREFIX + sourceUid
+        if (serverFailures.contains(sourceUid) || serverFailures.contains(viaPhoneKey) || serverFailures.contains(deniedKey)) {
+            serverFailures.edit { remove(sourceUid).remove(viaPhoneKey).remove(deniedKey) }
         }
     }
 
@@ -279,6 +292,7 @@ class WatchState @Inject constructor(@ApplicationContext context: Context) {
         const val PHONE_ATTEMPTS = 5
 
         private const val VIA_PHONE_PREFIX = "via_phone:"
+        private const val DENIED_PREFIX = "denied:"
 
         /** Keys for [recordCoverMissing]. */
         fun albumCoverKey(albumId: Long) = "album:$albumId"

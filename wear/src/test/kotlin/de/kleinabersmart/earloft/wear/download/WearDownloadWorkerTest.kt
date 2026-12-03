@@ -18,15 +18,21 @@ import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import de.kleinabersmart.earloft.core.data.repository.CoverFiles
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
+import de.kleinabersmart.earloft.core.database.entity.AlbumEntity
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.database.entity.DownloadEntity
+import de.kleinabersmart.earloft.core.database.entity.SongEntity
+import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
+import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.download.BookStorage
 import de.kleinabersmart.earloft.core.download.DownloadOutcome
 import de.kleinabersmart.earloft.core.download.DownloadProfile
 import de.kleinabersmart.earloft.core.download.DownloadStorage
 import de.kleinabersmart.earloft.core.download.EpisodeStorage
 import de.kleinabersmart.earloft.core.model.DownloadFailure
+import de.kleinabersmart.earloft.core.model.DownloadState
+import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.network.HttpStatusException
 import de.kleinabersmart.earloft.core.wearsync.WearDownloadError
@@ -115,6 +121,35 @@ class WearDownloadWorkerTest {
         repeat(3) { runWorker() }
 
         assertEquals(listOf(0), edges.phoneCalls)
+        assertEquals(WearDownloadError.SERVER_DENIED, state.lastError.value)
+    }
+
+    @Test
+    fun `a refused login stays the reason for the other songs of the server that go to the phone in the same run`() = runTest {
+        // Each refusal counts for every waiting song of the server, so all of them reach the phone in the third run; only the
+        // first had the refusal in hand, the others said "server failed, phone has no copy".
+        songs("nd:t1", "nd:t2")
+        edges.songServer = { DownloadOutcome.Retry(HttpStatusException(401)) }
+        edges.songPhone = { DownloadOutcome.Failed("Missing on the phone", failure = DownloadFailure.NOT_FOUND) }
+        repeat(3) { runWorker() }
+
+        assertEquals(listOf("nd:t1", "nd:t2"), edges.songPhoneCalls)
+        assertEquals(WearDownloadError.SERVER_DENIED, state.lastError.value)
+    }
+
+    @Test
+    fun `a refused login stays the reason when the phone was away at the last server attempt`() = runTest {
+        book(files = 1)
+        edges.server = { DownloadOutcome.Retry(HttpStatusException(401)) }
+        edges.phone = { DownloadOutcome.Retry(IOException("Phone unreachable")) }
+        repeat(3) { runWorker() }
+        assertEquals(WearDownloadError.PHONE_UNREACHABLE, state.lastError.value)
+
+        // The next run goes to the phone right away, without a server attempt of its own.
+        edges.phone = { DownloadOutcome.Failed("Missing on the phone", failure = DownloadFailure.NOT_FOUND) }
+        runWorker()
+
+        assertEquals(listOf(0, 0), edges.phoneCalls)
         assertEquals(WearDownloadError.SERVER_DENIED, state.lastError.value)
     }
 
@@ -328,6 +363,38 @@ class WearDownloadWorkerTest {
 
     private suspend fun states(bookId: Long) = bookDao.tracks(bookId).map { it.downloadState }
 
+    /** Queued downloads of songs from one Navidrome server, one source each (`nd:<remoteId>`). */
+    private suspend fun songs(vararg uids: String) {
+        db.sourceDao().upsert(SourceEntity("nd", SourceType.SUBSONIC, "Navidrome"))
+        val albumId = db.mergeDao().insertAlbum(
+            AlbumEntity(title = "Album", sortTitle = "Album", normTitle = "album", albumArtistDisplay = "Band", normAlbumArtist = "band"),
+        )
+        val downloads = uids.mapIndexed { index, uid ->
+            val songId = db.mergeDao().insertSong(
+                SongEntity(
+                    albumId = albumId,
+                    title = "Track $index",
+                    normTitle = "track $index",
+                    artistDisplay = "Band",
+                    durationMs = 200_000,
+                    dateAdded = 0,
+                ),
+            )
+            db.mergeDao().insertSongSource(
+                SongSourceEntity(
+                    uid = uid,
+                    songId = songId,
+                    sourceId = "nd",
+                    remoteId = uid.substringAfter(':'),
+                    mimeType = "audio/flac",
+                    seenInGeneration = 1,
+                ),
+            )
+            DownloadEntity(sourceUid = uid, songId = songId, state = DownloadState.QUEUED)
+        }
+        db.downloadDao().insertIfAbsent(downloads)
+    }
+
     private fun failureKey(bookId: Long) = "book:$bookId"
 
     /** Wi-Fi, server and phone; the transfers update the entries like the real ones ([de.kleinabersmart.earloft.core.download.BookDownloader], [PhoneFileFetcher]). */
@@ -392,10 +459,30 @@ class WearDownloadWorkerTest {
         override suspend fun storeBookCover(bookId: Long, bytes: ByteArray) = Unit
         override suspend fun cacheAlbumCover(albumId: Long, sizePx: Int) = true
 
-        override suspend fun knowsSource(uid: String) = error("No songs in these tests")
-        override suspend fun downloadSong(download: DownloadEntity, profile: DownloadProfile, network: Network, onProgress: TransferProgress) =
-            error("No songs in these tests")
-        override suspend fun songFromPhone(download: DownloadEntity, onProgress: TransferProgress) = error("No songs in these tests")
+        var songServer: (DownloadEntity) -> DownloadOutcome = { DownloadOutcome.Done }
+        var songPhone: (DownloadEntity) -> DownloadOutcome = { DownloadOutcome.Done }
+        val songPhoneCalls = mutableListOf<String>()
+
+        override suspend fun knowsSource(uid: String) = true
+
+        override suspend fun downloadSong(
+            download: DownloadEntity,
+            profile: DownloadProfile,
+            network: Network,
+            onProgress: TransferProgress,
+        ): DownloadOutcome {
+            if (db.downloadDao().markRunning(download.sourceUid) == 0) return DownloadOutcome.Cancelled
+            return songServer(download)
+        }
+
+        /** Like [PhoneFileFetcher]: a song missing on the phone ends as failed. */
+        override suspend fun songFromPhone(download: DownloadEntity, onProgress: TransferProgress): DownloadOutcome {
+            songPhoneCalls += download.sourceUid
+            if (db.downloadDao().markRunning(download.sourceUid) == 0) return DownloadOutcome.Cancelled
+            return songPhone(download).also {
+                if (it is DownloadOutcome.Failed) db.downloadDao().markFailed(download.sourceUid, it.failure)
+            }
+        }
         override suspend fun downloadEpisode(track: BookTrackEntity, network: Network, onProgress: TransferProgress) =
             error("No episodes in these tests")
         override suspend fun episodeFromPhone(track: BookTrackEntity, onProgress: TransferProgress) = error("No episodes in these tests")
