@@ -23,6 +23,7 @@ import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -296,6 +297,33 @@ class LyricsRepositoryTest {
 
         lrclibFirst += MockResponse.Builder().code(429).addHeader("Retry-After", "60").build()
         assertEquals(Lyrics.Unavailable, lyrics.lyrics(songId("c")))
+        assertEquals(3, lrclibRequests.size)
+    }
+
+    @Test
+    fun `LRCLIB requests carry the app ID and a User-Agent with the project link`() = runTest {
+        lyrics.setOnlineLyrics(true)
+        lrclibResponses["/api/get"] = entry(plain = "Online")
+
+        lyrics.lyrics(songId("a"))
+
+        val request = lrclibRequests.single()
+        assertEquals("q4z9gOt2recwZnWBv6JIvmu8SkE9mNd7v0IkCA_1G_c", request.headers["Lrclib-App-Id"])
+        assertTrue(request.headers["User-Agent"]!!.contains("https://github.com/TinyScripter/EarLoft"))
+    }
+
+    @Test
+    fun `a rejected app ID is dropped and the request repeated without it`() = runTest {
+        lyrics.setOnlineLyrics(true)
+        lrclibFirst += MockResponse.Builder().code(401).build()
+        lrclibResponses["/api/get"] = entry(plain = "Online")
+
+        assertEquals(Lyrics.Plain("Online"), lyrics.lyrics(songId("a")))
+        assertEquals(listOf(true, false), lrclibRequests.map { it.headers["Lrclib-App-Id"] != null })
+
+        // Later requests leave it out from the start.
+        lyrics.lyrics(songId("c"))
+        assertNull(lrclibRequests.last().headers["Lrclib-App-Id"])
         assertEquals(3, lrclibRequests.size)
     }
 
