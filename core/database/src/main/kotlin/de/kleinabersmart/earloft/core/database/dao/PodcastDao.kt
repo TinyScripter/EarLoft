@@ -599,7 +599,14 @@ abstract class PodcastDao {
     )
     abstract suspend fun pendingTracks(): List<BookTrackEntity>
 
-    @Query("UPDATE book_tracks SET downloadState = 'RUNNING' WHERE bookId = :bookId AND trackIndex = 0 AND downloadState = 'QUEUED'")
+    /**
+     * Also forgets a size the storage limit refused the episode with ([unqueueAutomaticDownload]): it fits now, and an attempt
+     * queued again after an interruption must not count as refused (review6 9.19 recheck).
+     */
+    @Query(
+        "UPDATE book_tracks SET downloadState = 'RUNNING', fileSize = 0 " +
+            "WHERE bookId = :bookId AND trackIndex = 0 AND downloadState = 'QUEUED'",
+    )
     abstract suspend fun markDownloadRunning(bookId: Long): Int
 
     @Query(

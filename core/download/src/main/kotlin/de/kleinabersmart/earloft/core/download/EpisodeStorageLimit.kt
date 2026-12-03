@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The storage limit for episodes (Settings → Podcasts → Downloads). Above it the played episodes go first, the one played
@@ -37,8 +38,8 @@ internal class EpisodeStorageLimit(
     /** Size of the running downloads by episode: the whole file, or what was written so far if its size is unknown. */
     private val claims = HashMap<Long, Long>()
 
-    /** Running downloads whose size is unknown; their claim grows with [progress]. */
-    private val unsized = HashSet<Long>()
+    /** Running downloads whose size is unknown; their claim grows with [progress]. Read without the lock on every progress tick. */
+    private val unsized: MutableSet<Long> = ConcurrentHashMap.newKeySet()
 
     /**
      * Whether the episode may download its file of [bytes] (`null`: size not known yet, the download may start while there is
@@ -47,15 +48,17 @@ internal class EpisodeStorageLimit(
      * ([dropStillRefused]).
      */
     suspend fun admit(bookId: Long, automatic: Boolean, bytes: Long?): Boolean = lock.withLock {
-        // A resumed download already has its partial file; the whole file counts, not only what is missing.
-        val needed = bytes ?: partBytes(bookId)
+        // Before the request: the size it was refused with, if it was (queued again before [dropStillRefused] saw it); a resumed
+        // download already has its partial file, the whole file counts, not only what is missing.
+        val refused = if (bytes == null && automatic) refusedBytes(bookId) else null
+        val needed = bytes ?: refused ?: partBytes(bookId)
         if (bytes == null) unsized += bookId else unsized -= bookId
         val limit = limitBytes()
         if (limit == null || !automatic) {
             claims[bookId] = needed
             return@withLock true
         }
-        val removable = roomFor(bookId, limit, needed, sizeKnown = bytes != null)
+        val removable = roomFor(bookId, limit, needed, sizeKnown = bytes != null || refused != null)
         if (removable != null) {
             removable.forEach { remove(it.bookId) }
             claims[bookId] = needed
@@ -73,11 +76,17 @@ internal class EpisodeStorageLimit(
      * no longer fits goes back to "never downloaded" (deleting played episodes first, as [admit]); the download notices the
      * changed state and stops.
      */
-    suspend fun progress(bookId: Long, automatic: Boolean, bytesDone: Long) = lock.withLock {
-        if (bookId !in unsized) return@withLock
+    suspend fun progress(bookId: Long, automatic: Boolean, bytesDone: Long) {
+        // Most downloads know their size: no lock on every tick for them.
+        if (bookId !in unsized) return
+        lock.withLock { grow(bookId, automatic, bytesDone) }
+    }
+
+    private suspend fun grow(bookId: Long, automatic: Boolean, bytesDone: Long) {
+        if (bookId !in unsized) return
         claims[bookId] = bytesDone
-        val limit = limitBytes() ?: return@withLock
-        if (!automatic) return@withLock
+        val limit = limitBytes() ?: return
+        if (!automatic) return
         val removable = roomFor(bookId, limit, bytesDone, sizeKnown = true)
         if (removable != null) {
             removable.forEach { remove(it.bookId) }
@@ -96,11 +105,18 @@ internal class EpisodeStorageLimit(
      */
     suspend fun dropStillRefused(): Int = lock.withLock {
         val limit = limitBytes() ?: return@withLock 0
-        dao.queuedRefusedAutomaticDownloads()
-            .filter { roomFor(it.bookId, limit, it.fileSize, sizeKnown = true) == null }
-            .onEach { dao.unqueueAutomaticDownload(it.bookId, refusedBytes = it.fileSize) }
-            .size
+        // One after the other: two that each fit alone may not fit together.
+        var kept = 0L
+        dao.queuedRefusedAutomaticDownloads().count { row ->
+            val fits = roomFor(row.bookId, limit - kept, row.fileSize, sizeKnown = true) != null
+            if (fits) kept += row.fileSize else dao.unqueueAutomaticDownload(row.bookId, refusedBytes = row.fileSize)
+            !fits
+        }
     }
+
+    /** The size the automatic download was refused with before, if it was and is waiting again. */
+    private suspend fun refusedBytes(bookId: Long): Long? =
+        dao.trackOf(bookId)?.takeIf { it.downloadState == TrackDownload.QUEUED && it.autoDownload && it.fileSize > 0 }?.fileSize
 
     /**
      * The played episodes to delete so [needed] bytes fit next to the downloaded episodes and the other running downloads;

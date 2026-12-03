@@ -120,6 +120,50 @@ class EpisodeStorageLimitTest {
     }
 
     @Test
+    fun `an episode admitted after a refusal and interrupted doesn't count as refused again`() = runTest {
+        val next = queued(automatic = true)
+        assertFalse(limit.admit(next, automatic = true, bytes = 2_000))
+        limitBytes = 3_000
+        assertEquals(1, dao.queueLatestUnheard("feed", 5))
+        assertTrue(limit.admit(next, automatic = true, bytes = 2_000))
+        dao.markDownloadRunning(next)
+
+        // The network drops: queued again with its partial file (review6 9.19 recheck).
+        dao.requeueDownload(next)
+        limit.release(next)
+        limitBytes = 1_000
+
+        assertEquals(0, limit.dropStillRefused())
+        assertEquals(TrackDownload.QUEUED, state(next))
+    }
+
+    @Test
+    fun `two refused episodes that fit only one at a time are not both kept`() = runTest {
+        downloaded(size = 300)
+        val first = queued(automatic = true)
+        val second = queued(automatic = true)
+        assertFalse(limit.admit(first, automatic = true, bytes = 800))
+        assertFalse(limit.admit(second, automatic = true, bytes = 800))
+        limitBytes = 1_100
+
+        assertEquals(2, dao.queueLatestUnheard("feed", 5))
+
+        assertEquals(1, limit.dropStillRefused())
+    }
+
+    @Test
+    fun `a refused episode queued again is refused before its request`() = runTest {
+        downloaded(size = 300)
+        val next = queued(automatic = true)
+        assertFalse(limit.admit(next, automatic = true, bytes = 900))
+        // Queued again while a worker runs, before dropStillRefused: it asks without a size.
+        assertEquals(1, dao.queueLatestUnheard("feed", 5))
+
+        assertFalse(limit.admit(next, automatic = true, bytes = null))
+        assertEquals(TrackDownload.NONE, state(next))
+    }
+
+    @Test
     fun `without a size an automatic download starts only while there is room left`() = runTest {
         downloaded(size = 1_000)
         val next = queued(automatic = true)
