@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.model.AlbumSort
@@ -25,6 +26,16 @@ internal val KEY_LOCAL_MEDIA = booleanPreferencesKey("use_local_media")
 internal val Context.librarySettingsDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "library_settings",
     produceMigrations = { context -> listOf(LocalSourcesDefault(context, listOf(KEY_LOCAL_MEDIA))) },
+)
+
+/**
+ * Chips chosen above the library's lists: decades (start years), genres ([de.kleinabersmart.earloft.core.model.Genre.key]) and the
+ * tabs whose "Favorites" chip is on (by name). None chosen = everything.
+ */
+data class LibraryChips(
+    val decades: Set<Int> = emptySet(),
+    val genres: Set<String> = emptySet(),
+    val favorites: Set<String> = emptySet(),
 )
 
 @Singleton
@@ -92,6 +103,23 @@ class LibrarySettings @Inject constructor(
         context.librarySettingsDataStore.edit { it[KEY_MOBILE_STREAM_QUALITY] = quality.name }
     }
 
+    /** The chips chosen above the library's lists; kept across restarts like the sort orders (A3). */
+    val libraryChips: Flow<LibraryChips> = context.librarySettingsDataStore.data.map { prefs ->
+        LibraryChips(
+            decades = prefs[KEY_CHIP_DECADES].orEmpty().mapNotNullTo(HashSet()) { it.toIntOrNull() },
+            genres = prefs[KEY_CHIP_GENRES].orEmpty(),
+            favorites = prefs[KEY_CHIP_FAVORITES].orEmpty(),
+        )
+    }
+
+    suspend fun setLibraryChips(chips: LibraryChips) {
+        context.librarySettingsDataStore.edit {
+            it[KEY_CHIP_DECADES] = chips.decades.mapTo(HashSet()) { decade -> decade.toString() }
+            it[KEY_CHIP_GENRES] = chips.genres
+            it[KEY_CHIP_FAVORITES] = chips.favorites
+        }
+    }
+
     companion object {
         /** No automatic sync; only manually (and when setting up or enabling a server). */
         const val SYNC_NEVER = 0
@@ -105,6 +133,9 @@ class LibrarySettings @Inject constructor(
         private val KEY_ARTIST_SORT = stringPreferencesKey("artist_sort")
         private val KEY_SONG_SORT = stringPreferencesKey("song_sort")
         private val KEY_MOBILE_STREAM_QUALITY = stringPreferencesKey("mobile_stream_quality")
+        private val KEY_CHIP_DECADES = stringSetPreferencesKey("chip_decades")
+        private val KEY_CHIP_GENRES = stringSetPreferencesKey("chip_genres")
+        private val KEY_CHIP_FAVORITES = stringSetPreferencesKey("chip_favorites")
 
         /** Unknown values (e.g. from a newer backup) fall back to [default]. */
         private inline fun <reified T : Enum<T>> String?.toEnum(default: T): T =
