@@ -15,6 +15,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
+import de.kleinabersmart.earloft.core.data.repository.hasMobileData
 import de.kleinabersmart.earloft.core.model.FeedSort
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.DEFAULT_RSS_BRIDGE
 import de.kleinabersmart.earloft.core.network.podcast.directory.PodcastDirectory
@@ -37,8 +38,11 @@ class PodcastSettings @Inject constructor(
         context.podcastSettingsDataStore.edit { it[KEY_REFRESH_HOURS] = hours.coerceAtLeast(0) }
     }
 
-    /** Also download over mobile data (default: no, Wi-Fi only). */
-    val useMobileData: Flow<Boolean> = context.podcastSettingsDataStore.data.map { it[KEY_MOBILE] ?: false }
+    /**
+     * Also download over mobile data (default: no, Wi-Fi only). Always `true` on a device without mobile data ([hasMobileData]):
+     * there a metered network is a hotspot and counts as Wi-Fi; the stored value stays.
+     */
+    val useMobileData: Flow<Boolean> = context.podcastSettingsDataStore.data.map { (it[KEY_MOBILE] ?: false) || !context.hasMobileData() }
 
     suspend fun setUseMobileData(enabled: Boolean) {
         context.podcastSettingsDataStore.edit { it[KEY_MOBILE] = enabled }

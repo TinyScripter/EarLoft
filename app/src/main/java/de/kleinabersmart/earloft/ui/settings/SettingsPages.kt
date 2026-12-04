@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import de.kleinabersmart.earloft.core.data.repository.hasMobileData
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
@@ -125,6 +126,16 @@ private const val CUSTOM_ALBUMS_DEFAULT = 20
 private fun autoAlbumsLabel(count: Int): String =
     if (count == 0) stringResource(R.string.settings_auto_download_albums_off) else pluralStringResource(R.plurals.album_count, count, count)
 
+/**
+ * Whether the device has mobile data. Without (most tablets) the settings for it are hidden: metered networks count as Wi-Fi
+ * there ([hasMobileData]).
+ */
+@Composable
+private fun rememberHasMobileData(): Boolean {
+    val context = LocalContext.current
+    return remember(context) { context.hasMobileData() }
+}
+
 @Composable
 private fun RefreshRow(title: String, onClick: () -> Unit) {
     ListItem(
@@ -166,6 +177,7 @@ fun GeneralSettingsScreen(
     backupViewModel: FullBackupViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
+    val mobileData = rememberHasMobileData()
     val state by viewModel.state.collectAsStateWithLifecycle()
     var choosingTheme by rememberSaveable { mutableStateOf(false) }
     val backupExportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
@@ -183,7 +195,7 @@ fun GeneralSettingsScreen(
                     modifier = Modifier.clickable(onClick = onOpenDownloads),
                 )
             }
-            row("ask-mobile-stream") {
+            if (mobileData) row("ask-mobile-stream") {
                 SwitchRow(
                     title = stringResource(R.string.settings_ask_mobile_stream),
                     summary = stringResource(R.string.settings_ask_mobile_stream_summary),
@@ -339,6 +351,7 @@ fun MusicSettingsScreen(
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
+    val mobileData = rememberHasMobileData()
     val state by viewModel.state.collectAsStateWithLifecycle()
     var choosingReplayGain by rememberSaveable { mutableStateOf(false) }
     var choosingMobileQuality by rememberSaveable { mutableStateOf(false) }
@@ -410,7 +423,7 @@ fun MusicSettingsScreen(
                     onPreAmpChange = viewModel::setPreAmpDb,
                 )
             }
-            row("mobile-quality") {
+            if (mobileData) row("mobile-quality") {
                 ClickRow(
                     title = stringResource(R.string.settings_mobile_stream_quality),
                     value = stringResource(state.mobileStreamQuality.label),
@@ -449,7 +462,7 @@ fun MusicSettingsScreen(
 
         group("downloads", R.string.nav_downloads) {
             // Applies to music; podcasts and books have their own switch. What is stored is the opposite ("Wi-Fi only").
-            row("music-mobile") {
+            if (mobileData) row("music-mobile") {
                 SwitchRow(
                     title = stringResource(R.string.settings_music_mobile),
                     summary = stringResource(R.string.settings_music_mobile_summary),
@@ -605,6 +618,7 @@ fun PodcastsSettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
+    val mobileData = rememberHasMobileData()
     val state by viewModel.state.collectAsStateWithLifecycle()
     var choosingRefresh by rememberSaveable { mutableStateOf(false) }
     var choosingDeleteHeard by rememberSaveable { mutableStateOf(false) }
@@ -765,7 +779,7 @@ fun PodcastsSettingsScreen(
         }
 
         group("downloads", R.string.nav_downloads) {
-            row("podcast-mobile") {
+            if (mobileData) row("podcast-mobile") {
                 SwitchRow(
                     title = stringResource(R.string.settings_podcast_mobile),
                     summary = stringResource(R.string.settings_podcast_mobile_summary),
@@ -1085,6 +1099,7 @@ fun AudiobookSettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
+    val mobileData = rememberHasMobileData()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val absViewModel: AudiobookshelfViewModel = hiltViewModel()
     val absServers by absViewModel.list.collectAsStateWithLifecycle()
@@ -1219,7 +1234,7 @@ fun AudiobookSettingsScreen(
         }
 
         group("downloads", R.string.nav_downloads) {
-            row("book-mobile") {
+            if (mobileData) row("book-mobile") {
                 SwitchRow(
                     title = stringResource(R.string.settings_book_mobile),
                     summary = stringResource(R.string.settings_book_mobile_summary),

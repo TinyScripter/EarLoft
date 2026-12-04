@@ -13,6 +13,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.data.backup.SettingsMerge
 import de.kleinabersmart.earloft.core.data.podcast.PodcastSettings
+import de.kleinabersmart.earloft.core.data.repository.hasMobileData
 import de.kleinabersmart.earloft.core.data.sync.LocalSourcesDefault
 import de.kleinabersmart.earloft.core.model.AuthorSort
 import de.kleinabersmart.earloft.core.model.BookFilter
@@ -296,8 +297,11 @@ class SpokenSettings @Inject constructor(
         context.spokenSettingsDataStore.edit { it[KEY_SLEEP_SHAKE] = enabled }
     }
 
-    /** Download books over mobile data too (default: Wi-Fi only); independent of the podcasts' switch. */
-    val bookMobileData: Flow<Boolean> = context.spokenSettingsDataStore.data.map { it[KEY_BOOK_MOBILE] ?: false }
+    /**
+     * Download books over mobile data too (default: Wi-Fi only); independent of the podcasts' switch. Always `true` on a device
+     * without mobile data ([hasMobileData]): there a metered network is a hotspot and counts as Wi-Fi; the stored value stays.
+     */
+    val bookMobileData: Flow<Boolean> = context.spokenSettingsDataStore.data.map { (it[KEY_BOOK_MOBILE] ?: false) || !context.hasMobileData() }
 
     suspend fun setBookMobileData(enabled: Boolean) {
         context.spokenSettingsDataStore.edit { it[KEY_BOOK_MOBILE] = enabled }
@@ -305,9 +309,10 @@ class SpokenSettings @Inject constructor(
 
     /**
      * Ask before streaming a book or episode over mobile data (default: no, as before); applies to playback started
-     * from the app, not from the watch.
+     * from the app, not from the watch. Always `false` on a device without mobile data ([hasMobileData]); the stored value stays.
      */
-    val askBeforeMobileStreaming: Flow<Boolean> = context.spokenSettingsDataStore.data.map { it[KEY_ASK_MOBILE_STREAM] ?: false }
+    val askBeforeMobileStreaming: Flow<Boolean> =
+        context.spokenSettingsDataStore.data.map { (it[KEY_ASK_MOBILE_STREAM] ?: false) && context.hasMobileData() }
 
     suspend fun setAskBeforeMobileStreaming(enabled: Boolean) {
         context.spokenSettingsDataStore.edit { it[KEY_ASK_MOBILE_STREAM] = enabled }

@@ -14,8 +14,12 @@ open class MobileStreaming @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val librarySettings: LibrarySettings,
 ) {
-    /** Metered or no network. `false` on Wi-Fi. */
-    open fun isMetered(): Boolean = context.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered ?: true
+    /**
+     * Metered or no network. `false` on Wi-Fi, and always on a device without mobile data ([hasMobileData]): there a metered
+     * network is a hotspot and counts as Wi-Fi (streams stay original, preloading as on Wi-Fi).
+     */
+    open fun isMetered(): Boolean =
+        context.hasMobileData() && (context.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered ?: true)
 
     /** Format and maximum bitrate (kbit/s) the server should currently transcode streams to; `null` for original. */
     open suspend fun transcodeTo(): Pair<String, Int>? =

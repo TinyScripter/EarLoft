@@ -16,6 +16,7 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import de.kleinabersmart.earloft.core.data.backup.BackedUpSettings
 import de.kleinabersmart.earloft.core.data.backup.SettingsMerge
+import de.kleinabersmart.earloft.core.data.repository.hasMobileData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -27,8 +28,11 @@ private val Context.downloadSettingsDataStore: DataStore<Preferences> by prefere
 class DownloadSettings @Inject constructor(
     @param:ApplicationContext private val context: Context,
 ) {
-    /** Default: only download over unmetered networks (Wi-Fi). */
-    val wifiOnly: Flow<Boolean> = context.downloadSettingsDataStore.data.map { it[KEY_WIFI_ONLY] ?: true }
+    /**
+     * Default: only download over unmetered networks (Wi-Fi). Always `false` on a device without mobile data ([hasMobileData]):
+     * there a metered network is a hotspot and counts as Wi-Fi; the stored value stays.
+     */
+    val wifiOnly: Flow<Boolean> = context.downloadSettingsDataStore.data.map { (it[KEY_WIFI_ONLY] ?: true) && context.hasMobileData() }
 
     suspend fun setWifiOnly(wifiOnly: Boolean) {
         context.downloadSettingsDataStore.edit { it[KEY_WIFI_ONLY] = wifiOnly }
