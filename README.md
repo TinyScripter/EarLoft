@@ -7,7 +7,7 @@
 ![Jellyfin](https://img.shields.io/badge/Jellyfin-supported-00A4DC?logo=jellyfin&logoColor=white)
 ![Emby](https://img.shields.io/badge/Emby-supported-52B54B?logo=emby&logoColor=white)
 
-**EarLoft** is an audio player for your *own* collection: **music**, **podcasts** and **books**. It plays the
+**EarLoft** is an audio player for your *own* collection: **music**, **podcasts** and **audiobooks**. It plays the
 files on your phone together with your self-hosted music server ([Navidrome](https://www.navidrome.org),
 [Jellyfin](https://jellyfin.org) or [Emby](https://emby.media)) and your
 [Audiobookshelf](https://www.audiobookshelf.org) server in **one app** – on your phone, on your Wear OS watch and in
@@ -37,14 +37,14 @@ exists.
 
 ## Features
 
-Three main areas: **Music**, **Podcasts** and **Books**. Each has a home view that shows what's new, and your complete
+Three main areas: **Music**, **Podcasts** and **Audiobooks**. Each has a home view that shows what's new, and your complete
 library.
 
 ### Everywhere
 
-- **Offline listening.** Download music, podcasts and books; everything you browse comes from a local database, and
+- **Offline listening.** Download music, podcasts and audiobooks; everything you browse comes from a local database, and
   covers and pictures are kept on the device as well, so the app stays usable without a connection. A download that
-  failed says why, in the downloads overview and on the book page.
+  failed says why, in the downloads overview and on the audiobook page.
 - **Tablets without mobile data** hide the settings for mobile data, and work that waits for Wi-Fi runs on any
   connection there.
 - **Search** across all three areas or only the selected one, ignoring accents ("Bjork" finds "Björk").
@@ -55,12 +55,12 @@ library.
 - **Home screen widgets** (4×1) with cover and playback controls. Each widget gets its own areas and colors when you
   add it, and shows up to three lines of title when you pull it taller.
 - **Chromecast** (see [Known limitations](#known-limitations)).
-- **Sleep timer** with a duration or to the end of the chapter or episode. For books and podcasts, shake the phone to
+- **Sleep timer** with a duration or to the end of the chapter or episode. For audiobooks and podcasts, shake the phone to
   extend it.
-- **Notifications about new content:** new albums, episodes and books, each area with its own notification (and
-  notification channel). Tapping it opens the album, podcast or book directly.
-- **Share** songs, albums, artists, podcasts and books as links to open sources (MusicBrainz, the podcast's
-  website and feed, Open Library), never to your own servers; books and episodes from the current position. Feed links
+- **Notifications about new content:** new albums, episodes and audiobooks, each area with its own notification (and
+  notification channel). Tapping it opens the album, podcast or audiobook directly.
+- **Share** songs, albums, artists, podcasts and audiobooks as links to open sources (MusicBrainz, the podcast's
+  website and feed, Open Library), never to your own servers; audiobooks and episodes from the current position. Feed links
   shared from other apps open as a podcast preview.
 - **Backup to a file** (**Settings → General → Backup**): servers, subscriptions, playlists, progress, statistics and
   all settings in one file you keep yourself, to move to a new phone or start over. Passwords, API keys and sign-ins
@@ -68,7 +68,7 @@ library.
 - **Sync between devices** (off by default, **Settings → General → Sync between devices**): use EarLoft on several
   phones and tablets and pick up where you left off. Through a hidden folder in *your own* **Google Drive**, your devices
   share subscriptions with their settings, listening progress, starred episodes, bookmarks, the **Continue listening**
-  queue, your books from ARD Sounds and the podcast listening statistics (listening time adds up across devices). Or
+  queue, your audiobooks from ARD Sounds and the podcast listening statistics (listening time adds up across devices). Or
   connect a **gpodder** server (gpodder.net, your own server such as oPodSync, or Nextcloud with the GPodder Sync app)
   for subscriptions and episode progress, also with other podcast apps. There is no EarLoft server in between. Music
   needs no sync: favorites, playlists and play counts already live on your music server.
@@ -129,27 +129,27 @@ library.
 - **Database export and import:** compatible with the great AntennaPod, so you can always switch back to the app you
   prefer. ARD Sounds and archived subscriptions come along.
 
-### Books
+### Audiobooks
 
 - **From your Audiobookshelf server, from ARD Sounds and from your phone.** All libraries of your Audiobookshelf
-  server are synced. Books on your phone (folder **Audiobooks**, m4b with chapters or folders of MP3 files) show up
+  server are synced. Audiobooks on your phone (folder **Audiobooks**, m4b with chapters or folders of MP3 files) show up
   next to the ones from your server; like Audiobookshelf, the app reads folder names and, if you allow it, `cover.jpg`,
   `desc.txt`, `reader.txt` and `metadata.opf`.
-- **Audiobooks and radio plays from ARD Sounds** (off by default, **Settings → Books → ARD Sounds**): browse, search,
-  play and download them, follow shows under **My series** to get their new books, download books shortly before ARD
-  withdraws them, or upload a book to your Audiobookshelf server to keep it.
+- **Audiobooks and radio plays from ARD Sounds** (off by default, **Settings → Audiobooks → ARD Sounds**): browse, search,
+  play and download them, follow shows under **My series** to get their new audiobooks, download audiobooks shortly before ARD
+  withdraws them, or upload an audiobook to your Audiobookshelf server to keep it.
 - **Sign in with an API key or with OpenID** (for example through your single sign-on); the access token is renewed
   automatically, also for the watch.
 - **Progress and bookmarks sync both ways** with your Audiobookshelf server, also after listening offline. All
-  bookmarks of your books (or episodes) are on one page, opened from the library.
-- **Made for long listening:** speed, shorter silence and volume boost per book, adjustable jumps (default −10 s /
+  bookmarks of your audiobooks (or episodes) are on one page, opened from the library.
+- **Made for long listening:** speed, shorter silence and volume boost per audiobook, adjustable jumps (default −10 s /
   +30 s, also for podcasts), chapters, remaining time, rewinding after a pause. If you stopped within the first 30 s
   of a chapter, playback resumes at its beginning. In the notification and in Android Auto the buttons can skip or jump
   between chapters.
-- **Browse by series, authors and genres**, sort and filter; an author page shows the description and the books by
+- **Browse by series, authors and genres**, sort and filter; an author page shows the description and the audiobooks by
   series. Translators are not listed as authors.
-- **Automatic downloads** of the books you are listening to and of the next volume of a series, and deleting the
-  downloads of finished books after a while. If you like, the app asks before streaming over mobile data.
+- **Automatic downloads** of the audiobooks you are listening to and of the next volume of a series, and deleting the
+  downloads of finished audiobooks after a while. If you like, the app asks before streaming over mobile data.
 - **Statistics** from your Audiobookshelf server, next to the listening time counted on this device.
 
 ### Your sources
@@ -160,12 +160,12 @@ library.
 - **Jellyfin and Emby (music).** Add a [Jellyfin](https://jellyfin.org) or [Emby](https://emby.media) server with
   your username and password. Only the music libraries are used, and the app keeps the sign-in token, not the password
   (tested with Jellyfin 12.4 and Emby 4.10).
-- **Audiobookshelf (books).** Add your [Audiobookshelf](https://www.audiobookshelf.org) server with an API key or sign
+- **Audiobookshelf (audiobooks).** Add your [Audiobookshelf](https://www.audiobookshelf.org) server with an API key or sign
   in with OpenID, if your server offers it.
 - **Podcast feeds.** Any public RSS or Atom feed, and feeds protected by username and password.
-- **ARD Sounds (podcasts and books).** Shows, audiobooks and radio plays of the German public broadcasters. ARD Sounds
+- **ARD Sounds (podcasts and audiobooks).** Shows, audiobooks and radio plays of the German public broadcasters. ARD Sounds
   has no official interface for apps, so this may stop working at any time.
-- **Your phone.** Music from the device, books from the **Audiobooks** folder and podcasts from the **Podcasts**
+- **Your phone.** Music from the device, audiobooks from the **Audiobooks** folder and podcasts from the **Podcasts**
   folder. Each is off until you switch it on in the settings; only then does the app ask for access to your audio
   files. New and changed files show up while the app is running. Files the player can't read (AIFF, WMA, APE and
   similar) are left out.
@@ -176,7 +176,7 @@ Servers at home (`http://192.168.x.x`) work too. The app warns you before using 
 
 Missing pictures and lyrics can be filled in from the internet. These options are **off by default** because they
 send names to third parties, and you can switch them on in **Settings → Music** (author pictures in **Settings →
-Books**):
+Audiobooks**):
 
 - **Artist photos** from [Deezer](https://www.deezer.com) (artist names are sent).
 - **Missing album covers** from [MusicBrainz](https://musicbrainz.org) and the
@@ -188,21 +188,21 @@ Covers and lyrics embedded in your files or provided by your server are always u
 
 ### On your watch (Wear OS)
 
-- **Music, podcasts and books without your phone.** Tap the watch icon on an album, a playlist, the favorites, an
-  episode or a book (or choose **Load onto watch**), on the phone or on the watch under **Phone**. The watch downloads
+- **Music, podcasts and audiobooks without your phone.** Tap the watch icon on an album, a playlist, the favorites, an
+  episode or an audiobook (or choose **Load onto watch**), on the phone or on the watch under **Phone**. The watch downloads
   them by itself over Wi-Fi directly from your server, the podcast feed or ARD Sounds, or receives them from the phone
   (files stored on the phone, or when the server is not reachable). The favorites include your favorite albums.
   Running downloads show up on the watch face.
-- **Play to Bluetooth headphones**, perfect for running or the gym. The watch speaker is not used. Books and podcasts
+- **Play to Bluetooth headphones**, perfect for running or the gym. The watch speaker is not used. Audiobooks and podcasts
   have chapters, a sleep timer and the jump steps set on the phone; progress and listening time go back to the phone
   and from there to Audiobookshelf.
-- **Two areas:** **Watch** lists what is on the watch (music, podcasts, books, storage & downloads); **Phone** shows
-  the phone's music (including favorite albums and artists), podcasts and books, to play them on the phone or to load
-  them onto the watch, and controls the phone's playback, with the chapters of the book or episode playing there.
+- **Two areas:** **Watch** lists what is on the watch (music, podcasts, audiobooks, storage & downloads); **Phone** shows
+  the phone's music (including favorite albums and artists), podcasts and audiobooks, to play them on the phone or to load
+  them onto the watch, and controls the phone's playback, with the chapters of the audiobook or episode playing there.
 - **Watch quality:** by default songs are converted by the server to Opus 128 kbit/s to save space on the watch;
-  you can choose the original files instead. Changing the setting affects new downloads only. Podcasts and books are
+  you can choose the original files instead. Changing the setting affects new downloads only. Podcasts and audiobooks are
   loaded as they are.
-- **Bookmarks and mixes:** the player has a bookmark button for books and episodes, on the watch and in the remote
+- **Bookmarks and mixes:** the player has a bookmark button for audiobooks and episodes, on the watch and in the remote
   control of the phone; the bookmarks show up on the phone and go to Audiobookshelf. Swipe left in the player for
   **Start mix**, from the songs on the watch or on the phone.
 - **Storage & downloads** on the watch shows what is loaded and frees space: single entries, one area or everything.
@@ -212,12 +212,12 @@ Covers and lyrics embedded in your files or provided by your server are always u
 
 Android Auto support is included and works fine with my car. So far this is the only real car I could test it with.
 
-- **Music, podcasts and books**, each area as its own tab next to **Recent**, which shows the latest of every area.
+- **Music, podcasts and audiobooks**, each area as its own tab next to **Recent**, which shows the latest of every area.
   Areas you switched off in the app are left out.
-- Albums, podcasts and books as a grid with covers; episodes and books show their progress and whether they are
+- Albums, podcasts and audiobooks as a grid with covers; episodes and audiobooks show their progress and whether they are
   downloaded. Favorite albums and artists are listed above the favorite songs.
 - **Search** across all areas you use (also by voice), a favorite and a **Start mix** button for songs, and chapter
-  buttons for books and episodes if you choose them (**Settings → Books**).
+  buttons for audiobooks and episodes if you choose them (**Settings → Audiobooks**).
 - Changes on the phone (new songs, a new queue) show up in the car right away.
 
 ## Privacy
@@ -256,10 +256,10 @@ it in your Google account at any time.
 **Music and audio** (`READ_MEDIA_AUDIO`; on Android 8–12 *Files and media*, `READ_EXTERNAL_STORAGE`)
 
 - *Asked:* when you switch on **Use music on this device** (**Settings → Music**), **Use podcasts on this device**
-  (**Settings → Podcasts**) or **Use books on this device** (**Settings → Books**). All three are off by default.
+  (**Settings → Podcasts**) or **Use audiobooks on this device** (**Settings → Audiobooks**). All three are off by default.
 - *Used for:* reading the music on your phone and the **Audiobooks** and **Podcasts** folders.
 - *If you don't allow it:* the switch stays off and EarLoft works with your servers and podcast feeds only. Music,
-  books and podcasts stored on the phone don't show up and can't be played or loaded onto the watch from the phone.
+  audiobooks and podcasts stored on the phone don't show up and can't be played or loaded onto the watch from the phone.
   Once Android stops showing the dialog after a refusal, the app opens its system settings page instead. If you take
   the permission away later while a switch is on, the app shows a page to allow it again or to continue without music
   on this device.
@@ -267,11 +267,11 @@ it in your Google account at any time.
 **Notifications** (`POST_NOTIFICATIONS`, Android 13 and newer)
 
 - *Asked:* in the setup at the first start, when you tap **Allow notifications**.
-- *If you don't allow it:* no notifications about new music, episodes and books, and no progress notifications for
+- *If you don't allow it:* no notifications about new music, episodes and audiobooks, and no progress notifications for
   downloads and transfers to the watch (the downloads and transfers still run). The playback controls in the
   notification shade and on the lock screen keep working, because Android exempts media playback from this
   permission. If only some notifications bother you, switch off single channels instead (*New music*, *New episodes*,
-  *New books*, *Downloads*, *Transfers to the watch*).
+  *New audiobooks*, *Downloads*, *Transfers to the watch*).
 
 **Devices on your local network** (`ACCESS_LOCAL_NETWORK`, Android 17 and newer)
 
@@ -317,12 +317,12 @@ phone and does not work without it.
 
 ## Getting started
 
-1. Open the app. At the first start a short setup guides you through the sections you want (music, podcasts, books),
+1. Open the app. At the first start a short setup guides you through the sections you want (music, podcasts, audiobooks),
    their sources (servers, subscriptions, files on this device, images from the internet), notifications, the watch and
    the appearance. Its first page offers to restore a backup, its podcast page to import a podcast database. You can
    skip it at any time and open it again under **Settings → General → Show setup again**. The steps below do the same
    by hand. Access to your audio files is only asked for when you switch on music, podcasts or
-   books on this device, access to your local network (from Android 17) when you add a server or one in your home
+   audiobooks on this device, access to your local network (from Android 17) when you add a server or one in your home
    network is already set up. See
    [Permissions](#permissions) for what each one is needed for.
 2. **Music:** switch on **Settings → Music → Use music on this device** for the music on your phone. For a server:
@@ -332,13 +332,13 @@ phone and does not work without it.
 3. **Podcasts:** switch to **Podcasts** on Home or Library and tap **Add podcast**, then search a directory or paste
    the feed address. Or copy podcast files into the **Podcasts** folder of your phone and switch on **Settings →
    Podcasts → Use podcasts on this device**.
-4. **Books:** **Settings → Books → Add server**, then enter your Audiobookshelf address and either tap **Sign in with
+4. **Audiobooks:** **Settings → Audiobooks → Add server**, then enter your Audiobookshelf address and either tap **Sign in with
    OpenID** (shown when your server offers it) or enter an API key (created in Audiobookshelf under *Settings → API
    Keys*). If your default browser can't hand the sign-in back to the app, EarLoft tells you which address to add in
-   Audiobookshelf under *Settings → Authentication → Allowed Mobile Redirect URIs*. Or just copy books into the
-   **Audiobooks** folder of your phone and switch on **Settings → Books → Use books on this device**. For audiobooks and
-   radio plays from ARD Sounds, switch on **Settings → Books → ARD Sounds**.
-5. Play something. On an album, playlist, book or episode you can download it (download arrow) or load it onto your
+   Audiobookshelf under *Settings → Authentication → Allowed Mobile Redirect URIs*. Or just copy audiobooks into the
+   **Audiobooks** folder of your phone and switch on **Settings → Audiobooks → Use audiobooks on this device**. For audiobooks and
+   radio plays from ARD Sounds, switch on **Settings → Audiobooks → ARD Sounds**.
+5. Play something. On an album, playlist, audiobook or episode you can download it (download arrow) or load it onto your
    watch (watch icon). Downloads are listed under **Settings → General → Downloads**; the watch is managed under
    **Settings → Watch** (shown once a watch with EarLoft is paired).
 6. **More than one phone or tablet?** Switch on **Settings → General → Sync between devices** on each of them, with
@@ -349,19 +349,19 @@ phone and does not work without it.
 - Chromecast plays from your servers and podcast feeds. Files stored only on the phone are sent by the phone itself, so
   the phone has to stay in the same Wi-Fi as the Cast device. For everything else, the Cast device must reach the
   server address itself. If a song is on several servers and the Cast device cannot reach the first one, the app
-  switches to the next one after about 20 seconds. Long queues are sent in parts. Casting books depends on the server
+  switches to the next one after about 20 seconds. Long queues are sent in parts. Casting audiobooks depends on the server
   accepting a token in the address and has not been tested widely (with an OpenID sign-in not at all).
 - The music queue holds up to 500 songs. Playing a longer list starts with the song you tapped and the ones after it
   (with shuffle, random ones from the whole list). Songs you add push out the oldest played ones; more than 500 from
-  the current song on are left out. Books and episodes are not limited.
+  the current song on are left out. Audiobooks and episodes are not limited.
 - Local podcast files have no description unless their tags contain one.
-- ARD Sounds is used through an unofficial interface that may change or stop working. Uploading a book from ARD Sounds
+- ARD Sounds is used through an unofficial interface that may change or stop working. Uploading an audiobook from ARD Sounds
   to Audiobookshelf runs while the app is open and stops when you close it.
 - Lyrics from `.lrc` files next to your music and a folder view are not supported, because Android does not let apps
   read arbitrary folders without a folder permission. Embedded lyrics and server lyrics work.
 - The sync via Google Drive needs Google Play services, and it runs from time to time (when the app opens, shortly
   after you pause or change something, and every few hours), not live. A gpodder server only takes subscriptions and
-  episode progress; stars, bookmarks, the queue and the settings of a podcast go through Google Drive only. Book
+  episode progress; stars, bookmarks, the queue and the settings of a podcast go through Google Drive only. Audiobook
   statistics stay on each device. For Nextcloud, sign in with an app password (Nextcloud **Settings → Security**).
 
 ## Designed and tested by me, coded by Claude
@@ -405,8 +405,8 @@ SDK levels: `minSdk` 26 (phone) and 30 (watch), `compileSdk` / `targetSdk` 37, J
   with backoff.
 - **Images are kept offline.** After each library change a worker loads missing covers, podcast and author pictures
   over Wi-Fi into app storage (outside the cache) and removes the ones no longer needed.
-- **Books and podcast episodes share one model.** Both are `books` rows (`kind = BOOK` or `EPISODE`) with files, chapters
-  and a progress entry; a position in the whole book is converted to a file and offset when playback starts. The same
+- **Audiobooks and podcast episodes share one model.** Both are `books` rows (`kind = BOOK` or `EPISODE`) with files, chapters
+  and a progress entry; a position in the whole audiobook is converted to a file and offset when playback starts. The same
   player service, download workers and "continue listening" logic serve both.
 - **Sync between devices through a ledger.** Everything that syncs is kept in `sync_records` under a key that is the
   same on every device (feed address and episode GUID instead of database IDs). Channels exchange the changes since
@@ -414,7 +414,7 @@ SDK levels: `minSdk` 26 (phone) and 30 (watch), `compileSdk` / `targetSdk` 37, J
   change wins, deletions travel as tombstones, and none are applied before a channel's first exchange is complete.
   Listening time is a sum: each device publishes its own share, the others add it up.
 - **Browse tree for Android Auto and the system media controls** comes from one `MediaLibraryService`, split by area
-  (music, podcasts, books). The watch app has its own player and database and talks to the phone over the Wearable
+  (music, podcasts, audiobooks). The watch app has its own player and database and talks to the phone over the Wearable
   Data Layer.
 
 ## Project structure
