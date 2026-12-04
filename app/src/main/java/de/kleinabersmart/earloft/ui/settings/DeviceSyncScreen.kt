@@ -234,7 +234,8 @@ fun DeviceSyncScreen(
             row("status") {
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.device_sync_now)) },
-                    supportingContent = { Text(statusText(state.status, state.syncing)) },
+                    // A rejected password has its own row below ("Sign in again"); here only when the last attempt failed.
+                    supportingContent = { Text(statusText(state.status, state.syncing, rejectionShownElsewhere = true)) },
                     leadingContent = { Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = null) },
                     modifier = Modifier.clickable(enabled = !state.syncing, onClick = viewModel::syncNow),
                 )
@@ -407,12 +408,12 @@ fun DeviceSyncScreen(
 }
 
 @Composable
-private fun statusText(status: ChannelStatus?, syncing: Boolean): String {
+private fun statusText(status: ChannelStatus?, syncing: Boolean, rejectionShownElsewhere: Boolean = false): String {
     val now = System.currentTimeMillis()
     return when {
         syncing -> stringResource(R.string.device_sync_running)
         status == null || (status.lastSuccessAt == 0L && !status.failing) -> stringResource(R.string.device_sync_never)
-        status.authRejected -> stringResource(R.string.device_sync_error_credentials)
+        status.authRejected && !rejectionShownElsewhere -> stringResource(R.string.device_sync_error_credentials)
         status.failing -> stringResource(R.string.device_sync_failed, relativeAge(now - status.lastErrorAt))
         now - status.lastSuccessAt < MINUTE_MS -> stringResource(R.string.server_synced_just_now)
         else -> stringResource(R.string.server_last_sync, relativeAge(now - status.lastSuccessAt))
@@ -541,6 +542,9 @@ fun GpodderConnectScreen(
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = 4.dp),
                 )
+            }
+            // Signing in again keeps the address that was confirmed when connecting: nothing to tick a second time.
+            if (isHttp && !reconnect) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
