@@ -1,6 +1,7 @@
 Abgleich zwischen Geräten und mehr:
-• Neu: Abos und Hörstand auf allen deinen Geräten gleich halten, über dein eigenes Google Drive oder einen gpodder-/Nextcloud-Server (Einstellungen → Allgemein)
-• Hörzeit der Podcasts zählt über alle Geräte zusammen
-• Podcast-Verzeichnis fyyd, Sprachsuche, „Abo aktuell halten“ je Podcast
-• Android Auto: Knopf „Mix starten“
-• Viele Korrekturen gegen verlorene oder überschriebene Hörstände
+• Neu: Abos und Hörstand auf all deinen Geräten gleich halten, über dein eigenes Google Drive oder einen gpodder-/Nextcloud-Server (Einstellungen → Allgemein)
+• Musik: Jahresrückblick in der Statistik, Mix auf Genre-Seiten, Songtext im Mini-Player
+• Podcasts: Speichergrenze für Folgen, Statistik für 7/30 Tage, Empfehlungen des Podcasts
+• Uhr: Lesezeichen und „Mix starten“
+• Downloads sagen, warum sie gescheitert sind
+• Viele Korrekturen nach einer Durchsicht

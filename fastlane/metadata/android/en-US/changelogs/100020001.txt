@@ -1,6 +1,7 @@
 Sync between devices and more:
-• New: keep subscriptions and listening progress the same on all your devices, via your own Google Drive or a gpodder / Nextcloud server (Settings → General)
-• Podcast listening time adds up across devices
-• Podcast directory fyyd, voice search, "Keep up to date" per podcast
-• Android Auto: "Start mix" button
-• Many fixes against lost or overwritten progress
+• New: keep subscriptions and progress the same on all your devices, via your own Google Drive or a gpodder/Nextcloud server (Settings → General)
+• Music: a year in review in Statistics, mix on genre pages, lyrics in the mini player
+• Podcasts: storage limit for episodes, 7/30-day statistics, the podcaster's recommendations
+• Watch: bookmarks and "Start mix"
+• Downloads say why they failed
+• Many fixes after a full review

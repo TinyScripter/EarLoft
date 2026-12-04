@@ -1,1 +1,6 @@
-Keine Änderungen an der Uhr-App, die Version folgt der Handy-App.
+• Lesezeichen für Bücher und Folgen, im Player und in der Fernsteuerung am Handy
+• „Mix starten“ im Player (zur zweiten Seite wischen)
+• Kleine runde Uhren: die Knöpfe unter Play/Pause bleiben im Cover
+• Sprachen von rechts nach links: die Wiedergabe-Knöpfe behalten ihre Reihenfolge
+• Ein Server, der die Anmeldung ablehnt, wird im Speicher-Bildschirm genannt
+• Viele Korrekturen bei Downloads und der Verbindung zum Handy

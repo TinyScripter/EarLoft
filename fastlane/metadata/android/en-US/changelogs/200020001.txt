@@ -1,1 +1,6 @@
-No changes to the watch app; the version follows the phone app.
+• Bookmarks for books and episodes, in the player and in the phone's remote control
+• "Start mix" from the player (swipe to its second page)
+• Small round watches: the buttons below play/pause stay inside the cover
+• Right-to-left languages: playback controls keep their order
+• A server that refuses the login is named on the storage screen
+• Many fixes for downloads and the connection to the phone
