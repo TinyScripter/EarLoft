@@ -70,4 +70,15 @@ class MobileDataTest {
         assertFalse(spoken.bookMobileData.first())
         assertTrue(spoken.askBeforeMobileStreaming.first())
     }
+
+    @Test
+    fun `a phone updated to Android 13 without the telephony subfeatures keeps its mobile data settings`() = runTest {
+        shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_TELEPHONY, true)
+        shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_TELEPHONY_DATA, false)
+        storeWifiOnlyAndAsk()
+
+        assertTrue(context.hasMobileData())
+        assertFalse(podcasts.useMobileData.first())
+        assertTrue(spoken.askBeforeMobileStreaming.first())
+    }
 }
