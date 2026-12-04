@@ -28,6 +28,9 @@ class QueueReserve<T>(private val keyOf: (T) -> Any? = { it }) {
     /** Whether something lay before the window or was played and taken out of the player. */
     val hasBefore: Boolean get() = before.isNotEmpty()
 
+    /** Whether [nextRound] has rotated the list ([endRounds] turns it back). */
+    val isRotated: Boolean get() = rotated
+
     fun reset(before: List<T> = emptyList(), after: List<T> = emptyList()) {
         this.before = before
         this.after.clear()
@@ -58,6 +61,49 @@ class QueueReserve<T>(private val keyOf: (T) -> Any? = { it }) {
 
     /** Whatever still was to be handed over is dropped; what lay before the window stays. */
     fun clearAfter() = after.clear()
+
+    /**
+     * "Repeat all" was switched off after [nextRound]: the list no longer goes round, so the reserve goes back to list order, as
+     * [complete] returns it. If the player's [window] spans the list's end (the next round was already handed over), the part on the
+     * other side of the end from [windowIndex] has to leave the player: before the end, the next round's beginning (otherwise the
+     * player plays it beyond the end); after it, the played end of the previous round (it belongs behind everything still pending,
+     * otherwise playback stops before the list's end). Returns those window indices, empty if nothing has to leave (G41 part 2).
+     * Once they are gone, the reserve and the rest of the window are in list order.
+     */
+    fun endRounds(window: List<T>, windowIndex: Int): IntRange {
+        if (!rotated) return IntRange.EMPTY
+        val all = before + window + after
+        val start = if (all.isEmpty()) 0 else startOf(all)
+        listStart = null
+        rotated = false
+        rotatedBy = 0
+        if (all.isEmpty()) return IntRange.EMPTY
+        val list = all.subList(start, all.size) + all.subList(0, start)
+        // Where the list's beginning lies in the window; at 0 or outside, the window is in one piece in list order.
+        val split = start - before.size
+        val leaving: IntRange
+        if (split <= 0 || split >= window.size) {
+            val first = Math.floorMod(before.size - start, all.size)
+            setAround(list, first, first + window.size)
+            leaving = IntRange.EMPTY
+        } else if (windowIndex in 0 until split) {
+            // window[0, split) ends the list: it stays, the next round's beginning behind it leaves.
+            setAround(list, list.size - split, list.size)
+            leaving = split until window.size
+        } else {
+            // window[split, size) begins the list: it stays, the played end of the previous round in front of it leaves.
+            setAround(list, 0, window.size - split)
+            leaving = 0 until split
+        }
+        return leaving
+    }
+
+    /** [list] around a window that holds its titles from [windowStart] (inclusive) to [windowEnd] (exclusive). */
+    private fun setAround(list: List<T>, windowStart: Int, windowEnd: Int) {
+        before = list.subList(0, windowStart).toList()
+        after.clear()
+        after.addAll(list.subList(windowEnd, list.size))
+    }
 
     /**
      * Everything before the current title was removed ("clear queue" while casting): what lay before the window and what was played
@@ -115,16 +161,21 @@ class QueueReserve<T>(private val keyOf: (T) -> Any? = { it }) {
         // If the first title occurs more than once, the one where the rotation puts the start (review G41); titles added since
         // shift it only a little, so the nearest occurrence counts.
         if (!rotated || all.isEmpty()) return all to index
+        val start = startOf(all)
+        if (start == 0) return all to index
+        val unrotated = all.subList(start, all.size) + all.subList(0, start)
+        return unrotated to if (index < 0) index else (index - start + all.size) % all.size
+    }
+
+    /** Where the list begins in [all] (`before + window + after`, not empty) after [nextRound] rotated it. */
+    private fun startOf(all: List<T>): Int {
         val matches = all.indices.filter { keyOf(all[it]) == listStart }
         val expected = (all.size - rotatedBy % all.size) % all.size
         // The first title itself was removed (review4 rest, A3): the rotation still says where the list began.
-        val start = if (matches.isEmpty()) {
+        return if (matches.isEmpty()) {
             expected
         } else {
             matches.minBy { minOf(Math.floorMod(it - expected, all.size), Math.floorMod(expected - it, all.size)) }
         }
-        if (start == 0) return all to index
-        val unrotated = all.subList(start, all.size) + all.subList(0, start)
-        return unrotated to if (index < 0) index else (index - start + all.size) % all.size
     }
 }

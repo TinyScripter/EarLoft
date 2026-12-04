@@ -269,18 +269,28 @@ internal class CastSessionPlayerFactory @Inject constructor(
     private fun keepQueueFilled(player: Player) {
         refillHandler = handlerFor(player)
         player.addListener(object : Player.Listener {
-            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = refillIfNeeded(player)
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                endRoundsIfNeeded(player)
+                refillIfNeeded(player)
+            }
+
             override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = refillIfNeeded(player)
-            override fun onRepeatModeChanged(repeatMode: Int) = refillIfNeeded(player)
+
+            override fun onRepeatModeChanged(repeatMode: Int) {
+                endRoundsIfNeeded(player)
+                refillIfNeeded(player)
+            }
 
             override fun onTimelineChanged(timeline: Timeline, reason: Int) {
                 val removed = removing
                 if (removed != null && removed.all { timeline.getIndexOfPeriod(it) == C.INDEX_UNSET }) finishRemoval()
+                endRoundsIfNeeded(player)
                 refillIfNeeded(player)
             }
 
             override fun onDeviceInfoChanged(deviceInfo: DeviceInfo) {
                 finishRemoval()
+                endRoundsIfNeeded(player)
                 refillIfNeeded(player)
             }
         })
@@ -404,6 +414,33 @@ internal class CastSessionPlayerFactory @Inject constructor(
         // From the back so the indices before stay correct; contiguous chunks in one message.
         drop.ranges().asReversed().forEach { range -> player.removeMediaItems(range.first, range.last + 1) }
         return false
+    }
+
+    /**
+     * Main thread. "Repeat all" is off again after the [reserve] went round ([QueueReserve.nextRound]): the reserve goes back to list
+     * order, and whatever of the receiver's titles lies on the other side of the list's end from the current one leaves the receiver
+     * ([QueueReserve.endRounds]). Otherwise the receiver played the next round's beginning beyond the end, or, already in the next
+     * round, stopped before the list's end (review G41 part 2). Waits for a running removal, refill or seek like [makeRoom].
+     */
+    private fun endRoundsIfNeeded(player: Player) {
+        if (player.repeatMode == Player.REPEAT_MODE_ALL || !reserve.isRotated) return
+        if (player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE) return
+        if (removing != null || refilling || !hasReportedQueue(player)) return
+        val sinceSeek = SystemClock.elapsedRealtime() - (sessionPlayer?.lastSeekAtMs ?: 0L)
+        if (sinceSeek < SEEK_SETTLE_MS) {
+            refillHandler?.postDelayed({ endRoundsIfNeeded(player) }, SEEK_SETTLE_MS - sinceSeek)
+            return
+        }
+        val timeline = player.currentTimeline
+        val leaving = reserve.endRounds(List(player.mediaItemCount, player::getMediaItemAt), player.currentMediaItemIndex)
+        Log.i(TAG, "Repeat all ended: ${leaving.count()} titles across the list's end leave the receiver")
+        heldBackListener?.invoke()
+        if (leaving.isEmpty()) return
+        val window = Timeline.Window()
+        removing = leaving.map { timeline.getWindow(it, window).uid }
+        sessionPlayer?.holdSeeks()
+        refillHandler?.postDelayed(removalTimeout, REMOVAL_TIMEOUT_MS)
+        player.removeMediaItems(leaving.first, leaving.last + 1)
     }
 
     /** How many titles still follow the current one (in playback order), counted up to [REFILL_BELOW]. */

@@ -161,6 +161,72 @@ class QueueReserveTest {
     }
 
     @Test
+    fun `endRounds before the list's end takes the next round's beginning off the player`() {
+        // List 1..8, the receiver holds 6, 7, 8 and got 1, 2 of the next round behind them.
+        val reserve = rotatedAfterHandingOver(take = 2)
+
+        assertEquals(3..4, reserve.endRounds(listOf(6, 7, 8, 1, 2), windowIndex = 1))
+
+        assertFalse(reserve.isRotated)
+        assertEquals(0, reserve.remaining)
+        assertEquals((1..8).toList() to 6, reserve.complete(listOf(6, 7, 8), windowIndex = 1))
+        // Nothing goes round any more, unless "repeat all" comes back.
+        assertTrue(reserve.nextRound())
+        assertEquals(listOf(1, 2, 3, 4, 5), reserve.take(10))
+    }
+
+    @Test
+    fun `endRounds in the next round moves the previous round's end behind what is pending`() {
+        val reserve = rotatedAfterHandingOver(take = 2)
+
+        assertEquals(0..2, reserve.endRounds(listOf(6, 7, 8, 1, 2), windowIndex = 3))
+
+        assertEquals((1..8).toList() to 0, reserve.complete(listOf(1, 2), windowIndex = 0))
+        assertEquals(listOf(3, 4, 5, 6, 7, 8), reserve.take(10))
+    }
+
+    @Test
+    fun `endRounds with the previous round already off the player only reorders the reserve`() {
+        val reserve = rotatedAfterHandingOver(take = 2)
+        // The receiver made room: the played 6, 7, 8 went into the reserve before the window.
+        reserve.keepBefore(listOf(6, 7, 8))
+
+        assertEquals(IntRange.EMPTY, reserve.endRounds(listOf(1, 2), windowIndex = 0))
+
+        assertEquals((1..8).toList() to 0, reserve.complete(listOf(1, 2), windowIndex = 0))
+        // Before: the receiver would have stopped after 5, without 6, 7, 8.
+        assertEquals(listOf(3, 4, 5, 6, 7, 8), reserve.take(10))
+    }
+
+    @Test
+    fun `endRounds finds the real list start when the first title occurs again at the end`() {
+        // List 1..8, 1 (review G41): the receiver holds 6, 7, 8, 1 and got 1, 2 of the next round.
+        val reserve = QueueReserve<Int>().apply { reset(before = (1..5).toList(), after = emptyList()) }
+        assertTrue(reserve.nextRound())
+        assertEquals(listOf(1, 2), reserve.take(2))
+
+        assertEquals(4..5, reserve.endRounds(listOf(6, 7, 8, 1, 1, 2), windowIndex = 2))
+
+        assertEquals((1..8).toList() + 1 to 7, reserve.complete(listOf(6, 7, 8, 1), windowIndex = 2))
+    }
+
+    @Test
+    fun `endRounds without a next round changes nothing`() {
+        val reserve = QueueReserve<Int>().apply { reset(before = listOf(1, 2), after = listOf(6)) }
+
+        assertEquals(IntRange.EMPTY, reserve.endRounds(listOf(3, 4, 5), windowIndex = 0))
+
+        assertEquals((1..6).toList() to 2, reserve.complete(listOf(3, 4, 5), windowIndex = 0))
+    }
+
+    /** List 1..8 with "repeat all": the receiver holds 6, 7, 8, the next round has begun, and [take] of it were handed over. */
+    private fun rotatedAfterHandingOver(take: Int) = QueueReserve<Int>().apply {
+        reset(before = (1..5).toList(), after = emptyList())
+        assertTrue(nextRound())
+        assertEquals((1..take).toList(), take(take))
+    }
+
+    @Test
     fun `reset replaces everything`() {
         val reserve = QueueReserve<Int>().apply { reset(before = listOf(0), after = listOf(9)) }
 
