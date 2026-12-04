@@ -43,7 +43,10 @@ library.
 ### Everywhere
 
 - **Offline listening.** Download music, podcasts and books; everything you browse comes from a local database, and
-  covers and pictures are kept on the device as well, so the app stays usable without a connection.
+  covers and pictures are kept on the device as well, so the app stays usable without a connection. A download that
+  failed says why, in the downloads overview and on the book page.
+- **Tablets without mobile data** hide the settings for mobile data, and work that waits for Wi-Fi runs on any
+  connection there.
 - **Search** across all three areas or only the selected one, ignoring accents ("Bjork" finds "Björk").
 - **Material 3 design** in the colors of the logo or, if you like, of your wallpaper (Material You); album pages take
   their colors from the cover, and the player can follow the cover or the app colors (**Settings → General**). Light,
@@ -82,14 +85,17 @@ library.
 - **Albums the way you like to see them:** a grid in three tile sizes (pinch to switch), a list, shelves grouped the way
   the albums are sorted (letter, artist, decade, last played, cover color), or a carousel and a record crate to flip
   through, where a dice button jumps to a random album.
-- **Mixes:** **Start mix** on a song, album, artist or in the player queues similar songs. With **Keep playing**
+- **Mixes:** **Start mix** on a song, album, artist, genre or in the player queues similar songs (a genre mixes its
+  own songs first). With **Keep playing**
   (**Settings → Music**) a mix is added when the last song of the queue starts, so the music never stops.
 - **Favorite songs, albums and artists, playlists and play counts sync with your server**, also offline; scrobbling is
   supported. Playlists can be reordered, and the queue can be saved as a playlist.
 - **Automatic downloads** of your favorites (favorite albums in full, favorite artists if you want), of the newest and
   of the most played albums, each with the number of albums you choose.
-- **Statistics** in the library: what you listened to, and how much.
+- **Statistics** in the library: what you listened to, and how much. Tap a year for a **year in review**: listening time
+  compared with the year before, top artists, songs, albums and genres, discoveries and the months.
 - **Synchronized lyrics** from your files or your server, or, if you switch it on, from [LRCLIB](https://lrclib.net).
+  **Lyrics in the mini player** (**Settings → Music → Playback**, off by default) shows the line being sung there.
 - **Mobile data friendly:** over mobile data the app can stream a converted Opus file instead of the original
   (**Settings → Music**), and the next tracks are loaded ahead.
 
@@ -106,17 +112,20 @@ library.
   follow can be archived instead of deleted, so you keep their listening statistics.
 - **Continue listening** is an editable queue: the next episode starts when one ends.
 - **Everything the feed offers:** chapters (also from Podlove, with images and links), show notes with clickable
-  timestamps, searchable transcripts, seasons, people and funding links.
+  timestamps, searchable transcripts, seasons, people and funding links, and the podcasts the podcaster recommends
+  (on the info page, a tap opens a preview).
 - **Episode lists that keep up:** filter and sort, star episodes to find them again, see what you played recently,
   select several (or all) to download, queue or mark them, and swipe to queue or mark a single one.
 - **Sound per podcast:** speed, shorten silence, boost volume, skip intro and outro, as a default for all podcasts, per
   podcast or per episode. The statistics show how much time shortening silence saved you.
 - **Downloads** per episode, with a number of new episodes kept ready per podcast, deleting heard ones after a while,
-  and resuming interrupted downloads. The file of a downloaded episode can be shared.
+  and resuming interrupted downloads. The file of a downloaded episode can be shared. An optional **storage limit**
+  (**Settings → Podcasts → Downloads**, 1–50 GB) makes room by deleting played episodes first, the one played longest
+  ago first; unplayed and starred episodes stay, and automatic downloads wait until there is room.
 - **Podcast files on your phone** (folder **Podcasts**) show up as podcasts. Their features are limited, though, so I
   wouldn't listen to podcasts this way.
 - **Import and export** your subscriptions as OPML, or subscriptions, progress and listening time as a database file.
-- **Statistics:** listening time per podcast and per month.
+- **Statistics:** listening time per podcast, per month and for the last 7 or 30 days, and your most played episodes.
 - **Database export and import:** compatible with the great AntennaPod, so you can always switch back to the app you
   prefer. ARD Sounds and archived subscriptions come along.
 
@@ -158,7 +167,8 @@ library.
   has no official interface for apps, so this may stop working at any time.
 - **Your phone.** Music from the device, books from the **Audiobooks** folder and podcasts from the **Podcasts**
   folder. Each is off until you switch it on in the settings; only then does the app ask for access to your audio
-  files.
+  files. New and changed files show up while the app is running. Files the player can't read (AIFF, WMA, APE and
+  similar) are left out.
 
 Servers at home (`http://192.168.x.x`) work too. The app warns you before using an unencrypted connection.
 
@@ -192,7 +202,11 @@ Covers and lyrics embedded in your files or provided by your server are always u
 - **Watch quality:** by default songs are converted by the server to Opus 128 kbit/s to save space on the watch;
   you can choose the original files instead. Changing the setting affects new downloads only. Podcasts and books are
   loaded as they are.
+- **Bookmarks and mixes:** the player has a bookmark button for books and episodes, on the watch and in the remote
+  control of the phone; the bookmarks show up on the phone and go to Audiobookshelf. Swipe left in the player for
+  **Start mix**, from the songs on the watch or on the phone.
 - **Storage & downloads** on the watch shows what is loaded and frees space: single entries, one area or everything.
+  If a server refuses the login, the storage screen says so.
 
 ### Android Auto
 
@@ -212,8 +226,8 @@ The full privacy policy is in [PRIVACY.md](PRIVACY.md) (German: [PRIVACY.de.md](
 **Settings → About → Privacy policy**. In short:
 
 - Your library, listening history and settings stay on your device and on your own server.
-- The app contacts only the servers and podcast feeds you add (and the sites that host their episodes and images). The
-  only exceptions are the optional services you switch on yourself: the podcast directories and their popular
+- The app contacts only the servers and podcast feeds you add (and the sites that host their episodes and images, and
+  the feeds a podcast recommends when you open its info page). The only exceptions are the optional services you switch on yourself: the podcast directories and their popular
   podcasts (your search terms, country and language are sent), ARD Sounds, the artwork and lyrics lookups
   described above, and the sync between devices.
 - **Sync between devices** is off until you switch it on. With Google Drive, each device writes one file into a hidden
@@ -337,10 +351,12 @@ phone and does not work without it.
   server address itself. If a song is on several servers and the Cast device cannot reach the first one, the app
   switches to the next one after about 20 seconds. Long queues are sent in parts. Casting books depends on the server
   accepting a token in the address and has not been tested widely (with an OpenID sign-in not at all).
+- The music queue holds up to 500 songs. Playing a longer list starts with the song you tapped and the ones after it
+  (with shuffle, random ones from the whole list). Songs you add push out the oldest played ones; more than 500 from
+  the current song on are left out. Books and episodes are not limited.
 - Local podcast files have no description unless their tags contain one.
 - ARD Sounds is used through an unofficial interface that may change or stop working. Uploading a book from ARD Sounds
   to Audiobookshelf runs while the app is open and stops when you close it.
-- Local books and podcasts are picked up when the app is opened or refreshed, not while it is running.
 - Lyrics from `.lrc` files next to your music and a folder view are not supported, because Android does not let apps
   read arbitrary folders without a folder permission. Embedded lyrics and server lyrics work.
 - The sync via Google Drive needs Google Play services, and it runs from time to time (when the app opens, shortly
@@ -360,11 +376,11 @@ Galaxy Tab S8.
 
 | Area | Technology |
 |---|---|
-| Language / build | Kotlin 2.4, Gradle 9.8 (wrapper), Android Gradle Plugin 9.6 (alpha, R8 pinned to an earlier alpha), version catalog, convention plugins in `build-logic` |
+| Language / build | Kotlin 2.4, Gradle 9.9 (wrapper), Android Gradle Plugin 9.5, version catalog, convention plugins in `build-logic` |
 | Phone UI | Jetpack Compose (BOM 2026.09), Material 3, Navigation 3, MaterialKolor |
 | Wear UI | Compose for Wear OS Material 3 |
 | Playback | Media3 1.11: ExoPlayer, `MediaLibraryService`, `OkHttpDataSource`, `SimpleCache`, Cast |
-| Database | Room with FTS4 search and auto-migrations |
+| Database | Room 2.8 with FTS4 search and auto-migrations |
 | Network / images | OkHttp 5, kotlinx.serialization, Coil 3; Subsonic, Jellyfin/Emby, Audiobookshelf, gpodder, Google Drive (REST, app folder) and RSS/Atom (own XML parser) |
 | DI | Hilt |
 | Background work | WorkManager (sync queue, downloads, offline images, sync between devices) |
@@ -424,9 +440,7 @@ build-logic/          Convention plugins
 ### Prerequisites
 
 - A recent **Android Studio** that supports the Android Gradle Plugin version in
-  [`gradle/libs.versions.toml`](gradle/libs.versions.toml). The project currently uses an AGP 9 alpha, so you may need
-  a Canary build of Android Studio. R8 is pinned to an earlier version in the root `build.gradle.kts`, because newer
-  R8 alphas produce release builds that crash at startup; check a release build before raising it.
+  [`gradle/libs.versions.toml`](gradle/libs.versions.toml) (currently the stable AGP 9.5).
 - **JDK 17 or newer** (the build targets Java 17; the Gradle wrapper downloads Gradle itself).
 - **Android SDK Platform 37** and current build tools (Android Studio offers to install them).
 - For the watch: a Wear OS device or emulator (API 30+). For the phone: Android 8.0+ (API 26+).
