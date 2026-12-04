@@ -21,8 +21,11 @@ import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.navigation.BookGroupKind
 import de.kleinabersmart.earloft.ui.LoadState
 import de.kleinabersmart.earloft.ui.valueOrNull
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -103,6 +106,8 @@ class SpokenLibraryViewModelTest {
         // One of its own books: it does.
         bookDao.upsertProgress(BookProgressEntity(first, positionMs = 15_000, durationMs = 60_000, updatedAt = 2))
         awaitReal { while (pages.size == before) delay(10) }
+        // The grouping still running on another thread would hand its result to Dispatchers.Main while the rule resets it.
+        awaitReal { viewModel.viewModelScope.coroutineContext.job.cancelAndJoin() }
     }
 
     private suspend fun book(title: String, author: String): Long = bookDao.upsertBook(
