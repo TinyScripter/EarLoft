@@ -7,7 +7,7 @@ import android.util.Log
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
-import androidx.work.NetworkType
+import de.kleinabersmart.earloft.core.data.repository.wifiWorkNetwork
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import dagger.hilt.EntryPoint
@@ -120,10 +120,13 @@ class SpokenRefresher @Inject constructor(
         }
     }
 
-    /** Keeps the library up to date even without the app open (Wi-Fi only), so new books can be announced. */
+    /**
+     * Keeps the library up to date even without the app open (Wi-Fi only; without a modem any connection, [wifiWorkNetwork]), so
+     * new books can be announced.
+     */
     private suspend fun schedule() {
         val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.UNMETERED)
+            .setRequiredNetworkType(context.wifiWorkNetwork())
             .setRequiresBatteryNotLow(true)
             .build()
         // Changed constraints also apply to an already scheduled job (the interval stays); identical ones leave it untouched.

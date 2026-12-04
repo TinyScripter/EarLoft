@@ -9,7 +9,7 @@ import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.NetworkType
+import de.kleinabersmart.earloft.core.data.repository.wifiWorkNetwork
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
@@ -25,7 +25,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Periodic full sync of all servers (daily, weekly or monthly, [LibrarySettings.syncIntervalDays]) (mark-and-sweep only finds deleted songs this way).
- * Runs only on Wi-Fi (unmetered) and while charging, because large libraries query many pages.
+ * Runs only on Wi-Fi (unmetered; without a modem on any connection, [wifiWorkNetwork]) and while charging, because large libraries
+ * query many pages.
  *
  * A server whose sweep is postponed ([SweepGuard]: the list looks empty or much smaller) is no failure to retry: the retries (30 s,
  * 60 s, 120 s) would all fall within the 30 minutes the guard waits. The run ends with success, and one follow-up run after
@@ -93,7 +94,7 @@ class ServerSyncWorker(
             val request = OneTimeWorkRequestBuilder<ServerSyncWorker>()
                 .setInitialDelay(SweepGuard.FOLLOW_UP_MS, TimeUnit.MILLISECONDS)
                 .setInputData(workDataOf(KEY_FOLLOW_UP to true))
-                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.UNMETERED).setRequiresCharging(true).build())
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(context.wifiWorkNetwork()).setRequiresCharging(true).build())
                 .build()
             WorkManager.getInstance(context).enqueueUniqueWork(FOLLOW_UP_WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
         }
@@ -106,7 +107,7 @@ class ServerSyncWorker(
                 return
             }
             val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.UNMETERED)
+                .setRequiredNetworkType(context.wifiWorkNetwork())
                 .setRequiresCharging(true)
                 .build()
             WorkManager.getInstance(context).ensurePeriodicWork(WORK_NAME, ServerSyncWorker::class.java, days.toLong(), TimeUnit.DAYS, constraints)

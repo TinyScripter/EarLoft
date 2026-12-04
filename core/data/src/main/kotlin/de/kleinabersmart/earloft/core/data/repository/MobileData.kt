@@ -2,7 +2,9 @@ package de.kleinabersmart.earloft.core.data.repository
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.net.NetworkCapabilities
 import android.os.Build
+import androidx.work.NetworkType
 
 /**
  * Whether the device has mobile data at all (a modem). Without one (most tablets), a metered network is a phone's hotspot or a
@@ -19,3 +21,13 @@ fun Context.hasMobileData(): Boolean {
     return (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && features.hasSystemFeature(PackageManager.FEATURE_TELEPHONY_DATA)) ||
         features.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
 }
+
+/**
+ * The network for background work that waits for Wi-Fi (library syncs, automatic book downloads, offline images): unmetered, and
+ * without a modem any connection, a hotspot counting as Wi-Fi there ([hasMobileData]; user, 2026-12-04).
+ */
+fun Context.wifiWorkNetwork(): NetworkType = if (hasMobileData()) NetworkType.UNMETERED else NetworkType.CONNECTED
+
+/** Whether [capabilities] count as Wi-Fi: unmetered, or any network on a device without a modem ([wifiWorkNetwork]). */
+fun Context.countsAsWifi(capabilities: NetworkCapabilities): Boolean =
+    capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) || !hasMobileData()

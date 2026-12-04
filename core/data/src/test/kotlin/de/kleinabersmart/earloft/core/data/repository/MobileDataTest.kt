@@ -3,12 +3,14 @@ package de.kleinabersmart.earloft.core.data.repository
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
+import androidx.work.NetworkType
 import de.kleinabersmart.earloft.core.data.podcast.PodcastSettings
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -69,6 +71,14 @@ class MobileDataTest {
         assertFalse(podcasts.useMobileData.first())
         assertFalse(spoken.bookMobileData.first())
         assertTrue(spoken.askBeforeMobileStreaming.first())
+    }
+
+    @Test
+    fun `background work waiting for Wi-Fi runs on any connection without a modem`() {
+        modem(true)
+        assertEquals(NetworkType.UNMETERED, context.wifiWorkNetwork())
+        modem(false)
+        assertEquals(NetworkType.CONNECTED, context.wifiWorkNetwork())
     }
 
     @Test

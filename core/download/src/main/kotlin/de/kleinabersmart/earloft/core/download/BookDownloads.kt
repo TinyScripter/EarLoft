@@ -16,6 +16,9 @@ import androidx.work.workDataOf
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.data.podcast.HeardDownload
 import de.kleinabersmart.earloft.core.data.podcast.expiredHeardDownloads
+import de.kleinabersmart.earloft.core.data.repository.countsAsWifi
+import de.kleinabersmart.earloft.core.data.repository.hasMobileData
+import de.kleinabersmart.earloft.core.data.repository.wifiWorkNetwork
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.data.spoken.automaticBookDownloads
@@ -60,7 +63,8 @@ internal fun bookDownloadNetwork(mobileAllowed: Boolean, manualWaiting: Boolean)
  * files after the configured period ([SpokenSettings.bookDeleteFinishedDays], default never), otherwise they stay until the
  * user deletes them. During playback the files replace the stream (`BookPlaybackSource`). Network: Wi-Fi; with the books' own
  * switch "Also download over mobile data" ([SpokenSettings.bookMobileData]) any network for the manually enqueued
- * files; those of the automation (`autoDownload`) always download on Wi-Fi only.
+ * files; those of the automation (`autoDownload`) always download on Wi-Fi only (without a modem on any connection, a hotspot
+ * counting as Wi-Fi there).
  */
 @Singleton
 class BookDownloads @Inject constructor(
@@ -193,7 +197,7 @@ class BookDownloads @Inject constructor(
         }
     }
 
-    /** Whether the default network is unmetered (Wi-Fi); reports every change. */
+    /** Whether the default network is unmetered (Wi-Fi), or any one without a modem ([countsAsWifi]); reports every change. */
     private fun unmeteredNetwork(): Flow<Boolean> = callbackFlow {
         val manager = context.getSystemService(ConnectivityManager::class.java) ?: run {
             trySend(false)
@@ -202,14 +206,15 @@ class BookDownloads @Inject constructor(
         }
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                trySend(capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED))
+                trySend(context.countsAsWifi(capabilities))
             }
 
             override fun onLost(network: Network) {
                 trySend(false)
             }
         }
-        trySend(connectionState(mobileAllowed = false) == DownloadStart.STARTED)
+        // Without a modem any connection counts as Wi-Fi ([countsAsWifi]).
+        trySend(connectionState(mobileAllowed = !context.hasMobileData()) == DownloadStart.STARTED)
         manager.registerDefaultNetworkCallback(callback)
         awaitClose { manager.unregisterNetworkCallback(callback) }
     }.distinctUntilChanged()
@@ -251,8 +256,14 @@ class BookDownloads @Inject constructor(
      * the job comes from it, from a manual action, from the mobile data switch or from app start.
      */
     private suspend fun enqueueWorker(policy: ExistingWorkPolicy = ExistingWorkPolicy.APPEND_OR_REPLACE) {
-        val network = bookDownloadNetwork(settings.bookMobileData.first(), dao.countPendingManualBookDownloads() > 0)
-        val mobile = network == NetworkType.CONNECTED
+        // Without a modem a metered network is a hotspot and counts as Wi-Fi: one job for all files, on any connection.
+        val modem = context.hasMobileData()
+        val network = if (modem) {
+            bookDownloadNetwork(settings.bookMobileData.first(), dao.countPendingManualBookDownloads() > 0)
+        } else {
+            context.wifiWorkNetwork()
+        }
+        val mobile = modem && network == NetworkType.CONNECTED
         // An appended job waits for the previous one: otherwise a Wi-Fi job would hold up a manually started mobile one
         // as soon as Wi-Fi is gone. It is replaced even in the middle of a file, which continues there on the next run.
         val chain = if (mobile && policy == ExistingWorkPolicy.APPEND_OR_REPLACE && !mobileWorkerRunning()) {
