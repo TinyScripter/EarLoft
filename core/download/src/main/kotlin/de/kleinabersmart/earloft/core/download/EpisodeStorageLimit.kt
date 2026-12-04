@@ -43,8 +43,8 @@ internal class EpisodeStorageLimit(
 
     /**
      * Whether the episode may download its file of [bytes] (`null`: size not known yet, the download may start while there is
-     * room left). Makes room by deleting played episodes first, but only if the download fits afterwards: a refused one
-     * costs no files. A refused automatic download is no longer queued and keeps the size it was refused with
+     * room left). Makes room by deleting played episodes first, but only if the download fits afterwards and only once the server
+     * has said its size: a refused one costs no files. A refused automatic download is no longer queued and keeps the size it was refused with
      * ([dropStillRefused]).
      */
     suspend fun admit(bookId: Long, automatic: Boolean, bytes: Long?): Boolean = lock.withLock {
@@ -60,7 +60,10 @@ internal class EpisodeStorageLimit(
         }
         val removable = roomFor(bookId, limit, needed, sizeKnown = bytes != null || refused != null)
         if (removable != null) {
-            removable.forEach { remove(it.bookId) }
+            // Without the server's size only an estimate (the refused size is a lower bound for a download without a size, the
+            // partial file one for any): deleting for it could still end in a refusal once the size is known. The played
+            // episodes go with that answer, or while an unsized download grows ([progress]).
+            if (bytes != null) removable.forEach { remove(it.bookId) }
             claims[bookId] = needed
         } else {
             claims -= bookId

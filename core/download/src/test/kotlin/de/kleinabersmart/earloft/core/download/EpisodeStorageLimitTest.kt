@@ -164,6 +164,37 @@ class EpisodeStorageLimitTest {
     }
 
     @Test
+    fun `played episodes go only once the server has said the size`() = runTest {
+        val played = downloaded(size = 400, finishedDaysAgo = 9)
+        downloaded(size = 300)
+        val next = queued(automatic = true)
+        // Stopped earlier at 500 bytes without a size (a lower bound), then queued again by the next sync.
+        assertEquals(1, dao.unqueueAutomaticDownload(next, refusedBytes = 500))
+        assertEquals(1, dao.queueLatestUnheard("feed", 5))
+
+        // Before the request it would fit once the played episode goes, but nothing is deleted for the estimate.
+        assertTrue(limit.admit(next, automatic = true, bytes = null))
+        assertEquals(emptyList<Long>(), removed)
+        // The real file is larger than that even without the played one: refused, and the played episode stays.
+        assertFalse(limit.admit(next, automatic = true, bytes = 900))
+        assertEquals(emptyList<Long>(), removed)
+        assertEquals(TrackDownload.DONE, state(played))
+    }
+
+    @Test
+    fun `a manual download of an episode the automation already queued counts as manual`() = runTest {
+        downloaded(size = 900)
+        val next = queued(automatic = true)
+
+        assertEquals(1, dao.queueDownload(next))
+
+        val track = db.bookDao().tracks(next).single()
+        assertFalse(track.autoDownload)
+        assertTrue(limit.admit(next, automatic = track.autoDownload, bytes = 300))
+        assertEquals(TrackDownload.QUEUED, state(next))
+    }
+
+    @Test
     fun `without a size an automatic download starts only while there is room left`() = runTest {
         downloaded(size = 1_000)
         val next = queued(automatic = true)

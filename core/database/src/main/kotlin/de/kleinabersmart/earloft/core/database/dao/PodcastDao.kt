@@ -471,10 +471,15 @@ abstract class PodcastDao {
     )
     abstract suspend fun allDownloadedEpisodeIds(): List<Long>
 
-    /** Manual: failed and removed episodes download again too. */
+    /**
+     * Manual: failed and removed episodes download again too. What the automation has already queued counts as manual from now on
+     * (`autoDownload = 0`, as [BookDao.queueBookDownload]): the storage limit no longer refuses it and it may load over mobile data.
+     */
     @Query(
-        "UPDATE book_tracks SET downloadState = 'QUEUED', autoDownload = 0, downloadFailure = NULL " +
-            "WHERE bookId = :bookId AND trackIndex = 0 AND downloadState IN ('NONE', 'FAILED', 'REMOVED')",
+        "UPDATE book_tracks SET downloadState = CASE WHEN downloadState = 'RUNNING' THEN 'RUNNING' ELSE 'QUEUED' END, " +
+            "autoDownload = 0, downloadFailure = NULL " +
+            "WHERE bookId = :bookId AND trackIndex = 0 " +
+            "AND (downloadState IN ('NONE', 'FAILED', 'REMOVED') OR (downloadState IN ('QUEUED', 'RUNNING') AND autoDownload = 1))",
     )
     abstract suspend fun queueDownload(bookId: Long): Int
 
