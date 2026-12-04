@@ -10,6 +10,7 @@ import android.os.Build
 import android.view.KeyEvent
 import androidx.annotation.OptIn
 import androidx.media3.common.C
+import androidx.media3.common.DeviceInfo
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -379,7 +380,13 @@ internal class LibrarySessionCallback(
         mediaItems: List<MediaItem>,
     ): ListenableFuture<List<MediaItem>> = scope.future {
         val player = mediaSession.player
-        val items = resolve(player, mediaItems).map { it.second }
+        // At most MAX_MUSIC_QUEUE titles from the current one on; played ones before it make room by themselves (SessionQueues).
+        val fitting = when {
+            player.currentMediaItem?.isSpoken == true -> mediaItems.size
+            player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE -> MAX_MUSIC_QUEUE
+            else -> roomForAdded(player.mediaItemCount, player.currentMediaItemIndex, mediaItems.size)
+        }
+        val items = resolve(player, mediaItems.take(fitting)).map { it.second }
         val factory = playerFactory ?: return@future items
         if (factory.hasPendingItems()) {
             // There's more behind what the player holds: new titles go to its end.
@@ -412,7 +419,8 @@ internal class LibrarySessionCallback(
         val (requested, requestedStart) = when {
             spokenId != null -> return@future startSpoken(player, spokenId)
             voiceQuery != null -> return@future voiceItems(player, voiceQuery, startPositionMs)
-            else -> expandContext(mediaItems, startIndex)
+            // Limited before resolving: a list of the whole library (Auto) would otherwise be looked up title by title.
+            else -> expandContext(mediaItems, startIndex).let { (items, start) -> limitedMusic(items, start, player.shuffleModeEnabled) }
         }
         val resolved = resolve(player, requested)
         if (resolved.isEmpty() && requested.isNotEmpty()) {
@@ -437,7 +445,8 @@ internal class LibrarySessionCallback(
             is VoiceStart.Spoken -> return startSpoken(player, target.bookId)
             // Nothing found (unknown name, podcast without episodes, empty library).
             is VoiceStart.Songs -> target.songs.ifEmpty { throw UnsupportedOperationException("Nothing found for the voice request") }
-                .map { it.toMediaItem() } to 0
+                .let { limitQueue(it, 0, player.shuffleModeEnabled) }
+                .let { queue -> queue.items.map { it.toMediaItem() } to queue.startIndex }
         }
         val resolved = resolve(player, requested)
         // Nothing playable: keep the queue instead of clearing it.
@@ -448,6 +457,13 @@ internal class LibrarySessionCallback(
 
     private fun windowed(player: Player, items: List<MediaItem>, startIndex: Int, startPositionMs: Long, shuffle: Boolean) =
         queues.windowed(player, items, startIndex, startPositionMs, shuffle)
+
+    /** [items] limited to [MAX_MUSIC_QUEUE] titles ([limitQueue]); a list with a book or episode file stays as it is. */
+    private fun limitedMusic(items: List<MediaItem>, startIndex: Int, shuffle: Boolean): Pair<List<MediaItem>, Int> {
+        if (items.size <= MAX_MUSIC_QUEUE || items.any { it.isSpoken }) return items to startIndex
+        val queue = limitQueue(items, startIndex, shuffle)
+        return queue.items to queue.startIndex
+    }
 
     /**
      * A single song from a list (Android Auto only sends the media ID) becomes the whole list with this

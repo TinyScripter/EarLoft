@@ -10,6 +10,8 @@ import androidx.media3.common.Player
 import androidx.media3.common.SimpleBasePlayer
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.room.Room
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
 import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
 import de.kleinabersmart.earloft.core.data.repository.PlayReporter
@@ -210,6 +212,79 @@ class SessionQueuesTest {
         settled()
 
         assertNull(savedSongIds())
+    }
+
+    @Test
+    fun `a new music queue holds at most 500 titles from its start`() {
+        val items = (1L..2_000L).map(::song)
+
+        val handed = queues.windowed(QueuePlayer(casting = false), items, startIndex = 300, startPositionMs = 0, shuffle = false)
+
+        assertEquals(MAX_MUSIC_QUEUE, handed.mediaItems.size)
+        assertEquals(301L, handed.mediaItems[handed.startIndex].songId)
+        assertEquals((301L..800L).toList(), handed.mediaItems.map { it.songId })
+    }
+
+    @Test
+    fun `a book with more files than the limit stays whole`() {
+        val files = (0 until 600).map(::bookFile)
+
+        val handed = queues.windowed(QueuePlayer(casting = false), files, startIndex = 550, startPositionMs = 0, shuffle = false)
+
+        assertEquals(600, handed.mediaItems.size)
+        assertEquals(550, handed.startIndex)
+    }
+
+    @Test
+    fun `a queue that grows beyond the limit drops its oldest played titles`() {
+        val player = LocalPlayer((1L..500L).map(::song), current = 30)
+        queues.attach(player)
+
+        player.addMediaItems((501L..520L).map(::song))
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(MAX_MUSIC_QUEUE, player.mediaItemCount)
+        assertEquals(21L, player.getMediaItemAt(0).songId)
+        assertEquals(31L, player.currentMediaItem?.songId)
+        assertEquals(520L, player.getMediaItemAt(player.mediaItemCount - 1).songId)
+    }
+
+    @Test
+    fun `without played titles a grown queue stays as it is`() {
+        val player = LocalPlayer((1L..500L).map(::song), current = 0)
+        queues.attach(player)
+
+        player.addMediaItems((501L..510L).map(::song))
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals(510, player.mediaItemCount)
+        assertEquals(1L, player.currentMediaItem?.songId)
+    }
+
+    /** A local player whose queue can grow and shrink, with a current title. */
+    private class LocalPlayer(private var items: List<MediaItem>, private var current: Int) : SimpleBasePlayer(Looper.getMainLooper()) {
+        init {
+            mediaItemCount
+        }
+
+        override fun getState(): State = State.Builder()
+            .setAvailableCommands(Player.Commands.Builder().addAllCommands().build())
+            .setPlaylist(items.map { MediaItemData.Builder(it.mediaId).setMediaItem(it).build() })
+            .setCurrentMediaItemIndex(if (items.isEmpty()) C.INDEX_UNSET else current)
+            .setPlaybackState(if (items.isEmpty()) Player.STATE_IDLE else Player.STATE_READY)
+            .build()
+
+        override fun handleAddMediaItems(index: Int, mediaItems: List<MediaItem>): ListenableFuture<*> {
+            items = items.take(index) + mediaItems + items.drop(index)
+            if (index <= current) current += mediaItems.size
+            return Futures.immediateVoidFuture()
+        }
+
+        override fun handleRemoveMediaItems(fromIndex: Int, toIndex: Int): ListenableFuture<*> {
+            items = items.take(fromIndex) + items.drop(toIndex)
+            if (toIndex <= current) current -= toIndex - fromIndex
+            return Futures.immediateVoidFuture()
+        }
     }
 
     /** Only what the queues ask the cast part for: the whole remote queue and the listener for held-back titles. */

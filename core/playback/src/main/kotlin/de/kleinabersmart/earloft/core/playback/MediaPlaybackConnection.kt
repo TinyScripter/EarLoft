@@ -236,7 +236,9 @@ class MediaPlaybackConnection @Inject constructor(
     override fun play(songs: List<Song>, startIndex: Int, shuffle: Boolean) = withController {
         if (songs.isEmpty()) return@withController
         val index = if (shuffle) songs.indices.random() else startIndex.coerceIn(songs.indices)
-        setQueue(songs.map { it.toMediaItem() }, index, 0, shuffle)
+        // Limited here already: a whole library would otherwise cross to the session first (Spike S3).
+        val queue = limitQueue(songs, index, shuffle)
+        setQueue(queue.items.map { it.toMediaItem() }, queue.startIndex, 0, shuffle)
         prepare()
         playSetItems()
     }
@@ -321,13 +323,13 @@ class MediaPlaybackConnection @Inject constructor(
     override fun playNext(songs: List<Song>) = withController {
         if (currentMediaItem?.isSpoken == true) return@withController queueForMusic(songs, next = true)
         val position = if (mediaItemCount == 0) 0 else currentMediaItemIndex + 1
-        addMediaItems(position, songs.map { it.toMediaItem() })
+        addMediaItems(position, songs.take(MAX_MUSIC_QUEUE).map { it.toMediaItem() })
         if (playbackState == Player.STATE_IDLE) prepare()
     }
 
     override fun addToQueue(songs: List<Song>) = withController {
         if (currentMediaItem?.isSpoken == true) return@withController queueForMusic(songs, next = false)
-        addMediaItems(songs.map { it.toMediaItem() })
+        addMediaItems(songs.take(MAX_MUSIC_QUEUE).map { it.toMediaItem() })
         if (playbackState == Player.STATE_IDLE) prepare()
     }
 

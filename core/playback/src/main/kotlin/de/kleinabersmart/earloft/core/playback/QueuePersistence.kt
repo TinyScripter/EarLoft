@@ -61,11 +61,15 @@ internal fun insertIntoSavedQueue(saved: List<Long>, savedIndex: Int, songIds: L
     return base.take(at) + songIds + base.drop(at)
 }
 
-/** The saved queue from [songs] with the title at [savedIndex] (limited like [QueuePersistence.restore]); `null` if empty. */
+/**
+ * The saved queue from [songs] with the title at [savedIndex], limited like [QueuePersistence.restore] (index and at most
+ * [MAX_MUSIC_QUEUE] titles); `null` if empty.
+ */
 internal fun savedMusicQueueOf(songs: List<Song>, savedIndex: Int): SavedMusicQueue? {
     if (songs.isEmpty()) return null
-    val entries = songs.map { QueueEntry(songId = it.id, title = it.title, artist = it.artist, albumId = it.albumId, albumTitle = it.albumTitle) }
-    return SavedMusicQueue(entries, savedIndex.coerceIn(0, songs.lastIndex))
+    val queue = limitQueue(songs, savedIndex.coerceIn(0, songs.lastIndex))
+    val entries = queue.items.map { QueueEntry(songId = it.id, title = it.title, artist = it.artist, albumId = it.albumId, albumTitle = it.albumTitle) }
+    return SavedMusicQueue(entries, queue.startIndex)
 }
 
 /** Where a restored queue starts: [index] in the songs still there; [sameSong]: the saved title itself is still there. */
@@ -293,9 +297,11 @@ class QueuePersistence internal constructor(
         val prefs = dataStore.data.first()
         // Songs removed since then are missing from the list: the saved index is counted in the saved one (review H32).
         val start = restoredStart(songIds, songs.mapTo(HashSet()) { it.id }, prefs[KEY_INDEX] ?: 0)
+        // A queue saved before the limit (or grown while a book played) comes back with at most MAX_MUSIC_QUEUE titles.
+        val queue = limitQueue(songs, start.index)
         return RestoredQueue(
-            items = songs.map { it.toMediaItem() },
-            startIndex = start.index,
+            items = queue.items.map { it.toMediaItem() },
+            startIndex = queue.startIndex,
             startPositionMs = if (start.sameSong) prefs[KEY_POSITION] ?: 0L else 0L,
             shuffle = prefs[KEY_SHUFFLE] ?: false,
             repeatMode = prefs[KEY_REPEAT] ?: Player.REPEAT_MODE_OFF,

@@ -27,7 +27,8 @@ internal class SessionQueues(
      * containing the start title ([queueWindow]); the factory hands over the rest later ([SessionPlayerFactory.onQueueReplaced]).
      * Every new queue goes through here: a book with 120 files or a restored music queue in one message would be discarded by
      * the receiver (review4 T11). With [shuffle] the cast receiver gets the queue already shuffled, also a short one: it knows no
-     * shuffle and played a resumed queue (headphones, car, voice) in list order (review5 C3).
+     * shuffle and played a resumed queue (headphones, car, voice) in list order (review5 C3). A music queue holds at most
+     * [MAX_MUSIC_QUEUE] titles ([limitQueue]); the callers limit long lists before, this catches the rest.
      */
     @OptIn(UnstableApi::class)
     fun windowed(
@@ -37,13 +38,16 @@ internal class SessionQueues(
         startPositionMs: Long,
         shuffle: Boolean,
     ): MediaItemsWithStartPosition {
+        val limited = if (items.size > MAX_MUSIC_QUEUE && items.none { it.isSpoken }) limitQueue(items, startIndex, shuffle) else null
+        val queue = limited?.items ?: items
+        val start = limited?.startIndex ?: startIndex
         val forwardOnly = player.isCasting
-        if (forwardOnly) saveNew(items, startIndex, startPositionMs)
+        if (forwardOnly) saveNew(queue, start, startPositionMs)
         val maxSize = playerFactory?.maxQueueSize(player) ?: Int.MAX_VALUE
-        val window = sessionWindow(items, startIndex, maxSize, shuffle, forwardOnly)
+        val window = sessionWindow(queue, start, maxSize, shuffle, forwardOnly)
         if (window == null) {
             playerFactory?.onQueueReplaced(emptyList(), emptyList())
-            return MediaItemsWithStartPosition(items, startIndex, startPositionMs)
+            return MediaItemsWithStartPosition(queue, start, startPositionMs)
         }
         playerFactory?.onQueueReplaced(window.before, window.after)
         return MediaItemsWithStartPosition(window.items, window.startIndex, startPositionMs)
@@ -59,16 +63,45 @@ internal class SessionQueues(
     fun attach(player: Player) {
         val handler = Handler(player.applicationLooper)
         val save = Runnable { saveChanged(player) }
+        val trim = Runnable { dropPlayedBeyondLimit(player) }
         fun changed() {
             handler.removeCallbacks(save)
             handler.postDelayed(save, SAVE_DELAY_MS)
         }
         player.addListener(object : Player.Listener {
             override fun onTimelineChanged(timeline: Timeline, reason: Int) {
-                if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) changed()
+                if (reason != Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) return
+                changed()
+                // Not from within the listener: the removal changes the timeline again.
+                handler.removeCallbacks(trim)
+                handler.post(trim)
             }
         })
         playerFactory?.setHeldBackListener { changed() }
+    }
+
+    /**
+     * A music queue that grew beyond [MAX_MUSIC_QUEUE] (titles added, endless mix) loses its oldest played titles ([playedToDrop]),
+     * in runs of neighbors from the back, since every removal saves the queue. Not while casting (the receiver has its own window
+     * and the factory a reserve) and not with a book or episode.
+     */
+    private fun dropPlayedBeyondLimit(player: Player) {
+        if (player.isCasting || player.currentMediaItem?.songId == null) return
+        val timeline = player.currentTimeline
+        val drop = playedToDrop(player.mediaItemCount, player.currentMediaItemIndex) { index ->
+            timeline.getPreviousWindowIndex(index, Player.REPEAT_MODE_OFF, player.shuffleModeEnabled)
+        }
+        drop.runs().asReversed().forEach { run -> player.removeMediaItems(run.first, run.last + 1) }
+    }
+
+    /** Ascending indices as runs of neighbors. */
+    private fun List<Int>.runs(): List<IntRange> {
+        val runs = mutableListOf<IntRange>()
+        for (index in this) {
+            val last = runs.lastOrNull()
+            if (last != null && last.last + 1 == index) runs[runs.lastIndex] = last.first..index else runs += index..index
+        }
+        return runs
     }
 
     /** A music queue set while casting, saved in list order right away. */
