@@ -133,9 +133,14 @@ class GpodderChannel @Inject constructor(
         val arriving = HashSet<String>()
         for (url in subscriptions.add.filter { it.isWebAddress() }) {
             val key = current.keyOf(url)
-            arriving += key
-            val existing = dao.record(SyncKind.FEED.name, key)?.takeUnless { it.deleted }
+            val record = dao.record(SyncKind.FEED.name, key)
+            val existing = record?.takeUnless { it.deleted }
             val base = FeedPayload.serializer().decodeOrNull(existing?.payload)
+            // The first exchange gets the server's whole list without times: it only says the subscription was there once. Ended or
+            // archived here (or on another device of this user) since then, it stays so; otherwise reconnecting an account that
+            // still lists it would bring it back (review6 9.27). A later exchange only gets what was added since, and that wins.
+            if (firstSync && (record?.deleted == true || base?.archived == true)) continue
+            arriving += key
             // A state of another device waiting here keeps its settings (review6 XN10); only a bare address takes the defaults here.
             val payload = base?.copy(archived = false) ?: FeedPayload(url, addressOnly = true)
             records += SyncRecord(SyncKind.FEED, key, now, false, ID, FeedPayload.serializer().encode(payload))

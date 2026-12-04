@@ -332,6 +332,30 @@ class GpodderChannelTest {
         assertEquals(emptyList<String>(), gpodder.subscriptions(connection.deviceId))
     }
 
+    @Test
+    fun `connecting again doesn't bring back what was ended or archived meanwhile, a later addition does`() = runTest {
+        // review6 9.27: the server still lists both for this device; its list has no times, the own decision is newer.
+        feed("f", "https://a.org/feed")
+        feed("g", "https://b.org/feed")
+        engine.run(channel)
+        connection.disconnect()
+        db.podcastDao().deleteFeed("f")
+        db.podcastDao().setArchived("g", true)
+
+        connection.connect(GpodderDialect.GPODDER, mock.url("/").toString(), "user", "secret")
+        engine.run(channel)
+
+        assertNull(db.podcastDao().feedByUrl("https://a.org/feed"))
+        assertTrue(db.deviceSyncDao().record(SyncKind.FEED.name, SyncKeys.feedKey("https://a.org/feed"))!!.deleted)
+        assertTrue(db.podcastDao().feed("g")!!.archived)
+
+        // Another app subscribes again later: that is newer than the removal here.
+        gpodder.subEvents += FakeGpodder.SubEvent(connection.deviceId, "https://a.org/feed", added = true, ts = Long.MAX_VALUE / 2)
+        engine.run(channel)
+
+        assertNotNull(db.podcastDao().feedByUrl("https://a.org/feed"))
+    }
+
     private companion object {
         val NOW = System.currentTimeMillis() - 60_000
     }
