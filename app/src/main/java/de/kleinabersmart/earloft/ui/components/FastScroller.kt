@@ -115,7 +115,10 @@ fun FastScrollLazyColumn(
     }
 }
 
-/** Like [LazyListFastScroller] for an [androidx.compose.foundation.lazy.grid.LazyVerticalGrid]. */
+/**
+ * Like [LazyListFastScroller] for an [androidx.compose.foundation.lazy.grid.LazyVerticalGrid]. The bubble names the first item of
+ * the row the jump brings to the top, not the item it aimed at, which may sit further right in that row ([lineStartOf]).
+ */
 @Composable
 fun LazyGridFastScroller(state: LazyGridState, modifier: Modifier = Modifier, labelAt: ((Int) -> String)? = null) {
     val itemCount by remember(state) { derivedStateOf { state.layoutInfo.totalItemsCount } }
@@ -125,9 +128,20 @@ fun LazyGridFastScroller(state: LazyGridState, modifier: Modifier = Modifier, la
         visibleCount = { state.layoutInfo.visibleItemsInfo.size },
         isScrolling = state.isScrollInProgress,
         scrollToItem = { state.scrollToItem(it) },
-        labelAt = labelAt,
+        labelAt = labelAt?.let { label -> { index -> label(state.lineStartOf(index)) } },
         modifier = modifier,
     )
+}
+
+/**
+ * The first item of the row [index] is in, once that row is laid out (after the jump it usually is the top one); [index] itself
+ * until then. In a grid with three columns the bubble showed "G" above the row Ee/Ff/Gg (review6 9.28). Reads the layout, so the
+ * bubble follows it.
+ */
+private fun LazyGridState.lineStartOf(index: Int): Int {
+    val visible = layoutInfo.visibleItemsInfo
+    val row = visible.firstOrNull { it.index == index }?.row ?: return index
+    return visible.filter { it.row == row }.minOf { it.index }
 }
 
 /**
