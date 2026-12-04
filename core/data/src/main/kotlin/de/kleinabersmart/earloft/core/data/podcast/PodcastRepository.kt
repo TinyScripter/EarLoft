@@ -382,8 +382,9 @@ class PodcastRepository @Inject constructor(
     /**
      * "Continue listening" (the podcast queue): at the very front the episodes from [order] (not played to the end, in this
      * order), behind them automatically the started episodes with the most recently played first and the new, not yet
-     * started episodes of the last [NEW_DAYS] days (newest first) – depending on the subscription's [FeedQueueMode] all, only its
-     * newest or none. Episodes in [hidden] are missing.
+     * started episodes of the last [NEW_DAYS] days – depending on the subscription's [FeedQueueMode] all, only its newest or none.
+     * Of those the [MAX_NEW] newest, in chronological order (oldest first): a newly published episode lines up at the end.
+     * Episodes in [hidden] are missing.
      */
     fun continueListening(
         order: Flow<List<Long>> = flowOf(emptyList()),
@@ -419,6 +420,7 @@ class PodcastRepository @Inject constructor(
                     }
                 }
                 .take(MAX_NEW)
+                .asReversed()
                 .map { BookWithProgress(it.toModel(), byBook[it.bookId]?.toModel()) }
             // Episodes of trial subscriptions only appear here, where they were explicitly queued (concept 12.10).
             val byId = (episodes + trial).associateBy { it.bookId }

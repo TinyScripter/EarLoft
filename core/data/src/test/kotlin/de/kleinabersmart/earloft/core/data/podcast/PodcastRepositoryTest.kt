@@ -526,6 +526,24 @@ class PodcastRepositoryTest {
     }
 
     @Test
+    fun `new episodes line up in chronological order, a newly published one at the end`() = runTest {
+        val feedId = subscribe()
+        listen(idOf(feedId, "B"), positionMs = 60_000, updatedAt = 100)
+
+        assertEquals(listOf("B", "C", "A"), repository.continueListening { now }.first().map { it.book.title })
+
+        served = feed(
+            "D" to "Thu, 30 Oct 2025 18:00:00 GMT",
+            "A" to "Thu, 30 Oct 2025 06:00:00 GMT",
+            "B" to "Wed, 29 Oct 2025 06:00:00 GMT",
+            "C" to "Tue, 28 Oct 2025 06:00:00 GMT",
+        )
+        repository.refresh(feedId)
+
+        assertEquals(listOf("B", "C", "A", "D"), repository.continueListening { now }.first().map { it.book.title })
+    }
+
+    @Test
     fun `finished and old episodes are not offered`() = runTest {
         val feedId = subscribe()
         listen(idOf(feedId, "A"), positionMs = 590_000, updatedAt = 100, finished = true)
@@ -1229,7 +1247,7 @@ class PodcastRepositoryTest {
         try {
             queue.hideFromRecent(c)
             assertEquals(listOf("A", "B"), recent().first().map { it.book.title })
-            assertEquals("Continue listening keeps it", listOf("A", "B", "C"), continueTitles())
+            assertEquals("Continue listening keeps it", listOf("C", "B", "A"), continueTitles())
             queue.unhideFromRecent(c)
             assertEquals(listOf("A", "B", "C"), recent().first().map { it.book.title })
 
