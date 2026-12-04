@@ -24,7 +24,7 @@
     <!-- Lists -->
     <string name="list_music">Music</string>
     <string name="list_podcasts">Podcasts</string>
-    <string name="list_books">Books</string>
+    <string name="list_books">Audiobooks</string>
     <string name="list_queue">Queue</string>
     <string name="list_albums">Albums</string>
     <string name="list_artists">Artists</string>
@@ -39,7 +39,7 @@
     <string name="removal_held_confirm">Delete everything the phone removed from this watch? This cannot be undone.</string>
     <string name="list_empty_phone">Nothing on the phone</string>
     <string name="list_podcasts_empty_watch">No episodes on the watch</string>
-    <string name="list_books_empty_watch">No books on the watch</string>
+    <string name="list_books_empty_watch">No audiobooks on the watch</string>
     <string name="list_load_failed">Could not be loaded</string>
     <string name="play_failed">Could not be played</string>
 
@@ -160,13 +160,13 @@
     <string name="storage_allow_network">Allow home network</string>
     <string name="storage_last_error">Last error: %s</string>
     <string name="storage_clear_all">Remove everything</string>
-    <string name="storage_clear_confirm">Remove all music, podcasts and books from the watch? The selection on the phone is cleared.</string>
+    <string name="storage_clear_confirm">Remove all music, podcasts and audiobooks from the watch? The selection on the phone is cleared.</string>
     <string name="storage_clear_music">Remove music</string>
     <string name="storage_clear_music_confirm">Remove all music from the watch? It is deselected on the phone.</string>
     <string name="storage_clear_podcasts">Remove podcasts</string>
     <string name="storage_clear_podcasts_confirm">Remove all episodes from the watch? They are deselected on the phone.</string>
-    <string name="storage_clear_books">Remove books</string>
-    <string name="storage_clear_books_confirm">Remove all books from the watch? They are deselected on the phone.</string>
+    <string name="storage_clear_books">Remove audiobooks</string>
+    <string name="storage_clear_books_confirm">Remove all audiobooks from the watch? They are deselected on the phone.</string>
     <string name="storage_clear_no_phone">Phone not connected – nothing removed.</string>
     <string name="storage_clear_held">First answer the question on the start screen – nothing removed.</string>
     <string name="storage_remove_title">Remove “%1$s”?</string>

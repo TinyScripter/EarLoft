@@ -23,7 +23,7 @@
     <!-- Lists -->
     <string name="list_music">Musikk</string>
     <string name="list_podcasts">Podkaster</string>
-    <string name="list_books">Bøker</string>
+    <string name="list_books">Lydbøker</string>
     <string name="list_queue">Kø</string>
     <string name="list_albums">Album</string>
     <string name="list_artists">Artister</string>
@@ -38,7 +38,7 @@
     <string name="removal_held_confirm">Slette alt telefonen har fjernet fra denne klokken? Dette kan ikke angres.</string>
     <string name="list_empty_phone">Ingenting på telefonen</string>
     <string name="list_podcasts_empty_watch">Ingen episoder på klokken</string>
-    <string name="list_books_empty_watch">Ingen bøker på klokken</string>
+    <string name="list_books_empty_watch">Ingen lydbøker på klokken</string>
     <string name="list_load_failed">Kunne ikke lastes inn</string>
     <string name="play_failed">Kunne ikke spilles av</string>
 
@@ -159,13 +159,13 @@
     <string name="storage_allow_network">Tillat hjemmenettverk</string>
     <string name="storage_last_error">Siste feil: %s</string>
     <string name="storage_clear_all">Fjern alt</string>
-    <string name="storage_clear_confirm">Vil du fjerne all musikk, alle podkaster og alle bøker fra klokken? Utvalget på telefonen tømmes.</string>
+    <string name="storage_clear_confirm">Vil du fjerne all musikk, alle podkaster og alle lydbøker fra klokken? Utvalget på telefonen tømmes.</string>
     <string name="storage_clear_music">Fjern musikk</string>
     <string name="storage_clear_music_confirm">Vil du fjerne all musikk fra klokken? Den velges bort på telefonen.</string>
     <string name="storage_clear_podcasts">Fjern podkaster</string>
     <string name="storage_clear_podcasts_confirm">Vil du fjerne alle episoder fra klokken? De velges bort på telefonen.</string>
-    <string name="storage_clear_books">Fjern bøker</string>
-    <string name="storage_clear_books_confirm">Vil du fjerne alle bøker fra klokken? De velges bort på telefonen.</string>
+    <string name="storage_clear_books">Fjern lydbøker</string>
+    <string name="storage_clear_books_confirm">Vil du fjerne alle lydbøker fra klokken? De velges bort på telefonen.</string>
     <string name="storage_clear_no_phone">Telefonen er ikke tilkoblet – ingenting er fjernet.</string>
     <string name="storage_clear_held">Svar først på spørsmålet på startskjermen – ingenting er fjernet.</string>
     <string name="storage_remove_title">Vil du fjerne «%1$s»?</string>

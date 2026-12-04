@@ -25,7 +25,7 @@
     <!-- Lists -->
     <string name="list_music">Musica</string>
     <string name="list_podcasts">Podcast</string>
-    <string name="list_books">Libri</string>
+    <string name="list_books">Audiolibri</string>
     <string name="list_queue">Coda</string>
     <string name="list_albums">Album</string>
     <string name="list_artists">Artisti</string>
@@ -40,7 +40,7 @@
     <string name="removal_held_confirm">Eliminare tutto ciò che il telefono ha rimosso da questo orologio? L’azione non si può annullare.</string>
     <string name="list_empty_phone">Niente sul telefono</string>
     <string name="list_podcasts_empty_watch">Nessun episodio sull’orologio</string>
-    <string name="list_books_empty_watch">Nessun libro sull’orologio</string>
+    <string name="list_books_empty_watch">Nessun audiolibro sull’orologio</string>
     <string name="list_load_failed">Impossibile caricare</string>
     <string name="play_failed">Impossibile riprodurre</string>
 
@@ -169,13 +169,13 @@
     <string name="storage_allow_network">Consenti rete domestica</string>
     <string name="storage_last_error">Ultimo errore: %s</string>
     <string name="storage_clear_all">Rimuovi tutto</string>
-    <string name="storage_clear_confirm">Rimuovere tutta la musica, i podcast e i libri dall’orologio? La selezione sul telefono viene cancellata.</string>
+    <string name="storage_clear_confirm">Rimuovere tutta la musica, i podcast e gli audiolibri dall’orologio? La selezione sul telefono viene cancellata.</string>
     <string name="storage_clear_music">Rimuovi musica</string>
     <string name="storage_clear_music_confirm">Rimuovere tutta la musica dall’orologio? Viene deselezionata sul telefono.</string>
     <string name="storage_clear_podcasts">Rimuovi podcast</string>
     <string name="storage_clear_podcasts_confirm">Rimuovere tutti gli episodi dall’orologio? Vengono deselezionati sul telefono.</string>
-    <string name="storage_clear_books">Rimuovi libri</string>
-    <string name="storage_clear_books_confirm">Rimuovere tutti i libri dall’orologio? Vengono deselezionati sul telefono.</string>
+    <string name="storage_clear_books">Rimuovi audiolibri</string>
+    <string name="storage_clear_books_confirm">Rimuovere tutti gli audiolibri dall’orologio? Vengono deselezionati sul telefono.</string>
     <string name="storage_clear_no_phone">Telefono non connesso – non è stato rimosso nulla.</string>
     <string name="storage_clear_held">Rispondi prima alla domanda nella schermata iniziale – non è stato rimosso nulla.</string>
     <string name="storage_remove_title">Rimuovere “%1$s”?</string>

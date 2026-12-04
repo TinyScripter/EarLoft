@@ -27,7 +27,7 @@
     <!-- Lists -->
     <string name="list_music">Hudba</string>
     <string name="list_podcasts">Podcasty</string>
-    <string name="list_books">Knihy</string>
+    <string name="list_books">Audioknihy</string>
     <string name="list_queue">Fronta</string>
     <string name="list_albums">Alba</string>
     <string name="list_artists">Interpreti</string>
@@ -42,7 +42,7 @@
     <string name="removal_held_confirm">Smazat vše, co telefon z těchto hodinek odebral? Nelze to vrátit zpět.</string>
     <string name="list_empty_phone">V telefonu nic není</string>
     <string name="list_podcasts_empty_watch">V hodinkách nejsou žádné epizody</string>
-    <string name="list_books_empty_watch">V hodinkách nejsou žádné knihy</string>
+    <string name="list_books_empty_watch">V hodinkách nejsou žádné audioknihy</string>
     <string name="list_load_failed">Nepodařilo se načíst</string>
     <string name="play_failed">Nelze přehrát</string>
 
@@ -179,13 +179,13 @@
     <string name="storage_allow_network">Povolit domácí síť</string>
     <string name="storage_last_error">Poslední chyba: %s</string>
     <string name="storage_clear_all">Odstranit vše</string>
-    <string name="storage_clear_confirm">Odstranit z hodinek veškerou hudbu, podcasty a knihy? Výběr v telefonu se vymaže.</string>
+    <string name="storage_clear_confirm">Odstranit z hodinek veškerou hudbu, podcasty a audioknihy? Výběr v telefonu se vymaže.</string>
     <string name="storage_clear_music">Odstranit hudbu</string>
     <string name="storage_clear_music_confirm">Odstranit z hodinek veškerou hudbu? V telefonu se zruší její výběr.</string>
     <string name="storage_clear_podcasts">Odstranit podcasty</string>
     <string name="storage_clear_podcasts_confirm">Odstranit z hodinek všechny epizody? V telefonu se zruší jejich výběr.</string>
-    <string name="storage_clear_books">Odstranit knihy</string>
-    <string name="storage_clear_books_confirm">Odstranit z hodinek všechny knihy? V telefonu se zruší jejich výběr.</string>
+    <string name="storage_clear_books">Odstranit audioknihy</string>
+    <string name="storage_clear_books_confirm">Odstranit z hodinek všechny audioknihy? V telefonu se zruší jejich výběr.</string>
     <string name="storage_clear_no_phone">Telefon není připojen – nic nebylo odstraněno.</string>
     <string name="storage_clear_held">Nejprve odpovězte na otázku na úvodní obrazovce – nic nebylo odstraněno.</string>
     <string name="storage_remove_title">Odstranit „%1$s“?</string>

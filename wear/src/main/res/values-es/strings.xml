@@ -25,7 +25,7 @@
     <!-- Lists -->
     <string name="list_music">Música</string>
     <string name="list_podcasts">Podcasts</string>
-    <string name="list_books">Libros</string>
+    <string name="list_books">Audiolibros</string>
     <string name="list_queue">Cola</string>
     <string name="list_albums">Álbumes</string>
     <string name="list_artists">Artistas</string>
@@ -40,7 +40,7 @@
     <string name="removal_held_confirm">¿Borrar todo lo que el teléfono ha quitado de este reloj? No se puede deshacer.</string>
     <string name="list_empty_phone">No hay nada en el teléfono</string>
     <string name="list_podcasts_empty_watch">No hay episodios en el reloj</string>
-    <string name="list_books_empty_watch">No hay libros en el reloj</string>
+    <string name="list_books_empty_watch">No hay audiolibros en el reloj</string>
     <string name="list_load_failed">No se pudo cargar</string>
     <string name="play_failed">No se pudo reproducir</string>
 
@@ -169,13 +169,13 @@
     <string name="storage_allow_network">Permitir red doméstica</string>
     <string name="storage_last_error">Último error: %s</string>
     <string name="storage_clear_all">Quitar todo</string>
-    <string name="storage_clear_confirm">¿Quitar toda la música, los podcasts y los libros del reloj? Se borrará la selección en el teléfono.</string>
+    <string name="storage_clear_confirm">¿Quitar toda la música, los podcasts y los audiolibros del reloj? Se borrará la selección en el teléfono.</string>
     <string name="storage_clear_music">Quitar música</string>
     <string name="storage_clear_music_confirm">¿Quitar toda la música del reloj? Se deseleccionará en el teléfono.</string>
     <string name="storage_clear_podcasts">Quitar podcasts</string>
     <string name="storage_clear_podcasts_confirm">¿Quitar todos los episodios del reloj? Se deseleccionarán en el teléfono.</string>
-    <string name="storage_clear_books">Quitar libros</string>
-    <string name="storage_clear_books_confirm">¿Quitar todos los libros del reloj? Se deseleccionarán en el teléfono.</string>
+    <string name="storage_clear_books">Quitar audiolibros</string>
+    <string name="storage_clear_books_confirm">¿Quitar todos los audiolibros del reloj? Se deseleccionarán en el teléfono.</string>
     <string name="storage_clear_no_phone">Teléfono no conectado: no se ha quitado nada.</string>
     <string name="storage_clear_held">Responde primero a la pregunta de la pantalla de inicio: no se ha quitado nada.</string>
     <string name="storage_remove_title">¿Quitar «%1$s»?</string>

@@ -104,11 +104,11 @@
     <string name="search_hint">Skladby, alba, interpreti</string>
     <string name="search_hint_all">Hledat všude</string>
     <string name="search_hint_podcasts">Epizody, odběry</string>
-    <string name="search_hint_books">Knihy, série, autoři</string>
+    <string name="search_hint_books">Audioknihy, série, autoři</string>
     <string name="search_no_results">Pro „%1$s“ nebylo nic nalezeno.</string>
     <string name="search_in_music">Hledat hudbu</string>
     <string name="search_in_podcasts">Hledat podcasty</string>
-    <string name="search_in_books">Hledat knihy</string>
+    <string name="search_in_books">Hledat audioknihy</string>
 
     <!-- Player -->
     <string name="player_queue">Fronta</string>
@@ -154,7 +154,7 @@
     <string name="sleep_timer_episode_end">Konec epizody</string>
     <string name="sleep_timer_until_chapter_end">Pauza na konci kapitoly: %1$s</string>
     <string name="sleep_timer_until_episode_end">Pauza na konci epizody: %1$s</string>
-    <string name="sleep_timer_until_book_end">Pauza na konci knihy: %1$s</string>
+    <string name="sleep_timer_until_book_end">Pauza na konci audioknihy: %1$s</string>
 
     <!-- Chromecast -->
     <string name="cast_playing_on">Přehrává se na zařízení %1$s</string>
@@ -196,11 +196,11 @@
     <string name="settings_general_summary">Stahování, vzhled, záloha, sekce</string>
     <string name="settings_music">Hudba</string>
     <string name="settings_music_summary_local">%1$s · místní hudba</string>
-    <string name="settings_books_on_device">knihy v zařízení</string>
+    <string name="settings_books_on_device">audioknihy v zařízení</string>
     <string name="summary_joined">%1$s · %2$s</string>
     <string name="new_content_text">%1$s %2$s</string>
     <string name="action_for_item">%1$s: %2$s</string>
-    <string name="settings_audiobooks">Knihy</string>
+    <string name="settings_audiobooks">Audioknihy</string>
     <string name="settings_about_summary">Verze, licence, ochrana soukromí</string>
     <plurals name="settings_server_count">
         <item quantity="one">%d server</item>
@@ -217,7 +217,7 @@
     <string name="settings_section_resume">Pokračování</string>
     <string name="settings_section_appearance">Vzhled</string>
     <string name="settings_refresh_music">Synchronizovat hudbu</string>
-    <string name="settings_refresh_audiobooks">Synchronizovat knihy</string>
+    <string name="settings_refresh_audiobooks">Synchronizovat audioknihy</string>
     <string name="settings_refresh_podcasts">Aktualizovat podcasty</string>
     <string name="settings_section_opml">Import a export</string>
     <string name="settings_opml_title">Odběry EarLoft</string>
@@ -287,7 +287,7 @@
     <string name="settings_artist_images">Stahovat obrázky interpretů</string>
     <string name="settings_artist_images_summary">Hledá fotky ve službě Deezer. Jména interpretů se přitom odesílají do služby Deezer.</string>
     <string name="settings_author_images">Stahovat chybějící obrázky autorů</string>
-    <string name="settings_author_images_summary">Použijí se u autorů v knihovně knih, když Audiobookshelf nemá obrázek. Hledají se ve službě Audnexus; odesílá se přitom jméno autora.</string>
+    <string name="settings_author_images_summary">Použijí se u autorů v knihovně audioknih, když Audiobookshelf nemá obrázek. Hledají se ve službě Audnexus; odesílá se přitom jméno autora.</string>
     <string name="settings_album_covers">Stahovat chybějící obaly alb</string>
     <string name="settings_album_covers_summary">Hledá obaly ve službách MusicBrainz a Cover Art Archive. Odesílá se přitom název alba a interpret.</string>
     <string name="settings_online_lyrics">Hledat texty online</string>
@@ -296,9 +296,9 @@
     <string name="settings_mini_player_lyrics_summary">Během přehrávání skladby ukazuje mini přehrávač místo interpreta aktuální řádek synchronizovaného textu. Texty z LRCLIB až poté, co je načte přehrávač.</string>
     <string name="settings_local_media">Používat hudbu v tomto zařízení</string>
     <string name="settings_local_media_summary">Vypnuto: knihovna zobrazuje jen hudbu ze serverů.</string>
-    <string name="settings_local_books">Používat knihy v tomto zařízení</string>
-    <string name="settings_local_books_summary">Ze složky „Audiobooks“: soubory m4b a MP3 s kapitolami a složky souborů MP3 (jedna kapitola na soubor). Vypnuto: knihy zmizí i s průběhem poslechu.</string>
-    <string name="settings_local_books_folder">Obaly a texty ze složek knih</string>
+    <string name="settings_local_books">Používat audioknihy v tomto zařízení</string>
+    <string name="settings_local_books_summary">Ze složky „Audiobooks“: soubory m4b a MP3 s kapitolami a složky souborů MP3 (jedna kapitola na soubor). Vypnuto: audioknihy zmizí i s průběhem poslechu.</string>
+    <string name="settings_local_books_folder">Obaly a texty ze složek audioknih</string>
     <string name="settings_local_books_folder_summary">Umožní číst složku „Audiobooks“: cover.jpg, desc.txt (popis), reader.txt (vypravěč) a metadata.opf vedle zvukových souborů. Bez toho se berou v úvahu jen štítky a názvy složek (Autor/Série/1 – Název).</string>
     <string name="settings_local_books_folder_wrong">Vyberte prosím složku „Audiobooks“.</string>
     <string name="settings_local_podcasts">Používat podcasty v tomto zařízení</string>
@@ -310,7 +310,7 @@
     <string name="server_form_auto_download_summary">Každá skladba na tomto serveru se stáhne do zařízení, včetně nově přidaných. Vyžaduje hodně úložiště. Stažené soubory, které sami odstraníte, zůstanou odstraněné, dokud je znovu nestáhnete.</string>
     <string name="about_title">O aplikaci</string>
     <string name="about_version">Verze %1$s</string>
-    <string name="about_text">EarLoft je přehrávač pro vaši vlastní sbírku: hudba, podcasty a knihy z tohoto zařízení i ze sítě, vždy v jedné společné knihovně. Hudbu přehraje také z vašich serverů Navidrome, Subsonic, Jellyfin nebo Emby, podcasty z libovolného kanálu a knihy z vašeho serveru Audiobookshelf. Vše si můžete stáhnout k poslechu offline, průběh poslechu knih se synchronizuje s vaším serverem a hudba, podcasty i knihy hrají také na hodinkách s Wear OS.</string>
+    <string name="about_text">EarLoft je přehrávač pro vaši vlastní sbírku: hudba, podcasty a audioknihy z tohoto zařízení i ze sítě, vždy v jedné společné knihovně. Hudbu přehraje také z vašich serverů Navidrome, Subsonic, Jellyfin nebo Emby, podcasty z libovolného kanálu a audioknihy z vašeho serveru Audiobookshelf. Vše si můžete stáhnout k poslechu offline, průběh poslechu audioknih se synchronizuje s vaším serverem a hudba, podcasty i audioknihy hrají také na hodinkách s Wear OS.</string>
     <string name="about_more_info">Další informace a zdrojový kód najdete na GitHubu:</string>
     <string name="about_feedback">Chyby a návrhy na nové funkce prosím hlaste v systému hlášení problémů:</string>
     <plurals name="premium_countdown">
@@ -494,7 +494,7 @@
         <item quantity="many">%1$d stažených epizod</item>
         <item quantity="other">%1$d stažených epizod</item>
     </plurals>
-    <string name="downloads_empty">Zatím nic staženo. Otevřete album nebo knihu ze serveru a klepněte na šipku stahování, abyste je mohli poslouchat offline.</string>
+    <string name="downloads_empty">Zatím nic staženo. Otevřete album nebo audioknihu ze serveru a klepněte na šipku stahování, abyste je mohli poslouchat offline.</string>
     <string name="downloads_storage">Využito %1$s · volno %2$s</string>
     <plurals name="downloads_pending">
         <item quantity="one">Zbývá %1$d skladba</item>
@@ -532,7 +532,7 @@
     <string name="settings_auto_download_albums_apply">Použít</string>
 
     <!-- Settings: playback -->
-    <string name="settings_downloads_summary">Správa stažené hudby, epizod a knih a kontrola úložiště</string>
+    <string name="settings_downloads_summary">Správa stažené hudby, epizod a audioknih a kontrola úložiště</string>
     <string name="settings_playback">Přehrávání</string>
     <string name="settings_replay_gain">Vyrovnat hlasitost (ReplayGain)</string>
     <string name="replay_gain_off">Vypnuto</string>
@@ -623,12 +623,12 @@
     <string name="settings_watch_open_summary">Výběr, kvalita, úložiště</string>
     <string name="watch_settings_title">Hodinky</string>
     <string name="watch_selections">V hodinkách</string>
-    <string name="watch_selections_empty">Zatím nic vybráno. Klepněte na ikonu hodinek u alba, playlistu, oblíbených, epizody nebo knihy.</string>
+    <string name="watch_selections_empty">Zatím nic vybráno. Klepněte na ikonu hodinek u alba, playlistu, oblíbených, epizody nebo audioknihy.</string>
     <string name="watch_selection_album">Album</string>
     <string name="watch_selection_playlist">Playlist</string>
     <string name="watch_selection_favorites">Oblíbené</string>
     <string name="watch_selection_episode">Epizoda · %1$s</string>
-    <string name="watch_selection_book">Kniha · %1$s</string>
+    <string name="watch_selection_book">Audiokniha · %1$s</string>
     <string name="watch_downloads">Nahrávání do hodinek</string>
     <string name="watch_transfer_channel">Přenosy do hodinek</string>
     <string name="watch_transfer_notification">Odesílání souborů do hodinek</string>
@@ -641,7 +641,7 @@
     <string name="watch_require_charging">Nahrávat jen při nabíjení</string>
     <string name="watch_require_charging_summary">Hodinky nahrávají přes Wi-Fi, když se nabíjejí. Vypnuto: i bez nabíječky.</string>
     <string name="watch_clear">Odstranit vše z hodinek</string>
-    <string name="watch_clear_text">Výběr se vymaže; hodinky smažou nahranou hudbu, epizody a knihy.</string>
+    <string name="watch_clear_text">Výběr se vymaže; hodinky smažou nahranou hudbu, epizody a audioknihy.</string>
     <string name="watch_status_storage">Úložiště hodinek: využito %1$s, volno %2$s</string>
     <string name="watch_status_limit">Limit: %s</string>
     <string name="watch_status_none">Hodinky zatím nic nenahlásily</string>
@@ -672,11 +672,11 @@
     <!-- Spoken: books & podcasts (concept 12) -->
     <string name="spoken_mode_music">Hudba</string>
     <string name="spoken_mode_podcasts">Podcasty</string>
-    <string name="spoken_mode_books">Knihy</string>
+    <string name="spoken_mode_books">Audioknihy</string>
     <string name="spoken_tab_all">Vše</string>
     <string name="spoken_tab_series">Série</string>
     <string name="spoken_tab_authors">Autoři</string>
-    <string name="author_more_books">Další knihy</string>
+    <string name="author_more_books">Další audioknihy</string>
     <string name="text_show_more">Zobrazit více</string>
     <string name="text_show_less">Zobrazit méně</string>
     <string name="spoken_tab_stats">Statistiky</string>
@@ -695,21 +695,21 @@
     <string name="book_stats_updated">Stav: %1$s. Audiobookshelf započítává poslech ze všech vašich zařízení.</string>
     <string name="book_stats_stale">Server není dostupný. Poslední známý stav: %1$s</string>
     <string name="book_stats_device_title">V tomto zařízení</string>
-    <string name="book_stats_device_empty">Počítá tato aplikace, nezávisle na serveru. Zatím nic nezapočítáno — doba poslechu se tu objeví, jakmile začnete přehrávat knihu.</string>
+    <string name="book_stats_device_empty">Počítá tato aplikace, nezávisle na serveru. Zatím nic nezapočítáno — doba poslechu se tu objeví, jakmile začnete přehrávat audioknihu.</string>
     <plurals name="book_stats_finished">
-        <item quantity="one">%1$d dokončená kniha</item>
-        <item quantity="few">%1$d dokončené knihy</item>
-        <item quantity="many">%1$d dokončených knih</item>
-        <item quantity="other">%1$d dokončených knih</item>
+        <item quantity="one">%1$d dokončená audiokniha</item>
+        <item quantity="few">%1$d dokončené audioknihy</item>
+        <item quantity="many">%1$d dokončených audioknih</item>
+        <item quantity="other">%1$d dokončených audioknih</item>
     </plurals>
     <string name="settings_book_stats_reset">Vynulovat započítané statistiky</string>
     <string name="settings_book_stats_reset_summary">Smaže dobu poslechu započítanou touto aplikací</string>
-    <string name="settings_book_stats_reset_message">Doba poslechu knih započítaná touto aplikací bude smazána včetně historie. Statistiky na serveru Audiobookshelf zůstanou beze změny. Tuto akci nelze vrátit.</string>
+    <string name="settings_book_stats_reset_message">Doba poslechu audioknih započítaná touto aplikací bude smazána včetně historie. Statistiky na serveru Audiobookshelf zůstanou beze změny. Tuto akci nelze vrátit.</string>
     <plurals name="book_count">
-        <item quantity="one">%d kniha</item>
-        <item quantity="few">%d knihy</item>
-        <item quantity="many">%d knih</item>
-        <item quantity="other">%d knih</item>
+        <item quantity="one">%d audiokniha</item>
+        <item quantity="few">%d audioknihy</item>
+        <item quantity="many">%d audioknih</item>
+        <item quantity="other">%d audioknih</item>
     </plurals>
     <string name="spoken_continue">Pokračovat v poslechu</string>
     <string name="spoken_recent">Nedávno přidané</string>
@@ -721,8 +721,8 @@
     <string name="recent_clear_confirm">Vymazat</string>
     <string name="spoken_continue_series">Pokračovat v sérii</string>
     <string name="spoken_no_server">Zatím není nastaven žádný server Audiobookshelf.</string>
-    <string name="spoken_no_books">Zatím žádné knihy.</string>
-    <string name="spoken_login_expired">Přihlášení k serveru „%1$s“ vypršelo. Přihlaste se znovu, abyste viděli jeho knihy.</string>
+    <string name="spoken_no_books">Zatím žádné audioknihy.</string>
+    <string name="spoken_login_expired">Přihlášení k serveru „%1$s“ vypršelo. Přihlaste se znovu, abyste viděli jeho audioknihy.</string>
     <string name="spoken_key_missing">Server „%1$s“ znovu potřebuje klíč API (například po obnovení v jiném zařízení).</string>
     <string name="spoken_sign_in_again">Přihlásit se znovu</string>
     <string name="spoken_enter_key">Zadat klíč API</string>
@@ -735,7 +735,7 @@
     <string name="spoken_chapter_link">Otevřít odkaz kapitoly</string>
     <string name="spoken_bookmarks">Záložky</string>
     <string name="spoken_bookmark_add">Přidat záložku sem</string>
-    <string name="spoken_bookmarks_empty">Zatím žádné záložky. Záložky knih z Audiobookshelf se ukládají i na server.</string>
+    <string name="spoken_bookmarks_empty">Zatím žádné záložky. Záložky audioknih z Audiobookshelf se ukládají i na server.</string>
     <string name="spoken_bookmarks_all_empty">Žádné záložky. Přidejte je v přehrávači.</string>
     <string name="spoken_bookmark_edit">Upravit záložku</string>
     <string name="spoken_bookmark_title">Název</string>
@@ -759,9 +759,9 @@
     <string name="playback_effects_cast">Při odesílání není k dispozici.</string>
     <string name="playback_speed_cast_limit">Při odesílání přijímač přehrává nejvýše 2×.</string>
     <string name="playback_effects_active">Ticho zkráceno nebo hlasitost zesílena</string>
-    <string name="playback_own_book">Tato nastavení platí jen pro tuto knihu.</string>
+    <string name="playback_own_book">Tato nastavení platí jen pro tuto audioknihu.</string>
     <string name="playback_own_episode">Tato nastavení platí jen pro tuto epizodu.</string>
-    <string name="playback_remember_books">Použít pro všechny knihy</string>
+    <string name="playback_remember_books">Použít pro všechny audioknihy</string>
     <string name="playback_remember_podcast">Použít pro tento podcast</string>
     <string name="playback_remember_podcasts">Použít pro všechny podcasty</string>
     <string name="playback_default_speed">Rychlost</string>
@@ -782,18 +782,18 @@
     <string name="spoken_restart_episode">Přehrát epizodu od začátku</string>
     <string name="spoken_next_episode">Další epizoda</string>
     <string name="spoken_close">Zavřít</string>
-    <string name="spoken_position">Pozice v knize</string>
+    <string name="spoken_position">Pozice v audioknize</string>
     <string name="spoken_position_episode">Pozice v epizodě</string>
     <string name="spoken_position_chapter">Pozice v kapitole</string>
     <string name="spoken_position_state">%1$s z %2$s</string>
     <string name="spoken_speed_description">Rychlost %1$s×</string>
-    <string name="spoken_play_failed">Knihu se nepodařilo načíst. Je server dostupný?</string>
+    <string name="spoken_play_failed">Audioknihu se nepodařilo načíst. Je server dostupný?</string>
     <string name="spoken_mobile_stream_title">Streamovat přes mobilní data?</string>
     <string name="spoken_mobile_stream_message">Položka „%1$s“ není stažená a přehrávala by se přes mobilní data.</string>
     <string name="spoken_mobile_stream_play">Přehrát</string>
     <string name="spoken_mobile_stream_always">Vždy povolit</string>
     <string name="settings_ask_mobile_stream">Ptát se před streamováním přes mobilní data</string>
-    <string name="settings_ask_mobile_stream_summary">Platí pro nestažené knihy a epizody spuštěné v aplikaci. „Přehrát“ platí, dokud aplikaci nezavřete. Bez dotazu: pokračování v načtené položce (v přehrávači, z oznámení, tlačítkem náhlavní soupravy nebo z widgetu), spuštění z Android Auto nebo z hodinek a automatické přehrání další epizody.</string>
+    <string name="settings_ask_mobile_stream_summary">Platí pro nestažené audioknihy a epizody spuštěné v aplikaci. „Přehrát“ platí, dokud aplikaci nezavřete. Bez dotazu: pokračování v načtené položce (v přehrávači, z oznámení, tlačítkem náhlavní soupravy nebo z widgetu), spuštění z Android Auto nebo z hodinek a automatické přehrání další epizody.</string>
     <string name="spoken_resumed_from_server">Pokračuje se tam, kde jste skončili v jiném zařízení (%1$s)</string>
     <string name="spoken_abs_add">Přidat server Audiobookshelf</string>
     <string name="spoken_abs_none">Zatím žádný server Audiobookshelf.</string>
@@ -804,7 +804,7 @@
     <string name="spoken_abs_key_summary">Vytvořte ho v Audiobookshelf v části Settings → API Keys.</string>
     <string name="spoken_abs_edit">Upravit server Audiobookshelf</string>
     <string name="spoken_abs_key_keep">Ponechte prázdné, chcete-li zachovat uložený klíč API.</string>
-    <string name="spoken_abs_http_warning">Nešifrované spojení: klíč API a vaše knihy se přenášejí v čitelné podobě – kdokoli, kdo spojení odposlouchává, může klíč použít k přístupu k vašemu serveru. Používejte to jen ve vlastní domácí síti.</string>
+    <string name="spoken_abs_http_warning">Nešifrované spojení: klíč API a vaše audioknihy se přenášejí v čitelné podobě – kdokoli, kdo spojení odposlouchává, může klíč použít k přístupu k vašemu serveru. Používejte to jen ve vlastní domácí síti.</string>
     <string name="spoken_abs_save">Uložit</string>
     <string name="spoken_abs_connect">Připojit</string>
     <string name="spoken_abs_connecting">Připojování…</string>
@@ -812,7 +812,7 @@
     <string name="spoken_abs_error_unreachable">Server se nepodařilo zastihnout.</string>
     <string name="spoken_abs_error_auth">Klíč API byl odmítnut.</string>
     <string name="spoken_abs_error_credentials_needed">Tato adresa patří jinému serveru. Zadejte znovu klíč API nebo se znovu přihlaste.</string>
-    <string name="spoken_abs_error_library">Server nemá žádnou knihovnu knih.</string>
+    <string name="spoken_abs_error_library">Server nemá žádnou knihovnu audioknih.</string>
     <string name="spoken_abs_openid">Přihlásit se přes OpenID</string>
     <string name="spoken_abs_openid_keep">Přihlášeno přes OpenID. Ponechte prázdné, chcete-li přihlášení zachovat; klíč API ho nahradí.</string>
     <string name="spoken_abs_openid_no_auth_tab">Váš výchozí prohlížeč nedokáže předat přihlášení přímo zpět do EarLoft. V Audiobookshelf přidejte %1$s v části Settings → Authentication → „Allowed Mobile Redirect URIs“.</string>
@@ -822,8 +822,8 @@
     <string name="spoken_abs_login_lost">Přihlášení přes OpenID vypršelo nebo chybí (např. po obnovení v jiném zařízení). Klepněte na server a přihlaste se znovu.</string>
     <string name="spoken_abs_sync">Synchronizovat</string>
     <string name="spoken_abs_remove">Odstranit server</string>
-    <string name="spoken_abs_remove_message">Knihy ze serveru „%1$s“ budou z tohoto zařízení odstraněny. Váš průběh poslechu na serveru zůstane zachován.</string>
-    <string name="spoken_search_books">Knihy</string>
+    <string name="spoken_abs_remove_message">Audioknihy ze serveru „%1$s“ budou z tohoto zařízení odstraněny. Váš průběh poslechu na serveru zůstane zachován.</string>
+    <string name="spoken_search_books">Audioknihy</string>
     <string name="spoken_search_episodes">Epizody podcastů</string>
     <string name="spoken_search_feeds">Podcasty</string>
     <string name="spoken_search_authors">Autoři</string>
@@ -950,9 +950,9 @@
     <string name="book_download_progress">Staženo %1$s z %2$s</string>
     <string name="book_download_progress_unknown">Staženo %1$s</string>
     <string name="book_download_delete_title">Smazat stažený soubor?</string>
-    <string name="book_download_delete_message">Uvolní se %1$s. Kniha zůstane ve vaší knihovně a dál ji lze streamovat.</string>
-    <string name="book_download_delete_message_expired">Uvolní se %1$s. ARD Sounds tuto knihu už nenabízí: bez stažení ji nepůjde přehrát.</string>
-    <string name="book_download_delete_message_partly_gone">Tím se uvolní %1$s. Části této knihy už u zdroje nejsou k dispozici: bez stažených souborů je už nelze přehrát.</string>
+    <string name="book_download_delete_message">Uvolní se %1$s. Audiokniha zůstane ve vaší knihovně a dál ji lze streamovat.</string>
+    <string name="book_download_delete_message_expired">Uvolní se %1$s. ARD Sounds tuto audioknihu už nenabízí: bez stažení ji nepůjde přehrát.</string>
+    <string name="book_download_delete_message_partly_gone">Tím se uvolní %1$s. Části této audioknihy už u zdroje nejsou k dispozici: bez stažených souborů je už nelze přehrát.</string>
     <string name="book_download_delete_confirm">Smazat</string>
     <string name="book_download_failed">Stahování se nezdařilo</string>
     <string name="download_failed_because">Stahování selhalo: %1$s</string>
@@ -970,19 +970,19 @@
         <item quantity="other">Částečně staženo: %1$d z %2$d souborů</item>
     </plurals>
     <string name="downloads_section_music">Hudba</string>
-    <string name="downloads_section_books">Knihy</string>
+    <string name="downloads_section_books">Audioknihy</string>
     <string name="downloads_section_podcasts">Podcasty</string>
     <string name="downloads_remove_category">Smazat všechny stažené soubory v této kategorii</string>
     <string name="downloads_remove_music_title">Smazat všechnu staženou hudbu?</string>
-    <string name="downloads_remove_books_title">Smazat všechny stažené knihy?</string>
+    <string name="downloads_remove_books_title">Smazat všechny stažené audioknihy?</string>
     <string name="downloads_remove_podcasts_title">Smazat všechny stažené podcasty?</string>
     <string name="downloads_remove_category_text">Stažené soubory budou z tohoto zařízení smazány. Knihovna zůstane a vše lze dál streamovat. Automatické stahování je vynechá, dokud je sami znovu nestáhnete.</string>
     <string name="downloads_remove_books_text_lost">Stažené soubory se z tohoto zařízení smažou. Knihovna zůstane. Automatické stahování je vynechá, dokud je sám znovu nestáhneš.</string>
     <plurals name="downloads_lost_books">
-        <item quantity="one">%1$d kniha už u svého zdroje není celá k dispozici: bez stažených souborů ji už nelze přehrát celou.</item>
-        <item quantity="few">%1$d knihy už u svého zdroje nejsou celé k dispozici: bez stažených souborů je už nelze přehrát celé.</item>
-        <item quantity="many">%1$d knihy už u svého zdroje není celé k dispozici: bez stažených souborů je už nelze přehrát celé.</item>
-        <item quantity="other">%1$d knih už u svého zdroje není celých k dispozici: bez stažených souborů je už nelze přehrát celé.</item>
+        <item quantity="one">%1$d audiokniha už u svého zdroje není celá k dispozici: bez stažených souborů ji už nelze přehrát celou.</item>
+        <item quantity="few">%1$d audioknihy už u svého zdroje nejsou celé k dispozici: bez stažených souborů je už nelze přehrát celé.</item>
+        <item quantity="many">%1$d audioknihy už u svého zdroje není celé k dispozici: bez stažených souborů je už nelze přehrát celé.</item>
+        <item quantity="other">%1$d audioknih už u svého zdroje není celých k dispozici: bez stažených souborů je už nelze přehrát celé.</item>
     </plurals>
     <string name="podcast_downloads_delete_title">Smazat stažené soubory podcastu „%1$s“?</string>
     <string name="podcast_downloads_delete_message">Uvolní se %1$s. Epizody zůstanou v seznamu a dál je lze streamovat.</string>
@@ -1015,7 +1015,7 @@
     <string name="book_remaining">Zbývá %1$s</string>
     <string name="sort_author">Autor</string>
     <string name="sort_duration">Délka</string>
-    <string name="sort_book_count">Nejvíce knih</string>
+    <string name="sort_book_count">Nejvíce audioknih</string>
     <string name="episode_filter_all">Vše</string>
     <string name="episode_filter_unheard">Neposlechnuté</string>
     <string name="episode_filter_started">Spuštěné</string>
@@ -1055,13 +1055,13 @@
     <string name="queue_clear_title">Vymazat frontu?</string>
     <string name="podcast_queue_clear_message">Všechny epizody zmizí ze seznamu „Pokračovat v poslechu“; načtená epizoda zůstane. Pozice se zachovají a nové epizody se budou objevovat jako obvykle. Poslechnuté epizody z fronty odcházejí samy.</string>
     <string name="music_queue_clear_message">Všechny skladby kromě právě přehrávané budou z fronty odebrány.</string>
-    <string name="book_queue_clear_message">Všechny knihy zmizí ze seznamu „Pokračovat v poslechu“ (u Audiobookshelf i na všech zařízeních); načtená kniha zůstane. Pozice se zachovají a kniha se vrátí, jakmile ji znovu přehrajete.</string>
-    <string name="book_queue_empty">Není spuštěná žádná kniha.</string>
+    <string name="book_queue_clear_message">Všechny audioknihy zmizí ze seznamu „Pokračovat v poslechu“ (u Audiobookshelf i na všech zařízeních); načtená audiokniha zůstane. Pozice se zachovají a audiokniha se vrátí, jakmile ji znovu přehrajete.</string>
+    <string name="book_queue_empty">Není spuštěná žádná audiokniha.</string>
     <plurals name="book_queue_summary">
-        <item quantity="one">%1$d kniha · zbývá %2$s</item>
-        <item quantity="few">%1$d knihy · zbývá %2$s</item>
-        <item quantity="many">%1$d knih · zbývá %2$s</item>
-        <item quantity="other">%1$d knih · zbývá %2$s</item>
+        <item quantity="one">%1$d audiokniha · zbývá %2$s</item>
+        <item quantity="few">%1$d audioknihy · zbývá %2$s</item>
+        <item quantity="many">%1$d audioknih · zbývá %2$s</item>
+        <item quantity="other">%1$d audioknih · zbývá %2$s</item>
     </plurals>
     <string name="book_hide_from_continue">Odebrat z „Pokračovat v poslechu“</string>
     <string name="book_series_volume">%1$s · díl %2$s</string>
@@ -1069,8 +1069,8 @@
     <string name="series_all_finished" tools:ignore="PluralsCandidate">Dokončeno vše (%1$d)</string>
     <string name="series_continue_with">Pokračovat dílem %1$s</string>
     <string name="series_start_with">Začít dílem %1$s</string>
-    <string name="series_continue_with_title">Pokračovat knihou „%1$s“</string>
-    <string name="series_start_with_title">Začít knihou „%1$s“</string>
+    <string name="series_continue_with_title">Pokračovat audioknihou „%1$s“</string>
+    <string name="series_start_with_title">Začít audioknihou „%1$s“</string>
     <string name="series_next_volume">Další v sérii</string>
     <string name="series_next_volume_number">Další v sérii · díl %1$s</string>
     <string name="book_open_series">Otevřít sérii</string>
@@ -1082,7 +1082,7 @@
     <string name="book_library">Knihovna</string>
     <string name="book_library_all">Všechny knihovny</string>
     <string name="settings_book_buttons">Tlačítka v oznámení a v autě</string>
-    <string name="settings_book_buttons_summary">Android v kompaktním oznámení a v Android Auto zobrazuje jen tři tlačítka. Knihy bez kapitol vždy přeskakují o čas.</string>
+    <string name="settings_book_buttons_summary">Android v kompaktním oznámení a v Android Auto zobrazuje jen tři tlačítka. Audioknihy bez kapitol vždy přeskakují o čas.</string>
     <string name="settings_book_buttons_seek">Přeskočit (−%1$s / +%2$s)</string>
     <string name="settings_book_buttons_chapters">Předchozí a další kapitola</string>
     <string name="spoken_abs_libraries">Knihovny</string>
@@ -1223,16 +1223,16 @@
     <string name="settings_podcast_auto_play_next_summary">Když epizoda skončí, spustí se další ze seznamu „Pokračovat v poslechu“.</string>
     <string name="settings_podcast_mobile">Používat i mobilní data</string>
     <string name="settings_podcast_mobile_summary">Vypnuto: automatická aktualizace a stahování epizod probíhá jen přes Wi-Fi. Ruční aktualizace funguje i přes mobilní data.</string>
-    <string name="book_download_waiting_wifi">Čeká se na Wi-Fi. Mobilní data můžete povolit v Nastavení → Knihy.</string>
+    <string name="book_download_waiting_wifi">Čeká se na Wi-Fi. Mobilní data můžete povolit v Nastavení → Audioknihy.</string>
     <string name="settings_book_mobile">Používat i mobilní data</string>
-    <string name="settings_book_mobile_summary">Vypnuto: knihy se stahují jen přes Wi-Fi.</string>
-    <string name="settings_book_auto_started">Automaticky stahovat rozposlouchané knihy</string>
-    <string name="settings_book_auto_started_summary">První dvě knihy ze seznamu „Pokračovat v poslechu“, jen přes Wi-Fi.</string>
-    <string name="settings_book_auto_next">Stahovat další knihu série</string>
-    <string name="settings_book_auto_next_summary" formatted="false">Jakmile je kniha poslechnutá z 80 %, stáhne se další díl její série, jen přes Wi-Fi.</string>
-    <string name="settings_book_load_expiring">Stahovat knihy z ARD Sounds, kterým končí dostupnost</string>
-    <string name="settings_book_load_expiring_summary">Knihy ve vaší knihovně, které ARD Sounds do týdne stáhne z nabídky, jen přes Wi-Fi. Jinak zmizí.</string>
-    <string name="settings_book_delete_finished">Mazat stažené soubory dokončených knih</string>
+    <string name="settings_book_mobile_summary">Vypnuto: audioknihy se stahují jen přes Wi-Fi.</string>
+    <string name="settings_book_auto_started">Automaticky stahovat rozposlouchané audioknihy</string>
+    <string name="settings_book_auto_started_summary">První dvě audioknihy ze seznamu „Pokračovat v poslechu“, jen přes Wi-Fi.</string>
+    <string name="settings_book_auto_next">Stahovat další audioknihu série</string>
+    <string name="settings_book_auto_next_summary" formatted="false">Jakmile je audiokniha poslechnutá z 80 %, stáhne se další díl její série, jen přes Wi-Fi.</string>
+    <string name="settings_book_load_expiring">Stahovat audioknihy z ARD Sounds, kterým končí dostupnost</string>
+    <string name="settings_book_load_expiring_summary">Audioknihy ve vaší knihovně, které ARD Sounds do týdne stáhne z nabídky, jen přes Wi-Fi. Jinak zmizí.</string>
+    <string name="settings_book_delete_finished">Mazat stažené soubory dokončených audioknih</string>
     <string name="settings_podcast_auto_new">Automatické stahování pro nové odběry</string>
     <string name="settings_podcast_auto_new_summary">Výchozí nastavení pro podcasty, které začnete odebírat od teď. Stávající odběry si ponechají vlastní nastavení.</string>
     <string name="settings_podcast_auto_count">Automaticky připravené epizody</string>
@@ -1267,11 +1267,11 @@
     <string name="settings_chapter_restart">Začít nedávné kapitoly znovu</string>
     <string name="settings_chapter_restart_summary">Pokud jste skončili do 30 sekund od začátku kapitoly, začne kapitola znovu od začátku.</string>
     <string name="settings_sleep_shake">Prodloužit časovač vypnutí zatřesením</string>
-    <string name="settings_sleep_shake_summary">V poslední minutě a až dvě minuty po pozastavení. Platí pro knihy a podcasty.</string>
+    <string name="settings_sleep_shake_summary">V poslední minutě a až dvě minuty po pozastavení. Platí pro audioknihy a podcasty.</string>
     <!-- New-content notifications: titles for several albums, podcasts or books, also the channel names -->
     <string name="new_content_music_title">Nová hudba</string>
     <string name="new_content_episodes_title">Nové epizody</string>
-    <string name="new_content_books_title">Nové knihy</string>
+    <string name="new_content_books_title">Nové audioknihy</string>
     <plurals name="new_content_on_albums">
         <item quantity="one">na %1$d albu</item>
         <item quantity="few">na %1$d albech</item>
@@ -1291,10 +1291,10 @@
         <item quantity="other">v %1$d podcastech</item>
     </plurals>
     <plurals name="new_content_books">
-        <item quantity="one">%1$d nová kniha</item>
-        <item quantity="few">%1$d nové knihy</item>
-        <item quantity="many">%1$d nových knih</item>
-        <item quantity="other">%1$d nových knih</item>
+        <item quantity="one">%1$d nová audiokniha</item>
+        <item quantity="few">%1$d nové audioknihy</item>
+        <item quantity="many">%1$d nových audioknih</item>
+        <item quantity="other">%1$d nových audioknih</item>
     </plurals>
     <!-- Feed move (concept 12.10): subscriptions that moved to a new address -->
     <plurals name="new_content_feeds_moved_title">
@@ -1309,9 +1309,9 @@
     <string name="new_content_play_next">Přehrát jako další</string>
     <string name="new_content_download">Stáhnout</string>
     <string name="refresh_podcasts_started">Aktualizace podcastů…</string>
-    <string name="refresh_books_started">Aktualizace knih…</string>
+    <string name="refresh_books_started">Aktualizace audioknih…</string>
     <string name="refresh_no_new_episodes">Žádné nové epizody</string>
-    <string name="refresh_no_new_books">Žádné nové knihy</string>
+    <string name="refresh_no_new_books">Žádné nové audioknihy</string>
     <string name="refresh_failed">Aktualizace se nezdařila</string>
     <string name="new_at_start">Nové položky na začátku</string>
     <string name="new_at_start_show">Zobrazit</string>
@@ -1429,11 +1429,11 @@
     <string name="settings_areas_hint">Vypnuté sekce zmizí z karet Domů a Knihovna, z hledání, nastavení i z hodinek. Nic se nesmaže. Jedna sekce zůstane vždy zapnutá.</string>
     <string name="area_hide_music">Skrýt hudbu</string>
     <string name="area_hide_podcasts">Skrýt podcasty</string>
-    <string name="area_hide_books">Skrýt knihy</string>
+    <string name="area_hide_books">Skrýt audioknihy</string>
     <string name="home_setup_server">Nastavit hudební server</string>
     <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, hudba v tomto zařízení</string>
     <string name="settings_area_podcasts_summary">RSS kanály, podcasty v tomto zařízení</string>
-    <string name="settings_area_books_summary">Audiobookshelf, knihy v tomto zařízení</string>
+    <string name="settings_area_books_summary">Audiobookshelf, audioknihy v tomto zařízení</string>
 
     <!-- Setup wizard (concept 15) -->
     <string name="setup_step">Krok %1$d z %2$d</string>
@@ -1448,16 +1448,16 @@
     <string name="setup_areas_text">Vyberte sekce, které má EarLoft zobrazovat. Další kroky se budou týkat jen jich.</string>
     <string name="setup_music_text">Přidejte svůj hudební server, použijte hudbu v tomto zařízení, nebo obojí. Skladby, které jsou ve více zdrojích, se zobrazí jen jednou.</string>
     <string name="setup_podcasts_text">Přihlaste se k odběru podcastů hledáním v katalogu nebo zadáním adresy kanálu. Zapněte katalogy, ve kterých chcete hledat.</string>
-    <string name="setup_books_text">Připojte svůj server Audiobookshelf nebo použijte knihy ve složce „Audiobooks“ v tomto zařízení.</string>
+    <string name="setup_books_text">Připojte svůj server Audiobookshelf nebo použijte audioknihy ve složce „Audiobooks“ v tomto zařízení.</string>
     <string name="setup_section_servers">Servery</string>
     <string name="setup_section_subscriptions">Odběry</string>
     <string name="setup_section_device">V tomto zařízení</string>
     <string name="setup_notifications_title">Oznámení</string>
-    <string name="setup_notifications_text">EarLoft vás upozorní na novou hudbu, epizody a knihy a zobrazuje průběh stahování. Oznámení o právě přehrávané položce se zobrazí i bez tohoto oprávnění.</string>
+    <string name="setup_notifications_text">EarLoft vás upozorní na novou hudbu, epizody a audioknihy a zobrazuje průběh stahování. Oznámení o právě přehrávané položce se zobrazí i bez tohoto oprávnění.</string>
     <string name="setup_notifications_allow">Povolit oznámení</string>
     <string name="setup_notifications_granted">Oznámení jsou povolena</string>
-    <string name="setup_watch_text">Chcete-li si něco vzít s sebou do hodinek, klepněte na symbol hodinek u alba, playlistu, oblíbených, epizody nebo knihy. Hodinky si to stáhnou a přehrají i bez telefonu.</string>
-    <string name="setup_watch_missing_text">Jsou připojené hodinky s Wear OS. Nainstalujte do nich také EarLoft a berte si hudbu, podcasty a knihy s sebou i bez telefonu.</string>
+    <string name="setup_watch_text">Chcete-li si něco vzít s sebou do hodinek, klepněte na symbol hodinek u alba, playlistu, oblíbených, epizody nebo audioknihy. Hodinky si to stáhnou a přehrají i bez telefonu.</string>
+    <string name="setup_watch_missing_text">Jsou připojené hodinky s Wear OS. Nainstalujte do nich také EarLoft a berte si hudbu, podcasty a audioknihy s sebou i bez telefonu.</string>
     <string name="setup_watch_hint">Další možnosti najdete v Nastavení → Hodinky: limit úložiště a obsah hodinek.</string>
     <string name="setup_design_text">Vyberte, jak má EarLoft vypadat. Změnu uvidíte hned.</string>
     <string name="setup_section_colors">Barvy</string>
@@ -1494,25 +1494,25 @@
     </plurals>
     <string name="setup_backup_summary">Už máte zálohu EarLoft? Servery, odběry, průběh poslechu a nastavení budou hned zpět; hesla poté zadáte znovu.</string>
     <!-- Audiobooks and radio plays from ARD Sounds (books_improvements M9) -->
-    <string name="settings_ard_sounds_books_summary">Audioknihy a rozhlasové hry německých veřejnoprávních vysílatelů: procházet, přehrávat, stahovat. Používá neoficiální rozhraní, které může přestat fungovat; hledané výrazy a knihy ve vaší knihovně se odesílají ARD.</string>
+    <string name="settings_ard_sounds_books_summary">Audioknihy a rozhlasové hry německých veřejnoprávních vysílatelů: procházet, přehrávat, stahovat. Používá neoficiální rozhraní, které může přestat fungovat; hledané výrazy a audioknihy ve vaší knihovně se odesílají ARD.</string>
     <string name="ard_books_open">Audioknihy z ARD Sounds</string>
     <string name="ard_books_search_label">Hledat tituly v ARD Sounds</string>
     <string name="ard_books_results">Výsledky</string>
     <string name="ard_books_category_audiobook">Audioknihy</string>
     <string name="ard_books_category_radio_play">Rozhlasové hry</string>
-    <string name="ard_books_none">V tomto pořadu nejsou žádné knihy.</string>
+    <string name="ard_books_none">V tomto pořadu nejsou žádné audioknihy.</string>
     <string name="ard_books_loading">Načítání z ARD Sounds…</string>
     <string name="ard_books_failed">ARD Sounds se nepodařilo zastihnout.</string>
-    <string name="ard_books_gone">ARD Sounds už tuto knihu nenabízí.</string>
+    <string name="ard_books_gone">ARD Sounds už tuto audioknihu nenabízí.</string>
     <string name="ard_books_add">Přidat do knihovny</string>
-    <string name="ard_books_add_failed">Knihu se nepodařilo přidat: ARD Sounds není dostupné.</string>
+    <string name="ard_books_add_failed">Audioknihu se nepodařilo přidat: ARD Sounds není dostupné.</string>
     <string name="ard_books_subscribe">Odebírat</string>
     <string name="ard_books_my_series">Moje série</string>
     <string name="ard_books_unsubscribe">Zrušit odběr</string>
-    <string name="ard_books_unsubscribe_confirm">Přestat dostávat nové knihy ze série „%1$s“? Knihy, které už máte v knihovně, zůstanou.</string>
+    <string name="ard_books_unsubscribe_confirm">Přestat dostávat nové audioknihy ze série „%1$s“? Audioknihy, které už máte v knihovně, zůstanou.</string>
     <string name="ard_books_subscribed">Odebíráno</string>
-    <string name="ard_books_subscribe_done">Nové knihy ze série „%1$s“ se budou přidávat do vaší knihovny.</string>
-    <string name="ard_books_unsubscribe_done">Odběr zrušen. Knihy, které už máte v knihovně, zůstanou.</string>
+    <string name="ard_books_subscribe_done">Nové audioknihy ze série „%1$s“ se budou přidávat do vaší knihovny.</string>
+    <string name="ard_books_unsubscribe_done">Odběr zrušen. Audioknihy, které už máte v knihovně, zůstanou.</string>
     <string name="ard_books_subscribe_failed">Odběr se nepodařil: ARD Sounds není dostupné.</string>
     <string name="ard_books_in_library">Ve vaší knihovně</string>
     <string name="ard_books_read_by">čte %1$s</string>
@@ -1523,7 +1523,7 @@
     <string name="ard_books_expired_downloaded">Už není v ARD Sounds · staženo, zůstane přehratelné</string>
     <string name="ard_books_remove">Odstranit z knihovny</string>
     <string name="ard_books_remove_title">Odstranit „%1$s“?</string>
-    <string name="ard_books_remove_message">Průběh poslechu, záložky a stažené soubory této knihy budou smazány. Doba poslechu zůstane ve statistikách.</string>
+    <string name="ard_books_remove_message">Průběh poslechu, záložky a stažené soubory této audioknihy budou smazány. Doba poslechu zůstane ve statistikách.</string>
     <plurals name="ard_books_parts">
         <item quantity="one">%d část</item>
         <item quantity="few">%d části</item>
@@ -1539,11 +1539,11 @@
     <!-- Uploading a book from ARD Sounds to Audiobookshelf (books_improvements M9) -->
     <string name="ard_upload_open">Nahrát do Audiobookshelf</string>
     <string name="ard_upload_title">Nahrát do Audiobookshelf</string>
-    <string name="ard_upload_message">Kniha „%1$s“ bude nahrána s obalem, popisem a vypravěčem. Poté nahradí tuto knihu z ARD Sounds: průběh poslechu, záložky a rychlost se přenesou, stažené soubory zde budou smazány.</string>
+    <string name="ard_upload_message">Audiokniha „%1$s“ bude nahrána s obalem, popisem a vypravěčem. Poté nahradí tuto audioknihu z ARD Sounds: průběh poslechu, záložky a rychlost se přenesou, stažené soubory zde budou smazány.</string>
     <string name="ard_upload_size">Velikost: %1$s</string>
     <string name="ard_upload_target">Server „%1$s“, knihovna „%2$s“</string>
     <string name="ard_upload_choose">Vyberte, kam nahrát:</string>
-    <string name="ard_upload_hint">Pokud kniha ještě není stažená, nejprve se stáhne.</string>
+    <string name="ard_upload_hint">Pokud audiokniha ještě není stažená, nejprve se stáhne.</string>
     <plurals name="ard_upload_missing_parts">
         <item quantity="one">%1$d část už v ARD Sounds není k dispozici a nikdy nebyla stažena: na serveru bude chybět.</item>
         <item quantity="few">%1$d části už v ARD Sounds nejsou k dispozici a nikdy nebyly staženy: na serveru budou chybět.</item>
@@ -1551,16 +1551,16 @@
         <item quantity="other">%1$d částí už v ARD Sounds není k dispozici a nikdy nebylo staženo: na serveru budou chybět.</item>
     </plurals>
     <string name="ard_upload_action">Nahrát</string>
-    <string name="ard_upload_downloading">Nejprve se stahuje kniha…</string>
+    <string name="ard_upload_downloading">Nejprve se stahuje audiokniha…</string>
     <string name="ard_upload_uploading">Nahrávání… %1$s z %2$s</string>
     <string name="ard_upload_no_target">Žádný z vašich účtů Audiobookshelf nesmí nahrávat. Požádejte správce o oprávnění „Upload“.</string>
     <string name="ard_upload_waiting_wifi">Stahování čeká na Wi-Fi. Až skončí, zkuste to znovu.</string>
-    <string name="ard_upload_download_failed">Knihu se nepodařilo stáhnout celou.</string>
-    <string name="ard_upload_exists">Tato kniha už na serveru je (složka autor/název existuje).</string>
+    <string name="ard_upload_download_failed">Audioknihu se nepodařilo stáhnout celou.</string>
+    <string name="ard_upload_exists">Tato audiokniha už na serveru je (složka autor/název existuje).</string>
     <string name="ard_upload_no_permission">Server nahrání odmítl. Zkontrolujte oprávnění „Upload“ u svého účtu.</string>
-    <string name="ard_upload_server_error">Server nemohl knihu uložit (HTTP 500). Obvykle Audiobookshelf nemůže zapisovat do složky knihovny: zkontrolujte, zda do ní server smí zapisovat.</string>
+    <string name="ard_upload_server_error">Server nemohl audioknihu uložit (HTTP 500). Obvykle Audiobookshelf nemůže zapisovat do složky knihovny: zkontrolujte, zda do ní server smí zapisovat.</string>
     <string name="ard_upload_failed">Nahrání se nezdařilo. Zkuste to později.</string>
-    <string name="ard_upload_not_yet">Nahráno. Server knihu zatím neprohledal. Jakmile ji tam najde některá z dalších synchronizací, převezme průběh poslechu, rychlost a záložky. Tato kopie z ARD Sounds zůstane.</string>
+    <string name="ard_upload_not_yet">Nahráno. Server audioknihu zatím neprohledal. Jakmile ji tam najde některá z dalších synchronizací, převezme průběh poslechu, rychlost a záložky. Tato kopie z ARD Sounds zůstane.</string>
     <string name="ard_upload_kept_playing">Nahráno. Tato kopie z ARD Sounds se právě přehrává a zůstane; později ji odstraňte pomocí „Odstranit z knihovny“.</string>
     <string name="ard_upload_done">Nahráno do Audiobookshelf</string>
     <string name="action_ok">OK</string>
@@ -1611,7 +1611,7 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synchronizace mezi zařízeními</string>
     <string name="settings_device_sync_summary">Přes Disk Google nebo server gpodder či Nextcloud</string>
-    <string name="device_sync_intro">Udržuje vaše odběry a postup poslechu stejné na vašich zařízeních. Nic toto zařízení neopustí, dokud níže něco nezapnete. Hesla vašich hudebních a knižních serverů se nikdy nedostanou na Disk Google ani na server gpodder.</string>
+    <string name="device_sync_intro">Udržuje vaše odběry a postup poslechu stejné na vašich zařízeních. Nic toto zařízení neopustí, dokud níže něco nezapnete. Hesla vašich serverů s hudbou a audioknihami se nikdy nedostanou na Disk Google ani na server gpodder.</string>
     <string name="device_sync_connect">Připojit server</string>
     <string name="device_sync_connect_summary">gpodder.net, vlastní server gpodder nebo Nextcloud</string>
     <string name="device_sync_kind_gpodder">Vlastní server gpodder (např. oPodSync)</string>

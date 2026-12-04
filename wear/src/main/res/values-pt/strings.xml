@@ -25,7 +25,7 @@
     <!-- Lists -->
     <string name="list_music">Música</string>
     <string name="list_podcasts">Podcasts</string>
-    <string name="list_books">Livros</string>
+    <string name="list_books">Audiolivros</string>
     <string name="list_queue">Fila</string>
     <string name="list_albums">Álbuns</string>
     <string name="list_artists">Artistas</string>
@@ -40,7 +40,7 @@
     <string name="removal_held_confirm">Apagar tudo o que o telefone removeu deste relógio? Não é possível desfazer.</string>
     <string name="list_empty_phone">Nada no smartphone</string>
     <string name="list_podcasts_empty_watch">Nenhum episódio no relógio</string>
-    <string name="list_books_empty_watch">Nenhum livro no relógio</string>
+    <string name="list_books_empty_watch">Nenhum audiolivro no relógio</string>
     <string name="list_load_failed">Não foi possível carregar</string>
     <string name="play_failed">Não foi possível reproduzir</string>
 
@@ -169,13 +169,13 @@
     <string name="storage_allow_network">Permitir rede doméstica</string>
     <string name="storage_last_error">Último erro: %s</string>
     <string name="storage_clear_all">Remover tudo</string>
-    <string name="storage_clear_confirm">Remover todas as músicas, podcasts e livros do relógio? A seleção no smartphone será apagada.</string>
+    <string name="storage_clear_confirm">Remover todas as músicas, podcasts e audiolivros do relógio? A seleção no smartphone será apagada.</string>
     <string name="storage_clear_music">Remover músicas</string>
     <string name="storage_clear_music_confirm">Remover todas as músicas do relógio? Elas serão desmarcadas no smartphone.</string>
     <string name="storage_clear_podcasts">Remover podcasts</string>
     <string name="storage_clear_podcasts_confirm">Remover todos os episódios do relógio? Eles serão desmarcados no smartphone.</string>
-    <string name="storage_clear_books">Remover livros</string>
-    <string name="storage_clear_books_confirm">Remover todos os livros do relógio? Eles serão desmarcados no smartphone.</string>
+    <string name="storage_clear_books">Remover audiolivros</string>
+    <string name="storage_clear_books_confirm">Remover todos os audiolivros do relógio? Eles serão desmarcados no smartphone.</string>
     <string name="storage_clear_no_phone">Smartphone não conectado – nada foi removido.</string>
     <string name="storage_clear_held">Responda primeiro à pergunta na tela inicial – nada foi removido.</string>
     <string name="storage_remove_title">Remover “%1$s”?</string>

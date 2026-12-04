@@ -94,11 +94,11 @@
     <string name="search_hint">Nummers, albums, artiesten</string>
     <string name="search_hint_all">Overal zoeken</string>
     <string name="search_hint_podcasts">Afleveringen, abonnementen</string>
-    <string name="search_hint_books">Boeken, series, auteurs</string>
+    <string name="search_hint_books">Luisterboeken, series, auteurs</string>
     <string name="search_no_results">Niets gevonden voor ‘%1$s’.</string>
     <string name="search_in_music">Muziek zoeken</string>
     <string name="search_in_podcasts">Podcasts zoeken</string>
-    <string name="search_in_books">Boeken zoeken</string>
+    <string name="search_in_books">Luisterboeken zoeken</string>
 
     <!-- Player -->
     <string name="player_queue">Wachtrij</string>
@@ -142,7 +142,7 @@
     <string name="sleep_timer_episode_end">Einde van aflevering</string>
     <string name="sleep_timer_until_chapter_end">Pauze aan einde van hoofdstuk: %1$s</string>
     <string name="sleep_timer_until_episode_end">Pauze aan einde van aflevering: %1$s</string>
-    <string name="sleep_timer_until_book_end">Pauze aan einde van boek: %1$s</string>
+    <string name="sleep_timer_until_book_end">Pauze aan einde van luisterboek: %1$s</string>
 
     <!-- Chromecast -->
     <string name="cast_playing_on">Speelt af op %1$s</string>
@@ -178,11 +178,11 @@
     <string name="settings_general_summary">Downloads, weergave, back-up, onderdelen</string>
     <string name="settings_music">Muziek</string>
     <string name="settings_music_summary_local">%1$s · lokale muziek</string>
-    <string name="settings_books_on_device">boeken op het apparaat</string>
+    <string name="settings_books_on_device">luisterboeken op het apparaat</string>
     <string name="summary_joined">%1$s · %2$s</string>
     <string name="new_content_text">%1$s %2$s</string>
     <string name="action_for_item">%1$s: %2$s</string>
-    <string name="settings_audiobooks">Boeken</string>
+    <string name="settings_audiobooks">Luisterboeken</string>
     <string name="settings_about_summary">Versie, licenties, privacy</string>
     <plurals name="settings_server_count">
         <item quantity="one">%d server</item>
@@ -197,7 +197,7 @@
     <string name="settings_section_resume">Hervatten</string>
     <string name="settings_section_appearance">Weergave</string>
     <string name="settings_refresh_music">Muziek nu synchroniseren</string>
-    <string name="settings_refresh_audiobooks">Boeken nu synchroniseren</string>
+    <string name="settings_refresh_audiobooks">Luisterboeken nu synchroniseren</string>
     <string name="settings_refresh_podcasts">Podcasts nu vernieuwen</string>
     <string name="settings_section_opml">Importeren &amp; exporteren</string>
     <string name="settings_opml_title">EarLoft-abonnementen</string>
@@ -259,7 +259,7 @@
     <string name="settings_artist_images">Artiestafbeeldingen downloaden</string>
     <string name="settings_artist_images_summary">Zoekt foto’s op Deezer. Artiestnamen worden daarvoor naar Deezer gestuurd.</string>
     <string name="settings_author_images">Ontbrekende auteursafbeeldingen downloaden</string>
-    <string name="settings_author_images_summary">Voor auteurs in de boekenbibliotheek als Audiobookshelf geen afbeelding heeft. Zoekt ze op Audnexus; de naam van de auteur wordt daarvoor verstuurd.</string>
+    <string name="settings_author_images_summary">Voor auteurs in de bibliotheek met luisterboeken als Audiobookshelf geen afbeelding heeft. Zoekt ze op Audnexus; de naam van de auteur wordt daarvoor verstuurd.</string>
     <string name="settings_album_covers">Ontbrekende albumcovers downloaden</string>
     <string name="settings_album_covers_summary">Zoekt covers op MusicBrainz en het Cover Art Archive. Albumtitel en artiest worden daarvoor verstuurd.</string>
     <string name="settings_online_lyrics">Songteksten online zoeken</string>
@@ -268,9 +268,9 @@
     <string name="settings_mini_player_lyrics_summary">Terwijl een nummer speelt, toont de minispeler de huidige regel van een gesynchroniseerde songtekst in plaats van de artiest. Songteksten van LRCLIB pas als de speler ze heeft geladen.</string>
     <string name="settings_local_media">Muziek op dit apparaat gebruiken</string>
     <string name="settings_local_media_summary">Uit: de bibliotheek toont alleen muziek van servers.</string>
-    <string name="settings_local_books">Boeken op dit apparaat gebruiken</string>
-    <string name="settings_local_books_summary">Uit de map ‘Audiobooks’: m4b- en MP3-bestanden met hun hoofdstukken, en mappen met MP3-bestanden (één hoofdstuk per bestand). Uit: de boeken verdwijnen, samen met hun voortgang.</string>
-    <string name="settings_local_books_folder">Covers en teksten uit boekmappen</string>
+    <string name="settings_local_books">Luisterboeken op dit apparaat gebruiken</string>
+    <string name="settings_local_books_summary">Uit de map ‘Audiobooks’: m4b- en MP3-bestanden met hun hoofdstukken, en mappen met MP3-bestanden (één hoofdstuk per bestand). Uit: de luisterboeken verdwijnen, samen met hun voortgang.</string>
+    <string name="settings_local_books_folder">Covers en teksten uit luisterboekmappen</string>
     <string name="settings_local_books_folder_summary">Hiermee kan de map ‘Audiobooks’ worden gelezen: cover.jpg, desc.txt (beschrijving), reader.txt (verteller) en metadata.opf naast de audiobestanden. Zonder dit tellen alleen tags en mapnamen (Auteur/Serie/1 – Titel).</string>
     <string name="settings_local_books_folder_wrong">Kies de map ‘Audiobooks’.</string>
     <string name="settings_local_podcasts">Podcasts op dit apparaat gebruiken</string>
@@ -282,7 +282,7 @@
     <string name="server_form_auto_download_summary">Elke track op deze server wordt naar het apparaat gedownload, ook nieuw toegevoegde. Vraagt veel opslagruimte. Downloads die je zelf verwijdert, blijven verwijderd tot je ze opnieuw downloadt.</string>
     <string name="about_title">Over de app</string>
     <string name="about_version">Versie %1$s</string>
-    <string name="about_text">EarLoft is een speler voor je eigen collectie: muziek, podcasts en boeken, van dit apparaat en uit het netwerk, elk in één gezamenlijke bibliotheek. Muziek komt ook van je Navidrome-, Subsonic-, Jellyfin- of Emby-servers, podcasts van elke willekeurige feed en boeken van je Audiobookshelf-server. Alles kan worden gedownload om offline te luisteren, de voortgang van boeken wordt gesynchroniseerd met je server, en muziek, podcasts en boeken spelen ook af op je Wear OS-horloge.</string>
+    <string name="about_text">EarLoft is een speler voor je eigen collectie: muziek, podcasts en luisterboeken, van dit apparaat en uit het netwerk, elk in één gezamenlijke bibliotheek. Muziek komt ook van je Navidrome-, Subsonic-, Jellyfin- of Emby-servers, podcasts van elke willekeurige feed en luisterboeken van je Audiobookshelf-server. Alles kan worden gedownload om offline te luisteren, de voortgang van luisterboeken wordt gesynchroniseerd met je server, en muziek, podcasts en luisterboeken spelen ook af op je Wear OS-horloge.</string>
     <string name="about_more_info">Meer informatie en de broncode vind je op GitHub:</string>
     <string name="about_feedback">Meld bugs en functieverzoeken in de issuetracker:</string>
     <plurals name="premium_countdown">
@@ -446,7 +446,7 @@
         <item quantity="one">%1$d aflevering gedownload</item>
         <item quantity="other">%1$d afleveringen gedownload</item>
     </plurals>
-    <string name="downloads_empty">Nog niets gedownload. Open een album of boek van de server en tik op de downloadpijl om offline te luisteren.</string>
+    <string name="downloads_empty">Nog niets gedownload. Open een album of luisterboek van de server en tik op de downloadpijl om offline te luisteren.</string>
     <string name="downloads_storage">%1$s gebruikt · %2$s vrij</string>
     <plurals name="downloads_pending">
         <item quantity="one">Nog %1$d track</item>
@@ -480,7 +480,7 @@
     <string name="settings_auto_download_albums_apply">Toepassen</string>
 
     <!-- Settings: playback -->
-    <string name="settings_downloads_summary">Gedownloade muziek, afleveringen en boeken beheren en opslag controleren</string>
+    <string name="settings_downloads_summary">Gedownloade muziek, afleveringen en luisterboeken beheren en opslag controleren</string>
     <string name="settings_playback">Afspelen</string>
     <string name="settings_replay_gain">Volume egaliseren (ReplayGain)</string>
     <string name="replay_gain_off">Uit</string>
@@ -567,12 +567,12 @@
     <string name="settings_watch_open_summary">Selectie, kwaliteit, opslag</string>
     <string name="watch_settings_title">Horloge</string>
     <string name="watch_selections">Op het horloge</string>
-    <string name="watch_selections_empty">Nog niets geselecteerd. Tik op het horlogepictogram bij een album, een playlist, de favorieten, een aflevering of een boek.</string>
+    <string name="watch_selections_empty">Nog niets geselecteerd. Tik op het horlogepictogram bij een album, een playlist, de favorieten, een aflevering of een luisterboek.</string>
     <string name="watch_selection_album">Album</string>
     <string name="watch_selection_playlist">Playlist</string>
     <string name="watch_selection_favorites">Favorieten</string>
     <string name="watch_selection_episode">Aflevering · %1$s</string>
-    <string name="watch_selection_book">Boek · %1$s</string>
+    <string name="watch_selection_book">Luisterboek · %1$s</string>
     <string name="watch_downloads">Laden op het horloge</string>
     <string name="watch_transfer_channel">Overdrachten naar het horloge</string>
     <string name="watch_transfer_notification">Bestanden naar het horloge sturen</string>
@@ -585,7 +585,7 @@
     <string name="watch_require_charging">Alleen laden tijdens opladen</string>
     <string name="watch_require_charging_summary">Het horloge laadt via wifi terwijl het wordt opgeladen. Uit: ook zonder oplader.</string>
     <string name="watch_clear">Alles van het horloge verwijderen</string>
-    <string name="watch_clear_text">De selectie wordt gewist; het horloge verwijdert de geladen muziek, afleveringen en boeken.</string>
+    <string name="watch_clear_text">De selectie wordt gewist; het horloge verwijdert de geladen muziek, afleveringen en luisterboeken.</string>
     <string name="watch_status_storage">Horlogeopslag: %1$s gebruikt, %2$s vrij</string>
     <string name="watch_status_limit">Limiet: %s</string>
     <string name="watch_status_none">Nog geen melding van het horloge</string>
@@ -612,11 +612,11 @@
     <!-- Spoken: books & podcasts (concept 12) -->
     <string name="spoken_mode_music">Muziek</string>
     <string name="spoken_mode_podcasts">Podcasts</string>
-    <string name="spoken_mode_books">Boeken</string>
+    <string name="spoken_mode_books">Luister\u00ADboeken</string>
     <string name="spoken_tab_all">Alle</string>
     <string name="spoken_tab_series">Series</string>
     <string name="spoken_tab_authors">Auteurs</string>
-    <string name="author_more_books">Meer boeken</string>
+    <string name="author_more_books">Meer luisterboeken</string>
     <string name="text_show_more">Meer tonen</string>
     <string name="text_show_less">Minder tonen</string>
     <string name="spoken_tab_stats">Statistieken</string>
@@ -633,17 +633,17 @@
     <string name="book_stats_updated">Stand van %1$s. Audiobookshelf telt het luisteren op al je apparaten.</string>
     <string name="book_stats_stale">Server niet bereikbaar. Laatst bekende stand: %1$s</string>
     <string name="book_stats_device_title">Op dit apparaat</string>
-    <string name="book_stats_device_empty">Geteld door deze app, los van de server. Nog niets geteld — je luistertijd verschijnt hier zodra je een boek afspeelt.</string>
+    <string name="book_stats_device_empty">Geteld door deze app, los van de server. Nog niets geteld — je luistertijd verschijnt hier zodra je een luisterboek afspeelt.</string>
     <plurals name="book_stats_finished">
-        <item quantity="one">%1$d boek uitgeluisterd</item>
-        <item quantity="other">%1$d boeken uitgeluisterd</item>
+        <item quantity="one">%1$d luisterboek uitgeluisterd</item>
+        <item quantity="other">%1$d luisterboeken uitgeluisterd</item>
     </plurals>
     <string name="settings_book_stats_reset">Getelde statistieken resetten</string>
     <string name="settings_book_stats_reset_summary">Verwijdert de luistertijd die door deze app is geteld</string>
-    <string name="settings_book_stats_reset_message">De luistertijd van boeken die door deze app is geteld, wordt verwijderd, inclusief de geschiedenis. De statistieken op de Audiobookshelf-server blijven ongewijzigd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="settings_book_stats_reset_message">De luistertijd van luisterboeken die door deze app is geteld, wordt verwijderd, inclusief de geschiedenis. De statistieken op de Audiobookshelf-server blijven ongewijzigd. Dit kan niet ongedaan worden gemaakt.</string>
     <plurals name="book_count">
-        <item quantity="one">%d boek</item>
-        <item quantity="other">%d boeken</item>
+        <item quantity="one">%d luisterboek</item>
+        <item quantity="other">%d luisterboeken</item>
     </plurals>
     <string name="spoken_continue">Verder luisteren</string>
     <string name="spoken_recent">Recent toegevoegd</string>
@@ -655,8 +655,8 @@
     <string name="recent_clear_confirm">Wissen</string>
     <string name="spoken_continue_series">Serie voortzetten</string>
     <string name="spoken_no_server">Nog geen Audiobookshelf-server ingesteld.</string>
-    <string name="spoken_no_books">Nog geen boeken.</string>
-    <string name="spoken_login_expired">De aanmelding bij ‘%1$s’ is verlopen. Log opnieuw in om de boeken te zien.</string>
+    <string name="spoken_no_books">Nog geen luisterboeken.</string>
+    <string name="spoken_login_expired">De aanmelding bij ‘%1$s’ is verlopen. Log opnieuw in om de luisterboeken te zien.</string>
     <string name="spoken_key_missing">‘%1$s’ heeft de API-sleutel opnieuw nodig (bijvoorbeeld na herstel op een ander apparaat).</string>
     <string name="spoken_sign_in_again">Opnieuw inloggen</string>
     <string name="spoken_enter_key">API-sleutel invoeren</string>
@@ -669,7 +669,7 @@
     <string name="spoken_chapter_link">Hoofdstuklink openen</string>
     <string name="spoken_bookmarks">Bladwijzers</string>
     <string name="spoken_bookmark_add">Hier bladwijzer toevoegen</string>
-    <string name="spoken_bookmarks_empty">Nog geen bladwijzers. Bladwijzers van boeken op Audiobookshelf worden ook op de server bewaard.</string>
+    <string name="spoken_bookmarks_empty">Nog geen bladwijzers. Bladwijzers van luisterboeken op Audiobookshelf worden ook op de server bewaard.</string>
     <string name="spoken_bookmarks_all_empty">Geen bladwijzers. Voeg ze toe in de speler.</string>
     <string name="spoken_bookmark_edit">Bladwijzer bewerken</string>
     <string name="spoken_bookmark_title">Titel</string>
@@ -693,9 +693,9 @@
     <string name="playback_effects_cast">Niet beschikbaar tijdens het casten.</string>
     <string name="playback_speed_cast_limit">Tijdens het casten speelt de ontvanger hooguit 2× af.</string>
     <string name="playback_effects_active">Stiltes ingekort of volume versterkt</string>
-    <string name="playback_own_book">Deze instellingen gelden alleen voor dit boek.</string>
+    <string name="playback_own_book">Deze instellingen gelden alleen voor dit luisterboek.</string>
     <string name="playback_own_episode">Deze instellingen gelden alleen voor deze aflevering.</string>
-    <string name="playback_remember_books">Gebruiken voor alle boeken</string>
+    <string name="playback_remember_books">Gebruiken voor alle luisterboeken</string>
     <string name="playback_remember_podcast">Gebruiken voor deze podcast</string>
     <string name="playback_remember_podcasts">Gebruiken voor alle podcasts</string>
     <string name="playback_default_speed">Snelheid</string>
@@ -716,18 +716,18 @@
     <string name="spoken_restart_episode">Aflevering opnieuw starten</string>
     <string name="spoken_next_episode">Volgende aflevering</string>
     <string name="spoken_close">Sluiten</string>
-    <string name="spoken_position">Positie in het boek</string>
+    <string name="spoken_position">Positie in het luisterboek</string>
     <string name="spoken_position_episode">Positie in de aflevering</string>
     <string name="spoken_position_chapter">Positie in het hoofdstuk</string>
     <string name="spoken_position_state">%1$s van %2$s</string>
     <string name="spoken_speed_description">Snelheid %1$s×</string>
-    <string name="spoken_play_failed">Het boek kan niet worden geladen. Is de server bereikbaar?</string>
+    <string name="spoken_play_failed">Het luisterboek kan niet worden geladen. Is de server bereikbaar?</string>
     <string name="spoken_mobile_stream_title">Streamen via mobiele data?</string>
     <string name="spoken_mobile_stream_message">‘%1$s’ is niet gedownload en zou via mobiele data worden afgespeeld.</string>
     <string name="spoken_mobile_stream_play">Afspelen</string>
     <string name="spoken_mobile_stream_always">Altijd toestaan</string>
     <string name="settings_ask_mobile_stream">Vragen voor streamen via mobiele data</string>
-    <string name="settings_ask_mobile_stream_summary">Boeken en afleveringen die niet zijn gedownload, als je ze in de app start. ‘Afspelen’ geldt tot de app wordt gesloten. Niet gevraagd wordt bij: hervatten van wat al geladen is (in de speler, vanuit de melding, met een headsetknop of de widget), starten vanuit Android Auto of het horloge, en de volgende aflevering die vanzelf verder speelt.</string>
+    <string name="settings_ask_mobile_stream_summary">Luisterboeken en afleveringen die niet zijn gedownload, als je ze in de app start. ‘Afspelen’ geldt tot de app wordt gesloten. Niet gevraagd wordt bij: hervatten van wat al geladen is (in de speler, vanuit de melding, met een headsetknop of de widget), starten vanuit Android Auto of het horloge, en de volgende aflevering die vanzelf verder speelt.</string>
     <string name="spoken_resumed_from_server">Verder waar je op een ander apparaat bent gestopt (%1$s)</string>
     <string name="spoken_abs_add">Audiobookshelf-server toevoegen</string>
     <string name="spoken_abs_none">Nog geen Audiobookshelf-server.</string>
@@ -738,7 +738,7 @@
     <string name="spoken_abs_key_summary">Maak deze aan in Audiobookshelf onder Settings → API Keys.</string>
     <string name="spoken_abs_edit">Audiobookshelf-server bewerken</string>
     <string name="spoken_abs_key_keep">Laat leeg om de opgeslagen API-sleutel te houden.</string>
-    <string name="spoken_abs_http_warning">Onversleutelde verbinding: de API-sleutel en je boeken worden leesbaar verstuurd – iedereen die meeluistert, kan de sleutel gebruiken om toegang te krijgen tot je server. Gebruik dit alleen in je eigen thuisnetwerk.</string>
+    <string name="spoken_abs_http_warning">Onversleutelde verbinding: de API-sleutel en je luisterboeken worden leesbaar verstuurd – iedereen die meeluistert, kan de sleutel gebruiken om toegang te krijgen tot je server. Gebruik dit alleen in je eigen thuisnetwerk.</string>
     <string name="spoken_abs_save">Opslaan</string>
     <string name="spoken_abs_connect">Verbinden</string>
     <string name="spoken_abs_connecting">Verbinden…</string>
@@ -746,7 +746,7 @@
     <string name="spoken_abs_error_unreachable">De server kan niet worden bereikt.</string>
     <string name="spoken_abs_error_auth">De API-sleutel is geweigerd.</string>
     <string name="spoken_abs_error_credentials_needed">Dit adres hoort bij een andere server. Voer de API-sleutel opnieuw in of meld je opnieuw aan.</string>
-    <string name="spoken_abs_error_library">De server heeft geen boekenbibliotheek.</string>
+    <string name="spoken_abs_error_library">De server heeft geen bibliotheek met luisterboeken.</string>
     <string name="spoken_abs_openid">Inloggen met OpenID</string>
     <string name="spoken_abs_openid_keep">Ingelogd met OpenID. Laat leeg om ingelogd te blijven; een API-sleutel vervangt de aanmelding.</string>
     <string name="spoken_abs_openid_no_auth_tab">Je standaardbrowser kan de aanmelding niet direct teruggeven aan EarLoft. Voeg in Audiobookshelf %1$s toe onder Settings → Authentication → ‘Allowed Mobile Redirect URIs’.</string>
@@ -756,8 +756,8 @@
     <string name="spoken_abs_login_lost">De OpenID-aanmelding is verlopen of ontbreekt (bijv. na herstel op een ander apparaat). Tik op de server en log opnieuw in.</string>
     <string name="spoken_abs_sync">Nu synchroniseren</string>
     <string name="spoken_abs_remove">Server verwijderen</string>
-    <string name="spoken_abs_remove_message">Boeken van ‘%1$s’ worden van dit apparaat verwijderd. Je voortgang op de server blijft behouden.</string>
-    <string name="spoken_search_books">Boeken</string>
+    <string name="spoken_abs_remove_message">Luisterboeken van ‘%1$s’ worden van dit apparaat verwijderd. Je voortgang op de server blijft behouden.</string>
+    <string name="spoken_search_books">Luisterboeken</string>
     <string name="spoken_search_episodes">Podcastafleveringen</string>
     <string name="spoken_search_feeds">Podcasts</string>
     <string name="spoken_search_authors">Auteurs</string>
@@ -882,9 +882,9 @@
     <string name="book_download_progress">%1$s van %2$s gedownload</string>
     <string name="book_download_progress_unknown">%1$s gedownload</string>
     <string name="book_download_delete_title">Download verwijderen?</string>
-    <string name="book_download_delete_message">Hiermee komt %1$s vrij. Het boek blijft in je bibliotheek en kan nog steeds worden gestreamd.</string>
-    <string name="book_download_delete_message_expired">Dit maakt %1$s vrij. ARD Sounds biedt dit boek niet meer aan: zonder de download kan het niet meer worden afgespeeld.</string>
-    <string name="book_download_delete_message_partly_gone">Dit maakt %1$s vrij. Delen van dit boek zijn niet meer beschikbaar bij de bron: zonder de download kunnen ze niet meer worden afgespeeld.</string>
+    <string name="book_download_delete_message">Hiermee komt %1$s vrij. Het luisterboek blijft in je bibliotheek en kan nog steeds worden gestreamd.</string>
+    <string name="book_download_delete_message_expired">Dit maakt %1$s vrij. ARD Sounds biedt dit luisterboek niet meer aan: zonder de download kan het niet meer worden afgespeeld.</string>
+    <string name="book_download_delete_message_partly_gone">Dit maakt %1$s vrij. Delen van dit luisterboek zijn niet meer beschikbaar bij de bron: zonder de download kunnen ze niet meer worden afgespeeld.</string>
     <string name="book_download_delete_confirm">Verwijderen</string>
     <string name="book_download_failed">Download mislukt</string>
     <string name="download_failed_because">Downloaden mislukt: %1$s</string>
@@ -900,17 +900,17 @@
         <item quantity="other">Deels gedownload: %1$d van %2$d bestanden</item>
     </plurals>
     <string name="downloads_section_music">Muziek</string>
-    <string name="downloads_section_books">Boeken</string>
+    <string name="downloads_section_books">Luisterboeken</string>
     <string name="downloads_section_podcasts">Podcasts</string>
     <string name="downloads_remove_category">Alle downloads in deze categorie verwijderen</string>
     <string name="downloads_remove_music_title">Alle muziekdownloads verwijderen?</string>
-    <string name="downloads_remove_books_title">Alle boekdownloads verwijderen?</string>
+    <string name="downloads_remove_books_title">Alle luisterboekdownloads verwijderen?</string>
     <string name="downloads_remove_podcasts_title">Alle podcastdownloads verwijderen?</string>
     <string name="downloads_remove_category_text">De gedownloade bestanden worden van dit apparaat verwijderd. De bibliotheek blijft behouden en alles kan nog steeds worden gestreamd. Automatische downloads slaan ze over tot je ze zelf weer downloadt.</string>
     <string name="downloads_remove_books_text_lost">De gedownloade bestanden worden van dit apparaat verwijderd. De bibliotheek blijft behouden. Automatische downloads slaan ze over tot je ze zelf weer downloadt.</string>
     <plurals name="downloads_lost_books">
-        <item quantity="one">%1$d boek is niet meer volledig beschikbaar bij de bron: zonder de download kan het niet meer helemaal worden afgespeeld.</item>
-        <item quantity="other">%1$d boeken zijn niet meer volledig beschikbaar bij de bron: zonder de download kunnen ze niet meer helemaal worden afgespeeld.</item>
+        <item quantity="one">%1$d luisterboek is niet meer volledig beschikbaar bij de bron: zonder de download kan het niet meer helemaal worden afgespeeld.</item>
+        <item quantity="other">%1$d luisterboeken zijn niet meer volledig beschikbaar bij de bron: zonder de download kunnen ze niet meer helemaal worden afgespeeld.</item>
     </plurals>
     <string name="podcast_downloads_delete_title">Downloads van ‘%1$s’ verwijderen?</string>
     <string name="podcast_downloads_delete_message">Hiermee komt %1$s vrij. De afleveringen blijven in de lijst en kunnen nog steeds worden gestreamd.</string>
@@ -941,7 +941,7 @@
     <string name="book_remaining">Nog %1$s</string>
     <string name="sort_author">Auteur</string>
     <string name="sort_duration">Lengte</string>
-    <string name="sort_book_count">Meeste boeken</string>
+    <string name="sort_book_count">Meeste luisterboeken</string>
     <string name="episode_filter_all">Alle</string>
     <string name="episode_filter_unheard">Onbeluisterd</string>
     <string name="episode_filter_started">Gestart</string>
@@ -975,11 +975,11 @@
     <string name="queue_clear_title">Wachtrij wissen?</string>
     <string name="podcast_queue_clear_message">Alle afleveringen verdwijnen uit Verder luisteren; de geladen aflevering blijft. Posities blijven behouden en nieuwe afleveringen verschijnen weer zoals gewoonlijk. Beluisterde afleveringen verdwijnen vanzelf uit de wachtrij.</string>
     <string name="music_queue_clear_message">Alle nummers verdwijnen uit de wachtrij, behalve het nummer dat nu speelt.</string>
-    <string name="book_queue_clear_message">Alle boeken verdwijnen uit Verder luisteren (bij Audiobookshelf ook op alle apparaten); het geladen boek blijft. Posities blijven behouden en een boek komt terug zodra het weer wordt afgespeeld.</string>
-    <string name="book_queue_empty">Er is geen boek gestart.</string>
+    <string name="book_queue_clear_message">Alle luisterboeken verdwijnen uit Verder luisteren (bij Audiobookshelf ook op alle apparaten); het geladen luisterboek blijft. Posities blijven behouden en een luisterboek komt terug zodra het weer wordt afgespeeld.</string>
+    <string name="book_queue_empty">Er is geen luisterboek gestart.</string>
     <plurals name="book_queue_summary">
-        <item quantity="one">%1$d boek · nog %2$s</item>
-        <item quantity="other">%1$d boeken · nog %2$s</item>
+        <item quantity="one">%1$d luisterboek · nog %2$s</item>
+        <item quantity="other">%1$d luisterboeken · nog %2$s</item>
     </plurals>
     <string name="book_hide_from_continue">Verwijderen uit Verder luisteren</string>
     <string name="book_series_volume">%1$s · Boek %2$s</string>
@@ -1000,7 +1000,7 @@
     <string name="book_library">Bibliotheek</string>
     <string name="book_library_all">Alle bibliotheken</string>
     <string name="settings_book_buttons">Knoppen in melding en auto</string>
-    <string name="settings_book_buttons_summary">Android toont maar drie knoppen in de compacte melding en in Android Auto. Bij boeken zonder hoofdstukken wordt altijd gespoeld.</string>
+    <string name="settings_book_buttons_summary">Android toont maar drie knoppen in de compacte melding en in Android Auto. Bij luisterboeken zonder hoofdstukken wordt altijd gespoeld.</string>
     <string name="settings_book_buttons_seek">Spoelen (−%1$s / +%2$s)</string>
     <string name="settings_book_buttons_chapters">Vorig en volgend hoofdstuk</string>
     <string name="spoken_abs_libraries">Bibliotheken</string>
@@ -1127,16 +1127,16 @@
     <string name="settings_podcast_auto_play_next_summary">Als een aflevering eindigt, start de volgende in Verder luisteren.</string>
     <string name="settings_podcast_mobile">Ook mobiele data gebruiken</string>
     <string name="settings_podcast_mobile_summary">Uit: automatisch vernieuwen en afleveringen downloaden alleen via wifi. Handmatig vernieuwen gebruikt ook mobiele data.</string>
-    <string name="book_download_waiting_wifi">Wacht op wifi. Je kunt mobiele data toestaan in Instellingen → Boeken.</string>
+    <string name="book_download_waiting_wifi">Wacht op wifi. Je kunt mobiele data toestaan in Instellingen → Luisterboeken.</string>
     <string name="settings_book_mobile">Ook mobiele data gebruiken</string>
-    <string name="settings_book_mobile_summary">Uit: boeken worden alleen via wifi gedownload.</string>
-    <string name="settings_book_auto_started">Gestarte boeken automatisch downloaden</string>
-    <string name="settings_book_auto_started_summary">De eerste twee boeken in Verder luisteren, alleen via wifi.</string>
-    <string name="settings_book_auto_next">Volgend boek in een serie downloaden</string>
-    <string name="settings_book_auto_next_summary" formatted="false">Zodra een boek voor 80% is beluisterd, het volgende uit de serie, alleen via wifi.</string>
-    <string name="settings_book_load_expiring">Verlopende ARD Sounds-boeken downloaden</string>
-    <string name="settings_book_load_expiring_summary">Boeken in je bibliotheek die ARD Sounds binnen een week offline haalt, alleen via wifi. Anders verdwijnen ze.</string>
-    <string name="settings_book_delete_finished">Downloads van uitgeluisterde boeken verwijderen</string>
+    <string name="settings_book_mobile_summary">Uit: luisterboeken worden alleen via wifi gedownload.</string>
+    <string name="settings_book_auto_started">Gestarte luisterboeken automatisch downloaden</string>
+    <string name="settings_book_auto_started_summary">De eerste twee luisterboeken in Verder luisteren, alleen via wifi.</string>
+    <string name="settings_book_auto_next">Volgend luisterboek in een serie downloaden</string>
+    <string name="settings_book_auto_next_summary" formatted="false">Zodra een luisterboek voor 80% is beluisterd, het volgende uit de serie, alleen via wifi.</string>
+    <string name="settings_book_load_expiring">Verlopende ARD Sounds-luisterboeken downloaden</string>
+    <string name="settings_book_load_expiring_summary">Luisterboeken in je bibliotheek die ARD Sounds binnen een week offline haalt, alleen via wifi. Anders verdwijnen ze.</string>
+    <string name="settings_book_delete_finished">Downloads van uitgeluisterde luisterboeken verwijderen</string>
     <string name="settings_podcast_auto_new">Automatische downloads voor nieuwe abonnementen</string>
     <string name="settings_podcast_auto_new_summary">Standaard voor podcasts waarop je je vanaf nu abonneert. Bestaande abonnementen houden hun eigen instelling.</string>
     <string name="settings_podcast_auto_count">Automatisch klaargezette afleveringen</string>
@@ -1167,11 +1167,11 @@
     <string name="settings_chapter_restart">Net begonnen hoofdstukken herstarten</string>
     <string name="settings_chapter_restart_summary">Als je binnen 30 seconden na het begin van een hoofdstuk bent gestopt, begint het opnieuw vanaf het begin.</string>
     <string name="settings_sleep_shake">Schudden om slaaptimer te verlengen</string>
-    <string name="settings_sleep_shake_summary">In de laatste minuut en tot twee minuten nadat is gepauzeerd. Geldt voor boeken en podcasts.</string>
+    <string name="settings_sleep_shake_summary">In de laatste minuut en tot twee minuten nadat is gepauzeerd. Geldt voor luisterboeken en podcasts.</string>
     <!-- New-content notifications: titles for several albums, podcasts or books, also the channel names -->
     <string name="new_content_music_title">Nieuwe muziek</string>
     <string name="new_content_episodes_title">Nieuwe afleveringen</string>
-    <string name="new_content_books_title">Nieuwe boeken</string>
+    <string name="new_content_books_title">Nieuwe luisterboeken</string>
     <plurals name="new_content_on_albums">
         <item quantity="one">op %1$d album</item>
         <item quantity="other">op %1$d albums</item>
@@ -1185,8 +1185,8 @@
         <item quantity="other">in %1$d podcasts</item>
     </plurals>
     <plurals name="new_content_books">
-        <item quantity="one">%1$d nieuw boek</item>
-        <item quantity="other">%1$d nieuwe boeken</item>
+        <item quantity="one">%1$d nieuw luisterboek</item>
+        <item quantity="other">%1$d nieuwe luisterboeken</item>
     </plurals>
     <!-- Feed move (concept 12.10): subscriptions that moved to a new address -->
     <plurals name="new_content_feeds_moved_title">
@@ -1199,9 +1199,9 @@
     <string name="new_content_play_next">Hierna afspelen</string>
     <string name="new_content_download">Downloaden</string>
     <string name="refresh_podcasts_started">Podcasts bijwerken…</string>
-    <string name="refresh_books_started">Boeken bijwerken…</string>
+    <string name="refresh_books_started">Luisterboeken bijwerken…</string>
     <string name="refresh_no_new_episodes">Geen nieuwe afleveringen</string>
-    <string name="refresh_no_new_books">Geen nieuwe boeken</string>
+    <string name="refresh_no_new_books">Geen nieuwe luisterboeken</string>
     <string name="refresh_failed">Bijwerken mislukt</string>
     <string name="new_at_start">Nieuw aan het begin</string>
     <string name="new_at_start_show">Tonen</string>
@@ -1293,11 +1293,11 @@
     <string name="settings_areas_hint">Uitgezette onderdelen verdwijnen uit Home, Bibliotheek, zoeken, instellingen en het horloge. Er wordt niets verwijderd. Eén onderdeel blijft altijd aan.</string>
     <string name="area_hide_music">Muziek verbergen</string>
     <string name="area_hide_podcasts">Podcasts verbergen</string>
-    <string name="area_hide_books">Boeken verbergen</string>
+    <string name="area_hide_books">Luisterboeken verbergen</string>
     <string name="home_setup_server">Muziekserver instellen</string>
     <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, muziek op dit apparaat</string>
     <string name="settings_area_podcasts_summary">RSS-feeds, podcasts op dit apparaat</string>
-    <string name="settings_area_books_summary">Audiobookshelf, boeken op dit apparaat</string>
+    <string name="settings_area_books_summary">Audiobookshelf, luisterboeken op dit apparaat</string>
 
     <!-- Setup wizard (concept 15) -->
     <string name="setup_step">Stap %1$d van %2$d</string>
@@ -1312,16 +1312,16 @@
     <string name="setup_areas_text">Kies de onderdelen die EarLoft toont. De volgende stappen gaan alleen hierover.</string>
     <string name="setup_music_text">Voeg je muziekserver toe, gebruik de muziek op dit apparaat, of allebei. Nummers die in meerdere bronnen staan, verschijnen maar één keer.</string>
     <string name="setup_podcasts_text">Abonneer je op podcasts door een gids te doorzoeken of het feedadres in te voeren. Schakel de gidsen in die je wilt doorzoeken.</string>
-    <string name="setup_books_text">Verbind je Audiobookshelf-server of gebruik de boeken in de map ‘Audiobooks’ op dit apparaat.</string>
+    <string name="setup_books_text">Verbind je Audiobookshelf-server of gebruik de luisterboeken in de map ‘Audiobooks’ op dit apparaat.</string>
     <string name="setup_section_servers">Servers</string>
     <string name="setup_section_subscriptions">Abonnementen</string>
     <string name="setup_section_device">Op dit apparaat</string>
     <string name="setup_notifications_title">Meldingen</string>
-    <string name="setup_notifications_text">EarLoft laat je weten wanneer er nieuwe muziek, afleveringen en boeken zijn en toont de voortgang van downloads. De melding voor wat er wordt afgespeeld, verschijnt ook zonder dit recht.</string>
+    <string name="setup_notifications_text">EarLoft laat je weten wanneer er nieuwe muziek, afleveringen en luisterboeken zijn en toont de voortgang van downloads. De melding voor wat er wordt afgespeeld, verschijnt ook zonder dit recht.</string>
     <string name="setup_notifications_allow">Meldingen toestaan</string>
     <string name="setup_notifications_granted">Meldingen zijn toegestaan</string>
-    <string name="setup_watch_text">Wil je iets meenemen op het horloge, tik dan op het horlogesymbool bij een album, een playlist, je favorieten, een aflevering of een boek. Het horloge downloadt het en speelt het af zonder de telefoon.</string>
-    <string name="setup_watch_missing_text">Er is een Wear OS-horloge verbonden. Installeer EarLoft daar ook op om muziek, podcasts en boeken mee te nemen zonder je telefoon.</string>
+    <string name="setup_watch_text">Wil je iets meenemen op het horloge, tik dan op het horlogesymbool bij een album, een playlist, je favorieten, een aflevering of een luisterboek. Het horloge downloadt het en speelt het af zonder de telefoon.</string>
+    <string name="setup_watch_missing_text">Er is een Wear OS-horloge verbonden. Installeer EarLoft daar ook op om muziek, podcasts en luisterboeken mee te nemen zonder je telefoon.</string>
     <string name="setup_watch_hint">Meer onder Instellingen → Horloge: opslaglimiet en wat er op het horloge staat.</string>
     <string name="setup_design_text">Kies hoe EarLoft eruitziet. Je ziet de wijziging meteen.</string>
     <string name="setup_section_colors">Kleuren</string>
@@ -1356,25 +1356,25 @@
     </plurals>
     <string name="setup_backup_summary">Heb je al een EarLoft-back-up? Servers, abonnementen, voortgang en instellingen zijn meteen terug; wachtwoorden voer je daarna opnieuw in.</string>
     <!-- Audiobooks and radio plays from ARD Sounds (books_improvements M9) -->
-    <string name="settings_ard_sounds_books_summary">Luisterboeken en hoorspelen van de Duitse publieke omroepen: bladeren, afspelen, downloaden. Gebruikt een niet-officiële interface die kan ophouden met werken; zoektermen en de boeken in je bibliotheek worden naar de ARD gestuurd.</string>
+    <string name="settings_ard_sounds_books_summary">Luisterboeken en hoorspelen van de Duitse publieke omroepen: bladeren, afspelen, downloaden. Gebruikt een niet-officiële interface die kan ophouden met werken; zoektermen en de luisterboeken in je bibliotheek worden naar de ARD gestuurd.</string>
     <string name="ard_books_open">Luisterboeken van ARD Sounds</string>
     <string name="ard_books_search_label">Titels zoeken in ARD Sounds</string>
     <string name="ard_books_results">Resultaten</string>
     <string name="ard_books_category_audiobook">Luisterboeken</string>
     <string name="ard_books_category_radio_play">Hoorspelen</string>
-    <string name="ard_books_none">Geen boeken in dit programma.</string>
+    <string name="ard_books_none">Geen luisterboeken in dit programma.</string>
     <string name="ard_books_loading">Laden van ARD Sounds…</string>
     <string name="ard_books_failed">ARD Sounds kan niet worden bereikt.</string>
-    <string name="ard_books_gone">ARD Sounds biedt dit boek niet meer aan.</string>
+    <string name="ard_books_gone">ARD Sounds biedt dit luisterboek niet meer aan.</string>
     <string name="ard_books_add">Toevoegen aan bibliotheek</string>
-    <string name="ard_books_add_failed">Kan het boek niet toevoegen: ARD Sounds is niet bereikbaar.</string>
+    <string name="ard_books_add_failed">Kan het luisterboek niet toevoegen: ARD Sounds is niet bereikbaar.</string>
     <string name="ard_books_subscribe">Abonneren</string>
     <string name="ard_books_my_series">Mijn series</string>
     <string name="ard_books_unsubscribe">Abonnement opzeggen</string>
-    <string name="ard_books_unsubscribe_confirm">Geen nieuwe boeken van ‘%1$s’ meer ontvangen? Boeken die al in je bibliotheek staan, blijven.</string>
+    <string name="ard_books_unsubscribe_confirm">Geen nieuwe luisterboeken van ‘%1$s’ meer ontvangen? Luisterboeken die al in je bibliotheek staan, blijven.</string>
     <string name="ard_books_subscribed">Geabonneerd</string>
-    <string name="ard_books_subscribe_done">Nieuwe boeken van ‘%1$s’ worden aan je bibliotheek toegevoegd.</string>
-    <string name="ard_books_unsubscribe_done">Abonnement opgezegd. Boeken die al in je bibliotheek staan, blijven.</string>
+    <string name="ard_books_subscribe_done">Nieuwe luisterboeken van ‘%1$s’ worden aan je bibliotheek toegevoegd.</string>
+    <string name="ard_books_unsubscribe_done">Abonnement opgezegd. Luisterboeken die al in je bibliotheek staan, blijven.</string>
     <string name="ard_books_subscribe_failed">Kan niet abonneren: ARD Sounds is niet bereikbaar.</string>
     <string name="ard_books_in_library">In je bibliotheek</string>
     <string name="ard_books_read_by">voorgelezen door %1$s</string>
@@ -1385,7 +1385,7 @@
     <string name="ard_books_expired_downloaded">Niet meer in ARD Sounds · gedownload, blijft afspeelbaar</string>
     <string name="ard_books_remove">Verwijderen uit bibliotheek</string>
     <string name="ard_books_remove_title">‘%1$s’ verwijderen?</string>
-    <string name="ard_books_remove_message">Voortgang, bladwijzers en downloads van dit boek worden verwijderd. De luistertijd blijft in de statistieken.</string>
+    <string name="ard_books_remove_message">Voortgang, bladwijzers en downloads van dit luisterboek worden verwijderd. De luistertijd blijft in de statistieken.</string>
     <plurals name="ard_books_parts">
         <item quantity="one">%d deel</item>
         <item quantity="other">%d delen</item>
@@ -1397,26 +1397,26 @@
     <!-- Uploading a book from ARD Sounds to Audiobookshelf (books_improvements M9) -->
     <string name="ard_upload_open">Uploaden naar Audiobookshelf</string>
     <string name="ard_upload_title">Uploaden naar Audiobookshelf</string>
-    <string name="ard_upload_message">‘%1$s’ wordt geüpload met cover, beschrijving en verteller. Het vervangt daarna dit boek van ARD Sounds: voortgang, bladwijzers en snelheid gaan mee, de gedownloade bestanden hier worden verwijderd.</string>
+    <string name="ard_upload_message">‘%1$s’ wordt geüpload met cover, beschrijving en verteller. Het vervangt daarna dit luisterboek van ARD Sounds: voortgang, bladwijzers en snelheid gaan mee, de gedownloade bestanden hier worden verwijderd.</string>
     <string name="ard_upload_size">Grootte: %1$s</string>
     <string name="ard_upload_target">Server ‘%1$s’, bibliotheek ‘%2$s’</string>
     <string name="ard_upload_choose">Kies waar je wilt uploaden:</string>
-    <string name="ard_upload_hint">Als het boek nog niet is gedownload, wordt het eerst gedownload.</string>
+    <string name="ard_upload_hint">Als het luisterboek nog niet is gedownload, wordt het eerst gedownload.</string>
     <plurals name="ard_upload_missing_parts">
         <item quantity="one">%1$d deel is niet meer beschikbaar in ARD Sounds en is nooit gedownload: het ontbreekt op de server.</item>
         <item quantity="other">%1$d delen zijn niet meer beschikbaar in ARD Sounds en zijn nooit gedownload: ze ontbreken op de server.</item>
     </plurals>
     <string name="ard_upload_action">Uploaden</string>
-    <string name="ard_upload_downloading">Boek eerst downloaden…</string>
+    <string name="ard_upload_downloading">Luisterboek eerst downloaden…</string>
     <string name="ard_upload_uploading">Uploaden… %1$s van %2$s</string>
     <string name="ard_upload_no_target">Geen van je Audiobookshelf-accounts mag uploaden. Vraag de beheerder om het recht ‘Upload’.</string>
     <string name="ard_upload_waiting_wifi">De download wacht op wifi. Probeer het opnieuw zodra die klaar is.</string>
-    <string name="ard_upload_download_failed">Het boek kan niet volledig worden gedownload.</string>
-    <string name="ard_upload_exists">Dit boek staat al op de server (de map auteur/titel bestaat al).</string>
+    <string name="ard_upload_download_failed">Het luisterboek kan niet volledig worden gedownload.</string>
+    <string name="ard_upload_exists">Dit luisterboek staat al op de server (de map auteur/titel bestaat al).</string>
     <string name="ard_upload_no_permission">De server heeft de upload geweigerd. Controleer het recht ‘Upload’ van je account.</string>
-    <string name="ard_upload_server_error">De server kan het boek niet opslaan (HTTP 500). Meestal kan Audiobookshelf niet schrijven naar de bibliotheekmap: controleer of de server erin mag schrijven.</string>
+    <string name="ard_upload_server_error">De server kan het luisterboek niet opslaan (HTTP 500). Meestal kan Audiobookshelf niet schrijven naar de bibliotheekmap: controleer of de server erin mag schrijven.</string>
     <string name="ard_upload_failed">Het uploaden is mislukt. Probeer het later opnieuw.</string>
-    <string name="ard_upload_not_yet">Geüpload. De server heeft het boek nog niet gescand. Zodra een latere synchronisatie het daar vindt, neemt het voortgang, snelheid en bladwijzers over. Deze kopie van ARD Sounds blijft.</string>
+    <string name="ard_upload_not_yet">Geüpload. De server heeft het luisterboek nog niet gescand. Zodra een latere synchronisatie het daar vindt, neemt het voortgang, snelheid en bladwijzers over. Deze kopie van ARD Sounds blijft.</string>
     <string name="ard_upload_kept_playing">Geüpload. Deze kopie van ARD Sounds wordt nu afgespeeld en blijft; verwijder haar later met ‘Verwijderen uit bibliotheek’.</string>
     <string name="ard_upload_done">Geüpload naar Audiobookshelf</string>
     <string name="action_ok">OK</string>
@@ -1467,7 +1467,7 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synchronisatie tussen apparaten</string>
     <string name="settings_device_sync_summary">Via Google Drive of een gpodder- of Nextcloud-server</string>
-    <string name="device_sync_intro">Houdt je abonnementen en luistervoortgang gelijk op je apparaten. Er verlaat niets dit apparaat totdat je hieronder iets inschakelt. De wachtwoorden van je muziek- en boekenservers komen nooit in Google Drive of op een gpodder-server terecht.</string>
+    <string name="device_sync_intro">Houdt je abonnementen en luistervoortgang gelijk op je apparaten. Er verlaat niets dit apparaat totdat je hieronder iets inschakelt. De wachtwoorden van je muziek- en luisterboekenservers komen nooit in Google Drive of op een gpodder-server terecht.</string>
     <string name="device_sync_connect">Server verbinden</string>
     <string name="device_sync_connect_summary">gpodder.net, je eigen gpodder-server of Nextcloud</string>
     <string name="device_sync_kind_gpodder">Eigen gpodder-server (bijv. oPodSync)</string>

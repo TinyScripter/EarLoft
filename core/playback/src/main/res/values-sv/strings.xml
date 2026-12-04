@@ -10,20 +10,20 @@
     <string name="browse_recent">Senaste</string>
     <string name="area_music">Musik</string>
     <string name="area_podcasts">Poddar</string>
-    <string name="area_books">Böcker</string>
+    <string name="area_books">Ljudböcker</string>
     <string name="continue_listening">Fortsätt lyssna</string>
     <string name="new_episodes">Nya avsnitt</string>
     <string name="subscriptions">Prenumerationer</string>
     <string name="downloaded">Nedladdat</string>
     <string name="episodes">Avsnitt</string>
     <string name="recently_added">Senast tillagda</string>
-    <string name="all_books">Alla böcker</string>
+    <string name="all_books">Alla ljudböcker</string>
     <string name="authors">Författare</string>
     <string name="series">Serier</string>
     <string name="area_disabled">Det här området är avstängt i inställningarna</string>
     <plurals name="book_count">
-        <item quantity="one">%d bok</item>
-        <item quantity="other">%d böcker</item>
+        <item quantity="one">%d ljudbok</item>
+        <item quantity="other">%d ljudböcker</item>
     </plurals>
     <string name="song_unavailable">Låten är inte tillgänglig: servern går inte att nå och låten är inte nedladdad</string>
     <string name="favorite_add">Lägg till i favoriter</string>

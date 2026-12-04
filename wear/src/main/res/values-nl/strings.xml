@@ -23,7 +23,7 @@
     <!-- Lists -->
     <string name="list_music">Muziek</string>
     <string name="list_podcasts">Podcasts</string>
-    <string name="list_books">Boeken</string>
+    <string name="list_books">Luisterboeken</string>
     <string name="list_queue">Wachtrij</string>
     <string name="list_albums">Albums</string>
     <string name="list_artists">Artiesten</string>
@@ -38,7 +38,7 @@
     <string name="removal_held_confirm">Alles verwijderen wat de telefoon van dit horloge heeft verwijderd? Dit kan niet ongedaan worden gemaakt.</string>
     <string name="list_empty_phone">Niets op de telefoon</string>
     <string name="list_podcasts_empty_watch">Geen afleveringen op het horloge</string>
-    <string name="list_books_empty_watch">Geen boeken op het horloge</string>
+    <string name="list_books_empty_watch">Geen luisterboeken op het horloge</string>
     <string name="list_load_failed">Kan niet worden geladen</string>
     <string name="play_failed">Kon niet worden afgespeeld</string>
 
@@ -159,13 +159,13 @@
     <string name="storage_allow_network">Thuisnetwerk toestaan</string>
     <string name="storage_last_error">Laatste fout: %s</string>
     <string name="storage_clear_all">Alles verwijderen</string>
-    <string name="storage_clear_confirm">Alle muziek, podcasts en boeken van het horloge verwijderen? De selectie op de telefoon wordt gewist.</string>
+    <string name="storage_clear_confirm">Alle muziek, podcasts en luisterboeken van het horloge verwijderen? De selectie op de telefoon wordt gewist.</string>
     <string name="storage_clear_music">Muziek verwijderen</string>
     <string name="storage_clear_music_confirm">Alle muziek van het horloge verwijderen? De selectie op de telefoon wordt opgeheven.</string>
     <string name="storage_clear_podcasts">Podcasts verwijderen</string>
     <string name="storage_clear_podcasts_confirm">Alle afleveringen van het horloge verwijderen? De selectie op de telefoon wordt opgeheven.</string>
-    <string name="storage_clear_books">Boeken verwijderen</string>
-    <string name="storage_clear_books_confirm">Alle boeken van het horloge verwijderen? De selectie op de telefoon wordt opgeheven.</string>
+    <string name="storage_clear_books">Luisterboeken verwijderen</string>
+    <string name="storage_clear_books_confirm">Alle luisterboeken van het horloge verwijderen? De selectie op de telefoon wordt opgeheven.</string>
     <string name="storage_clear_no_phone">Telefoon niet verbonden – niets verwijderd.</string>
     <string name="storage_clear_held">Beantwoord eerst de vraag op het startscherm – niets verwijderd.</string>
     <string name="storage_remove_title">‘%1$s’ verwijderen?</string>

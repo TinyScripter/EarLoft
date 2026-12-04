@@ -10,21 +10,21 @@
     <string name="browse_recent">Recientes</string>
     <string name="area_music">Música</string>
     <string name="area_podcasts">Podcasts</string>
-    <string name="area_books">Libros</string>
+    <string name="area_books">Audiolibros</string>
     <string name="continue_listening">Seguir escuchando</string>
     <string name="new_episodes">Episodios nuevos</string>
     <string name="subscriptions">Suscripciones</string>
     <string name="downloaded">Descargados</string>
     <string name="episodes">Episodios</string>
     <string name="recently_added">Añadidos recientemente</string>
-    <string name="all_books">Todos los libros</string>
+    <string name="all_books">Todos los audiolibros</string>
     <string name="authors">Autores</string>
     <string name="series">Series</string>
     <string name="area_disabled">Esta sección está desactivada en los ajustes</string>
     <plurals name="book_count">
-        <item quantity="one">%d libro</item>
-        <item quantity="many">%d libros</item>
-        <item quantity="other">%d libros</item>
+        <item quantity="one">%d audiolibro</item>
+        <item quantity="many">%d audiolibros</item>
+        <item quantity="other">%d audiolibros</item>
     </plurals>
     <string name="song_unavailable">Canción no disponible: no se puede acceder al servidor y no está descargada</string>
     <string name="favorite_add">Añadir a favoritos</string>

@@ -1,5 +1,9 @@
 package de.kleinabersmart.earloft.ui
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.material3.LocalTextStyle
 import kotlin.math.roundToInt
 import de.kleinabersmart.earloft.ui.components.LocalLibraryLinks
 import de.kleinabersmart.earloft.ui.components.LibraryLinks
@@ -758,7 +762,14 @@ fun EarLoftApp(
                             }
                         },
                         icon = { Icon(painterResource(destination.icon), contentDescription = null) },
-                        label = { Text(stringResource(destination.label)) },
+                        // With large font a label that doesn't fit is hyphenated (as in the area switcher), not cut mid-word.
+                        label = {
+                            Text(
+                                stringResource(destination.label),
+                                style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Heading),
+                                textAlign = TextAlign.Center,
+                            )
+                        },
                         navigationSuiteType = navigationSuiteType,
                     )
                 }

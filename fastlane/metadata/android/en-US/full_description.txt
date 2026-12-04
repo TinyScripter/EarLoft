@@ -1,4 +1,4 @@
-EarLoft is an audio player for your own collection: music, podcasts and books. It plays the files on your phone together with your self-hosted music server (Navidrome, Jellyfin or Emby) and your Audiobookshelf server in one app – on your phone, on your Wear OS watch and in Android Auto. Podcasts come straight from their RSS feeds. No streaming subscription, no account with a third party.
+EarLoft is an audio player for your own collection: music, podcasts and audiobooks. It plays the files on your phone together with your self-hosted music server (Navidrome, Jellyfin or Emby) and your Audiobookshelf server in one app – on your phone, on your Wear OS watch and in Android Auto. Podcasts come straight from their RSS feeds. No streaming subscription, no account with a third party.
 
 <b>Music</b>
 • One library from local files and your servers, without duplicates
@@ -18,12 +18,12 @@ EarLoft is an audio player for your own collection: music, podcasts and books. I
 • Your Audiobookshelf libraries and the audiobooks on your phone
 • Progress and bookmarks sync both ways, also after listening offline
 • Chapters and adjustable jumps
-• Automatic download of the next book in a series
+• Automatic download of the next audiobook in a series
 
 <b>Everywhere</b>
 • Download everything for offline listening
 • Sleep timer – for podcasts and audiobooks, shaking your phone extends the sleep timer
-• Wear OS app: music, podcasts and books on your watch without your phone, with Bluetooth headphones
+• Wear OS app: music, podcasts and audiobooks on your watch without your phone, with Bluetooth headphones
 • Android Auto, Chromecast and home screen widgets
 • Material You design, light and dark, in 14 languages
 

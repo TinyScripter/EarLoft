@@ -94,11 +94,11 @@
     <string name="search_hint">Sanger, album, artister</string>
     <string name="search_hint_all">Søk overalt</string>
     <string name="search_hint_podcasts">Episoder, abonnementer</string>
-    <string name="search_hint_books">Bøker, serier, forfattere</string>
+    <string name="search_hint_books">Lydbøker, serier, forfattere</string>
     <string name="search_no_results">Fant ingenting for «%1$s».</string>
     <string name="search_in_music">Søk i musikk</string>
     <string name="search_in_podcasts">Søk i podkaster</string>
-    <string name="search_in_books">Søk i bøker</string>
+    <string name="search_in_books">Søk i lydbøker</string>
 
     <!-- Player -->
     <string name="player_queue">Kø</string>
@@ -142,7 +142,7 @@
     <string name="sleep_timer_episode_end">Slutten av episoden</string>
     <string name="sleep_timer_until_chapter_end">Pause ved slutten av kapittelet: %1$s</string>
     <string name="sleep_timer_until_episode_end">Pause ved slutten av episoden: %1$s</string>
-    <string name="sleep_timer_until_book_end">Pause ved slutten av boken: %1$s</string>
+    <string name="sleep_timer_until_book_end">Pause ved slutten av lydboken: %1$s</string>
 
     <!-- Chromecast -->
     <string name="cast_playing_on">Spilles på %1$s</string>
@@ -178,11 +178,11 @@
     <string name="settings_general_summary">Nedlastinger, utseende, sikkerhetskopi, områder</string>
     <string name="settings_music">Musikk</string>
     <string name="settings_music_summary_local">%1$s · lokal musikk</string>
-    <string name="settings_books_on_device">bøker på enheten</string>
+    <string name="settings_books_on_device">lydbøker på enheten</string>
     <string name="summary_joined">%1$s · %2$s</string>
     <string name="new_content_text">%1$s %2$s</string>
     <string name="action_for_item">%1$s: %2$s</string>
-    <string name="settings_audiobooks">Bøker</string>
+    <string name="settings_audiobooks">Lydbøker</string>
     <string name="settings_about_summary">Versjon, lisenser, personvern</string>
     <plurals name="settings_server_count">
         <item quantity="one">%d server</item>
@@ -197,7 +197,7 @@
     <string name="settings_section_resume">Fortsettelse</string>
     <string name="settings_section_appearance">Utseende</string>
     <string name="settings_refresh_music">Synkroniser musikk nå</string>
-    <string name="settings_refresh_audiobooks">Synkroniser bøker nå</string>
+    <string name="settings_refresh_audiobooks">Synkroniser lydbøker nå</string>
     <string name="settings_refresh_podcasts">Oppdater podkaster nå</string>
     <string name="settings_section_opml">Import og eksport</string>
     <string name="settings_opml_title">EarLoft-abonnementer</string>
@@ -259,7 +259,7 @@
     <string name="settings_artist_images">Last ned artistbilder</string>
     <string name="settings_artist_images_summary">Søker etter bilder på Deezer. Artistnavn sendes til Deezer for dette.</string>
     <string name="settings_author_images">Last ned manglende forfatterbilder</string>
-    <string name="settings_author_images_summary">Brukes for forfattere i bokbiblioteket når Audiobookshelf ikke har noe bilde. Søker på Audnexus; forfatterens navn sendes for dette.</string>
+    <string name="settings_author_images_summary">Brukes for forfattere i lydbokbiblioteket når Audiobookshelf ikke har noe bilde. Søker på Audnexus; forfatterens navn sendes for dette.</string>
     <string name="settings_album_covers">Last ned manglende albumomslag</string>
     <string name="settings_album_covers_summary">Søker etter omslag på MusicBrainz og i Cover Art Archive. Albumtittel og artist sendes for dette.</string>
     <string name="settings_online_lyrics">Søk etter sangtekster på nettet</string>
@@ -268,9 +268,9 @@
     <string name="settings_mini_player_lyrics_summary">Mens en sang spilles, viser minispilleren den gjeldende linjen i en synkronisert sangtekst i stedet for artisten. Sangtekster fra LRCLIB først når spilleren har lastet dem.</string>
     <string name="settings_local_media">Bruk musikk på denne enheten</string>
     <string name="settings_local_media_summary">Av: Biblioteket viser bare musikk fra servere.</string>
-    <string name="settings_local_books">Bruk bøker på denne enheten</string>
-    <string name="settings_local_books_summary">Fra mappen «Audiobooks»: m4b- og MP3-filer med kapitlene sine, og mapper med MP3-filer (ett kapittel per fil). Av: Bøkene forsvinner sammen med fremdriften.</string>
-    <string name="settings_local_books_folder">Omslag og tekster fra bokmapper</string>
+    <string name="settings_local_books">Bruk lydbøker på denne enheten</string>
+    <string name="settings_local_books_summary">Fra mappen «Audiobooks»: m4b- og MP3-filer med kapitlene sine, og mapper med MP3-filer (ett kapittel per fil). Av: Lydbøkene forsvinner sammen med fremdriften.</string>
+    <string name="settings_local_books_folder">Omslag og tekster fra lydbokmapper</string>
     <string name="settings_local_books_folder_summary">Gir tilgang til å lese mappen «Audiobooks»: cover.jpg, desc.txt (beskrivelse), reader.txt (oppleser) og metadata.opf ved siden av lydfilene. Uten dette teller bare tagger og mappenavn (Forfatter/Serie/1 – Tittel).</string>
     <string name="settings_local_books_folder_wrong">Velg mappen «Audiobooks».</string>
     <string name="settings_local_podcasts">Bruk podkaster på denne enheten</string>
@@ -282,7 +282,7 @@
     <string name="server_form_auto_download_summary">Hvert spor på denne serveren lastes ned til enheten, også nye spor som legges til. Krever mye lagringsplass. Nedlastinger du fjerner selv, forblir fjernet til du laster dem ned igjen.</string>
     <string name="about_title">Om appen</string>
     <string name="about_version">Versjon %1$s</string>
-    <string name="about_text">EarLoft er en spiller for din egen samling: musikk, podkaster og bøker, fra denne enheten og fra nettverket, hver samlet i ett felles bibliotek. Musikk kommer også fra Navidrome-, Subsonic-, Jellyfin- eller Emby-serverne dine, podkaster fra hvilken som helst feed og bøker fra Audiobookshelf-serveren din. Alt kan lastes ned for lytting uten nett, fremdriften i bøker synkroniseres med serveren din, og musikk, podkaster og bøker kan også spilles av på Wear OS-klokken din.</string>
+    <string name="about_text">EarLoft er en spiller for din egen samling: musikk, podkaster og lydbøker, fra denne enheten og fra nettverket, hver samlet i ett felles bibliotek. Musikk kommer også fra Navidrome-, Subsonic-, Jellyfin- eller Emby-serverne dine, podkaster fra hvilken som helst feed og lydbøker fra Audiobookshelf-serveren din. Alt kan lastes ned for lytting uten nett, fremdriften i lydbøker synkroniseres med serveren din, og musikk, podkaster og lydbøker kan også spilles av på Wear OS-klokken din.</string>
     <string name="about_more_info">Mer informasjon og kildekoden finner du på GitHub:</string>
     <string name="about_feedback">Meld fra om feil og ønsker om nye funksjoner i saksoversikten:</string>
     <plurals name="premium_countdown">
@@ -446,7 +446,7 @@
         <item quantity="one">%1$d episode nedlastet</item>
         <item quantity="other">%1$d episoder nedlastet</item>
     </plurals>
-    <string name="downloads_empty">Ingenting er lastet ned ennå. Åpne et album eller en bok fra serveren og trykk på nedlastingspilen for å lytte uten nett.</string>
+    <string name="downloads_empty">Ingenting er lastet ned ennå. Åpne et album eller en lydbok fra serveren og trykk på nedlastingspilen for å lytte uten nett.</string>
     <string name="downloads_storage">%1$s brukt · %2$s ledig</string>
     <plurals name="downloads_pending">
         <item quantity="one">%1$d spor gjenstår</item>
@@ -480,7 +480,7 @@
     <string name="settings_auto_download_albums_apply">Bruk</string>
 
     <!-- Settings: playback -->
-    <string name="settings_downloads_summary">Administrer nedlastet musikk, episoder og bøker og sjekk lagringsplassen</string>
+    <string name="settings_downloads_summary">Administrer nedlastet musikk, episoder og lydbøker og sjekk lagringsplassen</string>
     <string name="settings_playback">Avspilling</string>
     <string name="settings_replay_gain">Utjevn volumet (ReplayGain)</string>
     <string name="replay_gain_off">Av</string>
@@ -567,12 +567,12 @@
     <string name="settings_watch_open_summary">Utvalg, kvalitet, lagringsplass</string>
     <string name="watch_settings_title">Klokke</string>
     <string name="watch_selections">På klokken</string>
-    <string name="watch_selections_empty">Ingenting er valgt ennå. Trykk på klokkeikonet på et album, en spilleliste, favorittene, en episode eller en bok.</string>
+    <string name="watch_selections_empty">Ingenting er valgt ennå. Trykk på klokkeikonet på et album, en spilleliste, favorittene, en episode eller en lydbok.</string>
     <string name="watch_selection_album">Album</string>
     <string name="watch_selection_playlist">Spilleliste</string>
     <string name="watch_selection_favorites">Favoritter</string>
     <string name="watch_selection_episode">Episode · %1$s</string>
-    <string name="watch_selection_book">Bok · %1$s</string>
+    <string name="watch_selection_book">Lydbok · %1$s</string>
     <string name="watch_downloads">Lastes inn på klokken</string>
     <string name="watch_transfer_channel">Overføringer til klokken</string>
     <string name="watch_transfer_notification">Sender filer til klokken</string>
@@ -585,7 +585,7 @@
     <string name="watch_require_charging">Last inn bare under lading</string>
     <string name="watch_require_charging_summary">Klokken laster inn via Wi-Fi mens den lades. Av: også uten lader.</string>
     <string name="watch_clear">Fjern alt fra klokken</string>
-    <string name="watch_clear_text">Utvalget tømmes, og klokken sletter den innlastede musikken, episodene og bøkene.</string>
+    <string name="watch_clear_text">Utvalget tømmes, og klokken sletter den innlastede musikken, episodene og lydbøkene.</string>
     <string name="watch_status_storage">Lagringsplass på klokken: %1$s brukt, %2$s ledig</string>
     <string name="watch_status_limit">Grense: %s</string>
     <string name="watch_status_none">Ingen melding fra klokken ennå</string>
@@ -612,11 +612,11 @@
     <!-- Spoken: books & podcasts (concept 12) -->
     <string name="spoken_mode_music">Musikk</string>
     <string name="spoken_mode_podcasts">Podkaster</string>
-    <string name="spoken_mode_books">Bøker</string>
+    <string name="spoken_mode_books">Lydbøker</string>
     <string name="spoken_tab_all">Alle</string>
     <string name="spoken_tab_series">Serier</string>
     <string name="spoken_tab_authors">Forfattere</string>
-    <string name="author_more_books">Flere bøker</string>
+    <string name="author_more_books">Flere lydbøker</string>
     <string name="text_show_more">Vis mer</string>
     <string name="text_show_less">Vis mindre</string>
     <string name="spoken_tab_stats">Statistikk</string>
@@ -633,17 +633,17 @@
     <string name="book_stats_updated">Per %1$s. Audiobookshelf teller lyttingen fra alle enhetene dine.</string>
     <string name="book_stats_stale">Serveren kan ikke nås. Sist kjente status: %1$s</string>
     <string name="book_stats_device_title">På denne enheten</string>
-    <string name="book_stats_device_empty">Telles av denne appen, uavhengig av serveren. Ingenting er telt ennå — lyttetiden din vises her så snart du spiller av en bok.</string>
+    <string name="book_stats_device_empty">Telles av denne appen, uavhengig av serveren. Ingenting er telt ennå — lyttetiden din vises her så snart du spiller av en lydbok.</string>
     <plurals name="book_stats_finished">
-        <item quantity="one">%1$d bok fullført</item>
-        <item quantity="other">%1$d bøker fullført</item>
+        <item quantity="one">%1$d lydbok fullført</item>
+        <item quantity="other">%1$d lydbøker fullført</item>
     </plurals>
     <string name="settings_book_stats_reset">Tilbakestill telt statistikk</string>
     <string name="settings_book_stats_reset_summary">Sletter lyttetiden som er telt av denne appen</string>
-    <string name="settings_book_stats_reset_message">Lyttetiden for bøker som er telt av denne appen, slettes, inkludert historikken. Statistikken på Audiobookshelf-serveren forblir uendret. Dette kan ikke angres.</string>
+    <string name="settings_book_stats_reset_message">Lyttetiden for lydbøker som er telt av denne appen, slettes, inkludert historikken. Statistikken på Audiobookshelf-serveren forblir uendret. Dette kan ikke angres.</string>
     <plurals name="book_count">
-        <item quantity="one">%d bok</item>
-        <item quantity="other">%d bøker</item>
+        <item quantity="one">%d lydbok</item>
+        <item quantity="other">%d lydbøker</item>
     </plurals>
     <string name="spoken_continue">Fortsett å lytte</string>
     <string name="spoken_recent">Nylig lagt til</string>
@@ -655,8 +655,8 @@
     <string name="recent_clear_confirm">Tøm</string>
     <string name="spoken_continue_series">Fortsett serien</string>
     <string name="spoken_no_server">Ingen Audiobookshelf-server er konfigurert ennå.</string>
-    <string name="spoken_no_books">Ingen bøker ennå.</string>
-    <string name="spoken_login_expired">Påloggingen til «%1$s» er utløpt. Logg på igjen for å se bøkene derfra.</string>
+    <string name="spoken_no_books">Ingen lydbøker ennå.</string>
+    <string name="spoken_login_expired">Påloggingen til «%1$s» er utløpt. Logg på igjen for å se lydbøkene derfra.</string>
     <string name="spoken_key_missing">«%1$s» trenger API-nøkkelen sin igjen (for eksempel etter en gjenoppretting på en annen enhet).</string>
     <string name="spoken_sign_in_again">Logg på igjen</string>
     <string name="spoken_enter_key">Skriv inn API-nøkkel</string>
@@ -669,7 +669,7 @@
     <string name="spoken_chapter_link">Åpne kapittellenken</string>
     <string name="spoken_bookmarks">Bokmerker</string>
     <string name="spoken_bookmark_add">Legg til bokmerke her</string>
-    <string name="spoken_bookmarks_empty">Ingen bokmerker ennå. Bokmerker i bøker på Audiobookshelf lagres også på serveren.</string>
+    <string name="spoken_bookmarks_empty">Ingen bokmerker ennå. Bokmerker i lydbøker på Audiobookshelf lagres også på serveren.</string>
     <string name="spoken_bookmarks_all_empty">Ingen bokmerker. Legg dem til i spilleren.</string>
     <string name="spoken_bookmark_edit">Rediger bokmerke</string>
     <string name="spoken_bookmark_title">Tittel</string>
@@ -693,9 +693,9 @@
     <string name="playback_effects_cast">Ikke tilgjengelig under casting.</string>
     <string name="playback_speed_cast_limit">Under casting spiller mottakeren av med høyst 2×.</string>
     <string name="playback_effects_active">Stillhet forkortet eller volum økt</string>
-    <string name="playback_own_book">Disse innstillingene gjelder bare for denne boken.</string>
+    <string name="playback_own_book">Disse innstillingene gjelder bare for denne lydboken.</string>
     <string name="playback_own_episode">Disse innstillingene gjelder bare for denne episoden.</string>
-    <string name="playback_remember_books">Bruk for alle bøker</string>
+    <string name="playback_remember_books">Bruk for alle lydbøker</string>
     <string name="playback_remember_podcast">Bruk for denne podkasten</string>
     <string name="playback_remember_podcasts">Bruk for alle podkaster</string>
     <string name="playback_default_speed">Hastighet</string>
@@ -716,18 +716,18 @@
     <string name="spoken_restart_episode">Start episoden på nytt</string>
     <string name="spoken_next_episode">Neste episode</string>
     <string name="spoken_close">Lukk</string>
-    <string name="spoken_position">Posisjon i boken</string>
+    <string name="spoken_position">Posisjon i lydboken</string>
     <string name="spoken_position_episode">Posisjon i episoden</string>
     <string name="spoken_position_chapter">Posisjon i kapittelet</string>
     <string name="spoken_position_state">%1$s av %2$s</string>
     <string name="spoken_speed_description">Hastighet %1$s×</string>
-    <string name="spoken_play_failed">Boken kunne ikke lastes inn. Kan serveren nås?</string>
+    <string name="spoken_play_failed">Lydboken kunne ikke lastes inn. Kan serveren nås?</string>
     <string name="spoken_mobile_stream_title">Vil du strømme via mobildata?</string>
     <string name="spoken_mobile_stream_message">«%1$s» er ikke lastet ned og ville blitt spilt av via mobildata.</string>
     <string name="spoken_mobile_stream_play">Spill av</string>
     <string name="spoken_mobile_stream_always">Tillat alltid</string>
     <string name="settings_ask_mobile_stream">Spør før strømming via mobildata</string>
-    <string name="settings_ask_mobile_stream_summary">Bøker og episoder som ikke er lastet ned, når de startes i appen. «Spill av» gjelder til appen lukkes. Det spørres ikke når det som er lastet inn, fortsetter (i spilleren, fra varselet, med en hodetelefonknapp eller fra modulen), ved start fra Android Auto eller klokken, eller når neste episode spilles av automatisk.</string>
+    <string name="settings_ask_mobile_stream_summary">Lydbøker og episoder som ikke er lastet ned, når de startes i appen. «Spill av» gjelder til appen lukkes. Det spørres ikke når det som er lastet inn, fortsetter (i spilleren, fra varselet, med en hodetelefonknapp eller fra modulen), ved start fra Android Auto eller klokken, eller når neste episode spilles av automatisk.</string>
     <string name="spoken_resumed_from_server">Fortsetter der du stoppet på en annen enhet (%1$s)</string>
     <string name="spoken_abs_add">Legg til Audiobookshelf-server</string>
     <string name="spoken_abs_none">Ingen Audiobookshelf-server ennå.</string>
@@ -738,7 +738,7 @@
     <string name="spoken_abs_key_summary">Opprett den i Audiobookshelf under Settings → API Keys.</string>
     <string name="spoken_abs_edit">Rediger Audiobookshelf-server</string>
     <string name="spoken_abs_key_keep">La feltet stå tomt for å beholde den lagrede API-nøkkelen.</string>
-    <string name="spoken_abs_http_warning">Ukryptert tilkobling: API-nøkkelen og bøkene dine overføres i lesbar form – alle som lytter, kan bruke nøkkelen til å få tilgang til serveren din. Bruk dette bare på ditt eget hjemmenettverk.</string>
+    <string name="spoken_abs_http_warning">Ukryptert tilkobling: API-nøkkelen og lydbøkene dine overføres i lesbar form – alle som lytter, kan bruke nøkkelen til å få tilgang til serveren din. Bruk dette bare på ditt eget hjemmenettverk.</string>
     <string name="spoken_abs_save">Lagre</string>
     <string name="spoken_abs_connect">Koble til</string>
     <string name="spoken_abs_connecting">Kobler til …</string>
@@ -746,7 +746,7 @@
     <string name="spoken_abs_error_unreachable">Serveren kunne ikke nås.</string>
     <string name="spoken_abs_error_auth">API-nøkkelen ble avvist.</string>
     <string name="spoken_abs_error_credentials_needed">Denne adressen tilhører en annen server. Skriv inn API-nøkkelen på nytt, eller logg inn på nytt.</string>
-    <string name="spoken_abs_error_library">Serveren har ikke noe bokbibliotek.</string>
+    <string name="spoken_abs_error_library">Serveren har ikke noe lydbokbibliotek.</string>
     <string name="spoken_abs_openid">Logg på med OpenID</string>
     <string name="spoken_abs_openid_keep">Pålogget med OpenID. La feltet stå tomt for å beholde påloggingen; en API-nøkkel erstatter den.</string>
     <string name="spoken_abs_openid_no_auth_tab">Standardnettleseren din kan ikke gi påloggingen direkte tilbake til EarLoft. Legg til %1$s i Audiobookshelf under Settings → Authentication → «Allowed Mobile Redirect URIs».</string>
@@ -756,8 +756,8 @@
     <string name="spoken_abs_login_lost">OpenID-påloggingen er utløpt eller mangler (f.eks. etter en gjenoppretting på en annen enhet). Trykk på serveren og logg på igjen.</string>
     <string name="spoken_abs_sync">Synkroniser nå</string>
     <string name="spoken_abs_remove">Fjern server</string>
-    <string name="spoken_abs_remove_message">Bøker fra «%1$s» fjernes fra denne enheten. Fremdriften din på serveren beholdes.</string>
-    <string name="spoken_search_books">Bøker</string>
+    <string name="spoken_abs_remove_message">Lydbøker fra «%1$s» fjernes fra denne enheten. Fremdriften din på serveren beholdes.</string>
+    <string name="spoken_search_books">Lydbøker</string>
     <string name="spoken_search_episodes">Podkastepisoder</string>
     <string name="spoken_search_feeds">Podkaster</string>
     <string name="spoken_search_authors">Forfattere</string>
@@ -882,9 +882,9 @@
     <string name="book_download_progress">%1$s av %2$s lastet ned</string>
     <string name="book_download_progress_unknown">%1$s lastet ned</string>
     <string name="book_download_delete_title">Vil du slette nedlastingen?</string>
-    <string name="book_download_delete_message">Dette frigjør %1$s. Boken blir værende i biblioteket ditt og kan fortsatt strømmes.</string>
-    <string name="book_download_delete_message_expired">Dette frigjør %1$s. ARD Sounds tilbyr ikke lenger denne boken: uten nedlastingen kan den ikke lenger spilles av.</string>
-    <string name="book_download_delete_message_partly_gone">Dette frigjør %1$s. Deler av denne boken er ikke lenger tilgjengelige hos kilden: uten nedlastingen kan de ikke lenger spilles av.</string>
+    <string name="book_download_delete_message">Dette frigjør %1$s. Lydboken blir værende i biblioteket ditt og kan fortsatt strømmes.</string>
+    <string name="book_download_delete_message_expired">Dette frigjør %1$s. ARD Sounds tilbyr ikke lenger denne lydboken: uten nedlastingen kan den ikke lenger spilles av.</string>
+    <string name="book_download_delete_message_partly_gone">Dette frigjør %1$s. Deler av denne lydboken er ikke lenger tilgjengelige hos kilden: uten nedlastingen kan de ikke lenger spilles av.</string>
     <string name="book_download_delete_confirm">Slett</string>
     <string name="book_download_failed">Nedlastingen mislyktes</string>
     <string name="download_failed_because">Nedlasting mislyktes: %1$s</string>
@@ -900,17 +900,17 @@
         <item quantity="other">Delvis nedlastet: %1$d av %2$d filer</item>
     </plurals>
     <string name="downloads_section_music">Musikk</string>
-    <string name="downloads_section_books">Bøker</string>
+    <string name="downloads_section_books">Lydbøker</string>
     <string name="downloads_section_podcasts">Podkaster</string>
     <string name="downloads_remove_category">Slett alle nedlastinger i denne kategorien</string>
     <string name="downloads_remove_music_title">Vil du slette alle musikknedlastinger?</string>
-    <string name="downloads_remove_books_title">Vil du slette alle boknedlastinger?</string>
+    <string name="downloads_remove_books_title">Vil du slette alle lydboknedlastinger?</string>
     <string name="downloads_remove_podcasts_title">Vil du slette alle podkastnedlastinger?</string>
     <string name="downloads_remove_category_text">De nedlastede filene slettes fra denne enheten. Biblioteket beholdes, og alt kan fortsatt strømmes. Automatiske nedlastinger hopper over dem til du laster dem ned selv igjen.</string>
     <string name="downloads_remove_books_text_lost">De nedlastede filene slettes fra denne enheten. Biblioteket beholdes. Automatiske nedlastinger hopper over dem til du laster dem ned selv.</string>
     <plurals name="downloads_lost_books">
-        <item quantity="one">%1$d bok er ikke lenger helt tilgjengelig hos kilden: uten nedlastingen kan den ikke lenger spilles av helt.</item>
-        <item quantity="other">%1$d bøker er ikke lenger helt tilgjengelige hos kilden: uten nedlastingen kan de ikke lenger spilles av helt.</item>
+        <item quantity="one">%1$d lydbok er ikke lenger helt tilgjengelig hos kilden: uten nedlastingen kan den ikke lenger spilles av helt.</item>
+        <item quantity="other">%1$d lydbøker er ikke lenger helt tilgjengelige hos kilden: uten nedlastingen kan de ikke lenger spilles av helt.</item>
     </plurals>
     <string name="podcast_downloads_delete_title">Vil du slette nedlastingene av «%1$s»?</string>
     <string name="podcast_downloads_delete_message">Dette frigjør %1$s. Episodene blir værende i listen og kan fortsatt strømmes.</string>
@@ -941,7 +941,7 @@
     <string name="book_remaining">%1$s igjen</string>
     <string name="sort_author">Forfatter</string>
     <string name="sort_duration">Lengde</string>
-    <string name="sort_book_count">Flest bøker</string>
+    <string name="sort_book_count">Flest lydbøker</string>
     <string name="episode_filter_all">Alle</string>
     <string name="episode_filter_unheard">Uhørte</string>
     <string name="episode_filter_started">Påbegynte</string>
@@ -975,11 +975,11 @@
     <string name="queue_clear_title">Vil du tømme køen?</string>
     <string name="podcast_queue_clear_message">Alle episoder fjernes fra «Fortsett å lytte»; den som er lastet inn, blir værende. Posisjonene beholdes, og nye episoder dukker opp igjen som vanlig. Hørte episoder forsvinner fra køen av seg selv.</string>
     <string name="music_queue_clear_message">Alle sanger fjernes fra køen, unntatt den som spilles.</string>
-    <string name="book_queue_clear_message">Alle bøker fjernes fra «Fortsett å lytte» (på Audiobookshelf også på alle enheter); den som er lastet inn, blir værende. Posisjonene beholdes, og en bok kommer tilbake så snart den spilles av igjen.</string>
-    <string name="book_queue_empty">Ingen bok er påbegynt.</string>
+    <string name="book_queue_clear_message">Alle lydbøker fjernes fra «Fortsett å lytte» (på Audiobookshelf også på alle enheter); den som er lastet inn, blir værende. Posisjonene beholdes, og en lydbok kommer tilbake så snart den spilles av igjen.</string>
+    <string name="book_queue_empty">Ingen lydbok er påbegynt.</string>
     <plurals name="book_queue_summary">
-        <item quantity="one">%1$d bok · %2$s igjen</item>
-        <item quantity="other">%1$d bøker · %2$s igjen</item>
+        <item quantity="one">%1$d lydbok · %2$s igjen</item>
+        <item quantity="other">%1$d lydbøker · %2$s igjen</item>
     </plurals>
     <string name="book_hide_from_continue">Fjern fra «Fortsett å lytte»</string>
     <string name="book_series_volume">%1$s · Bok %2$s</string>
@@ -1000,7 +1000,7 @@
     <string name="book_library">Bibliotek</string>
     <string name="book_library_all">Alle biblioteker</string>
     <string name="settings_book_buttons">Knapper i varsel og bil</string>
-    <string name="settings_book_buttons_summary">Android viser bare tre knapper i det kompakte varselet og i Android Auto. Bøker uten kapitler hopper alltid.</string>
+    <string name="settings_book_buttons_summary">Android viser bare tre knapper i det kompakte varselet og i Android Auto. Lydbøker uten kapitler hopper alltid.</string>
     <string name="settings_book_buttons_seek">Hopp (−%1$s / +%2$s)</string>
     <string name="settings_book_buttons_chapters">Forrige og neste kapittel</string>
     <string name="spoken_abs_libraries">Biblioteker</string>
@@ -1127,16 +1127,16 @@
     <string name="settings_podcast_auto_play_next_summary">Når en episode slutter, starter den neste i «Fortsett å lytte».</string>
     <string name="settings_podcast_mobile">Bruk også mobildata</string>
     <string name="settings_podcast_mobile_summary">Av: Automatisk oppdatering og nedlasting av episoder skjer bare via Wi-Fi. Manuell oppdatering bruker også mobildata.</string>
-    <string name="book_download_waiting_wifi">Venter på Wi-Fi. Du kan tillate mobildata i Innstillinger → Bøker.</string>
+    <string name="book_download_waiting_wifi">Venter på Wi-Fi. Du kan tillate mobildata i Innstillinger → Lydbøker.</string>
     <string name="settings_book_mobile">Bruk også mobildata</string>
-    <string name="settings_book_mobile_summary">Av: Bøker lastes bare ned via Wi-Fi.</string>
-    <string name="settings_book_auto_started">Last ned påbegynte bøker automatisk</string>
-    <string name="settings_book_auto_started_summary">De to første bøkene i «Fortsett å lytte», bare via Wi-Fi.</string>
-    <string name="settings_book_auto_next">Last ned neste bok i en serie</string>
-    <string name="settings_book_auto_next_summary" formatted="false">Når 80 % av en bok er hørt, den neste i serien, bare via Wi-Fi.</string>
-    <string name="settings_book_load_expiring">Last ned ARD Sounds-bøker som utløper</string>
-    <string name="settings_book_load_expiring_summary">Bøker i biblioteket ditt som ARD Sounds trekker tilbake innen en uke, bare via Wi-Fi. Ellers forsvinner de.</string>
-    <string name="settings_book_delete_finished">Slett nedlastinger av fullførte bøker</string>
+    <string name="settings_book_mobile_summary">Av: Lydbøker lastes bare ned via Wi-Fi.</string>
+    <string name="settings_book_auto_started">Last ned påbegynte lydbøker automatisk</string>
+    <string name="settings_book_auto_started_summary">De to første lydbøkene i «Fortsett å lytte», bare via Wi-Fi.</string>
+    <string name="settings_book_auto_next">Last ned neste lydbok i en serie</string>
+    <string name="settings_book_auto_next_summary" formatted="false">Når 80 % av en lydbok er hørt, den neste i serien, bare via Wi-Fi.</string>
+    <string name="settings_book_load_expiring">Last ned ARD Sounds-lydbøker som utløper</string>
+    <string name="settings_book_load_expiring_summary">Lydbøker i biblioteket ditt som ARD Sounds trekker tilbake innen en uke, bare via Wi-Fi. Ellers forsvinner de.</string>
+    <string name="settings_book_delete_finished">Slett nedlastinger av fullførte lydbøker</string>
     <string name="settings_podcast_auto_new">Automatiske nedlastinger for nye abonnementer</string>
     <string name="settings_podcast_auto_new_summary">Standard for podkaster du abonnerer på fra nå av. Eksisterende abonnementer beholder sin egen innstilling.</string>
     <string name="settings_podcast_auto_count">Episoder som holdes klare automatisk</string>
@@ -1167,11 +1167,11 @@
     <string name="settings_chapter_restart">Start nylig påbegynte kapitler på nytt</string>
     <string name="settings_chapter_restart_summary">Hvis du stoppet innen 30 sekunder etter at et kapittel startet, begynner det på nytt fra starten.</string>
     <string name="settings_sleep_shake">Rist for å forlenge søvntimeren</string>
-    <string name="settings_sleep_shake_summary">I det siste minuttet og opptil to minutter etter at avspillingen ble satt på pause. Gjelder bøker og podkaster.</string>
+    <string name="settings_sleep_shake_summary">I det siste minuttet og opptil to minutter etter at avspillingen ble satt på pause. Gjelder lydbøker og podkaster.</string>
     <!-- New-content notifications: titles for several albums, podcasts or books, also the channel names -->
     <string name="new_content_music_title">Ny musikk</string>
     <string name="new_content_episodes_title">Nye episoder</string>
-    <string name="new_content_books_title">Nye bøker</string>
+    <string name="new_content_books_title">Nye lydbøker</string>
     <plurals name="new_content_on_albums">
         <item quantity="one">på %1$d album</item>
         <item quantity="other">på %1$d album</item>
@@ -1185,8 +1185,8 @@
         <item quantity="other">i %1$d podkaster</item>
     </plurals>
     <plurals name="new_content_books">
-        <item quantity="one">%1$d ny bok</item>
-        <item quantity="other">%1$d nye bøker</item>
+        <item quantity="one">%1$d ny lydbok</item>
+        <item quantity="other">%1$d nye lydbøker</item>
     </plurals>
     <!-- Feed move (concept 12.10): subscriptions that moved to a new address -->
     <plurals name="new_content_feeds_moved_title">
@@ -1199,9 +1199,9 @@
     <string name="new_content_play_next">Spill neste</string>
     <string name="new_content_download">Last ned</string>
     <string name="refresh_podcasts_started">Oppdaterer podkaster …</string>
-    <string name="refresh_books_started">Oppdaterer bøker …</string>
+    <string name="refresh_books_started">Oppdaterer lydbøker …</string>
     <string name="refresh_no_new_episodes">Ingen nye episoder</string>
-    <string name="refresh_no_new_books">Ingen nye bøker</string>
+    <string name="refresh_no_new_books">Ingen nye lydbøker</string>
     <string name="refresh_failed">Oppdateringen mislyktes</string>
     <string name="new_at_start">Nytt i starten</string>
     <string name="new_at_start_show">Vis</string>
@@ -1293,11 +1293,11 @@
     <string name="settings_areas_hint">Områder som er slått av, forsvinner fra Hjem, Bibliotek, søk, innstillinger og klokken. Ingenting slettes. Ett område er alltid slått på.</string>
     <string name="area_hide_music">Skjul musikk</string>
     <string name="area_hide_podcasts">Skjul podkaster</string>
-    <string name="area_hide_books">Skjul bøker</string>
+    <string name="area_hide_books">Skjul lydbøker</string>
     <string name="home_setup_server">Konfigurer en musikkserver</string>
     <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, musikk på denne enheten</string>
     <string name="settings_area_podcasts_summary">RSS-feeder, podkaster på denne enheten</string>
-    <string name="settings_area_books_summary">Audiobookshelf, bøker på denne enheten</string>
+    <string name="settings_area_books_summary">Audiobookshelf, lydbøker på denne enheten</string>
 
     <!-- Setup wizard (concept 15) -->
     <string name="setup_step">Trinn %1$d av %2$d</string>
@@ -1312,16 +1312,16 @@
     <string name="setup_areas_text">Velg områdene EarLoft skal vise. De neste trinnene gjelder bare disse.</string>
     <string name="setup_music_text">Legg til musikkserveren din, bruk musikken på denne enheten, eller begge deler. Sanger som finnes i flere kilder, vises bare én gang.</string>
     <string name="setup_podcasts_text">Abonner på podkaster ved å søke i en katalog eller skrive inn feedadressen. Slå på katalogene du vil søke i.</string>
-    <string name="setup_books_text">Koble til Audiobookshelf-serveren din eller bruk bøkene i mappen «Audiobooks» på denne enheten.</string>
+    <string name="setup_books_text">Koble til Audiobookshelf-serveren din eller bruk lydbøkene i mappen «Audiobooks» på denne enheten.</string>
     <string name="setup_section_servers">Servere</string>
     <string name="setup_section_subscriptions">Abonnementer</string>
     <string name="setup_section_device">På denne enheten</string>
     <string name="setup_notifications_title">Varsler</string>
-    <string name="setup_notifications_text">EarLoft gir beskjed om ny musikk, nye episoder og bøker og viser fremdriften for nedlastinger. Varselet for det som spilles, vises også uten denne tillatelsen.</string>
+    <string name="setup_notifications_text">EarLoft gir beskjed om ny musikk, nye episoder og lydbøker og viser fremdriften for nedlastinger. Varselet for det som spilles, vises også uten denne tillatelsen.</string>
     <string name="setup_notifications_allow">Tillat varsler</string>
     <string name="setup_notifications_granted">Varsler er tillatt</string>
-    <string name="setup_watch_text">For å ta med noe på klokken trykker du på klokkesymbolet på et album, en spilleliste, favorittene dine, en episode eller en bok. Klokken laster det ned og spiller det av uten telefonen.</string>
-    <string name="setup_watch_missing_text">En Wear OS-klokke er tilkoblet. Installer EarLoft på den også for å ta med musikk, podkaster og bøker uten telefonen.</string>
+    <string name="setup_watch_text">For å ta med noe på klokken trykker du på klokkesymbolet på et album, en spilleliste, favorittene dine, en episode eller en lydbok. Klokken laster det ned og spiller det av uten telefonen.</string>
+    <string name="setup_watch_missing_text">En Wear OS-klokke er tilkoblet. Installer EarLoft på den også for å ta med musikk, podkaster og lydbøker uten telefonen.</string>
     <string name="setup_watch_hint">Mer under Innstillinger → Klokke: lagringsgrense og hva som er på klokken.</string>
     <string name="setup_design_text">Velg hvordan EarLoft skal se ut. Du ser endringen med en gang.</string>
     <string name="setup_section_colors">Farger</string>
@@ -1356,25 +1356,25 @@
     </plurals>
     <string name="setup_backup_summary">Har du allerede en sikkerhetskopi fra EarLoft? Servere, abonnementer, fremdrift og innstillinger er tilbake med en gang; passord skriver du inn på nytt etterpå.</string>
     <!-- Audiobooks and radio plays from ARD Sounds (books_improvements M9) -->
-    <string name="settings_ard_sounds_books_summary">Lydbøker og hørespill fra de tyske allmennkringkasterne: bla, spill av, last ned. Bruker et uoffisielt grensesnitt som kan slutte å fungere; søkeord og bøkene i biblioteket ditt sendes til ARD.</string>
+    <string name="settings_ard_sounds_books_summary">Lydbøker og hørespill fra de tyske allmennkringkasterne: bla, spill av, last ned. Bruker et uoffisielt grensesnitt som kan slutte å fungere; søkeord og lydbøkene i biblioteket ditt sendes til ARD.</string>
     <string name="ard_books_open">Lydbøker fra ARD Sounds</string>
     <string name="ard_books_search_label">Søk etter titler i ARD Sounds</string>
     <string name="ard_books_results">Resultater</string>
     <string name="ard_books_category_audiobook">Lydbøker</string>
     <string name="ard_books_category_radio_play">Hørespill</string>
-    <string name="ard_books_none">Ingen bøker i dette programmet.</string>
+    <string name="ard_books_none">Ingen lydbøker i dette programmet.</string>
     <string name="ard_books_loading">Laster inn fra ARD Sounds …</string>
     <string name="ard_books_failed">ARD Sounds kunne ikke nås.</string>
-    <string name="ard_books_gone">ARD Sounds tilbyr ikke lenger denne boken.</string>
+    <string name="ard_books_gone">ARD Sounds tilbyr ikke lenger denne lydboken.</string>
     <string name="ard_books_add">Legg til i biblioteket</string>
-    <string name="ard_books_add_failed">Kunne ikke legge til boken: ARD Sounds kan ikke nås.</string>
+    <string name="ard_books_add_failed">Kunne ikke legge til lydboken: ARD Sounds kan ikke nås.</string>
     <string name="ard_books_subscribe">Abonner</string>
     <string name="ard_books_my_series">Mine serier</string>
     <string name="ard_books_unsubscribe">Avslutt abonnementet</string>
-    <string name="ard_books_unsubscribe_confirm">Vil du slutte å få nye bøker fra «%1$s»? Bøker som allerede er i biblioteket ditt, blir værende.</string>
+    <string name="ard_books_unsubscribe_confirm">Vil du slutte å få nye lydbøker fra «%1$s»? Lydbøker som allerede er i biblioteket ditt, blir værende.</string>
     <string name="ard_books_subscribed">Abonnert</string>
-    <string name="ard_books_subscribe_done">Nye bøker fra «%1$s» legges til i biblioteket ditt.</string>
-    <string name="ard_books_unsubscribe_done">Abonnementet er avsluttet. Bøker som allerede er i biblioteket ditt, blir værende.</string>
+    <string name="ard_books_subscribe_done">Nye lydbøker fra «%1$s» legges til i biblioteket ditt.</string>
+    <string name="ard_books_unsubscribe_done">Abonnementet er avsluttet. Lydbøker som allerede er i biblioteket ditt, blir værende.</string>
     <string name="ard_books_subscribe_failed">Kunne ikke abonnere: ARD Sounds kan ikke nås.</string>
     <string name="ard_books_in_library">I biblioteket ditt</string>
     <string name="ard_books_read_by">lest av %1$s</string>
@@ -1385,7 +1385,7 @@
     <string name="ard_books_expired_downloaded">Ikke lenger i ARD Sounds · nedlastet, kan fortsatt spilles av</string>
     <string name="ard_books_remove">Fjern fra biblioteket</string>
     <string name="ard_books_remove_title">Vil du fjerne «%1$s»?</string>
-    <string name="ard_books_remove_message">Fremdrift, bokmerker og nedlastinger for denne boken slettes. Lyttetiden blir værende i statistikken.</string>
+    <string name="ard_books_remove_message">Fremdrift, bokmerker og nedlastinger for denne lydboken slettes. Lyttetiden blir værende i statistikken.</string>
     <plurals name="ard_books_parts">
         <item quantity="one">%d del</item>
         <item quantity="other">%d deler</item>
@@ -1397,26 +1397,26 @@
     <!-- Uploading a book from ARD Sounds to Audiobookshelf (books_improvements M9) -->
     <string name="ard_upload_open">Last opp til Audiobookshelf</string>
     <string name="ard_upload_title">Last opp til Audiobookshelf</string>
-    <string name="ard_upload_message">«%1$s» lastes opp med omslag, beskrivelse og oppleser. Den erstatter deretter denne boken fra ARD Sounds: Fremdrift, bokmerker og hastighet følger med, og de nedlastede filene her slettes.</string>
+    <string name="ard_upload_message">«%1$s» lastes opp med omslag, beskrivelse og oppleser. Den erstatter deretter denne lydboken fra ARD Sounds: Fremdrift, bokmerker og hastighet følger med, og de nedlastede filene her slettes.</string>
     <string name="ard_upload_size">Størrelse: %1$s</string>
     <string name="ard_upload_target">Server «%1$s», bibliotek «%2$s»</string>
     <string name="ard_upload_choose">Velg hvor du vil laste opp:</string>
-    <string name="ard_upload_hint">Hvis boken ikke er lastet ned ennå, lastes den ned først.</string>
+    <string name="ard_upload_hint">Hvis lydboken ikke er lastet ned ennå, lastes den ned først.</string>
     <plurals name="ard_upload_missing_parts">
         <item quantity="one">%1$d del er ikke lenger tilgjengelig i ARD Sounds og ble aldri lastet ned: Den kommer til å mangle på serveren.</item>
         <item quantity="other">%1$d deler er ikke lenger tilgjengelige i ARD Sounds og ble aldri lastet ned: De kommer til å mangle på serveren.</item>
     </plurals>
     <string name="ard_upload_action">Last opp</string>
-    <string name="ard_upload_downloading">Laster ned boken først …</string>
+    <string name="ard_upload_downloading">Laster ned lydboken først …</string>
     <string name="ard_upload_uploading">Laster opp … %1$s av %2$s</string>
     <string name="ard_upload_no_target">Ingen av Audiobookshelf-kontoene dine har lov til å laste opp. Be administratoren om tillatelsen «Upload».</string>
     <string name="ard_upload_waiting_wifi">Nedlastingen venter på Wi-Fi. Prøv igjen når den er ferdig.</string>
-    <string name="ard_upload_download_failed">Boken kunne ikke lastes helt ned.</string>
-    <string name="ard_upload_exists">Denne boken finnes allerede på serveren (mappen forfatter/tittel finnes).</string>
+    <string name="ard_upload_download_failed">Lydboken kunne ikke lastes helt ned.</string>
+    <string name="ard_upload_exists">Denne lydboken finnes allerede på serveren (mappen forfatter/tittel finnes).</string>
     <string name="ard_upload_no_permission">Serveren avviste opplastingen. Sjekk tillatelsen «Upload» for kontoen din.</string>
-    <string name="ard_upload_server_error">Serveren kunne ikke lagre boken (HTTP 500). Som regel kan ikke Audiobookshelf skrive til bibliotekmappen: Sjekk at serveren har skrivetilgang til den.</string>
+    <string name="ard_upload_server_error">Serveren kunne ikke lagre lydboken (HTTP 500). Som regel kan ikke Audiobookshelf skrive til bibliotekmappen: Sjekk at serveren har skrivetilgang til den.</string>
     <string name="ard_upload_failed">Opplastingen mislyktes. Prøv igjen senere.</string>
-    <string name="ard_upload_not_yet">Lastet opp. Serveren har ikke skannet boken ennå. Når en senere synkronisering finner den der, overtar den fremdrift, hastighet og bokmerker. Denne kopien fra ARD Sounds blir værende.</string>
+    <string name="ard_upload_not_yet">Lastet opp. Serveren har ikke skannet lydboken ennå. Når en senere synkronisering finner den der, overtar den fremdrift, hastighet og bokmerker. Denne kopien fra ARD Sounds blir værende.</string>
     <string name="ard_upload_kept_playing">Lastet opp. Denne kopien fra ARD Sounds spilles av akkurat nå og blir værende; fjern den senere med «Fjern fra biblioteket».</string>
     <string name="ard_upload_done">Lastet opp til Audiobookshelf</string>
     <string name="action_ok">OK</string>
@@ -1467,7 +1467,7 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synkronisering mellom enheter</string>
     <string name="settings_device_sync_summary">Via Google Disk eller en gpodder- eller Nextcloud-server</string>
-    <string name="device_sync_intro">Holder abonnementene og lyttefremdriften din lik på enhetene dine. Ingenting forlater denne enheten før du slår på noe nedenfor. Passordene til musikk- og bokserverne dine havner aldri på Google Disk eller en gpodder-server.</string>
+    <string name="device_sync_intro">Holder abonnementene og lyttefremdriften din lik på enhetene dine. Ingenting forlater denne enheten før du slår på noe nedenfor. Passordene til musikk- og lydbokserverne dine havner aldri på Google Disk eller en gpodder-server.</string>
     <string name="device_sync_connect">Koble til server</string>
     <string name="device_sync_connect_summary">gpodder.net, din egen gpodder-server eller Nextcloud</string>
     <string name="device_sync_kind_gpodder">Egen gpodder-server (f.eks. oPodSync)</string>

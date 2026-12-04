@@ -25,7 +25,7 @@
     <!-- Lists -->
     <string name="list_music">Musique</string>
     <string name="list_podcasts">Podcasts</string>
-    <string name="list_books">Livres</string>
+    <string name="list_books">Livres audio</string>
     <string name="list_queue">File d’attente</string>
     <string name="list_albums">Albums</string>
     <string name="list_artists">Artistes</string>
@@ -40,7 +40,7 @@
     <string name="removal_held_confirm">Supprimer tout ce que le téléphone a retiré de cette montre ? Cette action est irréversible.</string>
     <string name="list_empty_phone">Rien sur le téléphone</string>
     <string name="list_podcasts_empty_watch">Aucun épisode sur la montre</string>
-    <string name="list_books_empty_watch">Aucun livre sur la montre</string>
+    <string name="list_books_empty_watch">Aucun livre audio sur la montre</string>
     <string name="list_load_failed">Chargement impossible</string>
     <string name="play_failed">Lecture impossible</string>
 
@@ -169,13 +169,13 @@
     <string name="storage_allow_network">Autoriser le réseau local</string>
     <string name="storage_last_error">Dernière erreur : %s</string>
     <string name="storage_clear_all">Tout retirer</string>
-    <string name="storage_clear_confirm">Retirer toute la musique, tous les podcasts et tous les livres de la montre ? La sélection sur le téléphone est effacée.</string>
+    <string name="storage_clear_confirm">Retirer toute la musique, tous les podcasts et tous les livres audio de la montre ? La sélection sur le téléphone est effacée.</string>
     <string name="storage_clear_music">Retirer la musique</string>
     <string name="storage_clear_music_confirm">Retirer toute la musique de la montre ? Elle est désélectionnée sur le téléphone.</string>
     <string name="storage_clear_podcasts">Retirer les podcasts</string>
     <string name="storage_clear_podcasts_confirm">Retirer tous les épisodes de la montre ? Ils sont désélectionnés sur le téléphone.</string>
-    <string name="storage_clear_books">Retirer les livres</string>
-    <string name="storage_clear_books_confirm">Retirer tous les livres de la montre ? Ils sont désélectionnés sur le téléphone.</string>
+    <string name="storage_clear_books">Retirer les livres audio</string>
+    <string name="storage_clear_books_confirm">Retirer tous les livres audio de la montre ? Ils sont désélectionnés sur le téléphone.</string>
     <string name="storage_clear_no_phone">Téléphone non connecté – rien n’a été retiré.</string>
     <string name="storage_clear_held">Répondez d’abord à la question sur l’écran d’accueil – rien n’a été retiré.</string>
     <string name="storage_remove_title">Retirer « %1$s » ?</string>

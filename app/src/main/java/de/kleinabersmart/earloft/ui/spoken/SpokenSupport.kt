@@ -16,6 +16,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.SpanStyle
@@ -47,7 +51,6 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButtonColors
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
@@ -281,14 +284,17 @@ private fun SpokenModeScaffold(
                                 // No check mark: the fill color already shows the selection.
                                 icon = {},
                             ) {
-                                // The text changes color as far as the fill already lies beneath it. It stays on one line
-                                // and with large font rather gets slightly smaller than wrapping.
-                                val style = LocalTextStyle.current
+                                // The text changes color as far as the fill already lies beneath it. With large font a
+                                // label that doesn't fit is hyphenated onto a second line; all segments then grow alike.
                                 BasicText(
                                     stringResource(modeLabel(entry)),
-                                    style = style,
-                                    maxLines = 1,
-                                    autoSize = TextAutoSize.StepBased(maxFontSize = style.fontSize),
+                                    style = LocalTextStyle.current.copy(
+                                        textAlign = TextAlign.Center,
+                                        hyphens = Hyphens.Auto,
+                                        lineBreak = LineBreak.Heading,
+                                    ),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
                                     color = {
                                         val covered = pagePosition()?.let { (1f - abs(it - index)).coerceIn(0f, 1f) } ?: 0f
                                         lerp(segmentColors.inactiveContentColor, segmentColors.activeContentColor, covered)

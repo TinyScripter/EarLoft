@@ -21,7 +21,7 @@
     <!-- Lists -->
     <string name="list_music">Musik</string>
     <string name="list_podcasts">Podcasts</string>
-    <string name="list_books">Bücher</string>
+    <string name="list_books">Hörbücher</string>
     <string name="list_queue">Warteschlange</string>
     <string name="list_albums">Alben</string>
     <string name="list_artists">Künstler</string>
@@ -36,7 +36,7 @@
     <string name="removal_held_confirm">Alles löschen, was das Telefon von dieser Uhr entfernt hat? Das lässt sich nicht rückgängig machen.</string>
     <string name="list_empty_phone">Nichts auf dem Telefon</string>
     <string name="list_podcasts_empty_watch">Keine Folgen auf der Uhr</string>
-    <string name="list_books_empty_watch">Keine Bücher auf der Uhr</string>
+    <string name="list_books_empty_watch">Keine Hörbücher auf der Uhr</string>
     <string name="list_load_failed">Konnte nicht geladen werden</string>
     <string name="play_failed">Konnte nicht abgespielt werden</string>
 
@@ -157,13 +157,13 @@
     <string name="storage_allow_network">Heimnetz erlauben</string>
     <string name="storage_last_error">Letzter Fehler: %s</string>
     <string name="storage_clear_all">Alles entfernen</string>
-    <string name="storage_clear_confirm">Alle Musik, Podcasts und Bücher von der Uhr entfernen? Die Auswahl am Telefon wird geleert.</string>
+    <string name="storage_clear_confirm">Alle Musik, Podcasts und Hörbücher von der Uhr entfernen? Die Auswahl am Telefon wird geleert.</string>
     <string name="storage_clear_music">Musik entfernen</string>
     <string name="storage_clear_music_confirm">Alle Musik von der Uhr entfernen? Sie wird am Telefon abgewählt.</string>
     <string name="storage_clear_podcasts">Podcasts entfernen</string>
     <string name="storage_clear_podcasts_confirm">Alle Folgen von der Uhr entfernen? Sie werden am Telefon abgewählt.</string>
-    <string name="storage_clear_books">Bücher entfernen</string>
-    <string name="storage_clear_books_confirm">Alle Bücher von der Uhr entfernen? Sie werden am Telefon abgewählt.</string>
+    <string name="storage_clear_books">Hörbücher entfernen</string>
+    <string name="storage_clear_books_confirm">Alle Hörbücher von der Uhr entfernen? Sie werden am Telefon abgewählt.</string>
     <string name="storage_clear_no_phone">Telefon nicht verbunden – nichts entfernt.</string>
     <string name="storage_clear_held">Erst die Frage auf dem Startbildschirm beantworten – nichts entfernt.</string>
     <string name="storage_remove_title">„%1$s“ entfernen?</string>

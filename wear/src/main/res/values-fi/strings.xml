@@ -23,7 +23,7 @@
     <!-- Lists -->
     <string name="list_music">Musiikki</string>
     <string name="list_podcasts">Podcastit</string>
-    <string name="list_books">Kirjat</string>
+    <string name="list_books">Äänikirjat</string>
     <string name="list_queue">Jono</string>
     <string name="list_albums">Albumit</string>
     <string name="list_artists">Artistit</string>
@@ -38,7 +38,7 @@
     <string name="removal_held_confirm">Poistetaanko kaikki, minkä puhelin poisti tästä kellosta? Tätä ei voi perua.</string>
     <string name="list_empty_phone">Puhelimessa ei ole mitään</string>
     <string name="list_podcasts_empty_watch">Kellossa ei ole jaksoja</string>
-    <string name="list_books_empty_watch">Kellossa ei ole kirjoja</string>
+    <string name="list_books_empty_watch">Kellossa ei ole äänikirjoja</string>
     <string name="list_load_failed">Lataaminen epäonnistui</string>
     <string name="play_failed">Toisto ei onnistunut</string>
 
@@ -159,13 +159,13 @@
     <string name="storage_allow_network">Salli kotiverkko</string>
     <string name="storage_last_error">Viimeisin virhe: %s</string>
     <string name="storage_clear_all">Poista kaikki</string>
-    <string name="storage_clear_confirm">Poistetaanko kaikki musiikki, podcastit ja kirjat kellosta? Puhelimen valinta tyhjennetään.</string>
+    <string name="storage_clear_confirm">Poistetaanko kaikki musiikki, podcastit ja äänikirjat kellosta? Puhelimen valinta tyhjennetään.</string>
     <string name="storage_clear_music">Poista musiikki</string>
     <string name="storage_clear_music_confirm">Poistetaanko kaikki musiikki kellosta? Sen valinta poistetaan puhelimessa.</string>
     <string name="storage_clear_podcasts">Poista podcastit</string>
     <string name="storage_clear_podcasts_confirm">Poistetaanko kaikki jaksot kellosta? Niiden valinta poistetaan puhelimessa.</string>
-    <string name="storage_clear_books">Poista kirjat</string>
-    <string name="storage_clear_books_confirm">Poistetaanko kaikki kirjat kellosta? Niiden valinta poistetaan puhelimessa.</string>
+    <string name="storage_clear_books">Poista äänikirjat</string>
+    <string name="storage_clear_books_confirm">Poistetaanko kaikki äänikirjat kellosta? Niiden valinta poistetaan puhelimessa.</string>
     <string name="storage_clear_no_phone">Puhelinta ei ole yhdistetty – mitään ei poistettu.</string>
     <string name="storage_clear_held">Vastaa ensin aloitusnäytön kysymykseen – mitään ei poistettu.</string>
     <string name="storage_remove_title">Poistetaanko ”%1$s”?</string>

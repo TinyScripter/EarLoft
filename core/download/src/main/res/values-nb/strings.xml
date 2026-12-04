@@ -3,7 +3,7 @@
     <string name="download_channel_name">Nedlastinger</string>
     <string name="download_notification_title">Laster ned musikk</string>
     <string name="episode_download_notification_title">Laster ned podkastepisoder</string>
-    <string name="book_download_notification_title">Laster ned bøker</string>
+    <string name="book_download_notification_title">Laster ned lydbøker</string>
     <plurals name="download_notification_pending">
         <item quantity="one">%d spor gjenstår</item>
         <item quantity="other">%d spor gjenstår</item>

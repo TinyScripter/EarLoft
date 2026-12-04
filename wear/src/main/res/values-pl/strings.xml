@@ -27,7 +27,7 @@
     <!-- Lists -->
     <string name="list_music">Muzyka</string>
     <string name="list_podcasts">Podcasty</string>
-    <string name="list_books">Książki</string>
+    <string name="list_books">Audiobooki</string>
     <string name="list_queue">Kolejka</string>
     <string name="list_albums">Albumy</string>
     <string name="list_artists">Wykonawcy</string>
@@ -42,7 +42,7 @@
     <string name="removal_held_confirm">Usunąć wszystko, co telefon usunął z tego zegarka? Nie można tego cofnąć.</string>
     <string name="list_empty_phone">Na telefonie nic nie ma</string>
     <string name="list_podcasts_empty_watch">Brak odcinków na zegarku</string>
-    <string name="list_books_empty_watch">Brak książek na zegarku</string>
+    <string name="list_books_empty_watch">Brak audiobooków na zegarku</string>
     <string name="list_load_failed">Nie udało się wczytać</string>
     <string name="play_failed">Nie można odtworzyć</string>
 
@@ -179,13 +179,13 @@
     <string name="storage_allow_network">Zezwól na sieć domową</string>
     <string name="storage_last_error">Ostatni błąd: %s</string>
     <string name="storage_clear_all">Usuń wszystko</string>
-    <string name="storage_clear_confirm">Usunąć całą muzykę, podcasty i książki z zegarka? Wybór na telefonie zostanie wyczyszczony.</string>
+    <string name="storage_clear_confirm">Usunąć całą muzykę, podcasty i audiobooki z zegarka? Wybór na telefonie zostanie wyczyszczony.</string>
     <string name="storage_clear_music">Usuń muzykę</string>
     <string name="storage_clear_music_confirm">Usunąć całą muzykę z zegarka? Zostanie odznaczona na telefonie.</string>
     <string name="storage_clear_podcasts">Usuń podcasty</string>
     <string name="storage_clear_podcasts_confirm">Usunąć wszystkie odcinki z zegarka? Zostaną odznaczone na telefonie.</string>
-    <string name="storage_clear_books">Usuń książki</string>
-    <string name="storage_clear_books_confirm">Usunąć wszystkie książki z zegarka? Zostaną odznaczone na telefonie.</string>
+    <string name="storage_clear_books">Usuń audiobooki</string>
+    <string name="storage_clear_books_confirm">Usunąć wszystkie audiobooki z zegarka? Zostaną odznaczone na telefonie.</string>
     <string name="storage_clear_no_phone">Telefon nie jest połączony – niczego nie usunięto.</string>
     <string name="storage_clear_held">Najpierw odpowiedz na pytanie na ekranie startowym – niczego nie usunięto.</string>
     <string name="storage_remove_title">Usunąć „%1$s”?</string>

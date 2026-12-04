@@ -23,7 +23,7 @@
     <!-- Lists -->
     <string name="list_music">Musik</string>
     <string name="list_podcasts">Poddar</string>
-    <string name="list_books">Böcker</string>
+    <string name="list_books">Ljudböcker</string>
     <string name="list_queue">Kö</string>
     <string name="list_albums">Album</string>
     <string name="list_artists">Artister</string>
@@ -38,7 +38,7 @@
     <string name="removal_held_confirm">Radera allt som telefonen har tagit bort från den här klockan? Det går inte att ångra.</string>
     <string name="list_empty_phone">Inget på telefonen</string>
     <string name="list_podcasts_empty_watch">Inga avsnitt på klockan</string>
-    <string name="list_books_empty_watch">Inga böcker på klockan</string>
+    <string name="list_books_empty_watch">Inga ljudböcker på klockan</string>
     <string name="list_load_failed">Kunde inte läsas in</string>
     <string name="play_failed">Kunde inte spelas upp</string>
 
@@ -159,13 +159,13 @@
     <string name="storage_allow_network">Tillåt hemnätverk</string>
     <string name="storage_last_error">Senaste fel: %s</string>
     <string name="storage_clear_all">Ta bort allt</string>
-    <string name="storage_clear_confirm">Vill du ta bort all musik, alla poddar och alla böcker från klockan? Urvalet på telefonen töms.</string>
+    <string name="storage_clear_confirm">Vill du ta bort all musik, alla poddar och alla ljudböcker från klockan? Urvalet på telefonen töms.</string>
     <string name="storage_clear_music">Ta bort musik</string>
     <string name="storage_clear_music_confirm">Vill du ta bort all musik från klockan? Den avmarkeras på telefonen.</string>
     <string name="storage_clear_podcasts">Ta bort poddar</string>
     <string name="storage_clear_podcasts_confirm">Vill du ta bort alla avsnitt från klockan? De avmarkeras på telefonen.</string>
-    <string name="storage_clear_books">Ta bort böcker</string>
-    <string name="storage_clear_books_confirm">Vill du ta bort alla böcker från klockan? De avmarkeras på telefonen.</string>
+    <string name="storage_clear_books">Ta bort ljudböcker</string>
+    <string name="storage_clear_books_confirm">Vill du ta bort alla ljudböcker från klockan? De avmarkeras på telefonen.</string>
     <string name="storage_clear_no_phone">Telefonen är inte ansluten – inget har tagits bort.</string>
     <string name="storage_clear_held">Svara först på frågan på startskärmen – inget har tagits bort.</string>
     <string name="storage_remove_title">Vill du ta bort ”%1$s”?</string>

@@ -10,20 +10,20 @@
     <string name="browse_recent">Seneste</string>
     <string name="area_music">Musik</string>
     <string name="area_podcasts">Podcasts</string>
-    <string name="area_books">Bøger</string>
+    <string name="area_books">Lydbøger</string>
     <string name="continue_listening">Fortsæt med at lytte</string>
     <string name="new_episodes">Nye afsnit</string>
     <string name="subscriptions">Abonnementer</string>
     <string name="downloaded">Downloadet</string>
     <string name="episodes">Afsnit</string>
     <string name="recently_added">Tilføjet for nylig</string>
-    <string name="all_books">Alle bøger</string>
+    <string name="all_books">Alle lydbøger</string>
     <string name="authors">Forfattere</string>
     <string name="series">Serier</string>
     <string name="area_disabled">Dette område er slået fra i indstillingerne</string>
     <plurals name="book_count">
-        <item quantity="one">%d bog</item>
-        <item quantity="other">%d bøger</item>
+        <item quantity="one">%d lydbog</item>
+        <item quantity="other">%d lydbøger</item>
     </plurals>
     <string name="song_unavailable">Sangen er utilgængelig: serveren kan ikke nås, og sangen er ikke downloadet</string>
     <string name="favorite_add">Føj til favoritter</string>

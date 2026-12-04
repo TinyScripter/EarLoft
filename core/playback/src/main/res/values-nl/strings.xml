@@ -10,20 +10,20 @@
     <string name="browse_recent">Recent</string>
     <string name="area_music">Muziek</string>
     <string name="area_podcasts">Podcasts</string>
-    <string name="area_books">Boeken</string>
+    <string name="area_books">Luisterboeken</string>
     <string name="continue_listening">Verder luisteren</string>
     <string name="new_episodes">Nieuwe afleveringen</string>
     <string name="subscriptions">Abonnementen</string>
     <string name="downloaded">Gedownload</string>
     <string name="episodes">Afleveringen</string>
     <string name="recently_added">Recent toegevoegd</string>
-    <string name="all_books">Alle boeken</string>
+    <string name="all_books">Alle luisterboeken</string>
     <string name="authors">Auteurs</string>
     <string name="series">Series</string>
     <string name="area_disabled">Dit onderdeel is uitgezet in de instellingen</string>
     <plurals name="book_count">
-        <item quantity="one">%d boek</item>
-        <item quantity="other">%d boeken</item>
+        <item quantity="one">%d luisterboek</item>
+        <item quantity="other">%d luisterboeken</item>
     </plurals>
     <string name="song_unavailable">Nummer niet beschikbaar: server niet bereikbaar en niet gedownload</string>
     <string name="favorite_add">Toevoegen aan favorieten</string>

@@ -1,8 +1,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <string name="nav_home">Start</string>
-    <string name="nav_library">Bibliothek</string>
-    <string name="nav_settings">Einstellungen</string>
+    <string name="nav_library">Biblio\u00ADthek</string>
+    <string name="nav_settings">Ein\u00ADstel\u00ADlungen</string>
     <string name="nav_downloads">Downloads</string>
 
     <!-- Permissions -->
@@ -94,11 +94,11 @@
     <string name="search_hint">Songs, Alben, Künstler</string>
     <string name="search_hint_all">Überall suchen</string>
     <string name="search_hint_podcasts">Folgen, Abos</string>
-    <string name="search_hint_books">Bücher, Serien, Autoren</string>
+    <string name="search_hint_books">Hörbücher, Serien, Autoren</string>
     <string name="search_no_results">Nichts gefunden für „%1$s“.</string>
     <string name="search_in_music">In Musik suchen</string>
     <string name="search_in_podcasts">In Podcasts suchen</string>
-    <string name="search_in_books">In Büchern suchen</string>
+    <string name="search_in_books">In Hörbüchern suchen</string>
 
     <!-- Player -->
     <string name="player_queue">Warteschlange</string>
@@ -142,7 +142,7 @@
     <string name="sleep_timer_episode_end">Ende der Folge</string>
     <string name="sleep_timer_until_chapter_end">Pause am Kapitelende: %1$s</string>
     <string name="sleep_timer_until_episode_end">Pause am Ende der Folge: %1$s</string>
-    <string name="sleep_timer_until_book_end">Pause am Ende des Buchs: %1$s</string>
+    <string name="sleep_timer_until_book_end">Pause am Ende des Hörbuchs: %1$s</string>
 
     <!-- Chromecast -->
     <string name="cast_playing_on">Wird auf %1$s gespielt</string>
@@ -178,11 +178,11 @@
     <string name="settings_general_summary">Downloads, Darstellung, Sicherung, Bereiche</string>
     <string name="settings_music">Musik</string>
     <string name="settings_music_summary_local">%1$s · lokale Musik</string>
-    <string name="settings_books_on_device">Bücher auf dem Gerät</string>
+    <string name="settings_books_on_device">Hörbücher auf dem Gerät</string>
     <string name="summary_joined">%1$s · %2$s</string>
     <string name="new_content_text">%1$s %2$s</string>
     <string name="action_for_item">%1$s: %2$s</string>
-    <string name="settings_audiobooks">Bücher</string>
+    <string name="settings_audiobooks">Hörbücher</string>
     <string name="settings_about_summary">Version, Lizenzen, Datenschutz</string>
     <plurals name="settings_server_count">
         <item quantity="one">%d Server</item>
@@ -197,7 +197,7 @@
     <string name="settings_section_resume">Fortsetzen</string>
     <string name="settings_section_appearance">Darstellung</string>
     <string name="settings_refresh_music">Musik jetzt abgleichen</string>
-    <string name="settings_refresh_audiobooks">Bücher jetzt abgleichen</string>
+    <string name="settings_refresh_audiobooks">Hörbücher jetzt abgleichen</string>
     <string name="settings_refresh_podcasts">Podcasts jetzt aktualisieren</string>
     <string name="settings_section_opml">Import &amp; Export</string>
     <string name="settings_opml_title">EarLoft-Abos</string>
@@ -259,7 +259,7 @@
     <string name="settings_artist_images">Bilder von Interpreten herunterladen</string>
     <string name="settings_artist_images_summary">Sucht Fotos bei Deezer. Dafür werden Namen von Interpreten an Deezer gesendet.</string>
     <string name="settings_author_images">Fehlende Autorenbilder herunterladen</string>
-    <string name="settings_author_images_summary">Für Autoren in der Büchersammlung, wenn Audiobookshelf kein Bild hat. Sucht bei Audnexus; dazu wird der Name des Autors gesendet.</string>
+    <string name="settings_author_images_summary">Für Autoren deiner Hörbücher, wenn Audiobookshelf kein Bild hat. Sucht bei Audnexus; dazu wird der Name des Autors gesendet.</string>
     <string name="settings_album_covers">Fehlende Album-Cover herunterladen</string>
     <string name="settings_album_covers_summary">Sucht Cover bei MusicBrainz und im Cover Art Archive. Dafür werden Albumtitel und Interpret gesendet.</string>
     <string name="settings_online_lyrics">Songtexte im Internet suchen</string>
@@ -268,9 +268,9 @@
     <string name="settings_mini_player_lyrics_summary">Während ein Song läuft, zeigt der Mini-Player statt des Interpreten die aktuelle Zeile eines synchronisierten Songtexts. Songtexte von LRCLIB erst, wenn der Player sie geladen hat.</string>
     <string name="settings_local_media">Musik auf diesem Gerät nutzen</string>
     <string name="settings_local_media_summary">Aus: Die Bibliothek zeigt nur Musik von Servern.</string>
-    <string name="settings_local_books">Bücher auf diesem Gerät nutzen</string>
-    <string name="settings_local_books_summary">Aus dem Ordner „Audiobooks“: m4b- und MP3-Dateien mit ihren Kapiteln sowie Ordner mit MP3-Dateien (ein Kapitel je Datei). Aus: Die Bücher verschwinden samt Fortschritt.</string>
-    <string name="settings_local_books_folder">Cover und Texte aus den Buchordnern</string>
+    <string name="settings_local_books">Hörbücher auf diesem Gerät nutzen</string>
+    <string name="settings_local_books_summary">Aus dem Ordner „Audiobooks“: m4b- und MP3-Dateien mit ihren Kapiteln sowie Ordner mit MP3-Dateien (ein Kapitel je Datei). Aus: Die Hörbücher verschwinden samt Fortschritt.</string>
+    <string name="settings_local_books_folder">Cover und Texte aus den Hörbuchordnern</string>
     <string name="settings_local_books_folder_summary">Erlaubt das Lesen des Ordners „Audiobooks“: cover.jpg, desc.txt (Beschreibung), reader.txt (Sprecher) und metadata.opf neben den Audiodateien. Ohne zählen nur Tags und Ordnernamen (Autor/Serie/1 – Titel).</string>
     <string name="settings_local_books_folder_wrong">Bitte den Ordner „Audiobooks“ wählen.</string>
     <string name="settings_local_podcasts">Podcasts auf diesem Gerät nutzen</string>
@@ -282,7 +282,7 @@
     <string name="server_form_auto_download_summary">Jeder Titel dieses Servers wird auf das Gerät geladen, auch neu hinzugekommene. Braucht entsprechend viel Speicher. Downloads, die du selbst entfernst, bleiben entfernt, bis du sie wieder lädst.</string>
     <string name="about_title">Über die App</string>
     <string name="about_version">Version %1$s</string>
-    <string name="about_text">EarLoft ist ein Player für deine eigene Sammlung: Musik, Podcasts und Bücher, vom Gerät und aus dem Netz, jeweils in einer gemeinsamen Bibliothek. Musik kommt außerdem von deinen Navidrome-, Subsonic-, Jellyfin- oder Emby-Servern, Podcasts aus beliebigen Feeds und Bücher von deinem Audiobookshelf-Server. Alles lässt sich für unterwegs herunterladen, der Fortschritt der Bücher wird mit deinem Server abgeglichen, und Musik, Podcasts und Bücher spielen auch auf der Wear-OS-Uhr.</string>
+    <string name="about_text">EarLoft ist ein Player für deine eigene Sammlung: Musik, Podcasts und Hörbücher, vom Gerät und aus dem Netz, jeweils in einer gemeinsamen Bibliothek. Musik kommt außerdem von deinen Navidrome-, Subsonic-, Jellyfin- oder Emby-Servern, Podcasts aus beliebigen Feeds und Hörbücher von deinem Audiobookshelf-Server. Alles lässt sich für unterwegs herunterladen, der Fortschritt der Hörbücher wird mit deinem Server abgeglichen, und Musik, Podcasts und Hörbücher spielen auch auf der Wear-OS-Uhr.</string>
     <string name="about_more_info">Weitere Informationen und den Quellcode findest du auf GitHub:</string>
     <string name="about_feedback">Bugs und Feature-Wünsche bitte im Issue-Tracker melden:</string>
     <plurals name="premium_countdown">
@@ -447,7 +447,7 @@
         <item quantity="one">%1$d Folge heruntergeladen</item>
         <item quantity="other">%1$d Folgen heruntergeladen</item>
     </plurals>
-    <string name="downloads_empty">Noch nichts heruntergeladen. Öffne ein Album oder ein Buch vom Server und tippe auf den Download-Pfeil, um es ohne Netz zu hören.</string>
+    <string name="downloads_empty">Noch nichts heruntergeladen. Öffne ein Album oder ein Hörbuch vom Server und tippe auf den Download-Pfeil, um es ohne Netz zu hören.</string>
     <string name="downloads_storage">%1$s belegt · %2$s frei</string>
     <plurals name="downloads_pending">
         <item quantity="one">Noch %1$d Titel</item>
@@ -481,7 +481,7 @@
     <string name="settings_auto_download_albums_apply">Übernehmen</string>
 
     <!-- Settings: playback -->
-    <string name="settings_downloads_summary">Heruntergeladene Musik, Folgen und Bücher verwalten und Speicher prüfen</string>
+    <string name="settings_downloads_summary">Heruntergeladene Musik, Folgen und Hörbücher verwalten und Speicher prüfen</string>
     <string name="settings_playback">Wiedergabe</string>
     <string name="settings_replay_gain">Lautstärke angleichen (ReplayGain)</string>
     <string name="replay_gain_off">Aus</string>
@@ -568,12 +568,12 @@
     <string name="settings_watch_open_summary">Auswahl, Qualität, Speicher</string>
     <string name="watch_settings_title">Uhr</string>
     <string name="watch_selections">Auf der Uhr</string>
-    <string name="watch_selections_empty">Noch nichts ausgewählt. Tippe bei einem Album, einer Playlist, den Favoriten, einer Folge oder einem Buch auf das Uhr-Symbol.</string>
+    <string name="watch_selections_empty">Noch nichts ausgewählt. Tippe bei einem Album, einer Playlist, den Favoriten, einer Folge oder einem Hörbuch auf das Uhr-Symbol.</string>
     <string name="watch_selection_album">Album</string>
     <string name="watch_selection_playlist">Playlist</string>
     <string name="watch_selection_favorites">Favoriten</string>
     <string name="watch_selection_episode">Folge · %1$s</string>
-    <string name="watch_selection_book">Buch · %1$s</string>
+    <string name="watch_selection_book">Hörbuch · %1$s</string>
     <string name="watch_downloads">Laden auf der Uhr</string>
     <string name="watch_transfer_channel">Übertragung zur Uhr</string>
     <string name="watch_transfer_notification">Dateien gehen an die Uhr</string>
@@ -586,7 +586,7 @@
     <string name="watch_require_charging">Nur am Ladegerät laden</string>
     <string name="watch_require_charging_summary">Die Uhr lädt per WLAN, während sie lädt. Aus: auch ohne Ladegerät.</string>
     <string name="watch_clear">Alles von der Uhr entfernen</string>
-    <string name="watch_clear_text">Die Auswahl wird geleert; die Uhr löscht die geladene Musik, Folgen und Bücher.</string>
+    <string name="watch_clear_text">Die Auswahl wird geleert; die Uhr löscht die geladene Musik, Folgen und Hörbücher.</string>
     <string name="watch_status_storage">Speicher der Uhr: %1$s belegt, %2$s frei</string>
     <string name="watch_status_limit">Grenze: %s</string>
     <string name="watch_status_none">Noch kein Bericht der Uhr</string>
@@ -613,11 +613,11 @@
     <!-- Spoken: books & podcasts (concept 12) -->
     <string name="spoken_mode_music">Musik</string>
     <string name="spoken_mode_podcasts">Podcasts</string>
-    <string name="spoken_mode_books">Bücher</string>
+    <string name="spoken_mode_books">Hör\u00ADbücher</string>
     <string name="spoken_tab_all">Alle</string>
     <string name="spoken_tab_series">Serien</string>
     <string name="spoken_tab_authors">Autoren</string>
-    <string name="author_more_books">Weitere Bücher</string>
+    <string name="author_more_books">Weitere Hörbücher</string>
     <string name="text_show_more">Mehr anzeigen</string>
     <string name="text_show_less">Weniger anzeigen</string>
     <string name="spoken_tab_stats">Statistik</string>
@@ -634,17 +634,17 @@
     <string name="book_stats_updated">Stand: %1$s. Audiobookshelf zählt das Hören all deiner Geräte.</string>
     <string name="book_stats_stale">Server nicht erreichbar. Letzter bekannter Stand: %1$s</string>
     <string name="book_stats_device_title">Auf diesem Gerät</string>
-    <string name="book_stats_device_empty">Von dieser App gezählt, unabhängig vom Server. Noch nichts gezählt – deine Hörzeit erscheint hier, sobald du ein Buch abspielst.</string>
+    <string name="book_stats_device_empty">Von dieser App gezählt, unabhängig vom Server. Noch nichts gezählt – deine Hörzeit erscheint hier, sobald du ein Hörbuch abspielst.</string>
     <plurals name="book_stats_finished">
-        <item quantity="one">%1$d Buch gehört</item>
-        <item quantity="other">%1$d Bücher gehört</item>
+        <item quantity="one">%1$d Hörbuch gehört</item>
+        <item quantity="other">%1$d Hörbücher gehört</item>
     </plurals>
     <string name="settings_book_stats_reset">Gezählte Statistik zurücksetzen</string>
     <string name="settings_book_stats_reset_summary">Löscht die von dieser App gezählte Hörzeit</string>
-    <string name="settings_book_stats_reset_message">Die von dieser App gezählte Hörzeit der Bücher wird gelöscht, samt Verlauf. Die Statistik auf dem Audiobookshelf-Server bleibt unverändert. Das lässt sich nicht rückgängig machen.</string>
+    <string name="settings_book_stats_reset_message">Die von dieser App gezählte Hörzeit der Hörbücher wird gelöscht, samt Verlauf. Die Statistik auf dem Audiobookshelf-Server bleibt unverändert. Das lässt sich nicht rückgängig machen.</string>
     <plurals name="book_count">
-        <item quantity="one">%d Buch</item>
-        <item quantity="other">%d Bücher</item>
+        <item quantity="one">%d Hörbuch</item>
+        <item quantity="other">%d Hörbücher</item>
     </plurals>
     <string name="spoken_continue">Weiterhören</string>
     <string name="spoken_recent">Zuletzt hinzugefügt</string>
@@ -656,8 +656,8 @@
     <string name="recent_clear_confirm">Leeren</string>
     <string name="spoken_continue_series">Serie fortsetzen</string>
     <string name="spoken_no_server">Noch kein Audiobookshelf-Server eingerichtet.</string>
-    <string name="spoken_no_books">Noch keine Bücher.</string>
-    <string name="spoken_login_expired">Die Anmeldung bei „%1$s“ ist abgelaufen. Melde dich neu an, um die Bücher zu sehen.</string>
+    <string name="spoken_no_books">Noch keine Hörbücher.</string>
+    <string name="spoken_login_expired">Die Anmeldung bei „%1$s“ ist abgelaufen. Melde dich neu an, um die Hörbücher zu sehen.</string>
     <string name="spoken_key_missing">„%1$s“ braucht seinen API-Key neu (z. B. nach einer Wiederherstellung auf einem anderen Gerät).</string>
     <string name="spoken_sign_in_again">Neu anmelden</string>
     <string name="spoken_enter_key">API-Key eingeben</string>
@@ -670,7 +670,7 @@
     <string name="spoken_chapter_link">Link zum Kapitel öffnen</string>
     <string name="spoken_bookmarks">Lesezeichen</string>
     <string name="spoken_bookmark_add">Lesezeichen hier setzen</string>
-    <string name="spoken_bookmarks_empty">Noch keine Lesezeichen. Bei Büchern von Audiobookshelf liegen sie auch auf dem Server.</string>
+    <string name="spoken_bookmarks_empty">Noch keine Lesezeichen. Bei Hörbüchern von Audiobookshelf liegen sie auch auf dem Server.</string>
     <string name="spoken_bookmarks_all_empty">Keine Lesezeichen. Sie lassen sich im Player setzen.</string>
     <string name="spoken_bookmark_edit">Lesezeichen bearbeiten</string>
     <string name="spoken_bookmark_title">Titel</string>
@@ -694,9 +694,9 @@
     <string name="playback_effects_cast">Beim Casten nicht verfügbar.</string>
     <string name="playback_speed_cast_limit">Beim Casten spielt der Empfänger höchstens 2×.</string>
     <string name="playback_effects_active">Stille gekürzt oder Lautstärke angehoben</string>
-    <string name="playback_own_book">Diese Einstellungen gelten nur für dieses Buch.</string>
+    <string name="playback_own_book">Diese Einstellungen gelten nur für dieses Hörbuch.</string>
     <string name="playback_own_episode">Diese Einstellungen gelten nur für diese Folge.</string>
-    <string name="playback_remember_books">Für alle Bücher</string>
+    <string name="playback_remember_books">Für alle Hörbücher</string>
     <string name="playback_remember_podcast">Für diesen Podcast</string>
     <string name="playback_remember_podcasts">Für alle Podcasts</string>
     <string name="playback_default_speed">Tempo</string>
@@ -717,18 +717,18 @@
     <string name="spoken_restart_episode">Folge neu starten</string>
     <string name="spoken_next_episode">Nächste Folge</string>
     <string name="spoken_close">Schließen</string>
-    <string name="spoken_position">Position im Buch</string>
+    <string name="spoken_position">Position im Hörbuch</string>
     <string name="spoken_position_episode">Position in der Folge</string>
     <string name="spoken_position_chapter">Position im Kapitel</string>
     <string name="spoken_position_state">%1$s von %2$s</string>
     <string name="spoken_speed_description">Geschwindigkeit %1$s×</string>
-    <string name="spoken_play_failed">Das Buch konnte nicht geladen werden. Ist der Server erreichbar?</string>
+    <string name="spoken_play_failed">Das Hörbuch konnte nicht geladen werden. Ist der Server erreichbar?</string>
     <string name="spoken_mobile_stream_title">Über mobile Daten streamen?</string>
     <string name="spoken_mobile_stream_message">„%1$s“ ist nicht geladen und würde über mobile Daten abgespielt.</string>
     <string name="spoken_mobile_stream_play">Abspielen</string>
     <string name="spoken_mobile_stream_always">Immer erlauben</string>
     <string name="settings_ask_mobile_stream">Vor dem Streamen über mobile Daten fragen</string>
-    <string name="settings_ask_mobile_stream_summary">Bücher und Folgen, die nicht geladen sind, beim Start in der App. „Abspielen“ gilt, bis die App beendet wird. Nicht gefragt wird beim Fortsetzen des Geladenen (im Player, über die Benachrichtigung, eine Kopfhörertaste oder das Widget), bei Starts aus Android Auto oder von der Uhr und wenn die nächste Folge von selbst weiterläuft.</string>
+    <string name="settings_ask_mobile_stream_summary">Hörbücher und Folgen, die nicht geladen sind, beim Start in der App. „Abspielen“ gilt, bis die App beendet wird. Nicht gefragt wird beim Fortsetzen des Geladenen (im Player, über die Benachrichtigung, eine Kopfhörertaste oder das Widget), bei Starts aus Android Auto oder von der Uhr und wenn die nächste Folge von selbst weiterläuft.</string>
     <string name="spoken_resumed_from_server">Weiter an der Stelle von einem anderen Gerät (%1$s)</string>
     <string name="spoken_abs_add">Audiobookshelf-Server hinzufügen</string>
     <string name="spoken_abs_none">Noch kein Audiobookshelf-Server.</string>
@@ -739,7 +739,7 @@
     <string name="spoken_abs_key_summary">In Audiobookshelf unter Einstellungen → API-Schlüssel erstellen.</string>
     <string name="spoken_abs_edit">Audiobookshelf-Server bearbeiten</string>
     <string name="spoken_abs_key_keep">Leer lassen, um den gespeicherten API-Schlüssel zu behalten.</string>
-    <string name="spoken_abs_http_warning">Unverschlüsselte Verbindung: API-Schlüssel und Bücher werden lesbar übertragen – wer mitliest, kann mit dem Schlüssel auf deinen Server zugreifen. Nur im eigenen Heimnetz verwenden.</string>
+    <string name="spoken_abs_http_warning">Unverschlüsselte Verbindung: API-Schlüssel und Hörbücher werden lesbar übertragen – wer mitliest, kann mit dem Schlüssel auf deinen Server zugreifen. Nur im eigenen Heimnetz verwenden.</string>
     <string name="spoken_abs_save">Speichern</string>
     <string name="spoken_abs_connect">Verbinden</string>
     <string name="spoken_abs_connecting">Verbinde…</string>
@@ -747,7 +747,7 @@
     <string name="spoken_abs_error_unreachable">Der Server ist nicht erreichbar.</string>
     <string name="spoken_abs_error_auth">Der API-Schlüssel wurde abgelehnt.</string>
     <string name="spoken_abs_error_credentials_needed">Diese Adresse gehört zu einem anderen Server. Gib den API-Schlüssel erneut ein oder melde dich neu an.</string>
-    <string name="spoken_abs_error_library">Der Server hat keine Bibliothek mit Büchern.</string>
+    <string name="spoken_abs_error_library">Der Server hat keine Bibliothek mit Hörbüchern.</string>
     <string name="spoken_abs_openid">Mit OpenID anmelden</string>
     <string name="spoken_abs_openid_keep">Angemeldet per OpenID. Leer lassen, um die Anmeldung zu behalten; ein API-Schlüssel ersetzt sie.</string>
     <string name="spoken_abs_openid_no_auth_tab">Dein Standardbrowser kann die Anmeldung nicht direkt an EarLoft zurückgeben. Trage dafür in Audiobookshelf unter Einstellungen → Authentifizierung bei „Allowed Mobile Redirect URIs“ %1$s ein.</string>
@@ -757,8 +757,8 @@
     <string name="spoken_abs_login_lost">Die Anmeldung per OpenID ist abgelaufen oder fehlt (z. B. nach einer Wiederherstellung auf einem anderen Gerät). Tippe auf den Server und melde dich neu an.</string>
     <string name="spoken_abs_sync">Jetzt abgleichen</string>
     <string name="spoken_abs_remove">Server entfernen</string>
-    <string name="spoken_abs_remove_message">Die Bücher von „%1$s“ werden von diesem Gerät entfernt. Dein Fortschritt auf dem Server bleibt erhalten.</string>
-    <string name="spoken_search_books">Bücher</string>
+    <string name="spoken_abs_remove_message">Die Hörbücher von „%1$s“ werden von diesem Gerät entfernt. Dein Fortschritt auf dem Server bleibt erhalten.</string>
+    <string name="spoken_search_books">Hörbücher</string>
     <string name="spoken_search_episodes">Podcast-Folgen</string>
     <string name="spoken_search_feeds">Podcasts</string>
     <string name="spoken_search_authors">Autoren</string>
@@ -883,9 +883,9 @@
     <string name="book_download_progress">%1$s von %2$s geladen</string>
     <string name="book_download_progress_unknown">%1$s geladen</string>
     <string name="book_download_delete_title">Download löschen?</string>
-    <string name="book_download_delete_message">Das gibt %1$s frei. Das Buch bleibt in der Bibliothek und lässt sich weiter streamen.</string>
-    <string name="book_download_delete_message_expired">Das gibt %1$s frei. ARD Sounds führt dieses Buch nicht mehr: Ohne den Download lässt es sich nicht mehr abspielen.</string>
-    <string name="book_download_delete_message_partly_gone">Das gibt %1$s frei. Teile dieses Buchs gibt es bei der Quelle nicht mehr: Ohne den Download lassen sie sich nicht mehr abspielen.</string>
+    <string name="book_download_delete_message">Das gibt %1$s frei. Das Hörbuch bleibt in der Bibliothek und lässt sich weiter streamen.</string>
+    <string name="book_download_delete_message_expired">Das gibt %1$s frei. ARD Sounds führt dieses Hörbuch nicht mehr: Ohne den Download lässt es sich nicht mehr abspielen.</string>
+    <string name="book_download_delete_message_partly_gone">Das gibt %1$s frei. Teile dieses Hörbuchs gibt es bei der Quelle nicht mehr: Ohne den Download lassen sie sich nicht mehr abspielen.</string>
     <string name="book_download_delete_confirm">Löschen</string>
     <string name="book_download_failed">Download fehlgeschlagen</string>
     <string name="download_failed_because">Download fehlgeschlagen: %1$s</string>
@@ -901,17 +901,17 @@
         <item quantity="other">Teilweise geladen: %1$d von %2$d Dateien</item>
     </plurals>
     <string name="downloads_section_music">Musik</string>
-    <string name="downloads_section_books">Bücher</string>
+    <string name="downloads_section_books">Hörbücher</string>
     <string name="downloads_section_podcasts">Podcasts</string>
     <string name="downloads_remove_category">Alle Downloads dieser Kategorie löschen</string>
     <string name="downloads_remove_music_title">Alle Musik-Downloads löschen?</string>
-    <string name="downloads_remove_books_title">Alle Buch-Downloads löschen?</string>
+    <string name="downloads_remove_books_title">Alle Hörbuch-Downloads löschen?</string>
     <string name="downloads_remove_podcasts_title">Alle Podcast-Downloads löschen?</string>
     <string name="downloads_remove_category_text">Die heruntergeladenen Dateien werden von diesem Gerät gelöscht. Die Bibliothek bleibt erhalten, alles lässt sich weiter streamen. Automatische Downloads lassen sie aus, bis du sie selbst wieder lädst.</string>
     <string name="downloads_remove_books_text_lost">Die heruntergeladenen Dateien werden von diesem Gerät gelöscht. Die Bibliothek bleibt erhalten. Automatische Downloads lassen sie aus, bis du sie selbst wieder lädst.</string>
     <plurals name="downloads_lost_books">
-        <item quantity="one">%1$d Buch gibt es bei seiner Quelle nicht mehr vollständig: Ohne den Download lässt es sich nicht mehr ganz abspielen.</item>
-        <item quantity="other">%1$d Bücher gibt es bei ihrer Quelle nicht mehr vollständig: Ohne den Download lassen sie sich nicht mehr ganz abspielen.</item>
+        <item quantity="one">%1$d Hörbuch gibt es bei seiner Quelle nicht mehr vollständig: Ohne den Download lässt es sich nicht mehr ganz abspielen.</item>
+        <item quantity="other">%1$d Hörbücher gibt es bei ihrer Quelle nicht mehr vollständig: Ohne den Download lassen sie sich nicht mehr ganz abspielen.</item>
     </plurals>
     <string name="podcast_downloads_delete_title">Downloads von „%1$s“ löschen?</string>
     <string name="podcast_downloads_delete_message">Das gibt %1$s frei. Die Folgen bleiben in der Liste und lassen sich weiter streamen.</string>
@@ -942,7 +942,7 @@
     <string name="book_remaining">noch %1$s</string>
     <string name="sort_author">Autor</string>
     <string name="sort_duration">Dauer</string>
-    <string name="sort_book_count">Meiste Bücher</string>
+    <string name="sort_book_count">Meiste Hörbücher</string>
     <string name="episode_filter_all">Alle</string>
     <string name="episode_filter_unheard">Ungehört</string>
     <string name="episode_filter_started">Angefangen</string>
@@ -976,11 +976,11 @@
     <string name="queue_clear_title">Warteschlange leeren?</string>
     <string name="podcast_queue_clear_message">Alle Folgen verlassen Weiterhören, nur die geladene bleibt. Die Stellen bleiben erhalten, neue Folgen erscheinen weiter wie gewohnt. Gehörte Folgen verlassen die Warteschlange von selbst.</string>
     <string name="music_queue_clear_message">Alle Songs verlassen die Warteschlange, nur der laufende bleibt.</string>
-    <string name="book_queue_clear_message">Alle Bücher verlassen Weiterhören (bei Audiobookshelf auch auf allen Geräten), nur das geladene bleibt. Die Stellen bleiben erhalten; ein Buch kommt wieder, sobald es läuft.</string>
-    <string name="book_queue_empty">Kein Buch ist angefangen.</string>
+    <string name="book_queue_clear_message">Alle Hörbücher verlassen Weiterhören (bei Audiobookshelf auch auf allen Geräten), nur das geladene bleibt. Die Stellen bleiben erhalten; ein Hörbuch kommt wieder, sobald es läuft.</string>
+    <string name="book_queue_empty">Kein Hörbuch ist angefangen.</string>
     <plurals name="book_queue_summary">
-        <item quantity="one">%1$d Buch · noch %2$s</item>
-        <item quantity="other">%1$d Bücher · noch %2$s</item>
+        <item quantity="one">%1$d Hörbuch · noch %2$s</item>
+        <item quantity="other">%1$d Hörbücher · noch %2$s</item>
     </plurals>
     <string name="book_hide_from_continue">Aus „Weiterhören“ entfernen</string>
     <string name="book_series_volume">%1$s · Band %2$s</string>
@@ -1001,7 +1001,7 @@
     <string name="book_library">Bibliothek</string>
     <string name="book_library_all">Alle Bibliotheken</string>
     <string name="settings_book_buttons">Knöpfe in Benachrichtigung und Auto</string>
-    <string name="settings_book_buttons_summary">Android zeigt in der kompakten Benachrichtigung und in Android Auto nur drei Knöpfe. Bücher ohne Kapitel springen immer.</string>
+    <string name="settings_book_buttons_summary">Android zeigt in der kompakten Benachrichtigung und in Android Auto nur drei Knöpfe. Hörbücher ohne Kapitel springen immer.</string>
     <string name="settings_book_buttons_seek">Springen (−%1$s / +%2$s)</string>
     <string name="settings_book_buttons_chapters">Kapitel zurück und vor</string>
     <string name="spoken_abs_libraries">Bibliotheken</string>
@@ -1128,16 +1128,16 @@
     <string name="settings_podcast_auto_play_next_summary">Ist eine Folge zu Ende, startet die nächste aus „Weiterhören“.</string>
     <string name="settings_podcast_mobile">Auch über Mobilfunk laden</string>
     <string name="settings_podcast_mobile_summary">Aus: Automatisches Aktualisieren und das Herunterladen von Folgen laufen nur im WLAN. Von Hand aktualisieren geht auch mobil.</string>
-    <string name="book_download_waiting_wifi">Wartet auf WLAN. Mobilfunk kannst du unter Einstellungen → Bücher erlauben.</string>
+    <string name="book_download_waiting_wifi">Wartet auf WLAN. Mobilfunk kannst du unter Einstellungen → Hörbücher erlauben.</string>
     <string name="settings_book_mobile">Auch über Mobilfunk laden</string>
-    <string name="settings_book_mobile_summary">Aus: Bücher werden nur im WLAN heruntergeladen.</string>
-    <string name="settings_book_auto_started">Angefangene Bücher automatisch laden</string>
-    <string name="settings_book_auto_started_summary">Die ersten zwei Bücher aus „Weiterhören“, nur im WLAN.</string>
+    <string name="settings_book_mobile_summary">Aus: Hörbücher werden nur im WLAN heruntergeladen.</string>
+    <string name="settings_book_auto_started">Angefangene Hörbücher automatisch laden</string>
+    <string name="settings_book_auto_started_summary">Die ersten zwei Hörbücher aus „Weiterhören“, nur im WLAN.</string>
     <string name="settings_book_auto_next">Nächsten Band einer Serie laden</string>
-    <string name="settings_book_auto_next_summary" formatted="false">Ist ein Buch zu 80 % gehört, den nächsten Band seiner Serie, nur im WLAN.</string>
-    <string name="settings_book_load_expiring">Ablaufende ARD-Bücher laden</string>
-    <string name="settings_book_load_expiring_summary">Bücher deiner Bibliothek, die ARD Sounds innerhalb einer Woche abschaltet, nur im WLAN. Sonst verschwinden sie.</string>
-    <string name="settings_book_delete_finished">Downloads beendeter Bücher löschen</string>
+    <string name="settings_book_auto_next_summary" formatted="false">Ist ein Hörbuch zu 80 % gehört, den nächsten Band seiner Serie, nur im WLAN.</string>
+    <string name="settings_book_load_expiring">Ablaufende ARD-Hörbücher laden</string>
+    <string name="settings_book_load_expiring_summary">Hörbücher deiner Bibliothek, die ARD Sounds innerhalb einer Woche abschaltet, nur im WLAN. Sonst verschwinden sie.</string>
+    <string name="settings_book_delete_finished">Downloads beendeter Hörbücher löschen</string>
     <string name="settings_podcast_auto_new">Neue Abos laden automatisch</string>
     <string name="settings_podcast_auto_new_summary">Vorgabe für Podcasts, die du ab jetzt abonnierst. Bestehende Abos behalten ihre eigene Einstellung.</string>
     <string name="settings_podcast_auto_count">Automatisch bereitgehaltene Folgen</string>
@@ -1168,11 +1168,11 @@
     <string name="settings_chapter_restart">Neue Kapitel von vorn starten</string>
     <string name="settings_chapter_restart_summary">Wurde die Wiedergabe innerhalb von 30 Sekunden nach dem Kapitelanfang beendet, beginnt das Kapitel wieder von vorn.</string>
     <string name="settings_sleep_shake">Schütteln verlängert den Einschlaf-Timer</string>
-    <string name="settings_sleep_shake_summary">In der letzten Minute und bis zwei Minuten nach dem Anhalten. Gilt für Bücher und Podcasts.</string>
+    <string name="settings_sleep_shake_summary">In der letzten Minute und bis zwei Minuten nach dem Anhalten. Gilt für Hörbücher und Podcasts.</string>
     <!-- New-content notifications: titles for several albums, podcasts or books, also the channel names -->
     <string name="new_content_music_title">Neue Musik</string>
     <string name="new_content_episodes_title">Neue Folgen</string>
-    <string name="new_content_books_title">Neue Bücher</string>
+    <string name="new_content_books_title">Neue Hörbücher</string>
     <plurals name="new_content_on_albums">
         <item quantity="one">auf %1$d Album</item>
         <item quantity="other">auf %1$d Alben</item>
@@ -1186,8 +1186,8 @@
         <item quantity="other">in %1$d Podcasts</item>
     </plurals>
     <plurals name="new_content_books">
-        <item quantity="one">%1$d neues Buch</item>
-        <item quantity="other">%1$d neue Bücher</item>
+        <item quantity="one">%1$d neues Hörbuch</item>
+        <item quantity="other">%1$d neue Hörbücher</item>
     </plurals>
     <!-- Feed move (concept 12.10): subscriptions that moved to a new address -->
     <plurals name="new_content_feeds_moved_title">
@@ -1200,9 +1200,9 @@
     <string name="new_content_play_next">Als Nächstes</string>
     <string name="new_content_download">Laden</string>
     <string name="refresh_podcasts_started">Podcasts werden aktualisiert …</string>
-    <string name="refresh_books_started">Bücher werden aktualisiert …</string>
+    <string name="refresh_books_started">Hörbücher werden aktualisiert …</string>
     <string name="refresh_no_new_episodes">Keine neuen Folgen</string>
-    <string name="refresh_no_new_books">Keine neuen Bücher</string>
+    <string name="refresh_no_new_books">Keine neuen Hörbücher</string>
     <string name="refresh_failed">Aktualisierung fehlgeschlagen</string>
     <string name="new_at_start">Neues am Anfang</string>
     <string name="new_at_start_show">Anzeigen</string>
@@ -1294,11 +1294,11 @@
     <string name="settings_areas_hint">Ausgeschaltete Bereiche verschwinden aus Start, Bibliothek, Suche, Einstellungen und von der Uhr. Gelöscht wird nichts. Ein Bereich bleibt immer eingeschaltet.</string>
     <string name="area_hide_music">Musik ausblenden</string>
     <string name="area_hide_podcasts">Podcasts ausblenden</string>
-    <string name="area_hide_books">Bücher ausblenden</string>
+    <string name="area_hide_books">Hörbücher ausblenden</string>
     <string name="home_setup_server">Musikserver einrichten</string>
     <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, Musik auf dem Gerät</string>
     <string name="settings_area_podcasts_summary">RSS-Feeds, Podcasts auf dem Gerät</string>
-    <string name="settings_area_books_summary">Audiobookshelf, Bücher auf dem Gerät</string>
+    <string name="settings_area_books_summary">Audiobookshelf, Hörbücher auf dem Gerät</string>
 
     <!-- Setup wizard (concept 15) -->
     <string name="setup_step">Schritt %1$d von %2$d</string>
@@ -1313,16 +1313,16 @@
     <string name="setup_areas_text">Wähle die Bereiche, die EarLoft zeigt. Die nächsten Schritte gelten nur für diese.</string>
     <string name="setup_music_text">Füge deinen Musikserver hinzu, nutze die Musik auf diesem Gerät oder beides. Songs, die es in mehreren Quellen gibt, erscheinen nur einmal.</string>
     <string name="setup_podcasts_text">Abonniere Podcasts über die Suche in einem Verzeichnis oder mit der Adresse des Feeds. Schalte die Verzeichnisse ein, in denen du suchen möchtest.</string>
-    <string name="setup_books_text">Verbinde deinen Audiobookshelf-Server oder nutze die Bücher im Ordner „Audiobooks“ auf diesem Gerät.</string>
+    <string name="setup_books_text">Verbinde deinen Audiobookshelf-Server oder nutze die Hörbücher im Ordner „Audiobooks“ auf diesem Gerät.</string>
     <string name="setup_section_servers">Server</string>
     <string name="setup_section_subscriptions">Abos</string>
     <string name="setup_section_device">Auf diesem Gerät</string>
     <string name="setup_notifications_title">Benachrichtigungen</string>
-    <string name="setup_notifications_text">EarLoft meldet neue Musik, Folgen und Bücher und zeigt den Fortschritt von Downloads. Die Benachrichtigung zur laufenden Wiedergabe erscheint auch ohne diese Berechtigung.</string>
+    <string name="setup_notifications_text">EarLoft meldet neue Musik, Folgen und Hörbücher und zeigt den Fortschritt von Downloads. Die Benachrichtigung zur laufenden Wiedergabe erscheint auch ohne diese Berechtigung.</string>
     <string name="setup_notifications_allow">Benachrichtigungen erlauben</string>
     <string name="setup_notifications_granted">Benachrichtigungen sind erlaubt</string>
-    <string name="setup_watch_text">Um etwas auf die Uhr mitzunehmen, tippe bei einem Album, einer Playlist, den Favoriten, einer Folge oder einem Buch auf das Uhr-Symbol. Die Uhr lädt es herunter und spielt es ohne Handy.</string>
-    <string name="setup_watch_missing_text">Eine Wear-OS-Uhr ist verbunden. Installiere EarLoft auch dort, um Musik, Podcasts und Bücher ohne Handy mitzunehmen.</string>
+    <string name="setup_watch_text">Um etwas auf die Uhr mitzunehmen, tippe bei einem Album, einer Playlist, den Favoriten, einer Folge oder einem Hörbuch auf das Uhr-Symbol. Die Uhr lädt es herunter und spielt es ohne Handy.</string>
+    <string name="setup_watch_missing_text">Eine Wear-OS-Uhr ist verbunden. Installiere EarLoft auch dort, um Musik, Podcasts und Hörbücher ohne Handy mitzunehmen.</string>
     <string name="setup_watch_hint">Mehr unter Einstellungen → Uhr: Speichergrenze und was auf der Uhr ist.</string>
     <string name="setup_design_text">Wähle, wie EarLoft aussieht. Die Änderung siehst du sofort.</string>
     <string name="setup_section_colors">Farben</string>
@@ -1357,25 +1357,25 @@
     </plurals>
     <string name="setup_backup_summary">Schon eine Sicherung von EarLoft? Server, Abos, Fortschritt und Einstellungen sind dann gleich da; Passwörter gibst du danach neu ein.</string>
     <!-- Audiobooks and radio plays from ARD Sounds (books_improvements M9) -->
-    <string name="settings_ard_sounds_books_summary">Hörbücher und Hörspiele der ARD-Anstalten: stöbern, hören, laden. Nutzt eine inoffizielle Schnittstelle, die ausfallen kann; Suchbegriffe und die Bücher in deiner Bibliothek gehen an die ARD.</string>
+    <string name="settings_ard_sounds_books_summary">Hörbücher und Hörspiele der ARD-Anstalten: stöbern, hören, laden. Nutzt eine inoffizielle Schnittstelle, die ausfallen kann; Suchbegriffe und die Hörbücher in deiner Bibliothek gehen an die ARD.</string>
     <string name="ard_books_open">Hörbücher aus ARD Sounds</string>
     <string name="ard_books_search_label">Titel in ARD Sounds suchen</string>
     <string name="ard_books_results">Treffer</string>
     <string name="ard_books_category_audiobook">Hörbücher</string>
     <string name="ard_books_category_radio_play">Hörspiele</string>
-    <string name="ard_books_none">Keine Bücher in dieser Sendung.</string>
+    <string name="ard_books_none">Keine Hörbücher in dieser Sendung.</string>
     <string name="ard_books_loading">Lädt von ARD Sounds …</string>
     <string name="ard_books_failed">ARD Sounds ist nicht erreichbar.</string>
-    <string name="ard_books_gone">ARD Sounds bietet dieses Buch nicht mehr an.</string>
+    <string name="ard_books_gone">ARD Sounds bietet dieses Hörbuch nicht mehr an.</string>
     <string name="ard_books_add">Zur Bibliothek hinzufügen</string>
-    <string name="ard_books_add_failed">Buch nicht hinzugefügt: ARD Sounds ist nicht erreichbar.</string>
+    <string name="ard_books_add_failed">Hörbuch nicht hinzugefügt: ARD Sounds ist nicht erreichbar.</string>
     <string name="ard_books_subscribe">Abonnieren</string>
     <string name="ard_books_my_series">Meine Reihen</string>
     <string name="ard_books_unsubscribe">Abo beenden</string>
-    <string name="ard_books_unsubscribe_confirm">Keine neuen Bücher von „%1$s“ mehr holen? Bücher in deiner Bibliothek bleiben.</string>
+    <string name="ard_books_unsubscribe_confirm">Keine neuen Hörbücher von „%1$s“ mehr holen? Hörbücher in deiner Bibliothek bleiben.</string>
     <string name="ard_books_subscribed">Abonniert</string>
-    <string name="ard_books_subscribe_done">Neue Bücher von „%1$s“ kommen in deine Bibliothek.</string>
-    <string name="ard_books_unsubscribe_done">Abo beendet. Bücher in deiner Bibliothek bleiben.</string>
+    <string name="ard_books_subscribe_done">Neue Hörbücher von „%1$s“ kommen in deine Bibliothek.</string>
+    <string name="ard_books_unsubscribe_done">Abo beendet. Hörbücher in deiner Bibliothek bleiben.</string>
     <string name="ard_books_subscribe_failed">Abonnieren nicht möglich: ARD Sounds ist nicht erreichbar.</string>
     <string name="ard_books_in_library">In der Bibliothek</string>
     <string name="ard_books_read_by">gelesen von %1$s</string>
@@ -1386,7 +1386,7 @@
     <string name="ard_books_expired_downloaded">Nicht mehr in ARD Sounds · geladen, bleibt hörbar</string>
     <string name="ard_books_remove">Aus der Bibliothek entfernen</string>
     <string name="ard_books_remove_title">„%1$s“ entfernen?</string>
-    <string name="ard_books_remove_message">Fortschritt, Lesezeichen und Downloads dieses Buchs werden gelöscht. Die Hörzeit bleibt in der Statistik.</string>
+    <string name="ard_books_remove_message">Fortschritt, Lesezeichen und Downloads dieses Hörbuchs werden gelöscht. Die Hörzeit bleibt in der Statistik.</string>
     <plurals name="ard_books_parts">
         <item quantity="one">%d Teil</item>
         <item quantity="other">%d Teile</item>
@@ -1398,26 +1398,26 @@
     <!-- Uploading a book from ARD Sounds to Audiobookshelf (books_improvements M9) -->
     <string name="ard_upload_open">In Audiobookshelf hochladen</string>
     <string name="ard_upload_title">In Audiobookshelf hochladen</string>
-    <string name="ard_upload_message">„%1$s“ wird mit Cover, Beschreibung und Sprecher hochgeladen. Es ersetzt dann dieses Buch aus ARD Sounds: Fortschritt, Lesezeichen und Tempo gehen mit, die geladenen Dateien hier werden gelöscht.</string>
+    <string name="ard_upload_message">„%1$s“ wird mit Cover, Beschreibung und Sprecher hochgeladen. Es ersetzt dann dieses Hörbuch aus ARD Sounds: Fortschritt, Lesezeichen und Tempo gehen mit, die geladenen Dateien hier werden gelöscht.</string>
     <string name="ard_upload_size">Größe: %1$s</string>
     <string name="ard_upload_target">Server „%1$s“, Bibliothek „%2$s“</string>
     <string name="ard_upload_choose">Wohin soll es hochgeladen werden?</string>
-    <string name="ard_upload_hint">Ist das Buch noch nicht geladen, wird es zuerst heruntergeladen.</string>
+    <string name="ard_upload_hint">Ist das Hörbuch noch nicht geladen, wird es zuerst heruntergeladen.</string>
     <plurals name="ard_upload_missing_parts">
         <item quantity="one">%1$d Teil ist bei ARD Sounds nicht mehr abrufbar und wurde nie geladen: Er fehlt auf dem Server.</item>
         <item quantity="other">%1$d Teile sind bei ARD Sounds nicht mehr abrufbar und wurden nie geladen: Sie fehlen auf dem Server.</item>
     </plurals>
     <string name="ard_upload_action">Hochladen</string>
-    <string name="ard_upload_downloading">Lädt zuerst das Buch herunter …</string>
+    <string name="ard_upload_downloading">Lädt zuerst das Hörbuch herunter …</string>
     <string name="ard_upload_uploading">Lädt hoch … %1$s von %2$s</string>
     <string name="ard_upload_no_target">Keines deiner Audiobookshelf-Konten darf hochladen. Bitte den Administrator um das Recht „Hochladen“.</string>
     <string name="ard_upload_waiting_wifi">Der Download wartet auf WLAN. Versuche es nach dem Laden noch einmal.</string>
-    <string name="ard_upload_download_failed">Das Buch ließ sich nicht vollständig laden.</string>
-    <string name="ard_upload_exists">Dieses Buch gibt es auf dem Server schon (der Ordner Autor/Titel besteht).</string>
+    <string name="ard_upload_download_failed">Das Hörbuch ließ sich nicht vollständig laden.</string>
+    <string name="ard_upload_exists">Dieses Hörbuch gibt es auf dem Server schon (der Ordner Autor/Titel besteht).</string>
     <string name="ard_upload_no_permission">Der Server hat den Upload abgelehnt. Prüfe das Recht „Hochladen“ deines Kontos.</string>
-    <string name="ard_upload_server_error">Der Server konnte das Buch nicht ablegen (HTTP 500). Meist kann Audiobookshelf nicht in den Bibliotheksordner schreiben: Prüfe, ob er für den Server beschreibbar ist.</string>
+    <string name="ard_upload_server_error">Der Server konnte das Hörbuch nicht ablegen (HTTP 500). Meist kann Audiobookshelf nicht in den Bibliotheksordner schreiben: Prüfe, ob er für den Server beschreibbar ist.</string>
     <string name="ard_upload_failed">Der Upload ist fehlgeschlagen. Versuche es später noch einmal.</string>
-    <string name="ard_upload_not_yet">Hochgeladen. Der Server hat das Buch noch nicht eingelesen. Sobald ein späterer Abgleich es dort findet, bekommt es Fortschritt, Tempo und Lesezeichen. Diese Fassung aus ARD Sounds bleibt.</string>
+    <string name="ard_upload_not_yet">Hochgeladen. Der Server hat das Hörbuch noch nicht eingelesen. Sobald ein späterer Abgleich es dort findet, bekommt es Fortschritt, Tempo und Lesezeichen. Diese Fassung aus ARD Sounds bleibt.</string>
     <string name="ard_upload_kept_playing">Hochgeladen. Diese Fassung aus ARD Sounds läuft gerade und bleibt; entferne sie später mit „Aus der Bibliothek entfernen“.</string>
     <string name="ard_upload_done">Zu Audiobookshelf hochgeladen</string>
     <string name="action_ok">OK</string>
@@ -1468,7 +1468,7 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synchronisierung</string>
     <string name="settings_device_sync_summary">Über Google Drive oder einen gpodder- oder Nextcloud-Server</string>
-    <string name="device_sync_intro">Hält deine Abos und deinen Hörstand auf deinen Geräten gleich. Nichts verlässt dieses Gerät, bevor du unten etwas einschaltest. Die Passwörter deiner Musik- und Buchserver landen nie in Google Drive oder beim gpodder-Server.</string>
+    <string name="device_sync_intro">Hält deine Abos und deinen Hörstand auf deinen Geräten gleich. Nichts verlässt dieses Gerät, bevor du unten etwas einschaltest. Die Passwörter deiner Musik- und Hörbuchserver landen nie in Google Drive oder beim gpodder-Server.</string>
     <string name="device_sync_connect">Server verbinden</string>
     <string name="device_sync_connect_summary">gpodder.net, eigener gpodder-Server oder Nextcloud</string>
     <string name="device_sync_kind_gpodder">Eigener gpodder-Server (z. B. oPodSync)</string>

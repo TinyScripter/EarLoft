@@ -10,20 +10,20 @@
     <string name="browse_recent">Viimeisimmät</string>
     <string name="area_music">Musiikki</string>
     <string name="area_podcasts">Podcastit</string>
-    <string name="area_books">Kirjat</string>
+    <string name="area_books">Äänikirjat</string>
     <string name="continue_listening">Jatka kuuntelua</string>
     <string name="new_episodes">Uudet jaksot</string>
     <string name="subscriptions">Tilaukset</string>
     <string name="downloaded">Ladatut</string>
     <string name="episodes">Jaksot</string>
     <string name="recently_added">Viimeksi lisätyt</string>
-    <string name="all_books">Kaikki kirjat</string>
+    <string name="all_books">Kaikki äänikirjat</string>
     <string name="authors">Kirjailijat</string>
     <string name="series">Sarjat</string>
     <string name="area_disabled">Tämä osio on poistettu käytöstä asetuksissa</string>
     <plurals name="book_count">
-        <item quantity="one">%d kirja</item>
-        <item quantity="other">%d kirjaa</item>
+        <item quantity="one">%d äänikirja</item>
+        <item quantity="other">%d äänikirjaa</item>
     </plurals>
     <string name="song_unavailable">Kappale ei ole saatavilla: palvelimeen ei saada yhteyttä, eikä kappaletta ole ladattu</string>
     <string name="favorite_add">Lisää suosikkeihin</string>

@@ -3,7 +3,7 @@
     <string name="download_channel_name">Download</string>
     <string name="download_notification_title">Download della musica</string>
     <string name="episode_download_notification_title">Download degli episodi dei podcast</string>
-    <string name="book_download_notification_title">Download dei libri</string>
+    <string name="book_download_notification_title">Download degli audiolibri</string>
     <plurals name="download_notification_pending">
         <item quantity="one">%d brano rimanente</item>
         <item quantity="many">%d brani rimanenti</item>
