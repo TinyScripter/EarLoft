@@ -78,6 +78,9 @@ class PlayerViewModelTest {
         val job = launch { viewModel.miniPlayerLyrics.collect {} }
         advanceUntilIdle()
         assertNull(viewModel.miniPlayerLyrics.value)
+        // The mini player's first read finds nothing and stores that. It runs on Room's thread; storing the lyrics below before
+        // it finished let it overwrite them with "none" (on a slow CI runner). The full player's LRCLIB query comes later anyway.
+        awaitReal { lyricsDao.observe(songId).first { it?.kind == LyricsKind.NONE } }
 
         // The full player (its own view model) found synced lyrics, e.g. on LRCLIB, and stored them.
         lyricsDao.upsert(LyricsEntity(songId, LyricsKind.SYNCED, "1000\tFirst line", origin = "lrclib", fetchedAt = System.currentTimeMillis()))
