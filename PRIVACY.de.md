@@ -1,6 +1,6 @@
 # Datenschutzerklärung für EarLoft
 
-**Stand:** 2. Dezember 2026  
+**Stand:** 4. Dezember 2026  
 **App-ID:** de.kleinabersmart.earloft (Handy und Wear-OS-Uhr)
 
 Maßgeblich ist die englische Fassung (PRIVACY.md); dies ist eine Übersetzung.
@@ -43,6 +43,12 @@ Gerät (bzw. deiner Uhr) zum jeweiligen Dienst:
   die du dort eingerichtet hast (zum Beispiel Last.fm oder ListenBrainz).
 * **Podcast-Feeds:** die Feeds, die du abonnierst, und die Seiten, auf denen deren Folgen und Bilder liegen; betrieben
   von den jeweiligen Anbietern.
+* **Empfohlene Podcasts:** Öffnest du die Info-Seite eines Podcasts, dessen Feed andere Podcasts empfiehlt
+  (`podcast:podroll`), schlägt EarLoft die Empfehlungen nach: Ist Podcast Index eingeschaltet, wird ihre `podcast:guid`
+  an Podcast Index gesendet; sonst, oder wenn Podcast Index eine nicht kennt, wird der empfohlene Feed von seiner
+  Adresse geladen, also vom Server seines Anbieters. Ihre Bilder werden ebenfalls geladen. Was gefunden wurde, bleibt auf deinem Gerät, spätere Besuche laden
+  nichts erneut; eine Empfehlung, die nicht gefunden wurde, wird nach einer Woche noch einmal versucht. Beim
+  Aktualisieren der Abos wird nichts nachgeschlagen.
 * **Podcast-Verzeichnisse (optional, standardmäßig aus):** Schaltest du ein Verzeichnis ein (in **Einstellungen →
   Podcasts** oder mit dem Zahnrad auf **Podcast hinzufügen**), wird es nach beliebten Podcasts gefragt, sobald du
   **Podcast hinzufügen** öffnest (dabei werden dein Land und deine Sprache gesendet), und bei einer Suche nach deinen Suchbegriffen: Apple Podcasts (Apples Such-API),

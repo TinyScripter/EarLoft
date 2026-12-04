@@ -1,6 +1,6 @@
 # Privacy Policy for EarLoft
 
-**Last updated:** December 2, 2026  
+**Last updated:** December 4, 2026  
 **Application ID:** de.kleinabersmart.earloft (phone and Wear OS watch)
 
 ## Overview
@@ -40,6 +40,11 @@ watch) to the respective service:
   server, which may forward them to services you configured there (for example Last.fm or ListenBrainz).
 * **Podcast feeds:** the feeds you subscribe to and the sites that host their episodes and images, operated by the
   respective publishers.
+* **Recommended podcasts:** when you open the info page of a podcast whose feed recommends other podcasts
+  (`podcast:podroll`), EarLoft looks the recommendations up: if Podcast Index is switched on, their `podcast:guid` is
+  sent to Podcast Index; otherwise, or if Podcast Index doesn't know one, the recommended feed is loaded from its
+  address, that is from its publisher's server. Their pictures are loaded as well. What was found is kept on your device, so later visits load nothing again;
+  a recommendation that wasn't found is tried again after a week. Nothing is looked up while subscriptions refresh.
 * **Podcast directories (optional, off by default):** when you switch on a directory (in **Settings → Podcasts** or
   with the gear on **Add podcast**), it is asked for popular podcasts as soon as you open **Add podcast** (your country
   and language are sent), and for your search terms when you search: Apple Podcasts (Apple's search API), Podcast Index (the API of podcastindex.org),
