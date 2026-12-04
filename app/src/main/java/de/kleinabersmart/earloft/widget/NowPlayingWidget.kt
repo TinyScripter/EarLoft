@@ -394,7 +394,8 @@ private fun BookClockLine(clock: BookClock) {
         return
     }
     val color = GlanceTheme.colors.onSurfaceVariant
-    val total = if (clock.durationMs > 0) " / ${clockText(clock.durationMs)}" else ""
+    // Its layout is left to right, but as above the slash between two times in Arabic-Indic digits would still turn without the mark.
+    val total = if (clock.durationMs > 0) " / $LEFT_TO_RIGHT_MARK${clockText(clock.durationMs)}" else ""
     val views = RemoteViews(context.packageName, R.layout.widget_book_clock).apply {
         val id = R.id.widget_book_clock
         setChronometer(id, clock.measuredAtMs - clock.positionMs, "${chronometerPrefix(clock.positionMs)}%s$total", true)

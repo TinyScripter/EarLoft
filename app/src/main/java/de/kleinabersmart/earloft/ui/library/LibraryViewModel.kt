@@ -215,7 +215,13 @@ class LibraryViewModel internal constructor(
             }
         }.stateInViewModel(LoadState.Loading)
 
-    fun toggleFavoritesOnly(chip: FavoritesChip) = chosenFavorites.update { if (chip in it) it - chip else it + chip }
+    /**
+     * Chip taps only once the stored chips are read ([chipsLoaded]): the read would overwrite one made before, and it would be
+     * neither shown nor stored.
+     */
+    fun toggleFavoritesOnly(chip: FavoritesChip) {
+        if (chipsLoaded.value) chosenFavorites.update { if (chip in it) it - chip else it + chip }
+    }
 
     /** All songs of the shown [artists], artist by artist (each song once) or shuffled. */
     fun playArtists(artists: List<Artist>, shuffle: Boolean) {
@@ -247,9 +253,15 @@ class LibraryViewModel internal constructor(
         }
     }
 
-    fun toggleDecade(startYear: Int) = chosenDecades.update { if (startYear in it) it - startYear else it + startYear }
+    /** As [toggleFavoritesOnly]. */
+    fun toggleDecade(startYear: Int) {
+        if (chipsLoaded.value) chosenDecades.update { if (startYear in it) it - startYear else it + startYear }
+    }
 
-    fun toggleGenre(genre: Genre) = chosenGenres.update { if (genre.key in it) it - genre.key else it + genre.key }
+    /** As [toggleFavoritesOnly]. */
+    fun toggleGenre(genre: Genre) {
+        if (chipsLoaded.value) chosenGenres.update { if (genre.key in it) it - genre.key else it + genre.key }
+    }
 
     val favoriteCount: StateFlow<Int> = favoritesRepository.favorites().map { it.size }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), 0)

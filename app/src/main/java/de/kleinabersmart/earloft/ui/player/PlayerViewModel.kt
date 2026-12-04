@@ -164,6 +164,8 @@ class PlayerViewModel @Inject constructor(
                             null
                         }
                     }
+                    // The observation itself failing (database closed during a restore) only ends the lyrics, not the app.
+                    .catch { emit(null) }
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
