@@ -720,10 +720,15 @@ enum class WearRemoteAction {
 @Serializable
 data class WearRemoteCommand(val action: WearRemoteAction, val value: Long = 0, val requestId: String? = null)
 
-/** What the phone did with a [WearRemoteCommand]; [count] the songs of a mix that follow ([WearRemoteOutcome.DONE]). */
+/**
+ * What the phone did with a [WearRemoteCommand]; [count] the songs of a mix that follow ([WearRemoteOutcome.DONE]). [outcome] has a
+ * default so that an outcome a later phone adds reads as [WearRemoteOutcome.FAILED] (`coerceInputValues`) instead of making the
+ * answer unreadable, which the watch would report as "no answer"; sent always (`encodeDefaults`), so watches without it read it.
+ */
 @Serializable
-data class WearRemoteCommandResult(val requestId: String, val outcome: WearRemoteOutcome, val count: Int = 0)
+data class WearRemoteCommandResult(val requestId: String, val outcome: WearRemoteOutcome = WearRemoteOutcome.FAILED, val count: Int = 0)
 
+/** New values only at the end; a watch that doesn't know one takes it as [FAILED]. */
 @Serializable
 enum class WearRemoteOutcome {
     DONE,

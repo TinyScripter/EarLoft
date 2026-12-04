@@ -205,9 +205,20 @@ private fun NowPlayingHost(
     val pagerState = rememberPagerState(pageCount = { PLAYER_PAGES })
     // If a timer is running, a tap turns it off; otherwise it opens the selection.
     val onSleepTimer = { if (sleepTimerRemainingMs != null) model.cancelSleepTimer() else onOpenSleepTimer() }
+    // One bookmark and one mix at a time: the phone's answer takes up to a few seconds, and a second tap meanwhile added a second
+    // bookmark or started the mix again.
+    var bookmarkPending by remember { mutableStateOf(false) }
+    var mixPending by remember { mutableStateOf(false) }
     val onBookmark: () -> Unit = {
-        scope.launch {
-            Toast.makeText(context, bookmarkToast(model.addBookmark()), Toast.LENGTH_SHORT).show()
+        if (!bookmarkPending) {
+            bookmarkPending = true
+            scope.launch {
+                try {
+                    Toast.makeText(context, bookmarkToast(model.addBookmark()), Toast.LENGTH_SHORT).show()
+                } finally {
+                    bookmarkPending = false
+                }
+            }
         }
     }
     AlbumColorTheme(seedColor) {
@@ -237,9 +248,15 @@ private fun NowPlayingHost(
                                 scope.launch {
                                     pagerState.animateScrollToPage(0)
                                 }
-                                scope.launch {
-                                    val text = mixToast(context, model.startMix()) ?: return@launch
-                                    Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+                                if (!mixPending) {
+                                    mixPending = true
+                                    scope.launch {
+                                        try {
+                                            mixToast(context, model.startMix())?.let { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
+                                        } finally {
+                                            mixPending = false
+                                        }
+                                    }
                                 }
                             },
                             onShuffle = model::toggleShuffle,
