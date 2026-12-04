@@ -420,14 +420,19 @@ class UserDataBackup @Inject constructor(
      * what was downloaded on the old device comes back (8.6 Y13). In one transaction with the subscribing, so the automation never sees
      * the subscription without it. @return how many.
      */
-    private suspend fun subscribeTrials(saved: UserDataSnapshot): Int = saved.podcasts.values.count { podcast ->
-        val local = localFeedOf(podcast)
-        if (local == null || local.subscribed) return@count false
+    private suspend fun subscribeTrials(saved: UserDataSnapshot): Int {
+        val byKey = LocalFeedsByKey()
+        return saved.podcasts.values.count { podcast -> subscribeTrial(podcast, byKey) }
+    }
+
+    private suspend fun subscribeTrial(podcast: UserPodcastEntity, byKey: LocalFeedsByKey): Boolean {
+        val local = localFeedOf(podcast, byKey)
+        if (local == null || local.subscribed) return false
         database.withTransaction {
             podcastDao.excludeAllFromAutomatic(local.feedId)
             podcastDao.subscribeTrial(local.feedId, podcast.autoDownload)
         }
-        true
+        return true
     }
 
     /**
@@ -436,11 +441,49 @@ class UserDataBackup @Inject constructor(
      * HTTPS where the host allows it, so the other device may hold the other variant; matched only exactly, the restore created a
      * second subscription with the same sync key (review6 9.15). Among several with the key, a subscription before a trial.
      */
-    private suspend fun localFeedOf(podcast: UserPodcastEntity): PodcastFeedEntity? {
+    private suspend fun localFeedOf(podcast: UserPodcastEntity, byKey: LocalFeedsByKey = LocalFeedsByKey()): PodcastFeedEntity? {
         podcastDao.feed(podcast.feedId)?.let { return it }
         podcastDao.feedByUrl(podcast.url)?.let { return it }
-        val key = SyncKeys.feedKey(podcast.url)
-        return podcastDao.allFeeds().filter { SyncKeys.feedKey(it.url) == key }.maxByOrNull { it.subscribed }
+        return byKey.of(podcast.url)
+    }
+
+    /**
+     * The subscriptions here by [SyncKeys.feedKey], read once for all podcasts of a backup instead of the whole table per podcast;
+     * only for those without an exact match, so read at most once per restore step.
+     */
+    private inner class LocalFeedsByKey {
+        private var feeds: Map<String, List<PodcastFeedEntity>>? = null
+
+        suspend fun of(url: String): PodcastFeedEntity? {
+            val all = feeds ?: podcastDao.allFeeds().groupBy { SyncKeys.feedKey(it.url) }.also { feeds = it }
+            return all[SyncKeys.feedKey(url)]?.maxByOrNull { it.subscribed }
+        }
+    }
+
+    /**
+     * Backed-up feed address → address of the subscription here, where they differ (`http`/`https`, [localFeedOf]): the statistics
+     * of episodes are grouped by the address and should land on the subscription here, as the sync does (`SyncApplier`).
+     */
+    private suspend fun localFeedUrls(saved: UserDataSnapshot): Map<String, String> {
+        val byKey = LocalFeedsByKey()
+        return saved.podcasts.values.mapNotNull { podcast ->
+            localFeedOf(podcast, byKey)?.url?.takeIf { it != podcast.url }?.let { podcast.url to it }
+        }.toMap()
+    }
+
+    /** The episode statistics of [saved] under the addresses here ([localFeedUrls]); rows meeting there keep the larger time. */
+    private fun withLocalFeedUrls(saved: UserDataSnapshot, urls: Map<String, String>): UserDataSnapshot {
+        if (urls.isEmpty()) return saved
+        return saved.copy(
+            listeningStats = saved.listeningStats.values
+                .map { if (it.kind == BookKind.EPISODE) it.copy(groupKey = urls[it.groupKey] ?: it.groupKey) else it }
+                .groupBy { StatKey(it.source, it.groupKey, it.itemKey) }
+                .mapValues { (_, rows) -> rows.maxBy { it.listenedMs } },
+            listeningDays = saved.listeningDays.values
+                .map { if (it.kind == BookKind.EPISODE) it.copy(groupKey = urls[it.groupKey] ?: it.groupKey) else it }
+                .groupBy { DayKey(it.day, it.kind.name, it.groupKey, it.source) }
+                .mapValues { (_, rows) -> rows.maxBy { it.listenedMs } },
+        )
     }
 
     /** Subscriptions created by a restore whose first sync is still outstanding; survives a restart. */
@@ -625,7 +668,8 @@ class UserDataBackup @Inject constructor(
         val (result, ids) = mutex.withLock {
             val trials = subscribeTrials(saved)
             val ids = localIdsOf(saved)
-            val adjusted = withLocalIds(saved, ids)
+            // Before [withLocalIds]: that removes the podcasts matched here, whose addresses are needed.
+            val adjusted = withLocalFeedUrls(withLocalIds(saved, ids), localFeedUrls(saved))
             val musicIds = sourceDao.getServers().map { it.sourceId }.toSet()
             val spokenIds = bookDao.servers().map { it.serverId }.toSet()
             val result = BackupCounts(
@@ -669,8 +713,9 @@ class UserDataBackup @Inject constructor(
                 ?: spoken.filter { sameUrl(it.baseUrl, server.baseUrl) }.let { same -> same.firstOrNull { it.libraryId == server.libraryId } ?: same.firstOrNull() }
             local?.serverId?.takeIf { it != server.serverId }?.let { server.serverId to it }
         }
+        val byKey = LocalFeedsByKey()
         val feedIds = saved.podcasts.values.mapNotNull { podcast ->
-            localFeedOf(podcast)?.feedId?.takeIf { it != podcast.feedId }?.let { podcast.feedId to it }
+            localFeedOf(podcast, byKey)?.feedId?.takeIf { it != podcast.feedId }?.let { podcast.feedId to it }
         }
         return (musicIds + spokenIds + feedIds).toMap()
     }
@@ -794,14 +839,19 @@ class UserDataBackup @Inject constructor(
      * Creates what is missing in the main database; existing data stays unchanged. With [mergeBookStats] (importing a file), the
      * book statistics that exist here as well keep the larger time instead.
      */
-    internal suspend fun restore(saved: UserDataSnapshot, mergeBookStats: Boolean = false) {
-        subscribeTrials(saved)
-        val newFeeds = saved.podcasts.values.filter { localFeedOf(it) == null }
+    internal suspend fun restore(backup: UserDataSnapshot, mergeBookStats: Boolean = false) {
+        subscribeTrials(backup)
+        val saved = withLocalFeedUrls(backup, localFeedUrls(backup))
+        // Matched against the subscriptions here before any is created: two backed-up ones with the same sync key (a device that
+        // had both variants) are both created as there, instead of the second one matching the first and its progress waiting
+        // forever for a subscription that never comes.
+        val byKey = LocalFeedsByKey()
+        val newFeeds = saved.podcasts.values.filter { localFeedOf(it, byKey) == null }
         database.withTransaction {
             saved.servers.values.forEach { sourceDao.insertIfAbsent(it.toMain()) }
             saved.spokenServers.values.forEach { if (bookDao.server(it.serverId) == null) bookDao.upsertServer(it.toMain()) }
-            saved.podcasts.values.forEach {
-                if (localFeedOf(it) == null) podcastDao.upsertFeed(it.toMain())
+            newFeeds.forEach {
+                if (podcastDao.feed(it.feedId) == null && podcastDao.feedByUrl(it.url) == null) podcastDao.upsertFeed(it.toMain())
             }
             val deviceId = identity.deviceId
             val stats = restoredStats(withoutOwnShareKnownHere(saved.listeningStats.values.map { it.toMain() }, statsDao.all(), deviceId), deviceId)

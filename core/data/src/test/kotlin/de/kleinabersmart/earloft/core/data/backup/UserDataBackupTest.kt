@@ -410,6 +410,32 @@ class UserDataBackupTest {
 
             assertEquals(listOf("trial"), newDevice.podcastDao().allFeeds().map { it.feedId })
             assertTrue(newDevice.podcastDao().feed("trial")!!.subscribed)
+            // The episode statistics are grouped by address: they follow to the subscription here, as with the sync.
+            assertEquals(setOf("http://example.org/feed"), newDevice.statsDao().all().filter { it.kind == BookKind.EPISODE }.mapTo(HashSet()) { it.groupKey })
+            assertEquals(setOf("http://example.org/feed"), newDevice.statsDao().allDays().filter { it.kind == BookKind.EPISODE }.mapTo(HashSet()) { it.groupKey })
+        } finally {
+            newDevice.close()
+        }
+    }
+
+    @Test
+    fun `two backed-up subscriptions with the same sync key are both restored`() = runTest {
+        fillMain()
+        // A device on which an earlier restore had created the other variant as a second subscription.
+        main.podcastDao().upsertFeed(PodcastFeedEntity("feed-http", "http://example.org/feed", "Logbook"))
+        backupFor(main).mirror()
+        val newDevice = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            backupFor(newDevice).restore(UserDataSnapshot.ofUser(
+                user.userDataDao().servers(),
+                user.userDataDao().spokenServers(),
+                user.userDataDao().podcasts(),
+                user.userDataDao().listeningStats(),
+                user.userDataDao().listeningDays(),
+            ))
+
+            // Otherwise the second would match the first and its progress would wait for good.
+            assertEquals(setOf("feed-1", "feed-http"), newDevice.podcastDao().allFeeds().mapTo(HashSet()) { it.feedId })
         } finally {
             newDevice.close()
         }
@@ -1231,6 +1257,9 @@ class UserDataBackupTest {
         )
         val marker = noBackupFile("user_data_restored")
         val settings = SpokenSettings(context)
+        // Process-wide: another test in the same JVM may have left a later scan behind.
+        DeviceScans.books.value = 0
+        DeviceScans.podcasts.value = 0
         try {
             marker.createNewFile()
             marker.setLastModified(restoredAt)
