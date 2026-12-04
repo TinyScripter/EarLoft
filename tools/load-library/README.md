@@ -34,8 +34,7 @@ adb -s <serial> shell content call --uri content://media/ --method scan_volume -
 Remove with `adb -s <serial> shell rm -r /sdcard/Music/LoadTest` and the same `scan_volume`. The app removes the songs only
 with a scan at least 30 minutes later (`SweepGuard`: a sudden drop looks like an ejected SD card).
 
-## Caution
+## Queue
 
-Playing from the full song list puts every song into the queue. With 60 000+ songs that overloads the system UI (see
-`ideas/stand.md`, Spike S3): clear the queue before removing the server, or don't tap a song in "Songs" while the load library
-is in place.
+Before the queue limit (`MAX_MUSIC_QUEUE`, 500 titles) a tap in "Songs" put the whole library into the queue, which overloaded
+the system UI. Builds from before `869a608b` should not play from the full song list while the load library is in place.
