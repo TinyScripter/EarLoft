@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.data.sync
 
+import android.os.SystemClock
 import android.util.Log
 import androidx.room.withTransaction
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
@@ -41,16 +42,16 @@ class LibrarySyncer @Inject constructor(
     private val playlistSyncer: PlaylistSyncer,
     private val syncDao: SyncDao,
     private val sweepGuard: SweepGuard,
+    private val syncActivity: SyncActivity = SyncActivity(),
 ) {
     private val mutex = Mutex()
-    private val runningSyncs = MutableStateFlow(0)
     private val failedSyncs = MutableStateFlow<Map<String, SyncFailure>>(emptyMap())
 
     /** Only in memory: after a restart `lastFullSyncAt` suffices as the boundary. Access only under [mutex]. */
     private val lastQuickSyncAt = HashMap<String, Long>()
 
     /** Number of running syncs; > 0 means "library is being updated". */
-    val activeSyncs: StateFlow<Int> = runningSyncs.asStateFlow()
+    val activeSyncs: StateFlow<Int> = syncActivity.count
 
     /** Error of the respective last sync per `sourceId`; a successful sync removes the entry. */
     val failures: StateFlow<Map<String, SyncFailure>> = failedSyncs.asStateFlow()
@@ -118,7 +119,7 @@ class LibrarySyncer @Inject constructor(
      * it does not confirm a drop to nothing (review6 XN12).
      */
     suspend fun sync(source: MusicDataSource, background: Boolean = false): Boolean = mutex.withLock {
-        runningSyncs.update { it + 1 }
+        syncActivity.started()
         try {
             if (source.type.isServer) {
                 // Removed while waiting for the mutex: don't bring it back as a server without address along with its library.
@@ -133,6 +134,7 @@ class LibrarySyncer @Inject constructor(
                 mergeDao.getSongSource("${source.sourceId}:$remoteId")?.lastModified == lastModified
             }
             val known = if (source.isWholeLibrary) mergeDao.countSongSources(source.sourceId) else 0
+            val started = SystemClock.elapsedRealtime()
             var complete = true
             var listed = 0
             source.fullScan(isUnchanged).collect { batch ->
@@ -156,6 +158,7 @@ class LibrarySyncer @Inject constructor(
                 return@withLock false
             }
 
+            val scanned = SystemClock.elapsedRealtime()
             // Only clean up after a complete scan – an aborted scan must not delete anything.
             val removed = database.withTransaction {
                 mergeResolver.adoptChangedIds(source.sourceId, generation)
@@ -166,17 +169,25 @@ class LibrarySyncer @Inject constructor(
                 sourceDao.setSyncGeneration(source.sourceId, generation, System.currentTimeMillis())
                 removed
             }
+            val swept = SystemClock.elapsedRealtime()
             if (removed > 0) changeListeners.forEach { it.onSongSourcesRemoved() }
             // The songs' stars came with the songs; those of albums and artists are only in the server's list.
             if (source is RemoteQuickSync) syncCollectionStars(source)
             // Playlists only now: their entries refer to the songs just synced.
             if (source is RemoteLibraryActions) syncPlaylists(source)
+            // How long a large library takes (Spike S3); once per full sync, so it may stay.
+            Log.i(
+                TAG,
+                "Full sync of ${source.sourceId}: $listed songs (before: $known, removed: $removed); scan and merge " +
+                    "${scanned - started} ms, sweep ${swept - scanned} ms, stars and playlists " +
+                    "${SystemClock.elapsedRealtime() - swept} ms",
+            )
             // The sync may have enqueued favorites for new server sources.
             syncQueue.startIfPending()
             changeListeners.forEach { it.onSyncFinished() }
             true
         } finally {
-            runningSyncs.update { it - 1 }
+            syncActivity.finished()
         }
     }
 

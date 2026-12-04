@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.data.repository
 
 import de.kleinabersmart.earloft.core.common.foldedSortKey
+import de.kleinabersmart.earloft.core.data.sync.SyncActivity
 import de.kleinabersmart.earloft.core.database.dao.LibraryDao
 import de.kleinabersmart.earloft.core.model.Album
 import de.kleinabersmart.earloft.core.model.AlbumDetails
@@ -28,37 +29,45 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * The lists over the whole library (and the shelves that rank all albums) are re-read at most every few seconds while a sync
+ * writes ([SyncActivity.throttle]); lists of one album or artist are cheap and follow at once.
+ */
 @Singleton
 class LibraryRepository @Inject constructor(
     private val libraryDao: LibraryDao,
+    private val syncActivity: SyncActivity = SyncActivity(),
 ) {
-    fun albums(): Flow<List<Album>> = libraryDao.observeAlbumRows().map { rows -> rows.map { it.toAlbum() } }
+    private fun <T> Flow<T>.duringSync(): Flow<T> = syncActivity.throttle(this)
 
-    fun artists(): Flow<List<Artist>> = libraryDao.observeArtistRows().map { rows -> rows.map { it.toArtist() } }
+    fun albums(): Flow<List<Album>> = libraryDao.observeAlbumRows().duringSync().map { rows -> rows.map { it.toAlbum() } }
 
-    fun songs(): Flow<List<Song>> = libraryDao.observeSongRows().map { rows -> rows.map { it.toSong() } }
+    fun artists(): Flow<List<Artist>> = libraryDao.observeArtistRows().duringSync().map { rows -> rows.map { it.toArtist() } }
+
+    fun songs(): Flow<List<Song>> = libraryDao.observeSongRows().duringSync().map { rows -> rows.map { it.toSong() } }
 
     /** [AlbumSort.COLOR]: by title from the database, then by cover color ([sortedByCoverColor]). */
     fun albums(sort: AlbumSort): Flow<List<Album>> = when (sort) {
         AlbumSort.RECENTLY_PLAYED -> libraryDao.observeAlbumRowsByLastPlayed()
         else -> libraryDao.observeAlbumRowsSorted(sort.name)
-    }.map { rows ->
+    }.duringSync().map { rows ->
         val albums = rows.map { it.toAlbum() }
         if (sort == AlbumSort.COLOR) albums.sortedByCoverColor() else albums
     }
 
     fun artists(sort: ArtistSort): Flow<List<Artist>> =
-        libraryDao.observeArtistRowsSorted(sort.name).map { rows -> rows.map { it.toArtist() } }
+        libraryDao.observeArtistRowsSorted(sort.name).duringSync().map { rows -> rows.map { it.toArtist() } }
 
-    fun songs(sort: SongSort): Flow<List<Song>> = libraryDao.observeSongRowsSorted(sort.name).map { rows -> rows.map { it.toSong() } }
+    fun songs(sort: SongSort): Flow<List<Song>> =
+        libraryDao.observeSongRowsSorted(sort.name).duringSync().map { rows -> rows.map { it.toSong() } }
 
     /** By name without case and accents (review G14). */
     fun genres(): Flow<List<Genre>> =
-        libraryDao.observeGenreRows().map { rows -> rows.sortedBy { it.name.foldedSortKey() }.map { it.toGenre() } }
+        libraryDao.observeGenreRows().duringSync().map { rows -> rows.sortedBy { it.name.foldedSortKey() }.map { it.toGenre() } }
 
     /** Albums with songs of the genre [genre] (name in any spelling). */
     fun albumsOfGenre(genre: String): Flow<List<Album>> =
-        libraryDao.observeAlbumRowsOfGenre(Genre.key(genre)).map { rows -> rows.map { it.toAlbum() } }
+        libraryDao.observeAlbumRowsOfGenre(Genre.key(genre)).duringSync().map { rows -> rows.map { it.toAlbum() } }
 
     suspend fun songsOfGenre(genre: String): List<Song> = libraryDao.getSongRowsOfGenre(Genre.key(genre)).map { it.toSong() }
 
@@ -71,11 +80,11 @@ class LibraryRepository @Inject constructor(
     }
 
     fun decades(): Flow<List<Decade>> =
-        libraryDao.observeDecadeRows().map { rows -> rows.map { Decade(it.startYear, it.albumCount) } }
+        libraryDao.observeDecadeRows().duringSync().map { rows -> rows.map { Decade(it.startYear, it.albumCount) } }
 
     /** Per album the keys of its genres ([Genre.key]); albums without a genre are missing. */
     fun albumGenreKeys(): Flow<Map<Long, Set<String>>> =
-        libraryDao.observeAlbumGenreRows().map { rows ->
+        libraryDao.observeAlbumGenreRows().duringSync().map { rows ->
             rows.groupBy({ it.albumId }, { Genre.key(it.genre) }).mapValues { (_, keys) -> keys.toSet() }
         }
 
@@ -111,15 +120,15 @@ class LibraryRepository @Inject constructor(
         libraryDao.observeTopSongRowsOfArtist(artistId, limit).map { rows -> rows.map { it.toSong() } }
 
     /** The albums of each artist (album artist): artist ID → album IDs. */
-    fun albumIdsByArtist(): Flow<Map<Long, Set<Long>>> = libraryDao.observeAlbumArtists().map { refs ->
+    fun albumIdsByArtist(): Flow<Map<Long, Set<Long>>> = libraryDao.observeAlbumArtists().duringSync().map { refs ->
         refs.groupBy({ it.artistId }, { it.albumId }).mapValues { it.value.toSet() }
     }
 
     fun recentlyAddedAlbums(limit: Int = 20): Flow<List<Album>> =
-        libraryDao.observeRecentlyAddedAlbumRows(limit).map { rows -> rows.map { it.toAlbum() } }
+        libraryDao.observeRecentlyAddedAlbumRows(limit).duringSync().map { rows -> rows.map { it.toAlbum() } }
 
     fun recentlyPlayedAlbums(limit: Int = 20): Flow<List<Album>> =
-        libraryDao.observeRecentlyPlayedAlbumRows(limit).map { rows -> rows.map { it.toAlbum() } }
+        libraryDao.observeRecentlyPlayedAlbumRows(limit).duringSync().map { rows -> rows.map { it.toAlbum() } }
 
     /**
      * The most played albums in the last [periodMs]; only albums with at least [MOST_PLAYED_MIN_PLAYS] plays,
@@ -128,12 +137,12 @@ class LibraryRepository @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     fun mostPlayedAlbums(periodMs: Long = MOST_PLAYED_PERIOD_MS, limit: Int = 20): Flow<List<Album>> =
         windowStarts(periodMs)
-            .flatMapLatest { since -> libraryDao.observeMostPlayedAlbumRows(since, MOST_PLAYED_MIN_PLAYS, limit) }
+            .flatMapLatest { since -> libraryDao.observeMostPlayedAlbumRows(since, MOST_PLAYED_MIN_PLAYS, limit).duringSync() }
             .map { rows -> rows.map { it.toAlbum() } }
 
     /** Played albums that haven't been played for at least [notPlayedForMs]; the oldest first. */
     fun rediscoverAlbums(notPlayedForMs: Long = REDISCOVER_AFTER_MS, limit: Int = 20): Flow<List<Album>> =
-        libraryDao.observeRediscoverAlbumRows(System.currentTimeMillis() - notPlayedForMs, limit)
+        libraryDao.observeRediscoverAlbumRows(System.currentTimeMillis() - notPlayedForMs, limit).duringSync()
             .map { rows -> rows.map { it.toAlbum() } }
 
     /**
@@ -141,15 +150,15 @@ class LibraryRepository @Inject constructor(
      * of albums changes (e.g. after the first scan) – not on every database change.
      */
     fun randomAlbums(limit: Int = 20): Flow<List<Album>> =
-        libraryDao.observeAlbumCount().distinctUntilChanged()
+        libraryDao.observeAlbumCount().duringSync().distinctUntilChanged()
             .map { libraryDao.getRandomAlbumRows(limit).map { row -> row.toAlbum() } }
 
     /** Whether the library has any visible song (counted by album, without loading the songs). */
-    fun hasSongs(): Flow<Boolean> = libraryDao.observeAlbumCount().map { it > 0 }.distinctUntilChanged()
+    fun hasSongs(): Flow<Boolean> = libraryDao.observeAlbumCount().duringSync().map { it > 0 }.distinctUntilChanged()
 
     /** Random artists, behaving like [randomAlbums]. */
     fun randomArtists(limit: Int = 20): Flow<List<Artist>> =
-        libraryDao.observeAlbumCount().distinctUntilChanged()
+        libraryDao.observeAlbumCount().duringSync().distinctUntilChanged()
             .map { libraryDao.getRandomArtistRows(limit).map { row -> row.toArtist() } }
 
     /** Returns the songs in the order of [songIds]; unknown IDs are dropped. */
