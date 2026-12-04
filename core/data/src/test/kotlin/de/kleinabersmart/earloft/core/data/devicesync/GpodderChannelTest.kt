@@ -356,6 +356,27 @@ class GpodderChannelTest {
         assertNotNull(db.podcastDao().feedByUrl("https://a.org/feed"))
     }
 
+    @Test
+    fun `what the first exchange left out because it was ended or archived here goes from the account`() = runTest {
+        feed("f", "https://a.org/feed")
+        feed("g", "https://b.org/feed")
+        feed("h", "https://c.org/feed")
+        engine.run(channel)
+        connection.disconnect()
+        db.podcastDao().deleteFeed("f")
+        db.podcastDao().setArchived("g", true)
+
+        connection.connect(GpodderDialect.GPODDER, mock.url("/").toString(), "user", "secret")
+        engine.run(channel)
+        assertEquals(listOf("https://c.org/feed"), gpodder.subscriptions(connection.deviceId))
+
+        // The next exchange gets the removal back: nothing changes here.
+        engine.run(channel)
+        assertEquals(listOf("https://c.org/feed"), gpodder.subscriptions(connection.deviceId))
+        assertTrue(db.podcastDao().feed("g")!!.archived)
+        assertNull(db.podcastDao().feedByUrl("https://a.org/feed"))
+    }
+
     private companion object {
         val NOW = System.currentTimeMillis() - 60_000
     }

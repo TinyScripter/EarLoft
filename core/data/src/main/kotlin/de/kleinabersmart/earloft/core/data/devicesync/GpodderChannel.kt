@@ -131,6 +131,7 @@ class GpodderChannel @Inject constructor(
         val subscriptions = api.subscriptionChanges(server, account.deviceId, current.subscriptionsSince)
         val now = clock.now()
         val arriving = HashSet<String>()
+        val endedHere = ArrayList<String>()
         for (url in subscriptions.add.filter { it.isWebAddress() }) {
             val key = current.keyOf(url)
             val record = dao.record(SyncKind.FEED.name, key)
@@ -139,17 +140,29 @@ class GpodderChannel @Inject constructor(
             // The first exchange gets the server's whole list without times: it only says the subscription was there once. Ended or
             // archived here (or on another device of this user) since then, it stays so; otherwise reconnecting an account that
             // still lists it would bring it back (review6 9.27). A later exchange only gets what was added since, and that wins.
-            if (firstSync && (record?.deleted == true || base?.archived == true)) continue
+            if (firstSync && (record?.deleted == true || base?.archived == true)) {
+                endedHere += url
+                continue
+            }
             arriving += key
             // A state of another device waiting here keeps its settings (review6 XN10); only a bare address takes the defaults here.
             val payload = base?.copy(archived = false) ?: FeedPayload(url, addressOnly = true)
             records += SyncRecord(SyncKind.FEED, key, now, false, ID, FeedPayload.serializer().encode(payload))
+        }
+        // A decision here, not an empty device (D4): once the list is read, the account no longer lists them either, so the server and
+        // its other apps agree with this device (user, 2026-12-04). Right away, not with the next exchange: an app subscribing again
+        // meanwhile would be overruled. Failing, the exchange fails and the next one is a first one again.
+        if (endedHere.isNotEmpty()) {
+            api.uploadSubscriptionChanges(server, account.deviceId, emptyList(), endedHere.distinct())
+            Log.i(TAG, "Removed ${endedHere.size} subscriptions ended or archived here from the account")
         }
         for (url in subscriptions.remove) {
             val key = current.keyOf(url)
             // Removed elsewhere is archived here (D3): progress and settings stay. Unknown here: nothing to do.
             val existing = dao.record(SyncKind.FEED.name, key)?.takeUnless { it.deleted } ?: continue
             val base = FeedPayload.serializer().decodeOrNull(existing.payload) ?: continue
+            // Archived already (also the echo of the removal above): nothing new.
+            if (base.archived) continue
             records += SyncRecord(SyncKind.FEED, key, now, false, ID, FeedPayload.serializer().encode(base.copy(archived = true)))
         }
 
