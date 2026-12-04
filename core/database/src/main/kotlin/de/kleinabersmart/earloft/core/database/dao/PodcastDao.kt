@@ -125,6 +125,10 @@ abstract class PodcastDao {
     @Query("SELECT * FROM podcast_feeds WHERE url = :url")
     abstract suspend fun feedByUrl(url: String): PodcastFeedEntity?
 
+    /** Subscriptions, archived and trial subscriptions. */
+    @Query("SELECT * FROM podcast_feeds")
+    abstract suspend fun allFeeds(): List<PodcastFeedEntity>
+
     /** Subscriptions, archived and trial subscriptions carrying the `podcast:guid` [guid] (stored in lower case, v53 index). */
     @Query("SELECT * FROM podcast_feeds WHERE podcastGuid = :guid")
     abstract suspend fun feedsByGuid(guid: String): List<PodcastFeedEntity>

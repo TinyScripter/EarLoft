@@ -393,6 +393,29 @@ class UserDataBackupTest {
     }
 
     @Test
+    fun `a restore matches subscriptions whose address differs only in http and https`() = runTest {
+        fillMain()
+        backupFor(main).mirror()
+        val newDevice = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            newDevice.podcastDao().upsertFeed(PodcastFeedEntity("trial", "http://example.org/feed", "Logbook", subscribed = false))
+
+            backupFor(newDevice).restore(UserDataSnapshot.ofUser(
+                user.userDataDao().servers(),
+                user.userDataDao().spokenServers(),
+                user.userDataDao().podcasts(),
+                user.userDataDao().listeningStats(),
+                user.userDataDao().listeningDays(),
+            ))
+
+            assertEquals(listOf("trial"), newDevice.podcastDao().allFeeds().map { it.feedId })
+            assertTrue(newDevice.podcastDao().feed("trial")!!.subscribed)
+        } finally {
+            newDevice.close()
+        }
+    }
+
+    @Test
     fun `restoring keeps what the main database already has`() = runTest {
         fillMain()
         backupFor(main).mirror()

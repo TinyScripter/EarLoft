@@ -157,8 +157,8 @@ class FullBackupTest {
     private suspend fun EarLoftDatabase.addAbs(serverId: String = "abs", libraryId: String = "lib") =
         bookDao().upsertServer(SpokenServerEntity(serverId, "ABS", "https://abs.example", libraryId = libraryId))
 
-    private suspend fun EarLoftDatabase.addFeed(feedId: String = "feed-1") =
-        podcastDao().upsertFeed(PodcastFeedEntity(feedId, "https://example.org/feed", "Logbook", notifyNew = false))
+    private suspend fun EarLoftDatabase.addFeed(feedId: String = "feed-1", url: String = "https://example.org/feed") =
+        podcastDao().upsertFeed(PodcastFeedEntity(feedId, url, "Logbook", notifyNew = false))
 
     private suspend fun EarLoftDatabase.addEpisode(feedId: String, guid: String): Long = bookDao().upsertBook(
         BookEntity(serverId = feedId, kind = BookKind.EPISODE, remoteId = guid, title = guid, normTitle = guid, author = "", durationMs = 1_000_000),
@@ -271,6 +271,25 @@ class FullBackupTest {
         assertEquals(listOf("abs-here"), new.main.bookDao().servers().map { it.serverId })
         assertEquals(listOf("feed-here"), new.main.podcastDao().feeds().map { it.feedId })
         // The progress is tied to the local identifier of the subscription.
+        assertEquals(4_000L, new.main.bookDao().progressOf(listOf(episode)).single().positionMs)
+    }
+
+    @Test
+    fun `import maps a feed whose address differs only in http and https to the one here`() = runTest {
+        val old = Device(backgroundScope)
+        old.main.addFeed("feed-1", url = "http://example.org/feed")
+        old.main.bookDao().upsertProgress(
+            BookProgressEntity(old.main.addEpisode("feed-1", "guid-1"), positionMs = 4_000, durationMs = 1_000_000, updatedAt = 10),
+        )
+        val file = ByteArrayOutputStream().also { old.backup.export(it) }.toByteArray()
+
+        val new = Device(backgroundScope)
+        new.main.addFeed("feed-here", url = "https://example.org/feed")
+        val episode = new.main.addEpisode("feed-here", "guid-1")
+        val result = new.backup.import(ByteArrayInputStream(file))
+
+        assertEquals(BackupCounts(), result.added)
+        assertEquals(listOf("feed-here"), new.main.podcastDao().allFeeds().map { it.feedId })
         assertEquals(4_000L, new.main.bookDao().progressOf(listOf(episode)).single().positionMs)
     }
 

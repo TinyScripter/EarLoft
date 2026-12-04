@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.room.withTransaction
 import dagger.Lazy
 import de.kleinabersmart.earloft.core.data.devicesync.DeviceIdentity
+import de.kleinabersmart.earloft.core.data.devicesync.SyncKeys
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
@@ -29,6 +30,8 @@ import de.kleinabersmart.earloft.core.database.entity.UserCollectionFavoriteEnti
 import de.kleinabersmart.earloft.core.database.entity.UserDownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.UserFavoriteEntity
 import de.kleinabersmart.earloft.core.database.entity.UserPlayEventEntity
+import de.kleinabersmart.earloft.core.database.entity.UserPodcastEntity
+import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.database.dao.RowChanges
 import de.kleinabersmart.earloft.core.database.dao.UserDataChanges
 import de.kleinabersmart.earloft.core.database.entity.UserWearBookEntity
@@ -418,13 +421,26 @@ class UserDataBackup @Inject constructor(
      * the subscription without it. @return how many.
      */
     private suspend fun subscribeTrials(saved: UserDataSnapshot): Int = saved.podcasts.values.count { podcast ->
-        val local = podcastDao.feed(podcast.feedId) ?: podcastDao.feedByUrl(podcast.url)
+        val local = localFeedOf(podcast)
         if (local == null || local.subscribed) return@count false
         database.withTransaction {
             podcastDao.excludeAllFromAutomatic(local.feedId)
             podcastDao.subscribeTrial(local.feedId, podcast.autoDownload)
         }
         true
+    }
+
+    /**
+     * The subscription or trial subscription here that the backed-up [podcast] stands for: the same ID, otherwise the same address,
+     * where `http` and `https` count as the same as in the sync ([SyncKeys.feedKey]). Subscribing silently upgrades an address to
+     * HTTPS where the host allows it, so the other device may hold the other variant; matched only exactly, the restore created a
+     * second subscription with the same sync key (review6 9.15). Among several with the key, a subscription before a trial.
+     */
+    private suspend fun localFeedOf(podcast: UserPodcastEntity): PodcastFeedEntity? {
+        podcastDao.feed(podcast.feedId)?.let { return it }
+        podcastDao.feedByUrl(podcast.url)?.let { return it }
+        val key = SyncKeys.feedKey(podcast.url)
+        return podcastDao.allFeeds().filter { SyncKeys.feedKey(it.url) == key }.maxByOrNull { it.subscribed }
     }
 
     /** Subscriptions created by a restore whose first sync is still outstanding; survives a restart. */
@@ -654,7 +670,7 @@ class UserDataBackup @Inject constructor(
             local?.serverId?.takeIf { it != server.serverId }?.let { server.serverId to it }
         }
         val feedIds = saved.podcasts.values.mapNotNull { podcast ->
-            (podcastDao.feed(podcast.feedId) ?: podcastDao.feedByUrl(podcast.url))?.feedId?.takeIf { it != podcast.feedId }?.let { podcast.feedId to it }
+            localFeedOf(podcast)?.feedId?.takeIf { it != podcast.feedId }?.let { podcast.feedId to it }
         }
         return (musicIds + spokenIds + feedIds).toMap()
     }
@@ -780,12 +796,12 @@ class UserDataBackup @Inject constructor(
      */
     internal suspend fun restore(saved: UserDataSnapshot, mergeBookStats: Boolean = false) {
         subscribeTrials(saved)
-        val newFeeds = saved.podcasts.values.filter { podcastDao.feed(it.feedId) == null && podcastDao.feedByUrl(it.url) == null }
+        val newFeeds = saved.podcasts.values.filter { localFeedOf(it) == null }
         database.withTransaction {
             saved.servers.values.forEach { sourceDao.insertIfAbsent(it.toMain()) }
             saved.spokenServers.values.forEach { if (bookDao.server(it.serverId) == null) bookDao.upsertServer(it.toMain()) }
             saved.podcasts.values.forEach {
-                if (podcastDao.feed(it.feedId) == null && podcastDao.feedByUrl(it.url) == null) podcastDao.upsertFeed(it.toMain())
+                if (localFeedOf(it) == null) podcastDao.upsertFeed(it.toMain())
             }
             val deviceId = identity.deviceId
             val stats = restoredStats(withoutOwnShareKnownHere(saved.listeningStats.values.map { it.toMain() }, statsDao.all(), deviceId), deviceId)
