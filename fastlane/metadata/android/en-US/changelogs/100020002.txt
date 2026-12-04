@@ -1,0 +1,7 @@
+Fixes and improvements:
+• Music queue holds up to 500 titles: playing a huge song list no longer overloads the phone
+• Large libraries: faster first sync with the library open
+• The mini player hidden while scrolling returns as soon as you scroll up a little
+• Podcasts: a download stopped by the storage limit resumes where it stopped
+• Devices without mobile data: those settings are hidden
+• Fixes for gpodder, backup and the widget

@@ -1,0 +1,2 @@
+• "Start mix" waits longer for the phone, so a slow server no longer ends in "no answer"
+• A second tap on "Bookmark" or "Start mix" while the phone is still answering no longer adds a second one

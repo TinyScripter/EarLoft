@@ -1,0 +1,2 @@
+• „Mix starten“ wartet länger auf das Handy, bei einem langsamen Server endet es nicht mehr mit „keine Antwort“
+• Ein zweiter Tipp auf „Lesezeichen“ oder „Mix starten“, während das Handy noch antwortet, legt nichts doppelt an

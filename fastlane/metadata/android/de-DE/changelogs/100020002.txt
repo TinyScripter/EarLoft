@@ -1,0 +1,7 @@
+Korrekturen und Verbesserungen:
+• Musik-Warteschlange bis 500 Titel: eine riesige Song-Liste abzuspielen überlastet das Handy nicht mehr
+• Große Bibliotheken: schnellerer erster Abgleich bei offener Bibliothek
+• Der beim Scrollen ausgeblendete Mini-Player kommt bei leichtem Hochscrollen zurück
+• Podcasts: ein von der Speichergrenze gestoppter Download macht dort weiter
+• Geräte ohne mobile Daten: die Einstellungen dazu sind ausgeblendet
+• Korrekturen bei gpodder, Sicherung und Widget
