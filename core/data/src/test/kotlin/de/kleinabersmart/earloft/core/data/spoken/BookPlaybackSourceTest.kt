@@ -88,6 +88,7 @@ class BookPlaybackSourceTest {
             settings,
             policy,
             SpokenEffectsRepository(dao, db.podcastDao(), settings),
+            covers,
         )
         bookId = dao.upsertBook(
             BookEntity(
@@ -201,6 +202,26 @@ class BookPlaybackSourceTest {
         db.podcastDao().setTrack(BookTrackEntity(episode, trackIndex = 0, remoteFileId = "https://example.org/episode.mp3", startMs = 0, durationMs = 0))
 
         assertEquals(45_000L, source.prepare(episode)!!.startPositionMs)
+    }
+
+    @Test
+    fun `an episode sends its image or that of its subscription to the cast receiver`() = runTest {
+        db.podcastDao().upsertFeed(PodcastFeedEntity(feedId = "feed", url = "https://example.org/feed", title = "Podcast", imageUrl = "https://example.org/podcast.jpg"))
+        val own = db.bookDao().upsertBook(
+            BookEntity(serverId = "feed", kind = BookKind.EPISODE, remoteId = "own", title = "Own", normTitle = "own", author = "", durationMs = HOUR_MS,
+                coverUrl = "https://example.org/episode.jpg"),
+        )
+        val plain = db.bookDao().upsertBook(
+            BookEntity(serverId = "feed", kind = BookKind.EPISODE, remoteId = "plain", title = "Plain", normTitle = "plain", author = "", durationMs = HOUR_MS),
+        )
+        listOf(own, plain).forEach {
+            db.podcastDao().setTrack(BookTrackEntity(it, trackIndex = 0, remoteFileId = "https://example.org/$it.mp3", startMs = 0, durationMs = HOUR_MS))
+        }
+
+        assertEquals("https://example.org/episode.jpg", source.prepare(own)!!.castCoverUrl)
+        assertEquals("https://example.org/podcast.jpg", source.prepare(plain)!!.castCoverUrl)
+        // A book from the device has no public image.
+        assertNull(source.prepare(bookId)!!.castCoverUrl)
     }
 
     @Test

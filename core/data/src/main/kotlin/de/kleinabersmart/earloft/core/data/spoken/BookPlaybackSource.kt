@@ -56,6 +56,7 @@ class BookPlaybackSource @Inject constructor(
     private val settings: SpokenSettings,
     private val policy: PlaybackPolicy,
     private val effects: SpokenEffectsRepository,
+    private val covers: BookCovers,
 ) {
     /**
      * For playback: reconciles progress with the server (without a connection the local state applies), applies the resume
@@ -151,8 +152,9 @@ class BookPlaybackSource @Inject constructor(
             speed = speed,
             castUrls = castUrls,
             absServerId = server?.serverId,
+            // Episodes from a feed send their image address like their file's; it is as public as that (review6 9.24-1).
             castCoverUrl = server?.let { api.coverUrl(it, book.remoteId, CAST_COVER_PX).toString() }
-                ?: repository.coverUrlOf(bookId).takeIf { book.isArdSounds },
+                ?: if (episode) covers.episodeImageUrl(bookId) else repository.coverUrlOf(bookId).takeIf { book.isArdSounds },
             pausedSinceMs = if (forPlayback) null else progress?.takeUnless { it.finished }?.updatedAt,
             storedAt = storedAt,
         )

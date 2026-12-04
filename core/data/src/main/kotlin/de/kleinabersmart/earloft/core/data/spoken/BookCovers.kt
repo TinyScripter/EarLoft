@@ -78,6 +78,15 @@ class BookCovers @Inject constructor(
         loadOwnIfMissing(dao.book(bookId) ?: return@withContext true)
     }
 
+    /**
+     * The public image address of episode [bookId] for a cast receiver: its own from the feed, otherwise its subscription's (as
+     * with [cover]). `null` for books and for episodes from the device, whose images are files on the phone.
+     */
+    suspend fun episodeImageUrl(bookId: Long): String? = withContext(Dispatchers.IO) {
+        val book = dao.book(bookId)?.takeIf { it.kind == BookKind.EPISODE } ?: return@withContext null
+        book.episodeUrl?.takeIf { it.startsWith("http") } ?: feedImage(book)?.takeIf { it.startsWith("http") }
+    }
+
     /** Does [bookId] have an own image (cached or loadable now), without the subscription's? */
     suspend fun hasOwn(bookId: Long): Boolean = withContext(Dispatchers.IO) { file(bookId, withFeedImage = false) != null }
 
