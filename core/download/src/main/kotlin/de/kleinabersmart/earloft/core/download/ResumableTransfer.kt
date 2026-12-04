@@ -60,7 +60,9 @@ internal class ResumableTransfer(
     /**
      * As above; [base] carries its own headers (podcast feeds: User-Agent). [admit] is asked once the server has answered, with
      * the size of the whole file (`null` if unknown; a resumed file's partial part takes room too); `false` ends the transfer as
-     * [TransferResult.Cancelled] and discards the partial file (episodes: the storage limit).
+     * [TransferResult.Cancelled], the partial file stays and the caller decides about it (episodes: the storage limit keeps it).
+     * [resumeWithoutSize]: a file whose size the server doesn't say can be resumed too, by its fingerprint alone (episodes: a
+     * download the limit stopped along the way continues there).
      */
     suspend fun run(
         base: Request,
@@ -69,12 +71,13 @@ internal class ResumableTransfer(
         onProgress: suspend (bytesDone: Long, bytesTotal: Long?) -> Unit,
         stillWanted: suspend () -> Boolean = { true },
         admit: suspend (fileBytes: Long?) -> Boolean = { true },
+        resumeWithoutSize: Boolean = false,
     ): TransferResult {
         // Before the fingerprint: for the very first book on the device (e.g. on the watch) the folder doesn't exist yet.
         onDevice { storage.ensureDirectory() }
         val part = storage.partFileFor(bookId, trackIndex)
         val meta = storage.metaFileFor(bookId, trackIndex)
-        val resume = readResume(part, meta)
+        val resume = readResume(part, meta, resumeWithoutSize)
         if (resume == null) storage.deletePart(bookId, trackIndex)
 
         val request = base.newBuilder().apply {
@@ -121,7 +124,7 @@ internal class ResumableTransfer(
                         // A host that ignores If-Range would otherwise glue the old start to the end of a replaced file
                         // (review G18): the size and the fingerprint must still be those of the partial file.
                         if (resume == null || range == null || range.start != resume.offset ||
-                            (range.total != null && range.total != resume.total) || response.contradicts(resume)
+                            (range.total != null && resume.total != null && range.total != resume.total) || response.contradicts(resume)
                         ) {
                             storage.deletePart(bookId, trackIndex)
                             throw IOException("Unexpected range: ${response.header("Content-Range")}")
@@ -133,15 +136,12 @@ internal class ResumableTransfer(
                         // 200: whole file, either a fresh start or the server has changed the file.
                         offset = 0
                         total = length
-                        rememberValidator(response.header("ETag"), response.header("Last-Modified"), total, meta)
+                        rememberValidator(response.header("ETag"), response.header("Last-Modified"), total, meta, resumeWithoutSize)
                     }
 
                     // What Android lets the download use and what the parallel downloads still need (review H7).
                     val missing = total?.let { it - offset }
-                    if (!admit(total)) {
-                        storage.deletePart(bookId, trackIndex)
-                        return@withContext TransferResult.Cancelled
-                    }
+                    if (!admit(total)) return@withContext TransferResult.Cancelled
                     val key = "${storage.javaClass.simpleName}:$bookId:$trackIndex"
                     if (missing != null && !RunningDownloads.claim(key, missing, storage.allocatableBytes(), FREE_SPACE_RESERVE_BYTES)) {
                         storage.deletePart(bookId, trackIndex)
@@ -170,14 +170,16 @@ internal class ResumableTransfer(
     }
 
     /** Offset and fingerprint of a usable partial file; `null` if there is none or it can't be resumed. */
-    private fun readResume(part: File, meta: File): Resume? {
+    private fun readResume(part: File, meta: File, withoutSize: Boolean): Resume? {
         if (!part.isFile || !meta.isFile) return null
         val lines = runCatching { meta.readLines() }.getOrNull() ?: return null
         val validator = lines.getOrNull(0)?.takeIf { it.isNotBlank() } ?: return null
-        val total = lines.getOrNull(1)?.toLongOrNull() ?: return null
+        val total = lines.getOrNull(1)?.toLongOrNull()
+        if (total == null && !withoutSize) return null
         val offset = part.length()
         // Empty or already as long as the file: nothing to resume from.
-        return if (offset in 1 until total) Resume(offset, validator, total, isEtag = lines.getOrNull(2)?.let { it == KIND_ETAG }) else null
+        if (offset < 1 || (total != null && offset >= total)) return null
+        return Resume(offset, validator, total, isEtag = lines.getOrNull(2)?.let { it == KIND_ETAG })
     }
 
     /** The 206 response names a different fingerprint than the one the partial file was started with. */
@@ -188,15 +190,18 @@ internal class ResumableTransfer(
         return current != null && current != resume.validator
     }
 
-    /** Remembers fingerprint and size; without both the attempt can't be safely resumed later. */
-    private fun rememberValidator(etag: String?, lastModified: String?, total: Long?, meta: File) {
+    /**
+     * Remembers fingerprint and size; without both the attempt can't be safely resumed later, with [withoutSize] the fingerprint
+     * is enough (the size line stays empty).
+     */
+    private fun rememberValidator(etag: String?, lastModified: String?, total: Long?, meta: File, withoutSize: Boolean) {
         val strongEtag = etag?.takeIf { !it.startsWith("W/") }
         val validator = strongEtag ?: lastModified
-        if (validator == null || total == null) {
+        if (validator == null || (total == null && !withoutSize)) {
             meta.delete()
             return
         }
-        onDevice { meta.writeText("$validator\n$total\n${if (strongEtag != null) KIND_ETAG else KIND_MODIFIED}\n") }
+        onDevice { meta.writeText("$validator\n${total ?: ""}\n${if (strongEtag != null) KIND_ETAG else KIND_MODIFIED}\n") }
     }
 
     private suspend fun write(
@@ -232,8 +237,11 @@ internal class ResumableTransfer(
         return true
     }
 
-    /** [isEtag]: whether [validator] is an ETag or a Last-Modified date; `null` in meta files from before it was noted. */
-    private class Resume(val offset: Long, val validator: String, val total: Long, val isEtag: Boolean?)
+    /**
+     * [isEtag]: whether [validator] is an ETag or a Last-Modified date; `null` in meta files from before it was noted. [total]
+     * `null`: the server didn't say the size ([run]'s `resumeWithoutSize`).
+     */
+    private class Resume(val offset: Long, val validator: String, val total: Long?, val isEtag: Boolean?)
 
     internal class ContentRange(val start: Long, val total: Long?)
 

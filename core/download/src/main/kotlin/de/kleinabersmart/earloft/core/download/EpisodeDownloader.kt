@@ -35,7 +35,8 @@ class EpisodeDownloader @Inject constructor(
      * there; the caller re-enqueues or marks it. With [network] the connection runs over exactly this
      * network (the watch downloads over Wi-Fi, as with the [Downloader]). [admit] is asked before the request without a size
      * and once the server has answered with the file's size; `false` ends the download as [DownloadOutcome.Cancelled]
-     * (the phone's storage limit for episodes, [EpisodeStorageLimit], which also resets the episode's state).
+     * (the phone's storage limit for episodes, [EpisodeStorageLimit], which also resets the episode's state). A download the limit
+     * refused keeps its partial file, the next attempt continues there ([refusedByLimit]).
      */
     suspend fun download(
         track: BookTrackEntity,
@@ -46,14 +47,16 @@ class EpisodeDownloader @Inject constructor(
         val bookId = track.bookId
         // Without a request while nothing fits anyway.
         if (!admit(null)) {
-            storage.deletePart(bookId, 0)
+            if (!refusedByLimit(bookId)) storage.deletePart(bookId, 0)
             return DownloadOutcome.Cancelled
         }
         if (dao.markDownloadRunning(bookId) == 0) return DownloadOutcome.Cancelled
         return try {
             fetch(track, network, onProgress, admit).also { outcome ->
                 if (outcome is DownloadOutcome.Failed) dao.markDownloadFailed(bookId, outcome.failure)
-                if (outcome is DownloadOutcome.Failed || outcome is DownloadOutcome.Cancelled) storage.deletePart(bookId, 0)
+                if (outcome is DownloadOutcome.Failed || (outcome is DownloadOutcome.Cancelled && !refusedByLimit(bookId))) {
+                    storage.deletePart(bookId, 0)
+                }
             }
         } catch (e: CancellationException) {
             // Aborted (e.g. network gone, worker stopped): the partial file stays for the next run.
@@ -81,7 +84,8 @@ class EpisodeDownloader @Inject constructor(
             ?: return DownloadOutcome.Failed("Invalid address", failure = DownloadFailure.INVALID_ADDRESS)
         val transfer = if (network == null) transfer else ResumableTransfer(clientFor(network), storage)
         // "Remove download" resets the state; without this check the transfer would keep running to the end.
-        return when (val result = transfer.run(request, track.bookId, 0, onProgress, { stillRunning(track.bookId) }, admit)) {
+        val result = transfer.run(request, track.bookId, 0, onProgress, { stillRunning(track.bookId) }, admit, resumeWithoutSize = true)
+        return when (result) {
             is TransferResult.Failed -> DownloadOutcome.Failed(result.reason, failure = result.failure)
             TransferResult.Cancelled -> DownloadOutcome.Cancelled
             is TransferResult.NoSpace -> DownloadOutcome.NoSpace(result.totalBytes)
@@ -96,6 +100,13 @@ class EpisodeDownloader @Inject constructor(
             .build()
 
     private suspend fun stillRunning(bookId: Long): Boolean = dao.trackOf(bookId)?.downloadState == TrackDownload.RUNNING
+
+    /**
+     * Stopped by the storage limit ([PodcastDao.unqueueAutomaticDownload]: never downloaded again, with the size it was refused
+     * with), not removed by the user: its partial file stays (user, 2026-12-04).
+     */
+    private suspend fun refusedByLimit(bookId: Long): Boolean =
+        dao.trackOf(bookId)?.let { it.downloadState == TrackDownload.NONE && it.autoDownload && it.fileSize > 0 } == true
 
     private suspend fun finish(bookId: Long, mimeType: String?): DownloadOutcome {
         val part = storage.partFileFor(bookId)

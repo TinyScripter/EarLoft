@@ -136,10 +136,12 @@ internal class EpisodeStorageLimit(
 
     /**
      * The downloaded episodes and the partial files of waiting ones but [except]; a running download counts with its claim
-     * instead. An interrupted download keeps its partial file for the next attempt, which took room without counting before.
+     * instead. An interrupted download keeps its partial file for the next attempt, which took room without counting before; so
+     * does a refused one ([PodcastDao.refusedEpisodeDownloadIds]).
      */
     private suspend fun used(except: Long? = null): Long =
-        dao.episodeDownloadBytes() + dao.pendingEpisodeDownloadIds().filter { it != except && it !in claims }.sumOf(partBytes)
+        dao.episodeDownloadBytes() +
+            (dao.pendingEpisodeDownloadIds() + dao.refusedEpisodeDownloadIds()).distinct().filter { it != except && it !in claims }.sumOf(partBytes)
 
     /**
      * The claims of the running downloads but [except]; one that is already recorded as downloaded counts there instead (its

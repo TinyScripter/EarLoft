@@ -159,10 +159,12 @@ class EpisodeDownloadWorker internal constructor(
 
     /**
      * Removes files that no longer have an entry (subscription ended, episode dropped from the feed). Partial files
-     * of waiting episodes are kept for the next run.
+     * of waiting episodes are kept for the next run, as are those of episodes the storage limit refused
+     * ([PodcastDao.refusedEpisodeDownloadIds]).
      */
     private suspend fun finish(): Result {
-        storage.deleteOrphans(dao.downloadedTracks().mapNotNull { it.filePath }, dao.pendingTracks().map { it.bookId })
+        val keep = dao.pendingTracks().map { it.bookId } + dao.refusedEpisodeDownloadIds()
+        storage.deleteOrphans(dao.downloadedTracks().mapNotNull { it.filePath }, keep)
         return Result.success()
     }
 

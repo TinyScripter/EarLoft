@@ -142,8 +142,8 @@ class EpisodeDownloads @Inject constructor(
      */
     suspend fun deleteOrphans(): Int {
         if (dao.countPendingDownloads() > 0) return 0
-        // Nothing is waiting: nobody resumes partial files anymore.
-        return storage.deleteOrphans(dao.downloadedTracks().mapNotNull { it.filePath }, emptyList())
+        // Nothing is waiting: only the partial files of episodes the storage limit refused are resumed later.
+        return storage.deleteOrphans(dao.downloadedTracks().mapNotNull { it.filePath }, dao.refusedEpisodeDownloadIds())
     }
 
     /** Deletes the files of all downloaded episodes. @return count. */

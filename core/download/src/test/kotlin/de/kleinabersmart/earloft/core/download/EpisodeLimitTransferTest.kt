@@ -78,9 +78,61 @@ class EpisodeLimitTransferTest {
         assertEquals(TransferResult.Cancelled, outcome)
         assertEquals(TrackDownload.NONE, dao.trackOf(chunked)?.downloadState)
         // It stopped near the limit (checked at the pace of the progress, every half second) instead of loading all 2 MB; the
-        // downloader then deletes the partial file.
+        // partial file stays for the next attempt.
         val written = storage.partFileFor(chunked).length()
         assertTrue("written $written", written in 400_001 until 2_000_000)
+    }
+
+    @Test
+    fun `a download the limit stopped keeps its partial file and continues there once there is room`() = runBlocking {
+        // Only 100 000 bytes left: it stops at the first progress report.
+        val played = episode(TrackDownload.DONE, size = 900_000)
+        val chunked = episode(TrackDownload.QUEUED)
+        val audio = ByteArray(900_000) { (it % 251).toByte() }
+        server.enqueue(
+            MockResponse.Builder()
+                .addHeader("Content-Type", "audio/mpeg")
+                .addHeader("ETag", "\"v1\"")
+                .chunkedBody(Buffer().write(audio), 16_384)
+                // Slow enough that the check after the refusal (progress every half second) comes before the end.
+                .throttleBody(100_000, 250, TimeUnit.MILLISECONDS)
+                .build(),
+        )
+        assertEquals(TransferResult.Cancelled, download(chunked))
+        val kept = storage.partFileFor(chunked).length()
+        assertTrue("kept $kept", kept in 1 until audio.size)
+
+        // Room again (the played episode goes), and the automation queues it again after the next sync.
+        dao.markDownloadRemoved(played)
+        assertEquals(1, dao.queueLatestUnheard("feed", 5))
+        server.enqueue(
+            MockResponse.Builder()
+                .code(206)
+                .addHeader("Content-Type", "audio/mpeg")
+                .addHeader("ETag", "\"v1\"")
+                .addHeader("Content-Range", "bytes $kept-${audio.size - 1}/*")
+                .body(Buffer().write(audio.copyOfRange(kept.toInt(), audio.size)))
+                .build(),
+        )
+
+        assertEquals(TransferResult.Completed("audio/mpeg"), download(chunked))
+        server.takeRequest()
+        assertEquals("bytes=$kept-", server.takeRequest().headers["Range"])
+        assertTrue(storage.partFileFor(chunked).readBytes().contentEquals(audio))
+    }
+
+    @Test
+    fun `a refused episode's partial file counts for the limit and survives the cleanup`() = runBlocking {
+        val refused = episode(TrackDownload.QUEUED)
+        storage.partFileFor(refused).apply { parentFile?.mkdirs() }.writeBytes(ByteArray(300_000))
+        assertEquals(1, dao.unqueueAutomaticDownload(refused, refusedBytes = 300_000))
+
+        assertEquals(listOf(refused), dao.refusedEpisodeDownloadIds())
+        // 300 000 of the partial file + 800 000 > 1 000 000.
+        val next = episode(TrackDownload.QUEUED)
+        assertEquals(false, limit.admit(next, automatic = true, bytes = 800_000))
+        assertEquals(0, storage.deleteOrphans(emptyList(), dao.refusedEpisodeDownloadIds()))
+        assertTrue(storage.partFileFor(refused).isFile)
     }
 
     @Test
@@ -110,6 +162,7 @@ class EpisodeLimitTransferTest {
                 onProgress = { done, _ -> limit.progress(bookId, automatic, done) },
                 stillWanted = { dao.trackOf(bookId)?.downloadState == TrackDownload.RUNNING },
                 admit = { bytes -> limit.admit(bookId, automatic, bytes) },
+                resumeWithoutSize = true,
             )
         } finally {
             limit.release(bookId)

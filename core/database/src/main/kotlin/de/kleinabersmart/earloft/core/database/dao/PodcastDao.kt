@@ -601,6 +601,18 @@ abstract class PodcastDao {
     )
     abstract suspend fun pendingEpisodeDownloadIds(): List<Long>
 
+    /**
+     * Unplayed automatic downloads the storage limit refused ([unqueueAutomaticDownload]): they keep their partial file, so the next
+     * attempt continues there instead of loading from the start again (user, 2026-12-04). It counts for the limit and the cleanup
+     * spares it; once the episode is played or gone, it goes with the next cleanup.
+     */
+    @Query(
+        "SELECT t.bookId FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +
+            "WHERE b.kind = 'EPISODE' AND t.trackIndex = 0 AND t.downloadState = 'NONE' AND t.autoDownload = 1 AND t.fileSize > 0 " +
+            "AND t.bookId NOT IN (SELECT bookId FROM book_progress WHERE finished = 1)",
+    )
+    abstract suspend fun refusedEpisodeDownloadIds(): List<Long>
+
     /** Waiting and running episode downloads (for the watch's storage budget). */
     @Query(
         "SELECT t.* FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +
