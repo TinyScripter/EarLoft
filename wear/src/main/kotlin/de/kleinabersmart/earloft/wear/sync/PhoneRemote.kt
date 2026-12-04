@@ -147,7 +147,7 @@ class PhoneRemote @Inject constructor(
             path = WearPaths.REMOTE_COMMAND,
             payload = WearCodec.encode(WearRemoteCommand(action, requestId = requestId)),
             responsePath = WearPaths.REMOTE_COMMAND_RESULT,
-            timeoutMs = COMMAND_TIMEOUT_MS,
+            timeoutMs = if (action == WearRemoteAction.START_MIX) MIX_TIMEOUT_MS else COMMAND_TIMEOUT_MS,
         ) { decodeCommandResult(it)?.requestId == requestId }
         return commandAnswerOf(reply, ::decodeCommandResult).also {
             if (it == CommandAnswer.NoAnswer) Log.w(TAG, "No answer to $action")
@@ -241,6 +241,13 @@ class PhoneRemote @Inject constructor(
 
         /** A mix waits up to 1.2 s for the server's suggestions; a bookmark is stored at once. */
         const val COMMAND_TIMEOUT_MS = 5_000L
+
+        /**
+         * The phone answers a mix once it is built: server suggestions, its library and, while casting, the cast addresses of every
+         * candidate; with a slow server that took longer than [COMMAND_TIMEOUT_MS], and the watch said "no answer" for a mix that
+         * started (user, 2026-12-04).
+         */
+        const val MIX_TIMEOUT_MS = 20_000L
     }
 }
 
