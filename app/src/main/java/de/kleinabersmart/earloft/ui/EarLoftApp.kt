@@ -13,6 +13,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import de.kleinabersmart.earloft.ui.player.LocalMiniPlayerScrollHide
+import de.kleinabersmart.earloft.ui.player.MINI_PLAYER_SCROLL_BACK
 import de.kleinabersmart.earloft.ui.player.MiniPlayerScrollHide
 import de.kleinabersmart.earloft.ui.player.itemKey
 import androidx.compose.animation.SharedTransitionLayout
@@ -680,7 +681,8 @@ fun EarLoftApp(
         if (showNavigation) navigationSuiteState.show() else navigationSuiteState.hide()
     }
     // Scrolled out of the way only for the current page: another page, area or tab brings it back.
-    val miniPlayerScrollHide = remember { MiniPlayerScrollHide() }
+    val scrollBackPx = with(LocalDensity.current) { MINI_PLAYER_SCROLL_BACK.toPx() }
+    val miniPlayerScrollHide = remember { MiniPlayerScrollHide(showAfterPx = scrollBackPx) }
     LaunchedEffect(navigator.currentRoute, navigationState.topLevelRoute) { miniPlayerScrollHide.show() }
     // Playback starts, or the user starts something else: the mini player shows what it is. Not when the next title follows
     // on by itself or buffering ends (review H28).
