@@ -4,6 +4,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.app.LocaleManager
+import android.content.res.Resources
 import android.os.Build
 import android.view.KeyEvent
 import android.widget.RemoteViews
@@ -77,6 +79,7 @@ import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.core.designsystem.theme.appColorScheme
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.playback.R as PlaybackR
+import java.util.Locale
 
 /**
  * Widget 4 × 1: cover on the left, full-bleed and uncropped; on the right title, artist and controls centered. Each widget has
@@ -395,10 +398,12 @@ private fun BookClockLine(clock: BookClock) {
     }
     val color = GlanceTheme.colors.onSurfaceVariant
     // Its layout is left to right, but as above the slash between two times in Arabic-Indic digits would still turn without the mark.
-    val total = if (clock.durationMs > 0) " / $LEFT_TO_RIGHT_MARK${clockText(clock.durationMs)}" else ""
+    // The digits are the device's: the launcher counts with them, also when the app has a language of its own.
+    val device = deviceLocale(context)
+    val total = if (clock.durationMs > 0) " / $LEFT_TO_RIGHT_MARK${clockText(clock.durationMs, device)}" else ""
     val views = RemoteViews(context.packageName, R.layout.widget_book_clock).apply {
         val id = R.id.widget_book_clock
-        setChronometer(id, clock.measuredAtMs - clock.positionMs, "${chronometerPrefix(clock.positionMs)}%s$total", true)
+        setChronometer(id, clock.measuredAtMs - clock.positionMs, "${chronometerPrefix(clock.positionMs, device)}%s$total", true)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // As with Glance itself: the launcher switches light/dark without the widget being rebuilt.
             setColorInt(id, "setTextColor", color.argb(context, night = false), color.argb(context, night = true))
@@ -408,6 +413,17 @@ private fun BookClockLine(clock: BookClock) {
     }
     // Without a size, the frame that Glance puts around the RemoteViews fills the whole column.
     AndroidRemoteViews(views, GlanceModifier.wrapContentSize().padding(top = SUBTITLE_PADDING))
+}
+
+/**
+ * The device's language, which the launcher formats with. Not `Resources.getSystem()`: with a language of the app's own
+ * (Android 13+) it reports that one inside the app's process.
+ */
+private fun deviceLocale(context: Context): Locale {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        context.getSystemService(LocaleManager::class.java)?.systemLocales?.takeUnless { it.isEmpty }?.let { return it[0] }
+    }
+    return Resources.getSystem().configuration.locales[0]
 }
 
 private fun ColorProvider.argb(context: Context, night: Boolean): Int {

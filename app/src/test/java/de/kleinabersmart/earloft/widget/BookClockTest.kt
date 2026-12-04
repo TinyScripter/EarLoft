@@ -6,6 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class BookClockTest {
 
@@ -30,6 +31,15 @@ class BookClockTest {
         assertEquals("00:", chronometerPrefix(45 * 60 * 1000L))
         assertEquals("0", chronometerPrefix(3_600_000))
         assertEquals("", chronometerPrefix(10 * 3_600_000L))
+    }
+
+    @Test
+    fun `prefix and length take the digits of the device the chronometer counts with`() {
+        val arabic = Locale.forLanguageTag("ar-EG")
+        assertEquals("٠٠:", chronometerPrefix(45 * 60 * 1000L, arabic))
+        assertEquals("٠", chronometerPrefix(3_600_000, arabic))
+        assertEquals("٠٣:١٢:٠١", clockText((3 * 3600 + 12 * 60 + 1) * 1000L, arabic))
+        assertEquals("03:12:01", clockText((3 * 3600 + 12 * 60 + 1) * 1000L, Locale.US))
     }
 
     @Test

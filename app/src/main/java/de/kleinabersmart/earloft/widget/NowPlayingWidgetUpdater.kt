@@ -72,6 +72,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -574,10 +575,10 @@ private const val TICK_SLACK_MS = 20L
 private const val MIN_SPEED = 0.1f
 private const val SPEED_TOLERANCE = 0.001f
 
-/** "00:45:12": hours at least two digits, started seconds truncated. */
-internal fun clockText(ms: Long): String {
+/** "00:45:12": hours at least two digits, started seconds truncated; digits of [locale]. */
+internal fun clockText(ms: Long, locale: Locale = Locale.getDefault()): String {
     val seconds = (ms / SECOND_MS).coerceAtLeast(0)
-    return "%02d:%02d:%02d".format(seconds / 3600, seconds % 3600 / 60, seconds % 60)
+    return String.format(locale, "%02d:%02d:%02d", seconds / 3600, seconds % 3600 / 60, seconds % 60)
 }
 
 /** "00:45:12 / 03:12:01"; if the length is unknown (0), only the position. */
@@ -586,11 +587,13 @@ internal fun bookClockText(positionMs: Long, durationMs: Long): String =
 
 /**
  * Prefix before the chronometer's text so it looks like [clockText]: that shows "45:12" below one hour and
- * "3:12:01" from one hour (`DateUtils.formatElapsedTime`). If the prefix changes, the updater re-measures.
+ * "3:12:01" from one hour (`DateUtils.formatElapsedTime`). If the prefix changes, the updater re-measures. The chronometer
+ * counts in the launcher with the device's digits ([locale]), which differ from the app's with its own language: a fixed "0"
+ * stood before Arabic-Indic digits.
  */
-internal fun chronometerPrefix(positionMs: Long): String = when {
-    positionMs < HOUR_MS -> "00:"
-    positionMs < 10 * HOUR_MS -> "0"
+internal fun chronometerPrefix(positionMs: Long, locale: Locale = Locale.getDefault()): String = when {
+    positionMs < HOUR_MS -> String.format(locale, "%02d:", 0)
+    positionMs < 10 * HOUR_MS -> String.format(locale, "%d", 0)
     else -> ""
 }
 
