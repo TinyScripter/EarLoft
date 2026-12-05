@@ -460,6 +460,12 @@ data class WearCredentialsDto(val sourceId: String, val password: String, val de
 
 // ---- Remote control of the phone from the watch ----
 
+/**
+ * The version of the remote control this phone app speaks ([WearRemoteStateDto.protocolVersion]); raised when a command changes in a
+ * way a watch must know about. 1: commands with a `requestId` are answered with a [WearRemoteCommandResult].
+ */
+const val WEAR_REMOTE_PROTOCOL = 1
+
 /** What the phone plays: music or spoken content (concept 12). */
 @Serializable
 enum class WearRemoteMediaKind { MUSIC, BOOK, EPISODE }
@@ -509,6 +515,11 @@ data class WearRemoteStateDto(
     val bookmarksSupported: Boolean = false,
     /** The phone accepts [WearRemoteAction.START_MIX]; older phones report nothing, then the watch shows no button. */
     val mixSupported: Boolean = false,
+    /**
+     * What the phone's remote control can do ([WEAR_REMOTE_PROTOCOL]); older phones report nothing (0). From 1 on it answers commands
+     * with a `requestId` with a [WearRemoteCommandResult]; before, the watch would wait for an answer that never comes (review7 O11).
+     */
+    val protocolVersion: Int = 0,
 ) {
     val isSpoken: Boolean get() = kind != WearRemoteMediaKind.MUSIC
 

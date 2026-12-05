@@ -2,16 +2,20 @@ package de.kleinabersmart.earloft.wear.ui
 
 import de.kleinabersmart.earloft.core.playback.MixStart
 import de.kleinabersmart.earloft.core.wearsync.Reply
+import de.kleinabersmart.earloft.core.wearsync.WEAR_REMOTE_PROTOCOL
 import de.kleinabersmart.earloft.core.wearsync.WearCodec
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteAction
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteCommand
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteCommandResult
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteOutcome
+import de.kleinabersmart.earloft.core.wearsync.WearRemoteStateDto
 import de.kleinabersmart.earloft.wear.R
 import de.kleinabersmart.earloft.wear.sync.CommandAnswer
 import de.kleinabersmart.earloft.wear.sync.commandAnswerOf
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The watch confirms a bookmark or a mix on the phone only after the phone's answer (review6 9.19 R14). */
@@ -55,6 +59,18 @@ class PhoneCommandAnswerTest {
         assertEquals(CommandAnswer.NoAnswer, commandAnswerOf(Reply.NoReply) { result })
         assertEquals(CommandAnswer.Answered(result), commandAnswerOf(Reply.Received(ByteArray(0))) { result })
         assertEquals(CommandAnswer.NoAnswer, commandAnswerOf(Reply.Received(ByteArray(0))) { null })
+    }
+
+    @Test
+    fun `a phone that does not answer yet gets commands sent only, and the watch confirms them as before`() {
+        // A phone from before the answers reports no protocol version (review7 O11).
+        val old = WearCodec.decode<WearRemoteStateDto>("""{"hasMedia":true,"bookmarksSupported":true}""".encodeToByteArray())
+        assertFalse(answersCommands(old))
+        assertFalse(answersCommands(null))
+        assertTrue(answersCommands(WearRemoteStateDto(hasMedia = true, protocolVersion = WEAR_REMOTE_PROTOCOL)))
+
+        assertEquals(BookmarkOutcome.ON_PHONE, bookmarkOutcomeOf(CommandAnswer.SentOnly))
+        assertEquals(MixStart.Queued(0), phoneMixStartOf(CommandAnswer.SentOnly))
     }
 
     @Test

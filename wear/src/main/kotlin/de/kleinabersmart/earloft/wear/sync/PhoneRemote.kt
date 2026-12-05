@@ -269,5 +269,8 @@ sealed interface CommandAnswer {
     /** Sent, but the phone didn't answer in time (or sending failed on the way). */
     data object NoAnswer : CommandAnswer
 
+    /** Sent to a phone that carries commands out without answering (an older version, review7 O11); as the watch said before. */
+    data object SentOnly : CommandAnswer
+
     data class Answered(val result: WearRemoteCommandResult) : CommandAnswer
 }

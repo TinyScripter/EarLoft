@@ -254,13 +254,23 @@ class RemotePlayerViewModel @Inject constructor(
         WatchMixStart.OnPhone(phoneMixStartOf(ask(WearRemoteAction.START_MIX)))
     }.await()
 
-    private suspend fun ask(action: WearRemoteAction): CommandAnswer = remote.ask(action).also {
-        when (it) {
+    /**
+     * Sends [action] and waits for the phone's answer. A phone that doesn't answer yet ([WearRemoteStateDto.protocolVersion] 0) only
+     * gets it sent: waiting would end in "no answer" every time, though it carried the command out (review7 O11).
+     */
+    private suspend fun ask(action: WearRemoteAction): CommandAnswer {
+        val answer = if (answersCommands(remoteState.value)) {
+            remote.ask(action)
+        } else {
+            if (remote.send(action)) CommandAnswer.SentOnly else CommandAnswer.NotSent
+        }
+        when (answer) {
             CommandAnswer.NotSent -> onSendFailed()
-            is CommandAnswer.Answered -> recheckIfAway()
+            is CommandAnswer.Answered, CommandAnswer.SentOnly -> recheckIfAway()
             // The phone may be gone: its status is checked again, the notice shows if so.
             CommandAnswer.NoAnswer -> phoneConnection.refresh()
         }
+        return answer
     }
 
     private val _volume = MutableStateFlow(0f)
@@ -368,10 +378,14 @@ class RemotePlayerViewModel @Inject constructor(
     }
 }
 
+/** Whether the phone that reported [state] answers commands; an older one (no report of the version) doesn't. */
+internal fun answersCommands(state: WearRemoteStateDto?): Boolean = (state?.protocolVersion ?: 0) >= 1
+
 /** The phone's answer to "Add bookmark"; only a stored bookmark counts as one (review6 9.19 R14). */
 internal fun bookmarkOutcomeOf(answer: CommandAnswer): BookmarkOutcome = when (answer) {
     CommandAnswer.NotSent -> BookmarkOutcome.FAILED
     CommandAnswer.NoAnswer -> BookmarkOutcome.NO_ANSWER
+    CommandAnswer.SentOnly -> BookmarkOutcome.ON_PHONE
     is CommandAnswer.Answered ->
         if (answer.result.outcome == WearRemoteOutcome.DONE) BookmarkOutcome.ON_PHONE else BookmarkOutcome.FAILED
 }
@@ -380,6 +394,7 @@ internal fun bookmarkOutcomeOf(answer: CommandAnswer): BookmarkOutcome = when (a
 internal fun phoneMixStartOf(answer: CommandAnswer): MixStart? = when (answer) {
     CommandAnswer.NotSent -> MixStart.Failed
     CommandAnswer.NoAnswer -> null
+    CommandAnswer.SentOnly -> MixStart.Queued(0)
     is CommandAnswer.Answered -> when (answer.result.outcome) {
         WearRemoteOutcome.DONE -> MixStart.Queued(answer.result.count)
         WearRemoteOutcome.EMPTY -> MixStart.Empty

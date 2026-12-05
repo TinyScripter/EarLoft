@@ -37,6 +37,7 @@ import de.kleinabersmart.earloft.core.wearsync.WearRemotePodcastDto
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteLibraryDto
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteMediaKind
 import de.kleinabersmart.earloft.core.wearsync.WearRemotePlaylistDto
+import de.kleinabersmart.earloft.core.wearsync.WEAR_REMOTE_PROTOCOL
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteStateDto
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteSubscription
 import de.kleinabersmart.earloft.core.wearsync.hashesAt
@@ -207,6 +208,7 @@ class WearRemotePublisher @Inject constructor(
                 sleepTimerSupported = true,
                 bookmarksSupported = true,
                 mixSupported = true,
+                protocolVersion = WEAR_REMOTE_PROTOCOL,
             )
         dataClient.putPayload(WearPaths.REMOTE_STATE, WearCodec.encode(dto))
         publishedState = dto
