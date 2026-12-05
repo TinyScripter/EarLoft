@@ -265,6 +265,66 @@ class AutoBrowseTest {
         }
     }
 
+    /**
+     * The player holds only the playing episode (concept 12.4); Android Auto's queue still shows the ones after it in the order of
+     * "Continue listening", and choosing one plays it.
+     */
+    @Test
+    fun episodeQueueShowsTheUpcomingEpisodes() {
+        val first = children("podcasts:continue").orEmpty().firstOrNull { it.isPlayable } ?: return // No episodes on the device.
+        val firstId = first.mediaId!!.removePrefix("spoken:")
+        var controller: MediaController? = null
+        instrumentation.runOnMainSync {
+            controller = MediaController(context, browser!!.sessionToken).apply {
+                registerCallback(
+                    object : MediaController.Callback() {
+                        override fun onMetadataChanged(metadata: MediaMetadata?) {
+                            metadata?.getString(MediaMetadata.METADATA_KEY_MEDIA_ID)?.let(metadataIds::put)
+                        }
+                    },
+                    Handler(Looper.getMainLooper()),
+                )
+                transportControls.playFromMediaId(first.mediaId, Bundle.EMPTY)
+            }
+        }
+        try {
+            // Already loaded: starting it again changes no metadata.
+            instrumentation.runOnMainSync { controller!!.metadata?.getString(MediaMetadata.METADATA_KEY_MEDIA_ID)?.let(metadataIds::put) }
+            metadataIds.awaitPrefix("book:$firstId/")
+            // Starting may put the podcast's next episode second; the queue follows the row.
+            var expected: List<String> = emptyList()
+            var shown: List<String> = emptyList()
+            val deadline = System.currentTimeMillis() + 10_000
+            while (System.currentTimeMillis() < deadline) {
+                expected = children("podcasts:continue").orEmpty().map { it.mediaId!! }.filter { it != first.mediaId }.take(100)
+                instrumentation.runOnMainSync { shown = controller!!.queue.orEmpty().map { it.description.mediaId.orEmpty() } }
+                if (shown.drop(1) == expected) break
+                Thread.sleep(250)
+            }
+            android.util.Log.i("AutoBrowseTest", "queue=$shown")
+            assertTrue("Queue $shown", shown.firstOrNull()?.startsWith("book:$firstId/") == true)
+            assertEquals(expected, shown.drop(1))
+            val next = controller!!.queue.orEmpty().getOrNull(1) ?: return // Only one episode in the queue.
+            val nextId = next.description.mediaId!!.removePrefix("spoken:")
+            instrumentation.runOnMainSync { controller!!.transportControls.skipToQueueItem(next.queueId) }
+            metadataIds.awaitPrefix("book:$nextId/")
+        } finally {
+            instrumentation.runOnMainSync { controller?.transportControls?.pause() }
+        }
+    }
+
+    private val metadataIds = LinkedBlockingQueue<String>()
+
+    /** Waits up to 20 s for metadata of a media ID with [prefix]. */
+    private fun LinkedBlockingQueue<String>.awaitPrefix(prefix: String) {
+        val deadline = System.currentTimeMillis() + 20_000
+        while (System.currentTimeMillis() < deadline) {
+            val id = poll(deadline - System.currentTimeMillis(), TimeUnit.MILLISECONDS) ?: break
+            if (id.startsWith(prefix)) return
+        }
+        throw AssertionError("$prefix did not start")
+    }
+
     private fun authors() = context.getString(R.string.authors)
     private fun series() = context.getString(R.string.series)
 

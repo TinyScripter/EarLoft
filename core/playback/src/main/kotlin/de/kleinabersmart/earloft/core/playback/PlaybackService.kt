@@ -67,12 +67,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.withContext
@@ -131,6 +136,7 @@ class PlaybackService : MediaLibraryService() {
     @Inject lateinit var playingSources: PlayingSources
     @Inject lateinit var audioEffectSession: AudioEffectSession
     @Inject internal lateinit var browseTree: BrowseTree
+    @Inject internal lateinit var podcastBrowse: PodcastBrowse
     @Inject internal lateinit var phoneActionHints: PhoneActionHints
     @Inject lateinit var phoneActionResolutions: PhoneActionResolutions
 
@@ -319,6 +325,9 @@ class PlaybackService : MediaLibraryService() {
         sessionPlayer.chapterTitle = chapterTitle
         sessionPlayer.bookSeek = bookListener::seekBy
         sessionPlayer.bookStart = { bookListener.seekToTrack(0, 0) }
+        // Android Auto shows the session's queue: also the episodes after the current one, which the player doesn't hold yet.
+        val queuedPlayer = UpcomingEpisodesPlayer(sessionPlayer) { bookId -> playQueuedEpisode(player, bookId) }
+        bindUpcomingEpisodes(player, queuedPlayer)
         val callback = LibrarySessionCallback(
             this, libraryRepository, favoritesRepository, queuePersistence, bookPlaybackSource, browseTree, continueListening, factory, mainScope,
             mediaButtons = mediaButtons,
@@ -334,7 +343,7 @@ class PlaybackService : MediaLibraryService() {
         }
         // Before the first playback: the media card and lock screen load the cover via the CoverProvider.
         callback.grantSystemUiCoverAccess()
-        session = MediaLibrarySession.Builder(this, sessionPlayer, callback)
+        session = MediaLibrarySession.Builder(this, queuedPlayer, callback)
             .setBitmapLoader(CacheBitmapLoader(ArtworkBitmapLoader(this, artworkRepository, bookCovers, mainScope)))
             .apply { sessionActivity()?.let { setSessionActivity(it) } }
             .build()
@@ -465,6 +474,41 @@ class PlaybackService : MediaLibraryService() {
     }
 
     /**
+     * The app's episode queue for the session's queue ([UpcomingEpisodesPlayer]), only while an episode is loaded: the row combines all
+     * episodes with all progress every 15 s during playback. Only a changed order or title changes the queue, progress doesn't.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun bindUpcomingEpisodes(player: Player, queuedPlayer: UpcomingEpisodesPlayer) {
+        mainScope.launch {
+            currentItemMatches(player) { it.isSpoken && it.isEpisode }
+                .flatMapLatest { episode ->
+                    if (!episode) {
+                        flowOf(emptyList())
+                    } else {
+                        continueListening.episodes
+                            .distinctUntilChangedBy { episodes -> episodes.map { it.book.id to it.book.title } }
+                            .map { episodes -> podcastBrowse.episodeItems(episodes) }
+                    }
+                }
+                .collect { queuedPlayer.upcoming = it }
+        }
+    }
+
+    /**
+     * An episode chosen in the session's queue ([UpcomingEpisodesPlayer], Android Auto): it plays as if started from the app's queue and
+     * moves to the front. If it can't be loaded, the car says so as for a tap in the browse tree.
+     */
+    private fun playQueuedEpisode(player: Player, bookId: Long) {
+        mainScope.launch {
+            val prepared = withContext(Dispatchers.IO) {
+                continueListening.started(bookId)
+                bookPlaybackSource.prepare(bookId)
+            }
+            if (prepared == null) phoneActions?.onSpokenNotPlayable(bookId) else player.playBook(prepared)
+        }
+    }
+
+    /**
      * Headphone button without a further chapter: the next episode of the queue, like "Next episode" in the player
      * (independent of auto-play); it plays if the previous one was playing.
      */
@@ -509,7 +553,7 @@ class PlaybackService : MediaLibraryService() {
         mainScope.launch {
             // The kind of the current item counts too: switching from music to a book while the window is open starts the sensor
             // (review4 T15).
-            combine(sleepTimer.shakeWindow, spokenSettings.shakeToExtend, spokenLoaded(player)) { window, enabled, spoken ->
+            combine(sleepTimer.shakeWindow, spokenSettings.shakeToExtend, currentItemMatches(player) { it.isSpoken }) { window, enabled, spoken ->
                 window && enabled && spoken
             }
                 .distinctUntilChanged()
@@ -1039,19 +1083,20 @@ internal suspend fun awaitLocalOrQueued(player: Player, timeoutMs: Long): Boolea
     return player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE
 }
 
-/** Main thread. Whether a book or episode is the current item of [player], on every change. */
-private fun spokenLoaded(player: Player): Flow<Boolean> = callbackFlow {
+/** Main thread. Whether the current item of [player] passes [test] (e.g. a book or episode), on every change. */
+private fun currentItemMatches(player: Player, test: (MediaItem) -> Boolean): Flow<Boolean> = callbackFlow {
+    fun matches() = player.currentMediaItem?.let(test) == true
     val listener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-            trySend(player.currentMediaItem?.isSpoken == true)
+            trySend(matches())
         }
 
         override fun onTimelineChanged(timeline: Timeline, reason: Int) {
-            trySend(player.currentMediaItem?.isSpoken == true)
+            trySend(matches())
         }
     }
     player.addListener(listener)
-    send(player.currentMediaItem?.isSpoken == true)
+    send(matches())
     awaitClose { player.removeListener(listener) }
 }.distinctUntilChanged()
 

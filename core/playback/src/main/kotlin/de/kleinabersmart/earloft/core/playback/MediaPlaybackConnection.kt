@@ -10,6 +10,7 @@ import androidx.media3.common.C
 import androidx.media3.common.DeviceInfo
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import dagger.Binds
@@ -470,15 +471,19 @@ class MediaPlaybackConnection @Inject constructor(
         )
     }
 
-    /** The windows after the current one in playback order (shuffle order if on), without repeat; see [PlayerState.laterIndices]. */
+    /**
+     * The windows after the current one in playback order (shuffle order if on), without repeat; see [PlayerState.laterIndices]. Not the
+     * episodes the session only shows after the current one ([isQueuedOnly]): the player doesn't hold them.
+     */
     private fun Player.laterIndices(): List<Int> {
         val timeline = currentTimeline
         var index = currentMediaItemIndex
         if (timeline.isEmpty || index !in 0 until timeline.windowCount) return emptyList()
         val later = ArrayList<Int>()
+        val window = Timeline.Window()
         while (later.size < timeline.windowCount) {
             index = timeline.getNextWindowIndex(index, Player.REPEAT_MODE_OFF, shuffleModeEnabled)
-            if (index == C.INDEX_UNSET) break
+            if (index == C.INDEX_UNSET || timeline.getWindow(index, window).mediaItem.isQueuedOnly) break
             later += index
         }
         return later
