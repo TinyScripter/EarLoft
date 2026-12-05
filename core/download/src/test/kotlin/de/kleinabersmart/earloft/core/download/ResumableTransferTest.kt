@@ -449,6 +449,46 @@ class ResumableTransferTest {
     }
 
     @Test
+    fun `without a size to compare a resumed answer must name the fingerprint of the partial file`() = runTest {
+        // A partial episode whose size the server never said: only the fingerprint is known.
+        val have = 100_000
+        fun startPart() {
+            storage.ensureDirectory()
+            storage.partFileFor(7, 0).writeBytes(audio.copyOfRange(0, have))
+            storage.metaFileFor(7, 0).writeText("\"v1\"\n\netag\n")
+        }
+        fun restWithout(size: Boolean, etag: String?) = MockResponse.Builder()
+            .code(206)
+            .addHeader("Content-Type", "audio/mp4")
+            .apply { if (etag != null) addHeader("ETag", etag) }
+            .addHeader("Content-Range", "bytes $have-${audio.size - 1}/${if (size) audio.size else "*"}")
+            .body(Buffer().write(audio.copyOfRange(have, audio.size)))
+            .build()
+        val request = okhttp3.Request.Builder().url(server.url("/file")).build()
+        suspend fun resume() = transfer.run(request, bookId = 7, trackIndex = 0, onProgress = progress, resumeWithoutSize = true)
+
+        // A host that ignores If-Range and sends no fingerprint could be sending the rest of a changed file (review7 O10).
+        startPart()
+        server.enqueue(restWithout(size = false, etag = null))
+        try {
+            resume()
+            fail("A rest that names no fingerprint must not be appended")
+        } catch (_: IOException) {
+            // expected
+        }
+        assertEquals("bytes=$have-", server.takeRequest().headers["Range"])
+        assertFalse(storage.partFileFor(7, 0).exists())
+        assertFalse(storage.metaFileFor(7, 0).exists())
+
+        // Naming the fingerprint, the rest is appended.
+        startPart()
+        server.enqueue(restWithout(size = false, etag = "\"v1\""))
+        assertEquals(TransferResult.Completed("audio/mp4"), resume())
+        server.takeRequest()
+        assertArrayEquals(audio, storage.partFileFor(7, 0).readBytes())
+    }
+
+    @Test
     fun `a partial file that can no longer be completed is discarded`() = runTest {
         val kept = interrupt()
         assertTrue(kept > 0)

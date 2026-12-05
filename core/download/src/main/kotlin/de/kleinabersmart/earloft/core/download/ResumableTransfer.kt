@@ -122,9 +122,12 @@ internal class ResumableTransfer(
                     if (response.code == 206) {
                         val range = parseContentRange(response.header("Content-Range"))
                         // A host that ignores If-Range would otherwise glue the old start to the end of a replaced file
-                        // (review G18): the size and the fingerprint must still be those of the partial file.
+                        // (review G18): the size and the fingerprint must still be those of the partial file. Without both sizes
+                        // to compare, the answer must name the fingerprint itself; one without any says nothing (review7 O10).
+                        val sizeChecked = range?.total != null && resume?.total != null
                         if (resume == null || range == null || range.start != resume.offset ||
-                            (range.total != null && resume.total != null && range.total != resume.total) || response.contradicts(resume)
+                            (sizeChecked && range.total != resume.total) || response.contradicts(resume) ||
+                            (!sizeChecked && !response.confirms(resume))
                         ) {
                             storage.deletePart(bookId, trackIndex)
                             throw IOException("Unexpected range: ${response.header("Content-Range")}")
@@ -188,10 +191,18 @@ internal class ResumableTransfer(
 
     /** The 206 response names a different fingerprint than the one the partial file was started with. */
     private fun okhttp3.Response.contradicts(resume: Resume): Boolean {
+        val current = fingerprint(resume)
+        return current != null && current != resume.validator
+    }
+
+    /** The 206 response names the fingerprint the partial file was started with. */
+    private fun okhttp3.Response.confirms(resume: Resume): Boolean = fingerprint(resume) == resume.validator
+
+    /** The response's fingerprint of the kind stored for [resume]; `null` if it sends none. */
+    private fun okhttp3.Response.fingerprint(resume: Resume): String? {
         // Meta files from before the kind was noted: ETags are quoted.
         val storedIsEtag = resume.isEtag ?: resume.validator.startsWith("\"")
-        val current = if (storedIsEtag) header("ETag")?.takeIf { !it.startsWith("W/") } else header("Last-Modified")
-        return current != null && current != resume.validator
+        return if (storedIsEtag) header("ETag")?.takeIf { !it.startsWith("W/") } else header("Last-Modified")
     }
 
     /**
