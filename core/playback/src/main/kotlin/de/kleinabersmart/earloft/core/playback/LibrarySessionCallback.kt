@@ -147,6 +147,8 @@ internal class LibrarySessionCallback(
     private val onCarDisconnected: () -> Unit = {},
     /** [ACTION_SEEK_BOOK_TRACK]; on the main thread, `false` if there is no such file. */
     private val onSeekBookTrack: (trackIndex: Int, positionMs: Long) -> Boolean = { _, _ -> false },
+    /** Added titles didn't all fit into the music queue ([MAX_MUSIC_QUEUE]); on the main thread. */
+    private val onQueueLimited: (QueueLimitNotice) -> Unit = {},
     /** Waits until the service has restored the last queue ([PlaybackService.restoreQueue]). */
     private val awaitRestore: suspend () -> Unit = {},
 ) : MediaLibrarySession.Callback {
@@ -383,9 +385,11 @@ internal class LibrarySessionCallback(
         // At most MAX_MUSIC_QUEUE titles from the current one on; played ones before it make room by themselves (SessionQueues).
         val fitting = when {
             player.currentMediaItem?.isSpoken == true -> mediaItems.size
-            player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE -> MAX_MUSIC_QUEUE
-            else -> roomForAdded(player.mediaItemCount, player.currentMediaItemIndex, mediaItems.size)
+            // While casting nothing played leaves, and the player only holds the receiver's window (review7 O5).
+            player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE -> roomForAdded(castUpcoming(player), mediaItems.size)
+            else -> roomForAdded(player.upcomingMusic(), mediaItems.size)
         }
+        if (fitting < mediaItems.size) onQueueLimited(QueueLimitNotice(added = fitting, requested = mediaItems.size))
         val items = resolve(player, mediaItems.take(fitting)).map { it.second }
         val factory = playerFactory ?: return@future items
         if (factory.hasPendingItems()) {
@@ -457,6 +461,15 @@ internal class LibrarySessionCallback(
 
     private fun windowed(player: Player, items: List<MediaItem>, startIndex: Int, startPositionMs: Long, shuffle: Boolean) =
         queues.windowed(player, items, startIndex, startPositionMs, shuffle)
+
+    /**
+     * While casting: the titles of the whole queue still to play, the current one included, held-back ones too; the phone gets them
+     * back when casting ends. All of them with "repeat all".
+     */
+    private fun castUpcoming(player: Player): Int {
+        val (queue, index) = playerFactory?.remoteQueue() ?: return player.upcomingMusic()
+        return if (player.repeatMode == Player.REPEAT_MODE_ALL) queue.size else queue.size - index.coerceIn(0, queue.size)
+    }
 
     /** [items] limited to [MAX_MUSIC_QUEUE] titles ([limitQueue]); a list with a book or episode file stays as it is. */
     private fun limitedMusic(items: List<MediaItem>, startIndex: Int, shuffle: Boolean): Pair<List<MediaItem>, Int> {

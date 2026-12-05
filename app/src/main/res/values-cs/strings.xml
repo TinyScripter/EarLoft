@@ -43,6 +43,18 @@
         <item quantity="other">Do hudební fronty bylo přidáno %1$d skladeb</item>
     </plurals>
     <string name="queued_for_music_play">Přehrát hudbu</string>
+    <plurals name="queue_full_added">
+        <item quantity="one">Fronta je plná: přidáno %1$d z %2$d skladby</item>
+        <item quantity="few">Fronta je plná: přidáno %1$d z %2$d skladeb</item>
+        <item quantity="many">Fronta je plná: přidáno %1$d z %2$d skladeb</item>
+        <item quantity="other">Fronta je plná: přidáno %1$d z %2$d skladeb</item>
+    </plurals>
+    <plurals name="queue_full_displaced">
+        <item quantity="one">Fronta je plná: z konce byla odebrána %1$d skladba</item>
+        <item quantity="few">Fronta je plná: z konce byly odebrány %1$d skladby</item>
+        <item quantity="many">Fronta je plná: z konce bylo odebráno %1$d skladeb</item>
+        <item quantity="other">Fronta je plná: z konce bylo odebráno %1$d skladeb</item>
+    </plurals>
     <string name="action_remove_from_queue">Odebrat z fronty</string>
     <string name="action_reorder_queue_item">Přetažením změníte pořadí</string>
     <string name="action_move_up">Posunout nahoru</string>

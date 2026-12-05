@@ -41,6 +41,16 @@
         <item quantity="other">%1$d morceaux ajoutés à la file d’attente musicale</item>
     </plurals>
     <string name="queued_for_music_play">Lire la musique</string>
+    <plurals name="queue_full_added">
+        <item quantity="one">File d’attente pleine : %1$d morceau ajouté sur %2$d</item>
+        <item quantity="many">File d’attente pleine : %1$d morceaux ajoutés sur %2$d</item>
+        <item quantity="other">File d’attente pleine : %1$d morceaux ajoutés sur %2$d</item>
+    </plurals>
+    <plurals name="queue_full_displaced">
+        <item quantity="one">File d’attente pleine : %1$d morceau retiré de la fin</item>
+        <item quantity="many">File d’attente pleine : %1$d morceaux retirés de la fin</item>
+        <item quantity="other">File d’attente pleine : %1$d morceaux retirés de la fin</item>
+    </plurals>
     <string name="action_remove_from_queue">Retirer de la file d’attente</string>
     <string name="action_reorder_queue_item">Faire glisser pour réorganiser</string>
     <string name="action_move_up">Monter</string>

@@ -39,6 +39,14 @@
         <item quantity="other">%1$d nummers toegevoegd aan de muziekwachtrij</item>
     </plurals>
     <string name="queued_for_music_play">Muziek afspelen</string>
+    <plurals name="queue_full_added">
+        <item quantity="one">Wachtrij vol: %1$d van %2$d nummer toegevoegd</item>
+        <item quantity="other">Wachtrij vol: %1$d van %2$d nummers toegevoegd</item>
+    </plurals>
+    <plurals name="queue_full_displaced">
+        <item quantity="one">Wachtrij vol: %1$d nummer aan het eind verwijderd</item>
+        <item quantity="other">Wachtrij vol: %1$d nummers aan het eind verwijderd</item>
+    </plurals>
     <string name="action_remove_from_queue">Verwijderen uit wachtrij</string>
     <string name="action_reorder_queue_item">Slepen om te ordenen</string>
     <string name="action_move_up">Omhoog</string>

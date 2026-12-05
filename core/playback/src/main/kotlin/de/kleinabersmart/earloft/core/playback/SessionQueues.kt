@@ -83,10 +83,11 @@ internal class SessionQueues(
     /**
      * A music queue that grew beyond [MAX_MUSIC_QUEUE] (titles added, endless mix) loses its oldest played titles ([playedToDrop]),
      * in runs of neighbors from the back, since every removal saves the queue. Not while casting (the receiver has its own window
-     * and the factory a reserve) and not with a book or episode.
+     * and the factory a reserve), not with a book or episode, and not with "repeat all": the titles before the current one play again
+     * in the next round (review7 O4); adding then only fills the room left ([upcomingMusic]).
      */
     private fun dropPlayedBeyondLimit(player: Player) {
-        if (player.isCasting || player.currentMediaItem?.songId == null) return
+        if (player.isCasting || player.currentMediaItem?.songId == null || player.repeatMode == Player.REPEAT_MODE_ALL) return
         val timeline = player.currentTimeline
         val drop = playedToDrop(player.mediaItemCount, player.currentMediaItemIndex) { index ->
             timeline.getPreviousWindowIndex(index, Player.REPEAT_MODE_OFF, player.shuffleModeEnabled)

@@ -43,6 +43,18 @@
         <item quantity="other">Dodano %1$d utworów do kolejki muzyki</item>
     </plurals>
     <string name="queued_for_music_play">Odtwórz muzykę</string>
+    <plurals name="queue_full_added">
+        <item quantity="one">Kolejka pełna: dodano %1$d z %2$d utworu</item>
+        <item quantity="few">Kolejka pełna: dodano %1$d z %2$d utworów</item>
+        <item quantity="many">Kolejka pełna: dodano %1$d z %2$d utworów</item>
+        <item quantity="other">Kolejka pełna: dodano %1$d z %2$d utworu</item>
+    </plurals>
+    <plurals name="queue_full_displaced">
+        <item quantity="one">Kolejka pełna: usunięto %1$d utwór z końca</item>
+        <item quantity="few">Kolejka pełna: usunięto %1$d utwory z końca</item>
+        <item quantity="many">Kolejka pełna: usunięto %1$d utworów z końca</item>
+        <item quantity="other">Kolejka pełna: usunięto %1$d utworu z końca</item>
+    </plurals>
     <string name="action_remove_from_queue">Usuń z kolejki</string>
     <string name="action_reorder_queue_item">Przeciągnij, aby zmienić kolejność</string>
     <string name="action_move_up">Przenieś w górę</string>

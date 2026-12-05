@@ -39,6 +39,14 @@
         <item quantity="other">%1$d sange føjet til musikkøen</item>
     </plurals>
     <string name="queued_for_music_play">Afspil musik</string>
+    <plurals name="queue_full_added">
+        <item quantity="one">Køen er fuld: %1$d af %2$d sang tilføjet</item>
+        <item quantity="other">Køen er fuld: %1$d af %2$d sange tilføjet</item>
+    </plurals>
+    <plurals name="queue_full_displaced">
+        <item quantity="one">Køen er fuld: %1$d sang fjernet fra slutningen</item>
+        <item quantity="other">Køen er fuld: %1$d sange fjernet fra slutningen</item>
+    </plurals>
     <string name="action_remove_from_queue">Fjern fra kø</string>
     <string name="action_reorder_queue_item">Træk for at ændre rækkefølgen</string>
     <string name="action_move_up">Flyt op</string>

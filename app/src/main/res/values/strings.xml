@@ -40,6 +40,14 @@
         <item quantity="other">%1$d songs added to the music queue</item>
     </plurals>
     <string name="queued_for_music_play">Play music</string>
+    <plurals name="queue_full_added">
+        <item quantity="one">Queue full: %1$d of %2$d song added</item>
+        <item quantity="other">Queue full: %1$d of %2$d songs added</item>
+    </plurals>
+    <plurals name="queue_full_displaced">
+        <item quantity="one">Queue full: %1$d song removed from its end</item>
+        <item quantity="other">Queue full: %1$d songs removed from its end</item>
+    </plurals>
     <string name="action_remove_from_queue">Remove from queue</string>
     <string name="action_reorder_queue_item">Drag to reorder</string>
     <string name="action_move_up">Move up</string>

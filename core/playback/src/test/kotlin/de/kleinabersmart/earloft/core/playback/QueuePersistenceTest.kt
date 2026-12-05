@@ -253,6 +253,35 @@ class QueuePersistenceTest {
     }
 
     @Test
+    fun `titles removed before the current one move its saved index along`() = runBlocking {
+        val ids = songs("A", "B", "C", "D", "E")
+        db.playbackDao().replaceQueue(ids)
+        // Paused at D.
+        settled { persistence.saveMusicPosition(index = 3, position = 7_000, shuffle = false, repeat = Player.REPEAT_MODE_OFF, scope = it) }
+
+        // A and B leave (played titles beyond the limit); nothing else saves the position until the next title (review7 O2).
+        settled { persistence.saveQueueDebounced(QueuePlayer(ids.drop(2), current = 1, positionMs = 7_000), it) }
+
+        val restored = persistence.restore()!!
+        assertEquals(MediaIds.song(ids[3]), restored.items[restored.startIndex].mediaId)
+        assertEquals(7_000L, restored.startPositionMs)
+    }
+
+    @Test
+    fun `a position saved after the queue was read wins over the index read with it`() = runBlocking {
+        val ids = songs("A", "B", "C")
+        db.playbackDao().replaceQueue(ids)
+        val pending = Job()
+        persistence.saveQueueDebounced(QueuePlayer(ids, current = 0), CoroutineScope(coroutineContext + pending))
+        // The next title started before the delayed save.
+        settled { persistence.saveMusicPosition(index = 1, position = 0, shuffle = false, repeat = Player.REPEAT_MODE_OFF, scope = it) }
+        pending.complete()
+        pending.join()
+
+        assertEquals(1, persistence.restore()!!.startIndex)
+    }
+
+    @Test
     fun `songs added to an empty saved queue start at the first of them`() = runBlocking {
         val (a, b) = songs("A", "B")
         settled { persistence.saveMusicPosition(index = 3, position = 5_000, shuffle = false, repeat = Player.REPEAT_MODE_OFF, scope = it) }

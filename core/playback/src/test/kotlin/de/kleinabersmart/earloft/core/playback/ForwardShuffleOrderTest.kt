@@ -107,6 +107,23 @@ class ForwardShuffleOrderTest {
     }
 
     @Test
+    fun `the room of the queue counts what is still to play in playback order`() {
+        player.shuffleModeEnabled = true
+        player.setMediaItems(songs(0 until 12), 9, 0)
+        idle()
+        repeat(5) { player.seekToNextMediaItem() }
+        val order = playOrder()
+
+        // In list order the current title could sit anywhere; 5 of 12 are played (review7 O3).
+        assertEquals(7, player.upcomingMusic())
+        assertEquals(order.takeLast(2).toSet(), player.lastUpcoming(2).map { player.getMediaItemAt(it).mediaId }.toSet())
+        assertEquals(player.lastUpcoming(2).sortedDescending(), player.lastUpcoming(2))
+
+        player.repeatMode = Player.REPEAT_MODE_ALL
+        assertEquals(12, player.upcomingMusic())
+    }
+
+    @Test
     fun `removing and moving keep the shuffled order of the others`() {
         val order = ForwardShuffleOrder({ C.INDEX_UNSET }, Random(1)).cloneAndSet(6, 2) as ForwardShuffleOrder
         val ids = order.order.map { "abcdef"[it] }

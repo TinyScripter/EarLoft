@@ -72,6 +72,7 @@ class MediaPlaybackConnection @Inject constructor(
     /** The cast factory of the phone app; the session runs in this process, so it holds what the receiver doesn't. */
     private val sessionPlayerFactory: Optional<SessionPlayerFactory>,
     private val phoneActionResolutions: PhoneActionResolutions,
+    private val queueLimitNotices: QueueLimitNotices,
 ) : PlaybackConnection {
     // With a handler: an exception in a start (resume music, enqueue for music) is logged instead of ending the app.
     private val scope = MainScope() + LoggingExceptionHandler
@@ -322,8 +323,16 @@ class MediaPlaybackConnection @Inject constructor(
 
     override fun playNext(songs: List<Song>) = withController {
         if (currentMediaItem?.isSpoken == true) return@withController queueForMusic(songs, next = true)
+        val next = songs.take(MAX_MUSIC_QUEUE - 1)
+        // What the user picks to play next beats the end of a long list that filled the queue (review7 O3). While casting the session
+        // fills what fits and says so.
+        if (deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE) {
+            val displaced = lastUpcoming(next.size - roomForAdded(upcomingMusic(), next.size))
+            displaced.forEach(::removeMediaItem)
+            if (displaced.isNotEmpty()) queueLimitNotices.post(QueueLimitNotice(next.size, songs.size, displaced.size))
+        }
         val position = if (mediaItemCount == 0) 0 else currentMediaItemIndex + 1
-        addMediaItems(position, songs.take(MAX_MUSIC_QUEUE).map { it.toMediaItem() })
+        addMediaItems(position, next.map { it.toMediaItem() })
         if (playbackState == Player.STATE_IDLE) prepare()
     }
 
@@ -340,8 +349,9 @@ class MediaPlaybackConnection @Inject constructor(
     private fun queueForMusic(songs: List<Song>, next: Boolean) {
         if (songs.isEmpty()) return
         scope.launch {
-            queuePersistence.addToSavedQueue(songs.map { it.id }, next)
-            _queuedForMusic.emit(songs.size)
+            val notice = queuePersistence.addToSavedQueue(songs.map { it.id }, next)
+            // At the limit the hint says what happened instead (review7 O3: it said all were added, and resuming dropped the rest).
+            if (notice.added < songs.size || notice.displaced > 0) queueLimitNotices.post(notice) else _queuedForMusic.emit(notice.added)
         }
     }
 

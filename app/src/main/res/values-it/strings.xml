@@ -41,6 +41,16 @@
         <item quantity="other">%1$d brani aggiunti alla coda musicale</item>
     </plurals>
     <string name="queued_for_music_play">Riproduci musica</string>
+    <plurals name="queue_full_added">
+        <item quantity="one">Coda piena: aggiunti %1$d di %2$d brano</item>
+        <item quantity="many">Coda piena: aggiunti %1$d di %2$d brani</item>
+        <item quantity="other">Coda piena: aggiunti %1$d di %2$d brani</item>
+    </plurals>
+    <plurals name="queue_full_displaced">
+        <item quantity="one">Coda piena: %1$d brano rimosso dalla fine</item>
+        <item quantity="many">Coda piena: %1$d brani rimossi dalla fine</item>
+        <item quantity="other">Coda piena: %1$d brani rimossi dalla fine</item>
+    </plurals>
     <string name="action_remove_from_queue">Rimuovi dalla coda</string>
     <string name="action_reorder_queue_item">Trascina per riordinare</string>
     <string name="action_move_up">Sposta su</string>

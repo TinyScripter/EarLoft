@@ -102,6 +102,7 @@ class PlaybackService : MediaLibraryService() {
 
     @Inject lateinit var sourceResolver: PlaybackSourceResolver
     @Inject lateinit var libraryRepository: LibraryRepository
+    @Inject lateinit var queueLimitNotices: QueueLimitNotices
     @Inject lateinit var favoritesRepository: FavoritesRepository
     @Inject lateinit var artworkRepository: ArtworkRepository
     @Inject lateinit var playbackStateRepository: PlaybackStateRepository
@@ -327,6 +328,7 @@ class PlaybackService : MediaLibraryService() {
             onSpokenNotPlayable = { bookId -> phoneActions?.onSpokenNotPlayable(bookId) },
             onCarDisconnected = { phoneActions?.onCarDisconnected() },
             onSeekBookTrack = { trackIndex, positionMs -> bookListener.seekToTrack(trackIndex, positionMs) },
+            onQueueLimited = queueLimitNotices::post,
         ) {
             awaitResumable(player, RECEIVER_QUEUE_WAIT_MS, rejoined = { factory?.justRejoined() == true }) { restoreSettled.await() }
         }

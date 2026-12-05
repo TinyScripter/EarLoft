@@ -39,6 +39,14 @@
         <item quantity="other">%1$d sanger lagt til i musikkøen</item>
     </plurals>
     <string name="queued_for_music_play">Spill musikk</string>
+    <plurals name="queue_full_added">
+        <item quantity="one">Køen er full: %1$d av %2$d sang lagt til</item>
+        <item quantity="other">Køen er full: %1$d av %2$d sanger lagt til</item>
+    </plurals>
+    <plurals name="queue_full_displaced">
+        <item quantity="one">Køen er full: %1$d sang fjernet fra slutten</item>
+        <item quantity="other">Køen er full: %1$d sanger fjernet fra slutten</item>
+    </plurals>
     <string name="action_remove_from_queue">Fjern fra køen</string>
     <string name="action_reorder_queue_item">Dra for å endre rekkefølgen</string>
     <string name="action_move_up">Flytt opp</string>

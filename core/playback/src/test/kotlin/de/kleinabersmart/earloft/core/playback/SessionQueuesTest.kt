@@ -215,14 +215,14 @@ class SessionQueuesTest {
     }
 
     @Test
-    fun `a new music queue holds at most 500 titles from its start`() {
+    fun `a new music queue from a long list holds 450 titles from its start, leaving room for more`() {
         val items = (1L..2_000L).map(::song)
 
         val handed = queues.windowed(QueuePlayer(casting = false), items, startIndex = 300, startPositionMs = 0, shuffle = false)
 
-        assertEquals(MAX_MUSIC_QUEUE, handed.mediaItems.size)
+        assertEquals(MAX_MUSIC_QUEUE - MUSIC_QUEUE_RESERVE, handed.mediaItems.size)
         assertEquals(301L, handed.mediaItems[handed.startIndex].songId)
-        assertEquals((301L..800L).toList(), handed.mediaItems.map { it.songId })
+        assertEquals((301L..750L).toList(), handed.mediaItems.map { it.songId })
     }
 
     @Test
@@ -250,6 +250,21 @@ class SessionQueuesTest {
     }
 
     @Test
+    fun `with repeat all no title counts as played and none leaves`() {
+        val player = LocalPlayer((1L..500L).map(::song), current = 300, repeat = Player.REPEAT_MODE_ALL)
+        queues.attach(player)
+
+        player.addMediaItems((501L..512L).map(::song))
+        shadowOf(Looper.getMainLooper()).idle()
+
+        // The titles before the current one play again in the next round (review7 O4).
+        assertEquals(512, player.mediaItemCount)
+        assertEquals(1L, player.getMediaItemAt(0).songId)
+        assertEquals(512, player.upcomingMusic())
+        assertEquals(0, roomForAdded(player.upcomingMusic(), 3))
+    }
+
+    @Test
     fun `without played titles a grown queue stays as it is`() {
         val player = LocalPlayer((1L..500L).map(::song), current = 0)
         queues.attach(player)
@@ -262,7 +277,11 @@ class SessionQueuesTest {
     }
 
     /** A local player whose queue can grow and shrink, with a current title. */
-    private class LocalPlayer(private var items: List<MediaItem>, private var current: Int) : SimpleBasePlayer(Looper.getMainLooper()) {
+    private class LocalPlayer(
+        private var items: List<MediaItem>,
+        private var current: Int,
+        private val repeat: Int = Player.REPEAT_MODE_OFF,
+    ) : SimpleBasePlayer(Looper.getMainLooper()) {
         init {
             mediaItemCount
         }
@@ -270,6 +289,7 @@ class SessionQueuesTest {
         override fun getState(): State = State.Builder()
             .setAvailableCommands(Player.Commands.Builder().addAllCommands().build())
             .setPlaylist(items.map { MediaItemData.Builder(it.mediaId).setMediaItem(it).build() })
+            .setRepeatMode(repeat)
             .setCurrentMediaItemIndex(if (items.isEmpty()) C.INDEX_UNSET else current)
             .setPlaybackState(if (items.isEmpty()) Player.STATE_IDLE else Player.STATE_READY)
             .build()

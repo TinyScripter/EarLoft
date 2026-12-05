@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -53,12 +54,36 @@ data class RestoredQueue(
  * stays a gap ([PlaybackStateRepository.QUEUE_GAP]), otherwise a new song took it over and started at the old title's
  * position (review3 Q2).
  */
-internal fun insertIntoSavedQueue(saved: List<Long>, savedIndex: Int, songIds: List<Long>, next: Boolean): List<Long> {
-    if (saved.isEmpty()) return songIds
+internal fun insertIntoSavedQueue(saved: List<Long>, savedIndex: Int, songIds: List<Long>, next: Boolean): List<Long> =
+    insertIntoSavedQueueLimited(saved, savedIndex, songIds, next).ids
+
+/** [ids]: the saved queue after [insertIntoSavedQueueLimited]; [notice]: how many went in and how many left its end. */
+internal data class SavedInsert(val ids: List<Long>, val notice: QueueLimitNotice)
+
+/**
+ * [insertIntoSavedQueue] within [MAX_MUSIC_QUEUE] titles from the saved one on, which is what resuming the music brings back
+ * (review7 O3): at the end only what still fits, right after the saved title everything, and the end of the queue makes room.
+ */
+internal fun insertIntoSavedQueueLimited(
+    saved: List<Long>,
+    savedIndex: Int,
+    songIds: List<Long>,
+    next: Boolean,
+    max: Int = MAX_MUSIC_QUEUE,
+): SavedInsert {
+    if (saved.isEmpty()) return songIds.take(max).let { SavedInsert(it, QueueLimitNotice(it.size, songIds.size)) }
     val base = if (savedIndex > saved.lastIndex) saved + List(savedIndex - saved.lastIndex) { PlaybackStateRepository.QUEUE_GAP } else saved
-    if (!next) return base + songIds
-    val at = savedIndex.coerceIn(0, base.lastIndex) + 1
-    return base.take(at) + songIds + base.drop(at)
+    val current = savedIndex.coerceIn(0, base.lastIndex)
+    // The saved title and the ones after it that resuming brings back.
+    val end = current + max
+    if (!next) {
+        val added = songIds.take((end - base.size).coerceAtLeast(0))
+        return SavedInsert(base + added, QueueLimitNotice(added.size, songIds.size))
+    }
+    val added = songIds.take(max - 1)
+    val all = base.take(current + 1) + added + base.drop(current + 1)
+    val kept = if (all.size > end && base.size <= end) all.take(end) else all
+    return SavedInsert(kept, QueueLimitNotice(added.size, songIds.size, displaced = all.size - kept.size))
 }
 
 /**
@@ -67,7 +92,7 @@ internal fun insertIntoSavedQueue(saved: List<Long>, savedIndex: Int, songIds: L
  */
 internal fun savedMusicQueueOf(songs: List<Song>, savedIndex: Int): SavedMusicQueue? {
     if (songs.isEmpty()) return null
-    val queue = limitQueue(songs, savedIndex.coerceIn(0, songs.lastIndex))
+    val queue = limitQueue(songs, savedIndex.coerceIn(0, songs.lastIndex), reserve = 0)
     val entries = queue.items.map { QueueEntry(songId = it.id, title = it.title, artist = it.artist, albumId = it.albumId, albumTitle = it.albumTitle) }
     return SavedMusicQueue(entries, queue.startIndex)
 }
@@ -120,15 +145,29 @@ class QueuePersistence internal constructor(
     private var queueSaveJob: Job? = null
 
     /** The queue [saveQueueDebounced] is about to save; [addToSavedQueue] writes it first instead of being overwritten by it. */
-    private val pendingQueue = AtomicReference<List<Long>?>(null)
+    private val pendingQueue = AtomicReference<PendingQueue?>(null)
+
+    /** Counts the writes of the music's position, so a pending queue knows whether its index is still the newest. */
+    private val positionWrites = AtomicInteger()
+
+    /**
+     * [songIds] to save; [index]: the current title in them when they were read, `null` if the caller saves it itself; [writes]:
+     * [positionWrites] at that moment.
+     */
+    private class PendingQueue(val songIds: List<Long>, val index: Int?, val writes: Int)
 
     /** Read-modify-write of the saved queue ([addToSavedQueue]) and the delayed save must not interleave. */
     private val queueLock = Mutex()
 
-    /** Must be called on the player thread; reads the state there and saves asynchronously. */
+    /**
+     * Must be called on the player thread; reads the state there and saves asynchronously. The current title's index goes along:
+     * titles removed before it (played ones beyond the limit, a removed title) move it, and nothing else saves it until the next
+     * title or pause; a process ended meanwhile started a different song at the old title's position (review7 O2).
+     */
     fun saveQueueDebounced(player: Player, scope: CoroutineScope) {
         val songIds = (0 until player.mediaItemCount).mapNotNull { player.getMediaItemAt(it).songId }
-        pendingQueue.set(songIds)
+        val index = player.currentMediaItemIndex.takeIf { player.currentMediaItem?.songId != null && songIds.size == player.mediaItemCount }
+        pendingQueue.set(PendingQueue(songIds, index, positionWrites.get()))
         queueSaveJob?.cancel()
         queueSaveJob = scope.launch {
             delay(QUEUE_SAVE_DELAY_MS)
@@ -136,9 +175,12 @@ class QueuePersistence internal constructor(
         }
     }
 
-    /** Under [queueLock]. */
+    /** Under [queueLock]. The index of the pending queue only if no position was saved since it was read: that one is newer. */
     private suspend fun savePendingQueue() {
-        pendingQueue.getAndSet(null)?.let { playbackStateRepository.saveQueue(it) }
+        val pending = pendingQueue.getAndSet(null) ?: return
+        playbackStateRepository.saveQueue(pending.songIds)
+        val index = pending.index ?: return
+        if (positionWrites.get() == pending.writes) dataStore.edit { it[KEY_INDEX] = index }
     }
 
     fun savePosition(player: Player, scope: CoroutineScope) {
@@ -154,6 +196,7 @@ class QueuePersistence internal constructor(
      * isn't in it, everything stays as it is.
      */
     fun saveRemotePosition(songId: Long, position: Long, scope: CoroutineScope) {
+        positionWrites.incrementAndGet()
         scope.launch {
             // After a queue saved by [saveRemoteQueue], not in the one it replaces.
             queueLock.withLock {
@@ -178,7 +221,7 @@ class QueuePersistence internal constructor(
      */
     fun saveRemoteQueue(songIds: List<Long>, index: Int, position: Long, scope: CoroutineScope) {
         queueSaveJob?.cancel()
-        pendingQueue.set(songIds)
+        pendingQueue.set(PendingQueue(songIds, index = null, writes = positionWrites.get()))
         queueSaveJob = scope.launch {
             queueLock.withLock {
                 savePendingQueue()
@@ -195,6 +238,7 @@ class QueuePersistence internal constructor(
 
     /** Position and modes of the music queue, even if the player already holds something else (switch to a book). */
     fun saveMusicPosition(index: Int, position: Long, shuffle: Boolean, repeat: Int, scope: CoroutineScope) {
+        positionWrites.incrementAndGet()
         scope.launch {
             dataStore.edit {
                 it[KEY_INDEX] = index
@@ -256,23 +300,26 @@ class QueuePersistence internal constructor(
     /**
      * Songs for the music while the player holds a book or episode: they go into the saved music queue
      * that "Resume music" ([restore]) loads, instead of after the spoken content. With [next] after the saved title, otherwise
-     * at the end. Position and modes stay; only an empty queue starts at the first new song.
+     * at the end. Position and modes stay; only an empty queue starts at the first new song. Within [MAX_MUSIC_QUEUE] titles from the
+     * saved one on ([insertIntoSavedQueueLimited]); returns what went in.
      */
-    suspend fun addToSavedQueue(songIds: List<Long>, next: Boolean) {
-        if (songIds.isEmpty()) return
-        queueLock.withLock {
+    suspend fun addToSavedQueue(songIds: List<Long>, next: Boolean): QueueLimitNotice {
+        if (songIds.isEmpty()) return QueueLimitNotice(0, 0)
+        return queueLock.withLock {
             // The music's queue from just before the switch is still waiting to be saved: it comes first.
             savePendingQueue()
             // Deleted songs stay gaps in it, so the saved index still counts in it; only gaps count as empty.
             val saved = playbackStateRepository.loadQueue().takeUnless { queue -> queue.all { it == PlaybackStateRepository.QUEUE_GAP } }.orEmpty()
             val index = dataStore.data.first()[KEY_INDEX] ?: 0
-            playbackStateRepository.saveQueue(insertIntoSavedQueue(saved, index, songIds, next))
+            val inserted = insertIntoSavedQueueLimited(saved, index, songIds, next)
+            playbackStateRepository.saveQueue(inserted.ids)
             if (saved.isEmpty()) {
                 dataStore.edit {
                     it[KEY_INDEX] = 0
                     it[KEY_POSITION] = 0L
                 }
             }
+            inserted.notice
         }
     }
 
@@ -298,7 +345,7 @@ class QueuePersistence internal constructor(
         // Songs removed since then are missing from the list: the saved index is counted in the saved one (review H32).
         val start = restoredStart(songIds, songs.mapTo(HashSet()) { it.id }, prefs[KEY_INDEX] ?: 0)
         // A queue saved before the limit (or grown while a book played) comes back with at most MAX_MUSIC_QUEUE titles.
-        val queue = limitQueue(songs, start.index)
+        val queue = limitQueue(songs, start.index, reserve = 0)
         return RestoredQueue(
             items = queue.items.map { it.toMediaItem() },
             startIndex = queue.startIndex,

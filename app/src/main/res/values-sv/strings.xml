@@ -39,6 +39,14 @@
         <item quantity="other">%1$d låtar har lagts till i musikkön</item>
     </plurals>
     <string name="queued_for_music_play">Spela musik</string>
+    <plurals name="queue_full_added">
+        <item quantity="one">Kön är full: %1$d av %2$d låt tillagd</item>
+        <item quantity="other">Kön är full: %1$d av %2$d låtar tillagda</item>
+    </plurals>
+    <plurals name="queue_full_displaced">
+        <item quantity="one">Kön är full: %1$d låt borttagen från slutet</item>
+        <item quantity="other">Kön är full: %1$d låtar borttagna från slutet</item>
+    </plurals>
     <string name="action_remove_from_queue">Ta bort från kön</string>
     <string name="action_reorder_queue_item">Dra för att ändra ordning</string>
     <string name="action_move_up">Flytta upp</string>

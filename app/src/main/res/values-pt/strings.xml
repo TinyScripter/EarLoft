@@ -41,6 +41,16 @@
         <item quantity="other">%1$d músicas adicionadas à fila de música</item>
     </plurals>
     <string name="queued_for_music_play">Tocar música</string>
+    <plurals name="queue_full_added">
+        <item quantity="one">Fila cheia: %1$d de %2$d música adicionada</item>
+        <item quantity="many">Fila cheia: %1$d de %2$d músicas adicionadas</item>
+        <item quantity="other">Fila cheia: %1$d de %2$d músicas adicionadas</item>
+    </plurals>
+    <plurals name="queue_full_displaced">
+        <item quantity="one">Fila cheia: %1$d música removida do fim</item>
+        <item quantity="many">Fila cheia: %1$d músicas removidas do fim</item>
+        <item quantity="other">Fila cheia: %1$d músicas removidas do fim</item>
+    </plurals>
     <string name="action_remove_from_queue">Remover da fila</string>
     <string name="action_reorder_queue_item">Arraste para reordenar</string>
     <string name="action_move_up">Mover para cima</string>

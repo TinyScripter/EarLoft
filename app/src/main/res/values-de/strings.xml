@@ -39,6 +39,14 @@
         <item quantity="other">%1$d Songs zur Musik-Warteschlange hinzugefügt</item>
     </plurals>
     <string name="queued_for_music_play">Musik spielen</string>
+    <plurals name="queue_full_added">
+        <item quantity="one">Warteschlange voll: %1$d von %2$d Song hinzugefügt</item>
+        <item quantity="other">Warteschlange voll: %1$d von %2$d Songs hinzugefügt</item>
+    </plurals>
+    <plurals name="queue_full_displaced">
+        <item quantity="one">Warteschlange voll: %1$d Song am Ende entfernt</item>
+        <item quantity="other">Warteschlange voll: %1$d Songs am Ende entfernt</item>
+    </plurals>
     <string name="action_remove_from_queue">Aus der Warteschlange entfernen</string>
     <string name="action_reorder_queue_item">Zum Umsortieren ziehen</string>
     <string name="action_move_up">Nach oben</string>

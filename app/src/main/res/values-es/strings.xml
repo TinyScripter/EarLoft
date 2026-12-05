@@ -41,6 +41,16 @@
         <item quantity="other">%1$d canciones añadidas a la cola de música</item>
     </plurals>
     <string name="queued_for_music_play">Reproducir música</string>
+    <plurals name="queue_full_added">
+        <item quantity="one">Cola llena: añadidas %1$d de %2$d canción</item>
+        <item quantity="many">Cola llena: añadidas %1$d de %2$d canciones</item>
+        <item quantity="other">Cola llena: añadidas %1$d de %2$d canciones</item>
+    </plurals>
+    <plurals name="queue_full_displaced">
+        <item quantity="one">Cola llena: se quitó %1$d canción del final</item>
+        <item quantity="many">Cola llena: se quitaron %1$d canciones del final</item>
+        <item quantity="other">Cola llena: se quitaron %1$d canciones del final</item>
+    </plurals>
     <string name="action_remove_from_queue">Quitar de la cola</string>
     <string name="action_reorder_queue_item">Arrastra para reordenar</string>
     <string name="action_move_up">Subir</string>
