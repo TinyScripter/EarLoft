@@ -10,6 +10,7 @@ import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
 import de.kleinabersmart.earloft.core.data.sync.SweepGuard
+import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.datasource.local.LocalEpisode
 import de.kleinabersmart.earloft.core.datasource.local.LocalEpisodeDetails
 import de.kleinabersmart.earloft.core.datasource.local.LocalPodcast
@@ -43,6 +44,8 @@ class LocalPodcasts internal constructor(
     private val sweepGuard: SweepGuard,
     /** [BookCovers.hasOwn]: reads the file of an episode that wasn't read in this sync. */
     private val hasCover: suspend (bookId: Long) -> Boolean,
+    /** [PodcastRepository.queueArrivals]: new files of a podcast already known join the queue. */
+    private val queueArrivals: suspend (feedId: String, bookIds: List<Long>) -> Unit = { _, _ -> },
 ) {
     @Inject constructor(
         bookDao: BookDao,
@@ -51,7 +54,11 @@ class LocalPodcasts internal constructor(
         settings: SpokenSettings,
         covers: BookCovers,
         sweepGuard: SweepGuard,
-    ) : this(bookDao, dao, scanner::scanPodcasts, settings, covers::invalidate, sweepGuard, covers::hasOwn)
+        podcasts: PodcastRepository,
+    ) : this(
+        bookDao, dao, scanner::scanPodcasts, settings, covers::invalidate, sweepGuard, covers::hasOwn,
+        { feedId, bookIds -> podcasts.queueArrivals(feedId, bookIds) },
+    )
 
     private val mutex = Mutex()
 
@@ -99,6 +106,9 @@ class LocalPodcasts internal constructor(
 
     private suspend fun store(podcast: LocalPodcast, generation: Long, sweep: Boolean) {
         val feedId = feedIdOf(podcast.name)
+        // The files of a podcast seen for the first time don't count as new, like the first sync of a feed.
+        val knownPodcast = dao.feed(feedId) != null
+        val arrived = mutableListOf<Long>()
         var newestWithCover: Pair<Long, Long>? = null
         for (episode in podcast.episodes) {
             val details = episode.details
@@ -106,7 +116,9 @@ class LocalPodcasts internal constructor(
                 bookDao.markSeen(feedId, episode.key, generation)
                 continue
             }
+            val isNew = knownPodcast && bookDao.bookByRemote(feedId, episode.key) == null
             val bookId = storeEpisode(feedId, podcast.name, episode, details, generation)
+            if (isNew) arrived += bookId
             if (details.hasCover && details.publishedAtMs >= (newestWithCover?.second ?: Long.MIN_VALUE)) {
                 newestWithCover = bookId to details.publishedAtMs
             }
@@ -131,6 +143,7 @@ class LocalPodcasts internal constructor(
             existing?.copy(title = podcast.name, imageUrl = image, lastRefreshAt = generation, syncGeneration = generation)
                 ?: PodcastFeedEntity(feedId = feedId, url = feedId, title = podcast.name, imageUrl = image, lastRefreshAt = generation, syncGeneration = generation),
         )
+        queueArrivals(feedId, arrived)
     }
 
     private suspend fun storeEpisode(feedId: String, podcast: String, episode: LocalEpisode, details: LocalEpisodeDetails, generation: Long): Long {

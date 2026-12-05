@@ -47,6 +47,9 @@ class LocalPodcastsTest {
     private val read = mutableListOf<String>()
     private val invalidatedCovers = mutableListOf<Long>()
 
+    /** What [LocalPodcasts] handed to the queue as newly arrived: podcast → episodes. */
+    private val arrivals = mutableListOf<Pair<String, List<Long>>>()
+
     private data class File(val key: String, val fingerprint: Long, val title: String = key, val publishedAtMs: Long = 0, val hasCover: Boolean = false)
 
     @Before
@@ -54,7 +57,10 @@ class LocalPodcastsTest {
         db = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
         settings = SpokenSettings(context)
         settings.setUseLocalPodcasts(true)
-        podcasts = LocalPodcasts(db.bookDao(), db.podcastDao(), ::scan, settings, { invalidatedCovers += it }, SweepGuard(context), ::hasCover)
+        podcasts = LocalPodcasts(
+            db.bookDao(), db.podcastDao(), ::scan, settings, { invalidatedCovers += it }, SweepGuard(context), ::hasCover,
+            { feedId, bookIds -> arrivals += feedId to bookIds },
+        )
     }
 
     @After
@@ -98,6 +104,20 @@ class LocalPodcastsTest {
     private suspend fun localFeeds() = db.podcastDao().feeds().filter { it.feedId.startsWith(LOCAL_PODCAST_PREFIX) }
 
     private suspend fun episode(key: String) = localFeeds().firstNotNullOfOrNull { db.bookDao().bookByRemote(it.feedId, key) }
+
+    @Test
+    fun `only files added to a known podcast arrive as new episodes for the queue`() = runTest {
+        files = mapOf("Show" to listOf(File("Show/1.mp3", 1)))
+        podcasts.sync()
+        // A podcast seen for the first time brings nothing new, like the first sync of a feed.
+        assertTrue(arrivals.all { it.second.isEmpty() })
+
+        files = mapOf("Show" to listOf(File("Show/1.mp3", 1), File("Show/2.mp3", 1)))
+        podcasts.sync()
+
+        val added = arrivals.flatMap { it.second }
+        assertEquals(listOf(episode("Show/2.mp3")!!.bookId), added)
+    }
 
     @Test
     fun `a scan that gets through is noted for the watch hold, also empty or switched off, a failed one not`() = runTest {

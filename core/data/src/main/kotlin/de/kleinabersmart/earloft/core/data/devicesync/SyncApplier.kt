@@ -133,6 +133,13 @@ class SyncApplier @Inject constructor(
         var applied = 0
         var feedsChanged = false
         var newScopes = false
+        // Episodes heard elsewhere ([EpisodeQueue.listenedElsewhere]); before the queue of another device, which may then win.
+        val listened = mutableListOf<Long>()
+        suspend fun queueListened() {
+            if (listened.isEmpty()) return
+            queue.listenedElsewhere(listened)
+            listened.clear()
+        }
         // Within a kind the states come before the tombstones: the new address of a moved subscription before the removal of the old.
         for (record in records.sortedWith(compareBy({ ORDER.indexOf(SyncKind.of(it.kind)) }, { it.deleted }))) {
             val kind = SyncKind.of(record.kind) ?: continue
@@ -140,8 +147,9 @@ class SyncApplier @Inject constructor(
                 names = reader.names()
                 feedsChanged = false
             }
+            if (kind == SyncKind.QUEUE) queueListened()
             val done = try {
-                applyOne(kind, record, names, now)
+                applyOne(kind, record, names, now, listened)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IOException) {
@@ -166,6 +174,7 @@ class SyncApplier @Inject constructor(
                 dao.setPending(record.kind, record.key, pending = true, pendingSince = now)
             }
         }
+        queueListened()
         // The queue may name episodes of a subscription that has only arrived now.
         if (newScopes && records.none { it.kind == SyncKind.QUEUE.name }) {
             dao.record(SyncKind.QUEUE.name, SyncKeys.QUEUE)?.let { applyQueue(it, reader.names()) }
@@ -174,9 +183,15 @@ class SyncApplier @Inject constructor(
     }
 
     /** `true` if the state is in place (or there is nothing to do), `false` if it has to wait. */
-    private suspend fun applyOne(kind: SyncKind, record: SyncRecordEntity, names: LocalSyncState, now: Long): Boolean = when (kind) {
+    private suspend fun applyOne(
+        kind: SyncKind,
+        record: SyncRecordEntity,
+        names: LocalSyncState,
+        now: Long,
+        listened: MutableList<Long>,
+    ): Boolean = when (kind) {
         SyncKind.FEED -> applyFeed(record, names, now)
-        SyncKind.PROGRESS -> applyProgress(record, names)
+        SyncKind.PROGRESS -> applyProgress(record, names, listened)
         SyncKind.BOOK_EFFECTS -> applyEffects(record, names)
         SyncKind.STAR -> applyStar(record, names)
         SyncKind.BOOKMARK -> applyBookmark(record, names)
@@ -316,7 +331,8 @@ class SyncApplier @Inject constructor(
         return bookDao.bookByRemote(serverId, remoteId)?.bookId
     }
 
-    private suspend fun applyProgress(record: SyncRecordEntity, names: LocalSyncState): Boolean {
+    /** Adds the book to [listened] if the state moves its position somewhere not at the start (heard elsewhere). */
+    private suspend fun applyProgress(record: SyncRecordEntity, names: LocalSyncState, listened: MutableList<Long>): Boolean {
         // Progress never leaves tombstones (SyncKind.removedWhenAbsent); one from a newer version is ignored.
         if (record.deleted) return true
         val payload = ProgressPayload.serializer().decodeOrNull(record.payload) ?: return true
@@ -346,6 +362,7 @@ class SyncApplier @Inject constructor(
                 finishedAt = payload.finishedAt,
             ),
         )
+        if (!payload.finished && payload.positionMs > 0 && payload.positionMs != local?.positionMs) listened += bookId
         return true
     }
 

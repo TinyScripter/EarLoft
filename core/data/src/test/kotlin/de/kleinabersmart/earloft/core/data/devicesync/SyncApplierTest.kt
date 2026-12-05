@@ -678,6 +678,23 @@ class SyncApplierTest {
     }
 
     @Test
+    fun `an episode heard on another device moves to the front of the queue, an unchanged position doesn't`() = runTest {
+        val url = "https://example.org/feed.xml"
+        actions.subscribe(url)
+        val feedId = db.podcastDao().feedByUrl(url)!!.feedId
+        val (first, second) = listOf("guid-1", "guid-2").map { book(feedId, it) }
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = first, positionMs = 1_000, durationMs = 60_000, updatedAt = 1))
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = second, positionMs = 2_000, durationMs = 60_000, updatedAt = 1))
+        queue.append(first)
+
+        applier.adopt(listOf(progressRecord(url, "guid-2", 200_000, positionMs = 2_000)), applyDeletions = true)
+        assertEquals(listOf(first), queue.order.first().filter { it == first || it == second })
+
+        applier.adopt(listOf(progressRecord(url, "guid-2", 300_000, positionMs = 9_000)), applyDeletions = true)
+        assertEquals(listOf(second, first), queue.order.first().filter { it == first || it == second })
+    }
+
+    @Test
     fun `a state that waited is offered to the channels again when it is applied`() = runTest {
         val url = "https://example.org/feed.xml"
         actions.subscribe(url)

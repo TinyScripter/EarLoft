@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.data.podcast
 
 import de.kleinabersmart.earloft.core.datasource.local.AudioFileChapters
+import androidx.datastore.preferences.core.edit
 import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
@@ -101,6 +102,11 @@ class PodcastRepositoryTest {
             }
             .build()
         repository = PodcastRepository(db, db.podcastDao(), db.bookDao(), PodcastFeedApi(client), ArdSoundsApi(client), settings, AudioFileChapters(ApplicationProvider.getApplicationContext()), { error("no source switch in tests") }, testFeedCredentials(db), EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao()))
+        // The queue's DataStore outlives the test: start empty, with the row of earlier versions already taken over.
+        kotlinx.coroutines.runBlocking {
+            ApplicationProvider.getApplicationContext<android.content.Context>().episodeQueueDataStore.edit { it.clear() }
+            EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao()).materializeOnce { _, _ -> emptyList() }
+        }
     }
 
     @After
@@ -514,24 +520,22 @@ class PodcastRepositoryTest {
         assertEquals(SubscribeResult.Unreachable, repository.subscribe("https://example.com/third"))
     }
 
+    /** Titles of the stored queue, as the row shows them. */
+    private suspend fun queueTitles(queue: EpisodeQueue = EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())) =
+        repository.continueListening(queue.order).first().map { it.book.title }
+
+    private fun continueListening(queue: EpisodeQueue = EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())) =
+        ContinueListening(queue, repository, PodcastSettings(ApplicationProvider.getApplicationContext()))
+
+    /** RSS date [hours] before now: new episodes only join the queue if published in the last 14 days. */
+    private fun hoursAgo(hours: Long): String =
+        DateTimeFormatter.RFC_1123_DATE_TIME.format(Instant.now().minusSeconds(hours * 3600).atZone(ZoneOffset.UTC))
+
     @Test
-    fun `continue listening puts the most recently heard first and new episodes last`() = runTest {
+    fun `the row of earlier versions put the most recently heard first and new episodes last, oldest first`() = runTest {
         val feedId = subscribe()
         listen(idOf(feedId, "B"), positionMs = 60_000, updatedAt = 100)
         listen(idOf(feedId, "C"), positionMs = 30_000, updatedAt = 200)
-
-        val titles = repository.continueListening { now }.first().map { it.book.title }
-
-        assertEquals(listOf("C", "B", "A"), titles)
-    }
-
-    @Test
-    fun `new episodes line up in chronological order, a newly published one at the end`() = runTest {
-        val feedId = subscribe()
-        listen(idOf(feedId, "B"), positionMs = 60_000, updatedAt = 100)
-
-        assertEquals(listOf("B", "C", "A"), repository.continueListening { now }.first().map { it.book.title })
-
         served = feed(
             "D" to "Thu, 30 Oct 2025 18:00:00 GMT",
             "A" to "Thu, 30 Oct 2025 06:00:00 GMT",
@@ -539,35 +543,145 @@ class PodcastRepositoryTest {
             "C" to "Tue, 28 Oct 2025 06:00:00 GMT",
         )
         repository.refresh(feedId)
+        suspend fun titles(ids: List<Long>) = ids.map { id -> db.bookDao().book(id)!!.title }
 
-        assertEquals(listOf("B", "C", "A", "D"), repository.continueListening { now }.first().map { it.book.title })
-    }
-
-    @Test
-    fun `finished and old episodes are not offered`() = runTest {
-        val feedId = subscribe()
-        listen(idOf(feedId, "A"), positionMs = 590_000, updatedAt = 100, finished = true)
-
-        val titles = repository.continueListening { now + 30L * 24 * 60 * 60 * 1000 }.first().map { it.book.title }
-
-        assertEquals(emptyList<String>(), titles)
-    }
-
-    @Test
-    fun `only the newest new episode or none comes by itself depending on the subscription`() = runTest {
-        val feedId = subscribe()
-        listen(idOf(feedId, "B"), positionMs = 60_000, updatedAt = 100)
-
+        assertEquals(listOf("C", "B", "A", "D"), titles(repository.legacyRow(emptyList(), emptySet(), now)))
+        // Played ones and old ones are not offered.
+        listen(idOf(feedId, "A"), positionMs = 590_000, updatedAt = 300, finished = true)
+        assertEquals(listOf("C", "B"), titles(repository.legacyRow(emptyList(), emptySet(), now + 30L * 24 * 60 * 60 * 1000)))
+        // "Only the newest" / "Only by hand".
         repository.setQueueMode(feedId, FeedQueueMode.NEWEST_ONLY)
-        assertEquals(listOf("B", "A"), repository.continueListening { now }.first().map { it.book.title })
+        assertEquals(listOf("C", "B", "D"), titles(repository.legacyRow(emptyList(), emptySet(), now)))
+        repository.setQueueMode(feedId, FeedQueueMode.MANUAL)
+        assertEquals(listOf("C", "B"), titles(repository.legacyRow(emptyList(), emptySet(), now)))
+    }
+
+    @Test
+    fun `the update takes the computed row over once`() = runTest {
+        ApplicationProvider.getApplicationContext<android.content.Context>().episodeQueueDataStore.edit { it.clear() }
+        val feedId = subscribe()
+        val (a, b, c) = listOf("A", "B", "C").map { idOf(feedId, it) }
+        listen(b, positionMs = 60_000, updatedAt = 100)
+        listen(c, positionMs = 30_000, updatedAt = 200)
+        val queue = EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())
+        queue.append(a)
+
+        assertEquals(listOf("A", "C", "B"), continueListening(queue).episodes.first().map { it.book.title })
+        assertEquals(listOf(a, c, b), queue.order.first())
+
+        // Only once: a started episode that leaves the order doesn't come back on its own.
+        queue.appendArrivals(emptyList(), listOf(c))
+        assertEquals(listOf("A", "B"), continueListening(EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())).episodes.first().map { it.book.title })
+    }
+
+    @Test
+    fun `new episodes join the end of the queue, behind what the user arranged, oldest first`() = runTest {
+        served = feed("B" to hoursAgo(48), "A" to hoursAgo(72))
+        val feedId = subscribe()
+        // The first sync of a subscription queues nothing.
+        assertEquals(emptyList<String>(), queueTitles())
+        val queue = EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())
+        val row = continueListening(queue)
+        row.append(idOf(feedId, "A"))
+        row.append(idOf(feedId, "B"))
+        row.reorder(listOf(idOf(feedId, "B"), idOf(feedId, "A")), movedId = idOf(feedId, "B"))
+
+        served = feed("D" to hoursAgo(2), "C" to hoursAgo(5), "B" to hoursAgo(48), "A" to hoursAgo(72))
+        repository.refresh(feedId)
+        assertEquals(listOf("B", "A", "C", "D"), queueTitles(queue))
+
+        // Always the end, whatever its date.
+        served = feed("E" to hoursAgo(3), "D" to hoursAgo(2), "C" to hoursAgo(5), "B" to hoursAgo(48), "A" to hoursAgo(72))
+        repository.refreshAll()
+        assertEquals(listOf("B", "A", "C", "D", "E"), queueTitles(queue))
+
+        // An old episode the feed only lists now doesn't fill the queue.
+        served = feed("Old" to hoursAgo(24 * 40), "E" to hoursAgo(3), "D" to hoursAgo(2), "C" to hoursAgo(5), "B" to hoursAgo(48), "A" to hoursAgo(72))
+        repository.refresh(feedId)
+        assertEquals(listOf("B", "A", "C", "D", "E"), queueTitles(queue))
+    }
+
+    @Test
+    fun `only the newest replaces the older untouched episode, only by hand queues nothing`() = runTest {
+        served = feed("B" to hoursAgo(48), "A" to hoursAgo(72))
+        val feedId = subscribe()
+        repository.setQueueMode(feedId, FeedQueueMode.NEWEST_ONLY)
+        val queue = EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())
+        // The frontmost (loaded) one stays even untouched; a started one stays too.
+        queue.append(idOf(feedId, "A"))
+        queue.append(idOf(feedId, "B"))
+
+        served = feed("C" to hoursAgo(5), "B" to hoursAgo(48), "A" to hoursAgo(72))
+        repository.refresh(feedId)
+        assertEquals(listOf("A", "C"), queueTitles(queue))
+
+        listen(idOf(feedId, "C"), positionMs = 10_000, updatedAt = 100)
+        served = feed("E" to hoursAgo(1), "D" to hoursAgo(2), "C" to hoursAgo(5), "B" to hoursAgo(48), "A" to hoursAgo(72))
+        repository.refresh(feedId)
+        assertEquals(listOf("A", "C", "E"), queueTitles(queue))
 
         repository.setQueueMode(feedId, FeedQueueMode.MANUAL)
-        assertEquals(listOf("B"), repository.continueListening { now }.first().map { it.book.title })
+        served = feed("F" to hoursAgo(0), "E" to hoursAgo(1), "D" to hoursAgo(2), "C" to hoursAgo(5), "B" to hoursAgo(48), "A" to hoursAgo(72))
+        repository.refresh(feedId)
+        assertEquals(listOf("A", "C", "E"), queueTitles(queue))
+    }
 
-        // If the newest one is played, no older one moves up.
-        repository.setQueueMode(feedId, FeedQueueMode.NEWEST_ONLY)
-        listen(idOf(feedId, "A"), positionMs = 600_000, updatedAt = 150, finished = true)
-        assertEquals(listOf("B"), repository.continueListening { now }.first().map { it.book.title })
+    @Test
+    fun `what keep episodes hides leaves the queue when a new episode arrives`() = runTest {
+        served = feed("B" to hoursAgo(48), "A" to hoursAgo(72))
+        val feedId = subscribe()
+        val queue = EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())
+        val other = idOf(feedId, "A")
+        queue.append(idOf(feedId, "B"))
+        queue.append(other)
+        repository.setKeepEpisodes(feedId, 2)
+
+        served = feed("C" to hoursAgo(5), "B" to hoursAgo(48), "A" to hoursAgo(72))
+        repository.refresh(feedId)
+
+        assertEquals(listOf("B", "C"), queueTitles(queue))
+        // Left by itself, not removed by hand: "Recently added" still offers it.
+        assertFalse(other in queue.hidden.first())
+    }
+
+    @Test
+    fun `subscribing by hand queues the newest episode, a reactivated subscription queues nothing`() = runTest {
+        served = feed("B" to hoursAgo(48), "A" to hoursAgo(72))
+        val feedId = subscribe()
+        val queue = EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())
+
+        repository.queueNewest(feedId)
+        assertEquals(listOf("B"), queueTitles(queue))
+
+        repository.archive(feedId)
+        served = feed("C" to hoursAgo(5), "B" to hoursAgo(48), "A" to hoursAgo(72))
+        repository.reactivate(feedId)
+        assertEquals(listOf("B"), queueTitles(queue))
+    }
+
+    @Test
+    fun `an episode heard elsewhere after the frontmost one moves to the front, an older one joins the end`() = runTest {
+        val feedId = subscribe()
+        val (a, b, c) = listOf("A", "B", "C").map { idOf(feedId, it) }
+        val queue = EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())
+        listen(a, positionMs = 10_000, updatedAt = 200)
+        queue.append(a)
+
+        listen(b, positionMs = 20_000, updatedAt = 300)
+        queue.listenedElsewhere(listOf(b))
+        assertEquals(listOf("B", "A"), queueTitles(queue))
+
+        listen(c, positionMs = 20_000, updatedAt = 100)
+        queue.listenedElsewhere(listOf(c))
+        assertEquals(listOf("B", "A", "C"), queueTitles(queue))
+
+        // Removed by hand: an older state doesn't bring it back, listening to it after the frontmost one does.
+        queue.remove(c)
+        queue.listenedElsewhere(listOf(c))
+        assertEquals(listOf("B", "A"), queueTitles(queue))
+        listen(c, positionMs = 30_000, updatedAt = 400)
+        queue.listenedElsewhere(listOf(c))
+        assertEquals(listOf("C", "B", "A"), queueTitles(queue))
     }
 
     @Test
@@ -579,7 +693,7 @@ class PodcastRepositoryTest {
 
         assertEquals(listOf("A", "C"), repository.episodes(feedId).first().map { it.book.title })
         assertEquals(listOf("A", "C"), repository.latestEpisodes().first().map { it.book.title })
-        assertEquals(listOf("C", "A"), repository.continueListening { now }.first().map { it.book.title })
+        assertEquals(listOf("C", "A"), repository.legacyRow(emptyList(), emptySet(), now).map { id -> db.bookDao().book(id)!!.title })
         val stats = repository.feedStats().first().getValue(feedId)
         assertEquals(1, stats.newEpisodes)
         assertEquals(300L, stats.lastPlayedAt)
@@ -736,14 +850,13 @@ class PodcastRepositoryTest {
     fun `play next goes right behind the first episode and clearing keeps only the loaded one`() = runTest {
         val feedId = subscribe()
         val (a, b, c) = listOf("A", "B", "C").map { idOf(feedId, it) }
-        listen(b, positionMs = 60_000, updatedAt = 200)
-        listen(c, positionMs = 30_000, updatedAt = 100)
         val continueListening = ContinueListening(
             EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao()),
             repository,
             PodcastSettings(ApplicationProvider.getApplicationContext()),
         )
-        // The episodes are older than 14 days: only the started ones appear on their own.
+        continueListening.append(b)
+        continueListening.append(c)
         assertEquals(listOf(b, c), continueListening.episodes.first().map { it.book.id })
 
         continueListening.playNext(a)
@@ -776,43 +889,19 @@ class PodcastRepositoryTest {
     }
 
     @Test
-    fun `moving an episode fixes only it and what stands before it`() = runTest {
+    fun `moving an episode keeps the whole order as arranged`() = runTest {
         val feedId = subscribe()
         val (a, b, c) = listOf("A", "B", "C").map { idOf(feedId, it) }
-        listen(b, positionMs = 60_000, updatedAt = 200)
-        listen(c, positionMs = 30_000, updatedAt = 100)
         val queue = EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())
         val continueListening = ContinueListening(queue, repository, PodcastSettings(ApplicationProvider.getApplicationContext()))
-        continueListening.playNext(a)
-        assertEquals(listOf(b, a, c), continueListening.episodes.first().map { it.book.id })
-        assertEquals(listOf(b, a), queue.order.first())
+        listOf(a, b, c).forEach { continueListening.append(it) }
 
-        // A to the front: B was already pinned and stays so, C still appears on its own.
-        continueListening.reorder(listOf(a, b, c), movedId = a)
-        assertEquals(listOf(a, b, c), continueListening.episodes.first().map { it.book.id })
-        assertEquals(listOf(a, b), queue.order.first())
+        continueListening.reorder(listOf(b, c, a), movedId = a)
+        assertEquals(listOf(b, c, a), continueListening.episodes.first().map { it.book.id })
 
-        // C between A and B: only A is before it, B stays pinned.
-        continueListening.reorder(listOf(a, c, b), movedId = c)
-        assertEquals(listOf(a, c, b), continueListening.episodes.first().map { it.book.id })
-        assertEquals(listOf(a, c, b), queue.order.first())
-    }
-
-    @Test
-    fun `moving an episode down leaves the automatic ones behind it alone`() = runTest {
-        val feedId = subscribe()
-        val (a, b, c) = listOf("A", "B", "C").map { idOf(feedId, it) }
-        listen(a, positionMs = 10_000, updatedAt = 300)
-        listen(b, positionMs = 60_000, updatedAt = 200)
-        listen(c, positionMs = 30_000, updatedAt = 100)
-        val queue = EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())
-        val continueListening = ContinueListening(queue, repository, PodcastSettings(ApplicationProvider.getApplicationContext()))
-        assertEquals(listOf(a, b, c), continueListening.episodes.first().map { it.book.id })
-
-        continueListening.reorder(listOf(b, a, c), movedId = a)
-
-        assertEquals(listOf(b, a, c), continueListening.episodes.first().map { it.book.id })
-        assertEquals(listOf(b, a), queue.order.first())
+        continueListening.reorder(listOf(c, b, a), movedId = c)
+        assertEquals(listOf(c, b, a), continueListening.episodes.first().map { it.book.id })
+        assertEquals(listOf(c, b, a), queue.order.first())
     }
 
     @Test
@@ -981,7 +1070,7 @@ class PodcastRepositoryTest {
         assertTrue(repository.latestEpisodes().first().isEmpty())
         assertTrue(repository.recentEpisodes().first().isEmpty())
         // Neither as new nor as started does it appear in "Continue listening" on its own.
-        assertTrue(repository.continueListening { now }.first().isEmpty())
+        assertTrue(repository.continueListening().first().isEmpty())
         assertTrue(repository.subscribedByKey.first().isEmpty())
         assertTrue(repository.searchFeeds("Test").isEmpty())
     }
@@ -991,7 +1080,7 @@ class PodcastRepositoryTest {
         val feedId = (repository.openPreview("https://example.com/feed.xml") as SubscribeResult.Added).feedId
         val b = idOf(feedId, "B")
 
-        val titles = repository.continueListening(flowOf(listOf(b))) { now }.first().map { it.book.title }
+        val titles = repository.continueListening(flowOf(listOf(b))).first().map { it.book.title }
 
         assertEquals(listOf("B"), titles)
         assertEquals(null, repository.autoNextAfter(b))
@@ -1122,7 +1211,7 @@ class PodcastRepositoryTest {
         assertTrue(repository.feeds.first().isEmpty())
         assertTrue(repository.latestEpisodes().first().isEmpty())
         assertTrue(repository.recentEpisodes().first().isEmpty())
-        assertTrue(repository.continueListening(flowOf(listOf(b))) { now }.first().isEmpty())
+        assertTrue(repository.continueListening(flowOf(listOf(b))).first().isEmpty())
         assertTrue(repository.subscribedByKey.first().isEmpty())
         assertTrue(repository.searchFeeds("Test").isEmpty())
         assertTrue(db.bookDao().searchRows(BookKind.EPISODE).isEmpty())
@@ -1243,11 +1332,12 @@ class PodcastRepositoryTest {
         val c = idOf(feedId, "C")
         val hidden = combine(queue.hidden, queue.recentHidden, queue.recentCleared) { x, y, z -> x + y + z }
         val recent = { repository.recentEpisodes(hidden) { now } }
-        val continueTitles = suspend { repository.continueListening(queue.order, queue.hidden) { now }.first().map { it.book.title } }
+        val continueTitles = suspend { repository.continueListening(queue.order).first().map { it.book.title } }
         try {
+            queue.append(c)
             queue.hideFromRecent(c)
             assertEquals(listOf("A", "B"), recent().first().map { it.book.title })
-            assertEquals("Continue listening keeps it", listOf("C", "B", "A"), continueTitles())
+            assertEquals("Continue listening keeps it", listOf("C"), continueTitles())
             queue.unhideFromRecent(c)
             assertEquals(listOf("A", "B", "C"), recent().first().map { it.book.title })
 
@@ -1518,7 +1608,7 @@ class PodcastRepositoryTest {
         assertEquals(600_000, db.bookDao().progress(c)!!.positionMs)
         assertEquals(1.5f, db.bookDao().progress(b)!!.speed)
         assertEquals(0, repository.setAllPlayed(feedId))
-        assertEquals(emptyList<String>(), repository.continueListening { now }.first().map { it.book.title })
+        assertEquals(emptyList<String>(), repository.continueListening().first().map { it.book.title })
     }
 
     @Test

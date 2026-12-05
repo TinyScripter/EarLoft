@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.room.withTransaction
 import dagger.hilt.android.qualifiers.ApplicationContext
+import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import de.kleinabersmart.earloft.core.data.spoken.AbsSessionReporter
 import de.kleinabersmart.earloft.core.data.spoken.BookProgressSync
 import de.kleinabersmart.earloft.core.data.stats.StatsRepository
@@ -57,6 +58,7 @@ class WatchEpisodeImporter @Inject constructor(
     private val stats: StatsRepository,
     private val progressSync: BookProgressSync,
     private val sessions: AbsSessionReporter,
+    private val queue: EpisodeQueue,
 ) {
     private val importedPackets = ImportedPackets(context, PREFERENCES)
     private val mutex = Mutex()
@@ -79,6 +81,7 @@ class WatchEpisodeImporter @Inject constructor(
         }
         var applied = 0
         val toServer = mutableListOf<Long>()
+        val listened = mutableListOf<Long>()
         val toSessions = mutableListOf<SessionTime>()
         database.withTransaction {
             for (item in progress) {
@@ -109,6 +112,7 @@ class WatchEpisodeImporter @Inject constructor(
                     ),
                 )
                 if (synced) toServer += book.bookId
+                if (book.kind == BookKind.EPISODE && !item.finished && item.positionMs > 0) listened += book.bookId
                 applied++
             }
             for (item in listening) {
@@ -125,6 +129,8 @@ class WatchEpisodeImporter @Inject constructor(
         // Before the sessions: if the process ends in between, a session is missing on the server, but the packet arriving
         // again doesn't count its listening time twice in the statistics.
         importedPackets.remember(packetId)
+        // Heard on the watch: to the front of the queue if it was the most recent, like starting it here (concept 12.5).
+        queue.listenedElsewhere(listened)
         val sessionIds = toSessions.mapNotNullTo(mutableSetOf()) {
             sessions.record(it.bookId, it.listenedMs, it.positionMs, it.durationMs, now = it.at, push = false)
         }

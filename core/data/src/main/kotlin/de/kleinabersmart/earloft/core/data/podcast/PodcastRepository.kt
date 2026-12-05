@@ -22,6 +22,7 @@ import de.kleinabersmart.earloft.core.data.refresh.NewEpisodes
 import de.kleinabersmart.earloft.core.data.spoken.toModel
 import de.kleinabersmart.earloft.core.datasource.local.AudioFileChapters
 import de.kleinabersmart.earloft.core.model.BookKind
+import de.kleinabersmart.earloft.core.model.BookProgress
 import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.model.ChapterSource
 import de.kleinabersmart.earloft.core.model.EffectOverrides
@@ -122,7 +123,11 @@ sealed interface SubscribeResult {
 data class OpmlImportResult(val added: Int, val skipped: Int, val removed: Int)
 
 /** Result of a feed sync: `null` on error, otherwise the episodes that are new in the feed. */
-data class RefreshResult(val newEpisodeIds: List<Long>)
+data class RefreshResult(
+    val newEpisodeIds: List<Long>,
+    /** The subscription's first sync: its episodes don't count as new (no notification, nothing joins the queue). */
+    val firstSync: Boolean = false,
+)
 
 /** Episodes of [feedId] (at [feedUrl]) that got a new ID in a sync: [renames] old → new (review G27). */
 internal data class FeedRenames(val feedId: String, val feedUrl: String, val renames: Map<String, String>)
@@ -380,57 +385,113 @@ class PodcastRepository @Inject constructor(
         }
 
     /**
-     * "Continue listening" (the podcast queue): at the very front the episodes from [order] (not played to the end, in this
-     * order), behind them automatically the started episodes with the most recently played first and the new, not yet
-     * started episodes of the last [NEW_DAYS] days – depending on the subscription's [FeedQueueMode] all, only its newest or none.
-     * Of those the [MAX_NEW] newest, in chronological order (oldest first): a newly published episode lines up at the end.
-     * Episodes in [hidden] are missing.
+     * "Continue listening" (the podcast queue, concept 12.5): exactly the episodes of [order], in this order, without those played to
+     * the end. Nothing appears on its own any more: new episodes join the stored order when they arrive ([queueArrivals]), started ones
+     * move to its front (`ContinueListening.started`, [EpisodeQueue.listenedElsewhere]). Episodes of trial subscriptions only appear
+     * where they were explicitly queued (concept 12.10).
      */
-    fun continueListening(
-        order: Flow<List<Long>> = flowOf(emptyList()),
-        hidden: Flow<Set<Long>> = flowOf(emptySet()),
-        now: () -> Long = System::currentTimeMillis,
-    ): Flow<List<BookWithProgress>> =
+    fun continueListening(order: Flow<List<Long>> = flowOf(emptyList())): Flow<List<BookWithProgress>> =
         combine(
-            combine(dao.observeEpisodes(), dao.observeTrialEpisodes(), dao.observeFeeds(), ::Triple),
+            combine(dao.observeEpisodes(), dao.observeTrialEpisodes(), ::Pair),
             bookDao.observeAllProgress(),
             order,
-            hidden,
-        ) { (episodes, trial, feeds), progress, orderIds, hiddenIds ->
+        ) { (episodes, trial), progress, orderIds ->
             val byBook = progress.associateBy { it.bookId }
-            val modes = feeds.associate { it.feedId to it.queueMode }
-            val visible = episodes.visibleIn(feeds, byBook)
-            // The newest episode of each subscription (the list is sorted by date descending), for "Only the newest"; a trailer doesn't
-            // count here if there are real episodes.
-            val newest = HashMap<String, Long>()
-            visible.forEach { newest.putIfAbsent(it.serverId, it.bookId) }
-            val started = episodes
-                .filter { it.bookId !in hiddenIds }
-                .mapNotNull { e -> byBook[e.bookId]?.takeIf { !it.finished && it.positionMs > 0 }?.let { e to it } }
-                .sortedByDescending { (_, p) -> p.updatedAt }
-                .map { (e, p) -> BookWithProgress(e.toModel(), p.toModel()) }
-            val since = now() - NEW_DAYS * DAY_MS
-            val fresh = visible
-                .filter { e -> e.bookId !in hiddenIds && byBook[e.bookId].isUntouched && e.addedAt >= since }
-                .filter { e ->
-                    when (modes[e.serverId]) {
-                        FeedQueueMode.MANUAL -> false
-                        FeedQueueMode.NEWEST_ONLY -> newest[e.serverId] == e.bookId
-                        FeedQueueMode.ALL_NEW, null -> true
-                    }
-                }
-                .take(MAX_NEW)
-                .asReversed()
-                .map { BookWithProgress(it.toModel(), byBook[it.bookId]?.toModel()) }
-            // Episodes of trial subscriptions only appear here, where they were explicitly queued (concept 12.10).
             val byId = (episodes + trial).associateBy { it.bookId }
-            val ordered = orderIds.mapNotNull { id ->
-                byId[id]?.takeIf { id !in hiddenIds && byBook[id]?.finished != true }
-                    ?.let { BookWithProgress(it.toModel(), byBook[id]?.toModel()) }
+            orderIds.distinct().mapNotNull { id ->
+                byId[id]?.takeIf { byBook[id]?.finished != true }?.let { BookWithProgress(it.toModel(), byBook[id]?.toModel()) }
             }
-            val placed = ordered.mapTo(HashSet()) { it.book.id }
-            ordered + (started + fresh).filter { it.book.id !in placed }
         }
+
+    /**
+     * The row as it was computed before the queue became a stored list (until 2026-12): [orderIds] in front, behind them the
+     * started episodes (most recently played first) and the new, never started episodes of the last [NEW_DAYS] days (at most
+     * [MAX_NEW], oldest first) as the subscription's [FeedQueueMode] allows; without [hiddenIds]. Only for taking it over once
+     * ([ensureMaterialized]), so that nothing jumps or disappears with the update.
+     */
+    internal suspend fun legacyRow(orderIds: List<Long>, hiddenIds: Set<Long>, now: Long = System.currentTimeMillis()): List<Long> {
+        val episodes = dao.observeEpisodes().first()
+        val trial = dao.observeTrialEpisodes().first()
+        val feeds = dao.observeFeeds().first()
+        val byBook = bookDao.observeAllProgress().first().associateBy { it.bookId }
+        val modes = feeds.associate { it.feedId to it.queueMode }
+        val visible = episodes.visibleIn(feeds, byBook)
+        val newest = HashMap<String, Long>()
+        visible.forEach { newest.putIfAbsent(it.serverId, it.bookId) }
+        val started = episodes
+            .filter { it.bookId !in hiddenIds }
+            .mapNotNull { e -> byBook[e.bookId]?.takeIf { !it.finished && it.positionMs > 0 }?.let { e.bookId to it.updatedAt } }
+            .sortedByDescending { it.second }
+            .map { it.first }
+        val since = now - NEW_DAYS * DAY_MS
+        val fresh = visible
+            .filter { e -> e.bookId !in hiddenIds && byBook[e.bookId].isUntouched && e.addedAt >= since }
+            .filter { e ->
+                when (modes[e.serverId]) {
+                    FeedQueueMode.MANUAL -> false
+                    FeedQueueMode.NEWEST_ONLY -> newest[e.serverId] == e.bookId
+                    FeedQueueMode.ALL_NEW, null -> true
+                }
+            }
+            .take(MAX_NEW)
+            .asReversed()
+            .map { it.bookId }
+        val byId = (episodes + trial).associateBy { it.bookId }
+        val ordered = orderIds.filter { id -> id in byId && id !in hiddenIds && byBook[id]?.finished != true }
+        return (ordered + started + fresh).distinct()
+    }
+
+    /** Takes the computed row over into the stored order once (see [legacyRow]); afterwards nothing. */
+    internal suspend fun ensureMaterialized() = queue.materializeOnce { order, hidden -> legacyRow(order, hidden) }
+
+    /**
+     * New episodes [newIds] of [feedId] join the end of the queue (concept 12.5), the oldest first, as the subscription's
+     * [FeedQueueMode] allows: "All new episodes" all of them, "Only the newest" only the newest episode of the subscription, "Only by
+     * hand" none. Only those published in the last [NEW_DAYS] days: a feed that suddenly lists its archive doesn't fill the queue.
+     * Episodes the subscription no longer offers then leave the queue if they were never started and aren't saved: with "Only the
+     * newest" all older ones, otherwise those that "Keep episodes" hides. The frontmost episode (the one loaded) always stays.
+     * Not for trial subscriptions and not for the first sync of a subscription.
+     */
+    internal suspend fun queueArrivals(feedId: String, newIds: Collection<Long>, now: Long = System.currentTimeMillis()) {
+        if (newIds.isEmpty()) return
+        val feed = dao.feed(feedId)?.takeIf { it.subscribed && !it.archived } ?: return
+        if (feed.queueMode == FeedQueueMode.MANUAL) return
+        ensureMaterialized()
+        // Newest first, without trailers next to real episodes and without what "Keep episodes" hides.
+        val visible = episodes(feedId).first()
+        val arriving = newIds.toSet()
+        val since = now - NEW_DAYS * DAY_MS
+        val fresh = visible.filter { it.book.id in arriving && it.book.addedAt >= since && it.progress.isUntouched }
+        val add = when (feed.queueMode) {
+            FeedQueueMode.NEWEST_ONLY -> listOfNotNull(visible.firstOrNull()?.takeIf { it in fresh })
+            else -> fresh
+        }.map { it.book.id }.asReversed()
+        if (add.isEmpty()) return
+        val keep = if (feed.queueMode == FeedQueueMode.NEWEST_ONLY) add.toSet() else visible.mapTo(HashSet()) { it.book.id }
+        val ofFeed = bookDao.booksOf(feedId).associateBy { it.bookId }
+        val queued = queue.order.first()
+        val front = queued.firstOrNull { ofFeed[it]?.kind == BookKind.EPISODE || bookDao.book(it)?.kind == BookKind.EPISODE }
+        val drop = queued.filter { id ->
+            val episode = ofFeed[id] ?: return@filter false
+            id != front && id !in keep && episode.starredAt == null && bookDao.progress(id).isUntouched
+        }
+        queue.appendArrivals(add, drop)
+    }
+
+    /** Episodes heard in another app, imported from its database: see [EpisodeQueue.listenedElsewhere]. */
+    internal suspend fun listenedElsewhere(bookIds: Collection<Long>) {
+        if (bookIds.isEmpty()) return
+        ensureMaterialized()
+        queue.listenedElsewhere(bookIds)
+    }
+
+    /** As [queueArrivals] when subscribing by hand (concept 12.5): the newest episode of the subscription joins the end of the queue. */
+    suspend fun queueNewest(feedId: String) {
+        val feed = dao.feed(feedId)?.takeIf { it.subscribed && !it.archived && it.queueMode != FeedQueueMode.MANUAL } ?: return
+        val newest = episodes(feed.feedId).first().firstOrNull()?.takeIf { it.progress.isUntouched } ?: return
+        ensureMaterialized()
+        queue.appendArrivals(listOf(newest.book.id), emptyList())
+    }
 
     suspend fun isEpisode(bookId: Long): Boolean = bookDao.book(bookId)?.kind == BookKind.EPISODE
 
@@ -823,11 +884,12 @@ class PodcastRepository @Inject constructor(
 
     /**
      * Brings back an archived subscription and syncs it right away. Whatever was published since archiving thus counts
-     * as known and doesn't trigger a notification. `false` if the sync failed (the subscription is active anyway).
+     * as known: it doesn't trigger a notification and doesn't join the queue. `false` if the sync failed (the subscription is active
+     * anyway).
      */
     suspend fun reactivate(feedId: String): Boolean {
         dao.setArchived(feedId, false)
-        return refresh(feedId) != null
+        return refresh(feedId, queueNew = false) != null
     }
 
     /** IDs of the trial subscriptions (concept 12.10). */
@@ -1006,6 +1068,7 @@ class PodcastRepository @Inject constructor(
                     if (feed.lastRefreshAt > 0 && ids.isNotEmpty()) {
                         news += NewEpisodes(feed.feedId, feed.title, ids, feed.notifyNew, feed.autoDownload)
                     }
+                    if (!outcome.result.firstSync) queueArrivals(feed.feedId, ids)
                     if (follow(feed.feedId, outcome.movedTo)) moved += feed.title
                 }
             }
@@ -1021,14 +1084,18 @@ class PodcastRepository @Inject constructor(
     /**
      * Syncs a feed. `null` if it is unreachable or unreadable (the old episodes stay, the failure
      * counts toward the subscription's error status). If the feed announces a new address, the subscription moves there afterwards.
+     * New episodes join the queue ([queueArrivals]) unless [queueNew] is `false`.
      */
-    suspend fun refresh(feedId: String): RefreshResult? =
+    suspend fun refresh(feedId: String, queueNew: Boolean = true): RefreshResult? =
         when (val outcome = refreshOne(feedId)) {
             is RefreshOutcome.Failed -> {
                 dao.recordRefreshFailure(feedId, outcome.error, System.currentTimeMillis())
                 null
             }
-            is RefreshOutcome.Done -> outcome.result.also { follow(feedId, outcome.movedTo) }
+            is RefreshOutcome.Done -> outcome.result.also { result ->
+                if (queueNew && !result.firstSync) queueArrivals(feedId, result.newEpisodeIds)
+                follow(feedId, outcome.movedTo)
+            }
         }
 
     /**
@@ -1236,7 +1303,7 @@ class PodcastRepository @Inject constructor(
                 syncGeneration = generation,
             ).refreshSucceeded(),
         )
-        return RefreshResult(newIds)
+        return RefreshResult(newIds, firstSync = feed.lastRefreshAt == 0L)
     }
 
     /**
@@ -1483,6 +1550,9 @@ internal fun List<BookEntity>.withoutTrailers(byBook: Map<Long, BookProgressEnti
     val withEpisodes = filter { it.episodeType != EpisodeType.TRAILER }.mapTo(HashSet()) { it.serverId }
     return filter { it.episodeType != EpisodeType.TRAILER || it.serverId !in withEpisodes || !byBook[it.bookId].isUntouched || it.starredAt != null }
 }
+
+/** Never started and not marked as played. */
+private val BookProgress?.isUntouched: Boolean get() = this == null || (!finished && positionMs <= 0)
 
 /** Never started and not marked as played. */
 private val BookProgressEntity?.isUntouched: Boolean get() = this == null || (!finished && positionMs <= 0)

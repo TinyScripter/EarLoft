@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -14,6 +15,7 @@ import de.kleinabersmart.earloft.core.data.backup.SettingsMerge
 import de.kleinabersmart.earloft.core.data.spoken.BookKeyRenamer
 import de.kleinabersmart.earloft.core.data.spoken.BookKeys
 import de.kleinabersmart.earloft.core.database.dao.BookDao
+import de.kleinabersmart.earloft.core.model.BookKind
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -37,9 +39,10 @@ data class QueueLists(
 )
 
 /**
- * The podcast queue is the "Continue listening" row (concept 12.4). This holds its order, as far as it
- * has been set (episodes and books share the list, each row reads only its own): [order] at the very front, behind it
- * the episodes that appear there on their own (started and new ones). Anyone changing the row uses `ContinueListening`.
+ * The podcast queue is the "Continue listening" row (concept 12.5). This holds its order (episodes and books share the list, each
+ * row reads only its own): for the podcasts the whole row, nothing appears there on its own. New episodes join its end when they
+ * arrive ([appendArrivals]), started ones move to its front. Anyone changing the row uses `ContinueListening`; until 2026-12 the
+ * row added the started and new episodes on its own ([materializeOnce] takes that over once).
  *
  * Each entry is stored as `(serverId, remoteId)` of the book instead of the `bookId`, which a new device assigns anew: the
  * file comes along with the backup (review K9), and its entries apply again as soon as a sync or scan has created the
@@ -51,6 +54,7 @@ class EpisodeQueue @Inject constructor(
     private val bookDao: BookDao,
 ) : BookKeyRenamer {
     private val migration = Mutex()
+    private val materializing = Mutex()
 
     @Volatile
     private var migrated = false
@@ -63,7 +67,7 @@ class EpisodeQueue @Inject constructor(
     private val idsByKey: Flow<Map<String, Long>> =
         bookDao.observeBookRefs().map { refs -> refs.associate { key(it.serverId, it.remoteId) to it.bookId } }
 
-    /** Fixed order, the frontmost episode first. */
+    /** The order, the frontmost episode first. */
     val order: Flow<List<Long>> =
         combine(prefs, idsByKey) { prefs, ids -> prefs.read(KEY_ORDER).mapNotNull { ids[it] } }.distinctUntilChanged()
 
@@ -115,7 +119,7 @@ class EpisodeQueue @Inject constructor(
     }
 
     /**
-     * The IDs (guid) of the episodes of [feedId] in the fixed order: the sync doesn't remove them, even if the
+     * The IDs (guid) of the episodes of [feedId] in the order: the sync doesn't remove them, even if the
      * feed no longer lists them (review D23).
      */
     suspend fun queuedRemoteIds(feedId: String): List<String> {
@@ -126,14 +130,17 @@ class EpisodeQueue @Inject constructor(
     /** Puts the episode in first position. */
     suspend fun moveToFront(bookId: Long) = edit(bookId) { key, order -> listOf(key) + (order - key) }
 
-    /** Puts the episode in second position, behind the one currently playing; if it is already in the fixed order, it stays there. */
+    /**
+     * Puts the episode in second position, behind the one currently playing; if it is already in the order, it stays where it is
+     * (the user may have placed it there).
+     */
     suspend fun insertSecond(bookId: Long) = edit(bookId) { key, order ->
         if (key in order) order else order.take(1) + key + order.drop(1)
     }
 
     /**
      * Puts the episode right behind [anchorId] ("Play next"), even if it is already elsewhere; [anchorId] is also
-     * moved to the front if it wasn't fixed yet. Without [anchorId], in first position.
+     * moved to the front if it wasn't in the order yet. Without [anchorId], in first position.
      */
     suspend fun insertAfter(bookId: Long, anchorId: Long?) {
         val keys = keysOf(listOfNotNull(bookId, anchorId))
@@ -149,8 +156,83 @@ class EpisodeQueue @Inject constructor(
         }
     }
 
-    /** Appends the episode at the end (if it is already in the fixed order, it stays in its place). */
+    /** Appends the episode at the end (if it is already in the order, it stays in its place). */
     suspend fun append(bookId: Long) = edit(bookId) { key, order -> if (key in order) order else order + key }
+
+    /**
+     * New episodes [add] join the end, in this order (those already in the order stay in their place); [drop] leave it, without
+     * counting as removed by hand. One step.
+     */
+    suspend fun appendArrivals(add: List<Long>, drop: Collection<Long>) {
+        val keys = keysOf(add + drop)
+        val adding = add.mapNotNull { keys[it] }
+        val dropping = drop.mapNotNullTo(HashSet()) { keys[it] } - adding.toSet()
+        if (adding.isEmpty() && dropping.isEmpty()) return
+        val hidden = prefs.first().read(KEY_HIDDEN).toSet()
+        update { order ->
+            val kept = order.filter { it !in dropping }
+            kept + adding.filter { it !in kept && it !in hidden }.distinct()
+        }
+    }
+
+    /**
+     * Episodes listened to elsewhere: on the watch, on another device, in another app (gpodder) or imported from one. One listened
+     * to after the frontmost episode of the row moves to the very front, as if started here; an older one that isn't in the row
+     * joins its end, unless it was removed by hand. Played ones and books are left alone. Call after storing their progress.
+     */
+    suspend fun listenedElsewhere(bookIds: Collection<Long>) {
+        val started = bookIds.distinct().mapNotNull { id ->
+            val progress = bookDao.progress(id)?.takeIf { !it.finished && it.positionMs > 0 } ?: return@mapNotNull null
+            if (bookDao.book(id)?.kind != BookKind.EPISODE) return@mapNotNull null
+            id to progress.updatedAt
+        }.sortedBy { it.second }
+        if (started.isEmpty()) return
+        val keys = keysOf(started.map { it.first })
+        val front = order.first().firstOrNull { bookDao.book(it)?.kind == BookKind.EPISODE }
+        var frontAt = front?.let { bookDao.progress(it)?.updatedAt } ?: Long.MIN_VALUE
+        val hidden = prefs.first().read(KEY_HIDDEN).toSet()
+        update { order ->
+            var line = order
+            for ((id, at) in started) {
+                val key = keys[id] ?: continue
+                if (at > frontAt) {
+                    line = listOf(key) + (line - key)
+                    frontAt = at
+                } else if (key !in line && key !in hidden) {
+                    line = line + key
+                }
+            }
+            line
+        }
+    }
+
+    /**
+     * Until 2026-12 the row added the started and new episodes on its own behind the stored order. Once, [row] (that computed row,
+     * from the stored order and the hidden episodes) becomes the stored order, so that nothing jumps or disappears with the update.
+     * Books keep their places relative to each other.
+     */
+    suspend fun materializeOnce(row: suspend (order: List<Long>, hidden: Set<Long>) -> List<Long>) {
+        if (materialized) return
+        materializing.withLock {
+            if (materialized) return
+            migrateLegacyIds()
+            if (context.episodeQueueDataStore.data.first()[KEY_MATERIALIZED] == true) {
+                materialized = true
+                return
+            }
+            val ids = row(order.first(), hidden.first())
+            val keys = keysOf(ids)
+            val line = ids.mapNotNull { keys[it] }.distinct()
+            context.episodeQueueDataStore.edit { prefs ->
+                prefs.write(KEY_ORDER, line + (prefs.read(KEY_ORDER) - line.toSet()))
+                prefs[KEY_MATERIALIZED] = true
+            }
+            materialized = true
+        }
+    }
+
+    @Volatile
+    private var materialized = false
 
     /**
      * Gives up the place of an episode or book that is finished: it is not in the row, and "Add to queue" must put it at the end,
@@ -170,25 +252,15 @@ class EpisodeQueue @Inject constructor(
         update { old -> ordered + (old - ordered.toSet()) }
     }
 
-    /**
-     * The row was reordered: [bookIds] is its new order, [movedId] the moved episode. Only what holds its
-     * new place is fixed: it and everything before it, because episodes appearing on their own always come after the fixed ones.
-     * Behind it, fixed episodes stay fixed and all others keep appearing there on their own ("In Continue listening" and
-     * "Keep episodes" still apply to them).
-     */
+    /** The row was reordered: [bookIds] is its new order, [movedId] the moved episode (it is in the row afterwards). */
     suspend fun move(bookIds: List<Long>, movedId: Long) {
         val keys = keysOf(bookIds)
         val line = bookIds.distinct().mapNotNull { keys[it] }
-        val moved = keys[movedId] ?: return
-        val cut = line.indexOf(moved) + 1
-        update { old ->
-            val wasFixed = old.toSet()
-            val fixed = line.take(cut) + line.drop(cut).filter { it in wasFixed }
-            fixed + (old - fixed.toSet())
-        }
+        if (keys[movedId] == null) return
+        update { old -> line + (old - line.toSet()) }
     }
 
-    /** Removes the episode from the row, whether it is fixed or appears there on its own. */
+    /** Removes the episode from the row by hand: it doesn't come back on its own ([hidden]). */
     suspend fun remove(bookId: Long) {
         val key = keysOf(listOf(bookId))[bookId] ?: return
         migrateLegacyIds()
@@ -303,6 +375,9 @@ class EpisodeQueue @Inject constructor(
         private val KEY_HIDDEN = stringPreferencesKey("hidden_keys")
         private val KEY_RECENT_HIDDEN = stringPreferencesKey("recent_hidden_keys")
         private val KEY_RECENT_CLEARED = stringPreferencesKey("recent_cleared_keys")
+
+        /** The computed row of earlier versions has been taken over into [KEY_ORDER] ([materializeOnce]). */
+        private val KEY_MATERIALIZED = booleanPreferencesKey("materialized")
 
         /** Publication time up to which "Clear" hid episodes, before [KEY_RECENT_CLEARED]; no longer read. */
         private val LEGACY_RECENT_CLEARED = longPreferencesKey("recent_cleared_until")

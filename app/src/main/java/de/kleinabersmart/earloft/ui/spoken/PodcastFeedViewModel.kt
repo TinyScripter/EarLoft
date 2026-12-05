@@ -294,7 +294,8 @@ class PodcastFeedViewModel @AssistedInject constructor(
     }
 
     /**
-     * The trial subscription becomes a subscription; episodes, positions and downloads stay. The setup wizard closes the page
+     * The trial subscription becomes a subscription; episodes, positions and downloads stay, and its newest episode joins the queue
+     * (concept 12.5). The setup wizard closes the page
      * right away, so this runs in the app scope and counts as an open page until stored: otherwise the trial cleanup could
      * remove the feed first (review H12).
      */
@@ -303,6 +304,7 @@ class PodcastFeedViewModel @AssistedInject constructor(
         applicationScope.launch {
             try {
                 podcasts.subscribeTrial(feedId)
+                podcasts.queueNewest(feedId)
             } finally {
                 trialPages.closed(feedId)
             }

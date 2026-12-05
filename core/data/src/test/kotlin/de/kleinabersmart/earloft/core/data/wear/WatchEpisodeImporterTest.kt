@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.data.wear
 
+import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import de.kleinabersmart.earloft.core.data.spoken.testAudiobookshelfServers
 import android.content.Context
 import androidx.room.Room
@@ -21,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -71,6 +73,7 @@ class WatchEpisodeImporterTest {
             stats,
             BookProgressSync(context, db.bookDao(), servers, api, policy),
             sessions,
+            EpisodeQueue(context, db.bookDao()),
         )
     }
 
@@ -91,6 +94,16 @@ class WatchEpisodeImporterTest {
         assertTrue(stored.finished)
         assertEquals(1.5f, stored.speed)
         assertEquals(2_000, stored.updatedAt)
+    }
+
+    @Test
+    fun `an episode heard on the watch moves to the front of the queue, a book doesn't`() = runTest {
+        val queue = EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())
+
+        importer.import("queue-${System.nanoTime()}", listOf(progress(60_000, updatedAt = System.currentTimeMillis())), emptyList())
+
+        assertEquals(episodeId, queue.order.first().first())
+        assertTrue(bookId !in queue.order.first())
     }
 
     @Test

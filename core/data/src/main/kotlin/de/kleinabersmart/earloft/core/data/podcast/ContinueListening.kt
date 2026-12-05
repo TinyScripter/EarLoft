@@ -3,15 +3,18 @@ package de.kleinabersmart.earloft.core.data.podcast
 import de.kleinabersmart.earloft.core.model.BookWithProgress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The "Continue listening" row and thus the podcast queue (concept 12.4):
+ * The "Continue listening" row and thus the podcast queue (concept 12.5), a stored list ([EpisodeQueue]):
+ * - New episodes join its end when they arrive (`PodcastRepository.queueArrivals`); what the user arranges stays.
  * - When an episode is started, it immediately moves to the very front; if the podcast is configured that way, its
- *   next unplayed episode follows right behind, unless it was manually removed from the row.
+ *   next unplayed episode follows right behind, unless it was manually removed from the row or is in it already.
  * - When an episode ends, the next one in the row starts, if enabled in the settings.
  */
 @Singleton
@@ -20,12 +23,19 @@ class ContinueListening @Inject constructor(
     private val podcasts: PodcastRepository,
     private val settings: PodcastSettings,
 ) {
-    /** Combines all episodes with all progress (every 15 s during playback), therefore off the main thread. */
-    val episodes: Flow<List<BookWithProgress>> = podcasts.continueListening(queue.order, queue.hidden).flowOn(Dispatchers.Default)
+    /**
+     * Combines all episodes with all progress (every 15 s during playback), therefore off the main thread. The first reader takes the
+     * row of earlier versions over once ([PodcastRepository.ensureMaterialized]).
+     */
+    val episodes: Flow<List<BookWithProgress>> = flow {
+        podcasts.ensureMaterialized()
+        emitAll(podcasts.continueListening(queue.order))
+    }.flowOn(Dispatchers.Default)
 
     /** An episode is started (regardless of whether it is already in the row). Audiobooks are left untouched. */
     suspend fun started(bookId: Long) {
         if (!podcasts.isEpisode(bookId)) return
+        podcasts.ensureMaterialized()
         // An episode played to the end starts over and counts as open again.
         podcasts.reopenIfFinished(bookId)
         queue.moveToFront(bookId)
@@ -47,6 +57,7 @@ class ContinueListening @Inject constructor(
      * the row is empty, in first position.
      */
     suspend fun playNext(bookId: Long) {
+        podcasts.ensureMaterialized()
         podcasts.reopenIfFinished(bookId)
         val anchor = episodes.first().firstOrNull { it.book.id != bookId }?.book?.id
         queue.insertAfter(bookId, anchor)
@@ -72,6 +83,7 @@ class ContinueListening @Inject constructor(
 
     /** "Add to queue": at the very end of the row. */
     suspend fun append(bookId: Long) {
+        podcasts.ensureMaterialized()
         // A finished episode goes to the end, not back to the place it once had (review6 X48).
         queue.dropIfFinished(bookId)
         podcasts.reopenIfFinished(bookId)

@@ -85,7 +85,7 @@ internal val SubscribeResult.message: Int
 
 /**
  * Subscribes in the app scope: leaving the page during "Reading feed …" only cancels the waiting, the subscription
- * is still created (a large feed takes a few seconds).
+ * is still created (a large feed takes a few seconds). Its newest episode joins the queue (concept 12.5).
  */
 private suspend fun subscribeOutlivingScreen(
     scope: CoroutineScope,
@@ -94,7 +94,11 @@ private suspend fun subscribeOutlivingScreen(
     credentials: PodcastRepository.Credentials?,
     askSamePodcast: Boolean,
 ): SubscribeResult =
-    scope.async { podcasts.subscribe(input, credentials, askSamePodcast) }.await()
+    scope.async {
+        podcasts.subscribe(input, credentials, askSamePodcast).also { result ->
+            if (result is SubscribeResult.Added) podcasts.queueNewest(result.feedId)
+        }
+    }.await()
 
 /** Search in the directories; [Done] belongs to [term]. */
 sealed interface DirectorySearchState {

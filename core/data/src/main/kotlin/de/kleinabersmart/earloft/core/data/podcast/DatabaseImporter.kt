@@ -95,6 +95,7 @@ class DatabaseImporter @Inject constructor(
         var missing = 0
         val stars = mutableListOf<Long>()
         val stats = mutableListOf<ListeningStatEntity>()
+        val started = mutableListOf<Long>()
 
         for (episode in backup.episodes) {
             val feedUrl = key(episode.feedUrl) ?: episode.feedUrl
@@ -106,6 +107,7 @@ class DatabaseImporter @Inject constructor(
                     missing++
                 } else if (applyProgress(book, episode)) {
                     applied++
+                    if (!episode.played) started += book.bookId
                 } else {
                     kept++
                 }
@@ -124,6 +126,8 @@ class DatabaseImporter @Inject constructor(
             }
         }
         statsDao.upsertAll(stats)
+        // Started in the other app: into the queue as if heard elsewhere (concept 12.5).
+        repository.listenedElsewhere(started)
         val starred = repository.setStarred(stars, starred = true)
         return DatabaseImportResult(added.size, applied, kept, missing, stats.size, starred)
     }
