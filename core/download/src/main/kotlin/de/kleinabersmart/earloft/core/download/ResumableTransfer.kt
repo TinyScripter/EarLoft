@@ -134,6 +134,10 @@ internal class ResumableTransfer(
                         Log.i(TAG, "Entry $bookId file $trackIndex: resuming at $offset of ${total ?: "?"} bytes")
                     } else {
                         // 200: whole file, either a fresh start or the server has changed the file.
+                        // The old partial part belongs to the earlier version: gone before the new fingerprint is noted, or an
+                        // [admit] refusal below would leave it next to that fingerprint and the next attempt would append the new
+                        // version to the start of the old one (review O9).
+                        if (resume != null) storage.deletePart(bookId, trackIndex)
                         offset = 0
                         total = length
                         rememberValidator(response.header("ETag"), response.header("Last-Modified"), total, meta, resumeWithoutSize)

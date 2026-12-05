@@ -427,6 +427,28 @@ class ResumableTransferTest {
     }
 
     @Test
+    fun `a refused admission of a changed file does not leave the old partial file behind its new fingerprint`() = runTest {
+        interrupt()
+        server.takeRequest()
+        val changed = ByteArray(400_000) { (it * 7).toByte() }
+        // The file has changed on the server and has grown beyond what the storage limit lets in.
+        server.enqueue(full(changed, etag = "\"v2\""))
+        val request = okhttp3.Request.Builder().url(server.url("/file")).build()
+
+        val refused = transfer.run(request, bookId = 7, trackIndex = 0, onProgress = progress, admit = { it == null })
+
+        assertEquals(TransferResult.Cancelled, refused)
+        server.takeRequest()
+        // The next attempt must not ask for the rest of version 2 behind the start of version 1 (review O9).
+        server.enqueue(full(changed, etag = "\"v2\""))
+        val result = transfer.run(request, bookId = 7, trackIndex = 0, onProgress = progress)
+
+        assertEquals(TransferResult.Completed("audio/mp4"), result)
+        assertNull(server.takeRequest().headers["Range"])
+        assertArrayEquals(changed, storage.partFileFor(7, 0).readBytes())
+    }
+
+    @Test
     fun `a partial file that can no longer be completed is discarded`() = runTest {
         val kept = interrupt()
         assertTrue(kept > 0)
