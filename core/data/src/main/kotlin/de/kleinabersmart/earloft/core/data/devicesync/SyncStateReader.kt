@@ -136,8 +136,17 @@ class SyncStateReader @Inject constructor(
 
         val lists = queue.storedLists()
         fun List<String>.items() = mapNotNull(names::itemOfBookKey).distinct()
-        val queuePayload = QueuePayload(lists.order.items(), lists.hidden.items(), lists.recentHidden.items(), lists.recentCleared.items())
-        put(SyncKind.QUEUE, SyncKeys.QUEUE, QueuePayload.serializer().encode(queuePayload), null)
+        val queuePayload = QueuePayload(
+            lists.order.items(),
+            lists.hidden.items(),
+            lists.recentHidden.items(),
+            lists.recentCleared.items(),
+            lists.arrived.orEmpty().items(),
+        )
+        // The time of the user's last change, not of the last change at all: new episodes and progress from elsewhere reach every
+        // device by themselves, and a device that only took those in must not overwrite an order arranged on another one (review7
+        // O6). Without one it is older than any state of another device; the ledger still records it just after its last record.
+        put(SyncKind.QUEUE, SyncKeys.QUEUE, QueuePayload.serializer().encode(queuePayload), lists.arrangedAt.takeIf { it > 0 } ?: SyncLedger.UNKNOWN_AGE)
 
         return LocalSyncState(items, feedIds, absServerIds)
     }

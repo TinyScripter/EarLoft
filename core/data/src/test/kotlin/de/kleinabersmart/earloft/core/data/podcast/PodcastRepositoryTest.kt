@@ -570,7 +570,8 @@ class PodcastRepositoryTest {
         assertEquals(listOf(a, c, b), queue.order.first())
 
         // Only once: a started episode that leaves the order doesn't come back on its own.
-        queue.appendArrivals(emptyList(), listOf(c))
+        val lists = queue.storedLists()
+        queue.replaceStoredLists(lists.copy(order = lists.order - lists.order[1]))
         assertEquals(listOf("A", "B"), continueListening(EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())).episodes.first().map { it.book.title })
     }
 
@@ -609,21 +610,23 @@ class PodcastRepositoryTest {
         val queue = EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())
         // The frontmost (loaded) one stays even untouched; a started one stays too.
         queue.append(idOf(feedId, "A"))
-        queue.append(idOf(feedId, "B"))
+        queue.appendArrivals(listOf(idOf(feedId, "B")), emptyList())
 
         served = feed("C" to hoursAgo(5), "B" to hoursAgo(48), "A" to hoursAgo(72))
         repository.refresh(feedId)
         assertEquals(listOf("A", "C"), queueTitles(queue))
 
+        // Queued again by hand: the user's, a newer episode doesn't push it out (review7 O8).
+        queue.append(idOf(feedId, "B"))
         listen(idOf(feedId, "C"), positionMs = 10_000, updatedAt = 100)
         served = feed("E" to hoursAgo(1), "D" to hoursAgo(2), "C" to hoursAgo(5), "B" to hoursAgo(48), "A" to hoursAgo(72))
         repository.refresh(feedId)
-        assertEquals(listOf("A", "C", "E"), queueTitles(queue))
+        assertEquals(listOf("A", "C", "B", "E"), queueTitles(queue))
 
         repository.setQueueMode(feedId, FeedQueueMode.MANUAL)
         served = feed("F" to hoursAgo(0), "E" to hoursAgo(1), "D" to hoursAgo(2), "C" to hoursAgo(5), "B" to hoursAgo(48), "A" to hoursAgo(72))
         repository.refresh(feedId)
-        assertEquals(listOf("A", "C", "E"), queueTitles(queue))
+        assertEquals(listOf("A", "C", "B", "E"), queueTitles(queue))
     }
 
     @Test
@@ -633,7 +636,7 @@ class PodcastRepositoryTest {
         val queue = EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())
         val other = idOf(feedId, "A")
         queue.append(idOf(feedId, "B"))
-        queue.append(other)
+        queue.appendArrivals(listOf(other), emptyList())
         repository.setKeepEpisodes(feedId, 2)
 
         served = feed("C" to hoursAgo(5), "B" to hoursAgo(48), "A" to hoursAgo(72))

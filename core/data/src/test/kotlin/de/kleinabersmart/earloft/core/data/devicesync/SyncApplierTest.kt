@@ -102,7 +102,8 @@ class SyncApplierTest {
         seam = RaceSeam.inMemory(context)
         db = seam.db
         queue = EpisodeQueue(context, db.bookDao())
-        queue.replaceStoredLists(QueueLists())
+        // The store is one file for the whole test process: never arranged by the user.
+        queue.replaceStoredLists(QueueLists(), arrangedAt = 0)
         val identity = DeviceIdentity(context)
         val reader = SyncStateReader(db.podcastDao(), db.bookDao(), queue, db.statsDao(), identity)
         ledger = SyncLedger(db.deviceSyncDao(), reader, identity, clock)
@@ -631,6 +632,38 @@ class SyncApplierTest {
         assertEquals(listOf(BookKeys.encode(feedId, "b"), BookKeys.encode(feedId, "a"), BookKeys.encode(localFeed, "file.mp3")), lists.order)
         assertEquals(emptyList<String>(), lists.hidden)
         assertEquals(0, ledger.refreshLocked(now = 6_000))
+    }
+
+    @Test
+    fun `episodes that arrived here on their own keep their place behind the queue of another device`() = runTest {
+        val url = "https://example.org/feed.xml"
+        actions.subscribe(url)
+        val feedId = db.podcastDao().feedByUrl(url)!!.feedId
+        val a = book(feedId, "a")
+        val b = book(feedId, "b")
+        val c = book(feedId, "c")
+        queue.append(a)
+        queue.appendArrivals(listOf(b, c), emptyList())
+        // Arranged on the other device after it was here.
+        val later = queue.storedLists().arrangedAt + 60_000
+        ledger.refreshLocked(now = 1_000)
+        fun queueRecord(at: Long, payload: QueuePayload) =
+            SyncRecord(SyncKind.QUEUE, SyncKeys.QUEUE, at, false, "other", QueuePayload.serializer().encode(payload))
+
+        // A version that left new episodes out of the list (review7 O7), and the user removed "c" there by hand.
+        applier.adopt(listOf(queueRecord(later, QueuePayload(order = listOf(item(url, "a")), hidden = listOf(item(url, "c"))))), applyDeletions = true)
+
+        assertEquals(listOf(BookKeys.encode(feedId, "a"), BookKeys.encode(feedId, "b")), queue.storedLists().order)
+        assertEquals(setOf(b), queue.arrived())
+
+        // A current version names its arrivals; what it arranged by hand isn't one any more.
+        applier.adopt(
+            listOf(queueRecord(later + 1_000, QueuePayload(order = listOf(item(url, "b"), item(url, "a")), arrived = emptyList()))),
+            applyDeletions = true,
+        )
+
+        assertEquals(listOf(BookKeys.encode(feedId, "b"), BookKeys.encode(feedId, "a")), queue.storedLists().order)
+        assertEquals(emptySet<Long>(), queue.arrived())
     }
 
     @Test

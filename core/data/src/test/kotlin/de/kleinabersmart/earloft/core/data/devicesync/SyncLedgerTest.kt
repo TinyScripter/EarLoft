@@ -43,7 +43,8 @@ class SyncLedgerTest {
     fun setUp() = runTest {
         db = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
         queue = EpisodeQueue(context, db.bookDao())
-        queue.replaceStoredLists(QueueLists())
+        // The store is one file for the whole test process: never arranged by the user.
+        queue.replaceStoredLists(QueueLists(), arrangedAt = 0)
         ledger = SyncLedger(db.deviceSyncDao(), SyncStateReader(db.podcastDao(), db.bookDao(), queue, db.statsDao(), identity), identity, clock)
     }
 
@@ -100,6 +101,31 @@ class SyncLedgerTest {
         ledger.refreshLocked(now = 2_000)
         assertEquals(2_000, record(SyncKind.FEED, SyncKeys.feedKey("https://example.org/other.xml"))!!.changedAt)
         assertEquals(2_000, record(SyncKind.FEED, FEED_KEY)!!.changedAt)
+    }
+
+    @Test
+    fun `the queue carries the time the user arranged it and a change of the device itself comes just after the last record`() = runTest {
+        feed("f", "https://example.org/feed.xml")
+        val a = book("f", "a")
+        val b = book("f", "b")
+        queue.append(a)
+        val arranged = queue.storedLists().arrangedAt
+        ledger.refreshLocked(now = 1_000)
+        assertEquals(arranged, record(SyncKind.QUEUE, SyncKeys.QUEUE)!!.changedAt)
+
+        // Another device arranged the queue just after; this device took it over.
+        val adopted = record(SyncKind.QUEUE, SyncKeys.QUEUE)!!.copy(changedAt = arranged + 1, origin = "other")
+        dao.write(listOf(adopted))
+
+        // A new episode arrives here: not newer than what the other device arranged later (review7 O6).
+        queue.appendArrivals(listOf(b), emptyList())
+        assertEquals(1, ledger.refreshLocked(now = arranged + 60_000))
+        assertEquals(arranged + 2, record(SyncKind.QUEUE, SyncKeys.QUEUE)!!.changedAt)
+
+        Thread.sleep(5)
+        queue.moveToFront(b)
+        assertEquals(1, ledger.refreshLocked(now = arranged + 60_000))
+        assertEquals(queue.storedLists().arrangedAt, record(SyncKind.QUEUE, SyncKeys.QUEUE)!!.changedAt)
     }
 
     @Test

@@ -30,12 +30,19 @@ import javax.inject.Singleton
 
 internal val Context.episodeQueueDataStore: DataStore<Preferences> by preferencesDataStore(name = "episode_queue")
 
-/** The lists of [EpisodeQueue] as book keys (`BookKeys.encode`). */
+/**
+ * The lists of [EpisodeQueue] as book keys (`BookKeys.encode`). [arrived]: the entries of [order] that joined it on their own
+ * ([EpisodeQueue.appendArrivals]) and haven't been touched by the user since; `null` from a version that didn't note them.
+ * [arrangedAt]: when the user last changed the lists on this device, 0 if never; only read, [EpisodeQueue.replaceStoredLists]
+ * leaves it alone.
+ */
 data class QueueLists(
     val order: List<String> = emptyList(),
     val hidden: List<String> = emptyList(),
     val recentHidden: List<String> = emptyList(),
     val recentCleared: List<String> = emptyList(),
+    val arrived: List<String>? = emptyList(),
+    val arrangedAt: Long = 0,
 )
 
 /**
@@ -47,6 +54,10 @@ data class QueueLists(
  * Each entry is stored as `(serverId, remoteId)` of the book instead of the `bookId`, which a new device assigns anew: the
  * file comes along with the backup (review K9), and its entries apply again as soon as a sync or scan has created the
  * episodes. Externally it stays with `bookId`s.
+ *
+ * What the user arranges stays (review7 O8, O6): only entries that arrived on their own and were left untouched since may leave
+ * again when newer ones arrive ([KEY_ARRIVED]), and only the user's changes count as a newer state for the device sync
+ * ([KEY_ARRANGED_AT]). Arrivals and episodes listened to elsewhere happen on every device by themselves.
  */
 @Singleton
 class EpisodeQueue @Inject constructor(
@@ -89,6 +100,7 @@ class EpisodeQueue @Inject constructor(
         migrateLegacyIds()
         context.episodeQueueDataStore.edit { prefs ->
             prefs.write(KEY_RECENT_HIDDEN, ((prefs.read(KEY_RECENT_HIDDEN) - key) + key).takeLast(RECENT_HIDDEN_MAX))
+            prefs.markArranged()
         }
     }
 
@@ -96,7 +108,10 @@ class EpisodeQueue @Inject constructor(
     suspend fun unhideFromRecent(bookId: Long) {
         val key = keysOf(listOf(bookId))[bookId] ?: return
         migrateLegacyIds()
-        context.episodeQueueDataStore.edit { prefs -> prefs.write(KEY_RECENT_HIDDEN, prefs.read(KEY_RECENT_HIDDEN) - key) }
+        context.episodeQueueDataStore.edit { prefs ->
+            prefs.write(KEY_RECENT_HIDDEN, prefs.read(KEY_RECENT_HIDDEN) - key)
+            prefs.markArranged()
+        }
     }
 
     /**
@@ -115,6 +130,7 @@ class EpisodeQueue @Inject constructor(
         context.episodeQueueDataStore.edit { prefs ->
             prefs.write(KEY_RECENT_CLEARED, keys)
             prefs.remove(LEGACY_RECENT_CLEARED)
+            prefs.markArranged()
         }
     }
 
@@ -127,7 +143,7 @@ class EpisodeQueue @Inject constructor(
         return prefs.first().read(KEY_ORDER).filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }
     }
 
-    /** Puts the episode in first position. */
+    /** Puts the episode in first position (it was started). */
     suspend fun moveToFront(bookId: Long) = edit(bookId) { key, order -> listOf(key) + (order - key) }
 
     /**
@@ -146,7 +162,7 @@ class EpisodeQueue @Inject constructor(
         val keys = keysOf(listOfNotNull(bookId, anchorId))
         val key = keys[bookId] ?: return
         val anchor = anchorId?.let(keys::get)
-        update { order ->
+        update(byUser = true, touched = listOfNotNull(key, anchor)) { order ->
             val rest = order - key
             when {
                 anchor == null -> listOf(key) + rest
@@ -160,8 +176,9 @@ class EpisodeQueue @Inject constructor(
     suspend fun append(bookId: Long) = edit(bookId) { key, order -> if (key in order) order else order + key }
 
     /**
-     * New episodes [add] join the end, in this order (those already in the order stay in their place); [drop] leave it, without
-     * counting as removed by hand. One step.
+     * New episodes [add] join the end, in this order (those already in the order stay in their place); of [drop], those that joined
+     * on their own and weren't touched by the user since leave it, without counting as removed by hand (review7 O8: one the user
+     * queued or moved stays). One step; not a change by the user.
      */
     suspend fun appendArrivals(add: List<Long>, drop: Collection<Long>) {
         val keys = keysOf(add + drop)
@@ -169,10 +186,16 @@ class EpisodeQueue @Inject constructor(
         val dropping = drop.mapNotNullTo(HashSet()) { keys[it] } - adding.toSet()
         if (adding.isEmpty() && dropping.isEmpty()) return
         val hidden = prefs.first().read(KEY_HIDDEN).toSet()
-        update { order ->
-            val kept = order.filter { it !in dropping }
+        updateAll(byUser = false, arriving = adding.toSet()) { order, arrived ->
+            val kept = order.filter { it !in dropping || it !in arrived }
             kept + adding.filter { it !in kept && it !in hidden }.distinct()
         }
+    }
+
+    /** The episodes that joined the queue on their own and weren't touched by the user since; see [appendArrivals]. */
+    suspend fun arrived(): Set<Long> {
+        val ids = idsByKey.first()
+        return prefs.first().read(KEY_ARRIVED).mapNotNullTo(HashSet()) { ids[it] }
     }
 
     /**
@@ -191,7 +214,8 @@ class EpisodeQueue @Inject constructor(
         val front = order.first().firstOrNull { bookDao.book(it)?.kind == BookKind.EPISODE }
         var frontAt = front?.let { bookDao.progress(it)?.updatedAt } ?: Long.MIN_VALUE
         val hidden = prefs.first().read(KEY_HIDDEN).toSet()
-        update { order ->
+        // Not a change by the user: every device moves them itself once it learns of the progress.
+        update(byUser = false) { order ->
             var line = order
             for ((id, at) in started) {
                 val key = keys[id] ?: continue
@@ -249,15 +273,15 @@ class EpisodeQueue @Inject constructor(
     suspend fun setOrder(bookIds: List<Long>) {
         val keys = keysOf(bookIds)
         val ordered = bookIds.distinct().mapNotNull { keys[it] }
-        update { old -> ordered + (old - ordered.toSet()) }
+        update(byUser = true) { old -> ordered + (old - ordered.toSet()) }
     }
 
     /** The row was reordered: [bookIds] is its new order, [movedId] the moved episode (it is in the row afterwards). */
     suspend fun move(bookIds: List<Long>, movedId: Long) {
         val keys = keysOf(bookIds)
         val line = bookIds.distinct().mapNotNull { keys[it] }
-        if (keys[movedId] == null) return
-        update { old -> line + (old - line.toSet()) }
+        val moved = keys[movedId] ?: return
+        update(byUser = true, touched = listOf(moved)) { old -> line + (old - line.toSet()) }
     }
 
     /** Removes the episode from the row by hand: it doesn't come back on its own ([hidden]). */
@@ -266,8 +290,10 @@ class EpisodeQueue @Inject constructor(
         migrateLegacyIds()
         context.episodeQueueDataStore.edit { prefs ->
             prefs.write(KEY_ORDER, prefs.read(KEY_ORDER) - key)
+            prefs.write(KEY_ARRIVED, prefs.read(KEY_ARRIVED) - key)
             val hidden = prefs.read(KEY_HIDDEN)
             if (key !in hidden) prefs.write(KEY_HIDDEN, hidden + key)
+            prefs.markArranged()
         }
     }
 
@@ -278,25 +304,41 @@ class EpisodeQueue @Inject constructor(
         migrateLegacyIds()
         context.episodeQueueDataStore.edit { prefs ->
             prefs.write(KEY_ORDER, prefs.read(KEY_ORDER).filter { it !in keys })
+            prefs.write(KEY_ARRIVED, prefs.read(KEY_ARRIVED).filter { it !in keys })
             val hidden = prefs.read(KEY_HIDDEN)
             prefs.write(KEY_HIDDEN, hidden + (keys - hidden.toSet()))
+            prefs.markArranged()
         }
     }
 
     /** The stored lists as book keys (`BookKeys`), including entries whose episode doesn't exist (yet); for the device sync. */
     suspend fun storedLists(): QueueLists {
         val prefs = prefs.first()
-        return QueueLists(prefs.read(KEY_ORDER), prefs.read(KEY_HIDDEN), prefs.read(KEY_RECENT_HIDDEN), prefs.read(KEY_RECENT_CLEARED))
+        return QueueLists(
+            prefs.read(KEY_ORDER),
+            prefs.read(KEY_HIDDEN),
+            prefs.read(KEY_RECENT_HIDDEN),
+            prefs.read(KEY_RECENT_CLEARED),
+            prefs.read(KEY_ARRIVED),
+            prefs[KEY_ARRANGED_AT] ?: 0,
+        )
     }
 
-    /** Replaces the stored lists (device sync: a newer state of another device). */
-    suspend fun replaceStoredLists(lists: QueueLists) {
+    /**
+     * Replaces the stored lists (device sync: a newer state of another device). Not a change by the user here; [QueueLists.arrived]
+     * `null` keeps the arrived entries of this device that are still in the order. [arrangedAt] replaces the time of the user's last
+     * change (0: never), `null` keeps it.
+     */
+    suspend fun replaceStoredLists(lists: QueueLists, arrangedAt: Long? = null) {
         migrateLegacyIds()
         context.episodeQueueDataStore.edit { prefs ->
             prefs.write(KEY_ORDER, lists.order)
             prefs.write(KEY_HIDDEN, lists.hidden)
             prefs.write(KEY_RECENT_HIDDEN, lists.recentHidden)
             prefs.write(KEY_RECENT_CLEARED, lists.recentCleared)
+            val order = lists.order.toSet()
+            prefs.write(KEY_ARRIVED, (lists.arrived ?: prefs.read(KEY_ARRIVED)).filter { it in order }.distinct())
+            arrangedAt?.let { prefs[KEY_ARRANGED_AT] = it }
             prefs.remove(LEGACY_RECENT_CLEARED)
         }
     }
@@ -308,28 +350,48 @@ class EpisodeQueue @Inject constructor(
             prefs.write(KEY_HIDDEN, prefs.read(KEY_HIDDEN).map { renames[it] ?: it })
             prefs.write(KEY_RECENT_HIDDEN, prefs.read(KEY_RECENT_HIDDEN).map { renames[it] ?: it })
             prefs.write(KEY_RECENT_CLEARED, prefs.read(KEY_RECENT_CLEARED).map { renames[it] ?: it })
+            prefs.write(KEY_ARRIVED, prefs.read(KEY_ARRIVED).map { renames[it] ?: it })
         }
     }
 
+    /** A change of the user to the episode. */
     private suspend fun edit(bookId: Long, change: (key: String, order: List<String>) -> List<String>) {
         val key = keysOf(listOf(bookId))[bookId] ?: return
-        update { order -> change(key, order) }
+        update(byUser = true, touched = listOf(key)) { order -> change(key, order) }
     }
+
+    private suspend fun update(byUser: Boolean, touched: Collection<String> = emptyList(), change: (List<String>) -> List<String>) =
+        updateAll(byUser, touched) { order, _ -> change(order) }
 
     /**
      * Changes the order; the episodes in it are no longer hidden afterwards. Finished ones lose their place first: they are not in
      * the row anyway, and otherwise the list would hold every episode and book ever started (review6 X48). Entries whose episode is
-     * not here (yet) stay.
+     * not here (yet) stay. [change] gets the order and the entries that arrived on their own. Of [arriving], those it adds count as
+     * arrived; [touched] no longer do. [byUser]: the user made the change ([KEY_ARRANGED_AT]).
      */
-    private suspend fun update(change: (List<String>) -> List<String>) {
+    private suspend fun updateAll(
+        byUser: Boolean,
+        touched: Collection<String> = emptyList(),
+        arriving: Set<String> = emptySet(),
+        change: (order: List<String>, arrived: Set<String>) -> List<String>,
+    ) {
         migrateLegacyIds()
         val finished = keysOf(bookDao.finishedBookIds()).values.toSet()
         context.episodeQueueDataStore.edit { prefs ->
-            prefs.write(KEY_ORDER, change(prefs.read(KEY_ORDER).filter { it !in finished }))
+            val before = prefs.read(KEY_ORDER).filter { it !in finished }
+            val arrived = prefs.read(KEY_ARRIVED).toSet()
+            prefs.write(KEY_ORDER, change(before, arrived))
             // The changed episode is now back in the row; all others keep their state.
             val keys = prefs.read(KEY_ORDER).toSet()
             prefs.write(KEY_HIDDEN, prefs.read(KEY_HIDDEN).filter { it !in keys })
+            val added = keys.filter { it in arriving } - before.toSet()
+            prefs.write(KEY_ARRIVED, (arrived + added).filter { it in keys && it !in touched })
+            if (byUser) prefs.markArranged()
         }
+    }
+
+    private fun MutablePreferences.markArranged() {
+        this[KEY_ARRANGED_AT] = System.currentTimeMillis()
     }
 
     private suspend fun keysOf(bookIds: List<Long>): Map<Long, String> =
@@ -376,6 +438,12 @@ class EpisodeQueue @Inject constructor(
         private val KEY_RECENT_HIDDEN = stringPreferencesKey("recent_hidden_keys")
         private val KEY_RECENT_CLEARED = stringPreferencesKey("recent_cleared_keys")
 
+        /** The entries of [KEY_ORDER] that joined on their own and weren't touched by the user since ([appendArrivals]). */
+        private val KEY_ARRIVED = stringPreferencesKey("arrived_keys")
+
+        /** When the user last changed the lists on this device; the device sync's time of the queue. */
+        private val KEY_ARRANGED_AT = longPreferencesKey("arranged_at")
+
         /** The computed row of earlier versions has been taken over into [KEY_ORDER] ([materializeOnce]). */
         private val KEY_MATERIALIZED = booleanPreferencesKey("materialized")
 
@@ -397,7 +465,7 @@ class EpisodeQueue @Inject constructor(
          * When restoring a backup: local order and hidden entries first, then the missing backed-up ones, with
          * the local IDs of their servers and subscriptions.
          */
-        internal val BACKUP_MERGES: Map<String, SettingsMerge> = listOf(KEY_ORDER, KEY_HIDDEN, KEY_RECENT_HIDDEN, KEY_RECENT_CLEARED).associate { preference ->
+        internal val BACKUP_MERGES: Map<String, SettingsMerge> = listOf(KEY_ORDER, KEY_HIDDEN, KEY_RECENT_HIDDEN, KEY_RECENT_CLEARED, KEY_ARRIVED).associate { preference ->
             preference.name to SettingsMerge { current, saved, ids ->
                 fun split(value: Any?) = (value as? String).orEmpty().split(ENTRY_SEPARATOR).filter { it.isNotEmpty() }
                 val here = split(current)

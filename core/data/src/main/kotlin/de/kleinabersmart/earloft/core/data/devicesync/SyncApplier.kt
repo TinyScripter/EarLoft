@@ -434,6 +434,10 @@ class SyncApplier @Inject constructor(
      * The lists as the record has them, as far as their subscriptions and servers exist here; entries of this device that never sync
      * (podcasts and books from the device, trials) keep their place behind. Entries missing here stay in the record (see
      * [SyncLedger]); once their subscription arrives, the record is applied again ([adopt] applies the queue after the subscriptions).
+     *
+     * Episodes that joined the queue here on their own and are missing from the record keep their place at the end, unless the
+     * other device removed them by hand: that device took the list over before they arrived here, or is a version that left new
+     * episodes out of the list (review7 O6, O7). Arrivals reach every device by themselves, only the user's order travels.
      */
     private suspend fun applyQueue(record: SyncRecordEntity, names: LocalSyncState): Boolean {
         if (record.deleted) return true
@@ -442,12 +446,22 @@ class SyncApplier @Inject constructor(
         fun List<String>.translated() = mapNotNull(names::bookKeyOfItem)
         fun List<String>.deviceOnly() = filter { names.itemOfBookKey(it) == null && it.contains(BookKeys.SEPARATOR) }
         fun merge(remote: List<String>, local: List<String>) = (remote.translated() + local.deviceOnly()).distinct()
+        val hidden = merge(payload.hidden, current.hidden)
+        val remoteOrder = merge(payload.order, current.order)
+        val ownArrived = current.arrived.orEmpty()
+        val ownArrivals = ownArrived.filter { it in current.order && it !in remoteOrder && it !in hidden }
+        // What the other device says arrived on its own, and of this device's arrivals those it can't know or didn't have yet. A
+        // version that doesn't say (null) leaves this device's notes as they are.
+        val arrived = payload.arrived?.let { remote ->
+            remote.translated() + ownArrived.filter { it in ownArrivals || names.itemOfBookKey(it) == null }
+        }
         queue.replaceStoredLists(
             QueueLists(
-                order = merge(payload.order, current.order),
-                hidden = merge(payload.hidden, current.hidden),
+                order = remoteOrder + ownArrivals,
+                hidden = hidden,
                 recentHidden = merge(payload.recentHidden, current.recentHidden),
                 recentCleared = merge(payload.recentCleared, current.recentCleared),
+                arrived = arrived,
             ),
         )
         return true

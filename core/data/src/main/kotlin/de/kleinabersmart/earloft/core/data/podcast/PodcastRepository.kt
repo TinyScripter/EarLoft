@@ -449,7 +449,8 @@ class PodcastRepository @Inject constructor(
      * [FeedQueueMode] allows: "All new episodes" all of them, "Only the newest" only the newest episode of the subscription, "Only by
      * hand" none. Only those published in the last [NEW_DAYS] days: a feed that suddenly lists its archive doesn't fill the queue.
      * Episodes the subscription no longer offers then leave the queue if they were never started and aren't saved: with "Only the
-     * newest" all older ones, otherwise those that "Keep episodes" hides. The frontmost episode (the one loaded) always stays.
+     * newest" all older ones, otherwise those that "Keep episodes" hides. The frontmost episode (the one loaded) always stays, and so
+     * does one the user queued or moved: only those that arrived on their own leave ([EpisodeQueue.appendArrivals], review7 O8).
      * Not for trial subscriptions and not for the first sync of a subscription.
      */
     internal suspend fun queueArrivals(feedId: String, newIds: Collection<Long>, now: Long = System.currentTimeMillis()) {

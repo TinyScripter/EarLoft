@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -94,5 +95,47 @@ class EpisodeQueueTest {
         } finally {
             newDevice.close()
         }
+    }
+
+    @Test
+    fun `newer arrivals only push out episodes that arrived on their own and stayed untouched`() = runTest {
+        val arrivedA = episode(db, "arrived-a")
+        val queuedB = episode(db, "queued-b")
+        val arrivedC = episode(db, "arrived-c")
+        val newest = episode(db, "newest")
+        val queue = EpisodeQueue(context, db.bookDao())
+        queue.replaceStoredLists(QueueLists())
+        queue.appendArrivals(listOf(arrivedA, arrivedC), emptyList())
+        // Queued by hand: an older episode of the same subscription.
+        queue.append(queuedB)
+        // An arrived one the user moved is theirs now.
+        queue.move(listOf(arrivedC, arrivedA, queuedB), arrivedC)
+        assertEquals(setOf(arrivedA), queue.arrived())
+
+        queue.appendArrivals(listOf(newest), listOf(arrivedA, queuedB, arrivedC))
+
+        assertEquals(listOf(arrivedC, queuedB, newest), queue.order.first())
+        assertEquals(setOf(newest), queue.arrived())
+        // Pushed out, not removed by hand.
+        assertEquals(emptySet<Long>(), queue.hidden.first())
+    }
+
+    @Test
+    fun `only the user's changes count as a newer state for other devices`() = runTest {
+        val a = episode(db, "time-a")
+        val b = episode(db, "time-b")
+        val queue = EpisodeQueue(context, db.bookDao())
+        queue.replaceStoredLists(QueueLists())
+        queue.append(a)
+        val arranged = queue.storedLists().arrangedAt
+        assertTrue(arranged > 0)
+        Thread.sleep(5)
+
+        queue.appendArrivals(listOf(b), emptyList())
+        queue.replaceStoredLists(QueueLists(order = queue.storedLists().order.reversed()))
+        assertEquals(arranged, queue.storedLists().arrangedAt)
+
+        queue.insertAfter(b, a)
+        assertTrue(queue.storedLists().arrangedAt > arranged)
     }
 }

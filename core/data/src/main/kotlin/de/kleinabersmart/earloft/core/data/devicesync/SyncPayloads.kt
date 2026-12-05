@@ -84,18 +84,22 @@ data class StarPayload(val starredAt: Long)
 @Serializable
 data class BookmarkPayload(val title: String, val note: String = "", val createdAt: Long)
 
-/** [SyncKind.QUEUE]: the lists of `EpisodeQueue` with item keys ([SyncKeys.item]) instead of local book keys. */
+/**
+ * [SyncKind.QUEUE]: the lists of `EpisodeQueue` with item keys ([SyncKeys.item]) instead of local book keys. [arrived]: the entries
+ * of [order] that joined on their own (review7 O8); `null` from versions before 2026-12-05, which didn't note them.
+ */
 @Serializable
 data class QueuePayload(
     val order: List<String> = emptyList(),
     val hidden: List<String> = emptyList(),
     val recentHidden: List<String> = emptyList(),
     val recentCleared: List<String> = emptyList(),
+    val arrived: List<String>? = null,
 ) {
     /** Only the entries whose scope satisfies [keep]. */
     fun filter(keep: (scope: String) -> Boolean): QueuePayload {
         fun List<String>.kept() = filter { entry -> SyncKeys.splitItem(entry)?.first?.let(keep) == true }
-        return QueuePayload(order.kept(), hidden.kept(), recentHidden.kept(), recentCleared.kept())
+        return QueuePayload(order.kept(), hidden.kept(), recentHidden.kept(), recentCleared.kept(), arrived?.kept())
     }
 
     /**
@@ -110,6 +114,7 @@ data class QueuePayload(
             merge(hidden, unknown.hidden),
             merge(recentHidden, unknown.recentHidden),
             merge(recentCleared, unknown.recentCleared),
+            if (arrived == null && unknown.arrived == null) null else merge(arrived.orEmpty(), unknown.arrived.orEmpty()),
         )
     }
 }

@@ -21,7 +21,9 @@ import javax.inject.Singleton
  * - Gone → a tombstone, for kinds where absence means removal ([SyncKind.removedWhenAbsent]).
  * - Records adopted but not applied yet ([SyncRecordEntity.pending]) are left alone, otherwise the device would answer them with
  *   its old state; unless the state here has a time of its own that is newer (the user listened meanwhile): that replaces them.
- * - The queue only compares what this device can know; entries of subscriptions and servers missing here stay in the record.
+ * - The queue only compares what this device can know; entries of subscriptions and servers missing here stay in the record. Its
+ *   time is that of the user's last change (`SyncStateReader`), so a change made by the device itself (new episodes) is recorded
+ *   just after the previous record and loses against an order arranged meanwhile on another device (review7 O6).
  *
  * Everything that writes the ledger runs under [lock], the appliers too.
  */
@@ -105,7 +107,7 @@ class SyncLedger @Inject constructor(
         item.changedAt.takeUnless { waiting.kind == SyncKind.BOOK_EFFECTS.name }
 
     /**
-     * Whether [item], a state without a time of its own (a subscription, the queue), takes the place of a state that was given up
+     * Whether [item], a state without a time of its own (a subscription), takes the place of a state that was given up
      * on ([SyncRecordEntity.givenUp]): it exists here after all, so the user made it by hand. Without a time it could never be newer,
      * and the subscription would never sync again, its settings nor its removal (review6 XN2). A state with a time keeps the
      * comparison by time: an older one must not overwrite what another device recorded later.
@@ -154,9 +156,11 @@ class SyncLedger @Inject constructor(
     private fun samePayload(kind: SyncKind, recorded: String?, mine: String, state: LocalSyncState): Boolean {
         if (recorded == mine) return true
         if (kind == SyncKind.QUEUE) {
-            // Only what this device can know: the entries of known subscriptions and servers, in their order.
-            val a = QueuePayload.serializer().decodeOrNull(recorded)?.filter(state::isKnown) ?: return false
-            val b = QueuePayload.serializer().decodeOrNull(mine)?.filter(state::isKnown) ?: return false
+            // Only what this device can know: the entries of known subscriptions and servers, in their order. A record of a version
+            // that doesn't name arrived entries says none.
+            fun comparable(text: String?) = QueuePayload.serializer().decodeOrNull(text)?.filter(state::isKnown)?.let { it.copy(arrived = it.arrived.orEmpty()) }
+            val a = comparable(recorded) ?: return false
+            val b = comparable(mine) ?: return false
             return a == b
         }
         val a = comparable(kind, recorded) ?: return false
