@@ -220,6 +220,11 @@ class PlaybackService : MediaLibraryService() {
             .setSuppressPlaybackOnUnsuitableOutput(playbackPolicy.requireSuitableOutput)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
+        // The current index is only read on the application thread; the playback thread may rebuild the order too.
+        val shuffleOrder = ForwardShuffleOrder({
+            if (Looper.myLooper() == localPlayer.applicationLooper) localPlayer.currentMediaItemIndex else C.INDEX_UNSET
+        })
+        localPlayer.setShuffleOrder(shuffleOrder)
         localPlayer.addListener(SourceErrorRecovery(localPlayer))
         audioEffectSession.attach(this, localPlayer)
         val audioEffects = SpokenAudioEffects(localPlayer).also { this.audioEffects = it }
@@ -243,6 +248,11 @@ class PlaybackService : MediaLibraryService() {
         localPlayer.addListener(object : Player.Listener {
             override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
                 replayGain.shuffleEnabled = shuffleModeEnabled
+                // Turned on in the middle of a queue: from the current title on everything else still plays (review7 O1).
+                val count = localPlayer.mediaItemCount
+                if (shuffleModeEnabled && count > 0) {
+                    localPlayer.setShuffleOrder(shuffleOrder.startingAt(count, localPlayer.currentMediaItemIndex))
+                }
             }
         })
 
