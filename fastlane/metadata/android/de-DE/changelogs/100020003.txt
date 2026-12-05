@@ -1,0 +1,7 @@
+Neu in dieser Beta:
+• Podcast-Warteschlange: bleibt, wie du sie anordnest, neue Folgen kommen ans Ende
+• Zufall spielt jeden Song genau einmal, „Als Nächstes“ folgt direkt danach
+• Eine neue Warteschlange aus einer langen Liste lässt Platz für weitere Songs, und die App meldet, wenn nicht alle passen
+• „Bücher“ heißen jetzt „Hörbücher“
+• Neue Symbole für Navigationsleiste und Suche
+• Sichereres Fortsetzen abgebrochener Downloads

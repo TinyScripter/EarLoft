@@ -1,0 +1,5 @@
+New in this beta:
+• "Books" are now called "Audiobooks"
+• Shuffle plays every title exactly once
+• "Bookmark" and "Start mix" no longer report "no answer" when the app on the phone is older
+• Safer resuming of interrupted downloads

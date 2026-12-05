@@ -1,0 +1,7 @@
+New in this beta:
+• Podcast queue: stays the way you arrange it, new episodes join at the end
+• Shuffle plays every song exactly once, "Play next" comes right after
+• A new music queue from a long list leaves room to add songs, and the app says when not all fit
+• "Books" are now called "Audiobooks"
+• New icons for the navigation bar and search
+• Safer resuming of interrupted downloads

@@ -1,0 +1,5 @@
+Neu in dieser Beta:
+• „Bücher“ heißen jetzt „Hörbücher“
+• Zufall spielt jeden Titel genau einmal
+• „Lesezeichen“ und „Mix starten“ melden nicht mehr „keine Antwort“, wenn die App am Handy älter ist
+• Sichereres Fortsetzen abgebrochener Downloads
