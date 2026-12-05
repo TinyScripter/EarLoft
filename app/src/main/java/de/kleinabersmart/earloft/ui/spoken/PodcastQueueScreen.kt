@@ -101,7 +101,7 @@ fun PodcastQueueScreen(
             navigationIcon = { BackButton(onBack) },
             actions = {
                 IconButton(onClick = onSearch) {
-                    Icon(painterResource(R.drawable.ic_nav_search), contentDescription = stringResource(R.string.podcast_queue_search))
+                    Icon(painterResource(DesignR.drawable.ic_search), contentDescription = stringResource(R.string.podcast_queue_search))
                 }
                 QueueMoreMenu(
                     clearMessage = stringResource(R.string.podcast_queue_clear_message),

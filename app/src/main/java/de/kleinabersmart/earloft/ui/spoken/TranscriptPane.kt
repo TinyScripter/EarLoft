@@ -118,7 +118,7 @@ private fun TranscriptText(transcript: Transcript, positionMs: () -> Long, onSee
             value = query,
             onValueChange = { query = it },
             placeholder = { Text(stringResource(R.string.transcript_search)) },
-            leadingIcon = { Icon(painterResource(R.drawable.ic_nav_search), contentDescription = null) },
+            leadingIcon = { Icon(painterResource(DesignR.drawable.ic_search), contentDescription = null) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
                     IconButton(onClick = { query = "" }) {

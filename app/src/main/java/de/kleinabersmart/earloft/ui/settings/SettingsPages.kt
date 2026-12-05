@@ -704,7 +704,7 @@ fun PodcastsSettingsScreen(
                     SwitchRow(
                         title = stringResource(directory.label),
                         summary = stringResource(directory.summary),
-                        icon = R.drawable.ic_nav_search,
+                        icon = DesignR.drawable.ic_search,
                         checked = directory in state.enabledPodcastDirectories,
                         onCheckedChange = { viewModel.setPodcastDirectory(directory, it) },
                     )
@@ -715,7 +715,7 @@ fun PodcastsSettingsScreen(
                         ClickRow(
                             title = stringResource(R.string.settings_directory_apple_country),
                             value = countryName(state.appleCountry),
-                            icon = R.drawable.ic_nav_search,
+                            icon = DesignR.drawable.ic_search,
                             onClick = { choosingCountry = true },
                         )
                     }

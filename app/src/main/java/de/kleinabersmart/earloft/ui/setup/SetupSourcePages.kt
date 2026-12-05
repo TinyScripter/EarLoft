@@ -173,7 +173,7 @@ internal fun LazyListScope.podcastsPage(state: SettingsUiState, actions: SetupAc
                 SwitchRow(
                     title = stringResource(directory.label),
                     summary = stringResource(directory.summary),
-                    icon = R.drawable.ic_nav_search,
+                    icon = DesignR.drawable.ic_search,
                     checked = directory in state.enabledPodcastDirectories,
                     onCheckedChange = { actions.setDirectory(directory, it) },
                 )

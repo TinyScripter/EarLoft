@@ -266,7 +266,7 @@ private val AlbumView.icon: Int
     get() = when (this) {
         AlbumView.GRID -> DesignR.drawable.ic_grid_view
         AlbumView.LIST -> DesignR.drawable.ic_list
-        AlbumView.SHELVES -> DesignR.drawable.ic_shelves
+        AlbumView.SHELVES -> DesignR.drawable.ic_view_agenda
         AlbumView.CRATE -> DesignR.drawable.ic_album
         AlbumView.CAROUSEL -> DesignR.drawable.ic_view_carousel
     }

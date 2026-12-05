@@ -750,8 +750,9 @@ fun EarLoftApp(
         NavigationSuiteScaffold(
             navigationItems = {
                 TopLevelDestination.entries.forEach { destination ->
+                    val selected = destination.route == navigationState.topLevelRoute
                     NavigationSuiteItem(
-                        selected = destination.route == navigationState.topLevelRoute,
+                        selected = selected,
                         onClick = {
                             val ownTab = destination.route == navigationState.topLevelRoute
                             if (ownTab && tabResetGuard.intercept()) {
@@ -761,7 +762,8 @@ fun EarLoftApp(
                                 miniPlayerScrollHide.show()
                             }
                         },
-                        icon = { Icon(painterResource(destination.icon), contentDescription = null) },
+                        // Material 3: the chosen destination filled, the others outlined.
+                        icon = { Icon(painterResource(if (selected) destination.selectedIcon else destination.icon), contentDescription = null) },
                         // With large font a label that doesn't fit is hyphenated (as in the area switcher), not cut mid-word.
                         label = {
                             Text(

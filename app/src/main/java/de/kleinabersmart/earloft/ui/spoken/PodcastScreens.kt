@@ -531,7 +531,7 @@ fun PodcastScreen(
                     )
                 }
                 IconButton(onClick = onSearch, enabled = current != null) {
-                    Icon(painterResource(R.drawable.ic_nav_search), contentDescription = stringResource(R.string.podcast_search))
+                    Icon(painterResource(DesignR.drawable.ic_search), contentDescription = stringResource(R.string.podcast_search))
                 }
                 IconButton(onClick = viewModel::refresh, enabled = current != null) {
                     Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = stringResource(R.string.podcast_refresh_feed))

@@ -597,7 +597,7 @@ private fun SearchOrAddressField(
             // The magnifier starts the search like the keyboard's key (review6 X68).
             leadingIcon = {
                 IconButton(onClick = onSearch, enabled = term.isNotBlank() && canSearch && address == null) {
-                    Icon(painterResource(R.drawable.ic_nav_search), contentDescription = stringResource(R.string.search_in_podcasts))
+                    Icon(painterResource(DesignR.drawable.ic_search), contentDescription = stringResource(R.string.search_in_podcasts))
                 }
             },
             trailingIcon = {

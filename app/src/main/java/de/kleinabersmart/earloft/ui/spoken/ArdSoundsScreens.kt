@@ -143,7 +143,7 @@ fun ArdSoundsScreen(
                     placeholder = { Text(stringResource(R.string.ard_books_search_label)) },
                     leadingIcon = {
                         IconButton(onClick = { startSearch() }, enabled = term.isNotBlank()) {
-                            Icon(painterResource(R.drawable.ic_nav_search), contentDescription = stringResource(R.string.ard_books_search_label))
+                            Icon(painterResource(DesignR.drawable.ic_search), contentDescription = stringResource(R.string.ard_books_search_label))
                         }
                     },
                     trailingIcon = {

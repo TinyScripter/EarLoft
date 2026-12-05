@@ -238,7 +238,7 @@ private fun SpokenModeScaffold(
                     actions = {
                         mode?.let { headerActions.getValue(it).content?.invoke() }
                         IconButton(onClick = onSearch) {
-                            Icon(painterResource(R.drawable.ic_nav_search), contentDescription = stringResource(searchLabel(mode ?: SpokenMode.MUSIC)))
+                            Icon(painterResource(DesignR.drawable.ic_search), contentDescription = stringResource(searchLabel(mode ?: SpokenMode.MUSIC)))
                         }
                         when (mode) {
                             SpokenMode.MUSIC -> IconButton(onClick = viewModel::refreshMusic) {
