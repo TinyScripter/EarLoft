@@ -26,6 +26,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -41,7 +43,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import javax.inject.Inject
 
-/** The editor of dynamic playlists: loading, templates, rules, saving, process death and the live preview. */
+/**
+ * The editor of dynamic playlists: loading, templates, rules, saving, process death and the live preview; and the numbers of the
+ * list of playlists ([SmartPlaylistListViewModel]).
+ */
 @HiltAndroidTest
 @Config(application = HiltTestApplication::class)
 @RunWith(RobolectricTestRunner::class)
@@ -129,7 +134,7 @@ class SmartPlaylistEditorViewModelTest {
     fun `without a rule or a limit, or without a name, it can't be saved`() = runTest {
         val editor = viewModel(null)
         editor.loaded()
-        editor.setName("Leer")
+        editor.setName("Empty")
         assertFalse(editor.draft.value!!.canSave)
         editor.setLimit(100)
         assertTrue(editor.draft.value!!.canSave)
@@ -138,6 +143,30 @@ class SmartPlaylistEditorViewModelTest {
         // Nothing happens, no crash in the repository's checks.
         editor.save { error("must not be saved") }
         assertTrue(repository.getAll().isEmpty())
+    }
+
+    @Test
+    fun `a second tap on save creates no second playlist`() = runTest {
+        val editor = viewModel(null)
+        editor.loaded()
+        editor.applyTemplate(SmartPlaylistTemplate.NEW, "New additions")
+        assertFalse(editor.saving.value)
+        val second = CompletableDeferred<Long?>()
+
+        val id = editor.run {
+            val first = CompletableDeferred<Long?>()
+            save { first.complete(it) }
+            save { second.complete(it) }
+            awaitReal { first.await() }
+        }
+        // Also once the first save is done (the page is still leaving).
+        editor.save { second.complete(it) }
+        // Everything the taps started in the app scope has finished.
+        awaitReal { applicationScope.coroutineContext.job.children.toList().joinAll() }
+
+        assertTrue(editor.saving.value)
+        assertEquals(listOf(id), repository.getAll().map { it.id })
+        assertFalse(second.isCompleted)
     }
 
     @Test
@@ -185,6 +214,27 @@ class SmartPlaylistEditorViewModelTest {
         editor.removeRule(0)
         // Without a rule nothing is counted (the bottom bar asks for one instead).
         awaitReal { editor.preview.first { it == null } }
+    }
+
+    @Test
+    fun `the list counts every playlist and a rename keeps the numbers`() = runTest {
+        song("Liked", favorite = true, durationMs = 1_000)
+        val faves = repository.create("Faves", FAVORITES)
+        repository.create("Everything", SmartPlaylistSpec(limit = 10))
+        val list = SmartPlaylistListViewModel(repository)
+        backgroundScope.launch(Dispatchers.Unconfined) { list.playlists.collect {} }
+
+        val counted = awaitReal { list.playlists.first { items -> items.size == 2 && items.all { it.summary != null } } }
+        assertEquals(listOf("Everything" to 1, "Faves" to 1), counted.map { it.playlist.name to it.summary!!.songCount }.sortedBy { it.first })
+
+        // The first list after the rename already has its numbers (before, every row went back to "counting").
+        repository.rename(faves, "Liked songs")
+        val renamed = awaitReal { list.playlists.first { items -> items.any { it.playlist.name == "Liked songs" } } }
+        assertTrue(renamed.all { it.summary != null })
+
+        // Changed rules are counted again.
+        repository.update(faves, "Liked songs", SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.Favorite(false))))
+        awaitReal { list.playlists.first { items -> items.any { it.playlist.id == faves && it.summary?.songCount == 0 } } }
     }
 
     /** On the device: it can always play, whatever the test's network says. */

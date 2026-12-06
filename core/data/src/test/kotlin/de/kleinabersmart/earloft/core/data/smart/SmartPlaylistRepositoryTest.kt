@@ -45,6 +45,7 @@ class SmartPlaylistRepositoryTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private lateinit var db: EarLoftDatabase
     private lateinit var availability: FakeAvailability
+    private val syncActivity = SyncActivity()
     private lateinit var repository: SmartPlaylistRepository
     private var albumId = 0L
     private val songIds = HashMap<String, Long>()
@@ -60,7 +61,7 @@ class SmartPlaylistRepositoryTest {
     fun setUp() = runBlocking {
         db = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
         availability = FakeAvailability()
-        repository = SmartPlaylistRepository(db, db.smartPlaylistDao(), db.downloadDao(), availability, SyncActivity())
+        repository = SmartPlaylistRepository(db, db.smartPlaylistDao(), db.downloadDao(), availability, syncActivity)
         repository.clock = { NOW }
         db.sourceDao().upsert(SourceEntity(sourceId = LOCAL, type = SourceType.LOCAL, name = "Device"))
         db.sourceDao().upsert(SourceEntity(sourceId = NAV, type = SourceType.SUBSONIC, name = "Navidrome"))
@@ -198,6 +199,46 @@ class SmartPlaylistRepositoryTest {
         val id = db.smartPlaylistDao().insert(SmartPlaylistEntity(name = "Kaputt", specJson = "{oops", updatedAt = 1, backupKey = "k"))
         assertFalse(repository.get(id)!!.spec.isComplete)
         assertTrue(repository.songsNow(id).isEmpty())
+    }
+
+    @Test
+    fun `the list of playlists counts again after a sync and when the availability changes`() = runBlocking {
+        val recounts = Channel<SmartPlaylistRepository.Recount>(Channel.UNLIMITED)
+        val collecting = launch(Dispatchers.Unconfined) { repository.recounts().collect { recounts.send(it) } }
+        suspend fun next() = withTimeout(5_000) { recounts.receive() }
+
+        val first = next()
+        assertNull(first.reachable)
+        syncActivity.started()
+        syncActivity.started()
+        syncActivity.finished()
+        assertTrue("not while a sync still runs", recounts.tryReceive().isFailure)
+        syncActivity.finished()
+        val afterSync = next()
+        assertNull(afterSync.reachable)
+        assertNotEquals("a new recount with the same availability", first, afterSync)
+        availability.sources.value = setOf(LOCAL)
+        assertEquals(setOf(LOCAL), next().reachable)
+        // The counts follow it: only songs of the device.
+        assertEquals(1, repository.summary(FAVORITES, setOf(LOCAL)).songCount)
+        assertEquals(2, repository.summary(FAVORITES, null).songCount)
+        collecting.cancel()
+    }
+
+    @Test
+    fun `renaming keeps rules this version can't read`() = runBlocking {
+        val newer = """{"version":9,"match":"ALL","sort":"MOOD","limit":20,"rules":[{"type":"favorite"}],"extra":1}"""
+        val fromNewer = db.smartPlaylistDao().insert(SmartPlaylistEntity(name = "Newer", specJson = newer, updatedAt = 1, backupKey = "n"))
+        val broken = db.smartPlaylistDao().insert(SmartPlaylistEntity(name = "Broken", specJson = "{oops", updatedAt = 1, backupKey = "b"))
+
+        assertTrue(repository.rename(fromNewer, " Renamed "))
+        assertTrue(repository.rename(broken, "Fixed name"))
+
+        val renamed = db.smartPlaylistDao().get(fromNewer)!!
+        assertEquals("Renamed" to newer, renamed.name to renamed.specJson)
+        assertEquals(NOW, renamed.updatedAt)
+        assertEquals("Fixed name" to "{oops", db.smartPlaylistDao().get(broken)!!.let { it.name to it.specJson })
+        assertFalse(repository.rename(-1, "Gone"))
     }
 
     @Test

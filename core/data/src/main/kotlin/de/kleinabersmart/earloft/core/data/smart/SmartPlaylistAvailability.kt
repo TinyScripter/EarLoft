@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.os.SystemClock
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.data.repository.countsAsWifi
@@ -65,7 +66,9 @@ open class SmartPlaylistAvailability @Inject constructor(
         }.distinctUntilChanged().transformLatest { (network, mobile, servers) ->
             reachability.forget()
             while (true) {
-                val sources = availableSources(network, mobile, servers.map { it.sourceId }.toSet()) { reachability.answers(servers) }
+                val sources = availableSources(network, mobile, servers.map { it.sourceId }.toSet()) {
+                    reachability.answers(servers, currentNetworkHandle())
+                }
                 emit(sources)
                 if (sources == null || network == NetworkKind.NONE || (network == NetworkKind.MOBILE && !mobile)) break
                 delay(RECHECK_MS)
@@ -73,13 +76,20 @@ open class SmartPlaylistAvailability @Inject constructor(
             }
         }.distinctUntilChanged().flowOn(Dispatchers.IO)
 
-    /** Once, for playing or Android Auto. */
+    /**
+     * Once, for playing, counting or Android Auto. Nothing may be collecting [reachableSources] then (in the car, the app's pages
+     * are closed), so the answers it reuses are only those of the same network and at most [ServerReachability.MAX_AGE_MS] old.
+     */
     open suspend fun current(): Set<String>? {
         val servers = sourceDao.getServers().filter { it.enabled }
         return availableSources(currentNetwork(), librarySettings.smartPlaylistsOverMobileData.first(), servers.map { it.sourceId }.toSet()) {
-            reachability.answers(servers)
+            reachability.answers(servers, currentNetworkHandle())
         }
     }
+
+    /** Identifies the network the device is on, so an answer from another one (home Wi-Fi vs. on the road) isn't reused. */
+    private fun currentNetworkHandle(): Long =
+        context.getSystemService(ConnectivityManager::class.java)?.activeNetwork?.networkHandle ?: ServerReachability.NO_NETWORK
 
     private fun network(): Flow<NetworkKind> = callbackFlow {
         val manager = context.getSystemService(ConnectivityManager::class.java)
@@ -115,7 +125,7 @@ open class SmartPlaylistAvailability @Inject constructor(
     }
 
     private companion object {
-        const val RECHECK_MS = 2 * 60_000L
+        const val RECHECK_MS = ServerReachability.MAX_AGE_MS
     }
 }
 
@@ -137,10 +147,15 @@ internal suspend fun availableSources(
 
 /**
  * Whether a music server answers right now: any HTTP answer at its address within [PROBE_TIMEOUT_S] counts, even an error. Its own
- * client without interceptors, so no credentials go along. Answers are kept until [forget] (a network change or the next check).
+ * client without interceptors, so no credentials go along. An answer is reused only on the same network and for at most
+ * [MAX_AGE_MS], or until [forget] (a network change or the next check).
  */
 @Singleton
-class ServerReachability @Inject constructor() {
+open class ServerReachability internal constructor(private val now: () -> Long) {
+    @Inject constructor() : this(SystemClock::elapsedRealtime)
+
+    private class Answer(val answered: Boolean, val network: Long, val at: Long)
+
     private val client by lazy {
         OkHttpClient.Builder()
             .followRedirects(false)
@@ -149,28 +164,35 @@ class ServerReachability @Inject constructor() {
             .build()
     }
 
-    private val known = ConcurrentHashMap<String, Boolean>()
+    private val known = ConcurrentHashMap<String, Answer>()
 
     fun forget() = known.clear()
 
-    /** The IDs of the [servers] that answer, probed in parallel. */
-    suspend fun answers(servers: List<SourceEntity>): Set<String> = coroutineScope {
-        servers.map { server -> async { server.sourceId.takeIf { answers(server) } } }.awaitAll().filterNotNull().toSet()
+    /** The IDs of the [servers] that answer on [network] (`Network.networkHandle`), probed in parallel. */
+    suspend fun answers(servers: List<SourceEntity>, network: Long): Set<String> = coroutineScope {
+        servers.map { server -> async { server.sourceId.takeIf { answers(server, network) } } }.awaitAll().filterNotNull().toSet()
     }
 
-    private suspend fun answers(server: SourceEntity): Boolean = known[server.sourceId] ?: withContext(Dispatchers.IO) {
+    private suspend fun answers(server: SourceEntity, network: Long): Boolean {
+        known[server.sourceId]?.takeIf { it.network == network && now() - it.at < MAX_AGE_MS }?.let { return it.answered }
+        return probe(server).also { known[server.sourceId] = Answer(it, network, now()) }
+    }
+
+    internal open suspend fun probe(server: SourceEntity): Boolean = withContext(Dispatchers.IO) {
         val url = server.baseUrl?.toHttpUrlOrNull() ?: return@withContext false
-        val answered = try {
+        try {
             client.newCall(Request.Builder().url(url).head().build()).execute().use { true }
         } catch (e: IOException) {
             Log.i(TAG, "Server ${server.sourceId} does not answer: ${e.javaClass.simpleName}")
             false
         }
-        answered.also { known[server.sourceId] = it }
     }
 
-    private companion object {
-        const val TAG = "ServerReachability"
-        const val PROBE_TIMEOUT_S = 4L
+    companion object {
+        /** As long as the check of an open page waits before probing a missing server again. */
+        const val MAX_AGE_MS = 2 * 60_000L
+        const val NO_NETWORK = 0L
+        private const val TAG = "ServerReachability"
+        private const val PROBE_TIMEOUT_S = 4L
     }
 }

@@ -18,8 +18,9 @@ import kotlin.random.Random
  * ahead (it waits for `onEvents`). Without smart shuffle a new queue keeps the random order of [ForwardShuffleOrder.cloneAndSet],
  * and "shuffle on" puts the current title first ([ForwardShuffleOrder.startingAt]).
  *
- * [smartOrder] answers synchronously ([SmartShuffler.order]); until its listening history is loaded ([isReady]) it may leave out
- * the history. [onReady] then orders the queue once more, if nothing after the start title has played yet.
+ * [smartOrder] answers synchronously ([SmartShuffler.order]); until its setting and listening history are loaded ([isReady]) it
+ * may give no order or leave out the history. [onReady] then orders the queue once more, if nothing after the start title has
+ * played yet.
  */
 @OptIn(UnstableApi::class)
 internal class ShuffleArranger(
@@ -72,10 +73,12 @@ internal class ShuffleArranger(
         val items = List(count, player::getMediaItemAt)
         // Asked before the order: the history may arrive on another thread in between, then the order still lacks it.
         val ready = isReady()
-        val smart = if (items.any { it.isSpoken }) null else smartOrder(items, current)
+        val spoken = items.any { it.isSpoken }
+        val smart = if (spoken) null else smartOrder(items, current)
+        // Also without an answer: before the setting is loaded (a queue restored at a cold start) there is none yet.
+        arrangedBeforeReady = !ready && !spoken
         when {
             smart != null -> {
-                arrangedBeforeReady = !ready
                 player.setShuffleOrder(shuffleOrder.withOrder(smart))
                 describe?.let { Log.d(TAG, it(items, smart)) }
             }

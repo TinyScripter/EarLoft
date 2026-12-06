@@ -45,3 +45,22 @@ internal fun chooseVoiceTarget(
     hits.episodes.firstOrNull()?.let { return VoiceTarget.Spoken(it.book.id) }
     return if (hits.music.songs.isNotEmpty()) VoiceTarget.Songs(hits.music.songs) else VoiceTarget.None
 }
+
+/**
+ * [chooseVoiceTarget] and [resolve] it; a playlist without songs to play (empty, or a dynamic one with none playable right now)
+ * gives way to the other hits, e.g. the artist the playlist is named after, instead of "nothing found".
+ */
+internal suspend fun resolveVoiceTarget(
+    query: String,
+    hits: AreaSearchResults,
+    playlists: List<Pair<String, String>>,
+    resolve: suspend (VoiceTarget) -> VoiceTarget,
+): VoiceTarget {
+    var candidates = playlists
+    while (true) {
+        val target = chooseVoiceTarget(query, hits, candidates)
+        val resolved = resolve(target)
+        if (target !is VoiceTarget.Playlist || resolved != VoiceTarget.Songs(emptyList())) return resolved
+        candidates = candidates.filter { (_, folderId) -> folderId != target.folderId }
+    }
+}

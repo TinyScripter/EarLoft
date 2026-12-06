@@ -22,7 +22,9 @@ import de.kleinabersmart.earloft.core.model.Song
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -60,6 +62,19 @@ class SmartPlaylistRepository @Inject constructor(
     /** Whether songs of some servers are left out right now (the editor says so next to its count). */
     fun restricted(): Flow<Boolean> = availability.reachableSources().map { it != null }.distinctUntilChanged()
 
+    /** A moment to count the list of playlists again ([recounts]), with the servers that can play right now ([summary]). */
+    class Recount(val reachable: Set<String>?)
+
+    /**
+     * When the list of playlists counts its songs again (concept 1.4): at once, whenever the availability changes and after every
+     * full sync – not after every played song or download, which with many playlists over a large library would query all of them
+     * while music plays. Every emission is a new [Recount], also with the same availability.
+     */
+    fun recounts(): Flow<Recount> {
+        val syncsDone = syncActivity.count.map { it == 0 }.distinctUntilChanged().filter { idle -> idle }
+        return combine(availability.reachableSources(), syncsDone) { reachable, _ -> Recount(reachable) }
+    }
+
     /** The key an artist rule stores for the artist shown as [name] (`artists.normName`, as the sync builds it). */
     fun artistKey(name: String): String = name.mergeKey()
 
@@ -84,9 +99,13 @@ class SmartPlaylistRepository @Inject constructor(
         return dao.update(id, trimmed, SmartPlaylistSpecJson.encode(spec), clock()) > 0
     }
 
+    /**
+     * Changes only the name: the stored rules stay as they are, also those this version can't read (unreadable, or a sort of a
+     * newer version), which re-encoding would lose or refuse.
+     */
     suspend fun rename(id: Long, name: String): Boolean {
-        val current = get(id) ?: return false
-        return update(id, name, current.spec)
+        val trimmed = name.trim().ifEmpty { error("A smart playlist needs a name") }
+        return dao.rename(id, trimmed, clock()) > 0
     }
 
     /**
@@ -138,9 +157,12 @@ class SmartPlaylistRepository @Inject constructor(
     }
 
     /** Number and duration of the songs of [spec] right now (editor preview, list of playlists). */
-    suspend fun summary(spec: SmartPlaylistSpec, seed: Long = 0): SmartPlaylistSummary = withContext(Dispatchers.IO) {
+    suspend fun summary(spec: SmartPlaylistSpec, seed: Long = 0): SmartPlaylistSummary =
+        if (spec.isComplete) summary(spec, availability.current(), seed) else SmartPlaylistSummary(0, 0)
+
+    /** Like [summary], with the servers that can play already known ([Recount.reachable]). */
+    suspend fun summary(spec: SmartPlaylistSpec, reachable: Set<String>?, seed: Long = 0): SmartPlaylistSummary = withContext(Dispatchers.IO) {
         if (!spec.isComplete) return@withContext SmartPlaylistSummary(0, 0)
-        val reachable = availability.current()
         val now = clock()
         val started = SystemClock.elapsedRealtime()
         if (spec.sort == SmartPlaylistSort.RANDOM && spec.limit != null) {

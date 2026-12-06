@@ -245,6 +245,22 @@ class ForwardShuffleOrderTest {
         assertEquals(listOf("song13", "song12", "song11"), playOrder())
     }
 
+    @Test
+    fun `a queue set before the setting is loaded gets the smart order once it is`() {
+        // A cold start restores the shuffled queue while smart shuffle can't answer yet (its setting is still loading).
+        ready = false
+        smart = null
+        player.shuffleModeEnabled = true
+        player.setMediaItems(songs(0 until 5), 0, 0)
+        idle()
+        ready = true
+        smart = backwards
+
+        arranger.onReady()
+
+        assertEquals(listOf("song0", "song4", "song3", "song2", "song1"), playOrder())
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun `an order that is not a permutation is refused`() {
         ForwardShuffleOrder({ C.INDEX_UNSET }).withOrder(intArrayOf(0, 2, 2))

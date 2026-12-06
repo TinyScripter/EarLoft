@@ -28,9 +28,11 @@ import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
@@ -116,26 +118,42 @@ fun SmartPlaylistRowMenu(
 data class SmartPlaylistItem(val playlist: SmartPlaylist, val summary: SmartPlaylistSummary?)
 
 /**
- * The dynamic playlists of the library's "Playlists" tab. Their numbers are counted once when the tab shows and whenever one of
- * them changes, not after every played song: with many playlists over a large library that would query all of them while music
- * plays (concept 1.4).
+ * The dynamic playlists of the library's "Playlists" tab. Their numbers are counted when the tab shows, again after every full
+ * sync and availability change ([SmartPlaylistRepository.recounts]), and for a playlist whose rules changed; not after every
+ * played song: with many playlists over a large library that would query all of them while music plays (concept 1.4). While
+ * counting again, a playlist shows its last numbers (a rename doesn't blank the list).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class SmartPlaylistListViewModel @Inject constructor(repository: SmartPlaylistRepository) : ViewModel() {
 
-    val playlists: StateFlow<List<SmartPlaylistItem>> = repository.observeAll()
-        .flatMapLatest { list ->
-            flow {
-                val items = list.mapTo(ArrayList()) { SmartPlaylistItem(it, null) }
-                emit(items.toList())
-                // One by one, so the first numbers show while the rest are still being counted.
-                items.indices.forEach { index ->
-                    items[index] = items[index].copy(summary = repository.summary(items[index].playlist.spec))
-                    emit(items.toList())
-                }
+    /** What the list showed last, by ID; only touched on the main thread. */
+    private var shown: Map<Long, SmartPlaylistItem> = emptyMap()
+
+    /** The recount every playlist was counted for completely. */
+    private var counted: SmartPlaylistRepository.Recount? = null
+
+    val playlists: StateFlow<List<SmartPlaylistItem>> = combine(
+        repository.observeAll(),
+        // The names show at once, also while the servers are still being probed.
+        repository.recounts().onStart<SmartPlaylistRepository.Recount?> { emit(null) },
+        ::Pair,
+    )
+        .transformLatest { (list, recount) ->
+            val items = list.mapTo(ArrayList()) { playlist ->
+                SmartPlaylistItem(playlist, shown[playlist.id]?.takeIf { it.playlist.spec == playlist.spec }?.summary)
             }
+            emit(items.toList())
+            if (recount == null) return@transformLatest
+            val due = if (recount === counted) items.indices.filter { items[it].summary == null } else items.indices.toList()
+            // One by one, so the first numbers show while the rest are still being counted.
+            due.forEach { index ->
+                items[index] = items[index].copy(summary = repository.summary(items[index].playlist.spec, recount.reachable))
+                emit(items.toList())
+            }
+            counted = recount
         }
+        .onEach { list -> shown = list.associateBy { it.playlist.id } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 }
 

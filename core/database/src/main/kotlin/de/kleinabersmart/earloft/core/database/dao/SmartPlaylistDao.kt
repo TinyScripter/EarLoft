@@ -41,6 +41,9 @@ interface SmartPlaylistDao {
     @Query("UPDATE smart_playlists SET name = :name, specJson = :specJson, updatedAt = :updatedAt WHERE smartPlaylistId = :id")
     suspend fun update(id: Long, name: String, specJson: String, updatedAt: Long): Int
 
+    @Query("UPDATE smart_playlists SET name = :name, updatedAt = :updatedAt WHERE smartPlaylistId = :id")
+    suspend fun rename(id: Long, name: String, updatedAt: Long): Int
+
     @Query("DELETE FROM smart_playlists WHERE smartPlaylistId = :id")
     suspend fun delete(id: Long)
 

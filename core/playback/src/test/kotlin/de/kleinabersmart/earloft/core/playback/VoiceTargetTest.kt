@@ -9,6 +9,7 @@ import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.model.PodcastFeed
 import de.kleinabersmart.earloft.core.model.SearchResults
 import de.kleinabersmart.earloft.core.model.Song
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -71,6 +72,25 @@ class VoiceTargetTest {
         // Only the whole name; an exact book title still comes first.
         assertEquals(VoiceTarget.None, chooseVoiceTarget("Road", AreaSearchResults.EMPTY, playlists))
         assertEquals(VoiceTarget.Spoken(20), chooseVoiceTarget("Hedwig", hits.copy(books = listOf(book(20, "Hedwig"))), playlists))
+    }
+
+    @Test
+    fun `a playlist without playable songs gives way to the other hits`() = runBlocking {
+        val hits = AreaSearchResults(music = music)
+        val playlists = listOf("John Williams" to MediaIds.smartPlaylist(4), "John Williams" to MediaIds.playlist(2))
+        val playable = mutableMapOf(MediaIds.smartPlaylist(4) to emptyList<Song>(), MediaIds.playlist(2) to emptyList())
+        val resolve: suspend (VoiceTarget) -> VoiceTarget = { target ->
+            when (target) {
+                is VoiceTarget.Playlist -> VoiceTarget.Songs(playable.getValue(target.folderId))
+                is VoiceTarget.Artist -> VoiceTarget.Songs(listOf(song(7, "Star Wars")))
+                else -> target
+            }
+        }
+        // Both playlists of that name have nothing to play right now (e.g. over mobile data): the artist plays.
+        assertEquals(VoiceTarget.Songs(listOf(song(7, "Star Wars"))), resolveVoiceTarget("john williams", hits, playlists, resolve))
+        // The second one has songs: it still comes before the artist.
+        playable[MediaIds.playlist(2)] = listOf(song(2, "Hedwig"))
+        assertEquals(VoiceTarget.Songs(listOf(song(2, "Hedwig"))), resolveVoiceTarget("john williams", hits, playlists, resolve))
     }
 
     @Test

@@ -83,6 +83,7 @@ fun SmartPlaylistEditorScreen(
     val missing by viewModel.missing.collectAsStateWithLifecycle()
     val preview by viewModel.preview.collectAsStateWithLifecycle()
     val restricted by viewModel.restricted.collectAsStateWithLifecycle()
+    val saving by viewModel.saving.collectAsStateWithLifecycle()
     val resources = LocalResources.current
     SmartPlaylistEditorContent(
         isNew = viewModel.isNew,
@@ -91,6 +92,7 @@ fun SmartPlaylistEditorScreen(
         missing = missing,
         preview = preview,
         restricted = restricted,
+        saving = saving,
         onBack = onBack,
         onNameChange = viewModel::setName,
         onMatchModeChange = viewModel::setMatchMode,
@@ -127,6 +129,7 @@ private fun SmartPlaylistEditorContent(
     missing: Boolean,
     preview: SmartPlaylistSummary?,
     restricted: Boolean,
+    saving: Boolean,
     onBack: () -> Unit,
     onNameChange: (String) -> Unit,
     onMatchModeChange: (SmartMatchMode) -> Unit,
@@ -269,7 +272,7 @@ private fun SmartPlaylistEditorContent(
                         )
                     }
                 }
-                Button(onClick = onSave, enabled = draft.canSave) { Text(stringResource(R.string.playlist_save)) }
+                Button(onClick = onSave, enabled = draft.canSave && !saving) { Text(stringResource(R.string.playlist_save)) }
             }
         }
     }
@@ -360,6 +363,7 @@ private fun SmartPlaylistEditorPreview() {
             missing = false,
             preview = SmartPlaylistSummary(42, 10_080_000),
             restricted = true,
+            saving = false,
             onBack = {},
             onNameChange = {},
             onMatchModeChange = {},

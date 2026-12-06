@@ -103,6 +103,10 @@ class SmartPlaylistEditorViewModel @AssistedInject constructor(
     private val _missing = MutableStateFlow(false)
     val missing: StateFlow<Boolean> = _missing.asStateFlow()
 
+    /** Saving has started; it stays so, as the page leaves afterwards (a second tap, also during the exit animation, does nothing). */
+    private val _saving = MutableStateFlow(false)
+    val saving: StateFlow<Boolean> = _saving.asStateFlow()
+
     /** Songs and duration of the draft right now; `null` while counting or without a rule. */
     val preview: StateFlow<SmartPlaylistSummary?> = _draft.filterNotNull()
         .map { it.spec }
@@ -170,6 +174,7 @@ class SmartPlaylistEditorViewModel @AssistedInject constructor(
      */
     fun save(onSaved: (Long?) -> Unit) {
         val draft = _draft.value?.takeIf { it.canSave } ?: return
+        if (!_saving.compareAndSet(expect = false, update = true)) return
         applicationScope.launch(Dispatchers.Main.immediate) {
             val id = if (smartPlaylistId == null) {
                 repository.create(draft.name, draft.spec)
