@@ -695,13 +695,13 @@ class MigrationTest {
     @Test
     fun `v55 to v56 keeps playlists and adds empty smart playlists with a unique backup key`() {
         helper.createDatabase(DB_NAME, 55).use { db ->
-            db.execSQL("INSERT INTO playlists (playlistId, name, updatedAt, backupKey, unknownSongs) VALUES (1, 'Laufen', 5, 'k1', 0)")
+            db.execSQL("INSERT INTO playlists (playlistId, name, updatedAt, backupKey, unknownSongs) VALUES (1, 'Running', 5, 'k1', 0)")
         }
 
         helper.runMigrationsAndValidate(DB_NAME, 56, true).use { db ->
             db.query("SELECT name, backupKey FROM playlists WHERE playlistId = 1").use { cursor ->
                 assertTrue(cursor.moveToFirst())
-                assertEquals("Laufen", cursor.getString(0))
+                assertEquals("Running", cursor.getString(0))
                 assertEquals("k1", cursor.getString(1))
             }
             db.query("SELECT COUNT(*) FROM smart_playlists").use { cursor ->
@@ -1228,13 +1228,13 @@ class UserMigrationTest {
     @Test
     fun `v24 to v25 keeps playlists and adds empty smart playlists`() {
         helper.createDatabase(DB_NAME, 24).use { db ->
-            db.execSQL("INSERT INTO playlists (playlistKey, name, updatedAt) VALUES ('k1', 'Laufen', 5)")
+            db.execSQL("INSERT INTO playlists (playlistKey, name, updatedAt) VALUES ('k1', 'Running', 5)")
         }
 
         helper.runMigrationsAndValidate(DB_NAME, 25, true).use { db ->
             db.query("SELECT name, updatedAt FROM playlists WHERE playlistKey = 'k1'").use { cursor ->
                 assertTrue(cursor.moveToFirst())
-                assertEquals("Laufen", cursor.getString(0))
+                assertEquals("Running", cursor.getString(0))
                 assertEquals(5, cursor.getInt(1))
             }
             db.query("SELECT COUNT(*) FROM smart_playlists").use { cursor ->

@@ -45,15 +45,15 @@ internal class BrowseTree @Inject constructor(
         return kind.area in (areas ?: areas())
     }
 
-    /** Content of the folder [parentId]; `null` if it doesn't exist. */
-    suspend fun children(parentId: String): List<MediaItem>? {
+    /** Content of the folder [parentId]; `null` if it doesn't exist. [firstPage]: opened, not paged through ([MusicBrowse.children]). */
+    suspend fun children(parentId: String, firstPage: Boolean = true): List<MediaItem>? {
         val areas = areas()
         val tabArea = areaOfTab(parentId)
         return when {
             parentId == MediaIds.ROOT -> rootFolders(areas).map { it.toMediaItem(context) }
             parentId == MediaIds.HOME -> home(areas)
             tabArea != null -> areaChildren(tabArea).map { it.toMediaItem(context) }
-            else -> music.children(parentId) ?: podcasts.children(parentId) ?: books.children(parentId)
+            else -> music.children(parentId, firstPage) ?: podcasts.children(parentId) ?: books.children(parentId)
         }
     }
 
@@ -105,7 +105,7 @@ internal class BrowseTree @Inject constructor(
 
     private suspend fun resolve(target: VoiceTarget): VoiceTarget = when (target) {
         is VoiceTarget.Spoken, is VoiceTarget.Songs -> target
-        is VoiceTarget.Playlist -> VoiceTarget.Songs(music.songsOf(target.folderId).orEmpty())
+        is VoiceTarget.Playlist -> VoiceTarget.Songs(music.songsOf(target.folderId, asListed = false).orEmpty())
         is VoiceTarget.Feed -> podcasts.startEpisodeOf(target.feedId)?.let { VoiceTarget.Spoken(it) } ?: VoiceTarget.Songs(emptyList())
         is VoiceTarget.Artist -> VoiceTarget.Songs(music.artistSongs(target.artistId))
         is VoiceTarget.Album -> VoiceTarget.Songs(music.albumSongs(target.albumId))

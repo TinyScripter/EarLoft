@@ -342,10 +342,10 @@ class UserDataBackupTest {
     @Test
     fun `smart playlists are mirrored and restored complete at once, a second restore adds nothing`() = runTest {
         val dao = main.smartPlaylistDao()
-        val id = dao.insert(SmartPlaylistEntity(name = "Lange nicht gehört", specJson = SPEC, updatedAt = 5, backupKey = "k1"))
+        val id = dao.insert(SmartPlaylistEntity(name = "Not played for a while", specJson = SPEC, updatedAt = 5, backupKey = "k1"))
         val backup = backupFor(main)
         backup.mirror()
-        assertEquals(listOf(UserSmartPlaylistEntity("k1", "Lange nicht gehört", SPEC, 5)), user.userDataDao().smartPlaylists())
+        assertEquals(listOf(UserSmartPlaylistEntity("k1", "Not played for a while", SPEC, 5)), user.userDataDao().smartPlaylists())
 
         dao.update(id, "Wiederentdecken", SPEC, 6)
         backup.mirror()

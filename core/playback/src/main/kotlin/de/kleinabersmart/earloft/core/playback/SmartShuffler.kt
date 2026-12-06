@@ -81,6 +81,15 @@ class SmartShuffler @Inject constructor(
         return limitQueue(items, startIndex, shuffle, penalty = penalty?.let { songPenalty -> { item -> songId(item)?.let(songPenalty) ?: 0.0 } })
     }
 
+    /**
+     * The start title of "Shuffle" over [items] (not empty): with smart shuffle a recently played one rarely starts
+     * ([SmartShuffle.pickStart]), otherwise any. [songId] gives a title's song.
+     */
+    fun <T> shuffleStart(items: List<T>, songId: (T) -> Long?): Int {
+        val penalty = songPenalty() ?: return items.indices.random()
+        return SmartShuffle.pickStart(items.size) { index -> songId(items[index])?.let(penalty) ?: 0.0 }
+    }
+
     private fun songPenalty(): ((Long) -> Double)? {
         if (enabled.value != true) return null
         val plays = lastPlayed.value ?: return null

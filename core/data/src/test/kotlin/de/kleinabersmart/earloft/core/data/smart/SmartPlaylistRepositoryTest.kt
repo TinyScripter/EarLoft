@@ -80,18 +80,18 @@ class SmartPlaylistRepositoryTest {
 
     @Test
     fun `saving needs a rule or a limit and a name`() = runBlocking {
-        assertThrows(IllegalArgumentException::class.java) { runBlocking { repository.create("Leer", SmartPlaylistSpec()) } }
+        assertThrows(IllegalArgumentException::class.java) { runBlocking { repository.create("Empty", SmartPlaylistSpec()) } }
         assertThrows(IllegalStateException::class.java) { runBlocking { repository.create("  ", FAVORITES) } }
         val onlyLimit = repository.create("  Hundert  ", SmartPlaylistSpec(sort = SmartPlaylistSort.LAST_PLAYED_ASC, limit = 100))
         assertEquals("Hundert", repository.get(onlyLimit)!!.name)
 
-        val id = repository.create("Lieblinge", FAVORITES)
+        val id = repository.create("Favorites", FAVORITES)
         assertEquals(FAVORITES, repository.get(id)!!.spec)
         assertTrue(repository.rename(id, "Beste"))
         assertEquals(listOf("Beste", "Hundert"), repository.getAll().map { it.name })
         assertTrue(repository.get(id)!!.backupKey().isNotEmpty())
         repository.delete(id)
-        assertFalse(repository.update(id, "Weg", FAVORITES))
+        assertFalse(repository.update(id, "Gone", FAVORITES))
     }
 
     @Test
@@ -136,7 +136,7 @@ class SmartPlaylistRepositoryTest {
             job.cancel()
         }
         availability.sources.value = emptySet()
-        val id = repository.create("Lieblinge", FAVORITES)
+        val id = repository.create("Favorites", FAVORITES)
         assertEquals(listOf("Hoppípolla"), repository.songsNow(id).titles())
         assertEquals(1, repository.summary(FAVORITES).songCount)
         assertEquals(listOf("Glósóli", "Hoppípolla").map { songIds.getValue(it) }, repository.songIdsToDownload(id))
@@ -171,7 +171,7 @@ class SmartPlaylistRepositoryTest {
     fun `a random order is stable for its seed and picks after shuffling`() = runBlocking {
         (1..30).forEach { add("Song $it", NAV) }
         val random = SmartPlaylistSpec(sort = SmartPlaylistSort.RANDOM, limit = 5)
-        val id = repository.create("Zufall", random)
+        val id = repository.create("Random", random)
 
         val first = repository.songsNow(id, seed = 7).titles()
         assertEquals(5, first.size)
@@ -196,7 +196,7 @@ class SmartPlaylistRepositoryTest {
 
     @Test
     fun `unreadable rules list nothing instead of the whole library`() = runBlocking {
-        val id = db.smartPlaylistDao().insert(SmartPlaylistEntity(name = "Kaputt", specJson = "{oops", updatedAt = 1, backupKey = "k"))
+        val id = db.smartPlaylistDao().insert(SmartPlaylistEntity(name = "Broken", specJson = "{oops", updatedAt = 1, backupKey = "k"))
         assertFalse(repository.get(id)!!.spec.isComplete)
         assertTrue(repository.songsNow(id).isEmpty())
     }

@@ -33,6 +33,9 @@ class ForwardShuffleOrderTest {
     private var ready = true
     private val asked = mutableListOf<Int>()
 
+    /** The order a restored queue was saved with ([QueuePersistence.takeRestoredOrder]). */
+    private var restored: IntArray? = null
+
     @Before
     fun setUp() {
         player = ExoPlayer.Builder(ApplicationProvider.getApplicationContext()).build()
@@ -42,6 +45,7 @@ class ForwardShuffleOrderTest {
             smartOrder = { items, start -> asked += items.size; smart?.invoke(items, start) },
             isReady = { ready },
             random = Random(7),
+            restoredOrder = { _, _ -> restored.also { restored = null } },
         )
         arranger.attach()
     }
@@ -258,6 +262,30 @@ class ForwardShuffleOrderTest {
 
         arranger.onReady()
 
+        assertEquals(listOf("song0", "song4", "song3", "song2", "song1"), playOrder())
+    }
+
+    @Test
+    fun `a restored queue keeps the order it was saved with, the played titles stay behind`() {
+        // Before the restart: 2 and 4 played, 0 plays now, 3 and 1 are still to come.
+        restored = intArrayOf(2, 4, 0, 3, 1)
+        ready = false
+        smart = backwards
+        player.shuffleModeEnabled = true
+        player.setMediaItems(songs(0 until 5), 0, 0)
+        idle()
+
+        assertEquals(listOf("song0", "song3", "song1"), playOrder())
+        // "Previous" goes back through what played.
+        assertEquals("song4", player.getMediaItemAt(player.previousMediaItemIndex).mediaId)
+        // The history arriving later doesn't shuffle it again.
+        ready = true
+        arranger.onReady()
+        assertEquals(listOf("song0", "song3", "song1"), playOrder())
+
+        // The next new queue is shuffled as usual.
+        player.setMediaItems(songs(0 until 5), 0, 0)
+        idle()
         assertEquals(listOf("song0", "song4", "song3", "song2", "song1"), playOrder())
     }
 

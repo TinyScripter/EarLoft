@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -107,12 +108,16 @@ class SmartPlaylistEditorViewModel @AssistedInject constructor(
     private val _saving = MutableStateFlow(false)
     val saving: StateFlow<Boolean> = _saving.asStateFlow()
 
-    /** Songs and duration of the draft right now; `null` while counting or without a rule. */
-    val preview: StateFlow<SmartPlaylistSummary?> = _draft.filterNotNull()
-        .map { it.spec }
-        .distinctUntilChanged()
-        .debounce(PREVIEW_DELAY_MS.milliseconds)
-        .mapLatest { spec -> if (spec.isComplete) repository.summary(spec) else null }
+    /**
+     * Songs and duration of the draft right now; `null` while counting or without a rule. Counted again when the servers that can
+     * play change and after a sync, like the list of playlists ([SmartPlaylistRepository.recounts]).
+     */
+    val preview: StateFlow<SmartPlaylistSummary?> = combine(
+        _draft.filterNotNull().map { it.spec }.distinctUntilChanged().debounce(PREVIEW_DELAY_MS.milliseconds),
+        repository.recounts(),
+        ::Pair,
+    )
+        .mapLatest { (spec, recount) -> if (spec.isComplete) repository.summary(spec, recount.reachable) else null }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Songs of some servers can't play right now and aren't counted ([preview]). */

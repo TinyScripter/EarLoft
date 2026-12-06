@@ -109,6 +109,16 @@ class DownloadRepository @Inject constructor(
             // A download belongs to the strongest rule that wants it (manual > whole server > newest/most played albums >
             // favorites): whoever requests an automatically downloaded song themselves keeps it even without a favorite.
             weakerPins(pinnedBy).forEach { weaker -> chunks.forEach { downloadDao.repinForSongs(weaker, pinnedBy, it) } }
+            // A request of the user (by hand, album, playlist, another smart playlist) also takes over what a smart playlist fetched:
+            // removing that smart playlist's download no longer takes them away (before, whoever came first kept the download). The
+            // smart playlist gets back what it still matches when the newer one goes ([smartPlaylistsWanting]).
+            if (!isAutomatic(pinnedBy)) {
+                chunks.forEach { chunk ->
+                    val fetchedBySmart = downloadDao.getForSongs(chunk)
+                        .filter { it.pinnedBy != pinnedBy && DownloadPins.smartPlaylistId(it.pinnedBy) != null }
+                    if (fetchedBySmart.isNotEmpty()) downloadDao.repin(fetchedBySmart.map { it.sourceUid }, pinnedBy)
+                }
+            }
             val sourcesBySong = chunks.flatMap { libraryDao.getPlayableSourcesOfSongs(it) }.groupBy { it.songId }
             val alreadyDownloaded = chunks.flatMapTo(HashSet()) { downloadDao.getSongIdsWithDownload(it) }
 
@@ -153,7 +163,7 @@ class DownloadRepository @Inject constructor(
     suspend fun removePlaylist(playlistId: Long) {
         val songIds = playlistDao.getSongIds(playlistId).distinct()
         val downloads = songIds.chunked(SQLITE_MAX_VARIABLES).flatMap { downloadDao.getForSongs(it) }
-        val wanted = automationsWanting(songIds)
+        val wanted = automationsWanting(songIds) + smartPlaylistsWanting(songIds)
         val (kept, removed) = downloads.partition { it.songId in wanted }
         database.withTransaction {
             kept.filter { it.pinnedBy != wanted.getValue(it.songId) }
@@ -165,12 +175,14 @@ class DownloadRepository @Inject constructor(
 
     /**
      * Removes what the smart playlist's download fetched, also songs that no longer match; songs that came with an album, a playlist
-     * or by hand stay (a download has one pin, the first request's or the strongest). As with [removePlaylist], nothing is excluded
-     * from the automations, and a song one of them wants goes back to it.
+     * or by hand stay (those take a smart playlist's download over, [enqueue]). As with [removePlaylist], nothing is excluded from the
+     * automations, and a song one of them or another downloaded smart playlist wants goes back to it.
      */
     suspend fun removeSmartPlaylist(smartPlaylistId: Long) {
-        val downloads = downloadDao.getPinnedBy(DownloadPins.smartPlaylist(smartPlaylistId))
-        val wanted = automationsWanting(downloads.map { it.songId }.distinct())
+        val pin = DownloadPins.smartPlaylist(smartPlaylistId)
+        val downloads = downloadDao.getPinnedBy(pin)
+        val songIds = downloads.map { it.songId }.distinct()
+        val wanted = automationsWanting(songIds) + smartPlaylistsWanting(songIds, except = pin)
         val (kept, removed) = downloads.partition { it.songId in wanted }
         database.withTransaction {
             kept.groupBy { wanted.getValue(it.songId) }
@@ -211,6 +223,24 @@ class DownloadRepository @Inject constructor(
         if (wanted.isEmpty()) return wanted
         val excluded = wanted.keys.toList().chunked(SQLITE_MAX_VARIABLES).flatMapTo(HashSet()) { downloadDao.getExcluded(it) }
         return wanted - excluded
+    }
+
+    /**
+     * Of [songIds], those another downloaded smart playlist (one that holds a download, other than [except]) matches right now, with
+     * its pin. Its download is a snapshot, so this asks its rules again; what no longer matches it isn't kept. A smart playlist's
+     * download is stronger than the automations ([enqueue] takes theirs over), so this wins over [automationsWanting].
+     */
+    private suspend fun smartPlaylistsWanting(songIds: List<Long>, except: String? = null): Map<Long, String> {
+        if (songIds.isEmpty()) return emptyMap()
+        val pins = downloadDao.getPinnedByWithPrefix(DownloadPins.SMART_PLAYLIST_PREFIX) - setOfNotNull(except)
+        if (pins.isEmpty()) return emptyMap()
+        val asked = songIds.toHashSet()
+        val wanted = HashMap<Long, String>()
+        for (pin in pins.sorted()) {
+            val id = DownloadPins.smartPlaylistId(pin) ?: continue
+            smartPlaylists.songIdsToDownload(id)?.forEach { songId -> if (songId in asked) wanted.putIfAbsent(songId, pin) }
+        }
+        return wanted
     }
 
     /**

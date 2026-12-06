@@ -455,7 +455,7 @@ class FullBackupTest {
     fun `a smart playlist travels in the file, counts as restored and is not created twice`() = runTest {
         val old = Device(backgroundScope)
         val spec = """{"version":1,"match":"ANY","sort":"TITLE","rules":[{"type":"favorite","value":true}]}"""
-        old.main.smartPlaylistDao().insert(SmartPlaylistEntity(name = "Lieblinge", specJson = spec, updatedAt = 3, backupKey = "k1"))
+        old.main.smartPlaylistDao().insert(SmartPlaylistEntity(name = "Favorites", specJson = spec, updatedAt = 3, backupKey = "k1"))
         val output = ByteArrayOutputStream()
         // The export's message counts it like the import does.
         assertEquals(1, old.backup.export(output).playlists)
@@ -468,7 +468,7 @@ class FullBackupTest {
         assertEquals(1, first.added.playlists)
         assertEquals(0, second.added.playlists)
         val restored = new.main.smartPlaylistDao().getAll().single()
-        assertEquals(listOf("Lieblinge", spec, "k1"), listOf(restored.name, restored.specJson, restored.backupKey))
+        assertEquals(listOf("Favorites", spec, "k1"), listOf(restored.name, restored.specJson, restored.backupKey))
         assertEquals(listOf("k1"), new.user.userDataDao().smartPlaylists().map { it.playlistKey })
     }
 

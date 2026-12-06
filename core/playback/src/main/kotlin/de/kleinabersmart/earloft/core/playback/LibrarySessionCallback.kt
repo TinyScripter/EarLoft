@@ -184,7 +184,7 @@ internal class LibrarySessionCallback(
     ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = scope.future {
         // Android Auto remembers lists: folders of an area disabled in the meantime no longer exist.
         if (browseTree.isHidden(parentId)) return@future LibraryResult.ofError(areaDisabled())
-        val children = browseTree.children(parentId) ?: return@future LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
+        val children = browseTree.children(parentId, firstPage = page == 0) ?: return@future LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
         if (parentId == MediaIds.ROOT) onRootBrowsed()
         val paged = children.drop(page * pageSize).take(pageSize)
         LibraryResult.ofItemList(paged, params)

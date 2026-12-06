@@ -9,8 +9,10 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
 import de.kleinabersmart.earloft.core.data.repository.PlaybackStateRepository
@@ -97,6 +99,35 @@ internal fun savedMusicQueueOf(songs: List<Song>, savedIndex: Int): SavedMusicQu
     return SavedMusicQueue(entries, queue.startIndex)
 }
 
+/** The playback order of the shuffled [timeline] as indices, first to last; `null` if it is empty or doesn't reach every title. */
+internal fun shuffledOrderOf(timeline: Timeline): IntArray? {
+    val count = timeline.windowCount
+    if (count == 0) return null
+    val order = IntArray(count)
+    var size = 0
+    var index = timeline.getFirstWindowIndex(true)
+    while (index != C.INDEX_UNSET && size < count) {
+        order[size++] = index
+        index = timeline.getNextWindowIndex(index, Player.REPEAT_MODE_OFF, true)
+    }
+    return order.takeIf { size == count }
+}
+
+/** A saved shuffle order ([encodeShuffleOrder]) for a queue of [size] titles; `null` if it isn't one (each index once). */
+internal fun decodeShuffleOrder(text: String?, size: Int): IntArray? {
+    if (text.isNullOrEmpty() || size <= 0) return null
+    val order = text.split(',').map { it.toIntOrNull() ?: return null }.toIntArray()
+    if (order.size != size) return null
+    val seen = BooleanArray(size)
+    for (index in order) {
+        if (index !in 0 until size || seen[index]) return null
+        seen[index] = true
+    }
+    return order
+}
+
+internal fun encodeShuffleOrder(order: IntArray): String = order.joinToString(",")
+
 /** Where a restored queue starts: [index] in the songs still there; [sameSong]: the saved title itself is still there. */
 internal data class RestoredStart(val index: Int, val sameSong: Boolean)
 
@@ -154,7 +185,12 @@ class QueuePersistence internal constructor(
      * [songIds] to save; [index]: the current title in them when they were read, `null` if the caller saves it itself; [writes]:
      * [positionWrites] at that moment.
      */
-    private class PendingQueue(val songIds: List<Long>, val index: Int?, val writes: Int)
+    private class PendingQueue(val songIds: List<Long>, val index: Int?, val writes: Int, val shuffleOrder: IntArray? = null)
+
+    /** The order of the queue [restore] loaded last, until the player takes it ([takeRestoredOrder]). */
+    private class RestoredOrder(val songIds: List<Long>, val startIndex: Int, val order: IntArray)
+
+    private val restoredOrder = AtomicReference<RestoredOrder?>(null)
 
     /** Read-modify-write of the saved queue ([addToSavedQueue]) and the delayed save must not interleave. */
     private val queueLock = Mutex()
@@ -167,7 +203,9 @@ class QueuePersistence internal constructor(
     fun saveQueueDebounced(player: Player, scope: CoroutineScope) {
         val songIds = (0 until player.mediaItemCount).mapNotNull { player.getMediaItemAt(it).songId }
         val index = player.currentMediaItemIndex.takeIf { player.currentMediaItem?.songId != null && songIds.size == player.mediaItemCount }
-        pendingQueue.set(PendingQueue(songIds, index, positionWrites.get()))
+        // With shuffle the order too (it changes the timeline as well): after a restart the titles played in it stay played.
+        val order = if (player.shuffleModeEnabled && songIds.size == player.mediaItemCount) shuffledOrderOf(player.currentTimeline) else null
+        pendingQueue.set(PendingQueue(songIds, index, positionWrites.get(), order?.takeIf { it.size == songIds.size }))
         queueSaveJob?.cancel()
         queueSaveJob = scope.launch {
             delay(QUEUE_SAVE_DELAY_MS)
@@ -179,6 +217,16 @@ class QueuePersistence internal constructor(
     private suspend fun savePendingQueue() {
         val pending = pendingQueue.getAndSet(null) ?: return
         playbackStateRepository.saveQueue(pending.songIds)
+        dataStore.edit {
+            val order = pending.shuffleOrder
+            if (order == null) {
+                it.remove(KEY_SHUFFLE_ORDER)
+                it.remove(KEY_SHUFFLE_ORDER_OF)
+            } else {
+                it[KEY_SHUFFLE_ORDER] = encodeShuffleOrder(order)
+                it[KEY_SHUFFLE_ORDER_OF] = pending.songIds.hashCode()
+            }
+        }
         val index = pending.index ?: return
         if (positionWrites.get() == pending.writes) dataStore.edit { it[KEY_INDEX] = index }
     }
@@ -346,17 +394,40 @@ class QueuePersistence internal constructor(
         val start = restoredStart(songIds, songs.mapTo(HashSet()) { it.id }, prefs[KEY_INDEX] ?: 0)
         // A queue saved before the limit (or grown while a book played) comes back with at most MAX_MUSIC_QUEUE titles.
         val queue = limitQueue(songs, start.index, reserve = 0)
+        val shuffle = prefs[KEY_SHUFFLE] ?: false
+        // The saved shuffle order, only for the very queue it was saved with (nothing removed, added or cut since).
+        val order = if (shuffle && songs.size == songIds.size && queue.items.size == songIds.size && prefs[KEY_SHUFFLE_ORDER_OF] == songIds.hashCode()) {
+            decodeShuffleOrder(prefs[KEY_SHUFFLE_ORDER], songIds.size)
+        } else {
+            null
+        }
+        restoredOrder.set(order?.let { RestoredOrder(songIds, queue.startIndex, it) })
         return RestoredQueue(
             items = queue.items.map { it.toMediaItem() },
             startIndex = queue.startIndex,
             startPositionMs = if (start.sameSong) prefs[KEY_POSITION] ?: 0L else 0L,
-            shuffle = prefs[KEY_SHUFFLE] ?: false,
+            shuffle = shuffle,
             repeatMode = prefs[KEY_REPEAT] ?: Player.REPEAT_MODE_OFF,
         )
     }
 
+    /**
+     * The shuffle order the restored queue was saved with, for the player's new queue of [items] starting at [startIndex]: the titles
+     * played before the restart stay behind the current one instead of all coming again (shuffle with the endless mix played the mix's
+     * titles twice). Only for that queue at its saved title (resuming at another title shuffles anew); taken once.
+     */
+    fun takeRestoredOrder(items: List<MediaItem>, startIndex: Int): IntArray? {
+        val restored = restoredOrder.getAndSet(null) ?: return null
+        if (startIndex != restored.startIndex || items.size != restored.songIds.size) return null
+        if (items.indices.any { items[it].songId != restored.songIds[it] }) return null
+        return restored.order
+    }
+
     private companion object {
         const val QUEUE_SAVE_DELAY_MS = 1_000L
+        /** The shuffle order of the saved queue ([encodeShuffleOrder]) and the hash of the song IDs it belongs to. */
+        val KEY_SHUFFLE_ORDER = stringPreferencesKey("shuffle_order")
+        val KEY_SHUFFLE_ORDER_OF = intPreferencesKey("shuffle_order_of")
         val KEY_INDEX = intPreferencesKey("index")
         val KEY_POSITION = longPreferencesKey("position_ms")
         val KEY_SHUFFLE = booleanPreferencesKey("shuffle")

@@ -46,6 +46,24 @@ object SmartShuffle {
     fun score(penalty: Double, random: Random): Double = random.nextDouble() * NOISE - penalty
 
     /**
+     * The start title of "Shuffle" over [count] titles with the [penalty] of each index: the best score, as if it were the first of
+     * the order after it, so a title played recently rarely starts (goal 1, `music_additions.md` 2.1).
+     */
+    fun pickStart(count: Int, random: Random = Random, penalty: (Int) -> Double): Int {
+        require(count > 0) { "No title to start with" }
+        var best = 0
+        var bestScore = Double.NEGATIVE_INFINITY
+        for (index in 0 until count) {
+            val value = score(penalty(index), random)
+            if (value > bestScore) {
+                best = index
+                bestScore = value
+            }
+        }
+        return best
+    }
+
+    /**
      * The playback order of [candidates] as indices: [startIndex] first (if valid), then all others. The start title also counts as
      * the artist and album the next one should differ from.
      */

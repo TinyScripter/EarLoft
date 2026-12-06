@@ -30,7 +30,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import androidx.media3.exoplayer.ExoPlayer
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -354,6 +356,61 @@ class QueuePersistenceTest {
         assertEquals(listOf(a, d, b).map { MediaIds.song(it) }, restored.items.map { it.mediaId })
         assertEquals(2, restored.startIndex)
         assertEquals(2_000L, restored.startPositionMs)
+    }
+
+    @Test
+    fun `with shuffle the order comes back for the same queue at the same title`() = runBlocking {
+        val ids = songs("A", "B", "C", "D")
+        val player = ExoPlayer.Builder(context).build()
+        try {
+            player.setMediaItems(ids.map { MediaItem.Builder().setMediaId(MediaIds.song(it)).setUri("https://example.org/$it.mp3").build() }, 1, 0)
+            player.shuffleModeEnabled = true
+            // C played, B plays now, D and A are still to come.
+            player.setShuffleOrder(ForwardShuffleOrder({ C.INDEX_UNSET }).withOrder(intArrayOf(2, 1, 3, 0)))
+            settled {
+                persistence.saveQueueDebounced(player, it)
+                persistence.savePosition(player, it)
+            }
+        } finally {
+            player.release()
+        }
+
+        // After the restart.
+        val restarted = persistence(db)
+        val restored = restarted.restore()!!
+        assertEquals(1, restored.startIndex)
+        assertArrayEquals(intArrayOf(2, 1, 3, 0), restarted.takeRestoredOrder(restored.items, restored.startIndex))
+        assertNull("taken once", restarted.takeRestoredOrder(restored.items, restored.startIndex))
+
+        // Resumed at another title of it: shuffled anew.
+        restarted.restore()
+        assertNull(restarted.takeRestoredOrder(restored.items, 3))
+        // Another queue than the restored one.
+        restarted.restore()
+        assertNull(restarted.takeRestoredOrder(restored.items.take(3), 1))
+
+        // Shuffle turned off since.
+        settled { persistence.saveMusicPosition(index = 1, position = 0, shuffle = false, repeat = Player.REPEAT_MODE_OFF, scope = it) }
+        val unshuffled = restarted.restore()!!
+        assertNull(restarted.takeRestoredOrder(unshuffled.items, unshuffled.startIndex))
+
+        // A song added to the saved queue while a book played: the order belongs to the old queue.
+        settled { persistence.saveMusicPosition(index = 1, position = 0, shuffle = true, repeat = Player.REPEAT_MODE_OFF, scope = it) }
+        persistence.addToSavedQueue(songs("E"), next = false)
+        val grown = restarted.restore()!!
+        assertEquals(5, grown.items.size)
+        assertNull(restarted.takeRestoredOrder(grown.items, grown.startIndex))
+    }
+
+    @Test
+    fun `a saved shuffle order is read only if it is one`() {
+        assertArrayEquals(intArrayOf(2, 0, 1), decodeShuffleOrder(encodeShuffleOrder(intArrayOf(2, 0, 1)), 3))
+        assertNull(decodeShuffleOrder("2,0,1", 4))
+        assertNull(decodeShuffleOrder("2,0,0", 3))
+        assertNull(decodeShuffleOrder("2,0,3", 3))
+        assertNull(decodeShuffleOrder("2,x,1", 3))
+        assertNull(decodeShuffleOrder("", 3))
+        assertNull(decodeShuffleOrder(null, 3))
     }
 
     @Test

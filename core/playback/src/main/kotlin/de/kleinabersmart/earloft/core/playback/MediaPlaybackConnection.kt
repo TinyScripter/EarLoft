@@ -238,7 +238,7 @@ class MediaPlaybackConnection @Inject constructor(
 
     override fun play(songs: List<Song>, startIndex: Int, shuffle: Boolean) = withController {
         if (songs.isEmpty()) return@withController
-        val index = if (shuffle) songs.indices.random() else startIndex.coerceIn(songs.indices)
+        val index = if (shuffle) smartShuffler.shuffleStart(songs) { it.id } else startIndex.coerceIn(songs.indices)
         // Limited here already: a whole library would otherwise cross to the session first (Spike S3).
         val queue = smartShuffler.limitedQueue(songs, index, shuffle) { it.id }
         setQueue(queue.items.map { it.toMediaItem() }, queue.startIndex, 0, shuffle, smartShuffler::order)

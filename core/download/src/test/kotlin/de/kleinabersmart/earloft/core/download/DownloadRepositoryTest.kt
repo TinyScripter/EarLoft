@@ -232,7 +232,7 @@ class DownloadRepositoryTest {
         val byHand = library.song(albumId, "D", "home" to "d")
         listOf(a, b, local).forEach { library.db.syncDao().setSongFavorite(it, true, 1) }
         val smartPlaylists = smartPlaylistsFor(library)
-        val id = smartPlaylists.create("Lieblinge", SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.Favorite(true))))
+        val id = smartPlaylists.create("Favorites", SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.Favorite(true))))
         val pin = "smart-playlist:$id"
 
         assertEquals(2, repository.downloadSmartPlaylist(id))
@@ -253,12 +253,70 @@ class DownloadRepositoryTest {
     }
 
     @Test
+    fun `an album or playlist downloaded after a smart playlist keeps its songs when the smart download goes`() = runTest {
+        val albumId = library.album("Takk")
+        val a = library.song(albumId, "A", "home" to "a")
+        val b = library.song(library.album("Valtari"), "B", "home" to "b")
+        val c = library.song(library.album("Kveikur"), "C", "home" to "c")
+        listOf(a, b, c).forEach { library.db.syncDao().setSongFavorite(it, true, 1) }
+        val id = smartPlaylistsFor(library).create("Favorites", SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.Favorite(true))))
+        val playlistId = library.db.playlistDao().insertPlaylist(PlaylistEntity(name = "Mix", updatedAt = 0))
+        library.db.playlistDao().insertEntries(listOf(PlaylistEntryEntity(playlistId = playlistId, songId = b, position = 0)))
+        repository.downloadSmartPlaylist(id)
+
+        // The album and the playlist come later; their songs were already there.
+        assertEquals(0, repository.downloadAlbum(albumId))
+        assertEquals(0, repository.downloadPlaylist(playlistId))
+        assertEquals("album:$albumId", library.db.downloadDao().get("home:a")!!.pinnedBy)
+        assertEquals("playlist:$playlistId", library.db.downloadDao().get("home:b")!!.pinnedBy)
+
+        repository.removeSmartPlaylist(id)
+
+        assertEquals(setOf("home:a", "home:b"), library.db.downloadDao().getAll().map { it.sourceUid }.toSet())
+    }
+
+    @Test
+    fun `a song two smart playlists downloaded goes back to the other one, if it still matches`() = runTest {
+        val albumId = library.album("Takk")
+        val both = library.song(albumId, "Both", "home" to "a")
+        val onlyFavorite = library.song(albumId, "Only favorite", "home" to "b")
+        val onlyPlayed = library.song(albumId, "Only played", "home" to "c")
+        val unliked = library.song(albumId, "Favorite no more", "home" to "d")
+        listOf(both, onlyFavorite, unliked).forEach { library.db.syncDao().setSongFavorite(it, true, 1) }
+        library.db.backupDao().insertPlayEvents(listOf(both, onlyPlayed, unliked).map { PlayEventEntity(songId = it, playedAt = 1, listenedMs = 1_000) })
+        val smartPlaylists = smartPlaylistsFor(library)
+        val favorites = smartPlaylists.create("Favorites", SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.Favorite(true))))
+        val played = smartPlaylists.create("Played", SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.PlayCount(1, null))))
+        // Matches "Only played" too, but holds no download.
+        smartPlaylists.create("Not downloaded", SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.PlayCount(1, null))))
+        repository.downloadSmartPlaylist(favorites)
+
+        // The later download takes the shared songs over.
+        assertEquals(1, repository.downloadSmartPlaylist(played))
+        val favoritesPin = "smart-playlist:$favorites"
+        val playedPin = "smart-playlist:$played"
+        assertEquals(
+            mapOf("home:a" to playedPin, "home:b" to favoritesPin, "home:c" to playedPin, "home:d" to playedPin),
+            library.db.downloadDao().getAll().associate { it.sourceUid to it.pinnedBy },
+        )
+
+        library.db.syncDao().setSongFavorite(unliked, false, 2)
+        repository.removeSmartPlaylist(played)
+
+        // "Favorites" keeps what it still matches; the rest goes.
+        assertEquals(
+            mapOf("home:a" to favoritesPin, "home:b" to favoritesPin),
+            library.db.downloadDao().getAll().associate { it.sourceUid to it.pinnedBy },
+        )
+    }
+
+    @Test
     fun `a smart playlist in random order is not downloaded`() = runTest {
         val albumId = library.album("Takk")
         library.db.syncDao().setSongFavorite(library.song(albumId, "A", "home" to "a"), true, 1)
         val smartPlaylists = smartPlaylistsFor(library)
         val id = smartPlaylists.create(
-            "Zufall",
+            "Random",
             SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.Favorite(true)), sort = SmartPlaylistSort.RANDOM),
         )
 
@@ -271,7 +329,7 @@ class DownloadRepositoryTest {
         val albumId = library.album("Takk")
         library.db.syncDao().setSongFavorite(library.song(albumId, "A", "home" to "a"), true, 1)
         val smartPlaylists = smartPlaylistsFor(library)
-        val id = smartPlaylists.create("Lieblinge", SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.Favorite(true))))
+        val id = smartPlaylists.create("Favorites", SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.Favorite(true))))
         repository.downloadSmartPlaylist(id)
 
         smartPlaylists.delete(id)

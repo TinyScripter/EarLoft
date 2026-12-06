@@ -5,8 +5,15 @@ object DownloadPins {
     /** Requested by the user, held by no list or automation. */
     const val MANUAL = "manual"
 
+    /** Start of the pins of smart playlists ([smartPlaylist]). */
+    const val SMART_PLAYLIST_PREFIX = "smart-playlist:"
+
     /** The snapshot of a smart playlist's songs (decision E6). */
-    fun smartPlaylist(id: Long): String = "smart-playlist:$id"
+    fun smartPlaylist(id: Long): String = "$SMART_PLAYLIST_PREFIX$id"
+
+    /** The smart playlist of the pin [pinnedBy]; `null` if it is another one. */
+    fun smartPlaylistId(pinnedBy: String?): Long? =
+        pinnedBy?.takeIf { it.startsWith(SMART_PLAYLIST_PREFIX) }?.removePrefix(SMART_PLAYLIST_PREFIX)?.toLongOrNull()
 }
 
 /** Whether and how a song is available without network. */

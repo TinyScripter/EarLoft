@@ -33,6 +33,9 @@ data class LimitedQueue<T>(val items: List<T>, val startIndex: Int)
  * in list order (the player shuffles them; with shuffle turned off later they play in list order). With smart shuffle [penalty]
  * pushes recently played titles back ([SmartShuffle.recencyPenalty]): the others are chosen first, but not always. A list that fits
  * stays untouched.
+ *
+ * Runs on the main thread (a tap, the session's callbacks), also for a whole library of 73 000 songs (Spike S3): the choice works on
+ * primitive arrays and never sorts the whole list.
  */
 fun <T> limitQueue(
     items: List<T>,
@@ -47,19 +50,73 @@ fun <T> limitQueue(
     val size = (max - reserve).coerceAtLeast(1)
     val start = startIndex.coerceIn(items.indices)
     if (shuffle) {
-        val others = items.indices - start
         val picked = if (penalty == null) {
-            others.shuffled(random).take(size - 1)
+            randomOthers(items.size, start, size - 1, random)
         } else {
-            val scores = DoubleArray(items.size) { SmartShuffle.score(penalty(items[it]), random) }
-            others.sortedByDescending { scores[it] }.take(size - 1)
+            bestOthers(items.size, start, size - 1) { SmartShuffle.score(penalty(items[it]), random) }
         }
-        val chosen = (picked + start).sorted()
+        val chosen = (picked + start).apply { sort() }
         return LimitedQueue(chosen.map(items::get), chosen.binarySearch(start))
     }
     val end = minOf(start + size, items.size)
     val from = end - size
     return LimitedQueue(items.subList(from, end).toList(), start - from)
+}
+
+/** [count] distinct random indices of `0 until size` without [start]: the first steps of a Fisher-Yates shuffle. */
+private fun randomOthers(size: Int, start: Int, count: Int, random: Random): IntArray {
+    val pool = IntArray(size - 1) { if (it < start) it else it + 1 }
+    val taken = count.coerceAtMost(pool.size)
+    for (i in 0 until taken) {
+        val j = random.nextInt(i, pool.size)
+        val swap = pool[i]
+        pool[i] = pool[j]
+        pool[j] = swap
+    }
+    return pool.copyOf(taken)
+}
+
+/**
+ * The [count] indices of `0 until size` without [start] with the highest [score] (asked once per index, in order), kept in a min-heap
+ * of [count] entries.
+ */
+private fun bestOthers(size: Int, start: Int, count: Int, score: (Int) -> Double): IntArray {
+    val heap = IntArray(count)
+    val scores = DoubleArray(count)
+    var filled = 0
+    fun swap(a: Int, b: Int) {
+        heap[a] = heap[b].also { heap[b] = heap[a] }
+        scores[a] = scores[b].also { scores[b] = scores[a] }
+    }
+    for (index in 0 until size) {
+        if (index == start) continue
+        val value = score(index)
+        if (filled < count) {
+            heap[filled] = index
+            scores[filled] = value
+            var child = filled++
+            while (child > 0) {
+                val parent = (child - 1) / 2
+                if (scores[parent] <= scores[child]) break
+                swap(parent, child)
+                child = parent
+            }
+        } else if (count > 0 && value > scores[0]) {
+            heap[0] = index
+            scores[0] = value
+            var parent = 0
+            while (true) {
+                val left = 2 * parent + 1
+                if (left >= filled) break
+                val right = left + 1
+                val smaller = if (right < filled && scores[right] < scores[left]) right else left
+                if (scores[parent] <= scores[smaller]) break
+                swap(parent, smaller)
+                parent = smaller
+            }
+        }
+    }
+    return heap.copyOf(filled)
 }
 
 /**

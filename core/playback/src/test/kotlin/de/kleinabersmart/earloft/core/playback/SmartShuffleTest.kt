@@ -177,6 +177,30 @@ class SmartShuffleTest {
         )
     }
 
+    @Test
+    fun `a title played today rarely starts a shuffle`() {
+        // Title 0 never played, the other nine today.
+        val penalty = { index: Int -> if (index == 0) 0.0 else SmartShuffle.recencyPenalty(now, now) }
+        val random = Random(3)
+
+        val starts = List(2_000) { SmartShuffle.pickStart(10, random, penalty) }
+
+        val unplayed = starts.count { it == 0 }
+        assertTrue("unplayed started $unplayed times", unplayed > 1_700)
+        // Still random: the played ones start now and then, each of them.
+        assertEquals((1 until 10).toSet(), starts.filter { it != 0 }.toSet())
+    }
+
+    @Test
+    fun `without a history every title starts equally often`() {
+        val random = Random(5)
+
+        val counts = IntArray(4)
+        repeat(8_000) { counts[SmartShuffle.pickStart(4, random) { 0.0 }]++ }
+
+        counts.forEach { assertTrue("counts ${counts.toList()}", it in 1_800..2_200) }
+    }
+
     private companion object {
         const val DAY = 24L * 60 * 60 * 1000
     }

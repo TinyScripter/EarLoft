@@ -229,7 +229,13 @@ class PlaybackService : MediaLibraryService() {
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
         // First listener of the player: a new queue has its (smart) order before anyone else looks at the timeline.
-        val shuffleArranger = ShuffleArranger(localPlayer, smartShuffler::order, smartShuffler::isReady, smartShuffler::describe)
+        val shuffleArranger = ShuffleArranger(
+            localPlayer,
+            smartShuffler::order,
+            smartShuffler::isReady,
+            smartShuffler::describe,
+            restoredOrder = queuePersistence::takeRestoredOrder,
+        )
         shuffleArranger.attach()
         mainScope.launch {
             smartShuffler.awaitReady()

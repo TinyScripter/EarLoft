@@ -13,7 +13,10 @@ import de.kleinabersmart.earloft.core.model.Song
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -65,10 +68,10 @@ class EndlessMixTest {
     }
 
     @Test
-    fun `with shuffle the mix comes at the last song of the playback order, not before`() {
+    fun `shuffle on doesn't keep the mix from coming`() {
         endlessMix()
+        // This fake player's shuffled order is the list's; the real one is checked below.
         player.update(listOf(1, 2, 3), current = 0, shuffle = true)
-        // Titles still follow in the playback order: no mix yet.
         player.update(current = 1, shuffle = true)
         assertEquals(emptyList<Long>(), seeds)
 
@@ -77,6 +80,42 @@ class EndlessMixTest {
         assertEquals(listOf(3L), seeds)
         assertEquals(listOf(1L, 2, 3, 7, 8), player.songIds())
     }
+
+    @Test
+    fun `with shuffle the mix comes at the last song of the shuffled order, also in the middle of the list`() {
+        val exo = ExoPlayer.Builder(ApplicationProvider.getApplicationContext()).build()
+        try {
+            EndlessMix(
+                exo,
+                isEnabled = { enabled },
+                mix = { seed -> seeds += seed; listOf(1L, 2, 7, 8).map(::song) },
+                factory = null,
+                scope = CoroutineScope(Dispatchers.Unconfined),
+            ).also(exo::addListener)
+            exo.setMediaItems(listOf(1L, 2, 3).map { it.toItem() }, 2, 0)
+            exo.shuffleModeEnabled = true
+            // Played as 3, 1, 2: the last of the list comes first, the middle one last.
+            exo.setShuffleOrder(ForwardShuffleOrder({ exo.currentMediaItemIndex }).withOrder(intArrayOf(2, 0, 1)))
+            idle()
+
+            exo.seekTo(0, 0)
+            idle()
+            assertEquals(emptyList<Long>(), seeds)
+
+            exo.seekTo(1, 0)
+            idle()
+            assertEquals(listOf(2L), seeds)
+            assertEquals(listOf(1L, 2, 3, 7, 8), (0 until exo.mediaItemCount).map { exo.getMediaItemAt(it).songId })
+            // The mix plays after the current song, not before it.
+            assertTrue(exo.nextMediaItemIndex in 3..4)
+        } finally {
+            exo.release()
+        }
+    }
+
+    private fun Long.toItem() = MediaItem.Builder().setMediaId(MediaIds.song(this)).setUri("https://example.org/$this.mp3").build()
+
+    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
     @Test
     fun `switching it on at the last song adds the mix right away`() {

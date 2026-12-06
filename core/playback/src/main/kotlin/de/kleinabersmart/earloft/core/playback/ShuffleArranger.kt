@@ -21,6 +21,9 @@ import kotlin.random.Random
  * [smartOrder] answers synchronously ([SmartShuffler.order]); until its setting and listening history are loaded ([isReady]) it
  * may give no order or leave out the history. [onReady] then orders the queue once more, if nothing after the start title has
  * played yet.
+ *
+ * A restored queue gets the order it was saved with ([restoredOrder], [QueuePersistence.takeRestoredOrder]) instead of a new one:
+ * the titles played before the restart stay behind the current one.
  */
 @OptIn(UnstableApi::class)
 internal class ShuffleArranger(
@@ -29,6 +32,7 @@ internal class ShuffleArranger(
     private val isReady: () -> Boolean = { true },
     private val describe: ((items: List<MediaItem>, order: IntArray) -> String)? = null,
     random: Random = Random,
+    private val restoredOrder: (items: List<MediaItem>, startIndex: Int) -> IntArray? = { _, _ -> null },
 ) : Player.Listener {
 
     private var newQueue = false
@@ -50,7 +54,7 @@ internal class ShuffleArranger(
         if (reason != Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) return
         val fresh = newQueue
         newQueue = false
-        if (fresh && player.shuffleModeEnabled) arrange(randomFallback = false)
+        if (fresh && player.shuffleModeEnabled) arrange(randomFallback = false, newQueue = true)
     }
 
     override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
@@ -66,11 +70,19 @@ internal class ShuffleArranger(
         if (player.shuffleModeEnabled && untouched) arrange(randomFallback = false)
     }
 
-    private fun arrange(randomFallback: Boolean) {
+    private fun arrange(randomFallback: Boolean, newQueue: Boolean = false) {
         val count = player.mediaItemCount
         if (count == 0) return
         val current = player.currentMediaItemIndex
         val items = List(count, player::getMediaItemAt)
+        if (newQueue) {
+            restoredOrder(items, current)?.takeIf { it.size == count }?.let { order ->
+                player.setShuffleOrder(shuffleOrder.withOrder(order))
+                arrangedBeforeReady = false
+                Log.d(TAG, "Restored the saved order: $count titles, ${order.indexOf(current)} played before the current one")
+                return
+            }
+        }
         // Asked before the order: the history may arrive on another thread in between, then the order still lacks it.
         val ready = isReady()
         val spoken = items.any { it.isSpoken }
