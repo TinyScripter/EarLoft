@@ -11,16 +11,19 @@ import de.kleinabersmart.earloft.core.database.dao.KeyedFavorite
 import de.kleinabersmart.earloft.core.database.dao.KeyedPlayEvent
 import de.kleinabersmart.earloft.core.database.dao.KeyedPlaylistEntry
 import de.kleinabersmart.earloft.core.database.dao.PlaylistDao
+import de.kleinabersmart.earloft.core.database.dao.SmartPlaylistDao
 import de.kleinabersmart.earloft.core.database.dao.SyncDao
 import de.kleinabersmart.earloft.core.database.entity.DownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.PlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntryEntity
+import de.kleinabersmart.earloft.core.database.entity.SmartPlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.UserCollectionFavoriteEntity
 import de.kleinabersmart.earloft.core.database.entity.UserDownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.UserFavoriteEntity
 import de.kleinabersmart.earloft.core.database.entity.UserPlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.UserPlaylistEntity
+import de.kleinabersmart.earloft.core.database.entity.UserSmartPlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.UserSongKey
 import de.kleinabersmart.earloft.core.database.entity.UserWearSelectionEntity
 import de.kleinabersmart.earloft.core.database.entity.WearSelectionEntity
@@ -31,14 +34,15 @@ import javax.inject.Inject
 
 /**
  * The music user data of the backup (review K9, stage 3): local playlists, favorites of songs, albums and artists without a
- * server, listening history, the selection for the watch and the songs whose download the user removed. Everything depends on
- * songs and albums that only exist again on a new device after scan or sync; they are found via their metadata ([UserSongKey]).
- * Calls run in the transaction of [UserDataBackup].
+ * server, listening history, the selection for the watch, the songs whose download the user removed and the smart playlists.
+ * Everything but the smart playlists depends on songs and albums that only exist again on a new device after scan or sync; they are
+ * found via their metadata ([UserSongKey]). Calls run in the transaction of [UserDataBackup].
  */
 class MusicBackup @Inject constructor(
     private val backupDao: BackupDao,
     private val playlistDao: PlaylistDao,
     private val syncDao: SyncDao,
+    private val smartPlaylistDao: SmartPlaylistDao,
 ) {
     /** What of it belongs in the backup; local playlists without a `backupKey` get one in the process. */
     suspend fun read(): MusicData {
@@ -51,6 +55,7 @@ class MusicBackup @Inject constructor(
             wearSelections = wearSelections(),
             collectionFavorites = backupDao.localCollectionFavorites(),
             downloadExclusions = backupDao.downloadExclusions(),
+            smartPlaylists = smartPlaylistDao.getAll(),
         )
     }
 
@@ -109,6 +114,21 @@ class MusicBackup @Inject constructor(
 
     /** How many of the backed-up playlists [keys] don't exist here yet. */
     suspend fun missingPlaylists(keys: Collection<String>): Int = keys.count { backupDao.playlistByBackupKey(it) == null }
+
+    /**
+     * Creates the backed-up smart playlists that don't exist here, complete at once: their rules need no songs. One that exists
+     * here stays as it is.
+     */
+    suspend fun restoreSmartPlaylists(saved: Collection<UserSmartPlaylistEntity>) {
+        saved.forEach {
+            if (smartPlaylistDao.getByBackupKey(it.playlistKey) == null) {
+                smartPlaylistDao.insert(SmartPlaylistEntity(name = it.name, specJson = it.specJson, updatedAt = it.updatedAt, backupKey = it.playlistKey))
+            }
+        }
+    }
+
+    /** How many of the backed-up smart playlists [keys] don't exist here yet. */
+    suspend fun missingSmartPlaylists(keys: Collection<String>): Int = keys.count { smartPlaylistDao.getByBackupKey(it) == null }
 
     /**
      * Fills the playlists that haven't been changed since restoring with the backed-up entries whose songs
@@ -278,6 +298,7 @@ data class MusicData(
     val wearSelections: List<UserWearSelectionEntity>,
     val collectionFavorites: List<KeyedCollectionFavorite>,
     val downloadExclusions: List<KeyedDownloadExclusion>,
+    val smartPlaylists: List<SmartPlaylistEntity>,
 )
 
 /**

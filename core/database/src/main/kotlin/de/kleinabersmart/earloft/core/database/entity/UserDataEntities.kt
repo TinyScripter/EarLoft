@@ -69,6 +69,20 @@ data class PlaylistEntity(
     @ColumnInfo(defaultValue = "0") val unknownSongs: Int = 0,
 )
 
+/**
+ * A dynamic playlist (v56, `music_additions.md` 1): no entries, its songs follow from [specJson] (`SmartPlaylistSpecJson`)
+ * whenever it is read. Only on this device; the backup (`user.db`) carries it by [backupKey].
+ */
+@Entity(tableName = "smart_playlists", indices = [Index("backupKey", unique = true)])
+data class SmartPlaylistEntity(
+    @PrimaryKey(autoGenerate = true) val smartPlaylistId: Long = 0,
+    val name: String,
+    val specJson: String,
+    val updatedAt: Long,
+    /** ID in the backup; a new device assigns a new [smartPlaylistId]. */
+    val backupKey: String,
+)
+
 @Entity(
     tableName = "playlist_entries",
     foreignKeys = [

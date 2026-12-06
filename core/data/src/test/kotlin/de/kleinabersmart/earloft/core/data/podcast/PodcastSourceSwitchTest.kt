@@ -79,7 +79,7 @@ class PodcastSourceSwitchTest {
             bookDao = db.bookDao(),
             podcastDao = db.podcastDao(),
             statsDao = db.statsDao(),
-            music = MusicBackup(db.backupDao(), db.playlistDao(), db.syncDao()),
+            music = MusicBackup(db.backupDao(), db.playlistDao(), db.syncDao(), db.smartPlaylistDao()),
             restoreNotice = RestoreNotice(context, { error("not needed") }, { error("not needed") }),
             registry = Lazy<DataSourceRegistry> { error("not needed") },
             ardBooks = { error("not needed") },

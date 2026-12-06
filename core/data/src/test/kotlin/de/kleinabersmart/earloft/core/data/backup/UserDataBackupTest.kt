@@ -13,6 +13,7 @@ import de.kleinabersmart.earloft.core.data.sync.SweepGuard
 import de.kleinabersmart.earloft.core.database.entity.UserArdBookEntity
 import de.kleinabersmart.earloft.core.database.dao.RowChanges
 import de.kleinabersmart.earloft.core.database.dao.UserDataChanges
+import de.kleinabersmart.earloft.core.database.entity.UserSmartPlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.UserWearBookEntity
 import de.kleinabersmart.earloft.core.database.entity.UserWearSelectionEntity
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
@@ -33,6 +34,7 @@ import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
+import de.kleinabersmart.earloft.core.database.entity.SmartPlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenLibraryEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
@@ -100,7 +102,7 @@ class UserDataBackupTest {
         bookDao = db.bookDao(),
         podcastDao = db.podcastDao(),
         statsDao = db.statsDao(),
-        music = MusicBackup(db.backupDao(), db.playlistDao(), db.syncDao()),
+        music = MusicBackup(db.backupDao(), db.playlistDao(), db.syncDao(), db.smartPlaylistDao()),
         restoreNotice = RestoreNotice(context, { error("not needed") }, { error("not needed") }),
         registry = Lazy<DataSourceRegistry> { error("not needed") },
         ardBooks = { ard ?: error("not needed") },
@@ -335,6 +337,36 @@ class UserDataBackupTest {
         } finally {
             newDevice.close()
         }
+    }
+
+    @Test
+    fun `smart playlists are mirrored and restored complete at once, a second restore adds nothing`() = runTest {
+        val dao = main.smartPlaylistDao()
+        val id = dao.insert(SmartPlaylistEntity(name = "Lange nicht gehört", specJson = SPEC, updatedAt = 5, backupKey = "k1"))
+        val backup = backupFor(main)
+        backup.mirror()
+        assertEquals(listOf(UserSmartPlaylistEntity("k1", "Lange nicht gehört", SPEC, 5)), user.userDataDao().smartPlaylists())
+
+        dao.update(id, "Wiederentdecken", SPEC, 6)
+        backup.mirror()
+        assertEquals(listOf("Wiederentdecken"), user.userDataDao().smartPlaylists().map { it.name })
+
+        val newDevice = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            val saved = user.userDataDao().snapshot()
+            backupFor(newDevice).restore(saved)
+            backupFor(newDevice).restore(saved)
+            val restored = newDevice.smartPlaylistDao().getAll().single()
+            assertEquals("Wiederentdecken", restored.name)
+            assertEquals(SPEC, restored.specJson)
+            assertEquals("k1", restored.backupKey)
+        } finally {
+            newDevice.close()
+        }
+
+        dao.delete(id)
+        backup.mirror()
+        assertTrue(user.userDataDao().smartPlaylists().isEmpty())
     }
 
     @Test
@@ -1536,3 +1568,6 @@ class UserDataBackupTest {
         assertTrue(synced.changesSince(snapshot).isEmpty)
     }
 }
+
+/** Rules as stored (`SmartPlaylistSpecJson`); the backup carries them as they are. */
+private const val SPEC = """{"version":1,"match":"ALL","sort":"LAST_PLAYED_ASC","limit":100,"rules":[{"type":"lastPlayed","mode":"OLDER_THAN_DAYS","days":90}]}"""

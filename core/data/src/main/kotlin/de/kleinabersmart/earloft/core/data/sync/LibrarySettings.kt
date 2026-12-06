@@ -103,6 +103,17 @@ class LibrarySettings @Inject constructor(
         context.librarySettingsDataStore.edit { it[KEY_MOBILE_STREAM_QUALITY] = quality.name }
     }
 
+    /**
+     * Whether dynamic playlists include the songs of reachable servers over mobile data as on Wi-Fi (decision E4,
+     * `music_additions.md`); default off: then only songs on the device (local or downloaded).
+     */
+    val smartPlaylistsOverMobileData: Flow<Boolean> =
+        context.librarySettingsDataStore.data.map { it[KEY_SMART_PLAYLISTS_MOBILE_DATA] ?: false }
+
+    suspend fun setSmartPlaylistsOverMobileData(enabled: Boolean) {
+        context.librarySettingsDataStore.edit { it[KEY_SMART_PLAYLISTS_MOBILE_DATA] = enabled }
+    }
+
     /** The chips chosen above the library's lists; kept across restarts like the sort orders (A3). */
     val libraryChips: Flow<LibraryChips> = context.librarySettingsDataStore.data.map { prefs ->
         LibraryChips(
@@ -133,6 +144,7 @@ class LibrarySettings @Inject constructor(
         private val KEY_ARTIST_SORT = stringPreferencesKey("artist_sort")
         private val KEY_SONG_SORT = stringPreferencesKey("song_sort")
         private val KEY_MOBILE_STREAM_QUALITY = stringPreferencesKey("mobile_stream_quality")
+        private val KEY_SMART_PLAYLISTS_MOBILE_DATA = booleanPreferencesKey("smart_playlists_mobile_data")
         private val KEY_CHIP_DECADES = stringSetPreferencesKey("chip_decades")
         private val KEY_CHIP_GENRES = stringSetPreferencesKey("chip_genres")
         private val KEY_CHIP_FAVORITES = stringSetPreferencesKey("chip_favorites")

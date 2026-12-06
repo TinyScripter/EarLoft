@@ -89,6 +89,7 @@ import javax.inject.Singleton
  *   on restore), favorites of songs without a server, listening history, the selection for the watch and the songs whose download
  *   the user removed (before each decision the music download automation applies what already fits, [applyWaiting]; otherwise it
  *   would download them again right after the sync brought them back).
+ * - **Smart playlists** ([MusicBackup.restoreSmartPlaylists]) at once and complete: their rules hold no local IDs.
  * - **Episode downloads** likewise, after progress: what was downloaded on the old device comes back, as long as it
  *   has not been played; nothing more – for a restored subscription the automation skips all other episodes after the
  *   first sync and only downloads episodes published afterwards. Before each decision it applies what already fits
@@ -676,7 +677,7 @@ class UserDataBackup @Inject constructor(
                 musicServers = adjusted.servers.keys.count { it !in musicIds },
                 audiobookServers = adjusted.spokenServers.keys.count { it !in spokenIds },
                 podcasts = adjusted.podcasts.keys.count { podcastDao.feed(it) == null } + trials,
-                playlists = music.missingPlaylists(adjusted.playlists.keys),
+                playlists = music.missingPlaylists(adjusted.playlists.keys) + music.missingSmartPlaylists(adjusted.smartPlaylists.keys),
             )
             restore(adjusted, mergeBookStats = true)
             val current = readUser()
@@ -795,8 +796,8 @@ class UserDataBackup @Inject constructor(
                     "${saved.progress.size} progress entries, ${saved.bookmarks.size} bookmarks, ${saved.playlists.size} playlists, ${saved.favorites.size} favorites, " +
                     "${saved.playEvents.size} listening history entries, ${saved.wearSelections.size} watch selections, " +
                     "${saved.episodeDownloads.size} episode downloads, ${saved.episodeStars.size} saved episodes, " +
-                    "${saved.wearBooks.size} episodes and books for the watch, ${saved.downloadExclusions.size} removed song downloads " +
-                    "(follow with their books and songs)",
+                    "${saved.wearBooks.size} episodes and books for the watch, ${saved.downloadExclusions.size} removed song downloads, " +
+                    "${saved.smartPlaylists.size} smart playlists (follow with their books and songs)",
             )
         }
         withContext(Dispatchers.IO) {
@@ -869,6 +870,7 @@ class UserDataBackup @Inject constructor(
                 statsDao.insertDaysIfAbsent(days)
             }
             music.restorePlaylists(saved.playlists.values)
+            music.restoreSmartPlaylists(saved.smartPlaylists.values)
         }
         rememberRestoredFeeds(newFeeds.map { it.feedId })
     }
@@ -1301,6 +1303,7 @@ class UserDataBackup @Inject constructor(
             episodeDownloads = if (downloads) podcastDao.keyedEpisodeDownloads() else emptyList(),
             collectionFavorites = musicData?.collectionFavorites.orEmpty(),
             downloadExclusions = musicData?.downloadExclusions.orEmpty(),
+            smartPlaylists = musicData?.smartPlaylists.orEmpty(),
             bookmarks = if (bookmarks) bookDao.keyedBookmarksToBackUp() else emptyList(),
             episodeStars = if (stars) podcastDao.keyedStarredEpisodes() else emptyList(),
             ardBooks = if (ards) bookDao.keyedBooksOf(ARD_BOOK_SERVER_ID) else emptyList(),
@@ -1332,6 +1335,7 @@ class UserDataBackup @Inject constructor(
             ardBooks = if (ards) fresh.ardBooks else base.ardBooks,
             wearBooks = if (wearBooks) fresh.wearBooks else base.wearBooks,
             downloadExclusions = if (musicData != null) fresh.downloadExclusions else base.downloadExclusions,
+            smartPlaylists = if (musicData != null) fresh.smartPlaylists else base.smartPlaylists,
         ) to playEventId
     }
 
@@ -1354,6 +1358,7 @@ class UserDataBackup @Inject constructor(
         const val FULL_READ_INTERVAL_MS = 30 * 60_000L
         val MUSIC_TABLES = arrayOf(
             "songs", "albums", "artists", "playlists", "playlist_entries", "play_events", "wear_selections", "download_exclusions",
+            "smart_playlists",
         )
         const val APPLY_INTERVAL_MS = 5_000L
 
@@ -1366,6 +1371,7 @@ class UserDataBackup @Inject constructor(
         val MIRRORED_TABLES = arrayOf(
             "sources", "spoken_servers", "podcast_feeds", "listening_stats", "listening_days", "book_progress", "bookmarks",
             "songs", "albums", "artists", "playlists", "playlist_entries", "play_events", "wear_selections", "download_exclusions", "book_tracks",
+            "smart_playlists",
             // Only for the saved episodes and the watch selections; then only their parts are read.
             "books", "wear_books",
         )

@@ -220,6 +220,19 @@ data class UserPlaylistEntryEntity(
     @Embedded(prefix = "song_") val song: UserSongKey,
 )
 
+/**
+ * A dynamic playlist (`smart_playlists` of the main database, since version 25). Its rules hold no local IDs, so it is restored
+ * at once, without waiting for songs.
+ */
+@Entity(tableName = "smart_playlists")
+data class UserSmartPlaylistEntity(
+    /** `smart_playlists.backupKey` of the main database. */
+    @PrimaryKey val playlistKey: String,
+    val name: String,
+    val specJson: String,
+    val updatedAt: Long,
+)
+
 /** Favorite of a song without a server source; server favorites come with the sync. */
 @Entity(tableName = "favorites", primaryKeys = ["song_albumArtist", "song_album", "song_disc", "song_track", "song_title", "song_year"])
 data class UserFavoriteEntity(

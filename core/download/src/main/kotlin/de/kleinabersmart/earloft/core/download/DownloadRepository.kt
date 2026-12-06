@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import de.kleinabersmart.earloft.core.data.repository.CoverFiles
 import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
 import de.kleinabersmart.earloft.core.data.repository.SourcePreference
+import de.kleinabersmart.earloft.core.data.smart.SmartPlaylistRepository
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.DownloadDao
 import de.kleinabersmart.earloft.core.database.dao.LibraryDao
@@ -15,6 +16,7 @@ import de.kleinabersmart.earloft.core.model.Album
 import de.kleinabersmart.earloft.core.model.AlbumDownloadSummary
 import de.kleinabersmart.earloft.core.model.AlbumOfflineStatus
 import de.kleinabersmart.earloft.core.model.DownloadOverview
+import de.kleinabersmart.earloft.core.model.DownloadPins
 import de.kleinabersmart.earloft.core.model.DownloadState
 import de.kleinabersmart.earloft.core.model.DownloadedAlbum
 import de.kleinabersmart.earloft.core.model.OfflineMark
@@ -44,6 +46,7 @@ class DownloadRepository @Inject constructor(
     private val downloadDao: DownloadDao,
     private val libraryDao: LibraryDao,
     private val playlistDao: PlaylistDao,
+    private val smartPlaylists: SmartPlaylistRepository,
     private val storage: DownloadStorage,
     private val scheduler: DownloadScheduler,
     private val coverFiles: CoverFiles,
@@ -73,6 +76,16 @@ class DownloadRepository @Inject constructor(
 
     suspend fun downloadPlaylist(playlistId: Long): Int =
         enqueue(playlistDao.getSongIds(playlistId), pinnedBy = "playlist:$playlistId")
+
+    /**
+     * Downloads the songs matching the smart playlist right now, all of them regardless of what can play at the moment (decision E6:
+     * a snapshot). Songs that drop out later stay until the download is removed; new matches only come with downloading again.
+     * Nothing for a random order ([de.kleinabersmart.earloft.core.model.SmartPlaylistSpec.canDownload]).
+     */
+    suspend fun downloadSmartPlaylist(smartPlaylistId: Long): Int {
+        val songIds = smartPlaylists.songIdsToDownload(smartPlaylistId) ?: return 0
+        return enqueue(songIds, pinnedBy = DownloadPins.smartPlaylist(smartPlaylistId))
+    }
 
     /**
      * Enqueues the best server source for each song. Songs with a local file or an existing
@@ -145,6 +158,22 @@ class DownloadRepository @Inject constructor(
         database.withTransaction {
             kept.filter { it.pinnedBy != wanted.getValue(it.songId) }
                 .groupBy { wanted.getValue(it.songId) }
+                .forEach { (pin, list) -> list.map { it.sourceUid }.chunked(SQLITE_MAX_VARIABLES).forEach { downloadDao.repin(it, pin) } }
+        }
+        remove(removed)
+    }
+
+    /**
+     * Removes what the smart playlist's download fetched, also songs that no longer match; songs that came with an album, a playlist
+     * or by hand stay (a download has one pin, the first request's or the strongest). As with [removePlaylist], nothing is excluded
+     * from the automations, and a song one of them wants goes back to it.
+     */
+    suspend fun removeSmartPlaylist(smartPlaylistId: Long) {
+        val downloads = downloadDao.getPinnedBy(DownloadPins.smartPlaylist(smartPlaylistId))
+        val wanted = automationsWanting(downloads.map { it.songId }.distinct())
+        val (kept, removed) = downloads.partition { it.songId in wanted }
+        database.withTransaction {
+            kept.groupBy { wanted.getValue(it.songId) }
                 .forEach { (pin, list) -> list.map { it.sourceUid }.chunked(SQLITE_MAX_VARIABLES).forEach { downloadDao.repin(it, pin) } }
         }
         remove(removed)
@@ -401,7 +430,7 @@ class DownloadRepository @Inject constructor(
     }
 
     private companion object {
-        const val PINNED_MANUAL = "manual"
+        const val PINNED_MANUAL = DownloadPins.MANUAL
         const val PINNED_FAVORITES = "favorites"
         const val PINNED_AUTO_ALBUMS = "auto-albums"
         const val PINNED_SERVER_PREFIX = "server:"

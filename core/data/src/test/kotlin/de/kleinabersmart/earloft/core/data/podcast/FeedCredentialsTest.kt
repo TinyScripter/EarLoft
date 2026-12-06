@@ -161,7 +161,7 @@ class FeedCredentialsTest {
         )
         val backup = UserDataBackup(
             context = context, database = db, userDao = user.userDataDao(), sourceDao = db.sourceDao(), bookDao = db.bookDao(),
-            podcastDao = db.podcastDao(), statsDao = db.statsDao(), music = MusicBackup(db.backupDao(), db.playlistDao(), db.syncDao()),
+            podcastDao = db.podcastDao(), statsDao = db.statsDao(), music = MusicBackup(db.backupDao(), db.playlistDao(), db.syncDao(), db.smartPlaylistDao()),
             restoreNotice = RestoreNotice(context, { error("not needed") }, { error("not needed") }),
             registry = { error("not needed") }, ardBooks = { error("not needed") }, scope = TestScope(), identity = DeviceIdentity(context),
         )

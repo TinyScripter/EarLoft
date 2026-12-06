@@ -276,6 +276,12 @@ data class MusicPlayRow(val songId: Long, val albumId: Long, val playedAt: Long,
 /** When a song was played last (smart shuffle). */
 data class SongLastPlayedRow(val songId: Long, val playedAt: Long)
 
+/** A song matching a smart playlist before shuffling (`SmartPlaylistQueryBuilder.candidates`). */
+data class SmartPlaylistCandidateRow(val songId: Long, val durationMs: Long)
+
+/** Songs and total duration of a smart playlist (`SmartPlaylistQueryBuilder.summary`). */
+data class SmartPlaylistSummaryRow(val songCount: Int, val durationMs: Long)
+
 /** The first counted play of an artist (year review). */
 data class ArtistFirstPlayRow(val artistId: Long, val firstPlayedAt: Long)
 

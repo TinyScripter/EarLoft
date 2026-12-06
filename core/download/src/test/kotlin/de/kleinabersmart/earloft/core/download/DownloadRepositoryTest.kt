@@ -4,6 +4,11 @@ import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.data.backup.MusicBackup
 import de.kleinabersmart.earloft.core.data.backup.UserDataSnapshot
 import de.kleinabersmart.earloft.core.data.repository.CoverFiles
+import de.kleinabersmart.earloft.core.data.smart.ServerReachability
+import de.kleinabersmart.earloft.core.data.smart.SmartPlaylistAvailability
+import de.kleinabersmart.earloft.core.data.smart.SmartPlaylistRepository
+import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
+import de.kleinabersmart.earloft.core.data.sync.SyncActivity
 import de.kleinabersmart.earloft.core.database.entity.AlbumArtistCrossRef
 import de.kleinabersmart.earloft.core.database.entity.ArtistEntity
 import de.kleinabersmart.earloft.core.database.entity.DownloadEntity
@@ -13,6 +18,9 @@ import de.kleinabersmart.earloft.core.database.entity.PlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntryEntity
 import de.kleinabersmart.earloft.core.model.DownloadState
 import de.kleinabersmart.earloft.core.model.OfflineMark
+import de.kleinabersmart.earloft.core.model.SmartPlaylistRule
+import de.kleinabersmart.earloft.core.model.SmartPlaylistSort
+import de.kleinabersmart.earloft.core.model.SmartPlaylistSpec
 import de.kleinabersmart.earloft.core.model.SongOfflineState
 import de.kleinabersmart.earloft.core.model.SourceType
 import kotlinx.coroutines.flow.first
@@ -55,11 +63,25 @@ class DownloadRepositoryTest {
         library.close()
     }
 
+    private fun smartPlaylistsFor(library: TestLibrary) = SmartPlaylistRepository(
+        database = library.db,
+        dao = library.db.smartPlaylistDao(),
+        downloadDao = library.db.downloadDao(),
+        availability = SmartPlaylistAvailability(
+            ApplicationProvider.getApplicationContext(),
+            LibrarySettings(ApplicationProvider.getApplicationContext()),
+            library.db.sourceDao(),
+            ServerReachability(),
+        ),
+        syncActivity = SyncActivity(),
+    )
+
     private fun repositoryFor(library: TestLibrary) = DownloadRepository(
         database = library.db,
         downloadDao = library.db.downloadDao(),
         libraryDao = library.db.libraryDao(),
         playlistDao = library.db.playlistDao(),
+        smartPlaylists = smartPlaylistsFor(library),
         storage = storage,
         scheduler = scheduler,
         coverFiles = CoverFiles(ApplicationProvider.getApplicationContext()),
@@ -202,6 +224,63 @@ class DownloadRepositoryTest {
     }
 
     @Test
+    fun `a smart playlist download is a snapshot, removing it takes only what it fetched`() = runTest {
+        val albumId = library.album("Takk")
+        val a = library.song(albumId, "A", "home" to "a")
+        val b = library.song(albumId, "B", "office" to "b")
+        val local = library.song(albumId, "C", "local" to "c")
+        val byHand = library.song(albumId, "D", "home" to "d")
+        listOf(a, b, local).forEach { library.db.syncDao().setSongFavorite(it, true, 1) }
+        val smartPlaylists = smartPlaylistsFor(library)
+        val id = smartPlaylists.create("Lieblinge", SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.Favorite(true))))
+        val pin = "smart-playlist:$id"
+
+        assertEquals(2, repository.downloadSmartPlaylist(id))
+        assertEquals(mapOf("home:a" to pin, "office:b" to pin), library.db.downloadDao().getAll().associate { it.sourceUid to it.pinnedBy })
+
+        // A song that no longer matches stays; one downloaded by hand keeps its own pin when it starts matching.
+        library.db.syncDao().setSongFavorite(a, false, 2)
+        repository.downloadSongs(listOf(byHand))
+        library.db.syncDao().setSongFavorite(byHand, true, 3)
+        assertEquals(0, repository.downloadSmartPlaylist(id))
+        assertEquals(pin, library.db.downloadDao().get("home:a")!!.pinnedBy)
+        assertEquals("manual", library.db.downloadDao().get("home:d")!!.pinnedBy)
+
+        repository.removeSmartPlaylist(id)
+        assertEquals(listOf("home:d"), library.db.downloadDao().getAll().map { it.sourceUid })
+        // Not excluded: downloading by hand or an automation may fetch them again.
+        assertTrue(library.db.downloadDao().getExcluded(listOf(a, b)).isEmpty())
+    }
+
+    @Test
+    fun `a smart playlist in random order is not downloaded`() = runTest {
+        val albumId = library.album("Takk")
+        library.db.syncDao().setSongFavorite(library.song(albumId, "A", "home" to "a"), true, 1)
+        val smartPlaylists = smartPlaylistsFor(library)
+        val id = smartPlaylists.create(
+            "Zufall",
+            SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.Favorite(true)), sort = SmartPlaylistSort.RANDOM),
+        )
+
+        assertEquals(0, repository.downloadSmartPlaylist(id))
+        assertTrue(library.db.downloadDao().getAll().isEmpty())
+    }
+
+    @Test
+    fun `deleting a smart playlist keeps its downloads as manual ones`() = runTest {
+        val albumId = library.album("Takk")
+        library.db.syncDao().setSongFavorite(library.song(albumId, "A", "home" to "a"), true, 1)
+        val smartPlaylists = smartPlaylistsFor(library)
+        val id = smartPlaylists.create("Lieblinge", SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.Favorite(true))))
+        repository.downloadSmartPlaylist(id)
+
+        smartPlaylists.delete(id)
+
+        assertEquals("manual", library.db.downloadDao().get("home:a")!!.pinnedBy)
+        assertEquals(null, smartPlaylists.get(id))
+    }
+
+    @Test
     fun `song statuses combine local songs and downloads`() = runTest {
         val albumId = library.album("Takk")
         val local = library.song(albumId, "A", "local" to "a", "home" to "a")
@@ -293,7 +372,7 @@ class DownloadRepositoryTest {
             val removedHere = newDevice.song(newAlbum, "A", "home" to "a")
             newDevice.db.syncDao().setSongFavorite(keptHere, true, 1)
             newDevice.db.syncDao().setSongFavorite(removedHere, true, 1)
-            val music = MusicBackup(newDevice.db.backupDao(), newDevice.db.playlistDao(), newDevice.db.syncDao())
+            val music = MusicBackup(newDevice.db.backupDao(), newDevice.db.playlistDao(), newDevice.db.syncDao(), newDevice.db.smartPlaylistDao())
             assertTrue(music.applyDownloadExclusions(saved.downloadExclusions.values).isEmpty())
 
             repositoryFor(newDevice).reconcileFavoriteDownloads(enabled = true)

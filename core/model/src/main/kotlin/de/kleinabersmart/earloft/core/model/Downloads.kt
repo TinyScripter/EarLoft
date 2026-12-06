@@ -1,5 +1,14 @@
 package de.kleinabersmart.earloft.core.model
 
+/** Values of `downloads.pinnedBy` that more than the download module needs. */
+object DownloadPins {
+    /** Requested by the user, held by no list or automation. */
+    const val MANUAL = "manual"
+
+    /** The snapshot of a smart playlist's songs (decision E6). */
+    fun smartPlaylist(id: Long): String = "smart-playlist:$id"
+}
+
 /** Whether and how a song is available without network. */
 enum class SongOfflineState {
     /** Exists as a local file – a download is unnecessary. */

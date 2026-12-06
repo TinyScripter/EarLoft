@@ -22,6 +22,7 @@ import de.kleinabersmart.earloft.core.database.entity.UserListeningDayEntity
 import de.kleinabersmart.earloft.core.database.entity.UserListeningStatEntity
 import de.kleinabersmart.earloft.core.database.entity.UserPodcastEntity
 import de.kleinabersmart.earloft.core.database.entity.UserServerEntity
+import de.kleinabersmart.earloft.core.database.entity.UserSmartPlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.UserSpokenServerEntity
 
 /** Reading and changing the backed-up user data in `user.db`. */
@@ -81,6 +82,9 @@ abstract class UserDataDao {
 
     @Query("SELECT * FROM download_exclusions")
     abstract suspend fun downloadExclusions(): List<UserDownloadExclusionEntity>
+
+    @Query("SELECT * FROM smart_playlists")
+    abstract suspend fun smartPlaylists(): List<UserSmartPlaylistEntity>
 
     @Upsert
     protected abstract suspend fun upsertServers(rows: List<UserServerEntity>)
@@ -198,6 +202,12 @@ abstract class UserDataDao {
     @Delete
     protected abstract suspend fun deleteDownloadExclusions(rows: List<UserDownloadExclusionEntity>)
 
+    @Upsert
+    protected abstract suspend fun upsertSmartPlaylists(rows: List<UserSmartPlaylistEntity>)
+
+    @Delete
+    protected abstract suspend fun deleteSmartPlaylists(rows: List<UserSmartPlaylistEntity>)
+
     /** Like [deleteProgressKeys] for the starred episodes. */
     @Query("DELETE FROM episode_stars WHERE serverId = :serverId AND remoteId IN (:remoteIds)")
     abstract suspend fun deleteEpisodeStarKeys(serverId: String, remoteIds: List<String>)
@@ -265,6 +275,8 @@ abstract class UserDataDao {
             if (wearBooks.deletes.isNotEmpty()) deleteWearBooks(wearBooks.deletes)
             if (downloadExclusions.upserts.isNotEmpty()) upsertDownloadExclusions(downloadExclusions.upserts)
             if (downloadExclusions.deletes.isNotEmpty()) deleteDownloadExclusions(downloadExclusions.deletes)
+            if (smartPlaylists.upserts.isNotEmpty()) upsertSmartPlaylists(smartPlaylists.upserts)
+            if (smartPlaylists.deletes.isNotEmpty()) deleteSmartPlaylists(smartPlaylists.deletes)
             val removedServers = podcasts.deletes.map { it.feedId } + spokenServers.deletes.map { it.serverId }
             removedServers.chunked(MAX_ARGS).forEach {
                 deleteProgressOf(it)
@@ -309,11 +321,12 @@ data class UserDataChanges(
     val ardBooks: RowChanges<UserArdBookEntity> = RowChanges(),
     val wearBooks: RowChanges<UserWearBookEntity> = RowChanges(),
     val downloadExclusions: RowChanges<UserDownloadExclusionEntity> = RowChanges(),
+    val smartPlaylists: RowChanges<UserSmartPlaylistEntity> = RowChanges(),
 ) {
     val isEmpty: Boolean
         get() = servers.isEmpty && spokenServers.isEmpty && podcasts.isEmpty && listeningStats.isEmpty && listeningDays.isEmpty &&
             progress.isEmpty && bookmarks.isEmpty && playlists.isEmpty && playlistEntries.isEmpty && favorites.isEmpty && collectionFavorites.isEmpty &&
             playEvents.isEmpty &&
             wearSelections.isEmpty && episodeDownloads.isEmpty && episodeStars.isEmpty && ardBooks.isEmpty && wearBooks.isEmpty &&
-            downloadExclusions.isEmpty
+            downloadExclusions.isEmpty && smartPlaylists.isEmpty
 }

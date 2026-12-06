@@ -239,6 +239,9 @@ interface DownloadDao {
     @Query("UPDATE downloads SET pinnedBy = :to WHERE pinnedBy = :from")
     suspend fun repinAll(from: String, to: String)
 
+    @Query("SELECT * FROM downloads WHERE pinnedBy = :pinnedBy")
+    suspend fun getPinnedBy(pinnedBy: String): List<DownloadEntity>
+
     /** Hands the downloads [sourceUids] to the rule [to], whoever had them before. */
     @Query("UPDATE downloads SET pinnedBy = :to WHERE sourceUid IN (:sourceUids)")
     suspend fun repin(sourceUids: List<String>, to: String)

@@ -19,6 +19,7 @@ import de.kleinabersmart.earloft.core.database.dao.MergeDao
 import de.kleinabersmart.earloft.core.database.dao.PlaybackDao
 import de.kleinabersmart.earloft.core.database.dao.PlaylistDao
 import de.kleinabersmart.earloft.core.database.dao.PodcastDao
+import de.kleinabersmart.earloft.core.database.dao.SmartPlaylistDao
 import de.kleinabersmart.earloft.core.database.dao.SourceDao
 import de.kleinabersmart.earloft.core.database.dao.StatsDao
 import de.kleinabersmart.earloft.core.database.dao.SyncDao
@@ -49,6 +50,7 @@ import de.kleinabersmart.earloft.core.database.entity.PodrollEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntryEntity
 import de.kleinabersmart.earloft.core.database.entity.QueueItemEntity
 import de.kleinabersmart.earloft.core.database.entity.ServerStatsCacheEntity
+import de.kleinabersmart.earloft.core.database.entity.SmartPlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.SongArtistCrossRef
 import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongFtsEntity
@@ -108,8 +110,9 @@ import java.io.File
         DownloadExclusionEntity::class,
         SyncRecordEntity::class,
         SyncCursorEntity::class,
+        SmartPlaylistEntity::class,
     ],
-    version = 55,
+    version = 56,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = EarLoftDatabase.AddSearchIndex::class),
@@ -166,6 +169,7 @@ import java.io.File
         AutoMigration(from = 52, to = 53),
         AutoMigration(from = 53, to = 54, spec = EarLoftDatabase.ReadPodroll::class),
         AutoMigration(from = 54, to = 55, spec = EarLoftDatabase.ResolvePodrollGuids::class),
+        AutoMigration(from = 55, to = 56),
     ],
 )
 abstract class EarLoftDatabase : RoomDatabase() {
@@ -184,6 +188,7 @@ abstract class EarLoftDatabase : RoomDatabase() {
     abstract fun absSessionDao(): AbsSessionDao
     abstract fun backupDao(): BackupDao
     abstract fun deviceSyncDao(): DeviceSyncDao
+    abstract fun smartPlaylistDao(): SmartPlaylistDao
 
     /** v1 → v2: FTS tables are added and populated from the existing data. */
     class AddSearchIndex : AutoMigrationSpec {

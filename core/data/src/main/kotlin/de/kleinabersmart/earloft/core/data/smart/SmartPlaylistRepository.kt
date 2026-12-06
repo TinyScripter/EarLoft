@@ -1,0 +1,181 @@
+package de.kleinabersmart.earloft.core.data.smart
+
+import android.util.Log
+import androidx.room.withTransaction
+import de.kleinabersmart.earloft.core.data.repository.toSong
+import de.kleinabersmart.earloft.core.data.sync.SyncActivity
+import de.kleinabersmart.earloft.core.database.EarLoftDatabase
+import de.kleinabersmart.earloft.core.database.dao.DownloadDao
+import de.kleinabersmart.earloft.core.database.dao.SmartPlaylistDao
+import de.kleinabersmart.earloft.core.database.dao.SmartPlaylistQueryBuilder
+import de.kleinabersmart.earloft.core.database.entity.SmartPlaylistEntity
+import de.kleinabersmart.earloft.core.database.model.SmartPlaylistCandidateRow
+import de.kleinabersmart.earloft.core.model.DownloadPins
+import de.kleinabersmart.earloft.core.model.SmartPlaylist
+import de.kleinabersmart.earloft.core.model.SmartPlaylistSort
+import de.kleinabersmart.earloft.core.model.SmartPlaylistSpec
+import de.kleinabersmart.earloft.core.model.SmartPlaylistSummary
+import de.kleinabersmart.earloft.core.model.Song
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.random.Random
+
+/**
+ * Dynamic playlists (`music_additions.md` 1): stored rules ([SmartPlaylistSpecJson]) and their songs right now. Only songs that can
+ * play at the moment ([SmartPlaylistAvailability], decision E4), except for downloading.
+ */
+@Singleton
+class SmartPlaylistRepository @Inject constructor(
+    private val database: EarLoftDatabase,
+    private val dao: SmartPlaylistDao,
+    private val downloadDao: DownloadDao,
+    private val availability: SmartPlaylistAvailability,
+    private val syncActivity: SyncActivity,
+) {
+    /** For tests: the time the rules count days back from. */
+    internal var clock: () -> Long = System::currentTimeMillis
+
+    fun observeAll(): Flow<List<SmartPlaylist>> = dao.observeAll().map { rows -> rows.map { it.toModel() } }
+
+    fun observe(id: Long): Flow<SmartPlaylist?> = dao.observe(id).map { it?.toModel() }
+
+    suspend fun get(id: Long): SmartPlaylist? = dao.get(id)?.toModel()
+
+    suspend fun getAll(): List<SmartPlaylist> = dao.getAll().map { it.toModel() }
+
+    /** @return its ID. The [spec] needs a rule or a limit (decision E5). */
+    suspend fun create(name: String, spec: SmartPlaylistSpec): Long {
+        require(spec.isComplete) { "A smart playlist needs a rule or a limit" }
+        val now = clock()
+        return dao.insert(
+            SmartPlaylistEntity(
+                name = name.trim().ifEmpty { error("A smart playlist needs a name") },
+                specJson = SmartPlaylistSpecJson.encode(spec),
+                updatedAt = now,
+                backupKey = UUID.randomUUID().toString(),
+            ),
+        )
+    }
+
+    /** @return `false` if it no longer exists. */
+    suspend fun update(id: Long, name: String, spec: SmartPlaylistSpec): Boolean {
+        require(spec.isComplete) { "A smart playlist needs a rule or a limit" }
+        val trimmed = name.trim().ifEmpty { error("A smart playlist needs a name") }
+        return dao.update(id, trimmed, SmartPlaylistSpecJson.encode(spec), clock()) > 0
+    }
+
+    suspend fun rename(id: Long, name: String): Boolean {
+        val current = get(id) ?: return false
+        return update(id, name, current.spec)
+    }
+
+    /**
+     * Deletes it; what its download fetched stays, as manual downloads (like deleting a playlist). Otherwise a later smart playlist
+     * with the same ID would take the pin over and remove them with its own download.
+     */
+    suspend fun delete(id: Long) {
+        database.withTransaction {
+            dao.delete(id)
+            downloadDao.repinAll(DownloadPins.smartPlaylist(id), DownloadPins.MANUAL)
+        }
+    }
+
+    /**
+     * The songs of [spec] while observed: again after every change of what they depend on (listening history only if the rules or
+     * the order use it, downloads only while restricted to what can play), at most every few seconds during a sync. [seed] keeps a
+     * random order stable while the screen is open.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun songs(spec: SmartPlaylistSpec, seed: Long): Flow<List<Song>> {
+        if (!spec.isComplete) return flowOf(emptyList())
+        return availability.reachableSources().flatMapLatest { reachable ->
+            val tables = SmartPlaylistDao.tablesOf(spec.usesHistory, restricted = reachable != null)
+            syncActivity.throttle(database.invalidationTracker.createFlow(*tables).conflate()).map { load(spec, seed, reachable) }
+        }.distinctUntilChanged().flowOn(Dispatchers.IO)
+    }
+
+    /** The songs of the smart playlist right now, for playing (Android Auto, voice); a random order with a new [seed] each time. */
+    suspend fun songsNow(id: Long, seed: Long = Random.nextLong()): List<Song> {
+        val spec = get(id)?.spec?.takeIf { it.isComplete } ?: return emptyList()
+        return withContext(Dispatchers.IO) { load(spec, seed, availability.current()) }
+    }
+
+    /** Number and duration of the songs of [spec] right now (editor preview, list of playlists). */
+    suspend fun summary(spec: SmartPlaylistSpec, seed: Long = 0): SmartPlaylistSummary = withContext(Dispatchers.IO) {
+        if (!spec.isComplete) return@withContext SmartPlaylistSummary(0, 0)
+        val reachable = availability.current()
+        val now = clock()
+        if (spec.sort == SmartPlaylistSort.RANDOM && spec.limit != null) {
+            val chosen = shuffled(dao.candidates(SmartPlaylistQueryBuilder.candidates(spec, now, reachable)), seed, spec.limit)
+            SmartPlaylistSummary(chosen.size, chosen.sumOf { it.durationMs })
+        } else {
+            dao.summary(SmartPlaylistQueryBuilder.summary(spec, now, reachable)).let { SmartPlaylistSummary(it.songCount, it.durationMs) }
+        }
+    }
+
+    /**
+     * The songs a download of the smart playlist fetches: all current matches, also those that can't play right now (they are what
+     * the download is for). `null` for a random order (decision E6) or if it doesn't exist.
+     */
+    suspend fun songIdsToDownload(id: Long): List<Long>? {
+        val spec = get(id)?.spec?.takeIf { it.isComplete && it.canDownload } ?: return null
+        return withContext(Dispatchers.IO) { dao.candidates(SmartPlaylistQueryBuilder.candidates(spec, clock())).map { it.songId } }
+    }
+
+    /** One query; a random order: the IDs, shuffled, then the rows of the chosen ones. */
+    private suspend fun load(spec: SmartPlaylistSpec, seed: Long, reachable: Set<String>?): List<Song> {
+        val now = clock()
+        if (spec.sort != SmartPlaylistSort.RANDOM) {
+            return dao.songs(SmartPlaylistQueryBuilder.songs(spec, now, reachable)).map { it.toSong() }
+        }
+        val chosen = shuffled(dao.candidates(SmartPlaylistQueryBuilder.candidates(spec, now, reachable)), seed, spec.limit).map { it.songId }
+        val rows = chosen.chunked(MAX_ARGS).flatMap { dao.songRows(it) }.associateBy { it.songId }
+        return chosen.mapNotNull { rows[it]?.toSong() }
+    }
+
+    private fun SmartPlaylistEntity.toModel() = SmartPlaylist(
+        id = smartPlaylistId,
+        name = name,
+        spec = SmartPlaylistSpecJson.decode(specJson) ?: run {
+            // Shows no songs (incomplete) instead of the whole library.
+            Log.w(TAG, "Smart playlist $smartPlaylistId has unreadable rules")
+            SmartPlaylistSpec()
+        },
+        updatedAt = updatedAt,
+    )
+
+    private companion object {
+        const val TAG = "SmartPlaylists"
+        /** IDs per query of the rows; below SQLite's 999 arguments of older Android versions. */
+        const val MAX_ARGS = 900
+    }
+}
+
+/**
+ * [candidates] in a random order given by [seed], then the first [limit]. Each song gets a fixed rank from its ID and the seed, so
+ * while a list is open a song that starts or stops matching (a new favorite, a play) only appears or disappears at its place: the
+ * others keep their order.
+ */
+internal fun shuffled(candidates: List<SmartPlaylistCandidateRow>, seed: Long, limit: Int?): List<SmartPlaylistCandidateRow> {
+    val order = candidates.sortedBy { mix(it.songId xor seed) }
+    return if (limit == null) order else order.take(limit)
+}
+
+/** SplitMix64's finalizer: spreads neighboring IDs over the whole range. */
+private fun mix(value: Long): Long {
+    var z = value + -0x61c8864680b583ebL
+    z = (z xor (z ushr 30)) * -0x40a7b892e31b1a47L
+    z = (z xor (z ushr 27)) * -0x6b2fb644ecceee15L
+    return z xor (z ushr 31)
+}

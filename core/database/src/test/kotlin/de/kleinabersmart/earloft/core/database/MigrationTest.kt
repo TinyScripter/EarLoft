@@ -425,6 +425,7 @@ class MigrationTest {
                 assertTrue(database.downloadDao().getExcluded(listOf(1L)).isEmpty())
                 assertTrue(database.podcastDao().feed("f")!!.keepUpdated)
                 assertEquals(30_000L, database.bookDao().progress(7)!!.positionMs)
+                assertTrue(database.smartPlaylistDao().getAll().isEmpty())
             }
             // Room opens it only at its own version, through every migration since 46.
             database.openHelper.readableDatabase.let { db ->
@@ -688,6 +689,33 @@ class MigrationTest {
                 // Found entries are looked up again for the feed's own id; one that was not found waits for its own retry.
                 assertEquals(listOf(Triple(0, 0L, "A"), Triple(1, 0L, "B"), Triple(2, 5L, null)), rows)
             }
+        }
+    }
+
+    @Test
+    fun `v55 to v56 keeps playlists and adds empty smart playlists with a unique backup key`() {
+        helper.createDatabase(DB_NAME, 55).use { db ->
+            db.execSQL("INSERT INTO playlists (playlistId, name, updatedAt, backupKey, unknownSongs) VALUES (1, 'Laufen', 5, 'k1', 0)")
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 56, true).use { db ->
+            db.query("SELECT name, backupKey FROM playlists WHERE playlistId = 1").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Laufen", cursor.getString(0))
+                assertEquals("k1", cursor.getString(1))
+            }
+            db.query("SELECT COUNT(*) FROM smart_playlists").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+            }
+            db.execSQL("INSERT INTO smart_playlists (name, specJson, updatedAt, backupKey) VALUES ('Neu', '{}', 7, 's1')")
+            db.query("SELECT smartPlaylistId, specJson FROM smart_playlists WHERE backupKey = 's1'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(1, cursor.getInt(0))
+                assertEquals("{}", cursor.getString(1))
+            }
+            val duplicate = runCatching { db.execSQL("INSERT INTO smart_playlists (name, specJson, updatedAt, backupKey) VALUES ('Zwei', '{}', 8, 's1')") }
+            assertTrue(duplicate.isFailure)
         }
     }
 
@@ -1097,6 +1125,7 @@ class UserMigrationTest {
                 assertEquals(listOf(9L), dao.episodeStars().map { it.starredAt })
                 assertTrue(dao.wearBooks().isEmpty())
                 assertTrue(dao.downloadExclusions().isEmpty())
+                assertTrue(dao.smartPlaylists().isEmpty())
             }
             assertEquals(UserDatabase.VERSION, database.openHelper.readableDatabase.version)
         } finally {
@@ -1192,6 +1221,31 @@ class UserMigrationTest {
             db.query("SELECT excludedAt FROM download_exclusions WHERE song_title = 'kaffee'").use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertEquals(7, cursor.getInt(0))
+            }
+        }
+    }
+
+    @Test
+    fun `v24 to v25 keeps playlists and adds empty smart playlists`() {
+        helper.createDatabase(DB_NAME, 24).use { db ->
+            db.execSQL("INSERT INTO playlists (playlistKey, name, updatedAt) VALUES ('k1', 'Laufen', 5)")
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 25, true).use { db ->
+            db.query("SELECT name, updatedAt FROM playlists WHERE playlistKey = 'k1'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Laufen", cursor.getString(0))
+                assertEquals(5, cursor.getInt(1))
+            }
+            db.query("SELECT COUNT(*) FROM smart_playlists").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+            }
+            db.execSQL("INSERT INTO smart_playlists (playlistKey, name, specJson, updatedAt) VALUES ('s1', 'Neu', '{}', 7)")
+            db.query("SELECT name, specJson FROM smart_playlists WHERE playlistKey = 's1'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Neu", cursor.getString(0))
+                assertEquals("{}", cursor.getString(1))
             }
         }
     }

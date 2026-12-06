@@ -19,6 +19,10 @@ dependencies {
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.robolectric)
     testImplementation(libs.kotlinx.coroutines.test)
+
+    // Query times on the device's SQLite (smart playlists against a library of Spike S3's size).
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.test.runner)
 }
 
 // New schemas are created in the same run; only afterwards may the test assets be assembled.

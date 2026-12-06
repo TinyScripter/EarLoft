@@ -31,6 +31,7 @@ import de.kleinabersmart.earloft.core.database.entity.DownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
+import de.kleinabersmart.earloft.core.database.entity.SmartPlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
@@ -118,7 +119,7 @@ class FullBackupTest {
             bookDao = main.bookDao(),
             podcastDao = main.podcastDao(),
             statsDao = main.statsDao(),
-            music = MusicBackup(main.backupDao(), main.playlistDao(), main.syncDao()),
+            music = MusicBackup(main.backupDao(), main.playlistDao(), main.syncDao(), main.smartPlaylistDao()),
             restoreNotice = notice,
             registry = { registry },
             ardBooks = { error("not needed") },
@@ -448,6 +449,24 @@ class FullBackupTest {
         assertEquals(listOf(song), new.main.downloadDao().getExcluded(listOf(song)))
         assertEquals(listOf(42L), new.main.backupDao().downloadExclusions().map { it.excludedAt })
         assertEquals(listOf("mehr als sie erlaubt"), new.user.userDataDao().downloadExclusions().map { it.song.title })
+    }
+
+    @Test
+    fun `a smart playlist travels in the file, counts as restored and is not created twice`() = runTest {
+        val old = Device(backgroundScope)
+        val spec = """{"version":1,"match":"ANY","sort":"TITLE","rules":[{"type":"favorite","value":true}]}"""
+        old.main.smartPlaylistDao().insert(SmartPlaylistEntity(name = "Lieblinge", specJson = spec, updatedAt = 3, backupKey = "k1"))
+        val file = ByteArrayOutputStream().also { old.backup.export(it) }.toByteArray()
+
+        val new = Device(backgroundScope)
+        val first = new.backup.import(ByteArrayInputStream(file))
+        val second = new.backup.import(ByteArrayInputStream(file))
+
+        assertEquals(1, first.added.playlists)
+        assertEquals(0, second.added.playlists)
+        val restored = new.main.smartPlaylistDao().getAll().single()
+        assertEquals(listOf("Lieblinge", spec, "k1"), listOf(restored.name, restored.specJson, restored.backupKey))
+        assertEquals(listOf("k1"), new.user.userDataDao().smartPlaylists().map { it.playlistKey })
     }
 
     @Test

@@ -39,7 +39,9 @@ import de.kleinabersmart.earloft.core.database.entity.UserPlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.UserPlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.UserPlaylistEntryEntity
 import de.kleinabersmart.earloft.core.database.entity.UserPodcastEntity
+import de.kleinabersmart.earloft.core.database.entity.SmartPlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.UserServerEntity
+import de.kleinabersmart.earloft.core.database.entity.UserSmartPlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.UserSongKey
 import de.kleinabersmart.earloft.core.database.entity.UserSpokenServerEntity
 import de.kleinabersmart.earloft.core.database.entity.UserWearBookEntity
@@ -72,13 +74,15 @@ data class UserDataSnapshot(
     val wearBooks: Map<BookKey, UserWearBookEntity> = emptyMap(),
     /** Songs whose download the user removed: the automations leave them alone. */
     val downloadExclusions: Map<UserSongKey, UserDownloadExclusionEntity> = emptyMap(),
+    /** Dynamic playlists by their backup key. */
+    val smartPlaylists: Map<String, UserSmartPlaylistEntity> = emptyMap(),
 ) {
     val isEmpty: Boolean
         get() = servers.isEmpty() && spokenServers.isEmpty() && podcasts.isEmpty() && listeningStats.isEmpty() &&
             listeningDays.isEmpty() && progress.isEmpty() && playlists.isEmpty() && favorites.isEmpty() &&
             playEvents.isEmpty() && wearSelections.isEmpty() && episodeDownloads.isEmpty() && collectionFavorites.isEmpty() &&
             bookmarks.isEmpty() && episodeStars.isEmpty() && ardBooks.isEmpty() && wearBooks.isEmpty() &&
-            downloadExclusions.isEmpty()
+            downloadExclusions.isEmpty() && smartPlaylists.isEmpty()
 
     /**
      * Whether there is any server, subscription or statistics entry. Removing the last server keeps the statistics, so a main
@@ -138,6 +142,7 @@ data class UserDataSnapshot(
             ardBooks = other.ardBooks + ardBooks,
             wearBooks = other.wearBooks + wearBooks,
             downloadExclusions = other.downloadExclusions + downloadExclusions,
+            smartPlaylists = other.smartPlaylists + smartPlaylists,
         )
     }
 
@@ -161,6 +166,7 @@ data class UserDataSnapshot(
         ardBooks = rowChanges(previous.ardBooks, ardBooks),
         wearBooks = rowChanges(previous.wearBooks, wearBooks),
         downloadExclusions = rowChanges(previous.downloadExclusions, downloadExclusions),
+        smartPlaylists = rowChanges(previous.smartPlaylists, smartPlaylists),
     )
 
     companion object {
@@ -184,6 +190,7 @@ data class UserDataSnapshot(
             ardBooks: List<UserArdBookEntity> = emptyList(),
             wearBooks: List<UserWearBookEntity> = emptyList(),
             downloadExclusions: List<UserDownloadExclusionEntity> = emptyList(),
+            smartPlaylists: List<UserSmartPlaylistEntity> = emptyList(),
         ) = UserDataSnapshot(
             servers = servers.associateBy { it.sourceId },
             spokenServers = spokenServers.associateBy { it.serverId },
@@ -203,6 +210,7 @@ data class UserDataSnapshot(
             ardBooks = ardBooks.associateBy { it.remoteId },
             wearBooks = wearBooks.associateBy { BookKey(it.serverId, it.remoteId) },
             downloadExclusions = downloadExclusions.associateBy { it.song },
+            smartPlaylists = smartPlaylists.associateBy { it.playlistKey },
         )
 
         /**
@@ -214,8 +222,8 @@ data class UserDataSnapshot(
          * downloads of episodes of backed-up subscriptions, saved episodes, the books from ARD Sounds in the library along with their parts
          * ([ardParts], per book) and the episodes and books selected for the watch ([wearBooks]; only those of a backed-up subscription or
          * Audiobookshelf server, from the device or from ARD Sounds: one of a trial subscription would never find its episode again and
-         * would hold the watch after a restore), and the songs whose download the user removed ([downloadExclusions]; all of them, the
-         * server doesn't know about it).
+         * would hold the watch after a restore), the songs whose download the user removed ([downloadExclusions]; all of them, the
+         * server doesn't know about it), and the smart playlists ([smartPlaylists], only on this device).
          */
         fun ofMain(
             sources: List<SourceEntity>,
@@ -237,6 +245,7 @@ data class UserDataSnapshot(
             ardParts: List<KeyedBookPart> = emptyList(),
             wearBooks: List<KeyedWearBook> = emptyList(),
             downloadExclusions: List<KeyedDownloadExclusion> = emptyList(),
+            smartPlaylists: List<SmartPlaylistEntity> = emptyList(),
         ) = ofUser(
             servers = sources.filter { it.type.isServer }.map { it.toUser() },
             spokenServers = spokenServers.map { it.toUser() },
@@ -279,6 +288,7 @@ data class UserDataSnapshot(
             wearSelections = wearSelections,
             collectionFavorites = collectionFavorites.map { UserCollectionFavoriteEntity(it.kind, it.artist, it.title, it.changedAt, it.year) },
             downloadExclusions = downloadExclusions.map { UserDownloadExclusionEntity(it.song.key, it.excludedAt) },
+            smartPlaylists = smartPlaylists.map { UserSmartPlaylistEntity(it.backupKey, it.name, it.specJson, it.updatedAt) },
         )
     }
 }
@@ -330,6 +340,7 @@ suspend fun UserDataDao.snapshot() = UserDataSnapshot.ofUser(
     ardBooks = ardBooks(),
     wearBooks = wearBooks(),
     downloadExclusions = downloadExclusions(),
+    smartPlaylists = smartPlaylists(),
 )
 
 /** [mine] where it is at least as new as [other], otherwise [other]. */

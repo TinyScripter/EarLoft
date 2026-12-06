@@ -163,7 +163,7 @@ abstract class BackupDao {
             "(SELECT COUNT(*) FROM books WHERE serverId = '$ARD_BOOK_SERVER_ID') AS ardBooks, " +
             "(SELECT COUNT(*) FROM book_tracks t JOIN books b ON b.bookId = t.bookId WHERE b.kind = 'EPISODE' AND t.trackIndex = 0 " +
             "AND t.downloadState NOT IN ('NONE', 'REMOVED')) AS episodeDownloads, (SELECT COUNT(*) FROM wear_books) AS wearBooks, " +
-            "(SELECT COUNT(*) FROM download_exclusions) AS downloadExclusions",
+            "(SELECT COUNT(*) FROM download_exclusions) AS downloadExclusions, (SELECT COUNT(*) FROM smart_playlists) AS smartPlaylists",
     )
     abstract suspend fun rowCounts(): BackupRowCounts
 }
@@ -188,6 +188,7 @@ data class BackupRowCounts(
     val episodeDownloads: Int,
     val wearBooks: Int,
     val downloadExclusions: Int,
+    val smartPlaylists: Int,
 ) {
     /** Whether any kind has fewer rows than in [before]. */
     fun shrankSince(before: BackupRowCounts): Boolean =
@@ -196,7 +197,7 @@ data class BackupRowCounts(
             playlists < before.playlists || playlistEntries < before.playlistEntries || playEvents < before.playEvents ||
             wearSelections < before.wearSelections || listeningStats < before.listeningStats || listeningDays < before.listeningDays ||
             starredEpisodes < before.starredEpisodes || ardBooks < before.ardBooks || episodeDownloads < before.episodeDownloads ||
-            wearBooks < before.wearBooks || downloadExclusions < before.downloadExclusions
+            wearBooks < before.wearBooks || downloadExclusions < before.downloadExclusions || smartPlaylists < before.smartPlaylists
 }
 
 /**
