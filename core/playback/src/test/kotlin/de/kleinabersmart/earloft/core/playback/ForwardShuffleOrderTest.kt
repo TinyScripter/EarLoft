@@ -9,7 +9,11 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.test.core.app.ApplicationProvider
 import org.junit.After
+import de.kleinabersmart.earloft.core.model.Song
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -104,6 +108,33 @@ class ForwardShuffleOrderTest {
         assertEquals(1 + 5 + 2 + 10, order.size)
         // "Add to queue" comes after everything still to play, shuffled among itself.
         assertEquals((200..209).map { "song$it" }.toSet(), order.takeLast(10).toSet())
+    }
+
+    @Test
+    fun `with shuffle the endless mix is added behind the last title of the playback order and all of it plays`() {
+        val mix = (100L..103L).map { Song(it, "Song $it", "Artist", albumId = 1, albumTitle = "Album", durationMs = 1000, discNumber = 1, trackNumber = 1, isFavorite = false) }
+        EndlessMix(player, isEnabled = { true }, mix = { mix }, factory = null, scope = CoroutineScope(Dispatchers.Unconfined))
+            .also(player::addListener)
+        player.shuffleModeEnabled = true
+        var lastInTheMiddle = 0
+        // Every start: the last title of the playback order sits anywhere in the list, mostly not at its end.
+        repeat(12) { start ->
+            player.setMediaItems((0L until 12L).map { Song(it, "Song $it", "Artist", albumId = 1, albumTitle = "Album", durationMs = 1000, discNumber = 1, trackNumber = 1, isFavorite = false).toMediaItem() }, start, 0)
+            idle()
+            repeat(11) { player.seekToNextMediaItem() }
+            idle()
+            val last = player.currentMediaItem?.mediaId
+            if (player.currentMediaItemIndex != 11) lastInTheMiddle++
+
+            val order = playOrder()
+
+            assertEquals(16, player.mediaItemCount)
+            assertEquals(last, order.first())
+            assertEquals((100L..103L).map(MediaIds::song).toSet(), order.drop(1).toSet())
+            assertEquals(5, order.size)
+        }
+        // The usual case was covered: the last title of the playback order was not the last of the list, the mix went in shuffled.
+        assertTrue("last title in the middle $lastInTheMiddle times", lastInTheMiddle > 0)
     }
 
     @Test

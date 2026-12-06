@@ -445,7 +445,10 @@
     <string name="favorites_artists_empty">Aún no hay artistas favoritos. Toca el corazón de un artista o usa el menú del artista.</string>
     <string name="library_filter_empty">Nada coincide con esta selección.</string>
     <string name="settings_endless_mix">Seguir sonando</string>
-    <string name="settings_endless_mix_summary">Cuando empieza la última canción de la cola, se añade un mix de canciones similares. No funciona con aleatorio ni repetir.</string>
+    <string name="settings_endless_mix_summary">Cuando empieza la última canción de la cola, se añade un mix de canciones similares. No funciona con repetir.</string>
+    <string name="queue_endless_mix_summary">Al final siguen canciones similares</string>
+    <string name="queue_endless_mix_paused">En pausa mientras repetir está activado</string>
+    <string name="queue_endless_mix_footer">Cuando todo haya sonado, seguirán canciones similares de tu biblioteca.</string>
     <string name="settings_scrobble">Informar de reproducciones al servidor</string>
     <string name="settings_scrobble_summary">El servidor cuenta las pistas que escuchas (y posiblemente Last.fm o ListenBrainz).</string>
 

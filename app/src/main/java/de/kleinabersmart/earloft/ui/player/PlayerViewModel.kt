@@ -12,6 +12,7 @@ import de.kleinabersmart.earloft.core.data.repository.LyricsRepository
 import de.kleinabersmart.earloft.core.data.repository.LyricsSettings
 import de.kleinabersmart.earloft.core.data.repository.SongLyrics
 import de.kleinabersmart.earloft.core.model.Lyrics
+import de.kleinabersmart.earloft.core.playback.EndlessMixSettings
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.SavedMusicQueue
@@ -45,6 +46,7 @@ class PlayerViewModel @Inject constructor(
     private val albumColorRepository: AlbumColorRepository,
     private val miniPlayerVisibility: MiniPlayerVisibility,
     private val libraryRepository: LibraryRepository,
+    private val endlessMixSettings: EndlessMixSettings,
 ) : ViewModel() {
 
     /** Where "go to artist" leads from [entry]. */
@@ -54,6 +56,14 @@ class PlayerViewModel @Inject constructor(
     suspend fun artistsOfSong(songId: Long, albumId: Long?): List<Artist> = libraryRepository.artistsOfSong(songId, albumId)
 
     val state: StateFlow<PlayerState> = playbackConnection.state
+
+    /** "Keep playing" (the same setting as in Music → Playback), switchable in the music queue. */
+    val endlessMix: StateFlow<Boolean> = endlessMixSettings.enabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setEndlessMix(enabled: Boolean) {
+        viewModelScope.launch { endlessMixSettings.setEnabled(enabled) }
+    }
 
     /**
      * Length of the songs still to come after the current one, in the player's order (also shuffled), for the queue's title

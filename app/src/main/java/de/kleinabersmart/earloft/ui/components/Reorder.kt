@@ -51,7 +51,14 @@ fun Modifier.reorderActions(index: Int, count: Int, onMove: (from: Int, to: Int)
 }
 
 /**
- * Reordering via drag handle in a LazyColumn that consists only of the sortable rows (list position = row position).
+ * Content type of an item that is not a sortable row, after all of them (a note at the end of the list): rows never swap with it,
+ * so the list positions of the rows stay their row positions.
+ */
+data object FixedListFooter
+
+/**
+ * Reordering via drag handle in a LazyColumn that consists of the sortable rows (list position = row position), optionally
+ * followed by items of the content type [FixedListFooter].
  * The dragged row follows the finger, the others glide to their new place; after release the dragged
  * row slides into its gap. When it reaches the top or bottom edge, the list scrolls along, the closer to the edge, the faster.
  */
@@ -108,7 +115,7 @@ class ReorderState internal constructor(
         if (visible.none { it.key == key }) return
         val to = if (dragOffset > 0) from + 1 else from - 1
         // Only swap with a visible neighbor; otherwise the dragged row would slide out of view and disappear.
-        val neighbour = visible.firstOrNull { it.index == to } ?: return
+        val neighbour = visible.firstOrNull { it.index == to && it.contentType != FixedListFooter } ?: return
         if (abs(dragOffset) <= neighbour.size / 2f) return
         // The list anchors its position to the key of the topmost visible row. If exactly that row moves, the list would
         // scroll after it and the dragged row would jump out of view; hence anchor to the position here.

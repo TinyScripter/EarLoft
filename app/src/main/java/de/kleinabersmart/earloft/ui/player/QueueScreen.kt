@@ -11,6 +11,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
+import androidx.compose.ui.semantics.Role
+import androidx.media3.common.Player
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,6 +59,7 @@ import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.QueueEntry
 import de.kleinabersmart.earloft.ui.components.AlbumArt
 import de.kleinabersmart.earloft.ui.components.EmptyHint
+import de.kleinabersmart.earloft.ui.components.FixedListFooter
 import de.kleinabersmart.earloft.ui.components.LazyListFastScroller
 import de.kleinabersmart.earloft.ui.components.QueueMoreMenu
 import de.kleinabersmart.earloft.ui.components.QueueTitle
@@ -73,6 +78,7 @@ fun QueueScreen(
     viewModel: PlayerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val endlessMix by viewModel.endlessMix.collectAsStateWithLifecycle()
     val laterMs by viewModel.queueLaterMs.collectAsStateWithLifecycle()
     // Counts down while playing (review H29); only the formatted text below recomposes the title.
     val position by rememberPlaybackPosition(state.isPlaying, viewModel.positionJumps, state.current) { viewModel.currentPositionMs }
@@ -91,6 +97,8 @@ fun QueueScreen(
         onRemove = viewModel::removeQueueItem,
         onMove = viewModel::moveQueueItem,
         onClear = viewModel::clearQueue,
+        endlessMix = endlessMix,
+        onEndlessMixChange = viewModel::setEndlessMix,
         modifier = modifier,
     )
 }
@@ -105,6 +113,8 @@ private fun QueueContent(
     onRemove: (Int) -> Unit,
     onMove: (from: Int, to: Int) -> Unit,
     onClear: () -> Unit,
+    endlessMix: Boolean,
+    onEndlessMixChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var saving by remember { mutableStateOf(false) }
@@ -137,6 +147,8 @@ private fun QueueContent(
             onItemClick = onItemClick,
             onRemove = onRemove,
             onMove = onMove,
+            endlessMix = endlessMix,
+            onEndlessMixChange = onEndlessMixChange,
             modifier = Modifier.navigationBarsPadding(),
         )
     }
@@ -152,20 +164,56 @@ internal fun SaveQueueDialog(onDismiss: () -> Unit, viewModel: PlayerViewModel =
     songIds?.let { AddToPlaylistDialog(songIds = it, onDismiss = onDismiss) }
 }
 
-/** The queue with drag handles; also to the right of playback on wide windows. */
+/**
+ * The queue with drag handles; also to the right of playback on wide windows. Above it the switch for "Keep playing" (the same
+ * setting as in Music → Playback), below the last title a note while it is on and can work (not with repeat).
+ */
 @Composable
 fun QueueList(
     state: PlayerState,
     onItemClick: (Int) -> Unit,
     onRemove: (Int) -> Unit,
     onMove: (from: Int, to: Int) -> Unit,
+    endlessMix: Boolean,
+    onEndlessMixChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (state.queue.isEmpty()) {
+        Box(modifier) { EmptyHint(stringResource(R.string.player_nothing_playing)) }
+        return
+    }
+    Column(modifier) {
+        EndlessMixRow(enabled = endlessMix, repeatMode = state.repeatMode, onChange = onEndlessMixChange)
+        HorizontalDivider()
+        QueueRows(state, onItemClick, onRemove, onMove, showEndlessMixNote = endlessMix && state.repeatMode == Player.REPEAT_MODE_OFF, Modifier.weight(1f))
+    }
+}
+
+/** "Keep playing" as a switch row; the whole row toggles it. With repeat there is no end, so it is paused. */
+@Composable
+private fun EndlessMixRow(enabled: Boolean, repeatMode: Int, onChange: (Boolean) -> Unit) {
+    val paused = enabled && repeatMode != Player.REPEAT_MODE_OFF
+    ListItem(
+        headlineContent = { Text(stringResource(R.string.settings_endless_mix), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        supportingContent = {
+            Text(stringResource(if (paused) R.string.queue_endless_mix_paused else R.string.queue_endless_mix_summary))
+        },
+        leadingContent = { Icon(painterResource(DesignR.drawable.ic_auto_awesome), contentDescription = null) },
+        trailingContent = { Switch(checked = enabled, onCheckedChange = null) },
+        modifier = Modifier.toggleable(value = enabled, role = Role.Switch, onValueChange = onChange),
+    )
+}
+
+@Composable
+private fun QueueRows(
+    state: PlayerState,
+    onItemClick: (Int) -> Unit,
+    onRemove: (Int) -> Unit,
+    onMove: (from: Int, to: Int) -> Unit,
+    showEndlessMixNote: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier) {
-        if (state.queue.isEmpty()) {
-            EmptyHint(stringResource(R.string.player_nothing_playing))
-            return@Box
-        }
         val listState = rememberLazyListState(initialFirstVisibleItemIndex = state.currentIndex.coerceAtLeast(0))
 
         // Entries can occur twice, so each row gets its own ID as key.
@@ -254,6 +302,17 @@ fun QueueList(
                     )
                 }
             }
+            if (showEndlessMixNote) {
+                // With shuffle the list keeps its own order, so the note speaks of "everything", not of the title above it.
+                item(key = "endless-mix-note", contentType = FixedListFooter) {
+                    Text(
+                        stringResource(R.string.queue_endless_mix_footer),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    )
+                }
+            }
         }
         // Without a label: the order is the playback order. The drag handles for reordering are on the left.
         LazyListFastScroller(listState)
@@ -334,6 +393,8 @@ private fun QueueContentPreview() {
             onRemove = {},
             onMove = { _, _ -> },
             onClear = {},
+            endlessMix = true,
+            onEndlessMixChange = {},
         )
     }
 }

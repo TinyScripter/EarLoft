@@ -31,8 +31,11 @@ class EndlessMixSettings @Inject constructor(@param:ApplicationContext private v
 
 /**
  * Appends a mix as soon as the last song of the queue plays ([isEnabled]); the seed is this song, songs that are
- * already in the queue are dropped. Only for music, without repeat (there is no end there) and without shuffle:
- * Media3 would spread the new titles over the whole shuffled order, including before the current one, and they would never play.
+ * already in the queue are dropped. Only for music and without repeat (there is no end there).
+ *
+ * With shuffle "last" means last in the playback order. The mix is added at the end of the list; [ForwardShuffleOrder] puts
+ * added titles behind the current one when it is the last in its order, so all of them still play (shuffled among themselves,
+ * unless the current song is also the last of the list).
  *
  * Also runs while casting: if titles are still in the reserve there ([SessionPlayerFactory.hasPendingItems]), the end is not
  * reached yet; whatever the receiver can't play or what exceeds one message is handled by the factory as when
@@ -111,7 +114,7 @@ internal class EndlessMix(
 
     /** The current song if it is the last one and a mix should be appended; otherwise `null`. */
     private fun seedAtEnd(): Long? {
-        if (!isEnabled() || player.repeatMode != Player.REPEAT_MODE_OFF || player.shuffleModeEnabled) return null
+        if (!isEnabled() || player.repeatMode != Player.REPEAT_MODE_OFF) return null
         val songId = player.currentMediaItem?.songId ?: return null
         if (player.hasNextMediaItem() || factory?.hasPendingItems() == true) return null
         return songId

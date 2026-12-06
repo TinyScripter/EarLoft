@@ -445,7 +445,10 @@
     <string name="favorites_artists_empty">Aucun artiste favori pour l’instant. Appuyez sur le cœur d’un artiste ou utilisez le menu de l’artiste.</string>
     <string name="library_filter_empty">Aucun élément ne correspond à cette sélection.</string>
     <string name="settings_endless_mix">Lecture sans fin</string>
-    <string name="settings_endless_mix_summary">Quand le dernier morceau de la file d’attente commence, un mix de morceaux similaires est ajouté. Pas en lecture aléatoire ni en répétition.</string>
+    <string name="settings_endless_mix_summary">Quand le dernier morceau de la file d’attente commence, un mix de morceaux similaires est ajouté. Pas en répétition.</string>
+    <string name="queue_endless_mix_summary">Des morceaux similaires suivent à la fin</string>
+    <string name="queue_endless_mix_paused">En pause tant que la répétition est activée</string>
+    <string name="queue_endless_mix_footer">Une fois tout écouté, des morceaux similaires de votre bibliothèque suivent.</string>
     <string name="settings_scrobble">Signaler les écoutes au serveur</string>
     <string name="settings_scrobble_summary">Les morceaux que vous écoutez sont comptabilisés par le serveur (et éventuellement par Last.fm ou ListenBrainz).</string>
 

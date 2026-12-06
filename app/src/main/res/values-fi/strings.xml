@@ -421,7 +421,10 @@
     <string name="favorites_artists_empty">Ei vielä suosikkiartisteja. Napauta artistin sydäntä tai käytä artistin valikkoa.</string>
     <string name="library_filter_empty">Mikään ei vastaa tätä valintaa.</string>
     <string name="settings_endless_mix">Jatka soittoa</string>
-    <string name="settings_endless_mix_summary">Kun jonon viimeinen kappale alkaa, jonoon lisätään miksi samankaltaisia kappaleita. Ei satunnaistoiston eikä jatkuvan toiston kanssa.</string>
+    <string name="settings_endless_mix_summary">Kun jonon viimeinen kappale alkaa, jonoon lisätään miksi samankaltaisia kappaleita. Ei jatkuvan toiston kanssa.</string>
+    <string name="queue_endless_mix_summary">Lopuksi tulee samankaltaisia kappaleita</string>
+    <string name="queue_endless_mix_paused">Tauolla, kun jatkuva toisto on päällä</string>
+    <string name="queue_endless_mix_footer">Kun kaikki on soitettu, seuraa samankaltaisia kappaleita kirjastostasi.</string>
     <string name="settings_scrobble">Ilmoita kuuntelut palvelimelle</string>
     <string name="settings_scrobble_summary">Palvelin laskee kuuntelemasi raidat (ja mahdollisesti Last.fm tai ListenBrainz).</string>
 

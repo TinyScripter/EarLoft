@@ -421,7 +421,10 @@
     <string name="favorites_artists_empty">Inga favoritartister än. Tryck på hjärtat på en artist eller använd artistmenyn.</string>
     <string name="library_filter_empty">Inget matchar det här urvalet.</string>
     <string name="settings_endless_mix">Fortsätt spela</string>
-    <string name="settings_endless_mix_summary">När köns sista låt börjar läggs en mix av liknande låtar till. Inte med blanda eller upprepa.</string>
+    <string name="settings_endless_mix_summary">När köns sista låt börjar läggs en mix av liknande låtar till. Inte med upprepa.</string>
+    <string name="queue_endless_mix_summary">Liknande låtar följer i slutet</string>
+    <string name="queue_endless_mix_paused">Pausat medan upprepa är på</string>
+    <string name="queue_endless_mix_footer">När allt har spelats följer liknande låtar från ditt bibliotek.</string>
     <string name="settings_scrobble">Rapportera uppspelningar till servern</string>
     <string name="settings_scrobble_summary">Spår som du lyssnar på räknas av servern (och eventuellt av Last.fm eller ListenBrainz).</string>
 

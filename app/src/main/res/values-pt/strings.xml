@@ -445,7 +445,10 @@
     <string name="favorites_artists_empty">Nenhum artista favorito ainda. Toque no coração em um artista ou use o menu do artista.</string>
     <string name="library_filter_empty">Nada corresponde a esta seleção.</string>
     <string name="settings_endless_mix">Continuar tocando</string>
-    <string name="settings_endless_mix_summary">Quando a última música da fila começa, um mix de músicas parecidas é adicionado. Não funciona com ordem aleatória ou repetição.</string>
+    <string name="settings_endless_mix_summary">Quando a última música da fila começa, um mix de músicas parecidas é adicionado. Não funciona com repetição.</string>
+    <string name="queue_endless_mix_summary">No final vêm músicas parecidas</string>
+    <string name="queue_endless_mix_paused">Pausado enquanto a repetição estiver ativada</string>
+    <string name="queue_endless_mix_footer">Quando tudo tiver tocado, vêm músicas parecidas da sua biblioteca.</string>
     <string name="settings_scrobble">Informar reproduções ao servidor</string>
     <string name="settings_scrobble_summary">As faixas que você ouve são contabilizadas pelo servidor (e possivelmente pelo Last.fm ou ListenBrainz).</string>
 

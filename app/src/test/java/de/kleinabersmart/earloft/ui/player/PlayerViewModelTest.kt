@@ -14,6 +14,7 @@ import de.kleinabersmart.earloft.core.database.entity.AlbumEntity
 import de.kleinabersmart.earloft.core.database.entity.LyricsEntity
 import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.model.LyricsKind
+import de.kleinabersmart.earloft.core.playback.EndlessMixSettings
 import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.QueueEntry
 import de.kleinabersmart.earloft.core.playback.SpokenEntry
@@ -59,8 +60,9 @@ class PlayerViewModelTest {
     @Inject lateinit var library: LibraryRepository
     @Inject lateinit var lyricsDao: LyricsDao
     @Inject lateinit var mergeDao: MergeDao
+    @Inject lateinit var endlessMixSettings: EndlessMixSettings
 
-    private val viewModel by lazy { PlayerViewModel(playback, favorites, lyrics, lyricsSettings, albumColors, visibility, library) }
+    private val viewModel by lazy { PlayerViewModel(playback, favorites, lyrics, lyricsSettings, albumColors, visibility, library, endlessMixSettings) }
 
     @Before
     fun setUp() {

@@ -421,7 +421,10 @@
     <string name="favorites_artists_empty">Ingen favoritkunstnere endnu. Tryk på hjertet ved en kunstner, eller brug kunstnermenuen.</string>
     <string name="library_filter_empty">Intet matcher dette valg.</string>
     <string name="settings_endless_mix">Spil videre</string>
-    <string name="settings_endless_mix_summary">Når den sidste sang i køen starter, tilføjes et mix af lignende sange. Ikke ved bland eller gentag.</string>
+    <string name="settings_endless_mix_summary">Når den sidste sang i køen starter, tilføjes et mix af lignende sange. Ikke ved gentag.</string>
+    <string name="queue_endless_mix_summary">Lignende sange følger til sidst</string>
+    <string name="queue_endless_mix_paused">Sat på pause, mens gentag er slået til</string>
+    <string name="queue_endless_mix_footer">Når alt er spillet, følger lignende sange fra dit bibliotek.</string>
     <string name="settings_scrobble">Rapportér afspilninger til serveren</string>
     <string name="settings_scrobble_summary">Numre, du lytter til, tælles af serveren (og evt. Last.fm eller ListenBrainz).</string>
 

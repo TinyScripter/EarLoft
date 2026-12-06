@@ -109,6 +109,7 @@ fun NowPlayingScreen(
     val seedColor by viewModel.seedColor.collectAsStateWithLifecycle()
     val sleepTimerRemainingMs by viewModel.sleepTimerRemainingMs.collectAsStateWithLifecycle()
     val sleepTimerToEnd by viewModel.sleepTimerToEnd.collectAsStateWithLifecycle()
+    val endlessMix by viewModel.endlessMix.collectAsStateWithLifecycle()
     PlayerColorTheme(seedColor) {
         Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             NowPlayingContent(
@@ -144,6 +145,8 @@ fun NowPlayingScreen(
                         onItemClick = viewModel::skipToQueueItem,
                         onRemove = viewModel::removeQueueItem,
                         onMove = viewModel::moveQueueItem,
+                        endlessMix = endlessMix,
+                        onEndlessMixChange = viewModel::setEndlessMix,
                         modifier = paneModifier,
                     )
                 },

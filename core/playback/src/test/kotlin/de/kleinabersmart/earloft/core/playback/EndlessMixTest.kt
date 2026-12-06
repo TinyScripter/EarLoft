@@ -50,15 +50,32 @@ class EndlessMixTest {
     }
 
     @Test
-    fun `nothing is added while switched off, with repeat or with shuffle`() {
+    fun `nothing is added while switched off or with repeat`() {
         endlessMix()
         enabled = false
         player.update(listOf(1, 2), current = 1)
-        player.update(listOf(1, 2), current = 1, repeatMode = Player.REPEAT_MODE_ALL)
         player.update(listOf(1, 2), current = 1, shuffle = true)
+        enabled = true
+        player.update(listOf(1, 2), current = 0, repeatMode = Player.REPEAT_MODE_ALL)
+        player.update(listOf(1, 2), current = 1, repeatMode = Player.REPEAT_MODE_ALL)
+        player.update(listOf(1, 2), current = 1, repeatMode = Player.REPEAT_MODE_ONE, shuffle = true)
 
         assertEquals(emptyList<Long>(), seeds)
         assertEquals(listOf(1L, 2), player.songIds())
+    }
+
+    @Test
+    fun `with shuffle the mix comes at the last song of the playback order, not before`() {
+        endlessMix()
+        player.update(listOf(1, 2, 3), current = 0, shuffle = true)
+        // Titles still follow in the playback order: no mix yet.
+        player.update(current = 1, shuffle = true)
+        assertEquals(emptyList<Long>(), seeds)
+
+        player.update(current = 2, shuffle = true)
+
+        assertEquals(listOf(3L), seeds)
+        assertEquals(listOf(1L, 2, 3, 7, 8), player.songIds())
     }
 
     @Test

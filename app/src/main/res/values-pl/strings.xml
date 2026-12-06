@@ -469,7 +469,10 @@
     <string name="favorites_artists_empty">Brak ulubionych wykonawców. Dotknij serca przy wykonawcy lub użyj menu wykonawcy.</string>
     <string name="library_filter_empty">Nic nie pasuje do tego wyboru.</string>
     <string name="settings_endless_mix">Graj dalej</string>
-    <string name="settings_endless_mix_summary">Gdy zaczyna się ostatni utwór w kolejce, dodawany jest mix podobnych utworów. Nie działa przy odtwarzaniu losowym ani powtarzaniu.</string>
+    <string name="settings_endless_mix_summary">Gdy zaczyna się ostatni utwór w kolejce, dodawany jest mix podobnych utworów. Nie działa przy powtarzaniu.</string>
+    <string name="queue_endless_mix_summary">Na końcu pojawią się podobne utwory</string>
+    <string name="queue_endless_mix_paused">Wstrzymane, gdy powtarzanie jest włączone</string>
+    <string name="queue_endless_mix_footer">Gdy wszystko zostanie odtworzone, pojawią się podobne utwory z Twojej biblioteki.</string>
     <string name="settings_scrobble">Zgłaszaj odtworzenia serwerowi</string>
     <string name="settings_scrobble_summary">Utwory, których słuchasz, są liczone przez serwer (i ewentualnie Last.fm lub ListenBrainz).</string>
 

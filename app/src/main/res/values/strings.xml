@@ -431,7 +431,10 @@
     <string name="favorites_artists_empty">No favorite artists yet. Tap the heart on an artist or use the artist menu.</string>
     <string name="library_filter_empty">Nothing matches this selection.</string>
     <string name="settings_endless_mix">Keep playing</string>
-    <string name="settings_endless_mix_summary">When the last song of the queue starts, a mix of similar songs is added. Not with shuffle or repeat.</string>
+    <string name="settings_endless_mix_summary">When the last song of the queue starts, a mix of similar songs is added. Not with repeat.</string>
+    <string name="queue_endless_mix_summary">Similar songs follow at the end</string>
+    <string name="queue_endless_mix_paused">Paused while repeat is on</string>
+    <string name="queue_endless_mix_footer">Once everything has played, similar songs from your library follow.</string>
     <string name="settings_scrobble">Report plays to the server</string>
     <string name="settings_scrobble_summary">Tracks you listen to are counted by the server (and possibly Last.fm or ListenBrainz).</string>
 
