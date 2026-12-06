@@ -291,6 +291,7 @@
     <string name="about_title">Tietoja sovelluksesta</string>
     <string name="about_version">Versio %1$s</string>
     <string name="about_text">EarLoft on soitin omalle kokoelmallesi: musiikkia, podcasteja ja äänikirjoja tältä laitteelta ja verkosta, kukin laji yhdessä yhteisessä kirjastossa. Musiikki tulee myös Navidrome-, Subsonic-, Jellyfin- tai Emby-palvelimiltasi, podcastit mistä tahansa syötteestä ja äänikirjat Audiobookshelf-palvelimeltasi. Kaiken voi ladata offline-kuunteluun, äänikirjojen edistyminen synkronoidaan palvelimesi kanssa, ja musiikki, podcastit ja äänikirjat soivat myös Wear OS -kellossasi.</string>
+    <string name="about_help">Kysyttävää käytöstä? Ohjeet ja usein kysytyt kysymykset (englanniksi):</string>
     <string name="about_more_info">Lisätietoja ja lähdekoodi löytyvät GitHubista:</string>
     <string name="about_feedback">Ilmoita virheistä ja ominaisuustoiveista vianseurannassa:</string>
     <string name="about_rate">Arvioi sovellus</string>
@@ -1342,7 +1343,7 @@
     <string name="setup_design_text">Valitse, miltä EarLoft näyttää. Näet muutoksen heti.</string>
     <string name="setup_section_colors">Värit</string>
     <string name="setup_done_title">Valmista</string>
-    <string name="setup_done_text">Kaiken tässä määrittämäsi voi muuttaa asetuksissa. Voit myös avata tämän ohjatun määrityksen sieltä uudelleen.</string>
+    <string name="setup_done_text">Kaiken tässä määrittämäsi voi muuttaa asetuksissa. Voit myös avata tämän ohjatun määrityksen sieltä uudelleen. Kysyttävää käytöstä? Ohjeet ja usein kysytyt kysymykset löydät kohdasta Asetukset → Tietoja.</string>
     <string name="setup_exit_title">Lopetetaanko määritys?</string>
     <string name="setup_exit_text">Kaikki tähän mennessä määrittämäsi säilyy. Voit avata ohjatun määrityksen uudelleen milloin tahansa kohdassa Asetukset → Yleiset.</string>
     <string name="setup_exit_confirm">Lopeta</string>

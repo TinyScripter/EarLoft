@@ -292,6 +292,8 @@
     <string name="about_title">About the app</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_text">EarLoft is a player for your own collection: music, podcasts and audiobooks, from this device and from the network, each in one shared library. Music also comes from your Navidrome, Subsonic, Jellyfin or Emby servers, podcasts from any feed, and audiobooks from your Audiobookshelf server. Everything can be downloaded for offline listening, audiobook progress is synced with your server, and music, podcasts and audiobooks also play on your Wear OS watch.</string>
+    <string name="about_help">Questions about using the app? Help and FAQ:</string>
+    <string name="about_help_url" tools:ignore="MissingTranslation">https://earloft.kleinabersmart.de/help/</string>
     <string name="about_more_info">For more information and the source code, see GitHub:</string>
     <string name="about_repository_url" translatable="false">https://github.com/TinyScripter/EarLoft/</string>
     <string name="about_feedback">Please report bugs and feature requests in the issue tracker:</string>
@@ -1354,7 +1356,7 @@
     <string name="setup_design_text">Choose how EarLoft looks. You see the change right away.</string>
     <string name="setup_section_colors">Colors</string>
     <string name="setup_done_title">All set</string>
-    <string name="setup_done_text">Everything you set up here can be changed in the settings. You can also open this setup again there.</string>
+    <string name="setup_done_text">Everything you set up here can be changed in the settings. You can also open this setup again there. Questions about using the app? Help and FAQ are under Settings → About.</string>
     <string name="setup_exit_title">End setup?</string>
     <string name="setup_exit_text">Everything you have set up so far is kept. You can open the setup again any time under Settings → General.</string>
     <string name="setup_exit_confirm">End</string>

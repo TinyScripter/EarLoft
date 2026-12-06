@@ -307,11 +307,12 @@
     <string name="about_title">À propos de l’application</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_text">EarLoft est un lecteur pour votre propre collection : musique, podcasts et livres audio, depuis cet appareil et depuis le réseau, chacun dans une bibliothèque commune. La musique provient aussi de vos serveurs Navidrome, Subsonic, Jellyfin ou Emby, les podcasts de n’importe quel flux et les livres audio de votre serveur Audiobookshelf. Tout peut être téléchargé pour une écoute hors connexion, la progression des livres audio est synchronisée avec votre serveur, et musique, podcasts et livres audio sont également lisibles sur votre montre Wear OS.</string>
+    <string name="about_help">Des questions sur l’utilisation ? Aide et FAQ (en anglais) :</string>
     <string name="about_more_info">Pour en savoir plus et consulter le code source, rendez-vous sur GitHub :</string>
     <string name="about_feedback">Veuillez signaler les bugs et proposer des fonctionnalités dans l’outil de suivi des problèmes :</string>
     <string name="about_rate">Noter l’application</string>
     <string name="about_share">Partager l’application</string>
-    <string name="about_share_text">Écoutez votre propre musique, vos podcasts et vos livres audio avec EarLoft : %1$s</string>
+    <string name="about_share_text">Écoutez votre propre musique, vos podcasts et vos livres audio avec EarLoft : %1$s</string>
     <plurals name="premium_countdown">
         <item quantity="one">Plus que %1$d appui pour débloquer EarLoft Premium gratuitement !</item>
         <item quantity="many">Plus que %1$d appuis pour débloquer EarLoft Premium gratuitement !</item>
@@ -1412,7 +1413,7 @@
     <string name="setup_design_text">Choisissez l’apparence d’EarLoft. Le changement est visible immédiatement.</string>
     <string name="setup_section_colors">Couleurs</string>
     <string name="setup_done_title">Tout est prêt</string>
-    <string name="setup_done_text">Tout ce que vous avez configuré ici peut être modifié dans les paramètres. Vous pouvez aussi y rouvrir cette configuration.</string>
+    <string name="setup_done_text">Tout ce que vous avez configuré ici peut être modifié dans les paramètres. Vous pouvez aussi y rouvrir cette configuration. Des questions sur l’utilisation ? L’aide et la FAQ se trouvent dans Paramètres → À propos.</string>
     <string name="setup_exit_title">Quitter la configuration ?</string>
     <string name="setup_exit_text">Tout ce que vous avez configuré jusqu’ici est conservé. Vous pouvez rouvrir la configuration à tout moment dans Paramètres → Général.</string>
     <string name="setup_exit_confirm">Quitter</string>

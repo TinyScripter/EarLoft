@@ -291,6 +291,7 @@
     <string name="about_title">Om appen</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_text">EarLoft er en afspiller til din egen samling: musik, podcasts og lydbøger fra denne enhed og fra netværket, hver især i ét fælles bibliotek. Musik kommer også fra dine Navidrome-, Subsonic-, Jellyfin- eller Emby-servere, podcasts fra ethvert feed og lydbøger fra din Audiobookshelf-server. Alt kan downloades, så du kan lytte offline, fremskridt i lydbøger synkroniseres med din server, og musik, podcasts og lydbøger kan også afspilles på dit Wear OS-ur.</string>
+    <string name="about_help">Spørgsmål om brugen? Hjælp og ofte stillede spørgsmål (på engelsk):</string>
     <string name="about_more_info">Du finder flere oplysninger og kildekoden på GitHub:</string>
     <string name="about_feedback">Rapportér fejl og ønsker til funktioner i issue-trackeren:</string>
     <string name="about_rate">Bedøm appen</string>
@@ -1342,7 +1343,7 @@
     <string name="setup_design_text">Vælg, hvordan EarLoft ser ud. Du ser ændringen med det samme.</string>
     <string name="setup_section_colors">Farver</string>
     <string name="setup_done_title">Alt er klar</string>
-    <string name="setup_done_text">Alt, hvad du har konfigureret her, kan ændres i indstillingerne. Du kan også åbne denne opsætning igen der.</string>
+    <string name="setup_done_text">Alt, hvad du har konfigureret her, kan ændres i indstillingerne. Du kan også åbne denne opsætning igen der. Spørgsmål om brugen? Hjælp og ofte stillede spørgsmål finder du under Indstillinger → Om.</string>
     <string name="setup_exit_title">Vil du afslutte opsætningen?</string>
     <string name="setup_exit_text">Alt, hvad du har konfigureret indtil nu, bevares. Du kan til enhver tid åbne opsætningen igen under Indstillinger → Generelt.</string>
     <string name="setup_exit_confirm">Afslut</string>

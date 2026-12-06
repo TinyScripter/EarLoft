@@ -307,6 +307,7 @@
     <string name="about_title">Sobre o app</string>
     <string name="about_version">Versão %1$s</string>
     <string name="about_text">O EarLoft é um player para a sua própria coleção: músicas, podcasts e audiolivros, deste dispositivo e da rede, cada um em uma biblioteca comum. As músicas também vêm dos seus servidores Navidrome, Subsonic, Jellyfin ou Emby, os podcasts de qualquer feed e os audiolivros do seu servidor Audiobookshelf. Tudo pode ser baixado para ouvir off-line, o progresso dos audiolivros é sincronizado com o seu servidor, e músicas, podcasts e audiolivros também tocam no seu relógio Wear OS.</string>
+    <string name="about_help">Dúvidas sobre o uso? Ajuda e perguntas frequentes (em inglês):</string>
     <string name="about_more_info">Para mais informações e o código-fonte, acesse o GitHub:</string>
     <string name="about_feedback">Informe bugs e sugestões de recursos no issue tracker:</string>
     <string name="about_rate">Avaliar o app</string>
@@ -1412,7 +1413,7 @@
     <string name="setup_design_text">Escolha a aparência do EarLoft. Você vê a mudança na hora.</string>
     <string name="setup_section_colors">Cores</string>
     <string name="setup_done_title">Tudo pronto</string>
-    <string name="setup_done_text">Tudo o que você configurou aqui pode ser alterado nas configurações. Lá também é possível abrir esta configuração novamente.</string>
+    <string name="setup_done_text">Tudo o que você configurou aqui pode ser alterado nas configurações. Lá também é possível abrir esta configuração novamente. Dúvidas sobre o uso? A ajuda e as perguntas frequentes estão em Configurações → Sobre.</string>
     <string name="setup_exit_title">Encerrar a configuração?</string>
     <string name="setup_exit_text">Tudo o que você configurou até agora é mantido. Você pode abrir a configuração de novo a qualquer momento em Configurações → Geral.</string>
     <string name="setup_exit_confirm">Encerrar</string>

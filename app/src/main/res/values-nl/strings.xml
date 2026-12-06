@@ -291,6 +291,7 @@
     <string name="about_title">Over de app</string>
     <string name="about_version">Versie %1$s</string>
     <string name="about_text">EarLoft is een speler voor je eigen collectie: muziek, podcasts en luisterboeken, van dit apparaat en uit het netwerk, elk in één gezamenlijke bibliotheek. Muziek komt ook van je Navidrome-, Subsonic-, Jellyfin- of Emby-servers, podcasts van elke willekeurige feed en luisterboeken van je Audiobookshelf-server. Alles kan worden gedownload om offline te luisteren, de voortgang van luisterboeken wordt gesynchroniseerd met je server, en muziek, podcasts en luisterboeken spelen ook af op je Wear OS-horloge.</string>
+    <string name="about_help">Vragen over het gebruik? Hulp en veelgestelde vragen (in het Engels):</string>
     <string name="about_more_info">Meer informatie en de broncode vind je op GitHub:</string>
     <string name="about_feedback">Meld bugs en functieverzoeken in de issuetracker:</string>
     <string name="about_rate">App beoordelen</string>
@@ -1342,7 +1343,7 @@
     <string name="setup_design_text">Kies hoe EarLoft eruitziet. Je ziet de wijziging meteen.</string>
     <string name="setup_section_colors">Kleuren</string>
     <string name="setup_done_title">Helemaal klaar</string>
-    <string name="setup_done_text">Alles wat je hier hebt ingesteld, kun je wijzigen in de instellingen. Daar kun je deze installatiewizard ook opnieuw openen.</string>
+    <string name="setup_done_text">Alles wat je hier hebt ingesteld, kun je wijzigen in de instellingen. Daar kun je deze installatiewizard ook opnieuw openen. Vragen over het gebruik? Hulp en veelgestelde vragen vind je onder Instellingen → Over.</string>
     <string name="setup_exit_title">Installatiewizard sluiten?</string>
     <string name="setup_exit_text">Alles wat je tot nu toe hebt ingesteld, blijft behouden. Je kunt de installatiewizard op elk moment opnieuw openen onder Instellingen → Algemeen.</string>
     <string name="setup_exit_confirm">Sluiten</string>

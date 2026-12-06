@@ -55,8 +55,9 @@ import de.kleinabersmart.earloft.ui.library.BackButton
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 
 /**
- * Info page about the app with links to the project and the issue tracker, plus "Rate app" (only for installs from Google Play;
- * GitHub builds keep the issue tracker as their way to give feedback) and "Share app" (always, with the Play Store link).
+ * Info page about the app with links to the help pages, the project and the issue tracker, plus "Rate app" (only for
+ * installs from Google Play; GitHub builds keep the issue tracker as their way to give feedback) and "Share app"
+ * (always, with the Play Store link).
  */
 @Composable
 fun AboutScreen(onBack: () -> Unit, onOpenLicenses: () -> Unit, onOpenPrivacy: () -> Unit, modifier: Modifier = Modifier) {
@@ -124,6 +125,8 @@ private fun AboutContent(
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )
+            // Help first: most users look for how to use the app, not for the source code.
+            LinkBlock(R.string.about_help, R.string.about_help_url)
             LinkBlock(R.string.about_more_info, R.string.about_repository_url)
             LinkBlock(R.string.about_feedback, R.string.about_issues_url)
             FlowRow(

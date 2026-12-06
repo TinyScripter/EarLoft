@@ -323,6 +323,7 @@
     <string name="about_title">O aplikaci</string>
     <string name="about_version">Verze %1$s</string>
     <string name="about_text">EarLoft je přehrávač pro vaši vlastní sbírku: hudba, podcasty a audioknihy z tohoto zařízení i ze sítě, vždy v jedné společné knihovně. Hudbu přehraje také z vašich serverů Navidrome, Subsonic, Jellyfin nebo Emby, podcasty z libovolného kanálu a audioknihy z vašeho serveru Audiobookshelf. Vše si můžete stáhnout k poslechu offline, průběh poslechu audioknih se synchronizuje s vaším serverem a hudba, podcasty i audioknihy hrají také na hodinkách s Wear OS.</string>
+    <string name="about_help">Máte otázky k ovládání? Nápověda a časté otázky (anglicky):</string>
     <string name="about_more_info">Další informace a zdrojový kód najdete na GitHubu:</string>
     <string name="about_feedback">Chyby a návrhy na nové funkce prosím hlaste v systému hlášení problémů:</string>
     <string name="about_rate">Ohodnotit aplikaci</string>
@@ -1482,7 +1483,7 @@
     <string name="setup_design_text">Vyberte, jak má EarLoft vypadat. Změnu uvidíte hned.</string>
     <string name="setup_section_colors">Barvy</string>
     <string name="setup_done_title">Hotovo</string>
-    <string name="setup_done_text">Vše, co jste tu nastavili, můžete změnit v nastavení. Tam také můžete průvodce nastavením spustit znovu.</string>
+    <string name="setup_done_text">Vše, co jste tu nastavili, můžete změnit v nastavení. Tam také můžete průvodce nastavením spustit znovu. Máte otázky k ovládání? Nápovědu a časté otázky najdete v Nastavení → O aplikaci.</string>
     <string name="setup_exit_title">Ukončit průvodce nastavením?</string>
     <string name="setup_exit_text">Vše, co jste dosud nastavili, zůstane zachováno. Průvodce můžete kdykoli znovu spustit v Nastavení → Obecné.</string>
     <string name="setup_exit_confirm">Ukončit</string>
