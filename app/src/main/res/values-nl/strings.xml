@@ -1543,4 +1543,109 @@
         <item quantity="one">%1$d abonnement van je andere apparaten vereist inloggen en ontbreekt daarom hier. Abonneer er zelf op met je inloggegevens; daarna volgt het je andere apparaten.</item>
         <item quantity="other">%1$d abonnementen van je andere apparaten vereisen inloggen en ontbreken daarom hier. Abonneer er zelf op met je inloggegevens; daarna volgen ze je andere apparaten.</item>
     </plurals>
+
+    <!-- Dynamic playlists -->
+    <string name="settings_smart_playlists_mobile">Dynamische playlists via mobiele data</string>
+    <string name="settings_smart_playlists_mobile_summary">Toont ook via mobiele data nummers van je servers. Anders alleen nummers op dit apparaat.</string>
+    <string name="smart_playlist_new">Nieuwe dynamische playlist</string>
+    <string name="smart_playlist_edit">Regels bewerken</string>
+    <string name="smart_playlist_dynamic">Dynamisch</string>
+    <string name="smart_playlist_empty">Er past nu geen enkel nummer. Nummers van een server tellen alleen mee zolang die bereikbaar is.</string>
+    <string name="smart_playlist_restricted">Alleen nummers die nu kunnen spelen</string>
+    <string name="smart_playlist_save_fixed">Opslaan als vaste playlist</string>
+    <string name="smart_playlist_saved_fixed">Opgeslagen als ‘%1$s’</string>
+    <string name="smart_playlist_delete_title">Dynamische playlist verwijderen?</string>
+    <string name="smart_playlist_delete_text">‘%1$s’ wordt verwijderd. Gedownloade nummers blijven op het apparaat.</string>
+    <string name="smart_playlist_download_remove_text">De voor ‘%1$s’ gedownloade nummers worden van het apparaat verwijderd. Nummers die met een album of playlist zijn gedownload, blijven. Alle nummers kunnen nog steeds worden gestreamd.</string>
+    <string name="smart_editor_templates">Beginnen met</string>
+    <string name="smart_template_not_played">Lang niet gehoord</string>
+    <string name="smart_template_never_played">Nooit gehoord</string>
+    <string name="smart_template_new">Nieuwe toevoegingen</string>
+    <string name="smart_template_most_played">Meest gehoord</string>
+    <string name="smart_editor_rules">Regels</string>
+    <string name="smart_editor_add_rule">Regel toevoegen</string>
+    <string name="smart_editor_remove_rule">Regel verwijderen</string>
+    <string name="smart_editor_sort">Volgorde</string>
+    <string name="smart_editor_limit">Aantal nummers</string>
+    <string name="smart_editor_needs_rule">Voeg een regel toe of beperk het aantal nummers.</string>
+    <string name="smart_editor_counting">Tellen…</string>
+    <string name="smart_editor_unknown_rules">Sommige regels komen uit een nieuwere versie van de app. Ze blijven bewaard, maar werken hier niet.</string>
+    <string name="smart_editor_added_hint">Geeft een server geen datum, dan geldt een nummer als toegevoegd op het moment dat de app het voor het eerst vond. Na een herinstallatie is dus alles nieuw.</string>
+    <string name="smart_match_all">Alle regels</string>
+    <string name="smart_match_any">Minstens één</string>
+    <string name="smart_rule_type_genre">Genre</string>
+    <string name="smart_rule_type_artist">Artiest</string>
+    <string name="smart_rule_type_year">Jaar</string>
+    <string name="smart_rule_type_favorite">Favoriet</string>
+    <string name="smart_rule_type_last_played">Laatst gehoord</string>
+    <string name="smart_rule_type_play_count">Keer afgespeeld</string>
+    <string name="smart_rule_type_date_added">Toegevoegd</string>
+    <string name="smart_rule_genre">Genre: %1$s</string>
+    <string name="smart_rule_genre_not">Genre niet: %1$s</string>
+    <string name="smart_rule_artist">Artiest: %1$s</string>
+    <string name="smart_rule_artist_not">Artiest niet: %1$s</string>
+    <string name="smart_rule_year">Jaar %1$d</string>
+    <string name="smart_rule_year_range">Jaren %1$d–%2$d</string>
+    <string name="smart_rule_year_from">Vanaf %1$d</string>
+    <string name="smart_rule_year_to">Tot en met %1$d</string>
+    <string name="smart_rule_favorite">Favorieten</string>
+    <string name="smart_rule_not_favorite">Geen favorieten</string>
+    <plurals name="smart_rule_played_within">
+        <item quantity="one">Gehoord in de afgelopen %1$d dag</item>
+        <item quantity="other">Gehoord in de afgelopen %1$d dagen</item>
+    </plurals>
+    <plurals name="smart_rule_not_played_for">
+        <item quantity="one">Meer dan %1$d dag niet gehoord</item>
+        <item quantity="other">Meer dan %1$d dagen niet gehoord</item>
+    </plurals>
+    <string name="smart_rule_never_played">Nooit gehoord</string>
+    <string name="smart_rule_play_count_range">%1$d tot %2$d keer gehoord</string>
+    <plurals name="smart_rule_play_count_exact">
+        <item quantity="one">Precies %1$d keer gehoord</item>
+        <item quantity="other">Precies %1$d keer gehoord</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_min">
+        <item quantity="one">Minstens %1$d keer gehoord</item>
+        <item quantity="other">Minstens %1$d keer gehoord</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_max">
+        <item quantity="one">Hoogstens %1$d keer gehoord</item>
+        <item quantity="other">Hoogstens %1$d keer gehoord</item>
+    </plurals>
+    <plurals name="smart_rule_added_within">
+        <item quantity="one">Toegevoegd in de afgelopen %1$d dag</item>
+        <item quantity="other">Toegevoegd in de afgelopen %1$d dagen</item>
+    </plurals>
+    <plurals name="smart_rule_added_before">
+        <item quantity="one">Meer dan %1$d dag geleden toegevoegd</item>
+        <item quantity="other">Meer dan %1$d dagen geleden toegevoegd</item>
+    </plurals>
+    <string name="smart_rule_unknown">Regel uit een nieuwere versie</string>
+    <string name="smart_rule_is">is</string>
+    <string name="smart_rule_is_not">is niet</string>
+    <string name="smart_rule_search">Zoeken</string>
+    <string name="smart_rule_from">Van</string>
+    <string name="smart_rule_to">Tot</string>
+    <string name="smart_rule_at_least">Minstens</string>
+    <string name="smart_rule_at_most">Hoogstens</string>
+    <string name="smart_rule_days">Dagen</string>
+    <string name="smart_rule_songs">Nummers</string>
+    <string name="smart_rule_play_count_hint">‘Hoogstens 0’ betekent nooit gehoord.</string>
+    <string name="smart_rule_last_played_hint">‘Meer dan … niet gehoord’ omvat ook nummers die nooit zijn gehoord.</string>
+    <string name="smart_sort_title">Titel</string>
+    <string name="smart_sort_artist">Artiest</string>
+    <string name="smart_sort_year_desc">Jaar, nieuwste eerst</string>
+    <string name="smart_sort_year_asc">Jaar, oudste eerst</string>
+    <string name="smart_sort_added">Onlangs toegevoegd</string>
+    <string name="smart_sort_last_played_asc">Langst niet gehoord</string>
+    <string name="smart_sort_last_played_desc">Onlangs gehoord</string>
+    <string name="smart_sort_most_played">Meest gehoord</string>
+    <string name="smart_sort_random">Willekeurig</string>
+    <string name="smart_sort_random_summary">Elke keer opnieuw geschud. Kan niet worden gedownload.</string>
+    <string name="smart_limit_none">Alle nummers</string>
+    <plurals name="smart_limit">
+        <item quantity="one">Hoogstens %1$d nummer</item>
+        <item quantity="other">Hoogstens %1$d nummers</item>
+    </plurals>
+    <string name="smart_limit_custom">Ander aantal</string>
 </resources>

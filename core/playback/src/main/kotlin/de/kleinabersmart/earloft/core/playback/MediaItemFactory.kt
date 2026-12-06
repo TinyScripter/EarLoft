@@ -10,6 +10,7 @@ import de.kleinabersmart.earloft.core.model.AppUris
 import de.kleinabersmart.earloft.core.model.Artist
 import de.kleinabersmart.earloft.core.model.Genre
 import de.kleinabersmart.earloft.core.model.Playlist
+import de.kleinabersmart.earloft.core.model.SmartPlaylist
 import de.kleinabersmart.earloft.core.model.Song
 import de.kleinabersmart.earloft.core.model.SpokenMode
 
@@ -58,6 +59,7 @@ internal object MediaIds {
     private const val ARTIST_PREFIX = "artist:"
     private const val GENRE_PREFIX = "genre:"
     private const val PLAYLIST_PREFIX = "playlist:"
+    private const val SMART_PLAYLIST_PREFIX = "smart-playlist:"
     private const val SEARCH_PREFIX = "search:"
     private const val FEED_PREFIX = "feed:"
     private const val AUTHOR_PREFIX = "author:"
@@ -69,12 +71,16 @@ internal object MediaIds {
     private const val POSITION_SEPARATOR = '#'
 
     private val MUSIC_FOLDERS = setOf(MUSIC, ALBUMS, ARTISTS, GENRES, PLAYLISTS, FAVORITES, FAVORITE_ALBUMS, FAVORITE_ARTISTS, RECENT, LIBRARY)
-    private val MUSIC_PREFIXES = listOf(SONG_PREFIX, ALBUM_PREFIX, ARTIST_PREFIX, GENRE_PREFIX, PLAYLIST_PREFIX, SEARCH_PREFIX)
+    private val MUSIC_PREFIXES =
+        listOf(SONG_PREFIX, ALBUM_PREFIX, ARTIST_PREFIX, GENRE_PREFIX, PLAYLIST_PREFIX, SMART_PLAYLIST_PREFIX, SEARCH_PREFIX)
 
     fun song(songId: Long) = "$SONG_PREFIX$songId"
     fun album(albumId: Long) = "$ALBUM_PREFIX$albumId"
     fun artist(artistId: Long) = "$ARTIST_PREFIX$artistId"
     fun playlist(playlistId: Long) = "$PLAYLIST_PREFIX$playlistId"
+
+    /** A dynamic playlist: its songs are worked out from its rules when it is opened or played. */
+    fun smartPlaylist(smartPlaylistId: Long) = "$SMART_PLAYLIST_PREFIX$smartPlaylistId"
 
     /** A genre; the name may contain slashes ("Rock/Pop"), but the folder only contains albums, no songs. */
     fun genre(name: String) = "$GENRE_PREFIX$name"
@@ -129,6 +135,7 @@ internal object MediaIds {
     fun albumId(mediaId: String): Long? = idAfter(ALBUM_PREFIX, mediaId)
     fun artistId(mediaId: String): Long? = idAfter(ARTIST_PREFIX, mediaId)
     fun playlistId(mediaId: String): Long? = idAfter(PLAYLIST_PREFIX, mediaId)
+    fun smartPlaylistId(mediaId: String): Long? = idAfter(SMART_PLAYLIST_PREFIX, mediaId)
 
     private fun idAfter(prefix: String, mediaId: String): Long? =
         mediaId.removePrefix(prefix).takeIf { mediaId.startsWith(prefix) }?.toLongOrNull()
@@ -200,6 +207,9 @@ internal fun Genre.toBrowsableMediaItem(): MediaItem =
 
 internal fun Playlist.toBrowsableMediaItem(): MediaItem =
     folderMediaItem(MediaIds.playlist(id), name, MediaMetadata.MEDIA_TYPE_PLAYLIST)
+
+internal fun SmartPlaylist.toBrowsableMediaItem(): MediaItem =
+    folderMediaItem(MediaIds.smartPlaylist(id), name, MediaMetadata.MEDIA_TYPE_PLAYLIST)
 
 /**
  * A folder in the browse tree. With [gridChildren] Android Auto shows its content as a grid instead of a list (cover folders

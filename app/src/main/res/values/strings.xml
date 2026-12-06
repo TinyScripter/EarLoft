@@ -1558,4 +1558,110 @@
         <item quantity="one">%1$d subscription of your other devices needs a sign-in and is missing here. Subscribe to it yourself with the login; it then follows your other devices.</item>
         <item quantity="other">%1$d subscriptions of your other devices need a sign-in and are missing here. Subscribe to them yourself with the login; they then follow your other devices.</item>
     </plurals>
+
+    <!-- Dynamic playlists -->
+    <string name="settings_smart_playlists_mobile">Dynamic playlists on mobile data</string>
+    <string name="settings_smart_playlists_mobile_summary">Also shows songs from your servers on mobile data. Otherwise only songs on this device.</string>
+    <string name="smart_playlist_new">New dynamic playlist</string>
+    <string name="smart_playlist_edit">Edit rules</string>
+    <string name="smart_playlist_dynamic">Dynamic</string>
+    <string name="smart_playlist_empty">No song matches right now. Songs from a server only count while it can be reached.</string>
+    <string name="smart_playlist_restricted">Only songs that can play right now</string>
+    <string name="smart_playlist_save_fixed">Save as fixed playlist</string>
+    <string name="smart_playlist_saved_fixed">Saved as “%1$s”</string>
+    <string name="smart_playlist_delete_title">Delete dynamic playlist?</string>
+    <string name="smart_playlist_delete_text">“%1$s” will be deleted. Downloaded songs stay on this device.</string>
+    <string name="smart_playlist_download_remove_text">The songs downloaded for “%1$s” will be deleted from this device. Songs downloaded with an album or playlist stay. All songs can still be streamed.</string>
+    <string name="smart_editor_templates">Start from</string>
+    <string name="smart_template_not_played">Not played for a long time</string>
+    <string name="smart_template_never_played">Never played</string>
+    <string name="smart_template_new">New additions</string>
+    <string name="smart_template_most_played">Most played</string>
+    <string name="smart_editor_rules">Rules</string>
+    <string name="smart_editor_add_rule">Add rule</string>
+    <string name="smart_editor_remove_rule">Remove rule</string>
+    <string name="smart_editor_sort">Order</string>
+    <string name="smart_editor_limit">Number of songs</string>
+    <string name="smart_editor_needs_rule">Add a rule or limit the number of songs.</string>
+    <string name="smart_editor_counting">Counting…</string>
+    <string name="smart_editor_unknown_rules">Some rules come from a newer version of the app. They are kept but have no effect here.</string>
+    <string name="smart_editor_added_hint">If a server doesn’t provide the date, a song counts as added when the app first found it. After a reinstall, everything is new.</string>
+    <string name="smart_match_all">All rules</string>
+    <string name="smart_match_any">Any rule</string>
+    <string name="smart_rule_type_genre">Genre</string>
+    <string name="smart_rule_type_artist">Artist</string>
+    <string name="smart_rule_type_year">Year</string>
+    <string name="smart_rule_type_favorite">Favorite</string>
+    <string name="smart_rule_type_last_played">Last played</string>
+    <string name="smart_rule_type_play_count">Plays</string>
+    <string name="smart_rule_type_date_added">Added</string>
+    <string name="smart_rule_genre">Genre: %1$s</string>
+    <string name="smart_rule_genre_not">Genre not: %1$s</string>
+    <string name="smart_rule_artist">Artist: %1$s</string>
+    <string name="smart_rule_artist_not">Artist not: %1$s</string>
+    <string name="smart_rule_year">Year %1$d</string>
+    <string name="smart_rule_year_range">Years %1$d–%2$d</string>
+    <string name="smart_rule_year_from">From %1$d</string>
+    <string name="smart_rule_year_to">Up to %1$d</string>
+    <string name="smart_rule_favorite">Favorites</string>
+    <string name="smart_rule_not_favorite">Not favorites</string>
+    <plurals name="smart_rule_played_within">
+        <item quantity="one">Played in the last %1$d day</item>
+        <item quantity="other">Played in the last %1$d days</item>
+    </plurals>
+    <plurals name="smart_rule_not_played_for">
+        <item quantity="one">Not played for over %1$d day</item>
+        <item quantity="other">Not played for over %1$d days</item>
+    </plurals>
+    <string name="smart_rule_never_played">Never played</string>
+    <!-- Only for two different bounds (equal ones: smart_rule_play_count_exact); "times" fits any top. -->
+    <string name="smart_rule_play_count_range" tools:ignore="PluralsCandidate">Played %1$d–%2$d times</string>
+    <plurals name="smart_rule_play_count_exact">
+        <item quantity="one">Played exactly %1$d time</item>
+        <item quantity="other">Played exactly %1$d times</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_min">
+        <item quantity="one">Played at least %1$d time</item>
+        <item quantity="other">Played at least %1$d times</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_max">
+        <item quantity="one">Played at most %1$d time</item>
+        <item quantity="other">Played at most %1$d times</item>
+    </plurals>
+    <plurals name="smart_rule_added_within">
+        <item quantity="one">Added in the last %1$d day</item>
+        <item quantity="other">Added in the last %1$d days</item>
+    </plurals>
+    <plurals name="smart_rule_added_before">
+        <item quantity="one">Added more than %1$d day ago</item>
+        <item quantity="other">Added more than %1$d days ago</item>
+    </plurals>
+    <string name="smart_rule_unknown">Rule from a newer version</string>
+    <string name="smart_rule_is">is</string>
+    <string name="smart_rule_is_not">is not</string>
+    <string name="smart_rule_search">Search</string>
+    <string name="smart_rule_from">From</string>
+    <string name="smart_rule_to">To</string>
+    <string name="smart_rule_at_least">At least</string>
+    <string name="smart_rule_at_most">At most</string>
+    <string name="smart_rule_days">Days</string>
+    <string name="smart_rule_songs">Songs</string>
+    <string name="smart_rule_play_count_hint">“At most 0” means never played.</string>
+    <string name="smart_rule_last_played_hint">“Not played for over …” includes songs never played.</string>
+    <string name="smart_sort_title">Title</string>
+    <string name="smart_sort_artist">Artist</string>
+    <string name="smart_sort_year_desc">Year, newest first</string>
+    <string name="smart_sort_year_asc">Year, oldest first</string>
+    <string name="smart_sort_added">Recently added</string>
+    <string name="smart_sort_last_played_asc">Longest not played</string>
+    <string name="smart_sort_last_played_desc">Recently played</string>
+    <string name="smart_sort_most_played">Most played</string>
+    <string name="smart_sort_random">Random</string>
+    <string name="smart_sort_random_summary">Shuffled anew each time. Can’t be downloaded.</string>
+    <string name="smart_limit_none">All songs</string>
+    <plurals name="smart_limit">
+        <item quantity="one">At most %1$d song</item>
+        <item quantity="other">At most %1$d songs</item>
+    </plurals>
+    <string name="smart_limit_custom">Other number</string>
 </resources>

@@ -1543,4 +1543,109 @@
         <item quantity="one">%1$d abonnement fra de andre enhetene dine krever pålogging og mangler derfor her. Abonner selv på det med påloggingen; deretter følger det de andre enhetene dine.</item>
         <item quantity="other">%1$d abonnementer fra de andre enhetene dine krever pålogging og mangler derfor her. Abonner selv på dem med påloggingen; deretter følger de de andre enhetene dine.</item>
     </plurals>
+
+    <!-- Dynamic playlists -->
+    <string name="settings_smart_playlists_mobile">Dynamiske spillelister via mobildata</string>
+    <string name="settings_smart_playlists_mobile_summary">Viser også sanger fra serverne dine via mobildata. Ellers bare sanger på denne enheten.</string>
+    <string name="smart_playlist_new">Ny dynamisk spilleliste</string>
+    <string name="smart_playlist_edit">Rediger regler</string>
+    <string name="smart_playlist_dynamic">Dynamisk</string>
+    <string name="smart_playlist_empty">Ingen sanger passer akkurat nå. Sanger fra en server teller bare mens den kan nås.</string>
+    <string name="smart_playlist_restricted">Bare sanger som kan spilles akkurat nå</string>
+    <string name="smart_playlist_save_fixed">Lagre som fast spilleliste</string>
+    <string name="smart_playlist_saved_fixed">Lagret som «%1$s»</string>
+    <string name="smart_playlist_delete_title">Vil du slette den dynamiske spillelisten?</string>
+    <string name="smart_playlist_delete_text">«%1$s» slettes. Nedlastede sanger blir værende på enheten.</string>
+    <string name="smart_playlist_download_remove_text">Sangene som er lastet ned for «%1$s», slettes fra enheten. Sanger som er lastet ned med et album eller en spilleliste, blir værende. Alle sanger kan fortsatt strømmes.</string>
+    <string name="smart_editor_templates">Start med</string>
+    <string name="smart_template_not_played">Ikke hørt på lenge</string>
+    <string name="smart_template_never_played">Aldri hørt</string>
+    <string name="smart_template_new">Nye tillegg</string>
+    <string name="smart_template_most_played">Mest hørt</string>
+    <string name="smart_editor_rules">Regler</string>
+    <string name="smart_editor_add_rule">Legg til regel</string>
+    <string name="smart_editor_remove_rule">Fjern regel</string>
+    <string name="smart_editor_sort">Rekkefølge</string>
+    <string name="smart_editor_limit">Antall sanger</string>
+    <string name="smart_editor_needs_rule">Legg til en regel eller begrens antallet sanger.</string>
+    <string name="smart_editor_counting">Teller …</string>
+    <string name="smart_editor_unknown_rules">Noen regler kommer fra en nyere versjon av appen. De beholdes, men virker ikke her.</string>
+    <string name="smart_editor_added_hint">Hvis en server ikke oppgir datoen, regnes en sang som lagt til da appen fant den første gang. Etter en ny installasjon er derfor alt nytt.</string>
+    <string name="smart_match_all">Alle regler</string>
+    <string name="smart_match_any">Minst én</string>
+    <string name="smart_rule_type_genre">Sjanger</string>
+    <string name="smart_rule_type_artist">Artist</string>
+    <string name="smart_rule_type_year">År</string>
+    <string name="smart_rule_type_favorite">Favoritt</string>
+    <string name="smart_rule_type_last_played">Sist hørt</string>
+    <string name="smart_rule_type_play_count">Avspillinger</string>
+    <string name="smart_rule_type_date_added">Lagt til</string>
+    <string name="smart_rule_genre">Sjanger: %1$s</string>
+    <string name="smart_rule_genre_not">Sjanger ikke: %1$s</string>
+    <string name="smart_rule_artist">Artist: %1$s</string>
+    <string name="smart_rule_artist_not">Artist ikke: %1$s</string>
+    <string name="smart_rule_year">År %1$d</string>
+    <string name="smart_rule_year_range">År %1$d–%2$d</string>
+    <string name="smart_rule_year_from">Fra %1$d</string>
+    <string name="smart_rule_year_to">Til %1$d</string>
+    <string name="smart_rule_favorite">Favoritter</string>
+    <string name="smart_rule_not_favorite">Ikke favoritter</string>
+    <plurals name="smart_rule_played_within">
+        <item quantity="one">Hørt i løpet av %1$d dag</item>
+        <item quantity="other">Hørt i løpet av %1$d dager</item>
+    </plurals>
+    <plurals name="smart_rule_not_played_for">
+        <item quantity="one">Ikke hørt på over %1$d dag</item>
+        <item quantity="other">Ikke hørt på over %1$d dager</item>
+    </plurals>
+    <string name="smart_rule_never_played">Aldri hørt</string>
+    <string name="smart_rule_play_count_range">Hørt %1$d–%2$d ganger</string>
+    <plurals name="smart_rule_play_count_exact">
+        <item quantity="one">Hørt nøyaktig %1$d gang</item>
+        <item quantity="other">Hørt nøyaktig %1$d ganger</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_min">
+        <item quantity="one">Hørt minst %1$d gang</item>
+        <item quantity="other">Hørt minst %1$d ganger</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_max">
+        <item quantity="one">Hørt høyst %1$d gang</item>
+        <item quantity="other">Hørt høyst %1$d ganger</item>
+    </plurals>
+    <plurals name="smart_rule_added_within">
+        <item quantity="one">Lagt til i løpet av %1$d dag</item>
+        <item quantity="other">Lagt til i løpet av %1$d dager</item>
+    </plurals>
+    <plurals name="smart_rule_added_before">
+        <item quantity="one">Lagt til for over %1$d dag siden</item>
+        <item quantity="other">Lagt til for over %1$d dager siden</item>
+    </plurals>
+    <string name="smart_rule_unknown">Regel fra en nyere versjon</string>
+    <string name="smart_rule_is">er</string>
+    <string name="smart_rule_is_not">er ikke</string>
+    <string name="smart_rule_search">Søk</string>
+    <string name="smart_rule_from">Fra</string>
+    <string name="smart_rule_to">Til</string>
+    <string name="smart_rule_at_least">Minst</string>
+    <string name="smart_rule_at_most">Høyst</string>
+    <string name="smart_rule_days">Dager</string>
+    <string name="smart_rule_songs">Sanger</string>
+    <string name="smart_rule_play_count_hint">«Høyst 0» betyr aldri hørt.</string>
+    <string name="smart_rule_last_played_hint">«Ikke hørt på over …» omfatter også sanger som aldri er hørt.</string>
+    <string name="smart_sort_title">Tittel</string>
+    <string name="smart_sort_artist">Artist</string>
+    <string name="smart_sort_year_desc">År, nyeste først</string>
+    <string name="smart_sort_year_asc">År, eldste først</string>
+    <string name="smart_sort_added">Sist lagt til</string>
+    <string name="smart_sort_last_played_asc">Lengst ikke hørt</string>
+    <string name="smart_sort_last_played_desc">Sist hørt</string>
+    <string name="smart_sort_most_played">Mest hørt</string>
+    <string name="smart_sort_random">Tilfeldig</string>
+    <string name="smart_sort_random_summary">Stokkes på nytt hver gang. Kan ikke lastes ned.</string>
+    <string name="smart_limit_none">Alle sanger</string>
+    <plurals name="smart_limit">
+        <item quantity="one">Høyst %1$d sang</item>
+        <item quantity="other">Høyst %1$d sanger</item>
+    </plurals>
+    <string name="smart_limit_custom">Annet antall</string>
 </resources>

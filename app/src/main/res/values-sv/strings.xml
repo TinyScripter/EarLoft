@@ -1543,4 +1543,109 @@
         <item quantity="one">%1$d prenumeration från dina andra enheter kräver inloggning och saknas därför här. Prenumerera själv på den med inloggningen; därefter följer den dina andra enheter.</item>
         <item quantity="other">%1$d prenumerationer från dina andra enheter kräver inloggning och saknas därför här. Prenumerera själv på dem med inloggningen; därefter följer de dina andra enheter.</item>
     </plurals>
+
+    <!-- Dynamic playlists -->
+    <string name="settings_smart_playlists_mobile">Dynamiska spellistor via mobildata</string>
+    <string name="settings_smart_playlists_mobile_summary">Visar även låtar från dina servrar via mobildata. Annars bara låtar på den här enheten.</string>
+    <string name="smart_playlist_new">Ny dynamisk spellista</string>
+    <string name="smart_playlist_edit">Redigera regler</string>
+    <string name="smart_playlist_dynamic">Dynamisk</string>
+    <string name="smart_playlist_empty">Inga låtar passar just nu. Låtar från en server räknas bara medan den går att nå.</string>
+    <string name="smart_playlist_restricted">Bara låtar som kan spelas just nu</string>
+    <string name="smart_playlist_save_fixed">Spara som fast spellista</string>
+    <string name="smart_playlist_saved_fixed">Sparad som ”%1$s”</string>
+    <string name="smart_playlist_delete_title">Vill du radera den dynamiska spellistan?</string>
+    <string name="smart_playlist_delete_text">”%1$s” raderas. Nedladdade låtar finns kvar på enheten.</string>
+    <string name="smart_playlist_download_remove_text">Låtarna som laddats ned för ”%1$s” raderas från enheten. Låtar som laddats ned med ett album eller en spellista finns kvar. Alla låtar kan fortfarande streamas.</string>
+    <string name="smart_editor_templates">Börja med</string>
+    <string name="smart_template_not_played">Inte hörda på länge</string>
+    <string name="smart_template_never_played">Aldrig hörda</string>
+    <string name="smart_template_new">Nytillskott</string>
+    <string name="smart_template_most_played">Mest hörda</string>
+    <string name="smart_editor_rules">Regler</string>
+    <string name="smart_editor_add_rule">Lägg till regel</string>
+    <string name="smart_editor_remove_rule">Ta bort regel</string>
+    <string name="smart_editor_sort">Ordning</string>
+    <string name="smart_editor_limit">Antal låtar</string>
+    <string name="smart_editor_needs_rule">Lägg till en regel eller begränsa antalet låtar.</string>
+    <string name="smart_editor_counting">Räknar …</string>
+    <string name="smart_editor_unknown_rules">Vissa regler kommer från en nyare version av appen. De behålls men har ingen effekt här.</string>
+    <string name="smart_editor_added_hint">Om en server inte anger datumet räknas en låt som tillagd när appen hittade den första gången. Efter en ominstallation är därför allt nytt.</string>
+    <string name="smart_match_all">Alla regler</string>
+    <string name="smart_match_any">Minst en</string>
+    <string name="smart_rule_type_genre">Genre</string>
+    <string name="smart_rule_type_artist">Artist</string>
+    <string name="smart_rule_type_year">År</string>
+    <string name="smart_rule_type_favorite">Favorit</string>
+    <string name="smart_rule_type_last_played">Senast hörd</string>
+    <string name="smart_rule_type_play_count">Uppspelningar</string>
+    <string name="smart_rule_type_date_added">Tillagd</string>
+    <string name="smart_rule_genre">Genre: %1$s</string>
+    <string name="smart_rule_genre_not">Genre inte: %1$s</string>
+    <string name="smart_rule_artist">Artist: %1$s</string>
+    <string name="smart_rule_artist_not">Artist inte: %1$s</string>
+    <string name="smart_rule_year">År %1$d</string>
+    <string name="smart_rule_year_range">År %1$d–%2$d</string>
+    <string name="smart_rule_year_from">Från %1$d</string>
+    <string name="smart_rule_year_to">Till %1$d</string>
+    <string name="smart_rule_favorite">Favoriter</string>
+    <string name="smart_rule_not_favorite">Inte favoriter</string>
+    <plurals name="smart_rule_played_within">
+        <item quantity="one">Hörd inom %1$d dag</item>
+        <item quantity="other">Hörd inom %1$d dagar</item>
+    </plurals>
+    <plurals name="smart_rule_not_played_for">
+        <item quantity="one">Inte hörd på över %1$d dag</item>
+        <item quantity="other">Inte hörd på över %1$d dagar</item>
+    </plurals>
+    <string name="smart_rule_never_played">Aldrig hörd</string>
+    <string name="smart_rule_play_count_range">Hörd %1$d–%2$d gånger</string>
+    <plurals name="smart_rule_play_count_exact">
+        <item quantity="one">Hörd exakt %1$d gång</item>
+        <item quantity="other">Hörd exakt %1$d gånger</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_min">
+        <item quantity="one">Hörd minst %1$d gång</item>
+        <item quantity="other">Hörd minst %1$d gånger</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_max">
+        <item quantity="one">Hörd högst %1$d gång</item>
+        <item quantity="other">Hörd högst %1$d gånger</item>
+    </plurals>
+    <plurals name="smart_rule_added_within">
+        <item quantity="one">Tillagd inom %1$d dag</item>
+        <item quantity="other">Tillagd inom %1$d dagar</item>
+    </plurals>
+    <plurals name="smart_rule_added_before">
+        <item quantity="one">Tillagd för över %1$d dag sedan</item>
+        <item quantity="other">Tillagd för över %1$d dagar sedan</item>
+    </plurals>
+    <string name="smart_rule_unknown">Regel från en nyare version</string>
+    <string name="smart_rule_is">är</string>
+    <string name="smart_rule_is_not">är inte</string>
+    <string name="smart_rule_search">Sök</string>
+    <string name="smart_rule_from">Från</string>
+    <string name="smart_rule_to">Till</string>
+    <string name="smart_rule_at_least">Minst</string>
+    <string name="smart_rule_at_most">Högst</string>
+    <string name="smart_rule_days">Dagar</string>
+    <string name="smart_rule_songs">Låtar</string>
+    <string name="smart_rule_play_count_hint">”Högst 0” betyder aldrig hörd.</string>
+    <string name="smart_rule_last_played_hint">”Inte hörd på över …” omfattar även låtar som aldrig hörts.</string>
+    <string name="smart_sort_title">Titel</string>
+    <string name="smart_sort_artist">Artist</string>
+    <string name="smart_sort_year_desc">År, nyast först</string>
+    <string name="smart_sort_year_asc">År, äldst först</string>
+    <string name="smart_sort_added">Senast tillagda</string>
+    <string name="smart_sort_last_played_asc">Längst inte hörda</string>
+    <string name="smart_sort_last_played_desc">Senast hörda</string>
+    <string name="smart_sort_most_played">Mest hörda</string>
+    <string name="smart_sort_random">Slumpvis</string>
+    <string name="smart_sort_random_summary">Blandas om varje gång. Kan inte laddas ned.</string>
+    <string name="smart_limit_none">Alla låtar</string>
+    <plurals name="smart_limit">
+        <item quantity="one">Högst %1$d låt</item>
+        <item quantity="other">Högst %1$d låtar</item>
+    </plurals>
+    <string name="smart_limit_custom">Annat antal</string>
 </resources>

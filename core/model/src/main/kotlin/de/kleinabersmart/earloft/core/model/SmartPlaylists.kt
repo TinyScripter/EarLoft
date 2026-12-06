@@ -15,6 +15,13 @@ data class SmartPlaylist(
 data class SmartPlaylistSummary(val songCount: Int, val durationMs: Long)
 
 /**
+ * What a [SmartPlaylist] shows: the [songs] that can play right now, in its order, and the IDs of all songs matching its rules
+ * ([matchingSongIds], also those that can't play at the moment; what a download fetches). [restricted]: some servers' songs are
+ * left out right now (no network, a server not answering, mobile data without the setting).
+ */
+data class SmartPlaylistContents(val songs: List<Song>, val matchingSongIds: List<Long>, val restricted: Boolean = false)
+
+/**
  * The rules of a smart playlist: a flat list combined by [matchMode] (no nested groups), the order of the songs and an optional
  * [limit]. The rules hold no local IDs, only keys that match again on another device (backup).
  */

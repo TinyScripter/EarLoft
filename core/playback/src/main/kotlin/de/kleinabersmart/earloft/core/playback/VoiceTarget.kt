@@ -13,20 +13,29 @@ internal sealed interface VoiceTarget {
     data class Songs(val songs: List<Song>) : VoiceTarget
     data class Artist(val artistId: Long) : VoiceTarget
     data class Album(val albumId: Long) : VoiceTarget
+
+    /** A fixed or dynamic playlist, by its browse folder ([MediaIds.playlist], [MediaIds.smartPlaylist]). */
+    data class Playlist(val folderId: String) : VoiceTarget
     data object None : VoiceTarget
 }
 
 /**
- * Picks from the results of the enabled areas: exact titles first (book, podcast, song, episode), then, as before for
- * music, the first artist or the first album, then the first podcast, the first book (search also finds books via
- * the author), the first episode, and finally all matching songs.
+ * Picks from the results of the enabled areas: exact titles first (book, podcast, a playlist's name, song, episode), then, as
+ * before for music, the first artist or the first album, then the first podcast, the first book (search also finds books via
+ * the author), the first episode, and finally all matching songs. [playlists] are the names and folders of the fixed and dynamic
+ * playlists (empty with music off); only an exact name counts, as the user chose it.
  */
-internal fun chooseVoiceTarget(query: String, hits: AreaSearchResults): VoiceTarget {
+internal fun chooseVoiceTarget(
+    query: String,
+    hits: AreaSearchResults,
+    playlists: List<Pair<String, String>> = emptyList(),
+): VoiceTarget {
     val wanted = query.trim()
     fun String.isWanted() = trim().equals(wanted, ignoreCase = true)
 
     hits.books.firstOrNull { it.book.title.isWanted() }?.let { return VoiceTarget.Spoken(it.book.id) }
     hits.feeds.firstOrNull { it.title.isWanted() }?.let { return VoiceTarget.Feed(it.id) }
+    playlists.firstOrNull { (name, _) -> name.isWanted() }?.let { (_, folderId) -> return VoiceTarget.Playlist(folderId) }
     hits.music.songs.filter { it.title.isWanted() }.takeIf { it.isNotEmpty() }?.let { return VoiceTarget.Songs(it) }
     hits.episodes.firstOrNull { it.book.title.isWanted() }?.let { return VoiceTarget.Spoken(it.book.id) }
     hits.music.artists.firstOrNull()?.let { return VoiceTarget.Artist(it.id) }

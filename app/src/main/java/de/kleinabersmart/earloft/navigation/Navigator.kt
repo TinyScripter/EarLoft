@@ -118,6 +118,11 @@ class Navigator(private val state: NavigationState) {
         stack.add(route)
     }
 
+    /** [replaceTop] only while [from] is still on top: a page that finished in the background doesn't replace another one. */
+    fun replace(from: NavKey, route: NavKey) {
+        if (currentRoute == from) replaceTop(route)
+    }
+
     /**
      * After the add page subscribed to [feedId], or found it subscribed already and the user asked to see it ([existing]): its
      * page takes the place of the add page. In the wizard a new subscription goes back to the wizard, which counts them; an
@@ -180,7 +185,7 @@ class Navigator(private val state: NavigationState) {
 /** Pages whose input would be lost if their tab went back to its start page ([Navigator.navigate]). */
 private val NavKey.keepsTab: Boolean
     get() = this is SetupRoute || this is AddServerRoute || this is EditServerRoute || this is AddAudiobookshelfRoute ||
-        this is EditAudiobookshelfRoute || this is GpodderConnectRoute
+        this is EditAudiobookshelfRoute || this is GpodderConnectRoute || this is SmartPlaylistEditorRoute
 
 /** The tabs that show the selected area. */
 private val AREA_TABS = listOf(HomeRoute, LibraryRoute)

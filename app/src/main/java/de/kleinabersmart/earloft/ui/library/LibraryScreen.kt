@@ -86,7 +86,13 @@ import de.kleinabersmart.earloft.ui.components.LazyListFastScroller
 import de.kleinabersmart.earloft.ui.components.foldedLetterOf
 import de.kleinabersmart.earloft.ui.components.SongActions
 import de.kleinabersmart.earloft.ui.components.SongListItem
+import de.kleinabersmart.earloft.core.common.foldedSortKey
 import de.kleinabersmart.earloft.ui.playlists.PlaylistIcon
+import de.kleinabersmart.earloft.ui.playlists.SmartPlaylistIcon
+import de.kleinabersmart.earloft.ui.playlists.SmartPlaylistItem
+import de.kleinabersmart.earloft.ui.playlists.SmartPlaylistListViewModel
+import de.kleinabersmart.earloft.ui.playlists.SmartPlaylistRowMenu
+import de.kleinabersmart.earloft.ui.playlists.smartPlaylistSubtitle
 import de.kleinabersmart.earloft.ui.playlists.PlaylistNameDialog
 import de.kleinabersmart.earloft.ui.playlists.playlistLocation
 import de.kleinabersmart.earloft.ui.LoadState
@@ -114,6 +120,8 @@ fun LibraryScreen(
     onYearReviewClick: (Int) -> Unit,
     onFavoritesClick: () -> Unit,
     onPlaylistClick: (Long) -> Unit,
+    onSmartPlaylistClick: (Long) -> Unit,
+    onEditSmartPlaylist: (Long?) -> Unit,
     onAddServer: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LibraryViewModel = hiltViewModel(),
@@ -319,6 +327,8 @@ fun LibraryScreen(
                     servers = servers,
                     onFavoritesClick = onFavoritesClick,
                     onPlaylistClick = onPlaylistClick,
+                    onSmartPlaylistClick = onSmartPlaylistClick,
+                    onEditSmartPlaylist = onEditSmartPlaylist,
                     onCreate = { name, serverSourceId -> viewModel.createPlaylist(name, serverSourceId, onPlaylistClick) },
                 )
                 LibraryTab.STATS -> MusicStatsScreen(onAlbumClick, onArtistClick, onGenreClick, onYearReviewClick)
@@ -346,8 +356,16 @@ private fun PlaylistList(
     servers: List<ServerInfo>?,
     onFavoritesClick: () -> Unit,
     onPlaylistClick: (Long) -> Unit,
+    onSmartPlaylistClick: (Long) -> Unit,
+    onEditSmartPlaylist: (Long?) -> Unit,
     onCreate: (name: String, serverSourceId: String?) -> Unit,
+    smartViewModel: SmartPlaylistListViewModel = hiltViewModel(),
 ) {
+    val smartPlaylists by smartViewModel.playlists.collectAsStateWithLifecycle()
+    // Fixed and dynamic playlists in one alphabetical list (concept `music_additions.md` 1.5).
+    val entries = remember(playlists, smartPlaylists) {
+        (playlists.map { it.name to it } + smartPlaylists.map { it.playlist.name to it }).sortedBy { it.first.foldedSortKey() }
+    }
     var creating by rememberSaveable { mutableStateOf(false) }
     if (creating && servers != null) {
         PlaylistNameDialog(
@@ -378,6 +396,17 @@ private fun PlaylistList(
                         modifier = Modifier.clickable { creating = true },
                     )
                 }
+                row("new-smart") {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.smart_playlist_new)) },
+                        leadingContent = {
+                            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                                Icon(painterResource(DesignR.drawable.ic_auto_awesome), contentDescription = null)
+                            }
+                        },
+                        modifier = Modifier.clickable { onEditSmartPlaylist(null) },
+                    )
+                }
                 row("favorites") {
                     ListItem(
                         headlineContent = { Text(stringResource(R.string.favorites_title)) },
@@ -402,32 +431,56 @@ private fun PlaylistList(
                         modifier = Modifier.clickable(onClick = onFavoritesClick),
                     )
                 }
-                playlists.forEach { playlist ->
-                    row(playlist.id) {
-                        var menu by rememberSaveable { mutableStateOf(false) }
-                        Box {
-                            ListItem(
-                                headlineContent = { Text(playlist.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                supportingContent = {
-                                    val songs = pluralStringResource(R.plurals.song_count, playlist.songCount, playlist.songCount)
-                                    Text("$songs · ${playlistLocation(playlist.serverName)}", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                },
-                                leadingContent = { PlaylistIcon() },
-                                // Long press opens the menu, as on albums and artists.
-                                modifier = Modifier.combinedClickable(
-                                    onClick = { onPlaylistClick(playlist.id) },
-                                    onLongClickLabel = stringResource(R.string.action_more),
-                                    onLongClick = { menu = true },
-                                ),
-                            )
-                            if (menu) PlaylistRowMenu(playlist, onDismiss = { menu = false })
+                entries.forEach { (_, entry) ->
+                    when (entry) {
+                        is Playlist -> row(entry.id) {
+                            var menu by rememberSaveable { mutableStateOf(false) }
+                            Box {
+                                ListItem(
+                                    headlineContent = { Text(entry.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                    supportingContent = {
+                                        val songs = pluralStringResource(R.plurals.song_count, entry.songCount, entry.songCount)
+                                        Text("$songs · ${playlistLocation(entry.serverName)}", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    },
+                                    leadingContent = { PlaylistIcon() },
+                                    // Long press opens the menu, as on albums and artists.
+                                    modifier = Modifier.combinedClickable(
+                                        onClick = { onPlaylistClick(entry.id) },
+                                        onLongClickLabel = stringResource(R.string.action_more),
+                                        onLongClick = { menu = true },
+                                    ),
+                                )
+                                if (menu) PlaylistRowMenu(entry, onDismiss = { menu = false })
+                            }
+                        }
+                        is SmartPlaylistItem -> row("smart-${entry.playlist.id}") {
+                            var menu by rememberSaveable { mutableStateOf(false) }
+                            Box {
+                                ListItem(
+                                    headlineContent = { Text(entry.playlist.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                    supportingContent = { Text(smartPlaylistSubtitle(entry.summary), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                    leadingContent = { SmartPlaylistIcon() },
+                                    modifier = Modifier.combinedClickable(
+                                        onClick = { onSmartPlaylistClick(entry.playlist.id) },
+                                        onLongClickLabel = stringResource(R.string.action_more),
+                                        onLongClick = { menu = true },
+                                    ),
+                                )
+                                if (menu) {
+                                    SmartPlaylistRowMenu(
+                                        entry.playlist,
+                                        onEdit = { onEditSmartPlaylist(entry.playlist.id) },
+                                        onDismiss = { menu = false },
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             }
         }
-        // The first two rows are "New playlist" and "Favorites".
-        LazyListFastScroller(state, labelAt = { index -> foldedLetterOf(playlists.getOrNull((index - 2).coerceAtLeast(0))?.name.orEmpty()) })
+        // The first three rows are "New playlist", "New dynamic playlist" and "Favorites".
+        LazyListFastScroller(state, labelAt = { index -> foldedLetterOf(entries.getOrNull((index - 3).coerceAtLeast(0))?.first.orEmpty()) })
     }
 }
 

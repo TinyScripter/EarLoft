@@ -89,7 +89,8 @@ class FullBackup @Inject constructor(
             musicServers = snapshot.servers.size,
             audiobookServers = snapshot.spokenServers.size,
             podcasts = snapshot.podcasts.size,
-            playlists = snapshot.playlists.size,
+            // Dynamic ones count as playlists, as when importing.
+            playlists = snapshot.playlists.size + snapshot.smartPlaylists.size,
         )
     }
 

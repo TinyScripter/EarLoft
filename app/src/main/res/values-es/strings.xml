@@ -1619,4 +1619,117 @@
         <item quantity="many">%1$d suscripciones de tus otros dispositivos requieren iniciar sesión y por eso faltan aquí. Suscríbete a ellas con tus datos de acceso; después seguirán a tus otros dispositivos.</item>
         <item quantity="other">%1$d suscripciones de tus otros dispositivos requieren iniciar sesión y por eso faltan aquí. Suscríbete a ellas con tus datos de acceso; después seguirán a tus otros dispositivos.</item>
     </plurals>
+
+    <!-- Dynamic playlists -->
+    <string name="settings_smart_playlists_mobile">Listas de reproducción dinámicas con datos móviles</string>
+    <string name="settings_smart_playlists_mobile_summary">Muestra también con datos móviles las canciones de tus servidores. Si no, solo las de este dispositivo.</string>
+    <string name="smart_playlist_new">Nueva lista de reproducción dinámica</string>
+    <string name="smart_playlist_edit">Editar reglas</string>
+    <string name="smart_playlist_dynamic">Dinámica</string>
+    <string name="smart_playlist_empty">Ahora mismo no coincide ninguna canción. Las canciones de un servidor solo cuentan mientras está disponible.</string>
+    <string name="smart_playlist_restricted">Solo canciones que se pueden reproducir ahora</string>
+    <string name="smart_playlist_save_fixed">Guardar como lista de reproducción fija</string>
+    <string name="smart_playlist_saved_fixed">Guardada como «%1$s»</string>
+    <string name="smart_playlist_delete_title">¿Eliminar lista de reproducción dinámica?</string>
+    <string name="smart_playlist_delete_text">Se eliminará «%1$s». Las canciones descargadas se quedan en el dispositivo.</string>
+    <string name="smart_playlist_download_remove_text">Se eliminarán del dispositivo las canciones descargadas para «%1$s». Las descargadas con un álbum o una lista se quedan. Todas se pueden seguir reproduciendo en streaming.</string>
+    <string name="smart_editor_templates">Empezar con</string>
+    <string name="smart_template_not_played">Sin escuchar hace tiempo</string>
+    <string name="smart_template_never_played">Nunca escuchadas</string>
+    <string name="smart_template_new">Novedades</string>
+    <string name="smart_template_most_played">Más escuchadas</string>
+    <string name="smart_editor_rules">Reglas</string>
+    <string name="smart_editor_add_rule">Añadir regla</string>
+    <string name="smart_editor_remove_rule">Quitar regla</string>
+    <string name="smart_editor_sort">Orden</string>
+    <string name="smart_editor_limit">Número de canciones</string>
+    <string name="smart_editor_needs_rule">Añade una regla o limita el número de canciones.</string>
+    <string name="smart_editor_counting">Contando…</string>
+    <string name="smart_editor_unknown_rules">Algunas reglas son de una versión más reciente de la app. Se conservan, pero aquí no tienen efecto.</string>
+    <string name="smart_editor_added_hint">Si un servidor no da la fecha, una canción cuenta como añadida cuando la app la encontró por primera vez. Tras reinstalar, todo es nuevo.</string>
+    <string name="smart_match_all">Todas las reglas</string>
+    <string name="smart_match_any">Al menos una</string>
+    <string name="smart_rule_type_genre">Género</string>
+    <string name="smart_rule_type_artist">Artista</string>
+    <string name="smart_rule_type_year">Año</string>
+    <string name="smart_rule_type_favorite">Favorita</string>
+    <string name="smart_rule_type_last_played">Última escucha</string>
+    <string name="smart_rule_type_play_count">Reproducciones</string>
+    <string name="smart_rule_type_date_added">Añadida</string>
+    <string name="smart_rule_genre">Género: %1$s</string>
+    <string name="smart_rule_genre_not">Género distinto de: %1$s</string>
+    <string name="smart_rule_artist">Artista: %1$s</string>
+    <string name="smart_rule_artist_not">Artista distinto de: %1$s</string>
+    <string name="smart_rule_year">Año %1$d</string>
+    <string name="smart_rule_year_range">Años %1$d–%2$d</string>
+    <string name="smart_rule_year_from">Desde %1$d</string>
+    <string name="smart_rule_year_to">Hasta %1$d</string>
+    <string name="smart_rule_favorite">Favoritas</string>
+    <string name="smart_rule_not_favorite">No favoritas</string>
+    <plurals name="smart_rule_played_within">
+        <item quantity="one">Escuchada hace menos de %1$d día</item>
+        <item quantity="many">Escuchada hace menos de %1$d días</item>
+        <item quantity="other">Escuchada hace menos de %1$d días</item>
+    </plurals>
+    <plurals name="smart_rule_not_played_for">
+        <item quantity="one">Sin escuchar hace más de %1$d día</item>
+        <item quantity="many">Sin escuchar hace más de %1$d días</item>
+        <item quantity="other">Sin escuchar hace más de %1$d días</item>
+    </plurals>
+    <string name="smart_rule_never_played">Nunca escuchada</string>
+    <string name="smart_rule_play_count_range">Escuchada de %1$d a %2$d veces</string>
+    <plurals name="smart_rule_play_count_exact">
+        <item quantity="one">Escuchada exactamente %1$d vez</item>
+        <item quantity="many">Escuchada exactamente %1$d veces</item>
+        <item quantity="other">Escuchada exactamente %1$d veces</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_min">
+        <item quantity="one">Escuchada al menos %1$d vez</item>
+        <item quantity="many">Escuchada al menos %1$d veces</item>
+        <item quantity="other">Escuchada al menos %1$d veces</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_max">
+        <item quantity="one">Escuchada como máximo %1$d vez</item>
+        <item quantity="many">Escuchada como máximo %1$d veces</item>
+        <item quantity="other">Escuchada como máximo %1$d veces</item>
+    </plurals>
+    <plurals name="smart_rule_added_within">
+        <item quantity="one">Añadida hace menos de %1$d día</item>
+        <item quantity="many">Añadida hace menos de %1$d días</item>
+        <item quantity="other">Añadida hace menos de %1$d días</item>
+    </plurals>
+    <plurals name="smart_rule_added_before">
+        <item quantity="one">Añadida hace más de %1$d día</item>
+        <item quantity="many">Añadida hace más de %1$d días</item>
+        <item quantity="other">Añadida hace más de %1$d días</item>
+    </plurals>
+    <string name="smart_rule_unknown">Regla de una versión más reciente</string>
+    <string name="smart_rule_is">es</string>
+    <string name="smart_rule_is_not">no es</string>
+    <string name="smart_rule_search">Buscar</string>
+    <string name="smart_rule_from">Desde</string>
+    <string name="smart_rule_to">Hasta</string>
+    <string name="smart_rule_at_least">Al menos</string>
+    <string name="smart_rule_at_most">Como máximo</string>
+    <string name="smart_rule_days">Días</string>
+    <string name="smart_rule_songs">Canciones</string>
+    <string name="smart_rule_play_count_hint">«Como máximo 0» significa nunca escuchada.</string>
+    <string name="smart_rule_last_played_hint">«Sin escuchar hace más de…» incluye las canciones nunca escuchadas.</string>
+    <string name="smart_sort_title">Título</string>
+    <string name="smart_sort_artist">Artista</string>
+    <string name="smart_sort_year_desc">Año, más reciente primero</string>
+    <string name="smart_sort_year_asc">Año, más antiguo primero</string>
+    <string name="smart_sort_added">Añadidas recientemente</string>
+    <string name="smart_sort_last_played_asc">Más tiempo sin escuchar</string>
+    <string name="smart_sort_last_played_desc">Escuchadas recientemente</string>
+    <string name="smart_sort_most_played">Más escuchadas</string>
+    <string name="smart_sort_random">Aleatorio</string>
+    <string name="smart_sort_random_summary">Se mezcla cada vez. No se puede descargar.</string>
+    <string name="smart_limit_none">Todas las canciones</string>
+    <plurals name="smart_limit">
+        <item quantity="one">Como máximo %1$d canción</item>
+        <item quantity="many">Como máximo %1$d canciones</item>
+        <item quantity="other">Como máximo %1$d canciones</item>
+    </plurals>
+    <string name="smart_limit_custom">Otro número</string>
 </resources>

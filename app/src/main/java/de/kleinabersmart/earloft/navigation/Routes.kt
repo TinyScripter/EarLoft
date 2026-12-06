@@ -50,6 +50,18 @@ data class PlaylistRoute(
     @EncodeDefault val instanceId: String = newInstanceId(),
 ) : NavKey
 
+/** A dynamic playlist (smart playlist). */
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class SmartPlaylistRoute(
+    val smartPlaylistId: Long,
+    @EncodeDefault val instanceId: String = newInstanceId(),
+) : NavKey
+
+/** Editor of a dynamic playlist; [smartPlaylistId] `null` creates a new one. */
+@Serializable
+data class SmartPlaylistEditorRoute(val smartPlaylistId: Long? = null) : NavKey
+
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class BookRoute(
@@ -259,6 +271,7 @@ private fun NavKey.withoutInstance(): NavKey = when (this) {
     is GenreRoute -> copy(instanceId = "")
     is MusicYearReviewRoute -> copy(instanceId = "")
     is PlaylistRoute -> copy(instanceId = "")
+    is SmartPlaylistRoute -> copy(instanceId = "")
     is BookRoute -> copy(instanceId = "")
     is PodcastRoute -> copy(instanceId = "")
     is PodcastInfoRoute -> copy(instanceId = "")

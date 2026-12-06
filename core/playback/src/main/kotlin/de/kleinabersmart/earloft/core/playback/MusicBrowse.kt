@@ -6,18 +6,31 @@ import androidx.media3.common.MediaMetadata
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.data.repository.FavoritesRepository
 import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
+import de.kleinabersmart.earloft.core.common.foldedSortKey
 import de.kleinabersmart.earloft.core.data.repository.PlaylistRepository
+import de.kleinabersmart.earloft.core.data.smart.SmartPlaylistRepository
 import de.kleinabersmart.earloft.core.model.Song
 import kotlinx.coroutines.flow.first
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.random.Random
 
 /** The music part of the browse tree (concept 7.1); [BrowseTree] checks whether music is enabled. */
+@Singleton
 internal class MusicBrowse @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val libraryRepository: LibraryRepository,
     private val playlistRepository: PlaylistRepository,
+    private val smartPlaylistRepository: SmartPlaylistRepository,
     private val favoritesRepository: FavoritesRepository,
 ) {
+    /**
+     * The random order a dynamic playlist was last listed in: a tap on one of its songs then plays the list as shown, starting there.
+     * A new one each time the folder is opened.
+     */
+    private val smartSeeds = ConcurrentHashMap<Long, Long>()
+
     /** Content of a music folder; `null` if [parentId] isn't one. */
     suspend fun children(parentId: String): List<MediaItem>? = when {
         parentId == MediaIds.RECENT -> recentAlbums(RECENT_ALBUMS)
@@ -29,7 +42,7 @@ internal class MusicBrowse @Inject constructor(
         parentId == MediaIds.ALBUMS -> libraryRepository.albums().first().map { it.toBrowsableMediaItem(context) }
         parentId == MediaIds.ARTISTS -> libraryRepository.artists().first().map { it.toBrowsableMediaItem() }
         parentId == MediaIds.GENRES -> libraryRepository.genres().first().map { it.toBrowsableMediaItem() }
-        parentId == MediaIds.PLAYLISTS -> playlistRepository.playlists().first().map { it.toBrowsableMediaItem() }
+        parentId == MediaIds.PLAYLISTS -> playlistFolders().map { it.second }
         parentId == MediaIds.FAVORITES -> favoriteFolders() + favoritesRepository.favorites().first().map { it.toBrowsableSongItem(context, parentId) }
         parentId == MediaIds.FAVORITE_ALBUMS -> favoritesRepository.favoriteAlbums().first().map { it.toBrowsableMediaItem(context) }
         parentId == MediaIds.FAVORITE_ARTISTS -> favoritesRepository.favoriteArtists().first().map { it.toBrowsableMediaItem() }
@@ -37,6 +50,10 @@ internal class MusicBrowse @Inject constructor(
             libraryRepository.albumsOfGenre(MediaIds.genreName(parentId)!!).first().map { it.toBrowsableMediaItem(context) }
         MediaIds.artistId(parentId) != null ->
             libraryRepository.artist(MediaIds.artistId(parentId)!!).first()?.albums.orEmpty().map { it.toBrowsableMediaItem(context) }
+        MediaIds.smartPlaylistId(parentId) != null -> {
+            smartSeeds[MediaIds.smartPlaylistId(parentId)!!] = Random.nextLong()
+            songsOf(parentId)?.mapIndexed { position, song -> song.toBrowsableSongItem(context, parentId, position) }
+        }
         // With the position: a playlist may hold a song twice (review5 P17).
         else -> songsOf(parentId)?.mapIndexed { position, song -> song.toBrowsableSongItem(context, parentId, position) }
     }
@@ -53,6 +70,13 @@ internal class MusicBrowse @Inject constructor(
             .takeIf { favoritesRepository.favoriteArtists().first().isNotEmpty() },
     )
 
+    /** Fixed and dynamic playlists mixed in alphabetical order, with their names (voice commands). */
+    suspend fun playlistFolders(): List<Pair<String, MediaItem>> {
+        val fixed = playlistRepository.playlists().first().map { it.name to it.toBrowsableMediaItem() }
+        val smart = smartPlaylistRepository.getAll().map { it.name to it.toBrowsableMediaItem() }
+        return (fixed + smart).sortedBy { it.first.foldedSortKey() }
+    }
+
     /** Recently played albums; without listening history the most recently added. */
     suspend fun recentAlbums(limit: Int): List<MediaItem> =
         libraryRepository.recentlyPlayedAlbums(limit).first()
@@ -66,6 +90,10 @@ internal class MusicBrowse @Inject constructor(
         MediaIds.albumId(folderId) != null -> libraryRepository.album(MediaIds.albumId(folderId)!!).first()?.songs.orEmpty()
         MediaIds.playlistId(folderId) != null ->
             playlistRepository.playlist(MediaIds.playlistId(folderId)!!).first()?.entries.orEmpty().map { it.song }
+        // Only what can play right now; a random order as last listed (a voice command: a new one).
+        MediaIds.smartPlaylistId(folderId) != null -> MediaIds.smartPlaylistId(folderId)!!.let { id ->
+            smartPlaylistRepository.songsNow(id, smartSeeds[id] ?: Random.nextLong())
+        }
         else -> null
     }
 

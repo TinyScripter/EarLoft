@@ -1695,4 +1695,125 @@
         <item quantity="many">Přihlášení vyžaduje %1$d odběru z vašich ostatních zařízení, a proto tu chybí. Přihlaste se k nim a odebírejte je sami; pak budou sledovat ostatní zařízení.</item>
         <item quantity="other">Přihlášení vyžaduje %1$d odběrů z vašich ostatních zařízení, a proto tu chybí. Přihlaste se k nim a odebírejte je sami; pak budou sledovat ostatní zařízení.</item>
     </plurals>
+
+    <!-- Dynamic playlists -->
+    <string name="settings_smart_playlists_mobile">Dynamické playlisty přes mobilní data</string>
+    <string name="settings_smart_playlists_mobile_summary">Zobrazí i přes mobilní data skladby z vašich serverů. Jinak jen skladby v tomto zařízení.</string>
+    <string name="smart_playlist_new">Nový dynamický playlist</string>
+    <string name="smart_playlist_edit">Upravit pravidla</string>
+    <string name="smart_playlist_dynamic">Dynamický</string>
+    <string name="smart_playlist_empty">Teď neodpovídá žádná skladba. Skladby ze serveru se počítají, jen dokud je server dostupný.</string>
+    <string name="smart_playlist_restricted">Jen skladby, které lze právě přehrát</string>
+    <string name="smart_playlist_save_fixed">Uložit jako pevný playlist</string>
+    <string name="smart_playlist_saved_fixed">Uloženo jako „%1$s“</string>
+    <string name="smart_playlist_delete_title">Smazat dynamický playlist?</string>
+    <string name="smart_playlist_delete_text">Playlist „%1$s“ bude smazán. Stažené skladby zůstanou v zařízení.</string>
+    <string name="smart_playlist_download_remove_text">Skladby stažené pro „%1$s“ budou ze zařízení smazány. Skladby stažené s albem nebo playlistem zůstanou. Všechny skladby lze dál streamovat.</string>
+    <string name="smart_editor_templates">Začít od</string>
+    <string name="smart_template_not_played">Dlouho neposlouchané</string>
+    <string name="smart_template_never_played">Nikdy neposlouchané</string>
+    <string name="smart_template_new">Novinky</string>
+    <string name="smart_template_most_played">Nejposlouchanější</string>
+    <string name="smart_editor_rules">Pravidla</string>
+    <string name="smart_editor_add_rule">Přidat pravidlo</string>
+    <string name="smart_editor_remove_rule">Odebrat pravidlo</string>
+    <string name="smart_editor_sort">Pořadí</string>
+    <string name="smart_editor_limit">Počet skladeb</string>
+    <string name="smart_editor_needs_rule">Přidejte pravidlo nebo omezte počet skladeb.</string>
+    <string name="smart_editor_counting">Počítá se…</string>
+    <string name="smart_editor_unknown_rules">Některá pravidla pocházejí z novější verze aplikace. Zůstanou zachována, ale zde nemají účinek.</string>
+    <string name="smart_editor_added_hint">Pokud server datum neposkytne, skladba se počítá jako přidaná ve chvíli, kdy ji aplikace poprvé našla. Po přeinstalaci je proto vše nové.</string>
+    <string name="smart_match_all">Všechna pravidla</string>
+    <string name="smart_match_any">Alespoň jedno</string>
+    <string name="smart_rule_type_genre">Žánr</string>
+    <string name="smart_rule_type_artist">Interpret</string>
+    <string name="smart_rule_type_year">Rok</string>
+    <string name="smart_rule_type_favorite">Oblíbené</string>
+    <string name="smart_rule_type_last_played">Naposledy poslechnuto</string>
+    <string name="smart_rule_type_play_count">Přehrání</string>
+    <string name="smart_rule_type_date_added">Přidáno</string>
+    <string name="smart_rule_genre">Žánr: %1$s</string>
+    <string name="smart_rule_genre_not">Žánr není: %1$s</string>
+    <string name="smart_rule_artist">Interpret: %1$s</string>
+    <string name="smart_rule_artist_not">Interpret není: %1$s</string>
+    <string name="smart_rule_year">Rok %1$d</string>
+    <string name="smart_rule_year_range">Roky %1$d–%2$d</string>
+    <string name="smart_rule_year_from">Od roku %1$d</string>
+    <string name="smart_rule_year_to">Do roku %1$d</string>
+    <string name="smart_rule_favorite">Oblíbené</string>
+    <string name="smart_rule_not_favorite">Neoblíbené</string>
+    <plurals name="smart_rule_played_within">
+        <item quantity="one">Poslechnuto během posledního %1$d dne</item>
+        <item quantity="few">Poslechnuto během posledních %1$d dnů</item>
+        <item quantity="many">Poslechnuto během posledních %1$d dne</item>
+        <item quantity="other">Poslechnuto během posledních %1$d dnů</item>
+    </plurals>
+    <plurals name="smart_rule_not_played_for">
+        <item quantity="one">Neposlechnuto déle než %1$d den</item>
+        <item quantity="few">Neposlechnuto déle než %1$d dny</item>
+        <item quantity="many">Neposlechnuto déle než %1$d dne</item>
+        <item quantity="other">Neposlechnuto déle než %1$d dní</item>
+    </plurals>
+    <string name="smart_rule_never_played">Nikdy neposlechnuto</string>
+    <string name="smart_rule_play_count_range">Poslechnuto %1$d–%2$dkrát</string>
+    <plurals name="smart_rule_play_count_exact">
+        <item quantity="one">Poslechnuto přesně %1$dkrát</item>
+        <item quantity="few">Poslechnuto přesně %1$dkrát</item>
+        <item quantity="many">Poslechnuto přesně %1$dkrát</item>
+        <item quantity="other">Poslechnuto přesně %1$dkrát</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_min">
+        <item quantity="one">Poslechnuto alespoň %1$dkrát</item>
+        <item quantity="few">Poslechnuto alespoň %1$dkrát</item>
+        <item quantity="many">Poslechnuto alespoň %1$dkrát</item>
+        <item quantity="other">Poslechnuto alespoň %1$dkrát</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_max">
+        <item quantity="one">Poslechnuto nejvýše %1$dkrát</item>
+        <item quantity="few">Poslechnuto nejvýše %1$dkrát</item>
+        <item quantity="many">Poslechnuto nejvýše %1$dkrát</item>
+        <item quantity="other">Poslechnuto nejvýše %1$dkrát</item>
+    </plurals>
+    <plurals name="smart_rule_added_within">
+        <item quantity="one">Přidáno během posledního %1$d dne</item>
+        <item quantity="few">Přidáno během posledních %1$d dnů</item>
+        <item quantity="many">Přidáno během posledních %1$d dne</item>
+        <item quantity="other">Přidáno během posledních %1$d dnů</item>
+    </plurals>
+    <plurals name="smart_rule_added_before">
+        <item quantity="one">Přidáno před více než %1$d dnem</item>
+        <item quantity="few">Přidáno před více než %1$d dny</item>
+        <item quantity="many">Přidáno před více než %1$d dne</item>
+        <item quantity="other">Přidáno před více než %1$d dny</item>
+    </plurals>
+    <string name="smart_rule_unknown">Pravidlo z novější verze</string>
+    <string name="smart_rule_is">je</string>
+    <string name="smart_rule_is_not">není</string>
+    <string name="smart_rule_search">Hledat</string>
+    <string name="smart_rule_from">Od</string>
+    <string name="smart_rule_to">Do</string>
+    <string name="smart_rule_at_least">Alespoň</string>
+    <string name="smart_rule_at_most">Nejvýše</string>
+    <string name="smart_rule_days">Dny</string>
+    <string name="smart_rule_songs">Skladby</string>
+    <string name="smart_rule_play_count_hint">„Nejvýše 0“ znamená nikdy neposlechnuto.</string>
+    <string name="smart_rule_last_played_hint">„Neposlechnuto déle než…“ zahrnuje i nikdy neposlechnuté skladby.</string>
+    <string name="smart_sort_title">Název</string>
+    <string name="smart_sort_artist">Interpret</string>
+    <string name="smart_sort_year_desc">Rok, nejnovější první</string>
+    <string name="smart_sort_year_asc">Rok, nejstarší první</string>
+    <string name="smart_sort_added">Naposledy přidané</string>
+    <string name="smart_sort_last_played_asc">Nejdéle neposlouchané</string>
+    <string name="smart_sort_last_played_desc">Naposledy poslouchané</string>
+    <string name="smart_sort_most_played">Nejposlouchanější</string>
+    <string name="smart_sort_random">Náhodně</string>
+    <string name="smart_sort_random_summary">Pokaždé znovu zamíchá. Nelze stáhnout.</string>
+    <string name="smart_limit_none">Všechny skladby</string>
+    <plurals name="smart_limit">
+        <item quantity="one">Nejvýše %1$d skladba</item>
+        <item quantity="few">Nejvýše %1$d skladby</item>
+        <item quantity="many">Nejvýše %1$d skladeb</item>
+        <item quantity="other">Nejvýše %1$d skladeb</item>
+    </plurals>
+    <string name="smart_limit_custom">Jiný počet</string>
 </resources>

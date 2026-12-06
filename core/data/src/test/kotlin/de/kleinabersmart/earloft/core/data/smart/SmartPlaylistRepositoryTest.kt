@@ -13,6 +13,7 @@ import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.database.model.SmartPlaylistCandidateRow
+import de.kleinabersmart.earloft.core.model.SmartPlaylistContents
 import de.kleinabersmart.earloft.core.model.SmartPlaylistRule
 import de.kleinabersmart.earloft.core.model.SmartPlaylistSort
 import de.kleinabersmart.earloft.core.model.SmartPlaylistSpec
@@ -22,6 +23,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -137,6 +139,31 @@ class SmartPlaylistRepositoryTest {
         assertEquals(listOf("Hoppípolla"), repository.songsNow(id).titles())
         assertEquals(1, repository.summary(FAVORITES).songCount)
         assertEquals(listOf("Glósóli", "Hoppípolla").map { songIds.getValue(it) }, repository.songIdsToDownload(id))
+    }
+
+    @Test
+    fun `the download status counts all matches, also those that can't play right now`() = runBlocking {
+        val values = Channel<SmartPlaylistContents>(Channel.UNLIMITED)
+        val job = launch(Dispatchers.IO) { repository.contents(FAVORITES, seed = 1).collect { values.send(it) } }
+        try {
+            val all = listOf("Glósóli", "Hoppípolla").map { songIds.getValue(it) }
+            values.next().let { assertEquals(2, it.songs.size); assertEquals(all, it.matchingSongIds) }
+            availability.sources.value = emptySet()
+            values.next().let { assertEquals(listOf("Hoppípolla"), it.songs.titles()); assertEquals(all, it.matchingSongIds) }
+        } finally {
+            job.cancel()
+        }
+        // A random order can't be downloaded: no matches needed.
+        val random = SmartPlaylistSpec(rules = FAVORITES.rules, sort = SmartPlaylistSort.RANDOM)
+        val contents = withTimeout(5_000) { repository.contents(random, seed = 1).first() }
+        assertEquals(1, contents.songs.size)
+        assertTrue(contents.matchingSongIds.isEmpty())
+    }
+
+    @Test
+    fun `an artist rule stores the key the sync gives the artist`() {
+        assertEquals(repository.artistKey("Sigur Rós"), repository.artistKey("  sigur ros "))
+        assertNotEquals(repository.artistKey("Sigur Rós"), repository.artistKey("Sigur"))
     }
 
     @Test

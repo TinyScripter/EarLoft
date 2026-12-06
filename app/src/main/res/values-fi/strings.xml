@@ -1543,4 +1543,109 @@
         <item quantity="one">%1$d toisen laitteesi tilaus vaatii kirjautumisen, joten se puuttuu täältä. Tilaa se itse kirjautumistiedoillasi; sen jälkeen se seuraa muita laitteitasi.</item>
         <item quantity="other">%1$d toisten laitteidesi tilausta vaatii kirjautumisen, joten ne puuttuvat täältä. Tilaa ne itse kirjautumistiedoillasi; sen jälkeen ne seuraavat muita laitteitasi.</item>
     </plurals>
+
+    <!-- Dynamic playlists -->
+    <string name="settings_smart_playlists_mobile">Dynaamiset soittolistat mobiilidatalla</string>
+    <string name="settings_smart_playlists_mobile_summary">Näyttää palvelimiesi kappaleet myös mobiilidatalla. Muuten vain tämän laitteen kappaleet.</string>
+    <string name="smart_playlist_new">Uusi dynaaminen soittolista</string>
+    <string name="smart_playlist_edit">Muokkaa sääntöjä</string>
+    <string name="smart_playlist_dynamic">Dynaaminen</string>
+    <string name="smart_playlist_empty">Yksikään kappale ei juuri nyt vastaa sääntöjä. Palvelimen kappaleet lasketaan mukaan vain, kun palvelin on tavoitettavissa.</string>
+    <string name="smart_playlist_restricted">Vain kappaleet, jotka voi soittaa juuri nyt</string>
+    <string name="smart_playlist_save_fixed">Tallenna kiinteänä soittolistana</string>
+    <string name="smart_playlist_saved_fixed">Tallennettu nimellä ”%1$s”</string>
+    <string name="smart_playlist_delete_title">Poistetaanko dynaaminen soittolista?</string>
+    <string name="smart_playlist_delete_text">”%1$s” poistetaan. Ladatut kappaleet jäävät laitteelle.</string>
+    <string name="smart_playlist_download_remove_text">Soittolistaa ”%1$s” varten ladatut kappaleet poistetaan laitteelta. Albumin tai soittolistan mukana ladatut jäävät. Kaikkia kappaleita voi edelleen suoratoistaa.</string>
+    <string name="smart_editor_templates">Aloita pohjasta</string>
+    <string name="smart_template_not_played">Pitkään kuuntelematta</string>
+    <string name="smart_template_never_played">Ei koskaan kuunneltu</string>
+    <string name="smart_template_new">Uudet lisäykset</string>
+    <string name="smart_template_most_played">Kuunnelluimmat</string>
+    <string name="smart_editor_rules">Säännöt</string>
+    <string name="smart_editor_add_rule">Lisää sääntö</string>
+    <string name="smart_editor_remove_rule">Poista sääntö</string>
+    <string name="smart_editor_sort">Järjestys</string>
+    <string name="smart_editor_limit">Kappaleiden määrä</string>
+    <string name="smart_editor_needs_rule">Lisää sääntö tai rajoita kappaleiden määrää.</string>
+    <string name="smart_editor_counting">Lasketaan…</string>
+    <string name="smart_editor_unknown_rules">Osa säännöistä on peräisin sovelluksen uudemmasta versiosta. Ne säilytetään, mutta ne eivät vaikuta tässä.</string>
+    <string name="smart_editor_added_hint">Jos palvelin ei kerro päivämäärää, kappale lasketaan lisätyksi silloin, kun sovellus löysi sen ensimmäisen kerran. Uudelleenasennuksen jälkeen kaikki on siis uutta.</string>
+    <string name="smart_match_all">Kaikki säännöt</string>
+    <string name="smart_match_any">Vähintään yksi</string>
+    <string name="smart_rule_type_genre">Tyylilaji</string>
+    <string name="smart_rule_type_artist">Artisti</string>
+    <string name="smart_rule_type_year">Vuosi</string>
+    <string name="smart_rule_type_favorite">Suosikki</string>
+    <string name="smart_rule_type_last_played">Viimeksi kuunneltu</string>
+    <string name="smart_rule_type_play_count">Kuuntelukerrat</string>
+    <string name="smart_rule_type_date_added">Lisätty</string>
+    <string name="smart_rule_genre">Tyylilaji: %1$s</string>
+    <string name="smart_rule_genre_not">Tyylilaji ei: %1$s</string>
+    <string name="smart_rule_artist">Artisti: %1$s</string>
+    <string name="smart_rule_artist_not">Artisti ei: %1$s</string>
+    <string name="smart_rule_year">Vuosi %1$d</string>
+    <string name="smart_rule_year_range">Vuodet %1$d–%2$d</string>
+    <string name="smart_rule_year_from">Vuodesta %1$d</string>
+    <string name="smart_rule_year_to">Vuoteen %1$d asti</string>
+    <string name="smart_rule_favorite">Suosikit</string>
+    <string name="smart_rule_not_favorite">Ei suosikit</string>
+    <plurals name="smart_rule_played_within">
+        <item quantity="one">Kuunneltu %1$d päivän sisällä</item>
+        <item quantity="other">Kuunneltu %1$d päivän sisällä</item>
+    </plurals>
+    <plurals name="smart_rule_not_played_for">
+        <item quantity="one">Kuuntelematta yli %1$d päivän</item>
+        <item quantity="other">Kuuntelematta yli %1$d päivää</item>
+    </plurals>
+    <string name="smart_rule_never_played">Ei koskaan kuunneltu</string>
+    <string name="smart_rule_play_count_range">Kuunneltu %1$d–%2$d kertaa</string>
+    <plurals name="smart_rule_play_count_exact">
+        <item quantity="one">Kuunneltu tasan %1$d kerran</item>
+        <item quantity="other">Kuunneltu tasan %1$d kertaa</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_min">
+        <item quantity="one">Kuunneltu vähintään %1$d kerran</item>
+        <item quantity="other">Kuunneltu vähintään %1$d kertaa</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_max">
+        <item quantity="one">Kuunneltu enintään %1$d kerran</item>
+        <item quantity="other">Kuunneltu enintään %1$d kertaa</item>
+    </plurals>
+    <plurals name="smart_rule_added_within">
+        <item quantity="one">Lisätty %1$d päivän sisällä</item>
+        <item quantity="other">Lisätty %1$d päivän sisällä</item>
+    </plurals>
+    <plurals name="smart_rule_added_before">
+        <item quantity="one">Lisätty yli %1$d päivä sitten</item>
+        <item quantity="other">Lisätty yli %1$d päivää sitten</item>
+    </plurals>
+    <string name="smart_rule_unknown">Uudemman version sääntö</string>
+    <string name="smart_rule_is">on</string>
+    <string name="smart_rule_is_not">ei ole</string>
+    <string name="smart_rule_search">Hae</string>
+    <string name="smart_rule_from">Alkaen</string>
+    <string name="smart_rule_to">Asti</string>
+    <string name="smart_rule_at_least">Vähintään</string>
+    <string name="smart_rule_at_most">Enintään</string>
+    <string name="smart_rule_days">Päivää</string>
+    <string name="smart_rule_songs">Kappaletta</string>
+    <string name="smart_rule_play_count_hint">”Enintään 0” tarkoittaa, ettei kappaletta ole koskaan kuunneltu.</string>
+    <string name="smart_rule_last_played_hint">”Kuuntelematta yli …” sisältää myös kappaleet, joita ei ole koskaan kuunneltu.</string>
+    <string name="smart_sort_title">Nimi</string>
+    <string name="smart_sort_artist">Artisti</string>
+    <string name="smart_sort_year_desc">Vuosi, uusin ensin</string>
+    <string name="smart_sort_year_asc">Vuosi, vanhin ensin</string>
+    <string name="smart_sort_added">Viimeksi lisätyt</string>
+    <string name="smart_sort_last_played_asc">Pisimpään kuuntelematta</string>
+    <string name="smart_sort_last_played_desc">Viimeksi kuunnellut</string>
+    <string name="smart_sort_most_played">Kuunnelluimmat</string>
+    <string name="smart_sort_random">Satunnainen</string>
+    <string name="smart_sort_random_summary">Sekoitetaan joka kerta uudelleen. Ei voi ladata.</string>
+    <string name="smart_limit_none">Kaikki kappaleet</string>
+    <plurals name="smart_limit">
+        <item quantity="one">Enintään %1$d kappale</item>
+        <item quantity="other">Enintään %1$d kappaletta</item>
+    </plurals>
+    <string name="smart_limit_custom">Muu määrä</string>
 </resources>

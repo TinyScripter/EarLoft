@@ -62,6 +62,18 @@ class VoiceTargetTest {
     }
 
     @Test
+    fun `the exact name of a playlist plays it, fixed or dynamic`() {
+        val playlists = listOf("Hedwig" to MediaIds.smartPlaylist(4), "Road Trip" to MediaIds.playlist(2))
+        val hits = AreaSearchResults(music = music)
+        // Over a song of the same title: the user named the playlist that way.
+        assertEquals(VoiceTarget.Playlist(MediaIds.smartPlaylist(4)), chooseVoiceTarget(" hedwig ", hits, playlists))
+        assertEquals(VoiceTarget.Playlist(MediaIds.playlist(2)), chooseVoiceTarget("road trip", AreaSearchResults.EMPTY, playlists))
+        // Only the whole name; an exact book title still comes first.
+        assertEquals(VoiceTarget.None, chooseVoiceTarget("Road", AreaSearchResults.EMPTY, playlists))
+        assertEquals(VoiceTarget.Spoken(20), chooseVoiceTarget("Hedwig", hits.copy(books = listOf(book(20, "Hedwig"))), playlists))
+    }
+
+    @Test
     fun `nothing found plays nothing`() {
         assertEquals(VoiceTarget.None, chooseVoiceTarget("xyz", AreaSearchResults.EMPTY))
     }

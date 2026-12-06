@@ -1695,4 +1695,125 @@
         <item quantity="many">%1$d subskrypcji z Twoich pozostałych urządzeń wymaga logowania, dlatego ich tu brakuje. Dodaj je ręcznie po zalogowaniu; potem będą podążać za pozostałymi urządzeniami.</item>
         <item quantity="other">%1$d subskrypcji z Twoich pozostałych urządzeń wymaga logowania, dlatego ich tu brakuje. Dodaj je ręcznie po zalogowaniu; potem będą podążać za pozostałymi urządzeniami.</item>
     </plurals>
+
+    <!-- Dynamic playlists -->
+    <string name="settings_smart_playlists_mobile">Dynamiczne playlisty przez dane komórkowe</string>
+    <string name="settings_smart_playlists_mobile_summary">Pokazuje utwory z Twoich serwerów także przez dane komórkowe. W przeciwnym razie tylko utwory na tym urządzeniu.</string>
+    <string name="smart_playlist_new">Nowa playlista dynamiczna</string>
+    <string name="smart_playlist_edit">Edytuj reguły</string>
+    <string name="smart_playlist_dynamic">Dynamiczna</string>
+    <string name="smart_playlist_empty">Obecnie żaden utwór nie pasuje. Utwory z serwera liczą się tylko wtedy, gdy jest on dostępny.</string>
+    <string name="smart_playlist_restricted">Tylko utwory, które można teraz odtworzyć</string>
+    <string name="smart_playlist_save_fixed">Zapisz jako stałą playlistę</string>
+    <string name="smart_playlist_saved_fixed">Zapisano jako „%1$s”</string>
+    <string name="smart_playlist_delete_title">Usunąć playlistę dynamiczną?</string>
+    <string name="smart_playlist_delete_text">Playlista „%1$s” zostanie usunięta. Pobrane utwory pozostaną na urządzeniu.</string>
+    <string name="smart_playlist_download_remove_text">Utwory pobrane dla „%1$s” zostaną usunięte z urządzenia. Utwory pobrane z albumem lub playlistą pozostaną. Wszystkie utwory nadal można odtwarzać strumieniowo.</string>
+    <string name="smart_editor_templates">Zacznij od</string>
+    <string name="smart_template_not_played">Dawno nieodtwarzane</string>
+    <string name="smart_template_never_played">Nigdy nieodtwarzane</string>
+    <string name="smart_template_new">Nowości</string>
+    <string name="smart_template_most_played">Najczęściej odtwarzane</string>
+    <string name="smart_editor_rules">Reguły</string>
+    <string name="smart_editor_add_rule">Dodaj regułę</string>
+    <string name="smart_editor_remove_rule">Usuń regułę</string>
+    <string name="smart_editor_sort">Kolejność</string>
+    <string name="smart_editor_limit">Liczba utworów</string>
+    <string name="smart_editor_needs_rule">Dodaj regułę lub ogranicz liczbę utworów.</string>
+    <string name="smart_editor_counting">Liczenie…</string>
+    <string name="smart_editor_unknown_rules">Niektóre reguły pochodzą z nowszej wersji aplikacji. Zostaną zachowane, ale tutaj nie działają.</string>
+    <string name="smart_editor_added_hint">Jeśli serwer nie podaje daty, utwór liczy się jako dodany w chwili, gdy aplikacja znalazła go po raz pierwszy. Po ponownej instalacji wszystko jest więc nowe.</string>
+    <string name="smart_match_all">Wszystkie reguły</string>
+    <string name="smart_match_any">Co najmniej jedna</string>
+    <string name="smart_rule_type_genre">Gatunek</string>
+    <string name="smart_rule_type_artist">Wykonawca</string>
+    <string name="smart_rule_type_year">Rok</string>
+    <string name="smart_rule_type_favorite">Ulubione</string>
+    <string name="smart_rule_type_last_played">Ostatnio odtwarzane</string>
+    <string name="smart_rule_type_play_count">Odtworzenia</string>
+    <string name="smart_rule_type_date_added">Dodano</string>
+    <string name="smart_rule_genre">Gatunek: %1$s</string>
+    <string name="smart_rule_genre_not">Gatunek inny niż: %1$s</string>
+    <string name="smart_rule_artist">Wykonawca: %1$s</string>
+    <string name="smart_rule_artist_not">Wykonawca inny niż: %1$s</string>
+    <string name="smart_rule_year">Rok %1$d</string>
+    <string name="smart_rule_year_range">Lata %1$d–%2$d</string>
+    <string name="smart_rule_year_from">Od %1$d</string>
+    <string name="smart_rule_year_to">Do %1$d</string>
+    <string name="smart_rule_favorite">Ulubione</string>
+    <string name="smart_rule_not_favorite">Nieulubione</string>
+    <plurals name="smart_rule_played_within">
+        <item quantity="one">Odtwarzane w ciągu ostatniego %1$d dnia</item>
+        <item quantity="few">Odtwarzane w ciągu ostatnich %1$d dni</item>
+        <item quantity="many">Odtwarzane w ciągu ostatnich %1$d dni</item>
+        <item quantity="other">Odtwarzane w ciągu ostatnich %1$d dnia</item>
+    </plurals>
+    <plurals name="smart_rule_not_played_for">
+        <item quantity="one">Nieodtwarzane od ponad %1$d dnia</item>
+        <item quantity="few">Nieodtwarzane od ponad %1$d dni</item>
+        <item quantity="many">Nieodtwarzane od ponad %1$d dni</item>
+        <item quantity="other">Nieodtwarzane od ponad %1$d dnia</item>
+    </plurals>
+    <string name="smart_rule_never_played">Nigdy nieodtwarzane</string>
+    <string name="smart_rule_play_count_range">Odtworzone %1$d–%2$d razy</string>
+    <plurals name="smart_rule_play_count_exact">
+        <item quantity="one">Odtworzone dokładnie %1$d raz</item>
+        <item quantity="few">Odtworzone dokładnie %1$d razy</item>
+        <item quantity="many">Odtworzone dokładnie %1$d razy</item>
+        <item quantity="other">Odtworzone dokładnie %1$d razy</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_min">
+        <item quantity="one">Odtworzone co najmniej %1$d raz</item>
+        <item quantity="few">Odtworzone co najmniej %1$d razy</item>
+        <item quantity="many">Odtworzone co najmniej %1$d razy</item>
+        <item quantity="other">Odtworzone co najmniej %1$d razy</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_max">
+        <item quantity="one">Odtworzone najwyżej %1$d raz</item>
+        <item quantity="few">Odtworzone najwyżej %1$d razy</item>
+        <item quantity="many">Odtworzone najwyżej %1$d razy</item>
+        <item quantity="other">Odtworzone najwyżej %1$d razy</item>
+    </plurals>
+    <plurals name="smart_rule_added_within">
+        <item quantity="one">Dodane w ciągu ostatniego %1$d dnia</item>
+        <item quantity="few">Dodane w ciągu ostatnich %1$d dni</item>
+        <item quantity="many">Dodane w ciągu ostatnich %1$d dni</item>
+        <item quantity="other">Dodane w ciągu ostatnich %1$d dnia</item>
+    </plurals>
+    <plurals name="smart_rule_added_before">
+        <item quantity="one">Dodane ponad %1$d dzień temu</item>
+        <item quantity="few">Dodane ponad %1$d dni temu</item>
+        <item quantity="many">Dodane ponad %1$d dni temu</item>
+        <item quantity="other">Dodane ponad %1$d dnia temu</item>
+    </plurals>
+    <string name="smart_rule_unknown">Reguła z nowszej wersji</string>
+    <string name="smart_rule_is">jest</string>
+    <string name="smart_rule_is_not">nie jest</string>
+    <string name="smart_rule_search">Szukaj</string>
+    <string name="smart_rule_from">Od</string>
+    <string name="smart_rule_to">Do</string>
+    <string name="smart_rule_at_least">Co najmniej</string>
+    <string name="smart_rule_at_most">Najwyżej</string>
+    <string name="smart_rule_days">Dni</string>
+    <string name="smart_rule_songs">Utwory</string>
+    <string name="smart_rule_play_count_hint">„Najwyżej 0” oznacza nigdy nieodtwarzane.</string>
+    <string name="smart_rule_last_played_hint">„Nieodtwarzane od ponad…” obejmuje też utwory nigdy nieodtwarzane.</string>
+    <string name="smart_sort_title">Tytuł</string>
+    <string name="smart_sort_artist">Wykonawca</string>
+    <string name="smart_sort_year_desc">Rok, od najnowszych</string>
+    <string name="smart_sort_year_asc">Rok, od najstarszych</string>
+    <string name="smart_sort_added">Ostatnio dodane</string>
+    <string name="smart_sort_last_played_asc">Najdłużej nieodtwarzane</string>
+    <string name="smart_sort_last_played_desc">Ostatnio odtwarzane</string>
+    <string name="smart_sort_most_played">Najczęściej odtwarzane</string>
+    <string name="smart_sort_random">Losowo</string>
+    <string name="smart_sort_random_summary">Za każdym razem tasowane od nowa. Nie można pobrać.</string>
+    <string name="smart_limit_none">Wszystkie utwory</string>
+    <plurals name="smart_limit">
+        <item quantity="one">Najwyżej %1$d utwór</item>
+        <item quantity="few">Najwyżej %1$d utwory</item>
+        <item quantity="many">Najwyżej %1$d utworów</item>
+        <item quantity="other">Najwyżej %1$d utworu</item>
+    </plurals>
+    <string name="smart_limit_custom">Inna liczba</string>
 </resources>

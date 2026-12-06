@@ -456,7 +456,10 @@ class FullBackupTest {
         val old = Device(backgroundScope)
         val spec = """{"version":1,"match":"ANY","sort":"TITLE","rules":[{"type":"favorite","value":true}]}"""
         old.main.smartPlaylistDao().insert(SmartPlaylistEntity(name = "Lieblinge", specJson = spec, updatedAt = 3, backupKey = "k1"))
-        val file = ByteArrayOutputStream().also { old.backup.export(it) }.toByteArray()
+        val output = ByteArrayOutputStream()
+        // The export's message counts it like the import does.
+        assertEquals(1, old.backup.export(output).playlists)
+        val file = output.toByteArray()
 
         val new = Device(backgroundScope)
         val first = new.backup.import(ByteArrayInputStream(file))

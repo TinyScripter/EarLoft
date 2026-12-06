@@ -1,8 +1,10 @@
 package de.kleinabersmart.earloft.core.data.smart
 
+import android.os.SystemClock
 import android.util.Log
 import androidx.room.withTransaction
 import de.kleinabersmart.earloft.core.data.repository.toSong
+import de.kleinabersmart.earloft.core.data.sync.mergeKey
 import de.kleinabersmart.earloft.core.data.sync.SyncActivity
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.DownloadDao
@@ -12,6 +14,7 @@ import de.kleinabersmart.earloft.core.database.entity.SmartPlaylistEntity
 import de.kleinabersmart.earloft.core.database.model.SmartPlaylistCandidateRow
 import de.kleinabersmart.earloft.core.model.DownloadPins
 import de.kleinabersmart.earloft.core.model.SmartPlaylist
+import de.kleinabersmart.earloft.core.model.SmartPlaylistContents
 import de.kleinabersmart.earloft.core.model.SmartPlaylistSort
 import de.kleinabersmart.earloft.core.model.SmartPlaylistSpec
 import de.kleinabersmart.earloft.core.model.SmartPlaylistSummary
@@ -53,6 +56,12 @@ class SmartPlaylistRepository @Inject constructor(
     suspend fun get(id: Long): SmartPlaylist? = dao.get(id)?.toModel()
 
     suspend fun getAll(): List<SmartPlaylist> = dao.getAll().map { it.toModel() }
+
+    /** Whether songs of some servers are left out right now (the editor says so next to its count). */
+    fun restricted(): Flow<Boolean> = availability.reachableSources().map { it != null }.distinctUntilChanged()
+
+    /** The key an artist rule stores for the artist shown as [name] (`artists.normName`, as the sync builds it). */
+    fun artistKey(name: String): String = name.mergeKey()
 
     /** @return its ID. The [spec] needs a rule or a limit (decision E5). */
     suspend fun create(name: String, spec: SmartPlaylistSpec): Long {
@@ -96,12 +105,29 @@ class SmartPlaylistRepository @Inject constructor(
      * the order use it, downloads only while restricted to what can play), at most every few seconds during a sync. [seed] keeps a
      * random order stable while the screen is open.
      */
+    fun songs(spec: SmartPlaylistSpec, seed: Long): Flow<List<Song>> = contents(spec, seed, withMatches = false).map { it.songs }
+
+    /**
+     * Like [songs], together with the IDs of all songs matching right now, also those that can't play at the moment: a download
+     * fetches those, so its status counts them (none for a random order, which can't be downloaded). With everything reachable these
+     * are the songs' IDs, otherwise a second query.
+     */
+    fun contents(spec: SmartPlaylistSpec, seed: Long): Flow<SmartPlaylistContents> = contents(spec, seed, withMatches = spec.canDownload)
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun songs(spec: SmartPlaylistSpec, seed: Long): Flow<List<Song>> {
-        if (!spec.isComplete) return flowOf(emptyList())
+    private fun contents(spec: SmartPlaylistSpec, seed: Long, withMatches: Boolean): Flow<SmartPlaylistContents> {
+        if (!spec.isComplete) return flowOf(SmartPlaylistContents(emptyList(), emptyList()))
         return availability.reachableSources().flatMapLatest { reachable ->
             val tables = SmartPlaylistDao.tablesOf(spec.usesHistory, restricted = reachable != null)
-            syncActivity.throttle(database.invalidationTracker.createFlow(*tables).conflate()).map { load(spec, seed, reachable) }
+            syncActivity.throttle(database.invalidationTracker.createFlow(*tables).conflate()).map {
+                val songs = load(spec, seed, reachable)
+                val matches = when {
+                    !withMatches -> emptyList()
+                    reachable == null -> songs.map { it.id }
+                    else -> dao.candidates(SmartPlaylistQueryBuilder.candidates(spec, clock())).map { row -> row.songId }
+                }
+                SmartPlaylistContents(songs, matches, restricted = reachable != null)
+            }
         }.distinctUntilChanged().flowOn(Dispatchers.IO)
     }
 
@@ -116,12 +142,13 @@ class SmartPlaylistRepository @Inject constructor(
         if (!spec.isComplete) return@withContext SmartPlaylistSummary(0, 0)
         val reachable = availability.current()
         val now = clock()
+        val started = SystemClock.elapsedRealtime()
         if (spec.sort == SmartPlaylistSort.RANDOM && spec.limit != null) {
             val chosen = shuffled(dao.candidates(SmartPlaylistQueryBuilder.candidates(spec, now, reachable)), seed, spec.limit)
             SmartPlaylistSummary(chosen.size, chosen.sumOf { it.durationMs })
         } else {
             dao.summary(SmartPlaylistQueryBuilder.summary(spec, now, reachable)).let { SmartPlaylistSummary(it.songCount, it.durationMs) }
-        }
+        }.also { logTime("Counted", it.songCount, spec, reachable, started) }
     }
 
     /**
@@ -136,12 +163,20 @@ class SmartPlaylistRepository @Inject constructor(
     /** One query; a random order: the IDs, shuffled, then the rows of the chosen ones. */
     private suspend fun load(spec: SmartPlaylistSpec, seed: Long, reachable: Set<String>?): List<Song> {
         val now = clock()
+        val started = SystemClock.elapsedRealtime()
         if (spec.sort != SmartPlaylistSort.RANDOM) {
             return dao.songs(SmartPlaylistQueryBuilder.songs(spec, now, reachable)).map { it.toSong() }
+                .also { logTime("Loaded", it.size, spec, reachable, started) }
         }
         val chosen = shuffled(dao.candidates(SmartPlaylistQueryBuilder.candidates(spec, now, reachable)), seed, spec.limit).map { it.songId }
         val rows = chosen.chunked(MAX_ARGS).flatMap { dao.songRows(it) }.associateBy { it.songId }
-        return chosen.mapNotNull { rows[it]?.toSong() }
+        return chosen.mapNotNull { rows[it]?.toSong() }.also { logTime("Loaded", it.size, spec, reachable, started) }
+    }
+
+    /** How long a query took, like the sync's durations: large libraries are where it matters (`music_additions.md` Etappe 3). */
+    private fun logTime(what: String, songs: Int, spec: SmartPlaylistSpec, reachable: Set<String>?, started: Long) {
+        val restricted = if (reachable != null) ", restricted" else ""
+        Log.d(TAG, "$what $songs songs (${spec.sort}$restricted) in ${SystemClock.elapsedRealtime() - started} ms")
     }
 
     private fun SmartPlaylistEntity.toModel() = SmartPlaylist(

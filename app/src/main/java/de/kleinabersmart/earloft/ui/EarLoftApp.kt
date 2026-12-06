@@ -125,6 +125,10 @@ import de.kleinabersmart.earloft.navigation.BookGroupKind
 import de.kleinabersmart.earloft.navigation.BookGroupRoute
 import de.kleinabersmart.earloft.navigation.NowPlayingRoute
 import de.kleinabersmart.earloft.navigation.PlaylistRoute
+import de.kleinabersmart.earloft.navigation.SmartPlaylistEditorRoute
+import de.kleinabersmart.earloft.navigation.SmartPlaylistRoute
+import de.kleinabersmart.earloft.ui.playlists.SmartPlaylistEditorScreen
+import de.kleinabersmart.earloft.ui.playlists.SmartPlaylistScreen
 import de.kleinabersmart.earloft.navigation.QueueRoute
 import de.kleinabersmart.earloft.navigation.SearchRoute
 import de.kleinabersmart.earloft.navigation.SettingsAudiobooksRoute
@@ -376,6 +380,8 @@ fun EarLoftApp(
                             onYearReviewClick = { navigator.navigate(MusicYearReviewRoute(it)) },
                             onFavoritesClick = { navigator.navigate(FavoritesRoute) },
                             onPlaylistClick = { navigator.navigate(PlaylistRoute(it)) },
+                            onSmartPlaylistClick = { navigator.navigate(SmartPlaylistRoute(it)) },
+                            onEditSmartPlaylist = { navigator.navigate(SmartPlaylistEditorRoute(it)) },
                             onAddServer = addMusicServer,
                         )
                     },
@@ -519,6 +525,24 @@ fun EarLoftApp(
         }
         entry<PlaylistRoute>(metadata = detailPane()) { route ->
             PlaylistScreen(playlistId = route.playlistId, onBack = { navigator.goBack(route) })
+        }
+        entry<SmartPlaylistRoute>(metadata = detailPane()) { route ->
+            SmartPlaylistScreen(
+                smartPlaylistId = route.smartPlaylistId,
+                onBack = { navigator.goBack(route) },
+                onEdit = { navigator.navigate(SmartPlaylistEditorRoute(route.smartPlaylistId)) },
+            )
+        }
+        // Next to the library like the playlist pages; opened from a playlist's page it takes that pane's place until saved.
+        entry<SmartPlaylistEditorRoute>(metadata = detailPane()) { route ->
+            SmartPlaylistEditorScreen(
+                smartPlaylistId = route.smartPlaylistId,
+                onBack = { navigator.goBack(route) },
+                onSaved = { id ->
+                    // A new one: its page takes the editor's place. An edited one: back to its page.
+                    if (route.smartPlaylistId == null && id != null) navigator.replace(route, SmartPlaylistRoute(id)) else navigator.goBack(route)
+                },
+            )
         }
         entry<SearchRoute> { route ->
             // The area of Home or Library determines where to search.

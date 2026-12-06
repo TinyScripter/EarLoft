@@ -431,6 +431,16 @@ fun MusicSettingsScreen(
                     onClick = { choosingMobileQuality = true },
                 )
             }
+            // Without the switch, dynamic playlists only show songs on the device while on mobile data (decision E4).
+            if (mobileData) row("smart-playlists-mobile") {
+                SwitchRow(
+                    title = stringResource(R.string.settings_smart_playlists_mobile),
+                    summary = stringResource(R.string.settings_smart_playlists_mobile_summary),
+                    icon = DesignR.drawable.ic_auto_awesome,
+                    checked = state.smartPlaylistsOverMobileData,
+                    onCheckedChange = viewModel::setSmartPlaylistsOverMobileData,
+                )
+            }
             row("scrobble") {
                 SwitchRow(
                     title = stringResource(R.string.settings_scrobble),

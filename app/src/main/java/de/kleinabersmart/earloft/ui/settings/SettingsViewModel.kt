@@ -124,6 +124,7 @@ data class SettingsUiState(
     val scrobble: Boolean = true,
     val endlessMix: Boolean = false,
     val smartShuffle: Boolean = true,
+    val smartPlaylistsOverMobileData: Boolean = false,
     val replayGainMode: ReplayGainMode = ReplayGainMode.AUTO,
     val preAmpDb: Float = 0f,
     val artistImages: Boolean = false,
@@ -338,6 +339,8 @@ class SettingsViewModel @Inject constructor(
         state.copy(podcastDirectories = directorySearch.available, enabledPodcastDirectories = directories, appleCountry = country)
     }.combine(podcastSettings.rssBridge) { state, bridge ->
         state.copy(rssBridge = bridge)
+    }.combine(librarySettings.smartPlaylistsOverMobileData) { state, mobile ->
+        state.copy(smartPlaylistsOverMobileData = mobile)
     }
         .orOnError(SettingsUiState(isLoading = false, isFailed = true))
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
@@ -747,6 +750,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setSmartShuffle(enabled: Boolean) {
         viewModelScope.launch { smartShuffleSettings.setEnabled(enabled) }
+    }
+
+    fun setSmartPlaylistsOverMobileData(enabled: Boolean) {
+        viewModelScope.launch { librarySettings.setSmartPlaylistsOverMobileData(enabled) }
     }
 
     fun setReplayGainMode(mode: ReplayGainMode) {

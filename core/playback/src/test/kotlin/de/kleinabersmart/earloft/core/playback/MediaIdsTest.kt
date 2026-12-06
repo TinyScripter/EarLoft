@@ -60,6 +60,17 @@ class MediaIdsTest {
     }
 
     @Test
+    fun `dynamic playlists are their own kind of music folder`() {
+        assertEquals(9L, MediaIds.smartPlaylistId(MediaIds.smartPlaylist(9)))
+        assertNull(MediaIds.playlistId(MediaIds.smartPlaylist(9)))
+        assertNull(MediaIds.smartPlaylistId(MediaIds.playlist(9)))
+        assertEquals(SpokenMode.MUSIC, MediaIds.areaOf(MediaIds.smartPlaylist(9)))
+        val song = MediaIds.inContext(MediaIds.smartPlaylist(9), 42, position = 2)
+        assertEquals(MediaIds.smartPlaylist(9), MediaIds.contextOf(song))
+        assertEquals(42L, MediaIds.songId(song))
+    }
+
+    @Test
     fun `search folder survives a slash in the query`() {
         val folder = MediaIds.search("AC/DC")
         val id = MediaIds.inContext(folder, 7)

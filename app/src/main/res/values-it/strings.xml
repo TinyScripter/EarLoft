@@ -1619,4 +1619,117 @@
         <item quantity="many">%1$d iscrizioni degli altri tuoi dispositivi richiedono un accesso e quindi mancano qui. Iscriviti ad esse con le tue credenziali; poi seguiranno i tuoi altri dispositivi.</item>
         <item quantity="other">%1$d iscrizioni degli altri tuoi dispositivi richiedono un accesso e quindi mancano qui. Iscriviti ad esse con le tue credenziali; poi seguiranno i tuoi altri dispositivi.</item>
     </plurals>
+
+    <!-- Dynamic playlists -->
+    <string name="settings_smart_playlists_mobile">Playlist dinamiche con i dati mobili</string>
+    <string name="settings_smart_playlists_mobile_summary">Mostra anche con i dati mobili i brani dei tuoi server. Altrimenti solo quelli su questo dispositivo.</string>
+    <string name="smart_playlist_new">Nuova playlist dinamica</string>
+    <string name="smart_playlist_edit">Modifica regole</string>
+    <string name="smart_playlist_dynamic">Dinamica</string>
+    <string name="smart_playlist_empty">Al momento nessun brano corrisponde. I brani di un server contano solo mentre è raggiungibile.</string>
+    <string name="smart_playlist_restricted">Solo i brani riproducibili ora</string>
+    <string name="smart_playlist_save_fixed">Salva come playlist fissa</string>
+    <string name="smart_playlist_saved_fixed">Salvata come “%1$s”</string>
+    <string name="smart_playlist_delete_title">Eliminare la playlist dinamica?</string>
+    <string name="smart_playlist_delete_text">“%1$s” verrà eliminata. I brani scaricati restano sul dispositivo.</string>
+    <string name="smart_playlist_download_remove_text">I brani scaricati per “%1$s” verranno eliminati dal dispositivo. Quelli scaricati con un album o una playlist restano. Tutti si possono ancora ascoltare in streaming.</string>
+    <string name="smart_editor_templates">Parti da</string>
+    <string name="smart_template_not_played">Non ascoltati da tempo</string>
+    <string name="smart_template_never_played">Mai ascoltati</string>
+    <string name="smart_template_new">Nuove aggiunte</string>
+    <string name="smart_template_most_played">I più ascoltati</string>
+    <string name="smart_editor_rules">Regole</string>
+    <string name="smart_editor_add_rule">Aggiungi regola</string>
+    <string name="smart_editor_remove_rule">Rimuovi regola</string>
+    <string name="smart_editor_sort">Ordine</string>
+    <string name="smart_editor_limit">Numero di brani</string>
+    <string name="smart_editor_needs_rule">Aggiungi una regola o limita il numero di brani.</string>
+    <string name="smart_editor_counting">Conteggio…</string>
+    <string name="smart_editor_unknown_rules">Alcune regole provengono da una versione più recente dell’app. Vengono conservate ma qui non hanno effetto.</string>
+    <string name="smart_editor_added_hint">Se un server non fornisce la data, un brano conta come aggiunto da quando l’app l’ha trovato la prima volta. Dopo una reinstallazione è tutto nuovo.</string>
+    <string name="smart_match_all">Tutte le regole</string>
+    <string name="smart_match_any">Almeno una</string>
+    <string name="smart_rule_type_genre">Genere</string>
+    <string name="smart_rule_type_artist">Artista</string>
+    <string name="smart_rule_type_year">Anno</string>
+    <string name="smart_rule_type_favorite">Preferito</string>
+    <string name="smart_rule_type_last_played">Ultimo ascolto</string>
+    <string name="smart_rule_type_play_count">Ascolti</string>
+    <string name="smart_rule_type_date_added">Aggiunta</string>
+    <string name="smart_rule_genre">Genere: %1$s</string>
+    <string name="smart_rule_genre_not">Genere diverso da: %1$s</string>
+    <string name="smart_rule_artist">Artista: %1$s</string>
+    <string name="smart_rule_artist_not">Artista diverso da: %1$s</string>
+    <string name="smart_rule_year">Anno %1$d</string>
+    <string name="smart_rule_year_range">Anni %1$d–%2$d</string>
+    <string name="smart_rule_year_from">Dal %1$d</string>
+    <string name="smart_rule_year_to">Fino al %1$d</string>
+    <string name="smart_rule_favorite">Preferiti</string>
+    <string name="smart_rule_not_favorite">Non preferiti</string>
+    <plurals name="smart_rule_played_within">
+        <item quantity="one">Ascoltato meno di %1$d giorno fa</item>
+        <item quantity="many">Ascoltato meno di %1$d giorni fa</item>
+        <item quantity="other">Ascoltato meno di %1$d giorni fa</item>
+    </plurals>
+    <plurals name="smart_rule_not_played_for">
+        <item quantity="one">Non ascoltato da più di %1$d giorno</item>
+        <item quantity="many">Non ascoltato da più di %1$d giorni</item>
+        <item quantity="other">Non ascoltato da più di %1$d giorni</item>
+    </plurals>
+    <string name="smart_rule_never_played">Mai ascoltato</string>
+    <string name="smart_rule_play_count_range">Ascoltato da %1$d a %2$d volte</string>
+    <plurals name="smart_rule_play_count_exact">
+        <item quantity="one">Ascoltato esattamente %1$d volta</item>
+        <item quantity="many">Ascoltato esattamente %1$d volte</item>
+        <item quantity="other">Ascoltato esattamente %1$d volte</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_min">
+        <item quantity="one">Ascoltato almeno %1$d volta</item>
+        <item quantity="many">Ascoltato almeno %1$d volte</item>
+        <item quantity="other">Ascoltato almeno %1$d volte</item>
+    </plurals>
+    <plurals name="smart_rule_play_count_max">
+        <item quantity="one">Ascoltato al massimo %1$d volta</item>
+        <item quantity="many">Ascoltato al massimo %1$d volte</item>
+        <item quantity="other">Ascoltato al massimo %1$d volte</item>
+    </plurals>
+    <plurals name="smart_rule_added_within">
+        <item quantity="one">Aggiunto meno di %1$d giorno fa</item>
+        <item quantity="many">Aggiunto meno di %1$d giorni fa</item>
+        <item quantity="other">Aggiunto meno di %1$d giorni fa</item>
+    </plurals>
+    <plurals name="smart_rule_added_before">
+        <item quantity="one">Aggiunto più di %1$d giorno fa</item>
+        <item quantity="many">Aggiunto più di %1$d giorni fa</item>
+        <item quantity="other">Aggiunto più di %1$d giorni fa</item>
+    </plurals>
+    <string name="smart_rule_unknown">Regola di una versione più recente</string>
+    <string name="smart_rule_is">è</string>
+    <string name="smart_rule_is_not">non è</string>
+    <string name="smart_rule_search">Cerca</string>
+    <string name="smart_rule_from">Da</string>
+    <string name="smart_rule_to">A</string>
+    <string name="smart_rule_at_least">Almeno</string>
+    <string name="smart_rule_at_most">Al massimo</string>
+    <string name="smart_rule_days">Giorni</string>
+    <string name="smart_rule_songs">Brani</string>
+    <string name="smart_rule_play_count_hint">“Al massimo 0” significa mai ascoltato.</string>
+    <string name="smart_rule_last_played_hint">“Non ascoltato da più di…” include i brani mai ascoltati.</string>
+    <string name="smart_sort_title">Titolo</string>
+    <string name="smart_sort_artist">Artista</string>
+    <string name="smart_sort_year_desc">Anno, dal più recente</string>
+    <string name="smart_sort_year_asc">Anno, dal più vecchio</string>
+    <string name="smart_sort_added">Aggiunti di recente</string>
+    <string name="smart_sort_last_played_asc">Non ascoltati da più tempo</string>
+    <string name="smart_sort_last_played_desc">Ascoltati di recente</string>
+    <string name="smart_sort_most_played">I più ascoltati</string>
+    <string name="smart_sort_random">Casuale</string>
+    <string name="smart_sort_random_summary">Mescolata ogni volta. Non si può scaricare.</string>
+    <string name="smart_limit_none">Tutti i brani</string>
+    <plurals name="smart_limit">
+        <item quantity="one">Al massimo %1$d brano</item>
+        <item quantity="many">Al massimo %1$d brani</item>
+        <item quantity="other">Al massimo %1$d brani</item>
+    </plurals>
+    <string name="smart_limit_custom">Altro numero</string>
 </resources>
