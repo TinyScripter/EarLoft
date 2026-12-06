@@ -30,6 +30,25 @@ class QueueWindowTest {
     }
 
     @Test
+    fun `with smart shuffle the cast receiver gets its order, a wrong answer falls back to random`() {
+        val queue = (0 until 20).toList()
+        val backwards: SmartShuffleOrder<Int> = { list, start -> (listOf(start) + (list.indices - start).reversed()).toIntArray() }
+
+        assertEquals(listOf(7) + (19 downTo 8) + (6 downTo 0), castShuffleOrder(queue, 7, smartOrder = backwards))
+        val window = sessionWindow(queue, 7, maxSize = 5, shuffle = true, forwardOnly = true, smartOrder = backwards)!!
+        assertEquals(listOf(7, 19, 18, 17, 16), window.items)
+        assertEquals((15 downTo 8) + (6 downTo 0), window.after)
+
+        // Off (null) or not starting with the start title: plain random, still with the start title first.
+        val wrongStart: SmartShuffleOrder<Int> = { list, _ -> list.indices.toList().toIntArray() }
+        listOf<SmartShuffleOrder<Int>>({ _, _ -> null }, wrongStart).forEach { smart ->
+            val order = castShuffleOrder(queue, 7, Random(3), smart)
+            assertEquals(7, order.first())
+            assertEquals(queue, order.sorted())
+        }
+    }
+
+    @Test
     fun `a short queue resumed from outside while casting with shuffle goes over shuffled, locally unchanged`() {
         // review5 C3: headphones, car and voice resume went through the session with up to 50 titles in list order.
         val queue = (0 until 20).toList()

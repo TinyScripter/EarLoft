@@ -446,6 +446,8 @@
     <string name="library_filter_empty">Nada coincide con esta selección.</string>
     <string name="settings_endless_mix">Seguir sonando</string>
     <string name="settings_endless_mix_summary">Cuando empieza la última canción de la cola, se añade un mix de canciones similares. No funciona con repetir.</string>
+    <string name="settings_smart_shuffle">Aleatorio inteligente</string>
+    <string name="settings_smart_shuffle_summary">Reproduce más tarde las canciones escuchadas hace poco y evita el mismo artista dos veces seguidas.</string>
     <string name="queue_endless_mix_summary">Al final siguen canciones similares</string>
     <string name="queue_endless_mix_paused">En pausa mientras repetir está activado</string>
     <string name="queue_endless_mix_footer">Cuando todo haya sonado, seguirán canciones similares de tu biblioteca.</string>

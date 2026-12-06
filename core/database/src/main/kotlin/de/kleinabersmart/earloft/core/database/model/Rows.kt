@@ -273,6 +273,9 @@ data class SongSourceInfoRow(
 /** A counted play of a visible song (music statistics). */
 data class MusicPlayRow(val songId: Long, val albumId: Long, val playedAt: Long, val listenedMs: Long)
 
+/** When a song was played last (smart shuffle). */
+data class SongLastPlayedRow(val songId: Long, val playedAt: Long)
+
 /** The first counted play of an artist (year review). */
 data class ArtistFirstPlayRow(val artistId: Long, val firstPlayedAt: Long)
 

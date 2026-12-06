@@ -21,14 +21,20 @@ internal class SessionQueues(
     private val queuePersistence: QueuePersistence,
     private val playerFactory: SessionPlayerFactory?,
     private val scope: CoroutineScope,
+    /** Smart shuffle for choosing from long lists and for the order the cast receiver gets; `null`: plain random. */
+    private val smartShuffler: SmartShuffler? = null,
 ) {
+    /** [limitQueue] for a new music queue, with smart shuffle's choice ([SmartShuffler.limitedQueue]). */
+    fun <T> limit(items: List<T>, startIndex: Int, shuffle: Boolean, songId: (T) -> Long?): LimitedQueue<T> =
+        smartShuffler?.limitedQueue(items, startIndex, shuffle, songId) ?: limitQueue(items, startIndex, shuffle)
+
     /**
      * A new queue for [player]: if it is longer than the player allows (cast: 50 titles, one message to the receiver), a window
      * containing the start title ([queueWindow]); the factory hands over the rest later ([SessionPlayerFactory.onQueueReplaced]).
      * Every new queue goes through here: a book with 120 files or a restored music queue in one message would be discarded by
      * the receiver (review4 T11). With [shuffle] the cast receiver gets the queue already shuffled, also a short one: it knows no
-     * shuffle and played a resumed queue (headphones, car, voice) in list order (review5 C3). A music queue holds at most
-     * [MAX_MUSIC_QUEUE] titles ([limitQueue]); the callers limit long lists before, this catches the rest.
+     * shuffle and played a resumed queue (headphones, car, voice) in list order (review5 C3); with smart shuffle in its order. A
+     * music queue holds at most [MAX_MUSIC_QUEUE] titles ([limit]); the callers limit long lists before, this catches the rest.
      */
     @OptIn(UnstableApi::class)
     fun windowed(
@@ -38,13 +44,14 @@ internal class SessionQueues(
         startPositionMs: Long,
         shuffle: Boolean,
     ): MediaItemsWithStartPosition {
-        val limited = if (items.size > MAX_MUSIC_QUEUE && items.none { it.isSpoken }) limitQueue(items, startIndex, shuffle) else null
+        val limited = if (items.size > MAX_MUSIC_QUEUE && items.none { it.isSpoken }) limit(items, startIndex, shuffle) { it.songId } else null
         val queue = limited?.items ?: items
         val start = limited?.startIndex ?: startIndex
         val forwardOnly = player.isCasting
         if (forwardOnly) saveNew(queue, start, startPositionMs)
         val maxSize = playerFactory?.maxQueueSize(player) ?: Int.MAX_VALUE
-        val window = sessionWindow(queue, start, maxSize, shuffle, forwardOnly)
+        val smartOrder = smartShuffler?.takeIf { queue.none { it.isSpoken } }?.let { it::order }
+        val window = sessionWindow(queue, start, maxSize, shuffle, forwardOnly, smartOrder = smartOrder)
         if (window == null) {
             playerFactory?.onQueueReplaced(emptyList(), emptyList())
             return MediaItemsWithStartPosition(queue, start, startPositionMs)

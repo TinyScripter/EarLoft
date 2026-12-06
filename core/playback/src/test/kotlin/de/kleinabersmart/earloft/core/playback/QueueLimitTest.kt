@@ -59,6 +59,22 @@ class QueueLimitTest {
     }
 
     @Test
+    fun `with smart shuffle titles played recently are mostly left out`() {
+        // Every even title played today, every one divisible by 3 (and odd) this week.
+        val penalty = { title: Int -> if (title % 2 == 0) 2.5 else if (title % 3 == 0) 1.5 else 0.0 }
+
+        val queue = limitQueue(list, 1_000, shuffle = true, random = Random(7), penalty = penalty)
+        val others = queue.items - 1_000
+
+        assertEquals(450, queue.items.size)
+        assertEquals(1_000, queue.items[queue.startIndex])
+        assertEquals(queue.items.sorted(), queue.items)
+        assertEquals(0, others.count { it % 2 == 0 })
+        // Played this week: fewer than their share of the unplayed ones (a third), but some.
+        assertTrue(others.count { it % 3 == 0 } in 1 until 449 / 4)
+    }
+
+    @Test
     fun `added titles fit behind the current one up to the limit`() {
         assertEquals(400, roomForAdded(upcoming = 100, count = 1_000))
         assertEquals(0, roomForAdded(upcoming = 550, count = 3))

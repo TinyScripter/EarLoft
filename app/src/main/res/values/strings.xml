@@ -432,6 +432,8 @@
     <string name="library_filter_empty">Nothing matches this selection.</string>
     <string name="settings_endless_mix">Keep playing</string>
     <string name="settings_endless_mix_summary">When the last song of the queue starts, a mix of similar songs is added. Not with repeat.</string>
+    <string name="settings_smart_shuffle">Smart shuffle</string>
+    <string name="settings_smart_shuffle_summary">Plays recently heard songs later and avoids the same artist twice in a row.</string>
     <string name="queue_endless_mix_summary">Similar songs follow at the end</string>
     <string name="queue_endless_mix_paused">Paused while repeat is on</string>
     <string name="queue_endless_mix_footer">Once everything has played, similar songs from your library follow.</string>

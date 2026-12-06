@@ -17,6 +17,7 @@ import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongGenreEntity
 import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
+import de.kleinabersmart.earloft.core.database.model.SongLastPlayedRow
 import de.kleinabersmart.earloft.core.model.DownloadState
 import de.kleinabersmart.earloft.core.model.Genre
 import de.kleinabersmart.earloft.core.model.SourceType
@@ -306,6 +307,19 @@ class LibraryDaoTest {
         assertEquals(0x336699, row.seedColor)
         assertEquals(200L, row.addedAt)
         assertEquals(null, row.lastPlayedAt)
+    }
+
+    @Test
+    fun `last plays since a time are the newest play of each song played since then`() = runTest {
+        val takk = mergeDao.insertAlbum(album("Takk...", "Sigur Rós"))
+        val glosoli = insertSong(song(takk, "Glósóli", track = 2))
+        val hoppipolla = insertSong(song(takk, "Hoppípolla", track = 3))
+        val playback = db.playbackDao()
+        listOf(glosoli to 500L, glosoli to 1_500L, glosoli to 1_200L, hoppipolla to 900L)
+            .forEach { (songId, at) -> playback.insertPlayEventIfSongExists(PlayEventEntity(songId = songId, playedAt = at, listenedMs = 1)) }
+
+        assertEquals(listOf(SongLastPlayedRow(glosoli, 1_500)), playback.observeLastPlayedSince(1_000).first())
+        assertEquals(2, playback.observeLastPlayedSince(0).first().size)
     }
 
     @Test

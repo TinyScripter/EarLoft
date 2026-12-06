@@ -30,7 +30,9 @@ data class LimitedQueue<T>(val items: List<T>, val startIndex: Int)
  * At most [max] of [items] for a new queue, always with the start title ([startIndex], an invalid one counts as the first); a list
  * longer than [max] gives [max] minus [reserve] titles. In order the start title and the ones after it; near the end of the list
  * the ones before it fill up, so "previous" still leads somewhere. With [shuffle] the start title and others chosen at random, kept
- * in list order (the player shuffles them; with shuffle turned off later they play in list order). A list that fits stays untouched.
+ * in list order (the player shuffles them; with shuffle turned off later they play in list order). With smart shuffle [penalty]
+ * pushes recently played titles back ([SmartShuffle.recencyPenalty]): the others are chosen first, but not always. A list that fits
+ * stays untouched.
  */
 fun <T> limitQueue(
     items: List<T>,
@@ -39,12 +41,20 @@ fun <T> limitQueue(
     max: Int = MAX_MUSIC_QUEUE,
     random: Random = Random,
     reserve: Int = MUSIC_QUEUE_RESERVE,
+    penalty: ((T) -> Double)? = null,
 ): LimitedQueue<T> {
     if (items.size <= max) return LimitedQueue(items, startIndex)
     val size = (max - reserve).coerceAtLeast(1)
     val start = startIndex.coerceIn(items.indices)
     if (shuffle) {
-        val chosen = ((items.indices - start).shuffled(random).take(size - 1) + start).sorted()
+        val others = items.indices - start
+        val picked = if (penalty == null) {
+            others.shuffled(random).take(size - 1)
+        } else {
+            val scores = DoubleArray(items.size) { SmartShuffle.score(penalty(items[it]), random) }
+            others.sortedByDescending { scores[it] }.take(size - 1)
+        }
+        val chosen = (picked + start).sorted()
         return LimitedQueue(chosen.map(items::get), chosen.binarySearch(start))
     }
     val end = minOf(start + size, items.size)

@@ -446,6 +446,8 @@
     <string name="library_filter_empty">Aucun élément ne correspond à cette sélection.</string>
     <string name="settings_endless_mix">Lecture sans fin</string>
     <string name="settings_endless_mix_summary">Quand le dernier morceau de la file d’attente commence, un mix de morceaux similaires est ajouté. Pas en répétition.</string>
+    <string name="settings_smart_shuffle">Aléatoire intelligent</string>
+    <string name="settings_smart_shuffle_summary">Joue plus tard les morceaux écoutés récemment et évite le même artiste deux fois de suite.</string>
     <string name="queue_endless_mix_summary">Des morceaux similaires suivent à la fin</string>
     <string name="queue_endless_mix_paused">En pause tant que la répétition est activée</string>
     <string name="queue_endless_mix_footer">Une fois tout écouté, des morceaux similaires de votre bibliothèque suivent.</string>

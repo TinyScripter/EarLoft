@@ -30,15 +30,23 @@ fun oldestPlayed(current: Int, count: Int, previous: (Int) -> Int): List<Int> {
  * the following ones; a short list stays untouched. With shuffle (for a player that knows none and only plays forward,
  * the cast receiver): the start title first, then all others in random order, also in a short list; whatever doesn't fit
  * follows in [QueueWindow.after] in the same random order. So "shuffle all" covers the whole list and no title lies before the start.
+ * [smartOrder] gives the shuffled order instead (smart shuffle, [SmartShuffleOrder]); `null` from it means plain random.
  */
-fun <T> queueWindow(items: List<T>, startIndex: Int, maxSize: Int, shuffle: Boolean, random: Random = Random): QueueWindow<T> {
+fun <T> queueWindow(
+    items: List<T>,
+    startIndex: Int,
+    maxSize: Int,
+    shuffle: Boolean,
+    random: Random = Random,
+    smartOrder: SmartShuffleOrder<T>? = null,
+): QueueWindow<T> {
     if (items.isEmpty() || (!shuffle && items.size <= maxSize)) return QueueWindow(items, startIndex)
     val start = startIndex.coerceIn(items.indices)
     if (!shuffle) {
         val end = minOf(start + maxSize, items.size)
         return QueueWindow(items.subList(start, end), 0, before = items.subList(0, start), after = items.subList(end, items.size))
     }
-    val order = listOf(start) + (items.indices - start).shuffled(random)
+    val order = shuffledOrder(items, start, random, smartOrder)
     return QueueWindow(
         items = order.take(maxSize).map(items::get),
         startIndex = 0,
@@ -58,21 +66,28 @@ fun <T> sessionWindow(
     shuffle: Boolean,
     forwardOnly: Boolean,
     random: Random = Random,
+    smartOrder: SmartShuffleOrder<T>? = null,
 ): QueueWindow<T>? {
     val shuffled = shuffle && forwardOnly
     if (items.isEmpty() || (items.size <= maxSize && !shuffled)) return null
-    return queueWindow(items, startIndex.takeIf { it != C.INDEX_UNSET } ?: 0, maxSize, shuffled, random)
+    return queueWindow(items, startIndex.takeIf { it != C.INDEX_UNSET } ?: 0, maxSize, shuffled, random, smartOrder)
 }
 
 /**
  * [items] for a player that knows no shuffle and only plays forward (the cast receiver): the start title first, then all others in
- * random order.
+ * random order, or in the order of [smartOrder] (smart shuffle).
  */
-fun <T> castShuffleOrder(items: List<T>, startIndex: Int, random: Random = Random): List<T> {
+fun <T> castShuffleOrder(items: List<T>, startIndex: Int, random: Random = Random, smartOrder: SmartShuffleOrder<T>? = null): List<T> {
     if (items.isEmpty()) return items
-    val start = startIndex.coerceIn(items.indices)
-    return (listOf(start) + (items.indices - start).shuffled(random)).map(items::get)
+    return shuffledOrder(items, startIndex.coerceIn(items.indices), random, smartOrder).map(items::get)
 }
+
+/** The playback order of a list with shuffle as indices, the start title first ([SmartShuffler.order]); `null` for plain random. */
+typealias SmartShuffleOrder<T> = (items: List<T>, startIndex: Int) -> IntArray?
+
+private fun <T> shuffledOrder(items: List<T>, start: Int, random: Random, smartOrder: SmartShuffleOrder<T>?): List<Int> =
+    smartOrder?.invoke(items, start)?.takeIf { it.size == items.size && it.first() == start }?.toList()
+        ?: (listOf(start) + (items.indices - start).shuffled(random))
 
 /**
  * [items] with the current one at [currentIndex] put back into the list order of [original] (after casting with shuffle,

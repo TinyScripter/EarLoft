@@ -423,6 +423,8 @@
     <string name="library_filter_empty">Nichts passt zu dieser Auswahl.</string>
     <string name="settings_endless_mix">Endlos weiterspielen</string>
     <string name="settings_endless_mix_summary">Beginnt der letzte Song der Warteschlange, kommt ein Mix ähnlicher Songs dazu. Nicht bei Wiederholen.</string>
+    <string name="settings_smart_shuffle">Intelligenter Zufall</string>
+    <string name="settings_smart_shuffle_summary">Schiebt kürzlich gehörte Songs nach hinten und vermeidet denselben Künstler zweimal hintereinander.</string>
     <string name="queue_endless_mix_summary">Am Ende folgen ähnliche Songs</string>
     <string name="queue_endless_mix_paused">Pausiert, solange Wiederholen an ist</string>
     <string name="queue_endless_mix_footer">Ist alles gespielt, folgen ähnliche Songs aus deiner Bibliothek.</string>

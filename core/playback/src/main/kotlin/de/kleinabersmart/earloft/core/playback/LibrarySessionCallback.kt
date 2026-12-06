@@ -149,12 +149,14 @@ internal class LibrarySessionCallback(
     private val onSeekBookTrack: (trackIndex: Int, positionMs: Long) -> Boolean = { _, _ -> false },
     /** Added titles didn't all fit into the music queue ([MAX_MUSIC_QUEUE]); on the main thread. */
     private val onQueueLimited: (QueueLimitNotice) -> Unit = {},
+    /** Smart shuffle for long lists and the cast receiver's order ([SessionQueues]); `null`: plain random. */
+    smartShuffler: SmartShuffler? = null,
     /** Waits until the service has restored the last queue ([PlaybackService.restoreQueue]). */
     private val awaitRestore: suspend () -> Unit = {},
 ) : MediaLibrarySession.Callback {
 
     /** Every new queue goes through [SessionQueues.windowed]; while casting it saves a music queue right away. */
-    private val queues = SessionQueues(queuePersistence, playerFactory, scope)
+    private val queues = SessionQueues(queuePersistence, playerFactory, scope, smartShuffler)
 
     /**
      * Must complete immediately: for old `MediaBrowser`s (Android Auto, system) Media3 answers `onGetRoot` on the
@@ -449,7 +451,7 @@ internal class LibrarySessionCallback(
             is VoiceStart.Spoken -> return startSpoken(player, target.bookId)
             // Nothing found (unknown name, podcast without episodes, empty library).
             is VoiceStart.Songs -> target.songs.ifEmpty { throw UnsupportedOperationException("Nothing found for the voice request") }
-                .let { limitQueue(it, 0, player.shuffleModeEnabled) }
+                .let { songs -> queues.limit(songs, 0, player.shuffleModeEnabled) { it.id } }
                 .let { queue -> queue.items.map { it.toMediaItem() } to queue.startIndex }
         }
         val resolved = resolve(player, requested)
@@ -474,7 +476,7 @@ internal class LibrarySessionCallback(
     /** [items] limited to [MAX_MUSIC_QUEUE] titles ([limitQueue]); a list with a book or episode file stays as it is. */
     private fun limitedMusic(items: List<MediaItem>, startIndex: Int, shuffle: Boolean): Pair<List<MediaItem>, Int> {
         if (items.size <= MAX_MUSIC_QUEUE || items.any { it.isSpoken }) return items to startIndex
-        val queue = limitQueue(items, startIndex, shuffle)
+        val queue = queues.limit(items, startIndex, shuffle) { it.songId }
         return queue.items to queue.startIndex
     }
 

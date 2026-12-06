@@ -51,6 +51,7 @@ import de.kleinabersmart.earloft.core.model.ServerInfo
 import de.kleinabersmart.earloft.core.model.SpokenEffects
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.playback.EndlessMixSettings
+import de.kleinabersmart.earloft.core.playback.SmartShuffleSettings
 import de.kleinabersmart.earloft.core.playback.ReplayGainSettings
 import de.kleinabersmart.earloft.ui.orOnError
 import de.kleinabersmart.earloft.ui.snackbar.SnackbarMessage
@@ -122,6 +123,7 @@ data class SettingsUiState(
     val autoDownloadMostPlayedAlbums: Int = 0,
     val scrobble: Boolean = true,
     val endlessMix: Boolean = false,
+    val smartShuffle: Boolean = true,
     val replayGainMode: ReplayGainMode = ReplayGainMode.AUTO,
     val preAmpDb: Float = 0f,
     val artistImages: Boolean = false,
@@ -199,6 +201,7 @@ class SettingsViewModel @Inject constructor(
     private val syncSettings: SyncSettings,
     private val replayGainSettings: ReplayGainSettings,
     private val endlessMixSettings: EndlessMixSettings,
+    private val smartShuffleSettings: SmartShuffleSettings,
     private val themeSettings: ThemeSettings,
     private val librarySettings: LibrarySettings,
     private val spokenSettings: SpokenSettings,
@@ -299,8 +302,10 @@ class SettingsViewModel @Inject constructor(
         state.copy(syncIntervalDays = days, mobileStreamQuality = quality)
     }.combine(combine(downloadSettings.autoDownloadNewestAlbums, downloadSettings.autoDownloadMostPlayedAlbums, ::Pair)) { state, (newest, mostPlayed) ->
         state.copy(autoDownloadNewestAlbums = newest, autoDownloadMostPlayedAlbums = mostPlayed)
-    }.combine(combine(downloadSettings.autoDownloadFavoriteArtists, endlessMixSettings.enabled, ::Pair)) { state, (artists, endless) ->
-        state.copy(autoDownloadFavoriteArtists = artists, endlessMix = endless)
+    }.combine(
+        combine(downloadSettings.autoDownloadFavoriteArtists, endlessMixSettings.enabled, smartShuffleSettings.enabled, ::Triple),
+    ) { state, (artists, endless, smartShuffle) ->
+        state.copy(autoDownloadFavoriteArtists = artists, endlessMix = endless, smartShuffle = smartShuffle)
     }.combine(
         combine(podcastSettings.refreshHours, podcastSettings.useMobileData, podcastSettings.deleteHeardAfterDays, ::Triple),
     ) { state, (hours, mobile, deleteHeardDays) ->
@@ -738,6 +743,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setEndlessMix(enabled: Boolean) {
         viewModelScope.launch { endlessMixSettings.setEnabled(enabled) }
+    }
+
+    fun setSmartShuffle(enabled: Boolean) {
+        viewModelScope.launch { smartShuffleSettings.setEnabled(enabled) }
     }
 
     fun setReplayGainMode(mode: ReplayGainMode) {

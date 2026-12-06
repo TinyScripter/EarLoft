@@ -25,6 +25,10 @@ class PlaybackStateRepository @Inject constructor(
     /** The stored queue (like [loadQueue]) on every change. */
     fun observeQueue(): Flow<List<Long>> = playbackDao.observeQueueItems().map { it.toSlots() }
 
+    /** Song ID to its last play (epoch ms) for the songs played since [sinceMs], on every new play. */
+    fun observeLastPlayedSince(sinceMs: Long): Flow<Map<Long, Long>> =
+        playbackDao.observeLastPlayedSince(sinceMs).map { rows -> rows.associate { it.songId to it.playedAt } }
+
     /**
      * Writes the listening history and passes the playback on to the [PlayReporter] (phone: scrobble, watch: to the phone).
      * @param live `false` for plays reported later (see [PlayReporter.report]).

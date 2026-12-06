@@ -446,6 +446,8 @@
     <string name="library_filter_empty">Nada corresponde a esta seleção.</string>
     <string name="settings_endless_mix">Continuar tocando</string>
     <string name="settings_endless_mix_summary">Quando a última música da fila começa, um mix de músicas parecidas é adicionado. Não funciona com repetição.</string>
+    <string name="settings_smart_shuffle">Aleatório inteligente</string>
+    <string name="settings_smart_shuffle_summary">Toca mais tarde as músicas ouvidas recentemente e evita o mesmo artista duas vezes seguidas.</string>
     <string name="queue_endless_mix_summary">No final vêm músicas parecidas</string>
     <string name="queue_endless_mix_paused">Pausado enquanto a repetição estiver ativada</string>
     <string name="queue_endless_mix_footer">Quando tudo tiver tocado, vêm músicas parecidas da sua biblioteca.</string>

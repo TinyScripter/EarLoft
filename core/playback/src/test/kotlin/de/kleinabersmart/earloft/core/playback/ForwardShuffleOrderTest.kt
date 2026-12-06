@@ -26,21 +26,28 @@ import kotlin.random.Random
 class ForwardShuffleOrderTest {
 
     private lateinit var player: ExoPlayer
+    private lateinit var arranger: ShuffleArranger
+
+    /** Smart shuffle's answer; `null` (the default here) is plain random. */
+    private var smart: SmartShuffleOrder<MediaItem>? = null
+    private var ready = true
+    private val asked = mutableListOf<Int>()
 
     @Before
     fun setUp() {
         player = ExoPlayer.Builder(ApplicationProvider.getApplicationContext()).build()
         // As in the PlaybackService.
-        val order = ForwardShuffleOrder({ player.currentMediaItemIndex }, Random(7))
-        player.setShuffleOrder(order)
-        player.addListener(object : Player.Listener {
-            override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
-                if (shuffleModeEnabled && player.mediaItemCount > 0) {
-                    player.setShuffleOrder(order.startingAt(player.mediaItemCount, player.currentMediaItemIndex))
-                }
-            }
-        })
+        arranger = ShuffleArranger(
+            player,
+            smartOrder = { items, start -> asked += items.size; smart?.invoke(items, start) },
+            isReady = { ready },
+            random = Random(7),
+        )
+        arranger.attach()
     }
+
+    /** A smart order that is easy to recognize: the start title, then all others from the end of the list backwards. */
+    private val backwards: SmartShuffleOrder<MediaItem> = { items, start -> (listOf(start) + (items.indices - start).reversed()).toIntArray() }
 
     @After
     fun tearDown() = player.release()
@@ -152,6 +159,95 @@ class ForwardShuffleOrderTest {
 
         player.repeatMode = Player.REPEAT_MODE_ALL
         assertEquals(12, player.upcomingMusic())
+    }
+
+    @Test
+    fun `smart shuffle orders a new queue as soon as it is set`() {
+        smart = backwards
+        player.shuffleModeEnabled = true
+
+        player.setMediaItems(songs(0 until 6), 2, 0)
+
+        // Right away, before the looper runs: nothing after the start title could load in the random order first.
+        assertEquals(listOf("song2", "song5", "song4", "song3", "song1", "song0"), playOrder())
+    }
+
+    @Test
+    fun `smart shuffle also applies when shuffle comes on before or after the new queue`() {
+        smart = backwards
+        // As setQueue does it: shuffle first, then the titles.
+        player.shuffleModeEnabled = true
+        player.setMediaItems(songs(0 until 4), 1, 0)
+        assertEquals(listOf("song1", "song3", "song2", "song0"), playOrder())
+
+        player.shuffleModeEnabled = false
+        player.setMediaItems(songs(10 until 14), 0, 0)
+        player.seekTo(2, 0)
+        player.shuffleModeEnabled = true
+        idle()
+
+        assertEquals(listOf("song12", "song13", "song11", "song10"), playOrder())
+    }
+
+    @Test
+    fun `changes to the queue don't order it again, play next still follows the current title`() {
+        smart = backwards
+        player.shuffleModeEnabled = true
+        player.setMediaItems(songs(0 until 6), 0, 0)
+        idle()
+        asked.clear()
+        player.seekToNextMediaItem()
+
+        player.addMediaItems(player.currentMediaItemIndex + 1, songs(100..100))
+        player.addMediaItems(songs(200..200))
+        player.removeMediaItem(0)
+        idle()
+
+        assertEquals(emptyList<Int>(), asked)
+        assertEquals(listOf("song5", "song100", "song4", "song3", "song2", "song1", "song200"), playOrder())
+    }
+
+    @Test
+    fun `without smart shuffle a new queue keeps its random order with the start title first`() {
+        player.shuffleModeEnabled = true
+        player.setMediaItems(songs(0 until 12), 5, 0)
+
+        val order = playOrder()
+
+        assertEquals(1, asked.size)
+        assertEquals("song5", order.first())
+        assertEquals(12, order.toSet().size)
+    }
+
+    @Test
+    fun `once the history is there a queue ordered without it is ordered again, unless it went on`() {
+        ready = false
+        smart = backwards
+        player.shuffleModeEnabled = true
+        player.setMediaItems(songs(0 until 4), 0, 0)
+        idle()
+        ready = true
+        smart = { items, start -> (listOf(start) + (items.indices - start)).toIntArray() }
+
+        arranger.onReady()
+        assertEquals(listOf("song0", "song1", "song2", "song3"), playOrder())
+
+        // A second time, or after skipping, nothing changes.
+        ready = false
+        smart = backwards
+        player.setMediaItems(songs(10 until 14), 0, 0)
+        player.seekToNextMediaItem()
+        idle()
+        ready = true
+        smart = { items, start -> (listOf(start) + (items.indices - start)).toIntArray() }
+        arranger.onReady()
+
+        assertEquals(listOf("song13", "song12", "song11"), playOrder())
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `an order that is not a permutation is refused`() {
+        ForwardShuffleOrder({ C.INDEX_UNSET }).withOrder(intArrayOf(0, 2, 2))
     }
 
     @Test

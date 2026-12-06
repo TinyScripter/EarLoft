@@ -446,6 +446,8 @@
     <string name="library_filter_empty">Nessun elemento corrisponde a questa selezione.</string>
     <string name="settings_endless_mix">Riproduzione continua</string>
     <string name="settings_endless_mix_summary">Quando inizia l’ultimo brano della coda, viene aggiunto un mix di brani simili. Non con la ripetizione.</string>
+    <string name="settings_smart_shuffle">Casuale intelligente</string>
+    <string name="settings_smart_shuffle_summary">Riproduce più tardi i brani ascoltati di recente ed evita lo stesso artista due volte di seguito.</string>
     <string name="queue_endless_mix_summary">Alla fine seguono brani simili</string>
     <string name="queue_endless_mix_paused">In pausa finché la ripetizione è attiva</string>
     <string name="queue_endless_mix_footer">Quando tutto è stato riprodotto, seguono brani simili dalla tua libreria.</string>

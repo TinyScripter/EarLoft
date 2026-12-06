@@ -422,6 +422,8 @@
     <string name="library_filter_empty">Mikään ei vastaa tätä valintaa.</string>
     <string name="settings_endless_mix">Jatka soittoa</string>
     <string name="settings_endless_mix_summary">Kun jonon viimeinen kappale alkaa, jonoon lisätään miksi samankaltaisia kappaleita. Ei jatkuvan toiston kanssa.</string>
+    <string name="settings_smart_shuffle">Älykäs sekoitus</string>
+    <string name="settings_smart_shuffle_summary">Soittaa äskettäin kuunnellut kappaleet myöhemmin ja välttää saman artistin kahdesti peräkkäin.</string>
     <string name="queue_endless_mix_summary">Lopuksi tulee samankaltaisia kappaleita</string>
     <string name="queue_endless_mix_paused">Tauolla, kun jatkuva toisto on päällä</string>
     <string name="queue_endless_mix_footer">Kun kaikki on soitettu, seuraa samankaltaisia kappaleita kirjastostasi.</string>

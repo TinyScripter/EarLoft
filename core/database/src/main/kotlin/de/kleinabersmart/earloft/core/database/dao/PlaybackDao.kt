@@ -6,6 +6,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import de.kleinabersmart.earloft.core.database.entity.PlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.QueueItemEntity
+import de.kleinabersmart.earloft.core.database.model.SongLastPlayedRow
 import kotlinx.coroutines.flow.Flow
 
 /** Persisted queue and listening history. */
@@ -43,6 +44,13 @@ abstract class PlaybackDao {
 
     @Query("SELECT songId FROM songs WHERE songId IN (:songIds)")
     protected abstract suspend fun existingSongIds(songIds: List<Long>): List<Long>
+
+    /**
+     * The last play of every song played since [sinceMs], on every new play (smart shuffle). The index on `playedAt` keeps it short:
+     * only the songs of these days, not the whole history.
+     */
+    @Query("SELECT songId, MAX(playedAt) AS playedAt FROM play_events WHERE playedAt >= :sinceMs GROUP BY songId")
+    abstract fun observeLastPlayedSince(sinceMs: Long): Flow<List<SongLastPlayedRow>>
 
     @Insert
     protected abstract suspend fun insertPlayEvent(event: PlayEventEntity)

@@ -119,6 +119,7 @@ class PlaybackService : MediaLibraryService() {
     @Inject lateinit var mobileStreaming: MobileStreaming
     @Inject lateinit var replayGainSettings: ReplayGainSettings
     @Inject lateinit var endlessMixSettings: EndlessMixSettings
+    @Inject lateinit var smartShuffler: SmartShuffler
     @Inject lateinit var mixRepository: MixRepository
     @Inject internal lateinit var libraryRemovals: LibraryRemovals
     @Inject lateinit var sessionPlayerFactory: Optional<SessionPlayerFactory>
@@ -227,11 +228,13 @@ class PlaybackService : MediaLibraryService() {
             .setSuppressPlaybackOnUnsuitableOutput(playbackPolicy.requireSuitableOutput)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
-        // The current index is only read on the application thread; the playback thread may rebuild the order too.
-        val shuffleOrder = ForwardShuffleOrder({
-            if (Looper.myLooper() == localPlayer.applicationLooper) localPlayer.currentMediaItemIndex else C.INDEX_UNSET
-        })
-        localPlayer.setShuffleOrder(shuffleOrder)
+        // First listener of the player: a new queue has its (smart) order before anyone else looks at the timeline.
+        val shuffleArranger = ShuffleArranger(localPlayer, smartShuffler::order, smartShuffler::isReady, smartShuffler::describe)
+        shuffleArranger.attach()
+        mainScope.launch {
+            smartShuffler.awaitReady()
+            shuffleArranger.onReady()
+        }
         localPlayer.addListener(SourceErrorRecovery(localPlayer))
         audioEffectSession.attach(this, localPlayer)
         val audioEffects = SpokenAudioEffects(localPlayer).also { this.audioEffects = it }
@@ -255,11 +258,6 @@ class PlaybackService : MediaLibraryService() {
         localPlayer.addListener(object : Player.Listener {
             override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
                 replayGain.shuffleEnabled = shuffleModeEnabled
-                // Turned on in the middle of a queue: from the current title on everything else still plays (review7 O1).
-                val count = localPlayer.mediaItemCount
-                if (shuffleModeEnabled && count > 0) {
-                    localPlayer.setShuffleOrder(shuffleOrder.startingAt(count, localPlayer.currentMediaItemIndex))
-                }
             }
         })
 
@@ -272,7 +270,7 @@ class PlaybackService : MediaLibraryService() {
         player.addListener(playTracker)
         player.addListener(PersistenceListener(player))
         // While casting the player only holds the receiver's window: the whole music queue is saved from the factory.
-        SessionQueues(queuePersistence, factory, applicationScope).attach(player)
+        SessionQueues(queuePersistence, factory, applicationScope, smartShuffler).attach(player)
         bindEndlessMix(player, factory)
         bookListener = BookPlaybackListener(
             player, bookRepository, bookProgressSync, spokenSettings, statsRepository, absSessionReporter, mainScope, applicationScope,
@@ -338,6 +336,7 @@ class PlaybackService : MediaLibraryService() {
             onCarDisconnected = { phoneActions?.onCarDisconnected() },
             onSeekBookTrack = { trackIndex, positionMs -> bookListener.seekToTrack(trackIndex, positionMs) },
             onQueueLimited = queueLimitNotices::post,
+            smartShuffler = smartShuffler,
         ) {
             awaitResumable(player, RECEIVER_QUEUE_WAIT_MS, rejoined = { factory?.justRejoined() == true }) { restoreSettled.await() }
         }

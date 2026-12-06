@@ -422,6 +422,8 @@
     <string name="library_filter_empty">Inget matchar det här urvalet.</string>
     <string name="settings_endless_mix">Fortsätt spela</string>
     <string name="settings_endless_mix_summary">När köns sista låt börjar läggs en mix av liknande låtar till. Inte med upprepa.</string>
+    <string name="settings_smart_shuffle">Smart blandning</string>
+    <string name="settings_smart_shuffle_summary">Spelar nyligen hörda låtar senare och undviker samma artist två gånger i rad.</string>
     <string name="queue_endless_mix_summary">Liknande låtar följer i slutet</string>
     <string name="queue_endless_mix_paused">Pausat medan upprepa är på</string>
     <string name="queue_endless_mix_footer">När allt har spelats följer liknande låtar från ditt bibliotek.</string>

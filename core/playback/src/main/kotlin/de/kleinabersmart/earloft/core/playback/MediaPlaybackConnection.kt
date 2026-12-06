@@ -74,6 +74,7 @@ class MediaPlaybackConnection @Inject constructor(
     private val sessionPlayerFactory: Optional<SessionPlayerFactory>,
     private val phoneActionResolutions: PhoneActionResolutions,
     private val queueLimitNotices: QueueLimitNotices,
+    private val smartShuffler: SmartShuffler,
 ) : PlaybackConnection {
     // With a handler: an exception in a start (resume music, enqueue for music) is logged instead of ending the app.
     private val scope = MainScope() + LoggingExceptionHandler
@@ -239,8 +240,8 @@ class MediaPlaybackConnection @Inject constructor(
         if (songs.isEmpty()) return@withController
         val index = if (shuffle) songs.indices.random() else startIndex.coerceIn(songs.indices)
         // Limited here already: a whole library would otherwise cross to the session first (Spike S3).
-        val queue = limitQueue(songs, index, shuffle)
-        setQueue(queue.items.map { it.toMediaItem() }, queue.startIndex, 0, shuffle)
+        val queue = smartShuffler.limitedQueue(songs, index, shuffle) { it.id }
+        setQueue(queue.items.map { it.toMediaItem() }, queue.startIndex, 0, shuffle, smartShuffler::order)
         prepare()
         playSetItems()
     }
@@ -277,7 +278,7 @@ class MediaPlaybackConnection @Inject constructor(
         scope.launch {
             val restored = queuePersistence.restore() ?: return@launch
             useController {
-                setSavedMusicQueue(restored, index)
+                setSavedMusicQueue(restored, index, smartShuffler::order)
                 prepare()
                 playSetItems()
             }

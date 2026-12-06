@@ -449,6 +449,15 @@ fun MusicSettingsScreen(
                     onCheckedChange = viewModel::setEndlessMix,
                 )
             }
+            row("smart-shuffle") {
+                SwitchRow(
+                    title = stringResource(R.string.settings_smart_shuffle),
+                    summary = stringResource(R.string.settings_smart_shuffle_summary),
+                    icon = DesignR.drawable.ic_shuffle,
+                    checked = state.smartShuffle,
+                    onCheckedChange = viewModel::setSmartShuffle,
+                )
+            }
             row("mini-player-lyrics") {
                 SwitchRow(
                     title = stringResource(R.string.settings_mini_player_lyrics),

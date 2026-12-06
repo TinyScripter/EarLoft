@@ -422,6 +422,8 @@
     <string name="library_filter_empty">Niets komt overeen met deze selectie.</string>
     <string name="settings_endless_mix">Blijven spelen</string>
     <string name="settings_endless_mix_summary">Als het laatste nummer van de wachtrij begint, wordt een mix van vergelijkbare nummers toegevoegd. Niet bij herhalen.</string>
+    <string name="settings_smart_shuffle">Slimme shuffle</string>
+    <string name="settings_smart_shuffle_summary">Speelt onlangs gehoorde nummers later af en vermijdt twee keer achter elkaar dezelfde artiest.</string>
     <string name="queue_endless_mix_summary">Aan het eind volgen vergelijkbare nummers</string>
     <string name="queue_endless_mix_paused">Gepauzeerd zolang herhalen aan staat</string>
     <string name="queue_endless_mix_footer">Als alles is afgespeeld, volgen vergelijkbare nummers uit je bibliotheek.</string>

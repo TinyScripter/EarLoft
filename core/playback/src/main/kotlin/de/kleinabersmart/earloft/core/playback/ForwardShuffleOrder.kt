@@ -18,19 +18,24 @@ import kotlin.random.Random
  *   queue") join the end of the playback order, shuffled among themselves, so they never get ahead of a "play next".
  * - Removing and moving keep the order of the others.
  *
+ * - Smart shuffle replaces the order of a new queue right after it is set ([withOrder]); [onNewQueue] tells when that is.
+ *
  * [currentIndex] is the player's current index before a change, [C.INDEX_UNSET] if unknown; it is only asked while titles are
- * added to a non-empty order, which happens on the application thread.
+ * added to a non-empty order, which happens on the application thread. [onNewQueue] runs whenever the player sets a new list
+ * ([cloneAndSet], also on the application thread), before its timeline changes.
  */
 @OptIn(UnstableApi::class)
 class ForwardShuffleOrder private constructor(
     private val shuffled: IntArray,
     private val random: Random,
     private val currentIndex: () -> Int,
+    private val onNewQueue: () -> Unit,
 ) : ShuffleOrder {
 
     private val positionOf = IntArray(shuffled.size).also { positions -> shuffled.forEachIndexed { position, index -> positions[index] = position } }
 
-    constructor(currentIndex: () -> Int, random: Random = Random) : this(IntArray(0), random, currentIndex)
+    constructor(currentIndex: () -> Int, random: Random = Random, onNewQueue: () -> Unit = {}) :
+        this(IntArray(0), random, currentIndex, onNewQueue)
 
     /** The order as indices in playback order; for tests. */
     internal val order: List<Int> get() = shuffled.toList()
@@ -46,13 +51,25 @@ class ForwardShuffleOrder private constructor(
     override fun getFirstIndex(): Int = if (shuffled.isEmpty()) C.INDEX_UNSET else shuffled.first()
 
     override fun cloneAndSet(insertionCount: Int, startIndex: Int): ShuffleOrder {
-        val others = (0 until insertionCount).filter { it != startIndex }.shuffled(random)
-        val order = if (startIndex in 0 until insertionCount) listOf(startIndex) + others else others
-        return copy(order)
+        onNewQueue()
+        return startingAt(insertionCount, startIndex)
     }
 
     /** "Shuffle on" in the middle of a queue: the current title first, then all others at random. */
-    fun startingAt(length: Int, startIndex: Int): ForwardShuffleOrder = cloneAndSet(length, startIndex) as ForwardShuffleOrder
+    fun startingAt(length: Int, startIndex: Int): ForwardShuffleOrder {
+        val others = (0 until length).filter { it != startIndex }.shuffled(random)
+        return copy(if (startIndex in 0 until length) listOf(startIndex) + others else others)
+    }
+
+    /** This order with the playback order [order] (indices, each of `0 until order.size` once; smart shuffle). */
+    fun withOrder(order: IntArray): ForwardShuffleOrder {
+        val seen = BooleanArray(order.size)
+        order.forEach { index ->
+            require(index in order.indices && !seen[index]) { "Not a permutation of 0 until ${order.size}: index $index" }
+            seen[index] = true
+        }
+        return ForwardShuffleOrder(order.copyOf(), random, currentIndex, onNewQueue)
+    }
 
     override fun cloneAndInsert(insertionIndex: Int, insertionCount: Int): ShuffleOrder {
         if (insertionCount == 0) return this
@@ -88,5 +105,5 @@ class ForwardShuffleOrder private constructor(
 
     override fun cloneAndClear(): ShuffleOrder = copy(emptyList())
 
-    private fun copy(order: List<Int>) = ForwardShuffleOrder(order.toIntArray(), random, currentIndex)
+    private fun copy(order: List<Int>) = ForwardShuffleOrder(order.toIntArray(), random, currentIndex, onNewQueue)
 }

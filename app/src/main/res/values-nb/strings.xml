@@ -422,6 +422,8 @@
     <string name="library_filter_empty">Ingenting passer til dette utvalget.</string>
     <string name="settings_endless_mix">Fortsett å spille</string>
     <string name="settings_endless_mix_summary">Når den siste sangen i køen starter, legges det til en miks med lignende sanger. Ikke ved gjentakelse.</string>
+    <string name="settings_smart_shuffle">Smart blanding</string>
+    <string name="settings_smart_shuffle_summary">Spiller nylig hørte sanger senere og unngår samme artist to ganger på rad.</string>
     <string name="queue_endless_mix_summary">Lignende sanger følger til slutt</string>
     <string name="queue_endless_mix_paused">Satt på pause mens gjentakelse er på</string>
     <string name="queue_endless_mix_footer">Når alt er spilt, følger lignende sanger fra biblioteket ditt.</string>

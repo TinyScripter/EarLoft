@@ -470,6 +470,8 @@
     <string name="library_filter_empty">Tomuto výběru nic neodpovídá.</string>
     <string name="settings_endless_mix">Hrát dál</string>
     <string name="settings_endless_mix_summary">Když začne poslední skladba ve frontě, přidá se mix podobných skladeb. Ne při opakování.</string>
+    <string name="settings_smart_shuffle">Chytré náhodné pořadí</string>
+    <string name="settings_smart_shuffle_summary">Nedávno slyšené skladby přehraje později a vyhne se stejnému interpretovi dvakrát za sebou.</string>
     <string name="queue_endless_mix_summary">Na konci následují podobné skladby</string>
     <string name="queue_endless_mix_paused">Pozastaveno, dokud je zapnuté opakování</string>
     <string name="queue_endless_mix_footer">Až se vše dohraje, následují podobné skladby z vaší knihovny.</string>
