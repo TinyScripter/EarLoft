@@ -33,6 +33,13 @@ there, which only your devices running EarLoft read. The developer never receive
 turn it on in **Settings → General → Sync between devices**, and you can disconnect at any time. Details are in the
 privacy policy.
 
+## Help
+
+First steps, servers, watch, car, Chromecast and moving to a new phone:
+
+- [Help and FAQ](help/)
+- [Hilfe und häufige Fragen (German)](help-de/)
+
 ## Privacy
 
 The developer does not track you, does not collect personal data and does not operate any server of their own.

@@ -1,0 +1,115 @@
+---
+layout: default
+title: Hilfe und häufige Fragen
+permalink: /help-de/
+---
+
+[English version](../help/) · [Zur Startseite](../)
+
+# Hilfe und häufige Fragen
+
+## Erste Schritte
+
+### Welche Server und Quellen unterstützt EarLoft?
+
+- **Musik:** Navidrome und andere Subsonic-Server, Jellyfin und Emby sowie die Musik auf deinem Handy.
+- **Podcasts:** jeder RSS- oder Atom-Feed (auch mit Benutzername und Passwort geschützt), ARD Sounds und
+  Podcast-Dateien im Ordner **Podcasts** deines Handys.
+- **Hörbücher:** Audiobookshelf (API-Schlüssel oder OpenID), ARD Sounds und Hörbücher im Ordner **Audiobooks** deines
+  Handys.
+
+Du kannst alles beliebig kombinieren; nichts davon ist Pflicht.
+
+### Nach dem ersten Start ist die App leer. Was nun?
+
+EarLoft bringt keine eigenen Inhalte mit und liest die Dateien deines Handys erst, wenn du es erlaubst. Öffne die
+Einrichtung erneut unter **Einstellungen → Allgemein → Einrichtung erneut zeigen** oder füge direkt eine Quelle hinzu:
+
+- Musikserver: **Einstellungen → Musik → Server hinzufügen**
+- Musik auf dem Handy: **Einstellungen → Musik → Musik auf diesem Gerät nutzen**
+- Podcast: **Podcast hinzufügen** auf der Podcast-Seite von Start oder Bibliothek
+- Audiobookshelf: **Einstellungen → Hörbücher → Server hinzufügen**
+
+### Ich brauche keine Podcasts (oder Musik, oder Hörbücher). Kann ich sie ausblenden?
+
+Ja: **Einstellungen → Allgemein → Bereiche**. Ein ausgeschalteter Bereich verschwindet aus Start, Bibliothek und
+Android Auto.
+
+## Server
+
+### Mein Server steht zu Hause (`http://192.168.…`). Geht das?
+
+Ja. Die App weist dich einmal darauf hin, dass die Verbindung nicht verschlüsselt ist. Ab Android 17 erlaube
+**Geräte im lokalen Netzwerk**, wenn die App fragt; sonst laufen Verbindungen ins Heimnetz ins Leere.
+
+### Die Anmeldung bei Audiobookshelf mit OpenID kommt nicht zur App zurück.
+
+Kann dein Browser die Anmeldung nicht an die App zurückgeben, zeigt EarLoft die Adresse, die du in Audiobookshelf unter
+*Einstellungen → Authentifizierung → Allowed Mobile Redirect URIs* eintragen musst. Trag sie dort ein und melde dich
+erneut an.
+
+## Bedienung
+
+### Wo sind die Menüs?
+
+Halte ein Album, einen Song, einen Interpreten, einen Podcast, eine Folge oder ein Hörbuch gedrückt: Das öffnet überall
+das Menü des Eintrags. Zeilen haben zusätzlich einen ⋮-Knopf. In Folgenlisten kannst du eine Folge wischen, um sie
+einzureihen oder als gehört zu markieren, und **Auswählen** im Menü startet die Auswahl mehrerer Folgen.
+
+### Wie höre ich offline?
+
+Tippe auf den Download-Pfeil bei einem Album, einer Playlist, einer Folge oder einem Hörbuch. Alle Downloads stehen
+unter **Einstellungen → Allgemein → Downloads**. Automatische Downloads (Favoriten, neueste Alben, neue Folgen, das
+nächste Hörbuch einer Reihe) stellst du in den Einstellungen des jeweiligen Bereichs ein.
+
+### Der Sleep-Timer endet zu früh.
+
+Bei Podcasts und Hörbüchern verlängerst du ihn, indem du das Handy schüttelst, während er läuft.
+
+## Uhr, Auto und Chromecast
+
+### Wie kommen Musik, Podcasts oder Hörbücher auf meine Uhr?
+
+Installiere EarLoft auf der Uhr und tippe dann auf das **Uhr-Symbol** bei einem Album, einer Playlist, den Favoriten,
+einer Folge oder einem Hörbuch. Die Uhr lädt es selbst über WLAN oder bekommt es vom Handy. Zum Hören brauchst du
+Bluetooth-Kopfhörer; der Lautsprecher der Uhr wird nicht benutzt.
+
+### Funktioniert EarLoft mit Android Auto?
+
+Ja. Musik, Podcasts und Hörbücher haben je einen eigenen Reiter neben **Zuletzt**. Du kannst auch „Spiele … auf
+EarLoft“ sagen.
+
+### Chromecast spielt nichts ab.
+
+- Das Cast-Gerät holt Songs, Folgen und Hörbücher direkt von deinem Server; es muss dessen Adresse also selbst
+  erreichen (nicht `127.0.0.1`, kein selbst signiertes HTTPS-Zertifikat).
+- Dateien, die nur auf deinem Handy liegen, schickt das Handy selbst: Handy und Cast-Gerät müssen im selben WLAN sein.
+- Mit einem VPN erreicht das Cast-Gerät das Handy unter Umständen nicht. Nimm EarLoft oder lokale Netze in deiner
+  VPN-App aus.
+
+## Sicherung und neues Handy
+
+### Wie ziehe ich auf ein neues Handy um?
+
+Erstelle unter **Einstellungen → Allgemein → Sicherung** eine Sicherungsdatei und spiele sie auf dem neuen Handy ein
+(das bietet auch die erste Seite der Einrichtung an). Passwörter, API-Schlüssel und Anmeldungen sind nie in der
+Sicherung; die App fragt nach dem Einspielen danach.
+
+### Kann ich EarLoft auf mehreren Geräten nutzen?
+
+Ja. Schalte auf jedem Gerät **Einstellungen → Allgemein → Synchronisierung** ein, mit demselben Google-Konto (Google
+Drive) oder demselben gpodder-Konto. Abos, Hörstand, Sterne und Lesezeichen bleiben dann gleich. Musik braucht keinen
+Abgleich: Favoriten, Playlists und Wiedergabezahlen liegen ohnehin auf deinem Musikserver.
+
+## Rückmeldung
+
+### Ich habe einen Fehler gefunden oder eine Idee.
+
+Bitte melde ihn im [Issue-Tracker auf GitHub](https://github.com/TinyScripter/EarLoft/issues). Nenne dabei deine
+App-Version (**Einstellungen → Über**), deine Android-Version und, wenn es um einen Server geht, welchen Server in
+welcher Version du nutzt.
+
+### Sammelt EarLoft Daten über mich?
+
+Nein. Es gibt keine Werbung, keine Analyse und keinen Server des Entwicklers. Details stehen in der
+[Datenschutzerklärung](../privacy-de/).
