@@ -325,6 +325,9 @@
     <string name="about_text">EarLoft je přehrávač pro vaši vlastní sbírku: hudba, podcasty a audioknihy z tohoto zařízení i ze sítě, vždy v jedné společné knihovně. Hudbu přehraje také z vašich serverů Navidrome, Subsonic, Jellyfin nebo Emby, podcasty z libovolného kanálu a audioknihy z vašeho serveru Audiobookshelf. Vše si můžete stáhnout k poslechu offline, průběh poslechu audioknih se synchronizuje s vaším serverem a hudba, podcasty i audioknihy hrají také na hodinkách s Wear OS.</string>
     <string name="about_more_info">Další informace a zdrojový kód najdete na GitHubu:</string>
     <string name="about_feedback">Chyby a návrhy na nové funkce prosím hlaste v systému hlášení problémů:</string>
+    <string name="about_rate">Ohodnotit aplikaci</string>
+    <string name="about_share">Sdílet aplikaci</string>
+    <string name="about_share_text">Poslouchejte vlastní hudbu, podcasty a audioknihy s EarLoft: %1$s</string>
     <plurals name="premium_countdown">
         <item quantity="one">Ještě %1$d klepnutí k EarLoft Premium zdarma!</item>
         <item quantity="few">Ještě %1$d klepnutí k EarLoft Premium zdarma!</item>

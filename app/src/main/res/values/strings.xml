@@ -295,6 +295,10 @@
     <string name="about_more_info">For more information and the source code, see GitHub:</string>
     <string name="about_repository_url" translatable="false">https://github.com/TinyScripter/EarLoft/</string>
     <string name="about_feedback">Please report bugs and feature requests in the issue tracker:</string>
+    <string name="about_rate">Rate app</string>
+    <string name="about_share">Share app</string>
+    <string name="about_share_text">Listen to your own music, podcasts and audiobooks with EarLoft: %1$s</string>
+    <string name="about_play_store_url" translatable="false">https://play.google.com/store/apps/details?id=de.kleinabersmart.earloft</string>
     <plurals name="premium_countdown">
         <item quantity="one">Only %1$d more tap to unlock EarLoft Premium for free!</item>
         <item quantity="other">Only %1$d more taps to unlock EarLoft Premium for free!</item>

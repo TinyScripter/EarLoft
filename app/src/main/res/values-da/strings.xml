@@ -293,6 +293,9 @@
     <string name="about_text">EarLoft er en afspiller til din egen samling: musik, podcasts og lydbøger fra denne enhed og fra netværket, hver især i ét fælles bibliotek. Musik kommer også fra dine Navidrome-, Subsonic-, Jellyfin- eller Emby-servere, podcasts fra ethvert feed og lydbøger fra din Audiobookshelf-server. Alt kan downloades, så du kan lytte offline, fremskridt i lydbøger synkroniseres med din server, og musik, podcasts og lydbøger kan også afspilles på dit Wear OS-ur.</string>
     <string name="about_more_info">Du finder flere oplysninger og kildekoden på GitHub:</string>
     <string name="about_feedback">Rapportér fejl og ønsker til funktioner i issue-trackeren:</string>
+    <string name="about_rate">Bedøm appen</string>
+    <string name="about_share">Del appen</string>
+    <string name="about_share_text">Lyt til din egen musik, podcasts og lydbøger med EarLoft: %1$s</string>
     <plurals name="premium_countdown">
         <item quantity="one">Kun %1$d tryk mere til EarLoft Premium – gratis!</item>
         <item quantity="other">Kun %1$d tryk mere til EarLoft Premium – gratis!</item>

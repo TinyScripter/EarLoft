@@ -293,6 +293,9 @@
     <string name="about_text">EarLoft ist ein Player für deine eigene Sammlung: Musik, Podcasts und Hörbücher, vom Gerät und aus dem Netz, jeweils in einer gemeinsamen Bibliothek. Musik kommt außerdem von deinen Navidrome-, Subsonic-, Jellyfin- oder Emby-Servern, Podcasts aus beliebigen Feeds und Hörbücher von deinem Audiobookshelf-Server. Alles lässt sich für unterwegs herunterladen, der Fortschritt der Hörbücher wird mit deinem Server abgeglichen, und Musik, Podcasts und Hörbücher spielen auch auf der Wear-OS-Uhr.</string>
     <string name="about_more_info">Weitere Informationen und den Quellcode findest du auf GitHub:</string>
     <string name="about_feedback">Bugs und Feature-Wünsche bitte im Issue-Tracker melden:</string>
+    <string name="about_rate">App bewerten</string>
+    <string name="about_share">App teilen</string>
+    <string name="about_share_text">Eigene Musik, Podcasts und Hörbücher hören mit EarLoft: %1$s</string>
     <plurals name="premium_countdown">
         <item quantity="one">Nur noch %1$d Tipp bis EarLoft Premium – kostenlos!</item>
         <item quantity="other">Nur noch %1$d Tipps bis EarLoft Premium – kostenlos!</item>

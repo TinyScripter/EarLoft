@@ -1,6 +1,9 @@
 package de.kleinabersmart.earloft.ui.settings
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
+import android.os.Build
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,20 +37,34 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import de.kleinabersmart.earloft.ui.components.PlayfulAppLogo
 import de.kleinabersmart.earloft.ui.components.readableWidth
+import de.kleinabersmart.earloft.ui.components.shareText
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
 import de.kleinabersmart.earloft.ui.library.BackButton
 
-/** Info page about the app with links to the project and the issue tracker. */
+/**
+ * Info page about the app with links to the project and the issue tracker, plus "Rate app" (only for installs from Google Play;
+ * GitHub builds keep the issue tracker as their way to give feedback) and "Share app" (always, with the Play Store link).
+ */
 @Composable
 fun AboutScreen(onBack: () -> Unit, onOpenLicenses: () -> Unit, onOpenPrivacy: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val versionName = remember(context) { context.versionName() }
+    val fromPlayStore = remember(context) { context.installerPackage() == PLAY_STORE_PACKAGE }
+    val playStoreUrl = stringResource(R.string.about_play_store_url)
+    val shareText = stringResource(R.string.about_share_text, playStoreUrl)
     AboutContent(
         versionName = versionName,
         onBack = onBack,
+        onRate = if (fromPlayStore) {
+            { context.openPlayStoreListing(playStoreUrl) }
+        } else {
+            null
+        },
+        onShare = { context.shareText(APP_NAME, shareText) },
         onOpenLicenses = onOpenLicenses,
         onOpenPrivacy = onOpenPrivacy,
         modifier = modifier,
@@ -59,6 +76,8 @@ fun AboutScreen(onBack: () -> Unit, onOpenLicenses: () -> Unit, onOpenPrivacy: (
 private fun AboutContent(
     versionName: String?,
     onBack: () -> Unit,
+    onRate: (() -> Unit)?,
+    onShare: () -> Unit,
     onOpenLicenses: () -> Unit,
     onOpenPrivacy: () -> Unit,
     modifier: Modifier = Modifier,
@@ -102,6 +121,13 @@ private fun AboutContent(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                if (onRate != null) FilledTonalButton(onClick = onRate) { Text(stringResource(R.string.about_rate)) }
+                FilledTonalButton(onClick = onShare) { Text(stringResource(R.string.about_share)) }
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 FilledTonalButton(onClick = onOpenLicenses) { Text(stringResource(R.string.settings_licenses)) }
                 FilledTonalButton(onClick = onOpenPrivacy) { Text(stringResource(R.string.privacy_title)) }
             }
@@ -140,10 +166,40 @@ private fun LinkBlock(@StringRes labelRes: Int, @StringRes urlRes: Int) {
 private fun Context.versionName(): String? =
     runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull()
 
+/** Package that installed this app (`null` for adb and unknown sources). */
+private fun Context.installerPackage(): String? = runCatching {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        packageManager.getInstallSourceInfo(packageName).installingPackageName
+    } else {
+        @Suppress("DEPRECATION")
+        packageManager.getInstallerPackageName(packageName)
+    }
+}.getOrNull()
+
+/** The app's Play Store page: in the Play Store app, otherwise (no Play Store) in the browser. */
+private fun Context.openPlayStoreListing(webUrl: String) {
+    val market = Intent(Intent.ACTION_VIEW, "market://details?id=$RELEASE_APPLICATION_ID".toUri()).setPackage(PLAY_STORE_PACKAGE)
+    try {
+        startActivity(market)
+    } catch (_: ActivityNotFoundException) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, webUrl.toUri()))
+        } catch (_: ActivityNotFoundException) {
+            // Neither Play Store nor browser: nothing to open.
+        }
+    }
+}
+
+private const val APP_NAME = "EarLoft"
+private const val PLAY_STORE_PACKAGE = "com.android.vending"
+
+/** The listing belongs to the release app; debug builds (`.debug`) have no page of their own. */
+private const val RELEASE_APPLICATION_ID = "de.kleinabersmart.earloft"
+
 @Preview(showBackground = true)
 @Composable
 private fun AboutContentPreview() {
     EarLoftTheme {
-        AboutContent(versionName = "1.0", onBack = {}, onOpenLicenses = {}, onOpenPrivacy = {})
+        AboutContent(versionName = "1.0", onBack = {}, onRate = {}, onShare = {}, onOpenLicenses = {}, onOpenPrivacy = {})
     }
 }

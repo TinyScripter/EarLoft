@@ -293,6 +293,9 @@
     <string name="about_text">EarLoft on soitin omalle kokoelmallesi: musiikkia, podcasteja ja äänikirjoja tältä laitteelta ja verkosta, kukin laji yhdessä yhteisessä kirjastossa. Musiikki tulee myös Navidrome-, Subsonic-, Jellyfin- tai Emby-palvelimiltasi, podcastit mistä tahansa syötteestä ja äänikirjat Audiobookshelf-palvelimeltasi. Kaiken voi ladata offline-kuunteluun, äänikirjojen edistyminen synkronoidaan palvelimesi kanssa, ja musiikki, podcastit ja äänikirjat soivat myös Wear OS -kellossasi.</string>
     <string name="about_more_info">Lisätietoja ja lähdekoodi löytyvät GitHubista:</string>
     <string name="about_feedback">Ilmoita virheistä ja ominaisuustoiveista vianseurannassa:</string>
+    <string name="about_rate">Arvioi sovellus</string>
+    <string name="about_share">Jaa sovellus</string>
+    <string name="about_share_text">Kuuntele omaa musiikkiasi, podcasteja ja äänikirjoja EarLoftilla: %1$s</string>
     <plurals name="premium_countdown">
         <item quantity="one">Vielä %1$d napautus, niin EarLoft Premium avautuu ilmaiseksi!</item>
         <item quantity="other">Vielä %1$d napautusta, niin EarLoft Premium avautuu ilmaiseksi!</item>

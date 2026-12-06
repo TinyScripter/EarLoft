@@ -143,12 +143,15 @@ fun rememberShareController(viewModel: ShareViewModel = hiltViewModel()): ShareC
     }
 }
 
-private fun Context.startShare(content: ShareContent) {
+private fun Context.startShare(content: ShareContent) = shareText(content.subject, content.text)
+
+/** Opens the system share sheet for a plain [text] with [subject]; EarLoft itself is left out of the targets. */
+fun Context.shareText(subject: String, text: String) {
     val send = Intent(Intent.ACTION_SEND)
         .setType("text/plain")
-        .putExtra(Intent.EXTRA_TEXT, content.text)
-        .putExtra(Intent.EXTRA_SUBJECT, content.subject)
-        .putExtra(Intent.EXTRA_TITLE, content.subject)
+        .putExtra(Intent.EXTRA_TEXT, text)
+        .putExtra(Intent.EXTRA_SUBJECT, subject)
+        .putExtra(Intent.EXTRA_TITLE, subject)
     // EarLoft accepts shared text itself (add podcast); in its own share menu that would only be confusing.
     val chooser = Intent.createChooser(send, null)
         .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(this, ShareReceiverActivity::class.java)))
