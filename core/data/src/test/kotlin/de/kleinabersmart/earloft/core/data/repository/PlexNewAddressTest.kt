@@ -1,0 +1,102 @@
+package de.kleinabersmart.earloft.core.data.repository
+
+import de.kleinabersmart.earloft.core.network.plex.PlexApi
+import de.kleinabersmart.earloft.core.network.plex.PlexClientInfo
+import de.kleinabersmart.earloft.core.network.plex.PlexServer
+import kotlinx.coroutines.test.runTest
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.OkHttpClient
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.net.ServerSocket
+
+/** Choosing another address of a set-up Plex server when its own doesn't answer (away from home, concept 16). */
+@RunWith(RobolectricTestRunner::class)
+class PlexNewAddressTest {
+
+    private lateinit var mockServer: MockWebServer
+    private lateinit var signIn: PlexSignIn
+    private val requests = mutableListOf<String>()
+
+    /** An address where nothing listens (the home network seen from outside). */
+    private val deadAddress: HttpUrl = ServerSocket(0).use { "http://127.0.0.1:${it.localPort}/".toHttpUrl() }
+
+    /** What plex.tv lists for the server; the mock server is its address "from outside". */
+    private var connections = ""
+
+    @Before
+    fun setUp() {
+        mockServer = MockWebServer().apply {
+            dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    synchronized(requests) { requests += request.url.encodedPath }
+                    return when (request.url.encodedPath) {
+                        "/identity" -> json("""{"MediaContainer":{"machineIdentifier":"m1"}}""")
+                        "/plextv/api/v2/resources" -> json(
+                            """[{"name":"plex","provides":"server","clientIdentifier":"m1","owned":true,"connections":[$connections]}]""",
+                        )
+                        else -> MockResponse.Builder().code(404).build()
+                    }
+                }
+            }
+            start()
+        }
+        // plex.tv is the mock server too.
+        val client = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val request = chain.request()
+                if (request.url.host != "clients.plex.tv") return@addInterceptor chain.proceed(request)
+                val url = mockServer.url("/plextv" + request.url.encodedPath).newBuilder().encodedQuery(request.url.encodedQuery).build()
+                chain.proceed(request.newBuilder().url(url).build())
+            }
+            .build()
+        signIn = PlexSignIn(PlexApi(client, PlexClientInfo("Pixel", "1.0")))
+    }
+
+    @After
+    fun tearDown() {
+        mockServer.close()
+    }
+
+    private fun json(body: String) = MockResponse.Builder().addHeader("Content-Type", "application/json").body(body).build()
+
+    private fun connection(url: HttpUrl, local: Boolean) =
+        """{"protocol":"http","address":"${url.host}","port":${url.port},"uri":"${url.toString().trimEnd('/')}","local":$local,"relay":false}"""
+
+    private fun server(baseUrl: HttpUrl) = PlexServer("px", baseUrl, token = "tok", machineId = "m1", clientId = "earloft-c1")
+
+    @Test
+    fun `an address that no longer answers is replaced by one plex_tv lists for the server`() = runTest {
+        val outside = mockServer.url("/")
+        connections = listOf(connection(deadAddress, local = true), connection(outside, local = false)).joinToString(",")
+
+        assertEquals(outside, signIn.newAddress(server(deadAddress)))
+    }
+
+    @Test
+    fun `an address typed in by hand stays even if it doesn't answer`() = runTest {
+        connections = connection(mockServer.url("/"), local = false)
+
+        assertNull(signIn.newAddress(server(deadAddress)))
+    }
+
+    @Test
+    fun `an address that answers stays without asking plex_tv`() = runTest {
+        val home = mockServer.url("/")
+        connections = connection(home, local = true)
+
+        assertNull(signIn.newAddress(server(home)))
+        assertTrue(requests.none { it.startsWith("/plextv") })
+    }
+}

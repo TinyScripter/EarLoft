@@ -362,12 +362,13 @@
     <string name="plex_sign_in_new_code">Hae uusi koodi</string>
     <string name="plex_servers">Valitse palvelin</string>
     <string name="plex_no_servers">Tähän Plex-tiliin ei kuulu palvelinta.</string>
+    <string name="plex_server_not_in_account">Tämä palvelin ei kuulu tähän Plex-tiliin.</string>
     <string name="plex_server_shared">Jaettu sinulle</string>
     <string name="plex_manual">Anna sen sijaan osoite ja tunnus</string>
     <string name="plex_via_account">Kirjaudu sen sijaan Plexillä</string>
     <string name="plex_token">Tunnus (token)</string>
     <string name="plex_token_keep">Jätä tyhjäksi, niin tallennettu tunnus säilyy.</string>
-    <string name="plex_token_required">Tunnusta ei ole tallennettu. Anna tunnus tai poista palvelin ja kirjaudu uudelleen.</string>
+    <string name="plex_token_required">Tunnusta ei ole tallennettu. Kirjaudu uudelleen Plexillä tai anna tunnus.</string>
     <string name="plex_wrong_token">Tunnus ei kelpaa tälle palvelimelle.</string>
     <string name="plex_credentials_needed">Tämä osoite kuuluu toiselle palvelimelle. Anna tunnus uudelleen.</string>
     <string name="add_server_type">Palvelimen tyyppi</string>

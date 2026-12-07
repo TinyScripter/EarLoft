@@ -4,6 +4,7 @@ import androidx.test.core.app.ApplicationProvider
 import android.graphics.Bitmap
 import android.net.Uri
 import de.kleinabersmart.earloft.core.data.source.MusicDataSources
+import de.kleinabersmart.earloft.core.data.source.ServerAddressRecovery
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.datasource.MusicDataSource
@@ -160,6 +161,7 @@ internal fun EarLoftDatabase.librarySyncer(
     scheduler: SyncScheduler = NoScheduler,
     notices: SyncNotices = SyncNotices(),
     adopted: AdoptedSongs = AdoptedSongs(),
+    addressRecovery: ServerAddressRecovery = ServerAddressRecovery.None,
 ) = LibrarySyncer(
     database = this,
     sourceDao = sourceDao(),
@@ -171,6 +173,7 @@ internal fun EarLoftDatabase.librarySyncer(
     playlistSyncer = playlistSyncer(notices),
     syncDao = syncDao(),
     sweepGuard = SweepGuard(ApplicationProvider.getApplicationContext()),
+    addressRecovery = addressRecovery,
 )
 
 /**

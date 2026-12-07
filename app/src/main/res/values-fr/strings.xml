@@ -382,12 +382,13 @@
     <string name="plex_sign_in_new_code">Obtenir un nouveau code</string>
     <string name="plex_servers">Choisir un serveur</string>
     <string name="plex_no_servers">Ce compte Plex n\'a aucun serveur.</string>
+    <string name="plex_server_not_in_account">Ce serveur n\'appartient pas à ce compte Plex.</string>
     <string name="plex_server_shared">Partagé avec vous</string>
     <string name="plex_manual">Saisir plutôt l\'adresse et le jeton</string>
     <string name="plex_via_account">Se connecter plutôt avec Plex</string>
     <string name="plex_token">Jeton</string>
     <string name="plex_token_keep">Laissez vide pour conserver le jeton enregistré.</string>
-    <string name="plex_token_required">Aucun jeton enregistré. Saisissez un jeton, ou supprimez le serveur et reconnectez-vous.</string>
+    <string name="plex_token_required">Aucun jeton enregistré. Reconnectez-vous avec Plex ou saisissez un jeton.</string>
     <string name="plex_wrong_token">Le jeton n\'est pas valable pour ce serveur.</string>
     <string name="plex_credentials_needed">Cette adresse appartient à un autre serveur. Saisissez à nouveau le jeton.</string>
     <string name="add_server_type">Type de serveur</string>

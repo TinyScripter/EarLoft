@@ -382,12 +382,13 @@
     <string name="plex_sign_in_new_code">Obter um novo código</string>
     <string name="plex_servers">Escolha um servidor</string>
     <string name="plex_no_servers">Esta conta Plex não tem nenhum servidor.</string>
+    <string name="plex_server_not_in_account">Este servidor não pertence a esta conta do Plex.</string>
     <string name="plex_server_shared">Partilhado consigo</string>
     <string name="plex_manual">Introduzir endereço e token</string>
     <string name="plex_via_account">Iniciar sessão com Plex</string>
     <string name="plex_token">Token</string>
     <string name="plex_token_keep">Deixe em branco para manter o token guardado.</string>
-    <string name="plex_token_required">Nenhum token guardado. Introduza um token ou remova o servidor e inicie sessão novamente.</string>
+    <string name="plex_token_required">Nenhum token guardado. Inicie sessão novamente com o Plex ou introduza um token.</string>
     <string name="plex_wrong_token">O token não é válido para este servidor.</string>
     <string name="plex_credentials_needed">Este endereço pertence a outro servidor. Introduza novamente o token.</string>
     <string name="add_server_type">Tipo de servidor</string>

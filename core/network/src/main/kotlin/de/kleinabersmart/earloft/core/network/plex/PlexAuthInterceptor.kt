@@ -35,9 +35,11 @@ class PlexAuthInterceptor @Inject constructor(
 }
 
 /**
- * Plex only starts a conversion ([PlexApi.transcodeUrl]) after the same request went to `…/decision` first; otherwise it answers
- * 400 (measured on PMS 1.43). This *application* interceptor makes that call, so the player and the downloader get by with a plain
- * URL like for the other servers. The decision goes through the network interceptors and thus gets the token.
+ * Sends the same request to `…/decision` before every conversion ([PlexApi.transcodeUrl]) starts, as Plex' own clients do. On PMS
+ * 1.43.6 the start also works without it as long as the profile is in the URL (measured 2026-12-07; the 400 of the spike came from a
+ * start without profile), and cast receivers fetch the start URL alone. Kept as cheap insurance for servers that insist; a failed
+ * decision is the more telling answer. This *application* interceptor lets the player and the downloader get by with a plain URL
+ * like for the other servers. The decision goes through the network interceptors and thus gets the token.
  */
 class PlexTranscodeInterceptor @Inject constructor(
     private val registry: PlexServerRegistry,

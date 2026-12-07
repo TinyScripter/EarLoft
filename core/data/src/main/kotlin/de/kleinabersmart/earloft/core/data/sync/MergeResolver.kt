@@ -62,18 +62,30 @@ class MergeResolver @Inject constructor(
 
         // The file has changed (e.g. retagged).
         val albumId = resolveAlbum(track)
+        var joined: SongEntity? = null
         val songId = if (mergeDao.countSourcesOfSong(existing.songId) == 1) {
-            // Only source: update the song in place so that songId (favorites, playlists) is preserved.
             val song = mergeDao.getSong(existing.songId)!!
-            mergeDao.updateSong(track.applyTo(song, albumId))
-            linkSongArtists(song.songId, track.artists, replace = true)
-            linkSongGenres(song.songId, track.allGenres, replace = true)
-            song.songId
+            val same = findSong(albumId, track, sourceId, uid, excluding = song.songId)
+            if (same != null) {
+                // Now the same track as a song of another source (e.g. Plex with "Prefer local metadata" turned on later): the
+                // song continues there instead of standing twice in the album.
+                joinInto(song, same, syncsFavorites)
+                joined = song
+                same.songId
+            } else {
+                // Only source: update the song in place so that songId (favorites, playlists) is preserved.
+                mergeDao.updateSong(track.applyTo(song, albumId))
+                linkSongArtists(song.songId, track.artists, replace = true)
+                linkSongGenres(song.songId, track.allGenres, replace = true)
+                song.songId
+            }
         } else {
             // The song is still delivered by other sources: only reassign this source.
             resolveSong(albumId, track, sourceId, uid)
         }
         mergeDao.updateSongSource(track.toSongSource(uid, songId, sourceId, generation))
+        // Without sources now; also after a quick sync, which doesn't clean up orphans.
+        joined?.let { mergeDao.deleteSongWithoutSources(it.songId) }
         // If the file itself is a different one, a download is re-fetched. Pure metadata changes
         // (e.g. album cover) don't count – what's displayed is whatever is in the database anyway.
         if (existing.sizeBytes != track.sizeBytes || existing.mimeType != track.mimeType) mergeDao.requeueDownload(uid)
@@ -173,6 +185,25 @@ class MergeResolver @Inject constructor(
         }
     }
 
+    /**
+     * The only source of [from] was retagged into the same track as [into]: history, playlist entries, queue, lyrics, removed
+     * downloads and downloads move along, as in [adoptChangedIds]. A server source brings its star through [mergeFavorite]; the
+     * favorite of a local file is handed on here.
+     */
+    private suspend fun joinInto(from: SongEntity, into: SongEntity, syncsFavorites: Boolean) {
+        mergeDao.movePlayEvents(from.songId, into.songId)
+        mergeDao.movePlaylistEntries(from.songId, into.songId)
+        mergeDao.moveQueueItems(from.songId, into.songId)
+        mergeDao.moveLyrics(from.songId, into.songId)
+        mergeDao.moveDownloadExclusions(from.songId, into.songId)
+        mergeDao.moveDownloadsOfSong(from.songId, into.songId)
+        mergeDao.deleteAutomaticDownloadsIfExcluded(into.songId)
+        if (!syncsFavorites && from.isFavorite && !into.isFavorite) {
+            syncDao.setSongFavorite(into.songId, true, from.favoriteChangedAt)
+            syncDao.pushFavoriteToServers(into.songId, favorite = true)
+        }
+    }
+
     private fun SongEntity.isSameTrackAs(other: SongEntity): Boolean {
         if (conflicts(mbid, other.mbid)) return false
         if (mbid != null && mbid == other.mbid) return true
@@ -233,16 +264,7 @@ class MergeResolver @Inject constructor(
      * on a deluxe edition) or at the same position (two "Interlude"s without track number, review V10).
      */
     private suspend fun resolveSong(albumId: Long, track: RawTrack, sourceId: String, uid: String): Long {
-        suspend fun SongEntity.isFree() = !mergeDao.hasOtherSourceFrom(songId, sourceId, uid)
-
-        track.mbidTrack?.let { mbid -> mergeDao.findSongByMbid(albumId, mbid)?.takeIf { it.isFree() }?.let { return it.songId } }
-
-        val normTitle = track.title.mergeKey()
-        val match = mergeDao.findSongByPosition(albumId, track.discNumber, track.trackNumber, normTitle)
-            ?.takeIf { !conflicts(it.mbid, track.mbidTrack) && it.isFree() }
-            ?: mergeDao.findSongsByTitle(albumId, normTitle).firstOrNull {
-                !conflicts(it.mbid, track.mbidTrack) && abs(it.durationMs - track.durationMs) < DURATION_TOLERANCE_MS && it.isFree()
-            }
+        val match = findSong(albumId, track, sourceId, uid)
         if (match != null) {
             // As with artist and album: a source that knows the MBID fills it in for all.
             var updated = if (match.mbid == null && track.mbidTrack != null) match.copy(mbid = track.mbidTrack) else match
@@ -258,6 +280,17 @@ class MergeResolver @Inject constructor(
         linkSongArtists(songId, track.artists, replace = false)
         linkSongGenres(songId, track.allGenres, replace = false)
         return songId
+    }
+
+    /** The existing song of [albumId] that [track] belongs to (see [resolveSong]); never the song [excluding]. */
+    private suspend fun findSong(albumId: Long, track: RawTrack, sourceId: String, uid: String, excluding: Long? = null): SongEntity? {
+        suspend fun SongEntity.isFree() = songId != excluding && !mergeDao.hasOtherSourceFrom(songId, sourceId, uid)
+
+        track.mbidTrack?.let { mbid -> mergeDao.findSongByMbid(albumId, mbid)?.takeIf { it.isFree() }?.let { return it } }
+
+        val sameTitle = mergeDao.findSongsByTitle(albumId, track.title.mergeKey()).filter { !conflicts(it.mbid, track.mbidTrack) }
+        return sameTitle.firstOrNull { it.discNumber == track.discNumber && it.trackNumber == track.trackNumber && it.isFree() }
+            ?: sameTitle.firstOrNull { abs(it.durationMs - track.durationMs) < DURATION_TOLERANCE_MS && it.isFree() }
     }
 
     /**

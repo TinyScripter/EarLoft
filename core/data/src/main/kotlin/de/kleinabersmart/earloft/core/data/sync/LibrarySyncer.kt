@@ -9,6 +9,7 @@ import de.kleinabersmart.earloft.core.database.dao.MergeDao
 import de.kleinabersmart.earloft.core.database.dao.SourceDao
 import de.kleinabersmart.earloft.core.database.dao.SyncDao
 import de.kleinabersmart.earloft.core.data.repository.mergeCollectionStars
+import de.kleinabersmart.earloft.core.data.source.ServerAddressRecovery
 import de.kleinabersmart.earloft.core.datasource.RemoteStarred
 import de.kleinabersmart.earloft.core.model.FavoriteKind
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -42,6 +44,7 @@ class LibrarySyncer @Inject constructor(
     private val playlistSyncer: PlaylistSyncer,
     private val syncDao: SyncDao,
     private val sweepGuard: SweepGuard,
+    private val addressRecovery: ServerAddressRecovery = ServerAddressRecovery.None,
     private val syncActivity: SyncActivity = SyncActivity(),
 ) {
     private val mutex = Mutex()
@@ -58,20 +61,33 @@ class LibrarySyncer @Inject constructor(
 
     /**
      * Like [sync], but catches errors and remembers them in [failures]. @return `true` on success; `false` also if the sweep
-     * was postponed (then the scan has to run again, review G6 and P2).
+     * was postponed (then the scan has to run again, review G6 and P2). A server that doesn't answer at its address is tried once
+     * more at a new one ([ServerAddressRecovery], Plex away from home).
      */
-    suspend fun syncSafely(source: MusicDataSource, background: Boolean = false): Boolean =
-        try {
-            val complete = sync(source, background)
-            failedSyncs.update { it - source.sourceId }
-            complete
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Log.w(TAG, "Sync of ${source.sourceId} failed", e)
-            failedSyncs.update { it + (source.sourceId to SyncFailure.of(e)) }
-            false
+    suspend fun syncSafely(source: MusicDataSource, background: Boolean = false): Boolean {
+        var current = source
+        var recovered = false
+        while (true) {
+            try {
+                val complete = sync(current, background)
+                failedSyncs.update { it - current.sourceId }
+                return complete
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val moved = if (e is IOException && !recovered) addressRecovery.recover(current) else null
+                if (moved != null) {
+                    Log.i(TAG, "Sync of ${current.sourceId} failed (${e.message}), trying again at the new address")
+                    current = moved
+                    recovered = true
+                    continue
+                }
+                Log.w(TAG, "Sync of ${current.sourceId} failed", e)
+                failedSyncs.update { it + (current.sourceId to SyncFailure.of(e)) }
+                return false
+            }
         }
+    }
 
     /**
      * Cheap intermediate sync of a server (only [RemoteQuickSync] sources that have been fully synced
@@ -79,9 +95,10 @@ class LibrarySyncer @Inject constructor(
      * Skipped if a sync is currently running. Errors are only logged – an intermediate sync is optional.
      * @return `true` if it ran.
      */
-    suspend fun quickSync(source: MusicDataSource): Boolean {
+    suspend fun quickSync(source: MusicDataSource, recovered: Boolean = false): Boolean {
         if (source !is RemoteQuickSync) return false
         if (!mutex.tryLock()) return false
+        var moved: MusicDataSource? = null
         try {
             val entity = sourceDao.get(source.sourceId)
             if (entity == null || entity.lastFullSyncAt == 0L) return false
@@ -107,11 +124,14 @@ class LibrarySyncer @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Intermediate sync of ${source.sourceId} failed", e)
-                return false
+                if (e is IOException && !recovered) moved = addressRecovery.recover(source)
+                if (moved == null) return false
             }
         } finally {
             mutex.unlock()
         }
+        // Outside the lock, which isn't reentrant.
+        return quickSync(moved, recovered = true)
     }
 
     /**

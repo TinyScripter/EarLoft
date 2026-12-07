@@ -144,7 +144,8 @@ class PlexApi @Inject constructor(
     fun streamUrl(server: PlexServer, partId: String): HttpUrl = server.endpoint("library/parts/$partId/file").build()
 
     /**
-     * Converted by the server (Opus in Ogg or MP3); [maxKbps] in kbit/s. Needs the decision call first, see [PlexTranscodeInterceptor].
+     * Converted by the server (Opus in Ogg or MP3); [maxKbps] in kbit/s. The profile must be in the URL (without it Plex answers
+     * 400); then a cast receiver can fetch it alone. Our own client sends the decision first ([PlexTranscodeInterceptor]).
      * The size isn't known in advance, and the answer doesn't support `Range`. A new session per URL, so two conversions of the
      * same track (player and download) don't take each other's place.
      */

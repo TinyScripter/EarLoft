@@ -61,18 +61,12 @@ interface MergeDao {
     @Query("SELECT * FROM songs WHERE albumId = :albumId AND mbid = :mbid LIMIT 1")
     suspend fun findSongByMbid(albumId: Long, mbid: String): SongEntity?
 
-    @Query(
-        """
-        SELECT * FROM songs
-        WHERE albumId = :albumId AND discNumber = :discNumber AND trackNumber = :trackNumber
-          AND normTitle = :normTitle
-        LIMIT 1
-        """,
-    )
-    suspend fun findSongByPosition(albumId: Long, discNumber: Int, trackNumber: Int, normTitle: String): SongEntity?
-
-    @Query("SELECT * FROM songs WHERE albumId = :albumId AND normTitle = :normTitle")
+    @Query("SELECT * FROM songs WHERE albumId = :albumId AND normTitle = :normTitle ORDER BY songId")
     suspend fun findSongsByTitle(albumId: Long, normTitle: String): List<SongEntity>
+
+    /** A song whose last source moved to another song; what belongs to it has moved along before. */
+    @Query("DELETE FROM songs WHERE songId = :songId AND NOT EXISTS (SELECT 1 FROM song_sources WHERE songId = :songId)")
+    suspend fun deleteSongWithoutSources(songId: Long)
 
     @Insert
     suspend fun insertSong(song: SongEntity): Long

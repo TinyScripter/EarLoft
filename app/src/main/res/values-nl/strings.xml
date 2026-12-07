@@ -362,12 +362,13 @@
     <string name="plex_sign_in_new_code">Nieuwe code aanvragen</string>
     <string name="plex_servers">Kies een server</string>
     <string name="plex_no_servers">Bij dit Plex-account hoort geen server.</string>
+    <string name="plex_server_not_in_account">Deze server hoort niet bij dit Plex-account.</string>
     <string name="plex_server_shared">Met je gedeeld</string>
     <string name="plex_manual">In plaats daarvan adres en token invoeren</string>
     <string name="plex_via_account">In plaats daarvan inloggen met Plex</string>
     <string name="plex_token">Token</string>
     <string name="plex_token_keep">Laat leeg om het opgeslagen token te houden.</string>
-    <string name="plex_token_required">Geen token opgeslagen. Voer een token in, of verwijder de server en log opnieuw in.</string>
+    <string name="plex_token_required">Geen token opgeslagen. Log opnieuw in met Plex of voer een token in.</string>
     <string name="plex_wrong_token">Het token is niet geldig voor deze server.</string>
     <string name="plex_credentials_needed">Dit adres hoort bij een andere server. Voer het token opnieuw in.</string>
     <string name="add_server_type">Servertype</string>

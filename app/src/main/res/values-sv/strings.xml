@@ -362,12 +362,13 @@
     <string name="plex_sign_in_new_code">Hämta en ny kod</string>
     <string name="plex_servers">Välj en server</string>
     <string name="plex_no_servers">Det här Plex-kontot har ingen server.</string>
+    <string name="plex_server_not_in_account">Den här servern hör inte till det här Plex-kontot.</string>
     <string name="plex_server_shared">Delad med dig</string>
     <string name="plex_manual">Ange adress och token i stället</string>
     <string name="plex_via_account">Logga in med Plex i stället</string>
     <string name="plex_token">Token</string>
     <string name="plex_token_keep">Lämna tomt för att behålla den sparade token.</string>
-    <string name="plex_token_required">Ingen token sparad. Ange en token, eller ta bort servern och logga in igen.</string>
+    <string name="plex_token_required">Ingen token sparad. Logga in med Plex igen eller ange en token.</string>
     <string name="plex_wrong_token">Token gäller inte för den här servern.</string>
     <string name="plex_credentials_needed">Den här adressen tillhör en annan server. Ange token igen.</string>
     <string name="add_server_type">Servertyp</string>

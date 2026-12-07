@@ -188,7 +188,8 @@ private fun ServerFormContent(
                 }
             } else {
                 AddressAndLoginFields(state, onUrlChange, onUsernameChange, onPasswordChange)
-                if (state.type == SourceType.PLEX && !state.isEditing) {
+                // When editing: a new token via plex.tv, e.g. after a restore.
+                if (state.type == SourceType.PLEX) {
                     TextButton(onClick = { onPlexManualChange(false) }, modifier = Modifier.offset(x = (-12).dp)) {
                         Text(stringResource(R.string.plex_via_account))
                     }
@@ -204,7 +205,8 @@ private fun ServerFormContent(
                 keyboardActions = KeyboardActions(onDone = { if (state.canSubmit) onSave() }),
                 modifier = Modifier.fillMaxWidth(),
             )
-            HttpConfirmation(state, onAllowHttpChange)
+            // The sign-in via plex.tv chooses the address itself.
+            if (!state.signsInViaPlex) HttpConfirmation(state, onAllowHttpChange)
             // Like the checkbox above: the whole row toggles.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -377,7 +379,11 @@ private fun PlexSignInSection(plex: PlexSignInUi?, onStart: () -> Unit, onSelect
             }
         }
         plex.servers.isEmpty() -> {
-            Text(stringResource(R.string.plex_no_servers), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            Text(
+                stringResource(if (plex.serverMissing) R.string.plex_server_not_in_account else R.string.plex_no_servers),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
         }
         else -> PlexServerList(plex.servers, plex.selected, onSelect)
     }

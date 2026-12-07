@@ -362,12 +362,13 @@
     <string name="plex_sign_in_new_code">Hent en ny kode</string>
     <string name="plex_servers">Vælg en server</string>
     <string name="plex_no_servers">Denne Plex-konto har ingen server.</string>
+    <string name="plex_server_not_in_account">Denne server hører ikke til denne Plex-konto.</string>
     <string name="plex_server_shared">Delt med dig</string>
     <string name="plex_manual">Indtast adresse og token i stedet</string>
     <string name="plex_via_account">Log ind med Plex i stedet</string>
     <string name="plex_token">Token</string>
     <string name="plex_token_keep">Lad feltet være tomt for at beholde det gemte token.</string>
-    <string name="plex_token_required">Intet token gemt. Indtast et token, eller fjern serveren og log ind igen.</string>
+    <string name="plex_token_required">Intet token gemt. Log ind med Plex igen, eller indtast et token.</string>
     <string name="plex_wrong_token">Tokenet gælder ikke for denne server.</string>
     <string name="plex_credentials_needed">Denne adresse tilhører en anden server. Indtast tokenet igen.</string>
     <string name="add_server_type">Servertype</string>

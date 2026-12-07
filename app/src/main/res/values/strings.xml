@@ -373,12 +373,13 @@
     <string name="plex_sign_in_new_code">Get a new code</string>
     <string name="plex_servers">Choose a server</string>
     <string name="plex_no_servers">This Plex account has no server.</string>
+    <string name="plex_server_not_in_account">This server is not part of this Plex account.</string>
     <string name="plex_server_shared">Shared with you</string>
     <string name="plex_manual">Enter address and token instead</string>
     <string name="plex_via_account">Sign in with Plex instead</string>
     <string name="plex_token">Token</string>
     <string name="plex_token_keep">Leave empty to keep the saved token.</string>
-    <string name="plex_token_required">No token saved. Enter a token, or remove the server and sign in again.</string>
+    <string name="plex_token_required">No token saved. Sign in with Plex again or enter a token.</string>
     <string name="plex_wrong_token">The token is not valid for this server.</string>
     <string name="plex_credentials_needed">This address belongs to another server. Enter the token again.</string>
     <string name="add_server_type">Server type</string>

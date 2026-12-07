@@ -402,12 +402,13 @@
     <string name="plex_sign_in_new_code">Získat nový kód</string>
     <string name="plex_servers">Vyberte server</string>
     <string name="plex_no_servers">K tomuto účtu Plex nepatří žádný server.</string>
+    <string name="plex_server_not_in_account">Tento server nepatří k tomuto účtu Plex.</string>
     <string name="plex_server_shared">Sdíleno s vámi</string>
     <string name="plex_manual">Místo toho zadat adresu a token</string>
     <string name="plex_via_account">Místo toho se přihlásit přes Plex</string>
     <string name="plex_token">Token</string>
     <string name="plex_token_keep">Ponechte prázdné, chcete-li zachovat uložený token.</string>
-    <string name="plex_token_required">Není uložen žádný token. Zadejte token, nebo server odeberte a přihlaste se znovu.</string>
+    <string name="plex_token_required">Není uložen žádný token. Přihlaste se znovu přes Plex nebo zadejte token.</string>
     <string name="plex_wrong_token">Token pro tento server neplatí.</string>
     <string name="plex_credentials_needed">Tato adresa patří jinému serveru. Zadejte token znovu.</string>
     <string name="add_server_type">Typ serveru</string>

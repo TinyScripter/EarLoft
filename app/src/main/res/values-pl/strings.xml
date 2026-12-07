@@ -402,12 +402,13 @@
     <string name="plex_sign_in_new_code">Pobierz nowy kod</string>
     <string name="plex_servers">Wybierz serwer</string>
     <string name="plex_no_servers">To konto Plex nie ma żadnego serwera.</string>
+    <string name="plex_server_not_in_account">Ten serwer nie należy do tego konta Plex.</string>
     <string name="plex_server_shared">Udostępniony Tobie</string>
     <string name="plex_manual">Zamiast tego wpisz adres i token</string>
     <string name="plex_via_account">Zamiast tego zaloguj się przez Plex</string>
     <string name="plex_token">Token</string>
     <string name="plex_token_keep">Zostaw puste, aby zachować zapisany token.</string>
-    <string name="plex_token_required">Nie zapisano tokenu. Wpisz token albo usuń serwer i zaloguj się ponownie.</string>
+    <string name="plex_token_required">Nie zapisano tokenu. Zaloguj się ponownie przez Plex albo wpisz token.</string>
     <string name="plex_wrong_token">Token nie jest ważny dla tego serwera.</string>
     <string name="plex_credentials_needed">Ten adres należy do innego serwera. Wprowadź token ponownie.</string>
     <string name="add_server_type">Typ serwera</string>

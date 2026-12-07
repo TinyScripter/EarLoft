@@ -59,9 +59,12 @@ data class ServerFormUiState(
      * composition, which a rotation or a theme or language change rebuilds with the typed values as the start (review H11).
      */
     val initialFields: List<Any?>? = null,
-    /** Plex, new server: address and token typed in instead of the sign-in via plex.tv (E9). */
+    /**
+     * Plex: address and token typed in instead of the sign-in via plex.tv (E9). Editing starts with the fields; signing in again
+     * via plex.tv brings a new token (e.g. after a restore).
+     */
     val plexManual: Boolean = false,
-    /** Plex, new server: the sign-in via plex.tv; `null` until started. */
+    /** Plex: the sign-in via plex.tv; `null` until started. */
     val plex: PlexSignInUi? = null,
 ) {
     val isHttp: Boolean get() = url.trim().startsWith("http://", ignoreCase = true)
@@ -69,12 +72,12 @@ data class ServerFormUiState(
     /** Something was typed since the form opened: leaving asks first. */
     val isDirty: Boolean get() = initialFields != null && !done && fields() != initialFields
 
-    internal fun fields(): List<Any?> = listOf(url, username, password, name, allowHttp, autoDownload, type)
+    internal fun fields(): List<Any?> = listOf(url, username, password, name, allowHttp, autoDownload, type, plex?.selected)
 
     val keepsStoredPassword: Boolean get() = isEditing && hasStoredPassword && password.isEmpty()
 
-    /** Plex, new server, signing in via plex.tv: no address, user or password to type. */
-    val signsInViaPlex: Boolean get() = type == SourceType.PLEX && !isEditing && !plexManual
+    /** Plex, signing in via plex.tv: no address, user or password to type. */
+    val signsInViaPlex: Boolean get() = type == SourceType.PLEX && !plexManual
 
     val canSubmit: Boolean
         get() = !isBusy && !isLoading && when {
@@ -100,6 +103,8 @@ data class PlexSignInUi(
     val servers: List<PlexServerChoice>? = null,
     /** Machine ID of the chosen server. */
     val selected: String? = null,
+    /** Signing in again: the account doesn't have the server being edited ([servers] is empty then). */
+    val serverMissing: Boolean = false,
 ) {
     val selectedServer: PlexServerChoice? get() = servers?.firstOrNull { it.machineId == selected }
 }
@@ -128,6 +133,9 @@ class ServerFormViewModel @AssistedInject constructor(
     /** When editing: the loaded values, to save download-only changes without a connection test. */
     private var loaded: ServerInfo? = null
 
+    /** When editing a Plex server: the server a new sign-in via plex.tv must find in the account. */
+    private var plexMachineId: String? = null
+
     /** Plex sign-in: the client identifier the new server will use, and the account token (only in memory, like the password). */
     private val plexClientId: String = PlexServer.newClientId()
     private var plexAccountToken: String? = null
@@ -151,10 +159,12 @@ class ServerFormViewModel @AssistedInject constructor(
                 return@launch
             }
             loaded = server.info
+            plexMachineId = server.plexMachineId
             val autoDownload = sourceId in downloadSettings.autoDownloadServers.first()
             _state.update {
                 it.copy(
                     isLoading = false,
+                    plexManual = true,
                     type = server.info.type,
                     name = server.info.name,
                     url = server.info.baseUrl,
@@ -174,7 +184,7 @@ class ServerFormViewModel @AssistedInject constructor(
 
     /**
      * Requests a code from plex.tv and waits for the confirmation (every 2 s, as long as the form is open). Then lists the
-     * account's servers; with only one it is chosen already.
+     * account's servers; with only one it is chosen already. When editing, only the server being edited counts.
      */
     fun startPlexSignIn() {
         plexJob?.cancel()
@@ -198,8 +208,13 @@ class ServerFormViewModel @AssistedInject constructor(
                     }
                 }
                 plexAccountToken = token
-                val servers = plexSignIn.servers(plexClientId, token)
-                _state.update { it.copy(plex = it.plex?.copy(servers = servers, selected = servers.singleOrNull()?.machineId)) }
+                val all = plexSignIn.servers(plexClientId, token)
+                val wanted = plexMachineId
+                val servers = if (wanted == null) all else all.filter { it.machineId == wanted }
+                val missing = all.isNotEmpty() && servers.isEmpty()
+                _state.update {
+                    it.copy(plex = it.plex?.copy(servers = servers, selected = servers.singleOrNull()?.machineId, serverMissing = missing))
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IOException) {
@@ -220,7 +235,9 @@ class ServerFormViewModel @AssistedInject constructor(
         val current = _state.value
         val original = loaded
         // Only the download option changed: no connection test, no new full sync.
-        if (sourceId != null && original != null && current.canSubmit && current.onlyLocalOptionsDifferFrom(original)) {
+        if (sourceId != null && original != null && current.canSubmit && !current.signsInViaPlex &&
+            current.onlyLocalOptionsDifferFrom(original)
+        ) {
             viewModelScope.launch {
                 downloadSettings.setAutoDownloadServer(sourceId, current.autoDownload)
                 _state.update { it.copy(done = true) }
@@ -230,8 +247,12 @@ class ServerFormViewModel @AssistedInject constructor(
         submit { s ->
             val plexChoice = s.plex?.selectedServer
             val accountToken = plexAccountToken
-            val result = if (sourceId == null && s.signsInViaPlex && plexChoice != null && accountToken != null) {
-                serverRepository.addPlexServer(s.name, plexChoice, plexClientId, accountToken)
+            val result = if (s.signsInViaPlex && plexChoice != null && accountToken != null) {
+                if (sourceId == null) {
+                    serverRepository.addPlexServer(s.name, plexChoice, plexClientId, accountToken)
+                } else {
+                    serverRepository.signInPlexServerAgain(sourceId, s.name, plexChoice, plexClientId, accountToken)
+                }
             } else if (sourceId == null) {
                 // Trimmed: a keyboard often appends a space, the server then reports a wrong password (review G62).
                 serverRepository.addServer(s.type, s.name, s.url, s.username.trim(), s.password)

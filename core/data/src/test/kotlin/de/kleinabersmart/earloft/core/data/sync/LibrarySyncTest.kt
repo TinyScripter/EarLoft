@@ -22,8 +22,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
+import de.kleinabersmart.earloft.core.data.source.ServerAddressRecovery
+import de.kleinabersmart.earloft.core.database.entity.SourceEntity
+import java.io.IOException
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -184,6 +188,64 @@ class LibrarySyncTest {
         val after = db.libraryDao().observeSongRows().first().single()
         assertEquals(before.songId, after.songId)
         assertEquals("Glósóli", after.title)
+    }
+
+    @Test
+    fun `a song retagged into the same track as a song of another server joins it with its history`() = runTest {
+        syncer.syncAdding(db, FakeSource("nd", listOf(track("x", "Glósóli", track = 2))))
+        // The second server first names the album differently (its own online data), so the track stands twice.
+        val renamed = track("p", "Glósóli", track = 2, album = "Takk (Deluxe)")
+        syncer.syncAdding(db, FakeSource("plex", listOf(renamed)))
+        val plexSong = db.libraryDao().observeSongRows().first().single { it.albumTitle == "Takk (Deluxe)" }.songId
+        db.playbackDao().insertPlayEventIfSongExists(PlayEventEntity(songId = plexSong, playedAt = 1_000, listenedMs = 60_000))
+        val playlistId = db.playlistDao().insertPlaylist(PlaylistEntity(name = "Mix", updatedAt = 1))
+        db.playlistDao().insertEntries(listOf(PlaylistEntryEntity(playlistId = playlistId, songId = plexSong, position = 0)))
+
+        // Now it reads the tags of the file.
+        syncer.syncAdding(db, FakeSource("plex", listOf(renamed.copy(albumTitle = "Takk...", lastModified = 2))))
+
+        val song = db.libraryDao().observeSongRows().first().single()
+        assertEquals(setOf("nd:x", "plex:p"), db.mergeDao().getSourcesOfSong(song.songId).map { it.uid }.toSet())
+        db.openHelper.readableDatabase.query("SELECT songId FROM play_events").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals(song.songId, cursor.getLong(0))
+        }
+        assertEquals(listOf("Glósóli"), db.playlistDao().observeEntryRows(playlistId).first().map { it.song.title })
+        assertEquals(1, db.libraryDao().observeAlbumRows().first().size)
+    }
+
+    @Test
+    fun `a retagged local file hands its favorite to the server song it joins`() = runTest {
+        syncer.syncAdding(db, FakeSource("nd", listOf(track("x", "Glósóli", track = 2))))
+        syncer.syncAdding(db, FakeSource("local", listOf(track("1", "Glosoli 2", track = 2))))
+        val localSong = db.libraryDao().observeSongRows().first().single { it.title == "Glosoli 2" }.songId
+        db.syncDao().setSongFavorite(localSong, true, 5_000)
+
+        syncer.syncAdding(db, FakeSource("local", listOf(track("1", "Glósóli", track = 2, lastModified = 2))))
+
+        val song = db.mergeDao().getSong(db.libraryDao().observeSongRows().first().single().songId)!!
+        assertTrue(song.isFavorite)
+        assertEquals(listOf("nd:x"), db.syncDao().getActions().map { it.targetKey })
+    }
+
+    @Test
+    fun `a server that doesn't answer at its address is synced again at the new one`() = runTest {
+        val away = FakeSource("plex", emptyList(), unreachable = true)
+        val moved = FakeSource("plex", listOf(track("p", "Glósóli")))
+        val recovering = db.librarySyncer(
+            addressRecovery = object : ServerAddressRecovery {
+                override suspend fun recover(source: MusicDataSource) = moved.takeIf { source === away }
+            },
+        )
+        db.sourceDao().insertIfAbsent(SourceEntity("plex", SourceType.SUBSONIC, "plex"))
+
+        assertTrue(recovering.syncSafely(away))
+
+        assertEquals(listOf("Glósóli"), db.libraryDao().observeSongRows().first().map { it.title })
+        assertTrue(recovering.failures.value.isEmpty())
+        // Without a new address the failure stays.
+        assertFalse(syncer.syncSafely(away))
+        assertEquals(setOf("plex"), syncer.failures.value.keys)
     }
 
     @Test
@@ -371,11 +433,13 @@ class LibrarySyncTest {
         override val sourceId: String,
         private val tracks: List<RawTrack>,
         private val failAfterFirstBatch: Boolean = false,
+        private val unreachable: Boolean = false,
     ) : MusicDataSource {
         override val type = if (sourceId == "local") SourceType.LOCAL else SourceType.SUBSONIC
         override val displayName = sourceId
 
         override fun fullScan(): Flow<SourceBatch> = flow {
+            if (unreachable) throw IOException("No route to host")
             emit(SourceBatch(tracks))
             if (failAfterFirstBatch) error("Connection aborted")
         }

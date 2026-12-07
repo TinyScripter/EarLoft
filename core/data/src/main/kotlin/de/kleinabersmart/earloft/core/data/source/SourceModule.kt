@@ -10,4 +10,7 @@ import dagger.hilt.components.SingletonComponent
 internal interface SourceModule {
     @Binds
     fun bindMusicDataSources(registry: DataSourceRegistry): MusicDataSources
+
+    @Binds
+    fun bindServerAddressRecovery(plexAddresses: PlexAddresses): ServerAddressRecovery
 }

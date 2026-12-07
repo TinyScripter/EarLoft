@@ -62,8 +62,11 @@ sealed interface ConnectionResult {
     data class AlreadySetUp(val sourceId: String) : ConnectionResult
 }
 
-/** A server for editing; password or token never leave the repository. */
-data class EditableServer(val info: ServerInfo, val hasPassword: Boolean)
+/**
+ * A server for editing; password or token never leave the repository. [plexMachineId]: the Plex server a new sign-in via plex.tv must
+ * find in the account (also known after a restore, which brings no token).
+ */
+data class EditableServer(val info: ServerInfo, val hasPassword: Boolean, val plexMachineId: String? = null)
 
 /** Setting up, checking, editing and removing music servers (Navidrome/Subsonic, Jellyfin, Emby, Plex). */
 @Singleton
@@ -94,7 +97,8 @@ class ServerRepository @Inject constructor(
             SourceType.SUBSONIC -> storedPassword(sourceId) != null
             SourceType.LOCAL, SourceType.PHONE -> false
         }
-        return EditableServer(entity.toServerInfo(), hasPassword = hasSecret)
+        val machineId = if (entity.type == SourceType.PLEX) plexMachineIdOf(entity.serverCapabilities) else null
+        return EditableServer(entity.toServerInfo(), hasPassword = hasSecret, plexMachineId = machineId)
     }
 
     /**
@@ -363,6 +367,40 @@ class ServerRepository @Inject constructor(
         return result.copy(sourceId = sourceId)
     }
 
+    /**
+     * A new sign-in via plex.tv for an existing server (e.g. after a restore, which brings no token): its token, the user name and
+     * [clientId] (the identifier the sign-in ran under) replace the stored ones. The address stays if it still answers as this
+     * server, otherwise the first one that does. `sourceId` stays, so songs, favorites and playlists are kept.
+     */
+    suspend fun signInPlexServerAgain(
+        sourceId: String,
+        name: String,
+        choice: PlexServerChoice,
+        clientId: String,
+        accountToken: String,
+    ): ConnectionResult {
+        val existing = sourceDao.get(sourceId)?.takeIf { it.type == SourceType.PLEX } ?: return ConnectionResult.InvalidUrl
+        val baseUrl = existing.baseUrl?.toHttpUrlOrNull()?.takeIf { plexSignIn.answersAs(it, choice.machineId) }
+            ?: plexSignIn.reachableAddress(choice)
+            ?: return ConnectionResult.Unreachable(null)
+        val result = checkPlex(PlexServer(sourceId, baseUrl, choice.token, choice.machineId, clientId))
+        if (result !is ConnectionResult.Success) return result
+        val username = plexUsername(clientId, accountToken) ?: existing.username
+        secretStore.put(DataSourceRegistry.passwordKey(sourceId), PlexSecret(choice.machineId, choice.token).encode())
+        secretStore.put(DataSourceRegistry.deviceIdKey(sourceId), clientId)
+        sourceDao.upsert(
+            existing.copy(
+                name = name.trim().ifEmpty { choice.name },
+                baseUrl = baseUrl.toString(),
+                username = username,
+                serverCapabilities = plexCapabilities(choice.machineId),
+            ),
+        )
+        registry.reload()
+        refresher.refreshSource(sourceId)
+        return result
+    }
+
     /** For experienced users (E9): address and token typed in; no choice of address later. */
     private suspend fun addPlexServerWithToken(name: String, url: String, token: String): ConnectionResult {
         val baseUrl = PlexServer.normalizeBaseUrl(url) ?: return ConnectionResult.InvalidUrl
@@ -520,6 +558,9 @@ class ServerRepository @Inject constructor(
     /** In `serverCapabilities` (free JSON): the machine ID, to recognize the same server under another address. */
     private fun plexCapabilities(machineId: String): String = "{\"machineId\":\"$machineId\"}"
 
+    private fun plexMachineIdOf(capabilities: String?): String? =
+        capabilities?.let { MACHINE_ID.find(it)?.groupValues?.get(1) }
+
     /** OpenSubsonic extensions as a JSON list, see [DataSourceRegistry]. */
     private suspend fun capabilities(server: SubsonicServer): String =
         api.openSubsonicExtensions(server).joinToString(",", prefix = "[", postfix = "]") { "\"${it.name}\"" }
@@ -547,5 +588,6 @@ class ServerRepository @Inject constructor(
         const val TAG = "ServerRepository"
         const val TEST_SOURCE_ID = "connection-test"
         const val LOGOUT_TIMEOUT_MS = 5_000L
+        val MACHINE_ID = Regex("\"machineId\":\"([^\"]+)\"")
     }
 }

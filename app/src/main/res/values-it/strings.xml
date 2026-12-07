@@ -382,12 +382,13 @@
     <string name="plex_sign_in_new_code">Ottieni un nuovo codice</string>
     <string name="plex_servers">Scegli un server</string>
     <string name="plex_no_servers">Questo account Plex non ha alcun server.</string>
+    <string name="plex_server_not_in_account">Questo server non appartiene a questo account Plex.</string>
     <string name="plex_server_shared">Condiviso con te</string>
     <string name="plex_manual">Inserisci invece indirizzo e token</string>
     <string name="plex_via_account">Accedi invece con Plex</string>
     <string name="plex_token">Token</string>
     <string name="plex_token_keep">Lascia vuoto per mantenere il token salvato.</string>
-    <string name="plex_token_required">Nessun token salvato. Inserisci un token oppure rimuovi il server e accedi di nuovo.</string>
+    <string name="plex_token_required">Nessun token salvato. Accedi di nuovo con Plex oppure inserisci un token.</string>
     <string name="plex_wrong_token">Il token non è valido per questo server.</string>
     <string name="plex_credentials_needed">Questo indirizzo appartiene a un altro server. Inserisci di nuovo il token.</string>
     <string name="add_server_type">Tipo di server</string>
