@@ -43,7 +43,10 @@ class PlexNewAddressTest {
                     synchronized(requests) { requests += request.url.encodedPath }
                     return when (request.url.encodedPath) {
                         "/identity" -> json("""{"MediaContainer":{"machineIdentifier":"m1"}}""")
-                        "/plextv/api/v2/resources" -> json(
+                        // Like plex.tv: a shared server's own token isn't an account token.
+                        "/plextv/api/v2/resources" -> if (request.headers["X-Plex-Token"] != "account") {
+                            MockResponse.Builder().code(401).build()
+                        } else json(
                             """[{"name":"plex","provides":"server","clientIdentifier":"m1","owned":true,"connections":[$connections]}]""",
                         )
                         else -> MockResponse.Builder().code(404).build()
@@ -74,14 +77,36 @@ class PlexNewAddressTest {
     private fun connection(url: HttpUrl, local: Boolean) =
         """{"protocol":"http","address":"${url.host}","port":${url.port},"uri":"${url.toString().trimEnd('/')}","local":$local,"relay":false}"""
 
-    private fun server(baseUrl: HttpUrl) = PlexServer("px", baseUrl, token = "tok", machineId = "m1", clientId = "earloft-c1")
+    private fun server(baseUrl: HttpUrl, token: String = "account") =
+        PlexServer("px", baseUrl, token = token, machineId = "m1", clientId = "earloft-c1")
 
     @Test
     fun `an address that no longer answers is replaced by one plex_tv lists for the server`() = runTest {
         val outside = mockServer.url("/")
         connections = listOf(connection(deadAddress, local = true), connection(outside, local = false)).joinToString(",")
 
-        assertEquals(outside, signIn.newAddress(server(deadAddress)))
+        assertEquals(PlexAddress(outside), signIn.newAddress(server(deadAddress)))
+    }
+
+    @Test
+    fun `the relay is marked as such`() = runTest {
+        val relay = mockServer.url("/")
+        connections = listOf(
+            connection(deadAddress, local = true),
+            """{"protocol":"https","address":"${relay.host}","port":${relay.port},"uri":"${relay.toString().trimEnd('/')}","local":false,"relay":true}""",
+        ).joinToString(",")
+
+        assertEquals(PlexAddress(relay, relay = true), signIn.newAddress(server(deadAddress)))
+    }
+
+    @Test
+    fun `a shared server asks plex_tv with the account's token`() = runTest {
+        val outside = mockServer.url("/")
+        connections = listOf(connection(deadAddress, local = true), connection(outside, local = false)).joinToString(",")
+        val shared = server(deadAddress, token = "shared")
+
+        assertNull(signIn.newAddress(shared))
+        assertEquals(PlexAddress(outside), signIn.newAddress(shared, accountToken = "account"))
     }
 
     @Test

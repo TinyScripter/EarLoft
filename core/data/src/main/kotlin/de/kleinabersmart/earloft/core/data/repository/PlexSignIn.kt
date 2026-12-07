@@ -27,6 +27,9 @@ data class PlexServerChoice(
     override fun toString() = "PlexServerChoice($name, $machineId)"
 }
 
+/** An address of a Plex server; [relay]: Plex' relay, which passes only transcoded streams. */
+data class PlexAddress(val url: HttpUrl, val relay: Boolean = false)
+
 /** The code expired before the user confirmed it. */
 class PlexPinExpiredException : IOException("Plex sign-in code expired")
 
@@ -72,34 +75,36 @@ class PlexSignIn @Inject constructor(
      * `plex.direct` (valid certificate), the plain local address (plex.tv doesn't list it; routers with DNS rebind protection
      * block `plex.direct` at home), from outside, the relay last (slow, limited without Plex Pass). `null` if none answers.
      */
-    suspend fun reachableAddress(choice: PlexServerChoice): HttpUrl? =
-        candidates(choice.connections).firstOrNull { answersAs(it, choice.machineId) }
+    suspend fun reachableAddress(choice: PlexServerChoice): PlexAddress? =
+        candidates(choice.connections).firstOrNull {
+            answersAs(it.url, choice.machineId, if (it.relay) RELAY_PROBE_TIMEOUT_MS else PROBE_TIMEOUT_MS)
+        }
 
     /**
      * For a set-up [server] whose address doesn't answer (away from home): the first of its current addresses at plex.tv that does,
-     * asked with the stored token (works for own servers, whose token is the account's). Only an address plex.tv lists for the
-     * server is replaced; one typed in by hand (e.g. behind a reverse proxy) stays. `null` if the address answers, plex.tv doesn't
-     * know the server or no other address answers.
+     * asked with [accountToken] (for an own server its token, for a shared one the account's – the server's token isn't valid at
+     * plex.tv). Only an address plex.tv lists for the server is replaced; one typed in by hand (e.g. behind a reverse proxy) stays.
+     * `null` if the address answers, plex.tv doesn't know the server or no other address answers.
      */
-    suspend fun newAddress(server: PlexServer): HttpUrl? {
+    suspend fun newAddress(server: PlexServer, accountToken: String = server.token): PlexAddress? {
         if (answersAs(server.baseUrl, server.machineId)) return null
         val resource = try {
-            api.servers(server.clientId, server.token).firstOrNull { it.clientIdentifier == server.machineId }
+            api.servers(server.clientId, accountToken).firstOrNull { it.clientIdentifier == server.machineId }
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {
             Log.i(TAG, "Addresses of ${server.sourceId} not available at plex.tv: ${e.message}")
             null
         } ?: return null
-        if (server.baseUrl !in candidates(resource.connections)) return null
+        if (candidates(resource.connections).none { it.url == server.baseUrl }) return null
         val choice = PlexServerChoice(resource.name, server.machineId, resource.owned, server.token, resource.connections)
-        return reachableAddress(choice)?.takeIf { it != server.baseUrl }
+        return reachableAddress(choice)?.takeIf { it.url != server.baseUrl }
     }
 
-    /** Whether the server [machineId] answers at [baseUrl] (`/identity`, without a token, [PROBE_TIMEOUT_MS]). */
-    suspend fun answersAs(baseUrl: HttpUrl, machineId: String): Boolean =
+    /** Whether the server [machineId] answers at [baseUrl] (`/identity`, without a token). */
+    suspend fun answersAs(baseUrl: HttpUrl, machineId: String, timeoutMs: Long = PROBE_TIMEOUT_MS): Boolean =
         try {
-            api.identity(baseUrl, PROBE_TIMEOUT_MS).machineIdentifier == machineId
+            api.identity(baseUrl, timeoutMs).machineIdentifier == machineId
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {
@@ -111,15 +116,20 @@ class PlexSignIn @Inject constructor(
         private const val TAG = "PlexSignIn"
         const val PROBE_TIMEOUT_MS = 5_000L
 
-        fun candidates(connections: List<PlexConnection>): List<HttpUrl> {
+        /** The relay first sets up its way to the server: its first answer took more than 5 s at times (measured 2026-12-07). */
+        const val RELAY_PROBE_TIMEOUT_MS = 15_000L
+
+        fun candidates(connections: List<PlexConnection>): List<PlexAddress> {
             val local = connections.filter { it.local && !it.relay }
             val plainLocal = local.filter { !it.ipv6 && it.address.isNotBlank() && it.port > 0 }
                 .mapNotNull { "http://${it.address}:${it.port}/".toHttpUrlOrNull() }
+                .map { PlexAddress(it) }
             val remote = connections.filter { !it.local && !it.relay }
             val relay = connections.filter { it.relay }
-            return (local.urls() + plainLocal + remote.urls() + relay.urls()).distinct()
+            return (local.addresses() + plainLocal + remote.addresses() + relay.addresses(relay = true)).distinctBy { it.url }
         }
 
-        private fun List<PlexConnection>.urls(): List<HttpUrl> = mapNotNull { "${it.uri.trimEnd('/')}/".toHttpUrlOrNull() }
+        private fun List<PlexConnection>.addresses(relay: Boolean = false): List<PlexAddress> =
+            mapNotNull { "${it.uri.trimEnd('/')}/".toHttpUrlOrNull()?.let { url -> PlexAddress(url, relay) } }
     }
 }

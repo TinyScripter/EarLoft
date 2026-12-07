@@ -58,6 +58,8 @@ import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.di.LoggingExceptionHandler
 import de.kleinabersmart.earloft.core.data.mix.MixRepository
 import de.kleinabersmart.earloft.core.data.mix.MixSeed
+import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
+import de.kleinabersmart.earloft.core.data.source.ServerAddressRecovery
 import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
 import de.kleinabersmart.earloft.core.model.AppUris
 import kotlinx.coroutines.CoroutineScope
@@ -140,6 +142,8 @@ class PlaybackService : MediaLibraryService() {
     @Inject internal lateinit var podcastBrowse: PodcastBrowse
     @Inject internal lateinit var phoneActionHints: PhoneActionHints
     @Inject lateinit var phoneActionResolutions: PhoneActionResolutions
+    @Inject lateinit var dataSources: DataSourceRegistry
+    @Inject lateinit var addressRecovery: ServerAddressRecovery
 
     /** For database work that may outlive the service (only suspending DataStore/Room calls). */
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
@@ -198,6 +202,7 @@ class PlaybackService : MediaLibraryService() {
             replayGain::onSourceResolved,
             playingSources::record,
             streamCache::isFullyCached,
+            recoverAddress = { sourceId -> dataSources[sourceId]?.let { addressRecovery.recover(it) } != null },
         )
         // The processor chain itself counts the time saved by skipping silence (statistics, SkippedSilence).
         val skippedSilence = SkippedSilence()

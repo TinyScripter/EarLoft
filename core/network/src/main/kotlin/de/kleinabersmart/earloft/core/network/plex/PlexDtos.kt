@@ -66,6 +66,14 @@ data class PlexContainer(
     val friendlyName: String? = null,
     @SerialName("Directory") val directories: List<PlexDirectory> = emptyList(),
     @SerialName("Metadata") val metadata: List<PlexMetadata> = emptyList(),
+    @SerialName("Setting") val settings: List<PlexSetting> = emptyList(),
+)
+
+/** A library setting (`/library/sections/<id>/prefs`); [value] as text, also for flags (`"true"`). */
+@Serializable
+data class PlexSetting(
+    val id: String = "",
+    val value: String? = null,
 )
 
 /** A library (`/library/sections`); music libraries have [type] `artist`. */

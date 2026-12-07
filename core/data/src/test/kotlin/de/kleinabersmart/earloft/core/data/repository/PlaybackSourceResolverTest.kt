@@ -172,6 +172,20 @@ class PlaybackSourceResolverTest {
         assertEquals("opus" to 128, resolver.candidates(unknown).first().transcodedTo)
     }
 
+    @Test
+    fun `via the relay only converted streams, also on Wi-Fi and for small files`() = runTest {
+        db.sourceDao().upsert(SourceEntity("relay", SourceType.PLEX, "relay"))
+        val songId = song("relay" to "1", "nd" to "2", bitRate = mapOf("relay" to 135_000))
+
+        assertEquals(
+            listOf(Sources.transcoded("relay", "1", "opus", 192), Sources.stream("nd", "2")),
+            resolver.candidates(songId).map { it.location },
+        )
+        // Over mobile data the chosen quality.
+        transcodeTo = "opus" to 96
+        assertEquals(listOf("opus" to 96), resolver.candidates(songId).filter { it.sourceId == "relay" }.map { it.transcodedTo })
+    }
+
     private suspend fun song(
         vararg sources: Pair<String, String>,
         replayGain: Map<String, ReplayGain> = emptyMap(),
@@ -215,7 +229,13 @@ class PlaybackSourceResolverTest {
             override fun transcodedPlayback(remoteId: String, codec: String, maxKbps: Int) = transcoded(sourceId, remoteId, codec, maxKbps)
         }
 
-        private val all = listOf(Source("local", SourceType.LOCAL), Server("nd"))
+        /** Plex via its relay: the original files don't pass. */
+        private class Relay(sourceId: String) : Source(sourceId, SourceType.PLEX), RemoteTranscoding {
+            override fun transcodedPlayback(remoteId: String, codec: String, maxKbps: Int) = transcoded(sourceId, remoteId, codec, maxKbps)
+            override val onlyTranscoded = true
+        }
+
+        private val all = listOf(Source("local", SourceType.LOCAL), Server("nd"), Relay("relay"))
 
         override suspend fun all() = all
         override suspend fun get(sourceId: String) = all.firstOrNull { it.sourceId == sourceId }

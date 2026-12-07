@@ -5,6 +5,7 @@ import androidx.room.withTransaction
 import de.kleinabersmart.earloft.core.data.security.SecretStore
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.source.JellyfinSecret
+import de.kleinabersmart.earloft.core.data.source.PlexCapabilities
 import de.kleinabersmart.earloft.core.data.source.PlexSecret
 import de.kleinabersmart.earloft.core.data.sync.LibraryChangeListener
 import de.kleinabersmart.earloft.core.data.sync.LibraryRefresher
@@ -13,6 +14,7 @@ import de.kleinabersmart.earloft.core.database.dao.LibraryDao
 import de.kleinabersmart.earloft.core.database.dao.PlaylistDao
 import de.kleinabersmart.earloft.core.database.dao.SourceDao
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
+import de.kleinabersmart.earloft.core.datasource.plex.PlexDataSource
 import de.kleinabersmart.earloft.core.model.ServerInfo
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.network.HttpStatusException
@@ -30,6 +32,9 @@ import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServer
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -88,6 +93,16 @@ class ServerRepository @Inject constructor(
     fun servers(): Flow<List<ServerInfo>> =
         sourceDao.observeServers().map { sources -> sources.map { it.toServerInfo() } }
 
+    /**
+     * Plex servers among [sourceIds] with a music library that replaces the files' tags with online data ("Prefer local metadata"
+     * off, concept 16): their songs don't merge with the same files from other sources. Asks each server; unknown counts as no.
+     */
+    suspend fun plexServersReplacingTags(sourceIds: List<String>): Set<String> = coroutineScope {
+        sourceIds.map { sourceId ->
+            async { sourceId.takeIf { (registry[it] as? PlexDataSource)?.replacesTags() == true } }
+        }.awaitAll().filterNotNull().toSet()
+    }
+
     /** @return `null` if the server doesn't exist (anymore). */
     suspend fun editableServer(sourceId: String): EditableServer? {
         val entity = sourceDao.get(sourceId)?.takeIf { it.type.isServer } ?: return null
@@ -97,7 +112,7 @@ class ServerRepository @Inject constructor(
             SourceType.SUBSONIC -> storedPassword(sourceId) != null
             SourceType.LOCAL, SourceType.PHONE -> false
         }
-        val machineId = if (entity.type == SourceType.PLEX) plexMachineIdOf(entity.serverCapabilities) else null
+        val machineId = if (entity.type == SourceType.PLEX) PlexCapabilities.machineId(entity.serverCapabilities) else null
         return EditableServer(entity.toServerInfo(), hasPassword = hasSecret, plexMachineId = machineId)
     }
 
@@ -355,22 +370,23 @@ class ServerRepository @Inject constructor(
     suspend fun addPlexServer(name: String, choice: PlexServerChoice, clientId: String, accountToken: String): ConnectionResult {
         val username = plexUsername(clientId, accountToken)
         existingPlexServer(choice.machineId, username)?.let { return ConnectionResult.AlreadySetUp(it) }
-        val baseUrl = try {
+        val address = try {
             plexSignIn.reachableAddress(choice)
         } catch (e: IOException) {
             return connectionFailure(e)
         } ?: return ConnectionResult.Unreachable(null)
         val sourceId = UUID.randomUUID().toString()
-        val result = checkPlex(PlexServer(sourceId, baseUrl, choice.token, choice.machineId, clientId))
+        val result = checkPlex(PlexServer(sourceId, address.url, choice.token, choice.machineId, clientId))
         if (result !is ConnectionResult.Success) return result
-        storeNewPlexServer(sourceId, clientId, name.ifBlank { choice.name }, baseUrl, PlexSecret(choice.machineId, choice.token), username)
+        storePlexAccountToken(sourceId, choice, accountToken)
+        storeNewPlexServer(sourceId, clientId, name.ifBlank { choice.name }, address, PlexSecret(choice.machineId, choice.token), username)
         return result.copy(sourceId = sourceId)
     }
 
     /**
      * A new sign-in via plex.tv for an existing server (e.g. after a restore, which brings no token): its token, the user name and
      * [clientId] (the identifier the sign-in ran under) replace the stored ones. The address stays if it still answers as this
-     * server, otherwise the first one that does. `sourceId` stays, so songs, favorites and playlists are kept.
+     * server and isn't the relay, otherwise the first one that does. `sourceId` stays, so songs, favorites and playlists are kept.
      */
     suspend fun signInPlexServerAgain(
         sourceId: String,
@@ -380,25 +396,38 @@ class ServerRepository @Inject constructor(
         accountToken: String,
     ): ConnectionResult {
         val existing = sourceDao.get(sourceId)?.takeIf { it.type == SourceType.PLEX } ?: return ConnectionResult.InvalidUrl
-        val baseUrl = existing.baseUrl?.toHttpUrlOrNull()?.takeIf { plexSignIn.answersAs(it, choice.machineId) }
+        val address = existing.baseUrl?.toHttpUrlOrNull()
+            ?.takeIf { !PlexCapabilities.relay(existing.serverCapabilities) && plexSignIn.answersAs(it, choice.machineId) }
+            ?.let { PlexAddress(it) }
             ?: plexSignIn.reachableAddress(choice)
             ?: return ConnectionResult.Unreachable(null)
-        val result = checkPlex(PlexServer(sourceId, baseUrl, choice.token, choice.machineId, clientId))
+        val result = checkPlex(PlexServer(sourceId, address.url, choice.token, choice.machineId, clientId))
         if (result !is ConnectionResult.Success) return result
         val username = plexUsername(clientId, accountToken) ?: existing.username
         secretStore.put(DataSourceRegistry.passwordKey(sourceId), PlexSecret(choice.machineId, choice.token).encode())
         secretStore.put(DataSourceRegistry.deviceIdKey(sourceId), clientId)
+        storePlexAccountToken(sourceId, choice, accountToken)
+        secretStore.remove(DataSourceRegistry.plexHomeKey(sourceId))
         sourceDao.upsert(
             existing.copy(
                 name = name.trim().ifEmpty { choice.name },
-                baseUrl = baseUrl.toString(),
+                baseUrl = address.url.toString(),
                 username = username,
-                serverCapabilities = plexCapabilities(choice.machineId),
+                serverCapabilities = PlexCapabilities.of(choice.machineId, address.relay),
             ),
         )
         registry.reload()
         refresher.refreshSource(sourceId)
         return result
+    }
+
+    /**
+     * A shared server's token isn't valid at plex.tv; the account's is kept to look up its addresses later
+     * ([de.kleinabersmart.earloft.core.data.source.PlexAddresses]).
+     */
+    private suspend fun storePlexAccountToken(sourceId: String, choice: PlexServerChoice, accountToken: String) {
+        val key = DataSourceRegistry.plexAccountKey(sourceId)
+        if (choice.token == accountToken) secretStore.remove(key) else secretStore.put(key, accountToken)
     }
 
     /** For experienced users (E9): address and token typed in; no choice of address later. */
@@ -417,7 +446,7 @@ class ServerRepository @Inject constructor(
         // A token of a shared server may not be valid at plex.tv; the server's name stands in for the user then.
         val username = plexUsername(clientId, trimmed) ?: result.serverName
         existingPlexServer(machineId, username)?.let { return ConnectionResult.AlreadySetUp(it) }
-        storeNewPlexServer(sourceId, clientId, name.ifBlank { result.serverName }, baseUrl, PlexSecret(machineId, trimmed), username)
+        storeNewPlexServer(sourceId, clientId, name.ifBlank { result.serverName }, PlexAddress(baseUrl), PlexSecret(machineId, trimmed), username)
         return result.copy(sourceId = sourceId)
     }
 
@@ -441,7 +470,7 @@ class ServerRepository @Inject constructor(
     /** The same Plex server for the same account, whatever address it was set up with. */
     private suspend fun existingPlexServer(machineId: String, username: String?): String? =
         sourceDao.observeServers().first().firstOrNull {
-            it.type == SourceType.PLEX && it.serverCapabilities == plexCapabilities(machineId) &&
+            it.type == SourceType.PLEX && PlexCapabilities.machineId(it.serverCapabilities) == machineId &&
                 it.username.orEmpty().equals(username.orEmpty(), ignoreCase = true)
         }?.sourceId
 
@@ -449,10 +478,11 @@ class ServerRepository @Inject constructor(
         sourceId: String,
         clientId: String,
         name: String,
-        baseUrl: HttpUrl,
+        address: PlexAddress,
         secret: PlexSecret,
         username: String?,
     ) {
+        val baseUrl = address.url
         secretStore.put(DataSourceRegistry.passwordKey(sourceId), secret.encode())
         secretStore.put(DataSourceRegistry.deviceIdKey(sourceId), clientId)
         sourceDao.upsert(
@@ -463,7 +493,7 @@ class ServerRepository @Inject constructor(
                 baseUrl = baseUrl.toString(),
                 // The watch mirrors only servers with a user name.
                 username = username ?: name.trim().ifEmpty { baseUrl.host },
-                serverCapabilities = plexCapabilities(secret.machineId),
+                serverCapabilities = PlexCapabilities.of(secret.machineId, address.relay),
             ),
         )
         registry.reload()
@@ -490,11 +520,14 @@ class ServerRepository @Inject constructor(
         val result = checkPlex(PlexServer(sourceId, baseUrl, token, machineId, registry.plexClientId(sourceId)))
         if (result !is ConnectionResult.Success) return result
         secretStore.put(DataSourceRegistry.passwordKey(sourceId), PlexSecret(machineId, token).encode())
+        // An address the user chose replaces the one the app would return to; the same address stays what it was (e.g. the relay).
+        val sameAddress = baseUrl.toString() == existing.baseUrl
+        if (!sameAddress) secretStore.remove(DataSourceRegistry.plexHomeKey(sourceId))
         sourceDao.upsert(
             existing.copy(
                 name = name.trim().ifEmpty { baseUrl.host },
                 baseUrl = baseUrl.toString(),
-                serverCapabilities = plexCapabilities(machineId),
+                serverCapabilities = PlexCapabilities.of(machineId, sameAddress && PlexCapabilities.relay(existing.serverCapabilities)),
             ),
         )
         registry.reload()
@@ -539,6 +572,8 @@ class ServerRepository @Inject constructor(
         }
         secretStore.remove(DataSourceRegistry.passwordKey(sourceId))
         secretStore.remove(DataSourceRegistry.deviceIdKey(sourceId))
+        secretStore.remove(DataSourceRegistry.plexAccountKey(sourceId))
+        secretStore.remove(DataSourceRegistry.plexHomeKey(sourceId))
         registry.reload()
         changeListeners.forEach { it.onSongSourcesRemoved() }
         if (login != null) applicationScope.launch { logoutJellyfin(login) }
@@ -554,12 +589,6 @@ class ServerRepository @Inject constructor(
 
     private suspend fun storedPlexSecret(sourceId: String): PlexSecret? =
         storedPassword(sourceId)?.let(PlexSecret::decode)
-
-    /** In `serverCapabilities` (free JSON): the machine ID, to recognize the same server under another address. */
-    private fun plexCapabilities(machineId: String): String = "{\"machineId\":\"$machineId\"}"
-
-    private fun plexMachineIdOf(capabilities: String?): String? =
-        capabilities?.let { MACHINE_ID.find(it)?.groupValues?.get(1) }
 
     /** OpenSubsonic extensions as a JSON list, see [DataSourceRegistry]. */
     private suspend fun capabilities(server: SubsonicServer): String =
@@ -588,6 +617,5 @@ class ServerRepository @Inject constructor(
         const val TAG = "ServerRepository"
         const val TEST_SOURCE_ID = "connection-test"
         const val LOGOUT_TIMEOUT_MS = 5_000L
-        val MACHINE_ID = Regex("\"machineId\":\"([^\"]+)\"")
     }
 }

@@ -46,8 +46,18 @@ class PlaybackSourceResolver @Inject constructor(
         }
         if (policy.allowStreaming) {
             val transcodeTo = if (remote.isEmpty()) null else mobileStreaming.transcodeTo()
-            if (transcodeTo != null) remote.mapNotNullTo(result) { transcoded(it, transcodeTo) }
-            remote.mapNotNullTo(result) { resolveSource(it) }
+            // A source that only passes transcoded streams (Plex via its relay) gets them even without a mobile quality and
+            // offers no original.
+            remote.forEach { row ->
+                val only = registry[row.sourceId]?.let { it as? RemoteTranscoding }?.takeIf { it.onlyTranscoded }
+                if (only != null) {
+                    val target = transcodeTo ?: ONLY_TRANSCODED_TARGET
+                    result += ResolvedPlayback(only.transcodedPlayback(row.remoteId, target.first, target.second), replayGain(row.uid), row.sourceId, target)
+                } else if (transcodeTo != null) {
+                    transcoded(row, transcodeTo)?.let(result::add)
+                }
+            }
+            remote.filterNot { (registry[it.sourceId] as? RemoteTranscoding)?.onlyTranscoded == true }.mapNotNullTo(result) { resolveSource(it) }
         }
         return result
     }
@@ -87,6 +97,9 @@ class PlaybackSourceResolver @Inject constructor(
     private companion object {
         const val TAG = "PlaybackSourceResolver"
         const val MIN_SAVING = 1.25
+
+        /** For [RemoteTranscoding.onlyTranscoded] without a mobile quality: close to the original, well below the relay's bandwidth limit. */
+        val ONLY_TRANSCODED_TARGET = "opus" to 192
     }
 }
 

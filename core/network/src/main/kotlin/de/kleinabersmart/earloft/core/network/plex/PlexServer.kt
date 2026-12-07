@@ -12,7 +12,7 @@ import javax.inject.Singleton
 /**
  * A Plex Media Server (concept 16) at the address chosen at sign-in, with a normalized base URL (always ends with `/`).
  * [token] is the server's access token (for shared servers not the account's own), [clientId] the
- * `X-Plex-Client-Identifier` this installation signed in as.
+ * `X-Plex-Client-Identifier` this installation signed in as. [relay]: [baseUrl] is Plex' relay, which passes only transcoded streams.
  */
 data class PlexServer(
     val sourceId: String,
@@ -20,6 +20,7 @@ data class PlexServer(
     val token: String,
     val machineId: String,
     val clientId: String,
+    val relay: Boolean = false,
 ) {
     override fun toString() = "PlexServer($sourceId, $baseUrl)"
 

@@ -72,6 +72,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
+import de.kleinabersmart.earloft.core.model.SourceType
 import kotlinx.coroutines.launch
 import java.io.File
 import java.io.IOException
@@ -88,6 +94,8 @@ data class ServerItem(
     val passwordLost: Boolean = false,
     /** Everything from this server is downloaded automatically. */
     val autoDownload: Boolean = false,
+    /** Plex replaces the files' tags with online data ("Prefer local metadata" off); a hint how to change it. */
+    val replacesTags: Boolean = false,
 )
 
 data class SettingsUiState(
@@ -239,18 +247,28 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { registry.servers() }
     }
 
+    /** Asked anew whenever the server list is shown again: the user may just have changed the setting in Plex. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val plexReplacingTags = serverRepository.servers()
+        .map { servers -> servers.filter { it.type == SourceType.PLEX && it.enabled }.map { it.sourceId } }
+        .distinctUntilChanged()
+        .mapLatest { serverRepository.plexServersReplacingTags(it) }
+        .onStart { emit(emptySet()) }
+
     private val serverItems = combine(
         serverRepository.servers(),
         syncer.failures,
         registry.unusableServers,
         downloadSettings.autoDownloadServers,
-    ) { servers, failures, unusable, autoServers ->
+        plexReplacingTags,
+    ) { servers, failures, unusable, autoServers, replacingTags ->
         servers.map {
             ServerItem(
                 server = it,
                 error = failures[it.sourceId],
                 passwordLost = it.sourceId in unusable,
                 autoDownload = it.sourceId in autoServers,
+                replacesTags = it.sourceId in replacingTags,
             )
         }
     }

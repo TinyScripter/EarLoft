@@ -283,6 +283,9 @@ internal fun ServerRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (homeNetworkBlocked) HomeNetworkSettingsButton()
+                if (server.enabled && item.replacesTags) {
+                    Text(stringResource(R.string.plex_replaces_tags), style = MaterialTheme.typography.bodySmall)
+                }
                 if (item.autoDownload) {
                     Text(stringResource(R.string.server_auto_download), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }

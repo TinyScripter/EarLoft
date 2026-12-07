@@ -7,6 +7,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.TransferListener
 import de.kleinabersmart.earloft.core.data.repository.PlaybackSourceResolver
 import de.kleinabersmart.earloft.core.data.repository.ResolvedPlayback
@@ -22,6 +23,9 @@ import java.util.concurrent.ConcurrentHashMap
  * start of the file, the next source is tried. In the middle of the file (seek, retry
  * after an abort) it stays with the source that delivered the start – byte positions
  * of different files don't match.
+ *
+ * If every try failed and a server didn't answer at all, it may have another address (Plex away from home, concept 16):
+ * [recoverAddress] looks for it once and the songs of that server are tried again at the new one.
  *
  * Runs on ExoPlayer's loader thread, so blocking is allowed here.
  */
@@ -39,40 +43,64 @@ internal class SongDataSource(
     private val onOpened: (songId: Long, playback: ResolvedPlayback) -> Unit = { _, _ -> },
     /** Whether a stream with this cache key is completely in the stream cache, see [preferCachedOriginals]. */
     private val isFullyCached: (cacheKey: String) -> Boolean = { false },
+    /** Whether the server [sourceId] now has another address (stored), see `ServerAddressRecovery`. */
+    private val recoverAddress: suspend (sourceId: String) -> Boolean = { false },
 ) : DataSource {
 
     override fun addTransferListener(transferListener: TransferListener) = upstream.addTransferListener(transferListener)
 
     override fun open(dataSpec: DataSpec): Long {
         val songId = AppUris.parseSongId(dataSpec.uri.toString()) ?: return upstream.open(dataSpec)
-        val candidates = health.reachableFirst(runBlocking { candidatesOf(songId) }.preferCachedOriginals(isFullyCached))
-        if (candidates.isEmpty()) throw IOException(unavailableMessage)
+        val firstTries = tries(songId, dataSpec)
+        if (firstTries.isEmpty()) throw IOException(unavailableMessage)
 
-        val tries = if (dataSpec.position == 0L) {
-            candidates
-        } else {
-            // Even if the location is no longer among the candidates (e.g. the transcode after switching to Wi-Fi):
-            // byte positions of another version don't match.
-            val openedFrom = health.openedFrom(songId)
-            listOf(candidates.firstOrNull { it.key == openedFrom?.key } ?: openedFrom ?: candidates.first())
-        }
+        val silent = mutableSetOf<String>()
         var lastError: IOException? = null
-        for (candidate in tries) {
+        for (candidate in firstTries) {
             try {
-                val length = upstream.open(candidate.applyTo(dataSpec))
-                health.succeeded(candidate.sourceId)
-                health.rememberOpened(songId, candidate)
-                onResolved(songId, candidate.replayGain)
-                if (dataSpec.position == 0L) onOpened(songId, candidate)
-                return length
+                return open(songId, candidate, dataSpec)
             } catch (e: IOException) {
-                Log.w(TAG, "Song $songId: ${candidate.key} unreachable", e)
-                runCatching { upstream.close() }
-                health.failed(candidate.sourceId)
                 lastError = e
+                if (e.isSilentServer() && candidate.location is PlaybackLocation.Remote) candidate.sourceId?.let(silent::add)
+            }
+        }
+        val moved = silent.filter { health.mayRecover(it) && runBlocking { recoverAddress(it) } }
+        if (moved.isNotEmpty()) {
+            for (candidate in tries(songId, dataSpec).filter { it.sourceId in moved }) {
+                try {
+                    return open(songId, candidate, dataSpec)
+                } catch (e: IOException) {
+                    lastError = e
+                }
             }
         }
         throw lastError ?: IOException(unavailableMessage)
+    }
+
+    /** Locations to try, in order; asked anew after an address changed (the stream URLs contain it). */
+    private fun tries(songId: Long, dataSpec: DataSpec): List<ResolvedPlayback> {
+        val candidates = health.reachableFirst(runBlocking { candidatesOf(songId) }.preferCachedOriginals(isFullyCached))
+        if (candidates.isEmpty() || dataSpec.position == 0L) return candidates
+        // Even if the location is no longer among the candidates (e.g. the transcode after switching to Wi-Fi):
+        // byte positions of another version don't match.
+        val openedFrom = health.openedFrom(songId)
+        return listOf(candidates.firstOrNull { it.key == openedFrom?.key } ?: openedFrom ?: candidates.first())
+    }
+
+    private fun open(songId: Long, candidate: ResolvedPlayback, dataSpec: DataSpec): Long {
+        try {
+            val length = upstream.open(candidate.applyTo(dataSpec))
+            health.succeeded(candidate.sourceId)
+            health.rememberOpened(songId, candidate)
+            onResolved(songId, candidate.replayGain)
+            if (dataSpec.position == 0L) onOpened(songId, candidate)
+            return length
+        } catch (e: IOException) {
+            Log.w(TAG, "Song $songId: ${candidate.key} unreachable", e)
+            runCatching { upstream.close() }
+            health.failed(candidate.sourceId)
+            throw e
+        }
     }
 
     override fun read(buffer: ByteArray, offset: Int, length: Int): Int = upstream.read(buffer, offset, length)
@@ -91,9 +119,18 @@ internal class SongDataSource(
         private val onResolved: (songId: Long, replayGain: ReplayGain?) -> Unit,
         private val onOpened: (songId: Long, playback: ResolvedPlayback) -> Unit = { _, _ -> },
         private val isFullyCached: (cacheKey: String) -> Boolean = { false },
+        private val recoverAddress: suspend (sourceId: String) -> Boolean = { false },
     ) : DataSource.Factory {
-        override fun createDataSource(): DataSource =
-            SongDataSource(upstream.createDataSource(), sourceResolver::candidates, health, unavailableMessage, onResolved, onOpened, isFullyCached)
+        override fun createDataSource(): DataSource = SongDataSource(
+            upstream.createDataSource(),
+            sourceResolver::candidates,
+            health,
+            unavailableMessage,
+            onResolved,
+            onOpened,
+            isFullyCached,
+            recoverAddress,
+        )
     }
 
     private companion object {
@@ -112,6 +149,20 @@ internal fun List<ResolvedPlayback>.preferCachedOriginals(isFullyCached: (cacheK
     val cached = rest.filter { it.transcodedTo == null && (it.location as? PlaybackLocation.Remote)?.cacheKey?.let(isFullyCached) == true }
     if (cached.isEmpty()) return this
     return take(firstTranscoded) + cached + rest.filterNot { it in cached }
+}
+
+/**
+ * The server didn't answer at all (no connection, unknown host, timeout) – unlike an HTTP error, which comes from a server that
+ * answered. Only then may it have moved to another address.
+ */
+@OptIn(UnstableApi::class)
+internal fun IOException.isSilentServer(): Boolean = when (this) {
+    is HttpDataSource.InvalidResponseCodeException,
+    is HttpDataSource.InvalidContentTypeException,
+    is HttpDataSource.CleartextNotPermittedException,
+    -> false
+    is HttpDataSource.HttpDataSourceException -> true
+    else -> false
 }
 
 /** Identifier of a location – for streams the cache key (`sourceUid`), otherwise the URI. */
@@ -136,6 +187,7 @@ internal class SourceHealth(
 ) {
     private val failedAt = ConcurrentHashMap<String, Long>()
     private val openedFrom = ConcurrentHashMap<Long, ResolvedPlayback>()
+    private val recoveredAt = ConcurrentHashMap<String, Long>()
 
     fun failed(sourceId: String?) {
         if (sourceId != null) failedAt[sourceId] = clock()
@@ -158,6 +210,24 @@ internal class SourceHealth(
     }
 
     fun openedFrom(songId: Long): ResolvedPlayback? = openedFrom[songId]
+
+    /**
+     * Whether a new address may be looked for: at most once per [RETRY_AFTER_MS] and server, so that not every following title
+     * waits for plex.tv again while the server stays unreachable.
+     */
+    fun mayRecover(sourceId: String): Boolean {
+        val now = clock()
+        var allowed = false
+        recoveredAt.compute(sourceId) { _, last ->
+            if (last == null || now - last >= RETRY_AFTER_MS) {
+                allowed = true
+                now
+            } else {
+                last
+            }
+        }
+        return allowed
+    }
 
     private companion object {
         const val RETRY_AFTER_MS = 2 * 60 * 1000L

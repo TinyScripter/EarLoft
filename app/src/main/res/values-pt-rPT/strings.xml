@@ -383,6 +383,7 @@
     <string name="plex_servers">Escolha um servidor</string>
     <string name="plex_no_servers">Esta conta Plex não tem nenhum servidor.</string>
     <string name="plex_server_not_in_account">Este servidor não pertence a esta conta do Plex.</string>
+    <string name="plex_replaces_tags">O Plex substitui as etiquetas por dados online, por isso as músicas não são juntadas com outras fontes. No Plex: Edit library → Advanced → ative “Prefer local metadata” e depois atualize os metadados.</string>
     <string name="plex_server_shared">Partilhado consigo</string>
     <string name="plex_manual">Introduzir endereço e token</string>
     <string name="plex_via_account">Iniciar sessão com Plex</string>

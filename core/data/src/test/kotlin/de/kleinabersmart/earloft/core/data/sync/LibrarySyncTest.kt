@@ -249,6 +249,23 @@ class LibrarySyncTest {
     }
 
     @Test
+    fun `back home the sync runs at the earlier address`() = runTest {
+        val relay = FakeSource("plex", listOf(track("p", "Glósóli")))
+        val home = FakeSource("plex", listOf(track("p", "Glósóli"), track("q", "Hoppípolla", track = 3)))
+        val returning = db.librarySyncer(
+            addressRecovery = object : ServerAddressRecovery {
+                override suspend fun recover(source: MusicDataSource): MusicDataSource? = null
+                override suspend fun returnHome(source: MusicDataSource) = home.takeIf { source === relay }
+            },
+        )
+        db.sourceDao().insertIfAbsent(SourceEntity("plex", SourceType.SUBSONIC, "plex"))
+
+        assertTrue(returning.syncSafely(relay))
+
+        assertEquals(setOf("Glósóli", "Hoppípolla"), db.libraryDao().observeSongRows().first().map { it.title }.toSet())
+    }
+
+    @Test
     fun `download is fetched again only when the server file itself changed`() = runTest {
         syncer.syncAdding(db, FakeSource("nd", listOf(track("x", "Gong", lastModified = 1, sizeBytes = 100))))
         val songId = db.libraryDao().observeSongRows().first().single().songId

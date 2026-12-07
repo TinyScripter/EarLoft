@@ -2,7 +2,9 @@ package de.kleinabersmart.earloft.core.playback
 
 import android.net.Uri
 import androidx.media3.datasource.DataSource
+import androidx.media3.common.PlaybackException
 import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.TransferListener
 import de.kleinabersmart.earloft.core.data.repository.ResolvedPlayback
 import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
@@ -14,6 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.IOException
+import java.net.ConnectException
 
 @RunWith(RobolectricTestRunner::class)
 class SongDataSourceTest {
@@ -141,21 +144,95 @@ class SongDataSourceTest {
         assertEquals(listOf(home, office), listOf(home, office).preferCachedOriginals { it == "office:1" })
     }
 
+    /** The server "home" answers only at "home2" now; [recover] finds that once (like `PlexAddresses`). */
+    private inner class MovingServer {
+        var address = "home"
+        val recovered = mutableListOf<String>()
+
+        fun dataSource(vararg others: ResolvedPlayback) = SongDataSource(
+            upstream,
+            { listOf(stream(address, "home:1", home.replayGain!!).copy(sourceId = "home")) + others },
+            health,
+            onResolved = { songId, rg -> resolved += songId to rg },
+            recoverAddress = { sourceId ->
+                recovered += sourceId
+                (sourceId == "home" && address == "home").also { if (it) address = "home2" }
+            },
+        )
+    }
+
+    @Test
+    fun `a server that doesn't answer is tried again at its new address`() {
+        upstream.silent += "home"
+        val server = MovingServer()
+
+        assertEquals(100L, server.dataSource().open(spec(songId = 1)))
+        assertEquals(listOf("home", "home2"), upstream.opened)
+        assertEquals(listOf("home"), server.recovered)
+
+        // Also in the middle of the file: same cache key, so the same file at the new address.
+        upstream.opened.clear()
+        server.dataSource().open(spec(songId = 1, position = 5000))
+        assertEquals(listOf("home2"), upstream.opened)
+    }
+
+    @Test
+    fun `another source that plays comes first, an HTTP error or a recent search finds no new address`() {
+        upstream.silent += "home"
+        val server = MovingServer()
+        server.dataSource(office).open(spec(songId = 1))
+        assertEquals(emptyList<String>(), server.recovered)
+
+        // The server answered with an error: it didn't move.
+        upstream.silent.clear()
+        upstream.httpErrors += "home"
+        assertThrows(IOException::class.java) { server.dataSource().open(spec(songId = 2)) }
+        assertEquals(emptyList<String>(), server.recovered)
+
+        // Not found: the next titles don't ask again for a while.
+        upstream.httpErrors.clear()
+        upstream.silent += "home"
+        server.address = "elsewhere"
+        upstream.silent += "elsewhere"
+        assertThrows(IOException::class.java) { server.dataSource().open(spec(songId = 3)) }
+        assertThrows(IOException::class.java) { server.dataSource().open(spec(songId = 4)) }
+        assertEquals(listOf("home"), server.recovered)
+        now += 3 * 60 * 1000L
+        assertThrows(IOException::class.java) { server.dataSource().open(spec(songId = 5)) }
+        assertEquals(listOf("home", "home"), server.recovered)
+    }
+
     private fun spec(songId: Long, position: Long = 0) =
         DataSpec.Builder().setUri(AppUris.song(songId)).setPosition(position).build()
 
     private fun stream(host: String, key: String, replayGain: ReplayGain) =
         ResolvedPlayback(PlaybackLocation.Remote(Uri.parse("http://$host/stream"), key), replayGain, sourceId = host)
 
-    /** Opens everything except the hosts or file names in [unreachable]. */
+    /**
+     * Opens everything except the hosts or file names in [unreachable] (plain error), [silent] (no connection, like
+     * `OkHttpDataSource`) and [httpErrors] (the server answers 503).
+     */
     private class FakeUpstream : DataSource {
         val unreachable = mutableSetOf<String>()
+        val silent = mutableSetOf<String>()
+        val httpErrors = mutableSetOf<String>()
         val opened = mutableListOf<String>()
 
         override fun open(dataSpec: DataSpec): Long {
             val name = dataSpec.uri.host?.takeIf { it.isNotEmpty() } ?: dataSpec.uri.lastPathSegment.orEmpty()
             opened += name
             if (name in unreachable) throw IOException("$name unreachable")
+            if (name in silent) {
+                throw HttpDataSource.HttpDataSourceException(
+                    ConnectException("$name doesn't answer"),
+                    dataSpec,
+                    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+                    HttpDataSource.HttpDataSourceException.TYPE_OPEN,
+                )
+            }
+            if (name in httpErrors) {
+                throw HttpDataSource.InvalidResponseCodeException(503, "Unavailable", null, emptyMap(), dataSpec, ByteArray(0))
+            }
             return 100
         }
 

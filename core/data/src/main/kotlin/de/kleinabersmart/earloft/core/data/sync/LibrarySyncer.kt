@@ -62,10 +62,10 @@ class LibrarySyncer @Inject constructor(
     /**
      * Like [sync], but catches errors and remembers them in [failures]. @return `true` on success; `false` also if the sweep
      * was postponed (then the scan has to run again, review G6 and P2). A server that doesn't answer at its address is tried once
-     * more at a new one ([ServerAddressRecovery], Plex away from home).
+     * more at a new one ([ServerAddressRecovery], Plex away from home); back home it returns to the earlier one first.
      */
     suspend fun syncSafely(source: MusicDataSource, background: Boolean = false): Boolean {
-        var current = source
+        var current = addressRecovery.returnHome(source) ?: source
         var recovered = false
         while (true) {
             try {
@@ -97,6 +97,7 @@ class LibrarySyncer @Inject constructor(
      */
     suspend fun quickSync(source: MusicDataSource, recovered: Boolean = false): Boolean {
         if (source !is RemoteQuickSync) return false
+        if (!recovered) addressRecovery.returnHome(source)?.let { return quickSync(it, recovered = false) }
         if (!mutex.tryLock()) return false
         var moved: MusicDataSource? = null
         try {

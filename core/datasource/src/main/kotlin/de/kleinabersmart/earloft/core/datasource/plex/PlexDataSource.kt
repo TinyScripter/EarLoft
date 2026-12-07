@@ -59,6 +59,18 @@ class PlexDataSource internal constructor(
     private val playlistItems = ConcurrentHashMap<String, Pair<Long, List<String>>>()
 
     /**
+     * Whether a music library replaces the files' tags with Plex' online data ("Prefer local metadata" off): album title, year and
+     * album artist then differ from the files, and the songs don't merge with the same files from other sources. `false` if no
+     * setting is readable (shared servers, offline).
+     */
+    suspend fun replacesTags(): Boolean =
+        try {
+            api.musicSections(server).any { api.prefersLocalMetadata(server, it.key) == false }
+        } catch (_: IOException) {
+            false
+        }
+
+    /**
      * Library by library: first the albums (date added, genres), then the tracks in pages up to the reported total. Errors abort the
      * scan so the sync deletes nothing.
      */
@@ -145,6 +157,9 @@ class PlexDataSource internal constructor(
 
     override suspend fun resolvePlayback(remoteId: String): PlaybackLocation =
         PlaybackLocation.Remote(uri = api.streamUrl(server, partId(remoteId)).toString().toUri(), cacheKey = "$sourceId:$remoteId")
+
+    /** The relay answers the original file with 500 (measured 2026-12-07); transcoded streams pass. */
+    override val onlyTranscoded: Boolean get() = server.relay
 
     override fun transcodedPlayback(remoteId: String, codec: String, maxKbps: Int): PlaybackLocation.Remote =
         PlaybackLocation.Remote(

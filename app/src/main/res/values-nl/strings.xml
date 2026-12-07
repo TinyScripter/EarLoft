@@ -363,6 +363,7 @@
     <string name="plex_servers">Kies een server</string>
     <string name="plex_no_servers">Bij dit Plex-account hoort geen server.</string>
     <string name="plex_server_not_in_account">Deze server hoort niet bij dit Plex-account.</string>
+    <string name="plex_replaces_tags">Plex vervangt de tags door onlinegegevens, daardoor worden nummers niet samengevoegd met andere bronnen. In Plex: Edit library → Advanced → zet „Prefer local metadata” aan en vernieuw daarna de metadata.</string>
     <string name="plex_server_shared">Met je gedeeld</string>
     <string name="plex_manual">In plaats daarvan adres en token invoeren</string>
     <string name="plex_via_account">In plaats daarvan inloggen met Plex</string>

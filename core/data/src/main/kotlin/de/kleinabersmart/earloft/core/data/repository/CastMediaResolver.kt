@@ -8,6 +8,7 @@ import de.kleinabersmart.earloft.core.database.dao.LibraryDao
 import de.kleinabersmart.earloft.core.database.model.PlayableSourceRow
 import de.kleinabersmart.earloft.core.datasource.ExternalPlayback
 import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
+import de.kleinabersmart.earloft.core.datasource.RemoteTranscoding
 import de.kleinabersmart.earloft.core.model.SourceType
 import kotlinx.coroutines.CancellationException
 import java.io.File
@@ -65,7 +66,8 @@ class CastMediaResolver @Inject constructor(
 
     private suspend fun castMedia(row: PlayableSourceRow): CastMedia? {
         val source = registry[row.sourceId] as? ExternalPlayback ?: return null
-        val playable = CastFormats.playableMimeType(row.mimeType)
+        // Via Plex' relay only transcoded streams pass.
+        val playable = CastFormats.playableMimeType(row.mimeType).takeUnless { (source as? RemoteTranscoding)?.onlyTranscoded == true }
         return CastMedia(
             streamUrl = source.externalStreamUrl(row.remoteId, if (playable == null) CastFormats.TRANSCODE_TARGET else null),
             mimeType = playable ?: CastFormats.TRANSCODED_MIME_TYPE,

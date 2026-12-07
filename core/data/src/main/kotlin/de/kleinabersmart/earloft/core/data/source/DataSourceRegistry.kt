@@ -138,7 +138,14 @@ class DataSourceRegistry @Inject constructor(
             Log.w(TAG, "Server ${entity.name} is incompletely set up and is skipped")
             return null
         }
-        return PlexServer(entity.sourceId, baseUrl, secret.token, secret.machineId, plexClientId(entity.sourceId))
+        return PlexServer(
+            entity.sourceId,
+            baseUrl,
+            secret.token,
+            secret.machineId,
+            plexClientId(entity.sourceId),
+            relay = PlexCapabilities.relay(entity.serverCapabilities),
+        )
     }
 
     /** The `X-Plex-Client-Identifier` this installation signed in as (stored like the Jellyfin device, [deviceIdKey]). */
@@ -177,5 +184,18 @@ class DataSourceRegistry @Inject constructor(
          * the same backup logs in as its own. Missing for logins from before ([JellyfinServer.legacyDeviceId]).
          */
         fun deviceIdKey(sourceId: String) = "server:$sourceId:device"
+
+        /**
+         * Plex, only for a server shared with the account: the account's token. The server's own token isn't valid at plex.tv, which
+         * lists the server's current addresses ([PlexAddresses]). For an own server both are the same and nothing is stored here.
+         * Stays on the phone (not mirrored to the watch, not part of the backup).
+         */
+        fun plexAccountKey(sourceId: String) = "server:$sourceId:plexAccount"
+
+        /**
+         * Plex: the address before the app chose another one away from home ([PlexAddresses]); the sync returns to it once it
+         * answers again. Removed then, and when the user changes the address or signs in again.
+         */
+        fun plexHomeKey(sourceId: String) = "server:$sourceId:plexHome"
     }
 }

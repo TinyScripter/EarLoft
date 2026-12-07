@@ -17,7 +17,7 @@ class PlexSignInTest {
             PlexConnection("https", "fd00::1", 32400, "https://fd00-1.abc.plex.direct:32400", local = true, relay = false, ipv6 = true),
         )
 
-        val hosts = PlexSignIn.candidates(connections).map { "${it.scheme}://${it.host}:${it.port}" }
+        val hosts = PlexSignIn.candidates(connections).map { "${it.url.scheme}://${it.url.host}:${it.url.port}" + if (it.relay) " relay" else "" }
 
         assertEquals(
             listOf(
@@ -25,7 +25,7 @@ class PlexSignInTest {
                 "https://fd00-1.abc.plex.direct:32400",
                 "http://192.168.0.144:32400",
                 "https://84-1-2-3.abc.plex.direct:32400",
-                "https://139-162-175-123.abc.plex.direct:8443",
+                "https://139-162-175-123.abc.plex.direct:8443 relay",
             ),
             hosts,
         )

@@ -363,6 +363,7 @@
     <string name="plex_servers">Velg en server</string>
     <string name="plex_no_servers">Denne Plex-kontoen har ingen server.</string>
     <string name="plex_server_not_in_account">Denne serveren hører ikke til denne Plex-kontoen.</string>
+    <string name="plex_replaces_tags">Plex erstatter taggene med nettdata, så spor slås ikke sammen med andre kilder. I Plex: Edit library → Advanced → slå på «Prefer local metadata», og oppdater deretter metadataene.</string>
     <string name="plex_server_shared">Delt med deg</string>
     <string name="plex_manual">Skriv inn adresse og token i stedet</string>
     <string name="plex_via_account">Logg på med Plex i stedet</string>

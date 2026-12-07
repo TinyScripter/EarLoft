@@ -129,6 +129,9 @@ interface ExternalPlayback {
 interface RemoteTranscoding {
     /** [codec] e.g. `opus`, [maxKbps] highest bitrate in kbit/s. */
     fun transcodedPlayback(remoteId: String, codec: String, maxKbps: Int): PlaybackLocation.Remote
+
+    /** The original files can't be streamed right now, only transcoded ones (Plex via its relay, concept 16). */
+    val onlyTranscoded: Boolean get() = false
 }
 
 /** [changedAt] = last change on the server (ms) – used for conflict detection. */

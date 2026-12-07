@@ -87,6 +87,14 @@ class PlexApi @Inject constructor(
     suspend fun musicSections(server: PlexServer): List<PlexDirectory> =
         get<PlexEnvelope>(server, server.endpoint("library/sections").build()).container.directories.filter { it.type == "artist" }
 
+    /**
+     * Whether the library [sectionId] keeps the files' tags ("Prefer local metadata", `respectTags`). Without it Plex replaces album
+     * title, year and album artist with its online data. Only the server's owner may read the settings.
+     */
+    suspend fun prefersLocalMetadata(server: PlexServer, sectionId: String): Boolean? =
+        get<PlexEnvelope>(server, server.endpoint("library/sections/$sectionId/prefs").build())
+            .container.settings.firstOrNull { it.id == "respectTags" }?.value?.let { it == "true" || it == "1" }
+
     /** One page of albums in the order of their creation in Plex. */
     suspend fun albums(server: PlexServer, sectionId: String, start: Int, size: Int): PlexContainer =
         page(server, sectionId, TYPE_ALBUM, start, size) { addQueryParameter("sort", "id") }
@@ -140,7 +148,10 @@ class PlexApi @Inject constructor(
     private fun sectionUrl(server: PlexServer, sectionId: String, type: Int): HttpUrl.Builder =
         server.endpoint("library/sections/$sectionId/all").addQueryParameter("type", type.toString())
 
-    /** The original file; supports `Range`. The name after the part ID doesn't matter to the server. */
+    /**
+     * The original file; supports `Range`. The name after the part ID doesn't matter to the server. Not via the relay, which
+     * answers it with 500 (measured 2026-12-07, any form of the path): there only [transcodeUrl] works.
+     */
     fun streamUrl(server: PlexServer, partId: String): HttpUrl = server.endpoint("library/parts/$partId/file").build()
 
     /**

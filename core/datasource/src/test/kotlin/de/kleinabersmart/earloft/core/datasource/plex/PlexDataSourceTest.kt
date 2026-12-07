@@ -17,6 +17,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
@@ -33,6 +34,9 @@ class PlexDataSourceTest {
     private var albumPage: (sort: String, start: Int) -> String = { _, _ -> container(emptyList()) }
     private var playlistItems: List<Pair<String, Long>> = emptyList()
     private val requests = mutableListOf<String>()
+
+    /** `respectTags` of the music library ("Prefer local metadata"); `null`: the settings are not readable (shared server). */
+    private var respectTags: Boolean? = true
 
     @Before
     fun setUp() {
@@ -57,6 +61,9 @@ class PlexDataSourceTest {
                         path == "library/sections/1/all" && url.queryParameter("type") == "10" && url.queryParameter("album.id") != null ->
                             container(url.queryParameter("album.id")!!.split(",").map { trackJson("t-$it", 1, album = it) })
                         path == "library/sections/1/all" && url.queryParameter("type") == "10" -> trackPage(start, size)
+                        path == "library/sections/1/prefs" -> respectTags?.let {
+                            """{"MediaContainer":{"Setting":[{"id":"hidden","value":0},{"id":"respectTags","value":$it,"type":"bool"}]}}"""
+                        } ?: return MockResponse.Builder().code(401).build()
                         path == "playlists/p1/items" && request.method == "GET" ->
                             container(playlistItems.map { (key, itemId) -> trackJson(key, key.hashCode().toLong() and 0xffff, playlistItemId = itemId) })
                         path == "playlists/p1" && request.method == "GET" ->
@@ -76,6 +83,17 @@ class PlexDataSourceTest {
     @After
     fun tearDown() {
         mockServer.close()
+    }
+
+    @Test
+    fun `a music library that replaces the tags is recognized, unreadable settings count as no`() = runTest {
+        assertFalse(source.replacesTags())
+        respectTags = false
+        assertTrue(source.replacesTags())
+        respectTags = null
+        assertFalse(source.replacesTags())
+        // Only the music library is asked.
+        assertTrue(requests.none { "sections/2" in it })
     }
 
     @Test
