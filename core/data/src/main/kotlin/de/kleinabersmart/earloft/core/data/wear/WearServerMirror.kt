@@ -9,6 +9,7 @@ import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.LibraryDao
 import de.kleinabersmart.earloft.core.database.dao.SourceDao
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
+import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.network.acceptsCredentialsOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -77,7 +78,10 @@ class WearServerMirror @Inject constructor(
         if (updated.all { it == existing[it.sourceId] } && removed.isEmpty()) return emptyList()
         // Different host or user: the secret belongs to the old access and would otherwise go to the new host
         // (credentials stay on their host); the next round requests it again from the phone.
-        val moved = updated.filter { new -> existing[new.sourceId]?.let { old -> !sameAccess(old, new) } == true }.map { it.sourceId }
+        val stamped = servers.filter { it.credentialsStamp != null }.mapTo(HashSet()) { it.sourceId }
+        val moved = updated.filter { new ->
+            existing[new.sourceId]?.let { old -> !sameAccess(old, new, new.sourceId in stamped) } == true
+        }.map { it.sourceId }
 
         database.withTransaction {
             updated.forEach { sourceDao.upsert(it) }
@@ -94,8 +98,15 @@ class WearServerMirror @Inject constructor(
         return moved
     }
 
-    private fun sameAccess(old: SourceEntity, new: SourceEntity): Boolean {
+    /**
+     * Plex with a [stamped] secret: the token belongs to the server at each of its addresses. The phone only moves to another host
+     * after the server answered there with its machine ID (away from home, back home, edited without a new token) and sends its own
+     * token there; a new token brings a new stamp ([CredentialsStamps.renewChanged]). So the watch keeps it, instead of asking the
+     * phone again after every move (concept 16).
+     */
+    private fun sameAccess(old: SourceEntity, new: SourceEntity, stamped: Boolean): Boolean {
         if (old.username != new.username) return false
+        if (stamped && old.type == SourceType.PLEX && new.type == SourceType.PLEX) return true
         val oldUrl = old.baseUrl?.toHttpUrlOrNull() ?: return false
         return new.baseUrl?.toHttpUrlOrNull()?.acceptsCredentialsOf(oldUrl) == true
     }
