@@ -23,7 +23,9 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 
 
             extensions.configure<ApplicationExtension> {
-                compileSdk = BuildConfig.COMPILE_SDK
+                compileSdk {
+                    version = release(BuildConfig.COMPILE_SDK) { minorApiLevel = BuildConfig.COMPILE_SDK_MINOR }
+                }
                 defaultConfig {
                     minSdk = BuildConfig.MIN_SDK
                     targetSdk = BuildConfig.TARGET_SDK

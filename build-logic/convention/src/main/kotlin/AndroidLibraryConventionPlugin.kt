@@ -13,7 +13,9 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
             pluginManager.apply("com.android.library")
 
             extensions.configure<LibraryExtension> {
-                compileSdk = BuildConfig.COMPILE_SDK
+                compileSdk {
+                    version = release(BuildConfig.COMPILE_SDK) { minorApiLevel = BuildConfig.COMPILE_SDK_MINOR }
+                }
                 defaultConfig {
                     minSdk = BuildConfig.MIN_SDK
                     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

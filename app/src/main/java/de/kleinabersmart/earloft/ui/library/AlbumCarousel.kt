@@ -197,7 +197,7 @@ internal fun AlbumCarousel(
                                         touched.index = state.currentItem
                                     }
                                 },
-                            maxItemWidth = hero,
+                            preferredItemWidth = hero,
                             flingBehavior = fling,
                             itemSpacing = CAROUSEL_SPACING,
                             minSmallItemWidth = small,

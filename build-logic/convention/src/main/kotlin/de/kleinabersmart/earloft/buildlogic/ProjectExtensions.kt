@@ -11,6 +11,9 @@ import org.gradle.kotlin.dsl.getByType
 /** Shared SDK and Java levels for all modules. */
 object BuildConfig {
     const val COMPILE_SDK = 37
+
+    /** Minor API level of [COMPILE_SDK] (37.1); compile-time only, runtime behavior follows [TARGET_SDK]. */
+    const val COMPILE_SDK_MINOR = 1
     const val TARGET_SDK = 37
     const val MIN_SDK = 26
     const val MIN_SDK_WEAR = 30
