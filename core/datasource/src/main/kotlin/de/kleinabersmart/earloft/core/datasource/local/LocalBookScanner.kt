@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.datasource.local
 
+import androidx.core.net.toUri
 import de.kleinabersmart.earloft.core.datasource.MediaStoreUnavailableException
 import android.content.ContentUris
 import android.content.Context
@@ -165,7 +166,7 @@ class LocalBookScanner @Inject constructor(
 
     /** Embedded cover (image file) of the file; `null` if there is none. */
     suspend fun cover(trackUri: String): ByteArray? = withContext(Dispatchers.IO) {
-        withRetriever(Uri.parse(trackUri)) { it.embeddedPicture }
+        withRetriever(trackUri.toUri()) { it.embeddedPicture }
     }
 
     /** Cover from the book folder ([LocalBookDetails.coverUri]); `null` if it is not (or no longer) readable. */

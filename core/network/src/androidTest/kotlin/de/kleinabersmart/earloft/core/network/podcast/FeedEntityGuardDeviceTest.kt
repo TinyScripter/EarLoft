@@ -25,7 +25,7 @@ class FeedEntityGuardDeviceTest {
         val parser = XmlPullParserFactory.newInstance().apply { isNamespaceAware = true }.newPullParser()
         parser.setInput(laughs.byteInputStream(), null)
         try {
-            while (!(parser.next() == XmlPullParser.START_TAG && parser.name == "title")) Unit
+            while (!(parser.next() == XmlPullParser.START_TAG && parser.name == "title")) continue
             fail("${parser.javaClass.name} expands custom entities: ${parser.nextText()}")
         } catch (_: XmlPullParserException) {
         }

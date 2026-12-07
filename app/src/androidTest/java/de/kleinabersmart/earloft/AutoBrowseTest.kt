@@ -306,7 +306,7 @@ class AutoBrowseTest {
             assertEquals(expected, shown.drop(1))
             val next = controller!!.queue.orEmpty().getOrNull(1) ?: return // Only one episode in the queue.
             val nextId = next.description.mediaId!!.removePrefix("spoken:")
-            instrumentation.runOnMainSync { controller!!.transportControls.skipToQueueItem(next.queueId) }
+            instrumentation.runOnMainSync { controller.transportControls.skipToQueueItem(next.queueId) }
             metadataIds.awaitPrefix("book:$nextId/")
         } finally {
             instrumentation.runOnMainSync { controller?.transportControls?.pause() }

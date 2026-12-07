@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.core.data.source
 
 import de.kleinabersmart.earloft.core.data.sync.FakeServer
 import de.kleinabersmart.earloft.core.datasource.MusicDataSource
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -13,6 +14,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /** Checking the servers' addresses when the device changes networks (concept 16). */
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class ServerAddressWatcherTest {
 

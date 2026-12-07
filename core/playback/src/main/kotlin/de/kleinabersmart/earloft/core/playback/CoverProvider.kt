@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.playback
 
+import androidx.core.net.toUri
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
@@ -95,11 +96,11 @@ class CoverProvider : ContentProvider() {
          */
         fun queueCoverUri(albumId: Long): Uri =
             authorityName?.let { Uri.Builder().scheme("content").authority(it).appendPath(ALBUM_SEGMENT).appendPath(albumId.toString()).build() }
-                ?: Uri.parse(AppUris.albumCover(albumId))
+                ?: AppUris.albumCover(albumId).toUri()
 
         fun queueBookCoverUri(bookId: Long): Uri =
             authorityName?.let { Uri.Builder().scheme("content").authority(it).appendPath(BOOK_SEGMENT).appendPath(bookId.toString()).build() }
-                ?: Uri.parse(AppUris.bookCover(bookId))
+                ?: AppUris.bookCover(bookId).toUri()
 
         /** Root of all cover URIs, for a grant with `FLAG_GRANT_PREFIX_URI_PERMISSION`. */
         fun rootUri(context: Context): Uri = Uri.Builder().scheme("content").authority(authority(context)).build()

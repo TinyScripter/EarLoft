@@ -40,18 +40,19 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
+import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.material3.Slider
+import de.kleinabersmart.earloft.ui.components.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Text
@@ -575,7 +576,14 @@ private fun BookPlayerContent(
 
     if (showInfo) {
         // With a transcript, full height right away: it is long, and the search needs space above the keyboard.
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = transcriptPane != null)
+        val sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = if (transcriptPane != null) {
+                setOf(SheetValue.Hidden, SheetValue.Expanded)
+            } else {
+                setOf(SheetValue.Hidden, SheetValue.PartiallyExpanded, SheetValue.Expanded)
+            },
+        )
         ModalBottomSheet(onDismissRequest = { showInfo = false }, sheetState = sheetState) {
             if (transcriptPane != null) {
                 notes(Modifier.fillMaxSize().navigationBarsPadding().imePadding())

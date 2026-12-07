@@ -1,10 +1,16 @@
 package de.kleinabersmart.earloft.ui.components
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ButtonDefaults
@@ -23,19 +29,57 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 
-/** How a password or key field shows its text: hidden by default, the eye at its end shows it (server forms). */
-fun passwordTransformation(visible: Boolean): VisualTransformation =
+/**
+ * A password or key field of a form: hidden, with [showToggle] the eye at its end shows the text. [onDone] runs on the keyboard's
+ * action instead of its default (moving on with [ImeAction.Next], closing with [ImeAction.Done]).
+ */
+@Composable
+fun PasswordField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    imeAction: ImeAction,
+    modifier: Modifier = Modifier,
+    supportingText: @Composable (() -> Unit)? = null,
+    isError: Boolean = false,
+    showToggle: Boolean = true,
+    onDone: (() -> Unit)? = null,
+) {
+    var visible by rememberSaveable { mutableStateOf(false) }
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        supportingText = supportingText,
+        isError = isError,
+        singleLine = true,
+        visualTransformation = passwordTransformation(visible),
+        trailingIcon = if (showToggle) {
+            { PasswordVisibilityToggle(visible) { visible = !visible } }
+        } else {
+            null
+        },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
+        keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }) else KeyboardActions.Default,
+        modifier = modifier,
+    )
+}
+
+/**
+ * Hidden or shown text of [PasswordField]. The transformation is deprecated in favor of `SecureTextField`, which however hands the
+ * plain password to accessibility services (Material3 1.5.0: the node text read "wrongpass" instead of bullets).
+ */
+@Suppress("DEPRECATION")
+private fun passwordTransformation(visible: Boolean): VisualTransformation =
     if (visible) VisualTransformation.None else PasswordVisualTransformation()
 
 /** The eye at the end of a password field. */
 @Composable
-fun PasswordVisibilityToggle(visible: Boolean, onToggle: () -> Unit) {
+private fun PasswordVisibilityToggle(visible: Boolean, onToggle: () -> Unit) {
     IconButton(onClick = onToggle) {
         Icon(
             painterResource(if (visible) DesignR.drawable.ic_visibility_off else DesignR.drawable.ic_visibility),

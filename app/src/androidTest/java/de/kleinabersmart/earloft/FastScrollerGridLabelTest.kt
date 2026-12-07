@@ -34,6 +34,9 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class FastScrollerGridLabelTest {
 
+    // Stays on the deprecated rule: under the v2 rule (StandardTestDispatcher) the jump that the scroller launches with
+    // scope.launch { scrollToItem(…) } never reached the grid, not even after waitForIdle, another frame or 500 ms more.
+    @Suppress("DEPRECATION")
     @get:Rule
     val rule = createComposeRule()
 

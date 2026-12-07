@@ -21,7 +21,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
+import de.kleinabersmart.earloft.ui.components.Slider
 import androidx.compose.material3.Button
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +29,7 @@ import androidx.compose.ui.Alignment
 import de.kleinabersmart.earloft.ui.components.launchOrHint
 import kotlin.math.roundToInt
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.material3.ListItem
+import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Column

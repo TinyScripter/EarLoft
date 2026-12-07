@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.data.wear
 
+import androidx.core.net.toUri
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -58,7 +59,7 @@ class PhoneFileLocator @Inject constructor(
         val track = podcastDao.trackOf(book.bookId) ?: return null
         track.filePath?.let(::File)?.takeIf { track.downloadState == TrackDownload.DONE && it.isFile }?.let { return PhoneFile(it.length(), it.inputStream()) }
         if (!isLocalSource(feedId)) return null
-        return openContent(Uri.parse(track.remoteFileId), knownLength = null, label = "$feedId/$guid")
+        return openContent(track.remoteFileId.toUri(), knownLength = null, label = "$feedId/$guid")
     }
 
     /**
@@ -70,7 +71,7 @@ class PhoneFileLocator @Inject constructor(
         val track = bookDao.tracks(book.bookId).firstOrNull { it.trackIndex == trackIndex } ?: return null
         track.filePath?.let(::File)?.takeIf { track.downloadState == TrackDownload.DONE && it.isFile }?.let { return PhoneFile(it.length(), it.inputStream()) }
         if (!isLocalSource(serverId)) return null
-        return openContent(Uri.parse(track.remoteFileId), knownLength = null, label = "$serverId/$remoteId/$trackIndex")
+        return openContent(track.remoteFileId.toUri(), knownLength = null, label = "$serverId/$remoteId/$trackIndex")
     }
 
     /**

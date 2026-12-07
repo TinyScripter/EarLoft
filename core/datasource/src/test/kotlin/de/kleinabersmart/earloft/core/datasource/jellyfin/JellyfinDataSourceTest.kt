@@ -5,6 +5,7 @@ import de.kleinabersmart.earloft.core.datasource.local.FallbackNames
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinApi
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinClientInfo
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinServer
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.Dispatcher
@@ -112,6 +113,7 @@ class JellyfinDataSourceTest {
         }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun `changing a playlist right after creating it waits until the server has settled`() = runTest {
         val created = source.createPlaylist("Summer", listOf("a"))

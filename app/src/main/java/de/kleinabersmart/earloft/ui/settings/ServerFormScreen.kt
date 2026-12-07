@@ -18,8 +18,7 @@ import androidx.core.net.toUri
 import de.kleinabersmart.earloft.core.data.repository.PlexServerChoice
 import de.kleinabersmart.earloft.ui.components.startOrHint
 import de.kleinabersmart.earloft.ui.components.RemoveServerButton
-import de.kleinabersmart.earloft.ui.components.passwordTransformation
-import de.kleinabersmart.earloft.ui.components.PasswordVisibilityToggle
+import de.kleinabersmart.earloft.ui.components.PasswordField
 import de.kleinabersmart.earloft.ui.components.rememberDiscardGuard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -62,7 +61,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -256,7 +254,6 @@ private fun AddressAndLoginFields(
     onUsernameChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
 ) {
-    var passwordVisible by rememberSaveable { mutableStateOf(false) }
     val isPlex = state.type == SourceType.PLEX
     OutlinedTextField(
         value = state.url,
@@ -277,10 +274,11 @@ private fun AddressAndLoginFields(
             modifier = Modifier.fillMaxWidth(),
         )
     }
-    OutlinedTextField(
+    PasswordField(
         value = state.password,
         onValueChange = onPasswordChange,
-        label = { Text(stringResource(if (isPlex) R.string.plex_token else R.string.add_server_password)) },
+        label = stringResource(if (isPlex) R.string.plex_token else R.string.add_server_password),
+        imeAction = ImeAction.Next,
         supportingText = when {
             !state.isEditing -> null
             state.hasStoredPassword -> {
@@ -290,10 +288,6 @@ private fun AddressAndLoginFields(
                 { Text(stringResource(requiredText(state.type))) }
             }
         },
-        singleLine = true,
-        visualTransformation = passwordTransformation(passwordVisible),
-        trailingIcon = { PasswordVisibilityToggle(passwordVisible) { passwordVisible = !passwordVisible } },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
         modifier = Modifier.fillMaxWidth(),
     )
 }

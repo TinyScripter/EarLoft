@@ -48,6 +48,7 @@ if (listOf("podcastindex.key", "podcastindex.secret").any { localProperties.getP
 dependencies {
     implementation(projects.core.model)
     implementation(projects.core.common)
+    implementation(libs.androidx.core.ktx)
 
     api(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)

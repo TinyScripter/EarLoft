@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.core.playback
 
 import android.os.Bundle
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaLibraryInfo
 import androidx.media3.common.MediaMetadata
 import de.kleinabersmart.earloft.core.data.spoken.PreparedBook
 import de.kleinabersmart.earloft.core.model.Book
@@ -36,6 +37,8 @@ class BookMediaItemsTest {
         val item = episode(31).toMediaItems().single()
         val extras = item.mediaMetadata.extras!!
 
+        // Any value of any type: only the deprecated untyped getter reads them all.
+        @Suppress("DEPRECATION")
         assertFalse(extras.keySet().any { extras.get(it).toString().contains("s3cr3t") })
         assertEquals(feedAddress, item.spokenCastSource?.url)
         assertEquals("audio/mpeg", item.spokenCastSource?.mimeType)
@@ -44,7 +47,8 @@ class BookMediaItemsTest {
     @Test
     fun `item that came back through a controller still finds its cast address`() {
         val item = episode(32).toMediaItems().single()
-        val returned = MediaItem.fromBundle(item.toBundle())
+        val version = MediaLibraryInfo.INTERFACE_VERSION
+        val returned = MediaItem.fromBundle(item.toBundle(version), version)
 
         assertEquals(feedAddress, returned.spokenCastSource?.url)
     }

@@ -12,6 +12,7 @@ dependencies {
     api(projects.core.model)
     api(projects.core.datasource)
     implementation(projects.core.common)
+    implementation(libs.androidx.core.ktx)
     implementation(projects.core.database)
     implementation(projects.core.network)
 

@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.network
 
+import androidx.core.content.edit
 import android.content.Context
 import android.util.Log
 import dagger.Lazy
@@ -30,7 +31,7 @@ class ApiCachePurge @Inject constructor(
         try {
             val removed = purge(cache)
             if (removed > 0) Log.i(TAG, "Removed $removed API answers from the HTTP cache")
-            prefs.edit().putInt(KEY_DONE, VERSION).apply()
+            prefs.edit { putInt(KEY_DONE, VERSION) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

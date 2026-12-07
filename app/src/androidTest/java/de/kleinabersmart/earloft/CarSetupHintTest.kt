@@ -51,7 +51,7 @@ class CarSetupHintTest {
             // Like Android Auto: the tabs are loaded right after connecting.
             instrumentation.runOnMainSync {
                 browser!!.subscribe(
-                    browser!!.root,
+                    browser.root,
                     object : MediaBrowser.SubscriptionCallback() {
                         override fun onChildrenLoaded(parentId: String, children: List<MediaBrowser.MediaItem>) {
                             // The tabs stay, each with its white symbol.

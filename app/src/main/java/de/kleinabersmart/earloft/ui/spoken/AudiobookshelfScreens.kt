@@ -4,8 +4,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.text.KeyboardActions
 import de.kleinabersmart.earloft.ui.components.RemoveServerButton
-import de.kleinabersmart.earloft.ui.components.passwordTransformation
-import de.kleinabersmart.earloft.ui.components.PasswordVisibilityToggle
+import de.kleinabersmart.earloft.ui.components.PasswordField
 import de.kleinabersmart.earloft.ui.components.rememberDiscardGuard
 import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
 import de.kleinabersmart.earloft.ui.components.readableWidth
@@ -33,7 +32,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
+import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -57,7 +56,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -133,7 +131,6 @@ fun AudiobookshelfFormScreen(
     var usesOpenId by rememberSaveable { mutableStateOf(false) }
     // HTTP only after explicit confirmation (concept 10), as in the music server form.
     var allowHttp by rememberSaveable { mutableStateOf(false) }
-    var keyVisible by rememberSaveable { mutableStateOf(false) }
     // Editing: the fields are empty until the server is read; a bar shows that, as in the music server form.
     var loaded by rememberSaveable { mutableStateOf(serverId == null) }
     // The values when the form was ready; anything typed since is asked about before leaving.
@@ -192,10 +189,11 @@ fun AudiobookshelfFormScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedTextField(
+            PasswordField(
                 value = key,
                 onValueChange = { key = it },
-                label = { Text(stringResource(R.string.spoken_abs_key)) },
+                label = stringResource(R.string.spoken_abs_key),
+                imeAction = ImeAction.Next,
                 supportingText = {
                     Text(
                         stringResource(
@@ -207,10 +205,6 @@ fun AudiobookshelfFormScreen(
                         ),
                     )
                 },
-                singleLine = true,
-                visualTransformation = passwordTransformation(keyVisible),
-                trailingIcon = { PasswordVisibilityToggle(keyVisible) { keyVisible = !keyVisible } },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
             // As in the music form, last and optional: if it stays empty, the server is named after the host of its address.

@@ -1565,8 +1565,8 @@
     <string name="device_sync_clock_off">Klokken på denne enheten går mer enn fem minutter feil. Sjekk dato og klokkeslett, ellers kan en nyere endring tape mot en eldre.</string>
     <string name="settings_stats_reset_synced">Podkaststatistikken slettes også på de andre enhetene dine som synkroniserer via Google Disk.</string>
     <plurals name="device_sync_login_needed">
-        <item quantity="one">%1$d abonnement fra de andre enhetene dine krever pålogging og mangler derfor her. Abonner selv på det med påloggingen; deretter følger det de andre enhetene dine.</item>
-        <item quantity="other">%1$d abonnementer fra de andre enhetene dine krever pålogging og mangler derfor her. Abonner selv på dem med påloggingen; deretter følger de de andre enhetene dine.</item>
+        <item quantity="one">%1$d abonnement fra de andre enhetene dine krever pålogging og mangler derfor her. Abonner selv på det med påloggingen; deretter følger det dine andre enheter.</item>
+        <item quantity="other">%1$d abonnementer fra de andre enhetene dine krever pålogging og mangler derfor her. Abonner selv på dem med påloggingen; deretter følger de dine andre enheter.</item>
     </plurals>
 
     <!-- Dynamic playlists -->

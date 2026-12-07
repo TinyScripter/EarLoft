@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.datasource.local
 
+import androidx.core.net.toUri
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -93,7 +94,7 @@ class LocalBookFolders @Inject constructor(
 
     /** Content of a file from [list], at most [maxBytes] in size; `null` if it is larger or not readable. */
     fun read(uri: String, maxBytes: Long): ByteArray? = try {
-        resolver.openInputStream(Uri.parse(uri))?.use { stream ->
+        resolver.openInputStream(uri.toUri())?.use { stream ->
             val bytes = stream.readNBytesCompat(maxBytes + 1)
             bytes.takeIf { it.size <= maxBytes }
         }

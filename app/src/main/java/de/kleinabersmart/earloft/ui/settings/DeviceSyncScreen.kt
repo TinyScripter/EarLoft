@@ -22,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -31,7 +30,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
+import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -63,9 +62,8 @@ import de.kleinabersmart.earloft.core.data.devicesync.GpodderAccount
 import de.kleinabersmart.earloft.core.data.devicesync.GpodderConnection
 import de.kleinabersmart.earloft.core.network.gpodder.GpodderDialect
 import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
-import de.kleinabersmart.earloft.ui.components.PasswordVisibilityToggle
+import de.kleinabersmart.earloft.ui.components.PasswordField
 import de.kleinabersmart.earloft.ui.components.group
-import de.kleinabersmart.earloft.ui.components.passwordTransformation
 import de.kleinabersmart.earloft.ui.components.rememberDiscardGuard
 import de.kleinabersmart.earloft.ui.components.readableWidth
 import de.kleinabersmart.earloft.ui.library.BackButton
@@ -444,7 +442,6 @@ fun GpodderConnectScreen(
     val username = account?.username ?: typedUsername
     // Not saveable: the saved instance state is a plain bundle (review6 X30).
     val password = viewModel.connectPassword
-    var passwordVisible by rememberSaveable { mutableStateOf(false) }
     var allowHttp by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(connectState) {
         if (connectState == GpodderConnectState.Connected) {
@@ -517,22 +514,17 @@ fun GpodderConnectScreen(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
-            OutlinedTextField(
+            PasswordField(
                 value = password,
                 onValueChange = viewModel::onConnectPasswordChange,
-                label = {
-                    Text(stringResource(if (kind == GpodderKind.NEXTCLOUD) R.string.device_sync_app_password else R.string.device_sync_password))
-                },
+                label = stringResource(if (kind == GpodderKind.NEXTCLOUD) R.string.device_sync_app_password else R.string.device_sync_password),
+                imeAction = ImeAction.Done,
+                onDone = { connect() },
                 supportingText = if (kind == GpodderKind.NEXTCLOUD) {
                     { Text(stringResource(R.string.device_sync_app_password_summary)) }
                 } else {
                     null
                 },
-                singleLine = true,
-                visualTransformation = passwordTransformation(passwordVisible),
-                trailingIcon = { PasswordVisibilityToggle(passwordVisible) { passwordVisible = !passwordVisible } },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { connect() }),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
             if (isHttp) {
