@@ -1,4 +1,4 @@
-EarLoft is an audio player for your own collection: music, podcasts and audiobooks. It plays the files on your phone together with your self-hosted music server (Navidrome, Jellyfin or Emby) and your Audiobookshelf server in one app – on your phone, on your Wear OS watch and in Android Auto. Podcasts come straight from their RSS feeds. No streaming subscription, no account with a third party.
+EarLoft is an audio player for your own collection: music, podcasts and audiobooks. It plays the files on your phone together with your self-hosted music server (Navidrome, Jellyfin, Emby or Plex) and your Audiobookshelf server in one app – on your phone, on your Wear OS watch and in Android Auto. Podcasts come straight from their RSS feeds. No streaming subscription, no required account with a third party.
 
 <b>Music</b>
 • One library from local files and your servers, without duplicates
@@ -6,6 +6,7 @@ EarLoft is an audio player for your own collection: music, podcasts and audioboo
 • Mixes of similar songs, and “Keep playing” so the music never stops
 • Favorites, playlists and play counts sync with your server
 • Automatic downloads of your favorite, newest and most played albums
+• Sign in to Plex with a short code – EarLoft never sees your Plex password
 
 <b>Podcasts</b>
 • Search Apple Podcasts and Podcast Index, or add any RSS or Atom feed
