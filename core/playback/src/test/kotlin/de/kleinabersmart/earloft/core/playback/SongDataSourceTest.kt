@@ -15,6 +15,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.io.FileNotFoundException
 import java.io.IOException
 import java.net.ConnectException
 
@@ -112,8 +113,9 @@ class SongDataSourceTest {
 
     @Test
     fun `over mobile data a cached original beats the conversion, seeking keeps the version`() {
+        // On the same server as the original, like every transcode; the fake upstream names it after its path.
         val opus = ResolvedPlayback(
-            PlaybackLocation.Remote(Uri.parse("http://home-opus/stream"), "home:1:opus-128"), null, sourceId = "home", transcodedTo = "opus" to 128,
+            PlaybackLocation.Remote(Uri.parse("http://home/home-opus"), "home:1:opus-128"), null, sourceId = "home", transcodedTo = "opus" to 128,
         )
         fun open(songId: Long, position: Long, cached: Set<String>, vararg candidates: ResolvedPlayback) =
             SongDataSource(upstream, { candidates.toList() }, health, onResolved = { _, _ -> }, onOpened = playing::record, isFullyCached = { it in cached })
@@ -177,6 +179,31 @@ class SongDataSourceTest {
     }
 
     @Test
+    fun `in the middle of the file a server that moved to an address without that version gives the title up at once`() {
+        dataSource(home).open(spec(songId = 1))
+        upstream.opened.clear()
+        // Now only the relay, which passes a transcode: the original at the home address doesn't answer anymore.
+        val relay = ResolvedPlayback(
+            PlaybackLocation.Remote(Uri.parse("https://relay/start.ogg"), "home:1:opus-192"), null, sourceId = "home", transcodedTo = "opus" to 192,
+        )
+
+        assertThrows(FileNotFoundException::class.java) { dataSource(relay, office).open(spec(songId = 1, position = 5000)) }
+        assertEquals(emptyList<String>(), upstream.opened)
+        // Loaded anew from the start of the file: the relay.
+        dataSource(relay, office).open(spec(songId = 1))
+        assertEquals(listOf("relay"), upstream.opened)
+    }
+
+    @Test
+    fun `another server's other address doesn't count as a move`() {
+        dataSource(home).open(spec(songId = 1))
+        upstream.opened.clear()
+
+        dataSource(office).open(spec(songId = 1, position = 5000))
+        assertEquals(listOf("home"), upstream.opened)
+    }
+
+    @Test
     fun `another source that plays comes first, an HTTP error or a recent search finds no new address`() {
         upstream.silent += "home"
         val server = MovingServer()
@@ -219,7 +246,9 @@ class SongDataSourceTest {
         val opened = mutableListOf<String>()
 
         override fun open(dataSpec: DataSpec): Long {
-            val name = dataSpec.uri.host?.takeIf { it.isNotEmpty() } ?: dataSpec.uri.lastPathSegment.orEmpty()
+            val name = dataSpec.uri.lastPathSegment?.takeIf { it.startsWith("home-") }
+                ?: dataSpec.uri.host?.takeIf { it.isNotEmpty() }
+                ?: dataSpec.uri.lastPathSegment.orEmpty()
             opened += name
             if (name in unreachable) throw IOException("$name unreachable")
             if (name in silent) {

@@ -15,6 +15,7 @@ import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
 import de.kleinabersmart.earloft.core.model.AppUris
 import de.kleinabersmart.earloft.core.model.ReplayGain
 import kotlinx.coroutines.runBlocking
+import java.io.FileNotFoundException
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
@@ -22,7 +23,8 @@ import java.util.concurrent.ConcurrentHashMap
  * Opens `earloft://song/<id>` at the best reachable source (concept 6.5/7.2). If opening fails at the
  * start of the file, the next source is tried. In the middle of the file (seek, retry
  * after an abort) it stays with the source that delivered the start – byte positions
- * of different files don't match.
+ * of different files don't match. If that server moved to an address that doesn't offer the file, the title is loaded anew
+ * ([LocationGoneException]).
  *
  * If every try failed and a server didn't answer at all, it may have another address (Plex away from home, concept 16):
  * [recoverAddress] looks for it once and the songs of that server are tried again at the new one.
@@ -84,7 +86,12 @@ internal class SongDataSource(
         // Even if the location is no longer among the candidates (e.g. the transcode after switching to Wi-Fi):
         // byte positions of another version don't match.
         val openedFrom = health.openedFrom(songId)
-        return listOf(candidates.firstOrNull { it.key == openedFrom?.key } ?: openedFrom ?: candidates.first())
+        candidates.firstOrNull { it.key == openedFrom?.key }?.let { return listOf(it) }
+        if (openedFrom != null && openedFrom.serverMovedAway(candidates)) {
+            Log.i(TAG, "Song $songId: ${openedFrom.key} is not offered at the server's new address, loading the title anew")
+            throw LocationGoneException(songId)
+        }
+        return listOf(openedFrom ?: candidates.first())
     }
 
     private fun open(songId: Long, candidate: ResolvedPlayback, dataSpec: DataSpec): Long {
@@ -164,6 +171,27 @@ internal fun IOException.isSilentServer(): Boolean = when (this) {
     is HttpDataSource.HttpDataSourceException -> true
     else -> false
 }
+
+/**
+ * Whether the server of this stream now answers at another address and offers it there no more (Plex: home address → relay, which
+ * passes only transcoded streams, concept 16): its other candidates point to another host. The location that delivered the start
+ * doesn't answer anymore, and the byte positions of another version don't match. Not for two versions on the same host (the transcode
+ * after switching to Wi-Fi): there the old one still answers.
+ */
+internal fun ResolvedPlayback.serverMovedAway(candidates: List<ResolvedPlayback>): Boolean {
+    val authority = (location as? PlaybackLocation.Remote)?.uri?.authority ?: return false
+    return candidates.any { other ->
+        other.sourceId == sourceId && (other.location as? PlaybackLocation.Remote)?.uri?.authority?.let { it != authority } == true
+    }
+}
+
+/**
+ * The title can't go on from the location that delivered its start ([serverMovedAway]). A [FileNotFoundException] so that ExoPlayer
+ * doesn't retry the dead address (each try waits for the timeout) but reports the error at once: `SourceErrorRecovery` loads the title
+ * anew from the current position – a version with a known length continues there, a transcode without one (Plex) from the start.
+ */
+internal class LocationGoneException(songId: Long) :
+    FileNotFoundException("Song $songId: the server moved and no longer offers the version that delivered the start")
 
 /** Identifier of a location – for streams the cache key (`sourceUid`), otherwise the URI. */
 internal val ResolvedPlayback.key: String
