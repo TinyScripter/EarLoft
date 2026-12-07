@@ -1,0 +1,7 @@
+New in this beta:
+• Dynamic playlists: set rules (genre, artist, year, favorites, last played, play count, date added), an order and a limit, and the list fills itself
+• Play, shuffle, download or save them as a fixed playlist; also in Android Auto and by voice
+• Smart shuffle: recently played songs come later, no artist repeats back to back
+• "Keep playing" works with shuffle too
+• Android Auto shows the next podcast episodes
+• Help and FAQ in the app

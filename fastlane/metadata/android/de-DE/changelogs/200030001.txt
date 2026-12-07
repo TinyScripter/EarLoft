@@ -1,0 +1,2 @@
+Neu in dieser Beta:
+• Intelligenter Zufall: zuletzt gespielte Titel kommen später, kein Interpret zweimal hintereinander

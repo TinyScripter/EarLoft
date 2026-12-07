@@ -1,0 +1,2 @@
+New in this beta:
+• Smart shuffle: recently played songs come later, no artist repeats back to back

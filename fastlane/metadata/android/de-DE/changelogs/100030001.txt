@@ -1,0 +1,7 @@
+Neu in dieser Beta:
+• Dynamische Playlists: Regeln (Genre, Interpret, Jahr, Favoriten, zuletzt gespielt, Wiedergaben, Hinzugefügt), Reihenfolge und Limit festlegen, die Liste füllt sich selbst
+• Abspielen, mischen, laden oder als feste Playlist speichern; auch in Android Auto und per Sprache
+• Intelligenter Zufall: Gehörtes kommt später, kein Interpret zweimal hintereinander
+• „Weiterspielen“ auch mit Zufall
+• Android Auto zeigt die nächsten Podcast-Folgen
+• Hilfe und FAQ in der App
