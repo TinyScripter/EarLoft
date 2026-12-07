@@ -482,7 +482,7 @@ class PlaybackService : MediaLibraryService() {
      * The app's episode queue for the session's queue ([UpcomingEpisodesPlayer]), only while an episode is loaded: the row combines all
      * episodes with all progress every 15 s during playback. Only a changed order or title changes the queue, progress doesn't.
      */
-    @OptIn(ExperimentalCoroutinesApi::class)
+    @kotlin.OptIn(ExperimentalCoroutinesApi::class)
     private fun bindUpcomingEpisodes(player: Player, queuedPlayer: UpcomingEpisodesPlayer) {
         mainScope.launch {
             currentItemMatches(player) { it.isSpoken && it.isEpisode }
