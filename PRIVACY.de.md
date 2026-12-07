@@ -69,12 +69,15 @@ Gerät (bzw. deiner Uhr) zum jeweiligen Dienst:
   oder synchronisierte Songtexte zu finden.
 * **OpenID-Anmeldung bei Audiobookshelf (optional):** Die Anmeldeseite des Identitätsanbieters deines Servers öffnet
   sich in deinem Browser. EarLoft erhält nur die Tokens von deinem Audiobookshelf-Server.
-* **Plex-Anmeldung (nur wenn du einen Plex-Server hinzufügst):** Während du dich anmeldest und einen deiner Server
+* **Plex-Anmeldung und -Adressen (nur mit einem Plex-Server):** Während du dich anmeldest und einen deiner Server
   wählst, spricht EarLoft mit plex.tv (`plex.tv/api/v2/pins`, `plex.tv/api/v2/user` und
   `clients.plex.tv/api/v2/resources`). plex.tv erhält dabei den Namen der App „EarLoft“, ihre Version, die Plattform
   „Android“, dein Gerätemodell als Gerätenamen und eine zufällige Client-ID je Server (`earloft-` und eine zufällige
   UUID), dazu wie bei jeder Anfrage deine IP-Adresse. Den Code bestätigst du auf der Plex-Seite in deinem Browser;
-  dein Plex-Passwort sieht EarLoft nie. Nach der Anmeldung kontaktiert EarLoft plex.tv nicht mehr. Dieselben Angaben
+  dein Plex-Passwort sieht EarLoft nie. Nach der Anmeldung kontaktiert EarLoft plex.tv nur, wenn dein Plex-Server
+  unter seiner gespeicherten Adresse nicht antwortet (etwa unterwegs, nach einem Netzwechsel oder einer neuen
+  öffentlichen IP-Adresse): Dann holt die App die aktuellen Adressen des Servers (`clients.plex.tv/api/v2/resources`)
+  mit denselben Angaben und deinem Plex-Token und nimmt die erste, die antwortet. Dieselben Angaben
   (Name, Version, Plattform, Gerätemodell und Client-ID) gehen mit jeder Anfrage an deinen eigenen Plex-Server.
   Erreicht EarLoft deinen Plex-Server nur über das Relay von Plex, laufen Musik und Cover über Server von Plex;
   Adressen auf `plex.direct` löst der DNS von Plex auf. plex.tv ist ein Dienst von Plex; dort gilt dessen eigene

@@ -52,7 +52,7 @@ class ServerAddressWatcher internal constructor(
 
     private suspend fun check(source: MusicDataSource) {
         try {
-            recovery.returnHome(source) ?: recovery.recover(source)
+            recovery.check(source)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

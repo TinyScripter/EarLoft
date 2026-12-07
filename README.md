@@ -168,7 +168,11 @@ library.
   Media Server 1.43). Tip: enable *Prefer local metadata* for the music library in Plex (*Edit library → Advanced*,
   then *Refresh All Metadata*),
   otherwise Plex replaces titles and years with its online data and the same album may show up twice when you also
-  have it on another server.
+  have it on another server. Away from home the app finds the server's current address by itself (after a change of
+  network, or when the stored address doesn't answer) and returns to the one at home when you are back. Without remote
+  access in Plex, that is Plex's relay: songs then play converted to Opus, and downloads wait until the server can be
+  reached directly again. If your router blocks `plex.direct` addresses (DNS rebind protection), the app offers the
+  plain local address and asks you before using an unencrypted connection.
 - **Audiobookshelf (audiobooks).** Add your [Audiobookshelf](https://www.audiobookshelf.org) server with an API key or sign
   in with OpenID, if your server offers it.
 - **Podcast feeds.** Any public RSS or Atom feed, and feeds protected by username and password.
@@ -238,7 +242,8 @@ The full privacy policy is in [PRIVACY.md](PRIVACY.md) (German: [PRIVACY.de.md](
 - The app contacts only the servers and podcast feeds you add (and the sites that host their episodes and images, and
   the feeds a podcast recommends when you open its info page). The only exceptions are the optional services you switch on yourself: the podcast directories and their popular
   podcasts (your search terms, country and language are sent), ARD Sounds, the artwork and lyrics lookups
-  described above, and the sync between devices.
+  described above, and the sync between devices. With a Plex server, plex.tv is contacted for the sign-in and, later,
+  only when the server doesn't answer at its stored address (to fetch its current addresses).
 - **Sync between devices** is off until you switch it on. With Google Drive, each device writes one file into a hidden
   folder of *your* Drive that only EarLoft can read (EarLoft can't see your other files); Google stores it under your
   account, not end-to-end encrypted, and it never contains passwords or tokens. A gpodder server receives your
@@ -364,6 +369,9 @@ phone and does not work without it.
   (with shuffle, random ones from the whole list). Songs you add push out the oldest played ones; more than 500 from
   the current song on are left out. Audiobooks and episodes are not limited.
 - Local podcast files have no description unless their tags contain one.
+- Plex: through Plex's relay (away from home without remote access) songs only play converted, downloads wait, and a
+  song that was playing from home when you left starts over. Plex's own mixes and loudness analysis need a Plex Pass;
+  EarLoft mixes by itself and reads the ReplayGain tags of your files instead.
 - ARD Sounds is used through an unofficial interface that may change or stop working. Uploading an audiobook from ARD Sounds
   to Audiobookshelf runs while the app is open and stops when you close it.
 - Lyrics from `.lrc` files next to your music and a folder view are not supported, because Android does not let apps

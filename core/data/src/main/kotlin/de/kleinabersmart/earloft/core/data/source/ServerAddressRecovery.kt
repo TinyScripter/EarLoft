@@ -24,6 +24,12 @@ interface ServerAddressRecovery {
      */
     suspend fun returnHome(source: MusicDataSource): MusicDataSource? = null
 
+    /**
+     * Without a failed request (after a network change, [ServerAddressWatcher]): back home, or a new address only if the stored one
+     * doesn't answer. `null` if the address stays.
+     */
+    suspend fun check(source: MusicDataSource): MusicDataSource? = returnHome(source) ?: recover(source)
+
     object None : ServerAddressRecovery {
         override suspend fun recover(source: MusicDataSource): MusicDataSource? = null
     }
@@ -68,6 +74,18 @@ class PlexAddresses @Inject constructor(
             registry.reload()
         }
         return movedFrom(server.sourceId, server.baseUrl)
+    }
+
+    /**
+     * Unlike [recover] (called after a request failed), the stored address is probed first and plex.tv only asked if it doesn't
+     * answer: a network change alone sends nothing to plex.tv (privacy policy).
+     */
+    override suspend fun check(source: MusicDataSource): MusicDataSource? {
+        returnHome(source)?.let { return it }
+        val server = (source as? PlexDataSource)?.server ?: return null
+        val timeoutMs = if (server.relay) PlexSignIn.RELAY_PROBE_TIMEOUT_MS else PlexSignIn.PROBE_TIMEOUT_MS
+        if (signIn.answersAs(server.baseUrl, server.machineId, timeoutMs)) return null
+        return recover(source)
     }
 
     override suspend fun returnHome(source: MusicDataSource): MusicDataSource? {

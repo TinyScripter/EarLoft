@@ -63,15 +63,18 @@ watch) to the respective service:
   lyrics.
 * **OpenID sign-in for Audiobookshelf (optional):** the sign-in page of your server's identity provider opens in your
   browser. EarLoft only receives the tokens from your Audiobookshelf server.
-* **Plex sign-in (only when you add a Plex server):** while you sign in and choose one of your servers, EarLoft talks
-  to plex.tv (`plex.tv/api/v2/pins`, `plex.tv/api/v2/user` and `clients.plex.tv/api/v2/resources`). plex.tv receives
-  the app's name "EarLoft", its version, the platform "Android", your device model as the device name and a random
-  client ID per server (`earloft-` and a random UUID), and, as with any request, your IP address. You confirm the
-  code on the Plex page in your browser; EarLoft never sees your Plex password. After the sign-in EarLoft doesn't
-  contact plex.tv again. The same details (name, version, platform, device model and client ID) go to your own Plex
-  server with every request. If EarLoft can reach your Plex server only through Plex's relay, music and covers pass
-  through Plex's servers; addresses ending in `plex.direct` are resolved by Plex's DNS. plex.tv is a service of Plex;
-  its own privacy policy applies.
+* **Plex sign-in and addresses (only with a Plex server):** while you sign in and choose one of your servers,
+  EarLoft talks to plex.tv (`plex.tv/api/v2/pins`, `plex.tv/api/v2/user` and `clients.plex.tv/api/v2/resources`).
+  plex.tv receives the app's name "EarLoft", its version, the platform "Android", your device model as the device name
+  and a random client ID per server (`earloft-` and a random UUID), and, as with any request, your IP address. You
+  confirm the code on the Plex page in your browser; EarLoft never sees your Plex password. After the sign-in EarLoft
+  contacts plex.tv only when your Plex server doesn't answer at its stored address (for example away from home, after a
+  change of network or a new public IP address): it then fetches the server's current addresses
+  (`clients.plex.tv/api/v2/resources`) with the same details and your Plex token and uses the first one that answers.
+  The same details (name, version, platform, device model and client ID) go to your own Plex server with every
+  request. If EarLoft can reach your Plex server only through Plex's relay, music and covers pass through Plex's
+  servers; addresses ending in `plex.direct` are resolved by Plex's DNS. plex.tv is a service of Plex; its own privacy
+  policy applies.
 * **Sync between devices (optional, off by default):** in **Settings → General → Sync between devices** you can
   keep several devices in step. Nothing is sent until you switch a way on there:
   * **Google Drive:** after you choose a Google account and allow access, each of your devices writes one file into a
