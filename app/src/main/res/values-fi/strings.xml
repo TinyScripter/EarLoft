@@ -364,6 +364,7 @@
     <string name="plex_no_servers">Tähän Plex-tiliin ei kuulu palvelinta.</string>
     <string name="plex_server_not_in_account">Tämä palvelin ei kuulu tähän Plex-tiliin.</string>
     <string name="plex_replaces_tags">Plex korvaa tagit verkkotiedoilla, joten kappaleita ei yhdistetä muihin lähteisiin. Plexissä: Edit library → Advanced → ota käyttöön ”Prefer local metadata” ja päivitä sitten metatiedot.</string>
+    <string name="plex_http_only">Tämä Plex-palvelin vastaa täällä vain salaamattomana osoitteessa %1$s. Usein reitittimen DNS rebind -suojaus estää salatun osoitteen: salli plex.direct siellä tai yhdistä kotiverkossa salaamattomana.</string>
     <string name="plex_server_shared">Jaettu sinulle</string>
     <string name="plex_manual">Anna sen sijaan osoite ja tunnus</string>
     <string name="plex_via_account">Kirjaudu sen sijaan Plexillä</string>

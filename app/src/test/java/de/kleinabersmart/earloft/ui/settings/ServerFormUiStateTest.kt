@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.settings
 
+import de.kleinabersmart.earloft.core.model.SourceType
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -48,5 +49,15 @@ class ServerFormUiStateTest {
     fun `nothing to ask about while loading or once saved`() {
         assertFalse(filled.copy(isLoading = true).isDirty)
         assertFalse(filled.copy(initialFields = ServerFormUiState().fields(), done = true).isDirty)
+    }
+
+    @Test
+    fun `a Plex server that answers only unencrypted needs the checkbox`() {
+        val chosen = ServerFormUiState(type = SourceType.PLEX, plex = PlexSignInUi(selected = "m1"))
+        assertTrue(chosen.canSubmit)
+
+        val unencrypted = chosen.copy(plexHttpUrl = "http://192.168.0.144:32400/")
+        assertFalse(unencrypted.canSubmit)
+        assertTrue(unencrypted.copy(allowHttp = true).canSubmit)
     }
 }

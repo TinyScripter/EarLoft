@@ -375,6 +375,7 @@
     <string name="plex_no_servers">This Plex account has no server.</string>
     <string name="plex_server_not_in_account">This server is not part of this Plex account.</string>
     <string name="plex_replaces_tags">Plex replaces the tags with online data, so songs don\'t merge with other sources. In Plex: Edit library → Advanced → turn on “Prefer local metadata”, then refresh the metadata.</string>
+    <string name="plex_http_only">This Plex server answers here only unencrypted, at %1$s. Often the router\'s DNS rebind protection blocks the encrypted address: allow plex.direct there, or connect unencrypted on your home network.</string>
     <string name="plex_server_shared">Shared with you</string>
     <string name="plex_manual">Enter address and token instead</string>
     <string name="plex_via_account">Sign in with Plex instead</string>

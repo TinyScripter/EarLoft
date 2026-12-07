@@ -364,6 +364,7 @@
     <string name="plex_no_servers">Denne Plex-konto har ingen server.</string>
     <string name="plex_server_not_in_account">Denne server hører ikke til denne Plex-konto.</string>
     <string name="plex_replaces_tags">Plex erstatter tags med onlinedata, så numre flettes ikke med andre kilder. I Plex: Edit library → Advanced → slå „Prefer local metadata“ til, og opdater derefter metadata.</string>
+    <string name="plex_http_only">Denne Plex-server svarer her kun ukrypteret, på %1$s. Ofte blokerer routerens DNS rebind-beskyttelse den krypterede adresse: tillad plex.direct dér, eller forbind ukrypteret på dit hjemmenetværk.</string>
     <string name="plex_server_shared">Delt med dig</string>
     <string name="plex_manual">Indtast adresse og token i stedet</string>
     <string name="plex_via_account">Log ind med Plex i stedet</string>

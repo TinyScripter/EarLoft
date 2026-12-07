@@ -71,22 +71,23 @@ class PlexSignIn @Inject constructor(
     }
 
     /**
-     * The first address at which [choice] answers as itself (`/identity` with its machine ID). Order: on the home network via
-     * `plex.direct` (valid certificate), the plain local address (plex.tv doesn't list it; routers with DNS rebind protection
-     * block `plex.direct` at home), from outside, the relay last (slow, limited without Plex Pass). `null` if none answers.
+     * The first address at which [choice] answers as itself (`/identity` with its machine ID), see [candidates]. Unencrypted
+     * (`http://`) ones only with [allowPlain]; the sign-in asks the user before using one. `null` if none answers.
      */
-    suspend fun reachableAddress(choice: PlexServerChoice): PlexAddress? =
-        candidates(choice.connections).firstOrNull {
+    suspend fun reachableAddress(choice: PlexServerChoice, allowPlain: Boolean = true): PlexAddress? =
+        candidates(choice.connections).filter { allowPlain || it.url.isHttps }.firstOrNull {
             answersAs(it.url, choice.machineId, if (it.relay) RELAY_PROBE_TIMEOUT_MS else PROBE_TIMEOUT_MS)
         }
 
     /**
      * For a set-up [server] whose address doesn't answer (away from home): the first of its current addresses at plex.tv that does,
      * asked with [accountToken] (for an own server its token, for a shared one the account's – the server's token isn't valid at
-     * plex.tv). Only an address plex.tv lists for the server is replaced; one typed in by hand (e.g. behind a reverse proxy) stays.
+     * plex.tv). Only an address from plex.tv is replaced: one it lists for the server, or one Plex issued ([isPlexIssued]) that it
+     * no longer lists (new public IP, other relay). One typed in by hand (e.g. behind a reverse proxy) stays. Unencrypted addresses
+     * only with [allowPlain] (the user agreed to one for this server).
      * `null` if the address answers, plex.tv doesn't know the server or no other address answers.
      */
-    suspend fun newAddress(server: PlexServer, accountToken: String = server.token): PlexAddress? {
+    suspend fun newAddress(server: PlexServer, accountToken: String = server.token, allowPlain: Boolean = true): PlexAddress? {
         if (answersAs(server.baseUrl, server.machineId)) return null
         val resource = try {
             api.servers(server.clientId, accountToken).firstOrNull { it.clientIdentifier == server.machineId }
@@ -96,9 +97,10 @@ class PlexSignIn @Inject constructor(
             Log.i(TAG, "Addresses of ${server.sourceId} not available at plex.tv: ${e.message}")
             null
         } ?: return null
-        if (candidates(resource.connections).none { it.url == server.baseUrl }) return null
+        val fromPlex = server.relay || isPlexIssued(server.baseUrl) || candidates(resource.connections).any { it.url == server.baseUrl }
+        if (!fromPlex) return null
         val choice = PlexServerChoice(resource.name, server.machineId, resource.owned, server.token, resource.connections)
-        return reachableAddress(choice)?.takeIf { it.url != server.baseUrl }
+        return reachableAddress(choice, allowPlain)?.takeIf { it.url != server.baseUrl }
     }
 
     /** Whether the server [machineId] answers at [baseUrl] (`/identity`, without a token). */
@@ -119,6 +121,15 @@ class PlexSignIn @Inject constructor(
         /** The relay first sets up its way to the server: its first answer took more than 5 s at times (measured 2026-12-07). */
         const val RELAY_PROBE_TIMEOUT_MS = 15_000L
 
+        /** `…plex.direct`: a name with the server's IP that plex.tv hands out (with a certificate); it goes stale when that IP changes. */
+        fun isPlexIssued(url: HttpUrl): Boolean = url.host.endsWith(".plex.direct")
+
+        /**
+         * Addresses to try, in this order: on the home network via `plex.direct` (valid certificate); from outside (also encrypted,
+         * and at home too if the router passes its own public address back in); the plain local address (unencrypted, plex.tv
+         * doesn't list it, but routers with DNS rebind protection block `plex.direct` at home); the relay last (slow, limited
+         * without Plex Pass, only transcoded streams).
+         */
         fun candidates(connections: List<PlexConnection>): List<PlexAddress> {
             val local = connections.filter { it.local && !it.relay }
             val plainLocal = local.filter { !it.ipv6 && it.address.isNotBlank() && it.port > 0 }
@@ -126,7 +137,7 @@ class PlexSignIn @Inject constructor(
                 .map { PlexAddress(it) }
             val remote = connections.filter { !it.local && !it.relay }
             val relay = connections.filter { it.relay }
-            return (local.addresses() + plainLocal + remote.addresses() + relay.addresses(relay = true)).distinctBy { it.url }
+            return (local.addresses() + remote.addresses() + plainLocal + relay.addresses(relay = true)).distinctBy { it.url }
         }
 
         private fun List<PlexConnection>.addresses(relay: Boolean = false): List<PlexAddress> =

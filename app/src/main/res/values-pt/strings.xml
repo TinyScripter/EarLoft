@@ -384,6 +384,7 @@
     <string name="plex_no_servers">Esta conta Plex não tem nenhum servidor.</string>
     <string name="plex_server_not_in_account">Este servidor não pertence a esta conta do Plex.</string>
     <string name="plex_replaces_tags">O Plex substitui as tags por dados online, então as músicas não são unidas com outras fontes. No Plex: Edit library → Advanced → ative “Prefer local metadata” e depois atualize os metadados.</string>
+    <string name="plex_http_only">Este servidor Plex só responde aqui sem criptografia, em %1$s. Muitas vezes a proteção contra DNS rebind do roteador bloqueia o endereço criptografado: permita plex.direct no roteador ou conecte sem criptografia na sua rede doméstica.</string>
     <string name="plex_server_shared">Compartilhado com você</string>
     <string name="plex_manual">Digitar endereço e token</string>
     <string name="plex_via_account">Entrar com Plex</string>

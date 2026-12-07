@@ -404,6 +404,7 @@
     <string name="plex_no_servers">To konto Plex nie ma żadnego serwera.</string>
     <string name="plex_server_not_in_account">Ten serwer nie należy do tego konta Plex.</string>
     <string name="plex_replaces_tags">Plex zastępuje tagi danymi z internetu, dlatego utwory nie łączą się z innymi źródłami. W Plex: Edit library → Advanced → włącz „Prefer local metadata”, a potem odśwież metadane.</string>
+    <string name="plex_http_only">Ten serwer Plex odpowiada tu tylko bez szyfrowania, pod adresem %1$s. Często ochrona routera przed DNS rebind blokuje szyfrowany adres: zezwól tam na plex.direct albo połącz się bez szyfrowania w sieci domowej.</string>
     <string name="plex_server_shared">Udostępniony Tobie</string>
     <string name="plex_manual">Zamiast tego wpisz adres i token</string>
     <string name="plex_via_account">Zamiast tego zaloguj się przez Plex</string>

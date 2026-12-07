@@ -384,6 +384,7 @@
     <string name="plex_no_servers">Ce compte Plex n\'a aucun serveur.</string>
     <string name="plex_server_not_in_account">Ce serveur n\'appartient pas à ce compte Plex.</string>
     <string name="plex_replaces_tags">Plex remplace les tags par des données en ligne, les titres ne sont donc pas fusionnés avec d\'autres sources. Dans Plex : Edit library → Advanced → activez « Prefer local metadata », puis actualisez les métadonnées.</string>
+    <string name="plex_http_only">Ce serveur Plex ne répond ici qu\'en clair, à l\'adresse %1$s. Souvent, la protection DNS rebind du routeur bloque l\'adresse chiffrée : autorisez plex.direct dans le routeur ou connectez-vous en clair sur votre réseau domestique.</string>
     <string name="plex_server_shared">Partagé avec vous</string>
     <string name="plex_manual">Saisir plutôt l\'adresse et le jeton</string>
     <string name="plex_via_account">Se connecter plutôt avec Plex</string>

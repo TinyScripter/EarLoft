@@ -366,6 +366,7 @@
     <string name="plex_no_servers">Zu diesem Plex-Konto gehört kein Server.</string>
     <string name="plex_server_not_in_account">Dieser Server gehört nicht zu diesem Plex-Konto.</string>
     <string name="plex_replaces_tags">Plex ersetzt die Tags durch Online-Daten, daher werden Titel nicht mit anderen Quellen zusammengeführt. In Plex: Bibliothek bearbeiten → Erweitert → „Lokale Metadaten bevorzugen“ einschalten, dann die Metadaten aktualisieren.</string>
+    <string name="plex_http_only">Dieser Plex-Server antwortet hier nur unverschlüsselt, unter %1$s. Oft blockiert der DNS-Rebind-Schutz des Routers die verschlüsselte Adresse: plex.direct dort erlauben oder im Heimnetz unverschlüsselt verbinden.</string>
     <string name="plex_server_shared">Für dich freigegeben</string>
     <string name="plex_manual">Stattdessen Adresse und Token eingeben</string>
     <string name="plex_via_account">Stattdessen mit Plex anmelden</string>

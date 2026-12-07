@@ -54,8 +54,10 @@ class PlexAddresses @Inject constructor(
             // Another sync (or the user) may have changed it meanwhile: then that one is tried.
             if (sourceDao.get(server.sourceId)?.baseUrl != server.baseUrl.toString()) return@withLock null
             val accountToken = secretStore.get(DataSourceRegistry.plexAccountKey(server.sourceId)) ?: server.token
-            signIn.newAddress(server, accountToken)?.also {
-                val homeKey = DataSourceRegistry.plexHomeKey(server.sourceId)
+            val homeKey = DataSourceRegistry.plexHomeKey(server.sourceId)
+            // Unencrypted only if the user agreed to it for this server (its address, or the one at home, is `http://`).
+            val allowPlain = !server.baseUrl.isHttps || secretStore.get(homeKey)?.toHttpUrlOrNull()?.isHttps == false
+            signIn.newAddress(server, accountToken, allowPlain)?.also {
                 // Moving on (e.g. from outside to the relay) keeps the first address; the relay itself is never worth returning to.
                 if (!server.relay && secretStore.get(homeKey) == null) secretStore.put(homeKey, server.baseUrl.toString())
                 sourceDao.setAddress(server.sourceId, it.url.toString(), PlexCapabilities.of(server.machineId, it.relay))

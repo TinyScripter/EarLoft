@@ -364,6 +364,7 @@
     <string name="plex_no_servers">Bij dit Plex-account hoort geen server.</string>
     <string name="plex_server_not_in_account">Deze server hoort niet bij dit Plex-account.</string>
     <string name="plex_replaces_tags">Plex vervangt de tags door onlinegegevens, daardoor worden nummers niet samengevoegd met andere bronnen. In Plex: Edit library → Advanced → zet „Prefer local metadata” aan en vernieuw daarna de metadata.</string>
+    <string name="plex_http_only">Deze Plex-server antwoordt hier alleen onversleuteld, op %1$s. Vaak blokkeert de DNS-rebind-bescherming van de router het versleutelde adres: sta plex.direct daar toe, of maak in je thuisnetwerk een onversleutelde verbinding.</string>
     <string name="plex_server_shared">Met je gedeeld</string>
     <string name="plex_manual">In plaats daarvan adres en token invoeren</string>
     <string name="plex_via_account">In plaats daarvan inloggen met Plex</string>

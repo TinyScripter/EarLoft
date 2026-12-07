@@ -175,15 +175,29 @@ class PlaybackSourceResolverTest {
     @Test
     fun `via the relay only converted streams, also on Wi-Fi and for small files`() = runTest {
         db.sourceDao().upsert(SourceEntity("relay", SourceType.PLEX, "relay"))
-        val songId = song("relay" to "1", "nd" to "2", bitRate = mapOf("relay" to 135_000))
+        val songId = song("relay" to "1", bitRate = mapOf("relay" to 135_000))
 
-        assertEquals(
-            listOf(Sources.transcoded("relay", "1", "opus", 192), Sources.stream("nd", "2")),
-            resolver.candidates(songId).map { it.location },
-        )
+        assertEquals(listOf(Sources.transcoded("relay", "1", "opus", 192)), resolver.candidates(songId).map { it.location })
         // Over mobile data the chosen quality.
         transcodeTo = "opus" to 96
-        assertEquals(listOf("opus" to 96), resolver.candidates(songId).filter { it.sourceId == "relay" }.map { it.transcodedTo })
+        assertEquals(listOf("opus" to 96), resolver.candidates(songId).map { it.transcodedTo })
+    }
+
+    @Test
+    fun `another server's original beats the relay stream, even of a preferred server with the better file`() = runTest {
+        db.sourceDao().upsert(SourceEntity("relay", SourceType.PLEX, "relay", priority = 1))
+        val songId = song("relay" to "1", "nd" to "2", bitRate = mapOf("relay" to 320_000, "nd" to 128_000))
+
+        assertEquals(
+            listOf(Sources.stream("nd", "2"), Sources.transcoded("relay", "1", "opus", 192)),
+            resolver.candidates(songId).map { it.location },
+        )
+        // With a mobile quality the converted streams come first, the relay's after the other server's.
+        transcodeTo = "opus" to 96
+        assertEquals(
+            listOf(Sources.transcoded("nd", "2", "opus", 96), Sources.transcoded("relay", "1", "opus", 96), Sources.stream("nd", "2")),
+            resolver.candidates(songId).map { it.location },
+        )
     }
 
     private suspend fun song(

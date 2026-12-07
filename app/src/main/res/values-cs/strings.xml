@@ -404,6 +404,7 @@
     <string name="plex_no_servers">K tomuto účtu Plex nepatří žádný server.</string>
     <string name="plex_server_not_in_account">Tento server nepatří k tomuto účtu Plex.</string>
     <string name="plex_replaces_tags">Plex nahrazuje tagy online daty, proto se skladby nespojí s jinými zdroji. V Plexu: Edit library → Advanced → zapněte „Prefer local metadata“ a pak aktualizujte metadata.</string>
+    <string name="plex_http_only">Tento server Plex tu odpovídá jen nešifrovaně, na adrese %1$s. Šifrovanou adresu často blokuje ochrana routeru proti DNS rebind: povolte tam plex.direct, nebo se v domácí síti připojte nešifrovaně.</string>
     <string name="plex_server_shared">Sdíleno s vámi</string>
     <string name="plex_manual">Místo toho zadat adresu a token</string>
     <string name="plex_via_account">Místo toho se přihlásit přes Plex</string>

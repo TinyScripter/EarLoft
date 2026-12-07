@@ -1,6 +1,5 @@
 package de.kleinabersmart.earloft.core.network.plex
 
-import de.kleinabersmart.earloft.core.network.acceptsCredentialsOf
 import de.kleinabersmart.earloft.core.network.bestFor
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinServer
 import okhttp3.HttpUrl
@@ -26,9 +25,14 @@ data class PlexServer(
 
     fun endpoint(path: String): HttpUrl.Builder = baseUrl.newBuilder().addPathSegments(path.trimStart('/'))
 
-    /** Like [JellyfinServer.owns]: everything below the base URL, also after a redirect from HTTP to HTTPS on the same host. */
+    /**
+     * Everything below the base URL on the same host *and port*, also via HTTPS when the base is HTTP (never the reverse). Stricter
+     * than the other servers' `acceptsCredentialsOf`: Plex serves HTTP and HTTPS on one port, so another port of the host is
+     * another service (e.g. Navidrome at `https://nas/` next to Plex at `http://nas:32400/`), which must not get the token.
+     */
     fun owns(url: HttpUrl): Boolean =
-        url.acceptsCredentialsOf(baseUrl) && url.encodedPath.startsWith(baseUrl.encodedPath)
+        url.host == baseUrl.host && url.port == baseUrl.port && (url.isHttps || !baseUrl.isHttps) &&
+            url.encodedPath.startsWith(baseUrl.encodedPath)
 
     companion object {
         /** A separate client per server and installation, like the Jellyfin device. */

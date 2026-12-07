@@ -99,7 +99,7 @@ class LibrarySyncer @Inject constructor(
         if (source !is RemoteQuickSync) return false
         if (!recovered) addressRecovery.returnHome(source)?.let { return quickSync(it, recovered = false) }
         if (!mutex.tryLock()) return false
-        var moved: MusicDataSource? = null
+        val unreachable: Boolean
         try {
             val entity = sourceDao.get(source.sourceId)
             if (entity == null || entity.lastFullSyncAt == 0L) return false
@@ -125,13 +125,15 @@ class LibrarySyncer @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Intermediate sync of ${source.sourceId} failed", e)
-                if (e is IOException && !recovered) moved = addressRecovery.recover(source)
-                if (moved == null) return false
+                unreachable = e is IOException
             }
         } finally {
             mutex.unlock()
         }
-        // Outside the lock, which isn't reentrant.
+        // Outside the lock: looking for a new address can take half a minute, other sources' syncs must not wait for it (and
+        // the lock isn't reentrant).
+        if (!unreachable || recovered) return false
+        val moved = addressRecovery.recover(source) ?: return false
         return quickSync(moved, recovered = true)
     }
 

@@ -66,6 +66,11 @@ data class ServerFormUiState(
     val plexManual: Boolean = false,
     /** Plex: the sign-in via plex.tv; `null` until started. */
     val plex: PlexSignInUi? = null,
+    /**
+     * Plex, signing in via plex.tv: the chosen server answers only unencrypted, at this address. Like [onlyHttp], the form shows it
+     * with the checkbox; only after ticking it does the app connect.
+     */
+    val plexHttpUrl: String? = null,
 ) {
     val isHttp: Boolean get() = url.trim().startsWith("http://", ignoreCase = true)
 
@@ -81,7 +86,7 @@ data class ServerFormUiState(
 
     val canSubmit: Boolean
         get() = !isBusy && !isLoading && when {
-            signsInViaPlex -> plex?.selected != null
+            signsInViaPlex -> plex?.selected != null && (plexHttpUrl == null || allowHttp)
             // Plex has no user name to type; the token goes in the password field.
             type == SourceType.PLEX -> url.isNotBlank() && (password.isNotBlank() || keepsStoredPassword) && (!isHttp || allowHttp)
             else -> url.isNotBlank() && username.isNotBlank() &&
@@ -179,8 +184,9 @@ class ServerFormViewModel @AssistedInject constructor(
     }
 
     fun onTypeChange(value: SourceType) = _state.update { if (it.isEditing) it else it.copy(type = value, result = null) }
-    fun onPlexManualChange(value: Boolean) = _state.update { it.copy(plexManual = value, result = null) }
-    fun onPlexServerSelect(machineId: String) = _state.update { it.copy(plex = it.plex?.copy(selected = machineId), result = null) }
+    fun onPlexManualChange(value: Boolean) = _state.update { it.copy(plexManual = value, result = null, plexHttpUrl = null) }
+    fun onPlexServerSelect(machineId: String) =
+        _state.update { it.copy(plex = it.plex?.copy(selected = machineId), result = null, plexHttpUrl = null) }
 
     /**
      * Requests a code from plex.tv and waits for the confirmation (every 2 s, as long as the form is open). Then lists the
@@ -189,7 +195,7 @@ class ServerFormViewModel @AssistedInject constructor(
     fun startPlexSignIn() {
         plexJob?.cancel()
         plexAccountToken = null
-        _state.update { it.copy(plex = PlexSignInUi(), result = null, isBusy = true) }
+        _state.update { it.copy(plex = PlexSignInUi(), result = null, isBusy = true, plexHttpUrl = null) }
         plexJob = viewModelScope.launch {
             try {
                 val pin = plexSignIn.start(plexClientId)
@@ -248,10 +254,12 @@ class ServerFormViewModel @AssistedInject constructor(
             val plexChoice = s.plex?.selectedServer
             val accountToken = plexAccountToken
             val result = if (s.signsInViaPlex && plexChoice != null && accountToken != null) {
+                // Only the unencrypted address the form showed was agreed to, not the checkbox of the typed-in address.
+                val allowHttp = s.plexHttpUrl != null && s.allowHttp
                 if (sourceId == null) {
-                    serverRepository.addPlexServer(s.name, plexChoice, plexClientId, accountToken)
+                    serverRepository.addPlexServer(s.name, plexChoice, plexClientId, accountToken, allowHttp)
                 } else {
-                    serverRepository.signInPlexServerAgain(sourceId, s.name, plexChoice, plexClientId, accountToken)
+                    serverRepository.signInPlexServerAgain(sourceId, s.name, plexChoice, plexClientId, accountToken, allowHttp)
                 }
             } else if (sourceId == null) {
                 // Trimmed: a keyboard often appends a space, the server then reports a wrong password (review G62).
@@ -300,6 +308,10 @@ class ServerFormViewModel @AssistedInject constructor(
                 _state.update {
                     it.copy(isBusy = false, result = null, url = "http://${current.url.trim()}", allowHttp = false, onlyHttp = true)
                 }
+                return@launch
+            }
+            if (result is ConnectionResult.PlexOnlyUnencrypted) {
+                _state.update { it.copy(isBusy = false, result = null, plexHttpUrl = result.url, allowHttp = false) }
                 return@launch
             }
             _state.update { it.copy(isBusy = false, result = result) }

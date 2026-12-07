@@ -65,6 +65,9 @@ sealed interface ConnectionResult {
 
     /** A server of this type with this address and user name exists already ([sourceId]); nothing was created (review H23). */
     data class AlreadySetUp(val sourceId: String) : ConnectionResult
+
+    /** Plex sign-in: the server answers only unencrypted, at [url]; nothing was created until the user agrees. */
+    data class PlexOnlyUnencrypted(val url: String) : ConnectionResult
 }
 
 /**
@@ -365,9 +368,16 @@ class ServerRepository @Inject constructor(
 
     /**
      * Sets up [choice] from the sign-in via plex.tv ([PlexSignIn]) at the first address that answers. [clientId] is the identifier
-     * the sign-in ran under; it stays with the server. [accountToken] only serves to read the user name.
+     * the sign-in ran under; it stays with the server. [accountToken] only serves to read the user name. An unencrypted address
+     * only with [allowHttp], otherwise [ConnectionResult.PlexOnlyUnencrypted] asks the user first.
      */
-    suspend fun addPlexServer(name: String, choice: PlexServerChoice, clientId: String, accountToken: String): ConnectionResult {
+    suspend fun addPlexServer(
+        name: String,
+        choice: PlexServerChoice,
+        clientId: String,
+        accountToken: String,
+        allowHttp: Boolean = false,
+    ): ConnectionResult {
         val username = plexUsername(clientId, accountToken)
         existingPlexServer(choice.machineId, username)?.let { return ConnectionResult.AlreadySetUp(it) }
         val address = try {
@@ -375,6 +385,7 @@ class ServerRepository @Inject constructor(
         } catch (e: IOException) {
             return connectionFailure(e)
         } ?: return ConnectionResult.Unreachable(null)
+        if (!address.url.isHttps && !allowHttp) return ConnectionResult.PlexOnlyUnencrypted(address.url.toString())
         val sourceId = UUID.randomUUID().toString()
         val result = checkPlex(PlexServer(sourceId, address.url, choice.token, choice.machineId, clientId))
         if (result !is ConnectionResult.Success) return result
@@ -386,7 +397,8 @@ class ServerRepository @Inject constructor(
     /**
      * A new sign-in via plex.tv for an existing server (e.g. after a restore, which brings no token): its token, the user name and
      * [clientId] (the identifier the sign-in ran under) replace the stored ones. The address stays if it still answers as this
-     * server and isn't the relay, otherwise the first one that does. `sourceId` stays, so songs, favorites and playlists are kept.
+     * server and isn't the relay (an unencrypted one was agreed to when it was set up), otherwise the first one that does; an
+     * unencrypted new one only with [allowHttp]. `sourceId` stays, so songs, favorites and playlists are kept.
      */
     suspend fun signInPlexServerAgain(
         sourceId: String,
@@ -394,13 +406,16 @@ class ServerRepository @Inject constructor(
         choice: PlexServerChoice,
         clientId: String,
         accountToken: String,
+        allowHttp: Boolean = false,
     ): ConnectionResult {
         val existing = sourceDao.get(sourceId)?.takeIf { it.type == SourceType.PLEX } ?: return ConnectionResult.InvalidUrl
-        val address = existing.baseUrl?.toHttpUrlOrNull()
+        val stored = existing.baseUrl?.toHttpUrlOrNull()
             ?.takeIf { !PlexCapabilities.relay(existing.serverCapabilities) && plexSignIn.answersAs(it, choice.machineId) }
             ?.let { PlexAddress(it) }
+        val address = stored
             ?: plexSignIn.reachableAddress(choice)
             ?: return ConnectionResult.Unreachable(null)
+        if (stored == null && !address.url.isHttps && !allowHttp) return ConnectionResult.PlexOnlyUnencrypted(address.url.toString())
         val result = checkPlex(PlexServer(sourceId, address.url, choice.token, choice.machineId, clientId))
         if (result !is ConnectionResult.Success) return result
         val username = plexUsername(clientId, accountToken) ?: existing.username

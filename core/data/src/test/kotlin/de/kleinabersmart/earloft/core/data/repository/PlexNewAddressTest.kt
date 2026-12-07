@@ -8,6 +8,7 @@ import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
+import okhttp3.Dns
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -19,6 +20,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.net.InetAddress
 import java.net.ServerSocket
 
 /** Choosing another address of a set-up Plex server when its own doesn't answer (away from home, concept 16). */
@@ -57,6 +59,8 @@ class PlexNewAddressTest {
         }
         // plex.tv is the mock server too.
         val client = OkHttpClient.Builder()
+            // `…plex.direct` names point here, like the real ones point to the IP they contain.
+            .dns { host -> if (host.endsWith(".plex.direct")) listOf(InetAddress.getLoopbackAddress()) else Dns.SYSTEM.lookup(host) }
             .addInterceptor { chain ->
                 val request = chain.request()
                 if (request.url.host != "clients.plex.tv") return@addInterceptor chain.proceed(request)
@@ -114,6 +118,24 @@ class PlexNewAddressTest {
         connections = connection(mockServer.url("/"), local = false)
 
         assertNull(signIn.newAddress(server(deadAddress)))
+    }
+
+    @Test
+    fun `a plex_direct address plex_tv no longer lists is replaced too (new public IP away from home)`() = runTest {
+        val outside = mockServer.url("/")
+        connections = connection(outside, local = false)
+        val stale = deadAddress.newBuilder().host("1-2-3-4.abc.plex.direct").build()
+
+        assertEquals(PlexAddress(outside), signIn.newAddress(server(stale)))
+    }
+
+    @Test
+    fun `an unencrypted address only with the user's consent`() = runTest {
+        val outside = mockServer.url("/")
+        connections = listOf(connection(deadAddress, local = true), connection(outside, local = false)).joinToString(",")
+
+        assertNull(signIn.newAddress(server(deadAddress), allowPlain = false))
+        assertEquals(PlexAddress(outside), signIn.newAddress(server(deadAddress), allowPlain = true))
     }
 
     @Test

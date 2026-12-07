@@ -6,10 +6,12 @@ import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -92,6 +94,31 @@ class PlexApiTest {
         registry.replaceAll(emptyList())
         client.newCall(Request.Builder().url(api.streamUrl(server, "11")).build()).execute().close()
         assertNull(recorded.last().headers["X-Plex-Token"])
+    }
+
+    @Test
+    fun `another service on the same host gets no token, nor does a request signed in otherwise`() {
+        MockWebServer().use { other ->
+            other.enqueue(MockResponse.Builder().build())
+            other.start()
+            // Same host as Plex (localhost), another port: e.g. Navidrome next to Plex.
+            client.newCall(Request.Builder().url(other.url("/plex/rest/stream")).build()).execute().close()
+            assertNull(other.takeRequest().headers["X-Plex-Token"])
+        }
+        val signedIn = Request.Builder().url(api.streamUrl(server, "11")).header("Authorization", "Bearer abs").build()
+        client.newCall(signedIn).execute().close()
+        assertNull(recorded.last().headers["X-Plex-Token"])
+    }
+
+    @Test
+    fun `the token stays on the server's host and port, HTTPS on the same port included`() {
+        val plex = server.copy(baseUrl = "http://nas:32400/".toHttpUrl())
+        assertTrue(plex.owns("http://nas:32400/library/parts/1/file.flac".toHttpUrl()))
+        assertTrue(plex.owns("https://nas:32400/identity".toHttpUrl()))
+        assertFalse(plex.owns("https://nas/rest/stream".toHttpUrl()))
+        assertFalse(plex.owns("http://nas:4533/rest/stream".toHttpUrl()))
+        // Never from HTTPS down to HTTP.
+        assertFalse(server.copy(baseUrl = "https://nas:32400/".toHttpUrl()).owns("http://nas:32400/identity".toHttpUrl()))
     }
 
     @Test

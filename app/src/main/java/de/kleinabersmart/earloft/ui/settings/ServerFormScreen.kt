@@ -205,8 +205,7 @@ private fun ServerFormContent(
                 keyboardActions = KeyboardActions(onDone = { if (state.canSubmit) onSave() }),
                 modifier = Modifier.fillMaxWidth(),
             )
-            // The sign-in via plex.tv chooses the address itself.
-            if (!state.signsInViaPlex) HttpConfirmation(state, onAllowHttpChange)
+            HttpConfirmation(state, onAllowHttpChange)
             // Like the checkbox above: the whole row toggles.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -314,9 +313,14 @@ private fun requiredText(type: SourceType): Int = when {
 /** Below the text fields instead of below the address: the hint already appears while typing "http://" and would otherwise push the following fields away. */
 @Composable
 private fun HttpConfirmation(state: ServerFormUiState, onAllowHttpChange: (Boolean) -> Unit) {
-    if (!state.isHttp) return
-    if (state.onlyHttp) {
-        Text(stringResource(R.string.add_server_http_only), style = MaterialTheme.typography.bodyMedium)
+    when {
+        // The sign-in via plex.tv chooses the address itself; it only asks for an unencrypted one.
+        state.signsInViaPlex -> {
+            val url = state.plexHttpUrl ?: return
+            Text(stringResource(R.string.plex_http_only, url), style = MaterialTheme.typography.bodyMedium)
+        }
+        !state.isHttp -> return
+        state.onlyHttp -> Text(stringResource(R.string.add_server_http_only), style = MaterialTheme.typography.bodyMedium)
     }
     Text(
         stringResource(R.string.add_server_http_warning),
@@ -467,6 +471,8 @@ private fun ResultText(result: ConnectionResult, type: SourceType, address: Stri
             stringResource(R.string.add_server_server_error, result.code, result.message.orEmpty()) to true
         // Only for the moment until the existing server's form opens.
         is ConnectionResult.AlreadySetUp -> stringResource(R.string.add_server_already_set_up) to false
+        // Shown with the HTTP checkbox instead (the view model doesn't keep it as a result).
+        is ConnectionResult.PlexOnlyUnencrypted -> return
     }
     Text(
         text,

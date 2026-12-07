@@ -3,6 +3,8 @@ package de.kleinabersmart.earloft.core.data.sync
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.data.repository.FavoritesRepository
+import de.kleinabersmart.earloft.core.data.source.ServerAddressRecovery
+import de.kleinabersmart.earloft.core.datasource.MusicDataSource
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.datasource.RawArtist
 import de.kleinabersmart.earloft.core.datasource.RawTrack
@@ -201,6 +203,32 @@ class QuickSyncTest {
 
         assertEquals(listOf("First"), titles())
         assertTrue(syncer.failures.value.isEmpty())
+    }
+
+    @Test
+    fun `looking for a new address doesn't hold up the syncs of other servers`() = runTest {
+        val other = FakeServer("other", listOf(track("o", "Other")))
+        val moved = FakeServer("nd", listOf(track("a", "First")))
+        var otherRan = false
+        lateinit var recovering: LibrarySyncer
+        recovering = db.librarySyncer(
+            addressRecovery = object : ServerAddressRecovery {
+                override suspend fun recover(source: MusicDataSource): MusicDataSource? {
+                    // Skipped if a sync holds the lock.
+                    otherRan = recovering.quickSync(other)
+                    return moved.takeIf { source === nd }
+                }
+            },
+        )
+        recovering.syncAdding(db, nd)
+        recovering.syncAdding(db, other)
+        nd.failure = java.io.IOException("offline")
+        moved.newTracks = listOf(track("b", "Second"))
+
+        assertTrue(recovering.quickSync(nd))
+
+        assertTrue(otherRan)
+        assertEquals(listOf("First", "Other", "Second"), titles())
     }
 
     private fun guardPrefs() = ApplicationProvider.getApplicationContext<android.content.Context>()

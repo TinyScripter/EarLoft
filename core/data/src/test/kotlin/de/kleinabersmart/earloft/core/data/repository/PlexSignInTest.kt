@@ -23,8 +23,8 @@ class PlexSignInTest {
             listOf(
                 "https://192-168-0-144.abc.plex.direct:32400",
                 "https://fd00-1.abc.plex.direct:32400",
-                "http://192.168.0.144:32400",
                 "https://84-1-2-3.abc.plex.direct:32400",
+                "http://192.168.0.144:32400",
                 "https://139-162-175-123.abc.plex.direct:8443 relay",
             ),
             hosts,

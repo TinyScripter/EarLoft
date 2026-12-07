@@ -364,6 +364,7 @@
     <string name="plex_no_servers">Det här Plex-kontot har ingen server.</string>
     <string name="plex_server_not_in_account">Den här servern hör inte till det här Plex-kontot.</string>
     <string name="plex_replaces_tags">Plex ersätter taggarna med onlinedata, så låtar slås inte ihop med andra källor. I Plex: Edit library → Advanced → slå på ”Prefer local metadata” och uppdatera sedan metadata.</string>
+    <string name="plex_http_only">Den här Plex-servern svarar här bara okrypterat, på %1$s. Ofta blockerar routerns DNS rebind-skydd den krypterade adressen: tillåt plex.direct där, eller anslut okrypterat i ditt hemnätverk.</string>
     <string name="plex_server_shared">Delad med dig</string>
     <string name="plex_manual">Ange adress och token i stället</string>
     <string name="plex_via_account">Logga in med Plex i stället</string>

@@ -46,21 +46,30 @@ class PlaybackSourceResolver @Inject constructor(
         }
         if (policy.allowStreaming) {
             val transcodeTo = if (remote.isEmpty()) null else mobileStreaming.transcodeTo()
-            // A source that only passes transcoded streams (Plex via its relay) gets them even without a mobile quality and
-            // offers no original.
-            remote.forEach { row ->
-                val only = registry[row.sourceId]?.let { it as? RemoteTranscoding }?.takeIf { it.onlyTranscoded }
-                if (only != null) {
-                    val target = transcodeTo ?: ONLY_TRANSCODED_TARGET
-                    result += ResolvedPlayback(only.transcodedPlayback(row.remoteId, target.first, target.second), replayGain(row.uid), row.sourceId, target)
-                } else if (transcodeTo != null) {
-                    transcoded(row, transcodeTo)?.let(result::add)
-                }
+            // A source that only passes transcoded streams (Plex via its relay) offers no original; its stream comes after the other
+            // servers' streams of the same kind (with a mobile quality after their transcoded ones, without after their originals):
+            // through the slow, limited relay it is the worse way to the same song, whatever the sources' order.
+            val relayStreams = mutableListOf<ResolvedPlayback>()
+            val direct = remote.filter { row ->
+                val only = onlyTranscoded(row.sourceId) ?: return@filter true
+                relayStreams += onlyTranscodedPlayback(only, row, transcodeTo ?: ONLY_TRANSCODED_TARGET)
+                false
             }
-            remote.filterNot { (registry[it.sourceId] as? RemoteTranscoding)?.onlyTranscoded == true }.mapNotNullTo(result) { resolveSource(it) }
+            if (transcodeTo != null) {
+                direct.mapNotNullTo(result) { transcoded(it, transcodeTo) }
+                result += relayStreams
+            }
+            direct.mapNotNullTo(result) { resolveSource(it) }
+            if (transcodeTo == null) result += relayStreams
         }
         return result
     }
+
+    private suspend fun onlyTranscoded(sourceId: String): RemoteTranscoding? =
+        (registry[sourceId] as? RemoteTranscoding)?.takeIf { it.onlyTranscoded }
+
+    private suspend fun onlyTranscodedPlayback(source: RemoteTranscoding, row: PlayableSourceRow, target: Pair<String, Int>) =
+        ResolvedPlayback(source.transcodedPlayback(row.remoteId, target.first, target.second), replayGain(row.uid), row.sourceId, target)
 
     /**
      * Only if the server can transcode and it noticeably saves: the source has more than [MIN_SAVING] times the target bitrate
