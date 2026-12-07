@@ -130,7 +130,7 @@ class LibrarySyncer @Inject constructor(
         } finally {
             mutex.unlock()
         }
-        // Outside the lock: looking for a new address can take half a minute, other sources' syncs must not wait for it (and
+        // Outside the lock: looking for a new address can take up to 15 s (the relay), other sources' syncs must not wait for it (and
         // the lock isn't reentrant).
         if (!unreachable || recovered) return false
         val moved = addressRecovery.recover(source) ?: return false

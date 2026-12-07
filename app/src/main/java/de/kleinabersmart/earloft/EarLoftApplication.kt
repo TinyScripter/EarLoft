@@ -18,6 +18,7 @@ import de.kleinabersmart.earloft.core.data.spoken.BookCovers
 import de.kleinabersmart.earloft.core.data.podcast.FeedCredentials
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRefresher
 import de.kleinabersmart.earloft.core.data.devicesync.DeviceSync
+import de.kleinabersmart.earloft.core.data.source.ServerAddressWatcher
 import de.kleinabersmart.earloft.core.data.spoken.SpokenRefresher
 import de.kleinabersmart.earloft.core.data.sync.LibraryRefresher
 import de.kleinabersmart.earloft.core.data.sync.SyncQueueStarter
@@ -68,6 +69,7 @@ class EarLoftApplication : Application(), SingletonImageLoader.Factory {
     @Inject lateinit var wearRemotePublisher: WearRemotePublisher
     @Inject lateinit var apiCachePurge: ApiCachePurge
     @Inject lateinit var deferredRemovals: DeferredRemovals
+    @Inject lateinit var serverAddressWatcher: ServerAddressWatcher
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
 
     @OptIn(UnstableApi::class)
@@ -100,6 +102,8 @@ class EarLoftApplication : Application(), SingletonImageLoader.Factory {
             syncQueueStarter.startIfPending()
         }
         applicationScope.launch { phoneInfoPublisher.publish() }
+        // Plex away from home: a new address right after leaving the Wi-Fi, before a song waits for it.
+        serverAddressWatcher.start(applicationScope)
         wearPublisher.start(applicationScope)
         wearRemotePublisher.start(applicationScope)
     }

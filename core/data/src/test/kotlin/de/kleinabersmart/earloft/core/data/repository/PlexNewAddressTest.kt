@@ -22,6 +22,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.util.concurrent.TimeUnit
 
 /** Choosing another address of a set-up Plex server when its own doesn't answer (away from home, concept 16). */
 @RunWith(RobolectricTestRunner::class)
@@ -45,6 +46,9 @@ class PlexNewAddressTest {
                     synchronized(requests) { requests += request.url.encodedPath }
                     return when (request.url.encodedPath) {
                         "/identity" -> json("""{"MediaContainer":{"machineIdentifier":"m1"}}""")
+                        // Slow addresses: the server itself, and another one at the same place.
+                        "/slow/identity" -> json("""{"MediaContainer":{"machineIdentifier":"m1"}}""", SLOW_MS)
+                        "/slow-other/identity" -> json("""{"MediaContainer":{"machineIdentifier":"m2"}}""", SLOW_MS)
                         // Like plex.tv: a shared server's own token isn't an account token.
                         "/plextv/api/v2/resources" -> if (request.headers["X-Plex-Token"] != "account") {
                             MockResponse.Builder().code(401).build()
@@ -76,7 +80,11 @@ class PlexNewAddressTest {
         mockServer.close()
     }
 
-    private fun json(body: String) = MockResponse.Builder().addHeader("Content-Type", "application/json").body(body).build()
+    private fun json(body: String, delayMs: Long = 0) = MockResponse.Builder()
+        .addHeader("Content-Type", "application/json")
+        .headersDelay(delayMs, TimeUnit.MILLISECONDS)
+        .body(body)
+        .build()
 
     private fun connection(url: HttpUrl, local: Boolean) =
         """{"protocol":"http","address":"${url.host}","port":${url.port},"uri":"${url.toString().trimEnd('/')}","local":$local,"relay":false}"""
@@ -139,11 +147,34 @@ class PlexNewAddressTest {
     }
 
     @Test
-    fun `an address that answers stays without asking plex_tv`() = runTest {
+    fun `an address that answers after all stays`() = runTest {
         val home = mockServer.url("/")
-        connections = connection(home, local = true)
+        connections = listOf(connection(home, local = true), connection(mockServer.url("/outside/"), local = false)).joinToString(",")
 
         assertNull(signIn.newAddress(server(home)))
-        assertTrue(requests.none { it.startsWith("/plextv") })
+    }
+
+    @Test
+    fun `the order decides, not who answers first, and the addresses are probed at once`() = runTest {
+        val stranger = mockServer.url("/slow-other/")
+        val outside = mockServer.url("/slow/")
+        // The plain local address derived from the first one is the fast mock root, but comes after the one from outside.
+        connections = listOf(
+            connection(deadAddress, local = true),
+            connection(stranger, local = true),
+            connection(outside, local = false),
+        ).joinToString(",")
+
+        val started = System.nanoTime()
+        val address = signIn.newAddress(server(deadAddress))
+        val tookMs = (System.nanoTime() - started) / 1_000_000
+
+        assertEquals(PlexAddress(outside), address)
+        // One after the other it would take two delays.
+        assertTrue("took $tookMs ms", tookMs < 2 * SLOW_MS - 300)
+    }
+
+    private companion object {
+        const val SLOW_MS = 1_500L
     }
 }

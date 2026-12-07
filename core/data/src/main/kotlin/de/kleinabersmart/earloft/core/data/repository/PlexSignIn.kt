@@ -7,6 +7,10 @@ import de.kleinabersmart.earloft.core.network.plex.PlexConnection
 import de.kleinabersmart.earloft.core.network.plex.PlexResource
 import de.kleinabersmart.earloft.core.network.plex.PlexServer
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.IOException
@@ -74,10 +78,9 @@ class PlexSignIn @Inject constructor(
      * The first address at which [choice] answers as itself (`/identity` with its machine ID), see [candidates]. Unencrypted
      * (`http://`) ones only with [allowPlain]; the sign-in asks the user before using one. `null` if none answers.
      */
-    suspend fun reachableAddress(choice: PlexServerChoice, allowPlain: Boolean = true): PlexAddress? =
-        candidates(choice.connections).filter { allowPlain || it.url.isHttps }.firstOrNull {
-            answersAs(it.url, choice.machineId, if (it.relay) RELAY_PROBE_TIMEOUT_MS else PROBE_TIMEOUT_MS)
-        }
+    suspend fun reachableAddress(choice: PlexServerChoice, allowPlain: Boolean = true): PlexAddress? = coroutineScope {
+        firstAnswering(candidates(choice.connections).filter { allowPlain || it.url.isHttps }.map { it to probe(it, choice.machineId) })
+    }
 
     /**
      * For a set-up [server] whose address doesn't answer (away from home): the first of its current addresses at plex.tv that does,
@@ -86,22 +89,49 @@ class PlexSignIn @Inject constructor(
      * no longer lists (new public IP, other relay). One typed in by hand (e.g. behind a reverse proxy) stays. Unencrypted addresses
      * only with [allowPlain] (the user agreed to one for this server).
      * `null` if the address answers, plex.tv doesn't know the server or no other address answers.
+     *
+     * The stored address is probed while plex.tv is asked, and the others along with it: the search takes about as long as the
+     * slowest probe it has to wait for, not their sum (playback waits for it, concept 16).
      */
-    suspend fun newAddress(server: PlexServer, accountToken: String = server.token, allowPlain: Boolean = true): PlexAddress? {
-        if (answersAs(server.baseUrl, server.machineId)) return null
-        val resource = try {
-            api.servers(server.clientId, accountToken).firstOrNull { it.clientIdentifier == server.machineId }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: IOException) {
-            Log.i(TAG, "Addresses of ${server.sourceId} not available at plex.tv: ${e.message}")
-            null
-        } ?: return null
-        val fromPlex = server.relay || isPlexIssued(server.baseUrl) || candidates(resource.connections).any { it.url == server.baseUrl }
-        if (!fromPlex) return null
-        val choice = PlexServerChoice(resource.name, server.machineId, resource.owned, server.token, resource.connections)
-        return reachableAddress(choice, allowPlain)?.takeIf { it.url != server.baseUrl }
-    }
+    suspend fun newAddress(server: PlexServer, accountToken: String = server.token, allowPlain: Boolean = true): PlexAddress? =
+        coroutineScope {
+            val stored = PlexAddress(server.baseUrl, server.relay)
+            val storedAnswers = probe(stored, server.machineId)
+            try {
+                val resource = try {
+                    api.servers(server.clientId, accountToken).firstOrNull { it.clientIdentifier == server.machineId }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: IOException) {
+                    Log.i(TAG, "Addresses of ${server.sourceId} not available at plex.tv: ${e.message}")
+                    null
+                } ?: return@coroutineScope null
+                val others = candidates(resource.connections)
+                val fromPlex = server.relay || isPlexIssued(server.baseUrl) || others.any { it.url == server.baseUrl }
+                if (!fromPlex) return@coroutineScope null
+                // The stored address first: if it answers after all, it stays.
+                val probes = listOf(stored to storedAnswers) + others
+                    .filter { (allowPlain || it.url.isHttps) && it.url != server.baseUrl }
+                    .map { it to probe(it, server.machineId) }
+                firstAnswering(probes)?.takeIf { it.url != server.baseUrl }
+            } finally {
+                storedAnswers.cancel()
+            }
+        }
+
+    private fun CoroutineScope.probe(address: PlexAddress, machineId: String): Deferred<Boolean> =
+        async { answersAs(address.url, machineId, if (address.relay) RELAY_PROBE_TIMEOUT_MS else PROBE_TIMEOUT_MS) }
+
+    /**
+     * The first address in order whose probe (all running at once) answered, once every one before it failed: the order of
+     * [candidates] decides, not who answers first. The probes still running are cancelled.
+     */
+    private suspend fun firstAnswering(probes: List<Pair<PlexAddress, Deferred<Boolean>>>): PlexAddress? =
+        try {
+            probes.firstOrNull { (_, answers) -> answers.await() }?.first
+        } finally {
+            probes.forEach { (_, answers) -> answers.cancel() }
+        }
 
     /** Whether the server [machineId] answers at [baseUrl] (`/identity`, without a token). */
     suspend fun answersAs(baseUrl: HttpUrl, machineId: String, timeoutMs: Long = PROBE_TIMEOUT_MS): Boolean =
