@@ -5,6 +5,7 @@ import androidx.room.withTransaction
 import de.kleinabersmart.earloft.core.data.security.SecretStore
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.source.JellyfinSecret
+import de.kleinabersmart.earloft.core.data.source.PlexSecret
 import de.kleinabersmart.earloft.core.data.sync.LibraryChangeListener
 import de.kleinabersmart.earloft.core.data.sync.LibraryRefresher
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
@@ -21,6 +22,8 @@ import de.kleinabersmart.earloft.core.network.keepsCredentialsOf
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinApi
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinFlavor
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinServer
+import de.kleinabersmart.earloft.core.network.plex.PlexApi
+import de.kleinabersmart.earloft.core.network.plex.PlexServer
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicApi
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicCredentials
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServer
@@ -62,7 +65,7 @@ sealed interface ConnectionResult {
 /** A server for editing; password or token never leave the repository. */
 data class EditableServer(val info: ServerInfo, val hasPassword: Boolean)
 
-/** Setting up, checking, editing and removing music servers (Navidrome/Subsonic, Jellyfin, Emby). */
+/** Setting up, checking, editing and removing music servers (Navidrome/Subsonic, Jellyfin, Emby, Plex). */
 @Singleton
 class ServerRepository @Inject constructor(
     private val database: EarLoftDatabase,
@@ -73,6 +76,8 @@ class ServerRepository @Inject constructor(
     private val registry: DataSourceRegistry,
     private val api: SubsonicApi,
     private val jellyfinApi: JellyfinApi,
+    private val plexApi: PlexApi,
+    private val plexSignIn: PlexSignIn,
     private val refresher: LibraryRefresher,
     private val changeListeners: Set<@JvmSuppressWildcards LibraryChangeListener>,
     @ApplicationScope private val applicationScope: CoroutineScope,
@@ -85,20 +90,26 @@ class ServerRepository @Inject constructor(
         val entity = sourceDao.get(sourceId)?.takeIf { it.type.isServer } ?: return null
         val hasSecret = when (entity.type) {
             SourceType.JELLYFIN, SourceType.EMBY -> storedJellyfinSecret(sourceId) != null
-            else -> storedPassword(sourceId) != null
+            SourceType.PLEX -> storedPlexSecret(sourceId) != null
+            SourceType.SUBSONIC -> storedPassword(sourceId) != null
+            SourceType.LOCAL, SourceType.PHONE -> false
         }
         return EditableServer(entity.toServerInfo(), hasPassword = hasSecret)
     }
 
     /**
      * Checks the connection and only creates the server on success. The first sync starts
-     * immediately afterwards. @return the test result.
+     * immediately afterwards. For Plex this is the way with address and token ([password]); the sign-in via plex.tv goes through
+     * [addPlexServer]. @return the test result.
      */
     suspend fun addServer(type: SourceType, name: String, url: String, username: String, password: String): ConnectionResult {
         existingServer(type, url, username)?.let { return ConnectionResult.AlreadySetUp(it) }
-        return when (val flavor = JellyfinFlavor.of(type)) {
-            null -> addSubsonicServer(name, url, username, password)
-            else -> addJellyfinServer(flavor, name, url, username, password)
+        return when (type) {
+            SourceType.SUBSONIC -> addSubsonicServer(name, url, username, password)
+            SourceType.JELLYFIN -> addJellyfinServer(JellyfinFlavor.JELLYFIN, name, url, username, password)
+            SourceType.EMBY -> addJellyfinServer(JellyfinFlavor.EMBY, name, url, username, password)
+            SourceType.PLEX -> addPlexServerWithToken(name, url, password)
+            SourceType.LOCAL, SourceType.PHONE -> ConnectionResult.InvalidUrl
         }
     }
 
@@ -107,9 +118,11 @@ class ServerRepository @Inject constructor(
      * as the servers sign in). Another user on the same server is a server of its own.
      */
     private suspend fun existingServer(type: SourceType, url: String, username: String): String? {
-        val baseUrl = when (JellyfinFlavor.of(type)) {
-            null -> SubsonicServer.normalizeBaseUrl(url)
-            else -> JellyfinServer.normalizeBaseUrl(url)
+        val baseUrl = when (type) {
+            SourceType.SUBSONIC -> SubsonicServer.normalizeBaseUrl(url)
+            SourceType.JELLYFIN, SourceType.EMBY -> JellyfinServer.normalizeBaseUrl(url)
+            // Plex: the same server under another address is found by its machine ID ([existingPlexServer]).
+            SourceType.PLEX, SourceType.LOCAL, SourceType.PHONE -> null
         }?.toString() ?: return null
         val user = username.trim()
         return sourceDao.observeServers().first().firstOrNull {
@@ -133,9 +146,12 @@ class ServerRepository @Inject constructor(
         newPassword: String?,
     ): ConnectionResult {
         val existing = sourceDao.get(sourceId) ?: return ConnectionResult.InvalidUrl
-        return when (val flavor = JellyfinFlavor.of(existing.type)) {
-            null -> updateSubsonicServer(existing, name, url, username, newPassword)
-            else -> updateJellyfinServer(flavor, existing, name, url, username, newPassword)
+        return when (existing.type) {
+            SourceType.SUBSONIC -> updateSubsonicServer(existing, name, url, username, newPassword)
+            SourceType.JELLYFIN -> updateJellyfinServer(JellyfinFlavor.JELLYFIN, existing, name, url, username, newPassword)
+            SourceType.EMBY -> updateJellyfinServer(JellyfinFlavor.EMBY, existing, name, url, username, newPassword)
+            SourceType.PLEX -> updatePlexServer(existing, name, url, newPassword)
+            SourceType.LOCAL, SourceType.PHONE -> ConnectionResult.InvalidUrl
         }
     }
 
@@ -326,6 +342,128 @@ class ServerRepository @Inject constructor(
         }
     }
 
+    // --- Plex (concept 16): machine ID and token are stored; the user name comes from plex.tv ---
+
+    /**
+     * Sets up [choice] from the sign-in via plex.tv ([PlexSignIn]) at the first address that answers. [clientId] is the identifier
+     * the sign-in ran under; it stays with the server. [accountToken] only serves to read the user name.
+     */
+    suspend fun addPlexServer(name: String, choice: PlexServerChoice, clientId: String, accountToken: String): ConnectionResult {
+        val username = plexUsername(clientId, accountToken)
+        existingPlexServer(choice.machineId, username)?.let { return ConnectionResult.AlreadySetUp(it) }
+        val baseUrl = try {
+            plexSignIn.reachableAddress(choice)
+        } catch (e: IOException) {
+            return connectionFailure(e)
+        } ?: return ConnectionResult.Unreachable(null)
+        val sourceId = UUID.randomUUID().toString()
+        val result = checkPlex(PlexServer(sourceId, baseUrl, choice.token, choice.machineId, clientId))
+        if (result !is ConnectionResult.Success) return result
+        storeNewPlexServer(sourceId, clientId, name.ifBlank { choice.name }, baseUrl, PlexSecret(choice.machineId, choice.token), username)
+        return result.copy(sourceId = sourceId)
+    }
+
+    /** For experienced users (E9): address and token typed in; no choice of address later. */
+    private suspend fun addPlexServerWithToken(name: String, url: String, token: String): ConnectionResult {
+        val baseUrl = PlexServer.normalizeBaseUrl(url) ?: return ConnectionResult.InvalidUrl
+        val trimmed = token.trim().ifEmpty { return ConnectionResult.WrongCredentials }
+        val clientId = PlexServer.newClientId()
+        val machineId = try {
+            plexApi.identity(baseUrl).machineIdentifier.orEmpty()
+        } catch (e: IOException) {
+            return connectionFailure(e)
+        }
+        val sourceId = UUID.randomUUID().toString()
+        val result = checkPlex(PlexServer(sourceId, baseUrl, trimmed, machineId, clientId))
+        if (result !is ConnectionResult.Success) return result
+        // A token of a shared server may not be valid at plex.tv; the server's name stands in for the user then.
+        val username = plexUsername(clientId, trimmed) ?: result.serverName
+        existingPlexServer(machineId, username)?.let { return ConnectionResult.AlreadySetUp(it) }
+        storeNewPlexServer(sourceId, clientId, name.ifBlank { result.serverName }, baseUrl, PlexSecret(machineId, trimmed), username)
+        return result.copy(sourceId = sourceId)
+    }
+
+    /** The token is checked at the server itself; 401 = wrong token. */
+    private suspend fun checkPlex(server: PlexServer): ConnectionResult =
+        try {
+            val info = plexApi.serverInfo(server)
+            ConnectionResult.Success(info.friendlyName ?: server.baseUrl.host, info.version)
+        } catch (e: IOException) {
+            connectionFailure(e)
+        }
+
+    private suspend fun plexUsername(clientId: String, token: String): String? =
+        try {
+            plexSignIn.username(clientId, token)
+        } catch (e: IOException) {
+            Log.w(TAG, "Plex user name not readable: ${e.message}")
+            null
+        }
+
+    /** The same Plex server for the same account, whatever address it was set up with. */
+    private suspend fun existingPlexServer(machineId: String, username: String?): String? =
+        sourceDao.observeServers().first().firstOrNull {
+            it.type == SourceType.PLEX && it.serverCapabilities == plexCapabilities(machineId) &&
+                it.username.orEmpty().equals(username.orEmpty(), ignoreCase = true)
+        }?.sourceId
+
+    private suspend fun storeNewPlexServer(
+        sourceId: String,
+        clientId: String,
+        name: String,
+        baseUrl: HttpUrl,
+        secret: PlexSecret,
+        username: String?,
+    ) {
+        secretStore.put(DataSourceRegistry.passwordKey(sourceId), secret.encode())
+        secretStore.put(DataSourceRegistry.deviceIdKey(sourceId), clientId)
+        sourceDao.upsert(
+            SourceEntity(
+                sourceId = sourceId,
+                type = SourceType.PLEX,
+                name = name.trim().ifEmpty { baseUrl.host },
+                baseUrl = baseUrl.toString(),
+                // The watch mirrors only servers with a user name.
+                username = username ?: name.trim().ifEmpty { baseUrl.host },
+                serverCapabilities = plexCapabilities(secret.machineId),
+            ),
+        )
+        registry.reload()
+        refresher.refreshSource(sourceId)
+    }
+
+    /**
+     * Name, address or token. Without a new token the stored one only goes to an address on the same host or to one that answers
+     * with the same machine ID (Plex' `plex.direct` names and the local address are the same server, review J28).
+     */
+    private suspend fun updatePlexServer(existing: SourceEntity, name: String, url: String, newToken: String?): ConnectionResult {
+        val sourceId = existing.sourceId
+        val baseUrl = PlexServer.normalizeBaseUrl(url) ?: return ConnectionResult.InvalidUrl
+        val stored = storedPlexSecret(sourceId)
+        val token = newToken?.trim()?.ifEmpty { null } ?: stored?.token ?: return ConnectionResult.WrongCredentials
+        val machineId = try {
+            plexApi.identity(baseUrl).machineIdentifier.orEmpty()
+        } catch (e: IOException) {
+            return connectionFailure(e)
+        }
+        if (newToken == null && !baseUrl.keepsCredentialsOf(existing.baseUrl) && machineId != stored?.machineId) {
+            return ConnectionResult.CredentialsNeeded
+        }
+        val result = checkPlex(PlexServer(sourceId, baseUrl, token, machineId, registry.plexClientId(sourceId)))
+        if (result !is ConnectionResult.Success) return result
+        secretStore.put(DataSourceRegistry.passwordKey(sourceId), PlexSecret(machineId, token).encode())
+        sourceDao.upsert(
+            existing.copy(
+                name = name.trim().ifEmpty { baseUrl.host },
+                baseUrl = baseUrl.toString(),
+                serverCapabilities = plexCapabilities(machineId),
+            ),
+        )
+        registry.reload()
+        refresher.refreshSource(sourceId)
+        return result
+    }
+
     private fun connectionFailure(e: IOException): ConnectionResult = when (e) {
         is ServerApiException ->
             if (e.isAuthError) ConnectionResult.WrongCredentials else ConnectionResult.ServerError(e.code, e.serverMessage)
@@ -375,6 +513,12 @@ class ServerRepository @Inject constructor(
 
     private suspend fun storedJellyfinSecret(sourceId: String): JellyfinSecret? =
         storedPassword(sourceId)?.let(JellyfinSecret::decode)
+
+    private suspend fun storedPlexSecret(sourceId: String): PlexSecret? =
+        storedPassword(sourceId)?.let(PlexSecret::decode)
+
+    /** In `serverCapabilities` (free JSON): the machine ID, to recognize the same server under another address. */
+    private fun plexCapabilities(machineId: String): String = "{\"machineId\":\"$machineId\"}"
 
     /** OpenSubsonic extensions as a JSON list, see [DataSourceRegistry]. */
     private suspend fun capabilities(server: SubsonicServer): String =

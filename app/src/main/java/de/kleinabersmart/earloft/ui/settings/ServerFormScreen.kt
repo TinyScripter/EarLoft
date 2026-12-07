@@ -5,6 +5,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.text.KeyboardActions
+import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.core.net.toUri
+import de.kleinabersmart.earloft.core.data.repository.PlexServerChoice
+import de.kleinabersmart.earloft.ui.components.startOrHint
 import de.kleinabersmart.earloft.ui.components.RemoveServerButton
 import de.kleinabersmart.earloft.ui.components.passwordTransformation
 import de.kleinabersmart.earloft.ui.components.PasswordVisibilityToggle
@@ -100,6 +112,9 @@ fun ServerFormScreen(
         onAutoDownloadChange = viewModel::onAutoDownloadChange,
         onSave = rememberLocalNetworkRequester(viewModel::save),
         onRemove = viewModel::remove,
+        onPlexSignIn = viewModel::startPlexSignIn,
+        onPlexServerSelect = viewModel::onPlexServerSelect,
+        onPlexManualChange = viewModel::onPlexManualChange,
         modifier = modifier,
     )
 }
@@ -120,10 +135,12 @@ private fun ServerFormContent(
     modifier: Modifier = Modifier,
     onRemove: () -> Unit = {},
     alreadySetUp: Boolean = false,
+    onPlexSignIn: () -> Unit = {},
+    onPlexServerSelect: (String) -> Unit = {},
+    onPlexManualChange: (Boolean) -> Unit = {},
 ) {
     // Anything typed since the form opened is asked about before leaving (as in the Audiobookshelf form).
     val close = rememberDiscardGuard(dirty = state.isDirty, onClose = onBack)
-    var passwordVisible by rememberSaveable { mutableStateOf(false) }
     Column(modifier.fillMaxSize().readableWidth()) {
         TopAppBar(
             title = {
@@ -164,42 +181,19 @@ private fun ServerFormContent(
             }
             // The type is fixed after creation: songs, favorites and playlists depend on it.
             if (!state.isEditing) ServerTypeSelector(state.type, onTypeChange)
-            OutlinedTextField(
-                value = state.url,
-                onValueChange = onUrlChange,
-                label = { Text(stringResource(R.string.spoken_abs_url)) },
-                placeholder = { Text(stringResource(R.string.add_server_url_hint)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = state.username,
-                onValueChange = onUsernameChange,
-                label = { Text(stringResource(R.string.add_server_username)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = state.password,
-                onValueChange = onPasswordChange,
-                label = { Text(stringResource(R.string.add_server_password)) },
-                supportingText = when {
-                    !state.isEditing -> null
-                    state.hasStoredPassword -> {
-                        { Text(stringResource(if (state.type.signsIn) R.string.edit_server_login_keep else R.string.edit_server_password_keep)) }
+            if (state.signsInViaPlex) {
+                PlexSignInSection(state.plex, onStart = onPlexSignIn, onSelect = onPlexServerSelect)
+                TextButton(onClick = { onPlexManualChange(true) }, modifier = Modifier.offset(x = (-12).dp)) {
+                    Text(stringResource(R.string.plex_manual))
+                }
+            } else {
+                AddressAndLoginFields(state, onUrlChange, onUsernameChange, onPasswordChange)
+                if (state.type == SourceType.PLEX && !state.isEditing) {
+                    TextButton(onClick = { onPlexManualChange(false) }, modifier = Modifier.offset(x = (-12).dp)) {
+                        Text(stringResource(R.string.plex_via_account))
                     }
-                    else -> {
-                        { Text(stringResource(if (state.type.signsIn) R.string.edit_server_login_required else R.string.edit_server_password_required)) }
-                    }
-                },
-                singleLine = true,
-                visualTransformation = passwordTransformation(passwordVisible),
-                trailingIcon = { PasswordVisibilityToggle(passwordVisible) { passwordVisible = !passwordVisible } },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
-            )
+                }
+            }
             OutlinedTextField(
                 value = state.name,
                 onValueChange = onNameChange,
@@ -210,30 +204,7 @@ private fun ServerFormContent(
                 keyboardActions = KeyboardActions(onDone = { if (state.canSubmit) onSave() }),
                 modifier = Modifier.fillMaxWidth(),
             )
-            // Below the text fields instead of below the address: the hint already appears while typing "http://" and would otherwise
-            // push the following fields away.
-            if (state.isHttp) {
-                if (state.onlyHttp) {
-                    Text(stringResource(R.string.add_server_http_only), style = MaterialTheme.typography.bodyMedium)
-                }
-                Text(
-                    stringResource(R.string.add_server_http_warning),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-                // The whole row toggles; the checkbox itself has no click and no name of its own.
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    // At least 48 dp tall, like every other row to tap.
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .toggleable(value = state.allowHttp, role = Role.Checkbox, onValueChange = onAllowHttpChange),
-                ) {
-                    Checkbox(checked = state.allowHttp, onCheckedChange = null)
-                    Text(stringResource(R.string.add_server_allow_http), modifier = Modifier.padding(start = 8.dp))
-                }
-            }
+            HttpConfirmation(state, onAllowHttpChange)
             // Like the checkbox above: the whole row toggles.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -276,8 +247,172 @@ private fun ServerFormContent(
     }
 }
 
+/** Address, user name and password; for Plex no user name, and the token in place of the password. */
+@Composable
+private fun AddressAndLoginFields(
+    state: ServerFormUiState,
+    onUrlChange: (String) -> Unit,
+    onUsernameChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+) {
+    var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    val isPlex = state.type == SourceType.PLEX
+    OutlinedTextField(
+        value = state.url,
+        onValueChange = onUrlChange,
+        label = { Text(stringResource(R.string.spoken_abs_url)) },
+        placeholder = { Text(stringResource(if (isPlex) R.string.plex_url_hint else R.string.add_server_url_hint)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
+        modifier = Modifier.fillMaxWidth(),
+    )
+    if (!isPlex) {
+        OutlinedTextField(
+            value = state.username,
+            onValueChange = onUsernameChange,
+            label = { Text(stringResource(R.string.add_server_username)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    OutlinedTextField(
+        value = state.password,
+        onValueChange = onPasswordChange,
+        label = { Text(stringResource(if (isPlex) R.string.plex_token else R.string.add_server_password)) },
+        supportingText = when {
+            !state.isEditing -> null
+            state.hasStoredPassword -> {
+                { Text(stringResource(keepText(state.type))) }
+            }
+            else -> {
+                { Text(stringResource(requiredText(state.type))) }
+            }
+        },
+        singleLine = true,
+        visualTransformation = passwordTransformation(passwordVisible),
+        trailingIcon = { PasswordVisibilityToggle(passwordVisible) { passwordVisible = !passwordVisible } },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+private fun keepText(type: SourceType): Int = when {
+    type == SourceType.PLEX -> R.string.plex_token_keep
+    type.signsIn -> R.string.edit_server_login_keep
+    else -> R.string.edit_server_password_keep
+}
+
+private fun requiredText(type: SourceType): Int = when {
+    type == SourceType.PLEX -> R.string.plex_token_required
+    type.signsIn -> R.string.edit_server_login_required
+    else -> R.string.edit_server_password_required
+}
+
+/** Below the text fields instead of below the address: the hint already appears while typing "http://" and would otherwise push the following fields away. */
+@Composable
+private fun HttpConfirmation(state: ServerFormUiState, onAllowHttpChange: (Boolean) -> Unit) {
+    if (!state.isHttp) return
+    if (state.onlyHttp) {
+        Text(stringResource(R.string.add_server_http_only), style = MaterialTheme.typography.bodyMedium)
+    }
+    Text(
+        stringResource(R.string.add_server_http_warning),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
+    )
+    // The whole row toggles; the checkbox itself has no click and no name of its own.
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        // At least 48 dp tall, like every other row to tap.
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .toggleable(value = state.allowHttp, role = Role.Checkbox, onValueChange = onAllowHttpChange),
+    ) {
+        Checkbox(checked = state.allowHttp, onCheckedChange = null)
+        Text(stringResource(R.string.add_server_allow_http), modifier = Modifier.padding(start = 8.dp))
+    }
+}
+
+/**
+ * Sign-in via plex.tv (concept 16): a code that the user confirms on the Plex page (opened once per code) or types in at
+ * plex.tv/link on another device; then the account's servers to choose from.
+ */
+@Composable
+private fun PlexSignInSection(plex: PlexSignInUi?, onStart: () -> Unit, onSelect: (String) -> Unit) {
+    val context = LocalContext.current
+    val openPage: (String) -> Unit = { url -> startOrHint(context) { CustomTabsIntent.Builder().build().launchUrl(context, url.toUri()) } }
+    var openedFor by rememberSaveable { mutableStateOf<Long?>(null) }
+    LaunchedEffect(plex?.pinId) {
+        val pinId = plex?.pinId ?: return@LaunchedEffect
+        val url = plex.signInUrl ?: return@LaunchedEffect
+        if (openedFor != pinId) {
+            openedFor = pinId
+            openPage(url)
+        }
+    }
+    val hint = MaterialTheme.colorScheme.onSurfaceVariant
+    when {
+        plex == null || plex.code == null -> {
+            Text(stringResource(R.string.plex_sign_in_intro), style = MaterialTheme.typography.bodyMedium, color = hint)
+            Button(onClick = onStart, enabled = plex == null) { Text(stringResource(R.string.plex_sign_in)) }
+        }
+        plex.expired -> {
+            Text(stringResource(R.string.plex_sign_in_expired), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            Button(onClick = onStart) { Text(stringResource(R.string.plex_sign_in_new_code)) }
+        }
+        plex.servers == null -> {
+            Text(stringResource(R.string.plex_sign_in_code), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                plex.code,
+                style = MaterialTheme.typography.headlineMedium,
+                fontFamily = FontFamily.Monospace,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedButton(onClick = { plex.signInUrl?.let(openPage) }) { Text(stringResource(R.string.plex_sign_in_open)) }
+                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                Text(stringResource(R.string.plex_sign_in_waiting), style = MaterialTheme.typography.bodySmall, color = hint)
+            }
+        }
+        plex.servers.isEmpty() -> {
+            Text(stringResource(R.string.plex_no_servers), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+        }
+        else -> PlexServerList(plex.servers, plex.selected, onSelect)
+    }
+}
+
+@Composable
+private fun PlexServerList(servers: List<PlexServerChoice>, selected: String?, onSelect: (String) -> Unit) {
+    Text(stringResource(R.string.plex_servers), style = MaterialTheme.typography.titleSmall)
+    Column(Modifier.selectableGroup()) {
+        servers.forEach { server ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .selectable(selected = server.machineId == selected, role = Role.RadioButton, onClick = { onSelect(server.machineId) }),
+            ) {
+                RadioButton(selected = server.machineId == selected, onClick = null)
+                Column(Modifier.padding(start = 8.dp)) {
+                    Text(server.name, style = MaterialTheme.typography.bodyLarge)
+                    if (!server.owned) {
+                        Text(
+                            stringResource(R.string.plex_server_shared),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** The values the user can change, to notice unsaved input. */
-/** Navidrome/Subsonic, Jellyfin or Emby; the row is a selection group for accessibility services. */
+/** Navidrome/Subsonic, Jellyfin, Emby or Plex; the row is a selection group for accessibility services. */
 @Composable
 private fun ServerTypeSelector(selected: SourceType, onSelect: (SourceType) -> Unit) {
     val label = stringResource(R.string.add_server_type)
@@ -298,6 +433,7 @@ private val SERVER_TYPES = listOf(
     SourceType.SUBSONIC to R.string.add_server_type_subsonic,
     SourceType.JELLYFIN to R.string.add_server_type_jellyfin,
     SourceType.EMBY to R.string.add_server_type_emby,
+    SourceType.PLEX to R.string.add_server_type_plex,
 )
 
 /** Jellyfin and Emby: the password is only used to sign in, the token is stored. */
@@ -315,8 +451,10 @@ private fun ResultText(result: ConnectionResult, type: SourceType, address: Stri
         is ConnectionResult.Success ->
             stringResource(R.string.add_server_success, result.serverName, result.serverVersion.orEmpty()) to false
         ConnectionResult.InvalidUrl -> stringResource(R.string.add_server_invalid_url) to true
-        ConnectionResult.WrongCredentials -> stringResource(R.string.add_server_wrong_credentials) to true
-        ConnectionResult.CredentialsNeeded -> stringResource(R.string.add_server_credentials_needed) to true
+        ConnectionResult.WrongCredentials ->
+            stringResource(if (type == SourceType.PLEX) R.string.plex_wrong_token else R.string.add_server_wrong_credentials) to true
+        ConnectionResult.CredentialsNeeded ->
+            stringResource(if (type == SourceType.PLEX) R.string.plex_credentials_needed else R.string.add_server_credentials_needed) to true
         ConnectionResult.UnexpectedServer -> stringResource(notServerText(type)) to true
         is ConnectionResult.Unreachable -> unreachableText(result.reason) to true
         is ConnectionResult.ServerError ->

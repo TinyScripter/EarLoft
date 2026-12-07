@@ -190,7 +190,7 @@
 
     <!-- Settings & servers -->
     <string name="settings_title">Nastavení</string>
-    <string name="settings_no_servers">Zatím není nastaven žádný server. Podporovány jsou Navidrome a další servery Subsonic, Jellyfin a Emby.</string>
+    <string name="settings_no_servers">Zatím není nastaven žádný server. Podporovány jsou Navidrome a další servery Subsonic, Jellyfin, Emby a Plex.</string>
     <string name="settings_add_server">Přidat server</string>
     <string name="settings_refresh_all">Synchronizovat všechny zdroje</string>
     <string name="settings_general">Obecné</string>
@@ -322,7 +322,7 @@
     <string name="server_form_auto_download_summary">Každá skladba na tomto serveru se stáhne do zařízení, včetně nově přidaných. Vyžaduje hodně úložiště. Stažené soubory, které sami odstraníte, zůstanou odstraněné, dokud je znovu nestáhnete.</string>
     <string name="about_title">O aplikaci</string>
     <string name="about_version">Verze %1$s</string>
-    <string name="about_text">EarLoft je přehrávač pro vaši vlastní sbírku: hudba, podcasty a audioknihy z tohoto zařízení i ze sítě, vždy v jedné společné knihovně. Hudbu přehraje také z vašich serverů Navidrome, Subsonic, Jellyfin nebo Emby, podcasty z libovolného kanálu a audioknihy z vašeho serveru Audiobookshelf. Vše si můžete stáhnout k poslechu offline, průběh poslechu audioknih se synchronizuje s vaším serverem a hudba, podcasty i audioknihy hrají také na hodinkách s Wear OS.</string>
+    <string name="about_text">EarLoft je přehrávač pro vaši vlastní sbírku: hudba, podcasty a audioknihy z tohoto zařízení i ze sítě, vždy v jedné společné knihovně. Hudbu přehraje také z vašich serverů Navidrome, Subsonic, Jellyfin, Emby nebo Plex, podcasty z libovolného kanálu a audioknihy z vašeho serveru Audiobookshelf. Vše si můžete stáhnout k poslechu offline, průběh poslechu audioknih se synchronizuje s vaším serverem a hudba, podcasty i audioknihy hrají také na hodinkách s Wear OS.</string>
     <string name="about_help">Máte otázky k ovládání? Nápověda a časté otázky (anglicky):</string>
     <string name="about_more_info">Další informace a zdrojový kód najdete na GitHubu:</string>
     <string name="about_feedback">Chyby a návrhy na nové funkce prosím hlaste v systému hlášení problémů:</string>
@@ -392,6 +392,24 @@
     <string name="add_server_not_subsonic">Na této adrese neodpovídá žádný server Subsonic.</string>
     <string name="add_server_not_jellyfin">Na této adrese neodpovídá žádný server Jellyfin.</string>
     <string name="add_server_not_emby">Na této adrese neodpovídá žádný server Emby.</string>
+    <string name="add_server_not_plex">Na této adrese neodpovídá žádný server Plex.</string>
+    <string name="plex_sign_in_intro">Přihlaste se svým účtem Plex. EarLoft vaše heslo nikdy neuvidí.</string>
+    <string name="plex_sign_in">Přihlásit se přes Plex</string>
+    <string name="plex_sign_in_code">Potvrďte tento kód na právě otevřené stránce Plex. Nebo na jiném zařízení otevřete plex.tv/link a zadejte ho tam:</string>
+    <string name="plex_sign_in_open">Otevřít stránku Plex</string>
+    <string name="plex_sign_in_waiting">Čeká se na potvrzení…</string>
+    <string name="plex_sign_in_expired">Platnost kódu vypršela.</string>
+    <string name="plex_sign_in_new_code">Získat nový kód</string>
+    <string name="plex_servers">Vyberte server</string>
+    <string name="plex_no_servers">K tomuto účtu Plex nepatří žádný server.</string>
+    <string name="plex_server_shared">Sdíleno s vámi</string>
+    <string name="plex_manual">Místo toho zadat adresu a token</string>
+    <string name="plex_via_account">Místo toho se přihlásit přes Plex</string>
+    <string name="plex_token">Token</string>
+    <string name="plex_token_keep">Ponechte prázdné, chcete-li zachovat uložený token.</string>
+    <string name="plex_token_required">Není uložen žádný token. Zadejte token, nebo server odeberte a přihlaste se znovu.</string>
+    <string name="plex_wrong_token">Token pro tento server neplatí.</string>
+    <string name="plex_credentials_needed">Tato adresa patří jinému serveru. Zadejte token znovu.</string>
     <string name="add_server_type">Typ serveru</string>
     <string name="edit_server_login_keep">Ponechte prázdné, chcete-li zůstat přihlášeni.</string>
     <string name="edit_server_login_required">Nepřihlášeno. Zadejte prosím heslo a přihlaste se znovu.</string>
@@ -1452,7 +1470,7 @@
     <string name="area_hide_podcasts">Skrýt podcasty</string>
     <string name="area_hide_books">Skrýt audioknihy</string>
     <string name="home_setup_server">Nastavit hudební server</string>
-    <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, hudba v tomto zařízení</string>
+    <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, Plex, hudba v tomto zařízení</string>
     <string name="settings_area_podcasts_summary">RSS kanály, podcasty v tomto zařízení</string>
     <string name="settings_area_books_summary">Audiobookshelf, audioknihy v tomto zařízení</string>
 
@@ -1463,7 +1481,7 @@
     <string name="setup_start">Začínáme</string>
     <string name="setup_finish">Otevřít aplikaci</string>
     <string name="setup_welcome_title">Vítá vás EarLoft</string>
-    <string name="setup_welcome_text">EarLoft přehrává vaši vlastní sbírku: hudbu z vašeho serveru Navidrome, Subsonic, Jellyfin nebo Emby, podcasty z libovolného kanálu a audioknihy z Audiobookshelf a k tomu soubory v tomto zařízení. Vše si můžete stáhnout a přehrávat také na hodinkách s Wear OS a v Android Auto.</string>
+    <string name="setup_welcome_text">EarLoft přehrává vaši vlastní sbírku: hudbu z vašeho serveru Navidrome, Subsonic, Jellyfin, Emby nebo Plex, podcasty z libovolného kanálu a audioknihy z Audiobookshelf a k tomu soubory v tomto zařízení. Vše si můžete stáhnout a přehrávat také na hodinkách s Wear OS a v Android Auto.</string>
     <string name="setup_welcome_hint">V dalších krocích nastavíte, odkud to všechno pochází. Každý krok můžete přeskočit a vše později změnit v nastavení.</string>
     <string name="setup_areas_title">Co posloucháte?</string>
     <string name="setup_areas_text">Vyberte sekce, které má EarLoft zobrazovat. Další kroky se budou týkat jen jich.</string>

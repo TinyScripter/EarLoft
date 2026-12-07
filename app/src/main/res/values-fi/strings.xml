@@ -170,7 +170,7 @@
 
     <!-- Settings & servers -->
     <string name="settings_title">Asetukset</string>
-    <string name="settings_no_servers">Palvelinta ei ole vielä määritetty. Tuettuja ovat Navidrome ja muut Subsonic-palvelimet sekä Jellyfin ja Emby.</string>
+    <string name="settings_no_servers">Palvelinta ei ole vielä määritetty. Tuettuja ovat Navidrome ja muut Subsonic-palvelimet sekä Jellyfin, Emby ja Plex.</string>
     <string name="settings_add_server">Lisää palvelin</string>
     <string name="settings_refresh_all">Synkronoi kaikki lähteet nyt</string>
     <string name="settings_general">Yleiset</string>
@@ -290,7 +290,7 @@
     <string name="server_form_auto_download_summary">Jokainen tämän palvelimen raita ladataan laitteelle, myös uudet. Vie paljon tallennustilaa. Itse poistamasi lataukset pysyvät poistettuina, kunnes lataat ne uudelleen.</string>
     <string name="about_title">Tietoja sovelluksesta</string>
     <string name="about_version">Versio %1$s</string>
-    <string name="about_text">EarLoft on soitin omalle kokoelmallesi: musiikkia, podcasteja ja äänikirjoja tältä laitteelta ja verkosta, kukin laji yhdessä yhteisessä kirjastossa. Musiikki tulee myös Navidrome-, Subsonic-, Jellyfin- tai Emby-palvelimiltasi, podcastit mistä tahansa syötteestä ja äänikirjat Audiobookshelf-palvelimeltasi. Kaiken voi ladata offline-kuunteluun, äänikirjojen edistyminen synkronoidaan palvelimesi kanssa, ja musiikki, podcastit ja äänikirjat soivat myös Wear OS -kellossasi.</string>
+    <string name="about_text">EarLoft on soitin omalle kokoelmallesi: musiikkia, podcasteja ja äänikirjoja tältä laitteelta ja verkosta, kukin laji yhdessä yhteisessä kirjastossa. Musiikki tulee myös Navidrome-, Subsonic-, Jellyfin-, Emby- tai Plex-palvelimiltasi, podcastit mistä tahansa syötteestä ja äänikirjat Audiobookshelf-palvelimeltasi. Kaiken voi ladata offline-kuunteluun, äänikirjojen edistyminen synkronoidaan palvelimesi kanssa, ja musiikki, podcastit ja äänikirjat soivat myös Wear OS -kellossasi.</string>
     <string name="about_help">Kysyttävää käytöstä? Ohjeet ja usein kysytyt kysymykset (englanniksi):</string>
     <string name="about_more_info">Lisätietoja ja lähdekoodi löytyvät GitHubista:</string>
     <string name="about_feedback">Ilmoita virheistä ja ominaisuustoiveista vianseurannassa:</string>
@@ -352,6 +352,24 @@
     <string name="add_server_not_subsonic">Tässä osoitteessa ei vastaa Subsonic-palvelin.</string>
     <string name="add_server_not_jellyfin">Tässä osoitteessa ei vastaa Jellyfin-palvelin.</string>
     <string name="add_server_not_emby">Tässä osoitteessa ei vastaa Emby-palvelin.</string>
+    <string name="add_server_not_plex">Tässä osoitteessa ei vastaa Plex-palvelin.</string>
+    <string name="plex_sign_in_intro">Kirjaudu Plex-tililläsi. EarLoft ei koskaan näe salasanaasi.</string>
+    <string name="plex_sign_in">Kirjaudu Plexillä</string>
+    <string name="plex_sign_in_code">Vahvista tämä koodi juuri avautuneella Plex-sivulla. Tai avaa toisella laitteella plex.tv/link ja anna koodi siellä:</string>
+    <string name="plex_sign_in_open">Avaa Plex-sivu</string>
+    <string name="plex_sign_in_waiting">Odotetaan vahvistusta…</string>
+    <string name="plex_sign_in_expired">Koodi on vanhentunut.</string>
+    <string name="plex_sign_in_new_code">Hae uusi koodi</string>
+    <string name="plex_servers">Valitse palvelin</string>
+    <string name="plex_no_servers">Tähän Plex-tiliin ei kuulu palvelinta.</string>
+    <string name="plex_server_shared">Jaettu sinulle</string>
+    <string name="plex_manual">Anna sen sijaan osoite ja tunnus</string>
+    <string name="plex_via_account">Kirjaudu sen sijaan Plexillä</string>
+    <string name="plex_token">Tunnus (token)</string>
+    <string name="plex_token_keep">Jätä tyhjäksi, niin tallennettu tunnus säilyy.</string>
+    <string name="plex_token_required">Tunnusta ei ole tallennettu. Anna tunnus tai poista palvelin ja kirjaudu uudelleen.</string>
+    <string name="plex_wrong_token">Tunnus ei kelpaa tälle palvelimelle.</string>
+    <string name="plex_credentials_needed">Tämä osoite kuuluu toiselle palvelimelle. Anna tunnus uudelleen.</string>
     <string name="add_server_type">Palvelimen tyyppi</string>
     <string name="edit_server_login_keep">Jätä tyhjäksi, niin pysyt kirjautuneena.</string>
     <string name="edit_server_login_required">Et ole kirjautunut. Kirjaudu uudelleen antamalla salasana.</string>
@@ -1312,7 +1330,7 @@
     <string name="area_hide_podcasts">Piilota podcastit</string>
     <string name="area_hide_books">Piilota äänikirjat</string>
     <string name="home_setup_server">Määritä musiikkipalvelin</string>
-    <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, tämän laitteen musiikki</string>
+    <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, Plex, tämän laitteen musiikki</string>
     <string name="settings_area_podcasts_summary">RSS-syötteet, tämän laitteen podcastit</string>
     <string name="settings_area_books_summary">Audiobookshelf, tämän laitteen äänikirjat</string>
 
@@ -1323,7 +1341,7 @@
     <string name="setup_start">Aloitetaan</string>
     <string name="setup_finish">Avaa sovellus</string>
     <string name="setup_welcome_title">Tervetuloa EarLoftiin</string>
-    <string name="setup_welcome_text">EarLoft toistaa omaa kokoelmaasi: musiikkia Navidrome-, Subsonic-, Jellyfin- tai Emby-palvelimeltasi, podcasteja mistä tahansa syötteestä ja äänikirjoja Audiobookshelfista sekä tämän laitteen tiedostoja. Kaiken voi ladata, ja kaikki soi myös Wear OS -kellossasi ja Android Autossa.</string>
+    <string name="setup_welcome_text">EarLoft toistaa omaa kokoelmaasi: musiikkia Navidrome-, Subsonic-, Jellyfin-, Emby- tai Plex-palvelimeltasi, podcasteja mistä tahansa syötteestä ja äänikirjoja Audiobookshelfista sekä tämän laitteen tiedostoja. Kaiken voi ladata, ja kaikki soi myös Wear OS -kellossasi ja Android Autossa.</string>
     <string name="setup_welcome_hint">Seuraavissa vaiheissa määrität, mistä kaikki tulee. Voit ohittaa minkä tahansa vaiheen ja muuttaa kaiken myöhemmin asetuksissa.</string>
     <string name="setup_areas_title">Mitä kuuntelet?</string>
     <string name="setup_areas_text">Valitse osiot, jotka EarLoft näyttää. Seuraavat vaiheet koskevat vain niitä.</string>

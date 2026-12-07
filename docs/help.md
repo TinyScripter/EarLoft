@@ -12,7 +12,7 @@ permalink: /help/
 
 ### Which servers and sources does EarLoft support?
 
-- **Music:** Navidrome and other Subsonic servers, Jellyfin and Emby, and the music on your phone.
+- **Music:** Navidrome and other Subsonic servers, Jellyfin, Emby and Plex, and the music on your phone.
 - **Podcasts:** any RSS or Atom feed (also protected by username and password), ARD Sounds, and podcast files in the
   **Podcasts** folder of your phone.
 - **Audiobooks:** Audiobookshelf (API key or OpenID), ARD Sounds, and audiobooks in the **Audiobooks** folder of your
@@ -40,6 +40,20 @@ Yes: **Settings → General → Sections**. A switched-off section disappears fr
 
 Yes. The app warns you once that the connection is not encrypted. On Android 17 and newer, allow **Devices on your
 local network** when the app asks; otherwise connections to your home network time out.
+
+### How do I add a Plex server?
+
+In **Settings → Music → Add server** choose **Plex** and tap **Sign in with Plex**. EarLoft shows a short code: confirm
+it on the Plex page that opens, or enter it at plex.tv/link on another device. Then choose one of your servers; EarLoft
+picks an address that answers. EarLoft never sees your Plex password. If you prefer, tap **Enter address and token
+instead**. Favorites in EarLoft are 5-star ratings in Plex.
+
+### With Plex, the same album shows up twice.
+
+EarLoft merges the same music on different servers by album artist, album title and year. Unless told otherwise, Plex
+replaces titles and years with its online data. In Plex, turn on *Prefer local metadata* for the music library
+(*Edit library → Advanced*), then refresh the library's metadata (*Refresh All Metadata*); EarLoft merges the albums at the
+next sync.
 
 ### The Audiobookshelf sign-in with OpenID does not come back to the app.
 

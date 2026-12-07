@@ -12,6 +12,9 @@ import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsSentTokenInterce
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsTokenAuthenticator
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinAuthInterceptor
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinClientInfo
+import de.kleinabersmart.earloft.core.network.plex.PlexAuthInterceptor
+import de.kleinabersmart.earloft.core.network.plex.PlexClientInfo
+import de.kleinabersmart.earloft.core.network.plex.PlexTranscodeInterceptor
 import de.kleinabersmart.earloft.core.network.podcast.FeedAuthInterceptor
 import de.kleinabersmart.earloft.core.network.subsonic.CoverArtCacheInterceptor
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicAuthInterceptor
@@ -35,6 +38,8 @@ internal object NetworkModule {
         absSentTokenInterceptor: AbsSentTokenInterceptor,
         absTokenAuthenticator: AbsTokenAuthenticator,
         jellyfinAuthInterceptor: JellyfinAuthInterceptor,
+        plexAuthInterceptor: PlexAuthInterceptor,
+        plexTranscodeInterceptor: PlexTranscodeInterceptor,
         coverArtCacheInterceptor: CoverArtCacheInterceptor,
         feedAuthInterceptor: FeedAuthInterceptor,
     ): OkHttpClient =
@@ -42,9 +47,12 @@ internal object NetworkModule {
             .cache(Cache(File(context.cacheDir, "http"), HTTP_CACHE_BYTES))
             // Before the network interceptors: lets the authenticator know which Audiobookshelf token a stream sent.
             .addInterceptor(absSentTokenInterceptor)
+            // Plex converts only after a decision call for the same request; the decision gets its token from the network interceptor.
+            .addInterceptor(plexTranscodeInterceptor)
             .addNetworkInterceptor(authInterceptor)
             .addNetworkInterceptor(absAuthInterceptor)
             .addNetworkInterceptor(jellyfinAuthInterceptor)
+            .addNetworkInterceptor(plexAuthInterceptor)
             // After the servers: their auth takes precedence on the same host.
             .addNetworkInterceptor(feedAuthInterceptor)
             .addNetworkInterceptor(coverArtCacheInterceptor)
@@ -59,6 +67,14 @@ internal object NetworkModule {
     fun provideJellyfinClientInfo(@ApplicationContext context: Context): JellyfinClientInfo {
         val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
         return JellyfinClientInfo(deviceName = Build.MODEL ?: "Android", version = version ?: "1")
+    }
+
+    /** Device name and app version, as shown in the device list of the plex.tv account. */
+    @Provides
+    @Singleton
+    fun providePlexClientInfo(@ApplicationContext context: Context): PlexClientInfo {
+        val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+        return PlexClientInfo(deviceName = Build.MODEL ?: "Android", version = version ?: "1")
     }
 
     private const val HTTP_CACHE_BYTES = 100L * 1024 * 1024

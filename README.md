@@ -6,10 +6,11 @@
 ![Navidrome](https://img.shields.io/badge/Navidrome-supported-00A4EF)
 ![Jellyfin](https://img.shields.io/badge/Jellyfin-supported-00A4DC?logo=jellyfin&logoColor=white)
 ![Emby](https://img.shields.io/badge/Emby-supported-52B54B?logo=emby&logoColor=white)
+![Plex](https://img.shields.io/badge/Plex-supported-E5A00D?logo=plex&logoColor=white)
 
 **EarLoft** is an audio player for your *own* collection: **music**, **podcasts** and **audiobooks**. It plays the
 files on your phone together with your self-hosted music server ([Navidrome](https://www.navidrome.org),
-[Jellyfin](https://jellyfin.org) or [Emby](https://emby.media)) and your
+[Jellyfin](https://jellyfin.org), [Emby](https://emby.media) or [Plex](https://www.plex.tv)) and your
 [Audiobookshelf](https://www.audiobookshelf.org) server in **one app** – on your phone, on your Wear OS watch and in
 Android Auto. Podcasts come straight from their public RSS feeds. No streaming subscription, no account with a third
 party.
@@ -160,6 +161,14 @@ library.
 - **Jellyfin and Emby (music).** Add a [Jellyfin](https://jellyfin.org) or [Emby](https://emby.media) server with
   your username and password. Only the music libraries are used, and the app keeps the sign-in token, not the password
   (tested with Jellyfin 12.4 and Emby 4.10).
+- **Plex (music).** Add a [Plex Media Server](https://www.plex.tv) with **Sign in with Plex**: the app shows a short
+  code that you confirm on the Plex page that opens (or enter at plex.tv/link on another device), then pick one of your
+  servers. The app never sees your Plex password and keeps only the token; experienced users can enter the server
+  address and a token instead. All music libraries are used, favorites are 5-star ratings in Plex (tested with Plex
+  Media Server 1.43). Tip: enable *Prefer local metadata* for the music library in Plex (*Edit library → Advanced*,
+  then *Refresh All Metadata*),
+  otherwise Plex replaces titles and years with its online data and the same album may show up twice when you also
+  have it on another server.
 - **Audiobookshelf (audiobooks).** Add your [Audiobookshelf](https://www.audiobookshelf.org) server with an API key or sign
   in with OpenID, if your server offers it.
 - **Podcast feeds.** Any public RSS or Atom feed, and feeds protected by username and password.
@@ -326,9 +335,9 @@ phone and does not work without it.
    network is already set up. See
    [Permissions](#permissions) for what each one is needed for.
 2. **Music:** switch on **Settings → Music → Use music on this device** for the music on your phone. For a server:
-   **Settings → Music → Add server**, choose the server type (Navidrome / Subsonic, Jellyfin or Emby), then enter the
-   address (for example `https://music.example.com`) and your credentials. The first sync can take a while for large
-   libraries.
+   **Settings → Music → Add server**, choose the server type (Navidrome / Subsonic, Jellyfin, Emby or Plex), then enter
+   the address (for example `https://music.example.com`) and your credentials. For Plex, tap **Sign in with Plex**
+   instead, confirm the code shown and pick your server. The first sync can take a while for large libraries.
 3. **Podcasts:** switch to **Podcasts** on Home or Library and tap **Add podcast**, then search a directory or paste
    the feed address. Or copy podcast files into the **Podcasts** folder of your phone and switch on **Settings →
    Podcasts → Use podcasts on this device**.
@@ -381,7 +390,7 @@ Galaxy Tab S8.
 | Wear UI | Compose for Wear OS Material 3 |
 | Playback | Media3 1.11: ExoPlayer, `MediaLibraryService`, `OkHttpDataSource`, `SimpleCache`, Cast |
 | Database | Room 2.8 with FTS4 search and auto-migrations |
-| Network / images | OkHttp 5, kotlinx.serialization, Coil 3; Subsonic, Jellyfin/Emby, Audiobookshelf, gpodder, Google Drive (REST, app folder) and RSS/Atom (own XML parser) |
+| Network / images | OkHttp 5, kotlinx.serialization, Coil 3; Subsonic, Jellyfin/Emby, Plex, Audiobookshelf, gpodder, Google Drive (REST, app folder) and RSS/Atom (own XML parser) |
 | DI | Hilt |
 | Background work | WorkManager (sync queue, downloads, offline images, sync between devices) |
 | Secrets / sign-in | Android Keystore (AES-GCM) + DataStore; Auth Tab (AndroidX Browser) with PKCE for the Audiobookshelf OpenID sign-in; Google Play services Authorization API (`drive.appdata`) for Google Drive |
@@ -398,7 +407,7 @@ SDK levels: `minSdk` 26 (phone) and 30 (watch), `compileSdk` / `targetSdk` 37, J
 - **Sources are resolved at load time.** Queue items only carry `earloft://song/<id>`; a `ResolvingDataSource` decides
   between local file, download and stream when playback starts, so queues survive downloads finishing or servers
   going offline.
-- **One `OkHttpClient`.** Interceptors add the server authentication (Subsonic, Jellyfin/Emby, Audiobookshelf), so
+- **One `OkHttpClient`.** Interceptors add the server authentication (Subsonic, Jellyfin/Emby, Plex, Audiobookshelf), so
   stream and cover URLs stay stable and cacheable and contain no secrets. An expired Audiobookshelf access token is
   renewed once, even when several requests fail at the same time.
 - **Offline changes** (favorites, playlists, scrobbles) go through a sync queue that coalesces actions and retries
@@ -425,8 +434,8 @@ SDK levels: `minSdk` 26 (phone) and 30 (watch), `compileSdk` / `targetSdk` 37, J
 :core:model           Plain Kotlin data classes
 :core:common          Dispatchers, normalization, shared helpers
 :core:database        Room entities, DAOs, FTS, migrations
-:core:network         OkHttp client, Subsonic / Jellyfin / Emby / Audiobookshelf APIs (incl. OpenID), gpodder and Drive APIs, podcast feed parser
-:core:datasource      Local (MediaStore: music, Audiobooks, Podcasts), Subsonic and Jellyfin/Emby data sources
+:core:network         OkHttp client, Subsonic / Jellyfin / Emby / Plex / Audiobookshelf APIs (incl. OpenID), gpodder and Drive APIs, podcast feed parser
+:core:datasource      Local (MediaStore: music, Audiobooks, Podcasts), Subsonic, Jellyfin/Emby and Plex data sources
 :core:data            Repositories (music, books, podcasts), library syncer, merge resolver, sync queue, sync between devices, search, offline images
 :core:download        Download workers (songs, books, episodes), resumable transfers, storage
 :core:playback        Media library service, ReplayGain, source resolution, book/episode playback, Auto browse tree

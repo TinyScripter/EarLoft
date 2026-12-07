@@ -8,18 +8,26 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kleinabersmart.earloft.core.data.repository.ConnectionResult
+import de.kleinabersmart.earloft.core.data.repository.PlexPinExpiredException
+import de.kleinabersmart.earloft.core.data.repository.PlexServerChoice
+import de.kleinabersmart.earloft.core.data.repository.PlexSignIn
 import de.kleinabersmart.earloft.core.data.repository.ServerRepository
 import de.kleinabersmart.earloft.core.data.repository.UnencryptedProbe
 import de.kleinabersmart.earloft.core.download.DownloadRepository
 import de.kleinabersmart.earloft.core.download.DownloadSettings
 import de.kleinabersmart.earloft.core.model.ServerInfo
 import de.kleinabersmart.earloft.core.model.SourceType
+import de.kleinabersmart.earloft.core.network.plex.PlexServer
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 data class ServerFormUiState(
     /** `true` = edit an existing server, otherwise create a new one. */
@@ -51,6 +59,10 @@ data class ServerFormUiState(
      * composition, which a rotation or a theme or language change rebuilds with the typed values as the start (review H11).
      */
     val initialFields: List<Any?>? = null,
+    /** Plex, new server: address and token typed in instead of the sign-in via plex.tv (E9). */
+    val plexManual: Boolean = false,
+    /** Plex, new server: the sign-in via plex.tv; `null` until started. */
+    val plex: PlexSignInUi? = null,
 ) {
     val isHttp: Boolean get() = url.trim().startsWith("http://", ignoreCase = true)
 
@@ -61,10 +73,35 @@ data class ServerFormUiState(
 
     val keepsStoredPassword: Boolean get() = isEditing && hasStoredPassword && password.isEmpty()
 
+    /** Plex, new server, signing in via plex.tv: no address, user or password to type. */
+    val signsInViaPlex: Boolean get() = type == SourceType.PLEX && !isEditing && !plexManual
+
     val canSubmit: Boolean
-        get() = !isBusy && !isLoading && url.isNotBlank() && username.isNotBlank() &&
-            (password.isNotEmpty() || keepsStoredPassword || (!isEditing && type != SourceType.SUBSONIC)) &&
-            (!isHttp || allowHttp)
+        get() = !isBusy && !isLoading && when {
+            signsInViaPlex -> plex?.selected != null
+            // Plex has no user name to type; the token goes in the password field.
+            type == SourceType.PLEX -> url.isNotBlank() && (password.isNotBlank() || keepsStoredPassword) && (!isHttp || allowHttp)
+            else -> url.isNotBlank() && username.isNotBlank() &&
+                (password.isNotEmpty() || keepsStoredPassword || (!isEditing && type != SourceType.SUBSONIC)) &&
+                (!isHttp || allowHttp)
+        }
+}
+
+/**
+ * The sign-in via plex.tv: [code] for the user to confirm at [signInUrl] (or at plex.tv/link), then the account's [servers] to choose
+ * from. [pinId] changes with every new code; the form opens the browser once per code.
+ */
+data class PlexSignInUi(
+    val pinId: Long? = null,
+    val code: String? = null,
+    val signInUrl: String? = null,
+    val expired: Boolean = false,
+    /** `null` while waiting for the confirmation. */
+    val servers: List<PlexServerChoice>? = null,
+    /** Machine ID of the chosen server. */
+    val selected: String? = null,
+) {
+    val selectedServer: PlexServerChoice? get() = servers?.firstOrNull { it.machineId == selected }
 }
 
 /**
@@ -79,6 +116,7 @@ class ServerFormViewModel @AssistedInject constructor(
     private val downloadSettings: DownloadSettings,
     private val downloads: DownloadRepository,
     private val unencryptedProbe: UnencryptedProbe,
+    private val plexSignIn: PlexSignIn,
     @Assisted private val sourceId: String?,
 ) : ViewModel() {
 
@@ -89,6 +127,11 @@ class ServerFormViewModel @AssistedInject constructor(
 
     /** When editing: the loaded values, to save download-only changes without a connection test. */
     private var loaded: ServerInfo? = null
+
+    /** Plex sign-in: the client identifier the new server will use, and the account token (only in memory, like the password). */
+    private val plexClientId: String = PlexServer.newClientId()
+    private var plexAccountToken: String? = null
+    private var plexJob: Job? = null
 
     /** What was typed before the process ended; applied over the empty or loaded fields. */
     private val restored: SavedFields? = SavedFields.from(savedStateHandle)
@@ -126,6 +169,45 @@ class ServerFormViewModel @AssistedInject constructor(
     }
 
     fun onTypeChange(value: SourceType) = _state.update { if (it.isEditing) it else it.copy(type = value, result = null) }
+    fun onPlexManualChange(value: Boolean) = _state.update { it.copy(plexManual = value, result = null) }
+    fun onPlexServerSelect(machineId: String) = _state.update { it.copy(plex = it.plex?.copy(selected = machineId), result = null) }
+
+    /**
+     * Requests a code from plex.tv and waits for the confirmation (every 2 s, as long as the form is open). Then lists the
+     * account's servers; with only one it is chosen already.
+     */
+    fun startPlexSignIn() {
+        plexJob?.cancel()
+        plexAccountToken = null
+        _state.update { it.copy(plex = PlexSignInUi(), result = null, isBusy = true) }
+        plexJob = viewModelScope.launch {
+            try {
+                val pin = plexSignIn.start(plexClientId)
+                _state.update { it.copy(isBusy = false, plex = PlexSignInUi(pin.pinId, pin.code, pin.signInUrl)) }
+                var token: String? = null
+                while (token == null) {
+                    delay(PLEX_POLL_MS)
+                    token = try {
+                        plexSignIn.token(plexClientId, pin.pinId)
+                    } catch (e: PlexPinExpiredException) {
+                        _state.update { it.copy(plex = it.plex?.copy(expired = true)) }
+                        return@launch
+                    } catch (e: IOException) {
+                        // Offline for a moment: keep waiting, the code is valid for 15 minutes.
+                        null
+                    }
+                }
+                plexAccountToken = token
+                val servers = plexSignIn.servers(plexClientId, token)
+                _state.update { it.copy(plex = it.plex?.copy(servers = servers, selected = servers.singleOrNull()?.machineId)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IOException) {
+                _state.update { it.copy(isBusy = false, plex = null, result = ConnectionResult.Unreachable(e.message)) }
+            }
+        }
+    }
+
     fun onNameChange(value: String) = _state.update { it.copy(name = value) }
     fun onUrlChange(value: String) = _state.update { it.copy(url = value, result = null, onlyHttp = false) }
     fun onUsernameChange(value: String) = _state.update { it.copy(username = value, result = null) }
@@ -146,7 +228,11 @@ class ServerFormViewModel @AssistedInject constructor(
             return
         }
         submit { s ->
-            val result = if (sourceId == null) {
+            val plexChoice = s.plex?.selectedServer
+            val accountToken = plexAccountToken
+            val result = if (sourceId == null && s.signsInViaPlex && plexChoice != null && accountToken != null) {
+                serverRepository.addPlexServer(s.name, plexChoice, plexClientId, accountToken)
+            } else if (sourceId == null) {
                 // Trimmed: a keyboard often appends a space, the server then reports a wrong password (review G62).
                 serverRepository.addServer(s.type, s.name, s.url, s.username.trim(), s.password)
             } else {
@@ -187,7 +273,9 @@ class ServerFormViewModel @AssistedInject constructor(
         viewModelScope.launch {
             val result = action(current)
             // Typed without "http(s)://": never switch to HTTP silently, but offer it if the server answers there.
-            if (result is ConnectionResult.Unreachable && "://" !in current.url && unencryptedProbe.answers(current.url)) {
+            if (result is ConnectionResult.Unreachable && !current.signsInViaPlex && "://" !in current.url &&
+                unencryptedProbe.answers(current.url)
+            ) {
                 _state.update {
                     it.copy(isBusy = false, result = null, url = "http://${current.url.trim()}", allowHttp = false, onlyHttp = true)
                 }
@@ -200,6 +288,10 @@ class ServerFormViewModel @AssistedInject constructor(
     @AssistedFactory
     interface Factory {
         fun create(sourceId: String?): ServerFormViewModel
+    }
+
+    private companion object {
+        const val PLEX_POLL_MS = 2_000L
     }
 }
 

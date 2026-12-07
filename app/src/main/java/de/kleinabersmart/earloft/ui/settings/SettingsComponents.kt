@@ -397,7 +397,8 @@ internal fun relativeAge(ageMs: Long): String = when {
 internal fun notServerText(type: SourceType): Int = when (type) {
     SourceType.JELLYFIN -> R.string.add_server_not_jellyfin
     SourceType.EMBY -> R.string.add_server_not_emby
-    else -> R.string.add_server_not_subsonic
+    SourceType.PLEX -> R.string.add_server_not_plex
+    SourceType.SUBSONIC, SourceType.LOCAL, SourceType.PHONE -> R.string.add_server_not_subsonic
 }
 
 /**

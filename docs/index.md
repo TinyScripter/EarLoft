@@ -6,9 +6,9 @@ title: EarLoft
 <img src="icon.png" alt="EarLoft app icon" width="96" height="96">
 
 **EarLoft** is an open-source audio player for Android and Wear OS for your *own* collection: **music**, **podcasts**
-and **audiobooks**. It plays the files on your phone together with your self-hosted music server (Navidrome, Jellyfin
-or Emby) and your Audiobookshelf server in one app – on your phone, on your Wear OS watch and in Android Auto. Podcasts
-come straight from their public RSS feeds. No streaming subscription, no account with a third party.
+and **audiobooks**. It plays the files on your phone together with your self-hosted music server (Navidrome, Jellyfin,
+Emby or Plex) and your Audiobookshelf server in one app – on your phone, on your Wear OS watch and in Android Auto.
+Podcasts come straight from their public RSS feeds. No streaming subscription, no account with a third party (except Plex, if your music is there).
 
 ## What the app does
 

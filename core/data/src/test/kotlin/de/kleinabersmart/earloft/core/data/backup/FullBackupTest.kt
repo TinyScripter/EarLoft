@@ -38,6 +38,7 @@ import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
 import de.kleinabersmart.earloft.core.database.entity.WearSelectionEntity
 import de.kleinabersmart.earloft.core.datasource.jellyfin.JellyfinDataSourceFactory
+import de.kleinabersmart.earloft.core.datasource.plex.PlexDataSourceFactory
 import de.kleinabersmart.earloft.core.datasource.local.AudioPermission
 import de.kleinabersmart.earloft.core.datasource.local.LocalDataSource
 import de.kleinabersmart.earloft.core.datasource.subsonic.SubsonicDataSourceFactory
@@ -48,6 +49,9 @@ import de.kleinabersmart.earloft.core.model.WearSelectionKind
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinApi
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinClientInfo
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinServerRegistry
+import de.kleinabersmart.earloft.core.network.plex.PlexApi
+import de.kleinabersmart.earloft.core.network.plex.PlexClientInfo
+import de.kleinabersmart.earloft.core.network.plex.PlexServerRegistry
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicApi
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServerRegistry
 import kotlinx.coroutines.CoroutineScope
@@ -108,6 +112,8 @@ class FullBackupTest {
             serverRegistry = SubsonicServerRegistry(),
             jellyfinFactory = JellyfinDataSourceFactory(context, JellyfinApi(OkHttpClient(), JellyfinClientInfo("Test", "1"))),
             jellyfinRegistry = JellyfinServerRegistry(),
+            plexFactory = PlexDataSourceFactory(context, PlexApi(OkHttpClient(), PlexClientInfo("Test", "1"))),
+            plexRegistry = PlexServerRegistry(),
             librarySettings = LibrarySettings(context),
         )
         private val notice = RestoreNotice(context, { registry }, { error("not needed") })

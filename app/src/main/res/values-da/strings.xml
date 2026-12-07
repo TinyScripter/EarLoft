@@ -170,7 +170,7 @@
 
     <!-- Settings & servers -->
     <string name="settings_title">Indstillinger</string>
-    <string name="settings_no_servers">Der er ikke konfigureret nogen server endnu. Navidrome og andre Subsonic-servere samt Jellyfin og Emby understøttes.</string>
+    <string name="settings_no_servers">Der er ikke konfigureret nogen server endnu. Navidrome og andre Subsonic-servere samt Jellyfin, Emby og Plex understøttes.</string>
     <string name="settings_add_server">Tilføj server</string>
     <string name="settings_refresh_all">Synkroniser alle kilder nu</string>
     <string name="settings_general">Generelt</string>
@@ -290,7 +290,7 @@
     <string name="server_form_auto_download_summary">Alle numre på denne server downloades til enheden, også nye. Kræver meget lagerplads. Downloads, du selv fjerner, forbliver fjernet, indtil du downloader dem igen.</string>
     <string name="about_title">Om appen</string>
     <string name="about_version">Version %1$s</string>
-    <string name="about_text">EarLoft er en afspiller til din egen samling: musik, podcasts og lydbøger fra denne enhed og fra netværket, hver især i ét fælles bibliotek. Musik kommer også fra dine Navidrome-, Subsonic-, Jellyfin- eller Emby-servere, podcasts fra ethvert feed og lydbøger fra din Audiobookshelf-server. Alt kan downloades, så du kan lytte offline, fremskridt i lydbøger synkroniseres med din server, og musik, podcasts og lydbøger kan også afspilles på dit Wear OS-ur.</string>
+    <string name="about_text">EarLoft er en afspiller til din egen samling: musik, podcasts og lydbøger fra denne enhed og fra netværket, hver især i ét fælles bibliotek. Musik kommer også fra dine Navidrome-, Subsonic-, Jellyfin-, Emby- eller Plex-servere, podcasts fra ethvert feed og lydbøger fra din Audiobookshelf-server. Alt kan downloades, så du kan lytte offline, fremskridt i lydbøger synkroniseres med din server, og musik, podcasts og lydbøger kan også afspilles på dit Wear OS-ur.</string>
     <string name="about_help">Spørgsmål om brugen? Hjælp og ofte stillede spørgsmål (på engelsk):</string>
     <string name="about_more_info">Du finder flere oplysninger og kildekoden på GitHub:</string>
     <string name="about_feedback">Rapportér fejl og ønsker til funktioner i issue-trackeren:</string>
@@ -352,6 +352,24 @@
     <string name="add_server_not_subsonic">Ingen Subsonic-server svarer på denne adresse.</string>
     <string name="add_server_not_jellyfin">Ingen Jellyfin-server svarer på denne adresse.</string>
     <string name="add_server_not_emby">Ingen Emby-server svarer på denne adresse.</string>
+    <string name="add_server_not_plex">Ingen Plex-server svarer på denne adresse.</string>
+    <string name="plex_sign_in_intro">Log ind med din Plex-konto. EarLoft ser aldrig din adgangskode.</string>
+    <string name="plex_sign_in">Log ind med Plex</string>
+    <string name="plex_sign_in_code">Bekræft denne kode på Plex-siden, der lige er åbnet. Eller åbn plex.tv/link på en anden enhed, og indtast den der:</string>
+    <string name="plex_sign_in_open">Åbn Plex-siden</string>
+    <string name="plex_sign_in_waiting">Venter på bekræftelse …</string>
+    <string name="plex_sign_in_expired">Koden er udløbet.</string>
+    <string name="plex_sign_in_new_code">Hent en ny kode</string>
+    <string name="plex_servers">Vælg en server</string>
+    <string name="plex_no_servers">Denne Plex-konto har ingen server.</string>
+    <string name="plex_server_shared">Delt med dig</string>
+    <string name="plex_manual">Indtast adresse og token i stedet</string>
+    <string name="plex_via_account">Log ind med Plex i stedet</string>
+    <string name="plex_token">Token</string>
+    <string name="plex_token_keep">Lad feltet være tomt for at beholde det gemte token.</string>
+    <string name="plex_token_required">Intet token gemt. Indtast et token, eller fjern serveren og log ind igen.</string>
+    <string name="plex_wrong_token">Tokenet gælder ikke for denne server.</string>
+    <string name="plex_credentials_needed">Denne adresse tilhører en anden server. Indtast tokenet igen.</string>
     <string name="add_server_type">Servertype</string>
     <string name="edit_server_login_keep">Lad feltet være tomt for at forblive logget ind.</string>
     <string name="edit_server_login_required">Ikke logget ind. Angiv adgangskoden for at logge ind igen.</string>
@@ -1312,7 +1330,7 @@
     <string name="area_hide_podcasts">Skjul podcasts</string>
     <string name="area_hide_books">Skjul lydbøger</string>
     <string name="home_setup_server">Konfigurer en musikserver</string>
-    <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, musik på denne enhed</string>
+    <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, Plex, musik på denne enhed</string>
     <string name="settings_area_podcasts_summary">RSS-feeds, podcasts på denne enhed</string>
     <string name="settings_area_books_summary">Audiobookshelf, lydbøger på denne enhed</string>
 
@@ -1323,7 +1341,7 @@
     <string name="setup_start">Kom i gang</string>
     <string name="setup_finish">Åbn appen</string>
     <string name="setup_welcome_title">Velkommen til EarLoft</string>
-    <string name="setup_welcome_text">EarLoft afspiller din egen samling: musik fra din Navidrome-, Subsonic-, Jellyfin- eller Emby-server, podcasts fra ethvert feed og lydbøger fra Audiobookshelf samt filerne på denne enhed. Alt kan downloades og kan også afspilles på dit Wear OS-ur og i Android Auto.</string>
+    <string name="setup_welcome_text">EarLoft afspiller din egen samling: musik fra din Navidrome-, Subsonic-, Jellyfin-, Emby- eller Plex-server, podcasts fra ethvert feed og lydbøger fra Audiobookshelf samt filerne på denne enhed. Alt kan downloades og kan også afspilles på dit Wear OS-ur og i Android Auto.</string>
     <string name="setup_welcome_hint">I de næste trin konfigurerer du, hvor det hele kommer fra. Du kan springe ethvert trin over og ændre alt senere i indstillingerne.</string>
     <string name="setup_areas_title">Hvad lytter du til?</string>
     <string name="setup_areas_text">Vælg de områder, EarLoft skal vise. De næste trin handler kun om dem.</string>

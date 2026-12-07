@@ -180,7 +180,7 @@
 
     <!-- Settings & servers -->
     <string name="settings_title">Ajustes</string>
-    <string name="settings_no_servers">Aún no hay ningún servidor configurado. Se admiten Navidrome y otros servidores Subsonic, así como Jellyfin y Emby.</string>
+    <string name="settings_no_servers">Aún no hay ningún servidor configurado. Se admiten Navidrome y otros servidores Subsonic, así como Jellyfin, Emby y Plex.</string>
     <string name="settings_add_server">Añadir servidor</string>
     <string name="settings_refresh_all">Sincronizar todas las fuentes ahora</string>
     <string name="settings_general">General</string>
@@ -306,7 +306,7 @@
     <string name="server_form_auto_download_summary">Todas las pistas de este servidor se descargan en el dispositivo, también las que se añadan. Necesita mucho espacio de almacenamiento. Las descargas que quites tú se quedan quitadas hasta que las vuelvas a descargar.</string>
     <string name="about_title">Información de la app</string>
     <string name="about_version">Versión %1$s</string>
-    <string name="about_text">EarLoft es un reproductor para tu propia colección: música, podcasts y audiolibros, de este dispositivo y de la red, cada uno en una biblioteca común. La música también puede venir de tus servidores Navidrome, Subsonic, Jellyfin o Emby; los podcasts, de cualquier feed, y los audiolibros, de tu servidor Audiobookshelf. Todo se puede descargar para escucharlo sin conexión, el progreso de los audiolibros se sincroniza con tu servidor, y la música, los podcasts y los audiolibros también se reproducen en tu reloj Wear OS.</string>
+    <string name="about_text">EarLoft es un reproductor para tu propia colección: música, podcasts y audiolibros, de este dispositivo y de la red, cada uno en una biblioteca común. La música también puede venir de tus servidores Navidrome, Subsonic, Jellyfin, Emby o Plex; los podcasts, de cualquier feed, y los audiolibros, de tu servidor Audiobookshelf. Todo se puede descargar para escucharlo sin conexión, el progreso de los audiolibros se sincroniza con tu servidor, y la música, los podcasts y los audiolibros también se reproducen en tu reloj Wear OS.</string>
     <string name="about_help">¿Dudas sobre el uso? Ayuda y preguntas frecuentes (en inglés):</string>
     <string name="about_more_info">Encontrarás más información y el código fuente en GitHub:</string>
     <string name="about_feedback">Informa de errores y sugerencias de funciones en el gestor de incidencias:</string>
@@ -372,6 +372,24 @@
     <string name="add_server_not_subsonic">Ningún servidor Subsonic responde en esta dirección.</string>
     <string name="add_server_not_jellyfin">Ningún servidor Jellyfin responde en esta dirección.</string>
     <string name="add_server_not_emby">Ningún servidor Emby responde en esta dirección.</string>
+    <string name="add_server_not_plex">Ningún servidor Plex responde en esta dirección.</string>
+    <string name="plex_sign_in_intro">Inicia sesión con tu cuenta de Plex. EarLoft nunca ve tu contraseña.</string>
+    <string name="plex_sign_in">Iniciar sesión con Plex</string>
+    <string name="plex_sign_in_code">Confirma este código en la página de Plex que se acaba de abrir. O abre plex.tv/link en otro dispositivo e introdúcelo allí:</string>
+    <string name="plex_sign_in_open">Abrir página de Plex</string>
+    <string name="plex_sign_in_waiting">Esperando confirmación…</string>
+    <string name="plex_sign_in_expired">El código ha caducado.</string>
+    <string name="plex_sign_in_new_code">Obtener un código nuevo</string>
+    <string name="plex_servers">Elige un servidor</string>
+    <string name="plex_no_servers">Esta cuenta de Plex no tiene ningún servidor.</string>
+    <string name="plex_server_shared">Compartido contigo</string>
+    <string name="plex_manual">Introducir dirección y token</string>
+    <string name="plex_via_account">Iniciar sesión con Plex</string>
+    <string name="plex_token">Token</string>
+    <string name="plex_token_keep">Déjalo vacío para conservar el token guardado.</string>
+    <string name="plex_token_required">No hay ningún token guardado. Introduce un token o quita el servidor y vuelve a iniciar sesión.</string>
+    <string name="plex_wrong_token">El token no es válido para este servidor.</string>
+    <string name="plex_credentials_needed">Esta dirección pertenece a otro servidor. Vuelve a introducir el token.</string>
     <string name="add_server_type">Tipo de servidor</string>
     <string name="edit_server_login_keep">Déjalo vacío para mantener la sesión iniciada.</string>
     <string name="edit_server_login_required">No has iniciado sesión. Introduce la contraseña para volver a iniciarla.</string>
@@ -1382,7 +1400,7 @@
     <string name="area_hide_podcasts">Ocultar podcasts</string>
     <string name="area_hide_books">Ocultar audiolibros</string>
     <string name="home_setup_server">Configurar un servidor de música</string>
-    <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, música de este dispositivo</string>
+    <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, Plex, música de este dispositivo</string>
     <string name="settings_area_podcasts_summary">Feeds RSS, podcasts de este dispositivo</string>
     <string name="settings_area_books_summary">Audiobookshelf, audiolibros de este dispositivo</string>
 
@@ -1393,7 +1411,7 @@
     <string name="setup_start">Empezar</string>
     <string name="setup_finish">Abrir la app</string>
     <string name="setup_welcome_title">Te damos la bienvenida a EarLoft</string>
-    <string name="setup_welcome_text">EarLoft reproduce tu propia colección: música de tu servidor Navidrome, Subsonic, Jellyfin o Emby, podcasts de cualquier feed y audiolibros de Audiobookshelf, además de los archivos de este dispositivo. Todo se puede descargar y también se reproduce en tu reloj Wear OS y en Android Auto.</string>
+    <string name="setup_welcome_text">EarLoft reproduce tu propia colección: música de tu servidor Navidrome, Subsonic, Jellyfin, Emby o Plex, podcasts de cualquier feed y audiolibros de Audiobookshelf, además de los archivos de este dispositivo. Todo se puede descargar y también se reproduce en tu reloj Wear OS y en Android Auto.</string>
     <string name="setup_welcome_hint">En los siguientes pasos configurarás de dónde viene todo. Puedes omitir cualquier paso y cambiarlo todo más tarde en los ajustes.</string>
     <string name="setup_areas_title">¿Qué escuchas?</string>
     <string name="setup_areas_text">Elige las secciones que muestra EarLoft. Los siguientes pasos solo tratan de ellas.</string>

@@ -17,6 +17,9 @@ enum class SourceType(
     /** Emby server: the same implementation as Jellyfin with its own paths (concept 14). */
     EMBY(isServer = true),
 
+    /** Plex Media Server, signed in via plex.tv or with a token (concept 16). */
+    PLEX(isServer = true),
+
     /**
      * Only on the watch: the song lives solely on the paired phone and comes via the Data Layer
      * (Wear concept 7.1). There is no data source for it, only the finished download is playable.

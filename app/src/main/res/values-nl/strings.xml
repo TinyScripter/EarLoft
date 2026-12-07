@@ -170,7 +170,7 @@
 
     <!-- Settings & servers -->
     <string name="settings_title">Instellingen</string>
-    <string name="settings_no_servers">Nog geen server ingesteld. Navidrome en andere Subsonic-servers worden ondersteund, net als Jellyfin en Emby.</string>
+    <string name="settings_no_servers">Nog geen server ingesteld. Navidrome en andere Subsonic-servers worden ondersteund, net als Jellyfin, Emby en Plex.</string>
     <string name="settings_add_server">Server toevoegen</string>
     <string name="settings_refresh_all">Alle bronnen nu synchroniseren</string>
     <string name="settings_general">Algemeen</string>
@@ -290,7 +290,7 @@
     <string name="server_form_auto_download_summary">Elke track op deze server wordt naar het apparaat gedownload, ook nieuw toegevoegde. Vraagt veel opslagruimte. Downloads die je zelf verwijdert, blijven verwijderd tot je ze opnieuw downloadt.</string>
     <string name="about_title">Over de app</string>
     <string name="about_version">Versie %1$s</string>
-    <string name="about_text">EarLoft is een speler voor je eigen collectie: muziek, podcasts en luisterboeken, van dit apparaat en uit het netwerk, elk in één gezamenlijke bibliotheek. Muziek komt ook van je Navidrome-, Subsonic-, Jellyfin- of Emby-servers, podcasts van elke willekeurige feed en luisterboeken van je Audiobookshelf-server. Alles kan worden gedownload om offline te luisteren, de voortgang van luisterboeken wordt gesynchroniseerd met je server, en muziek, podcasts en luisterboeken spelen ook af op je Wear OS-horloge.</string>
+    <string name="about_text">EarLoft is een speler voor je eigen collectie: muziek, podcasts en luisterboeken, van dit apparaat en uit het netwerk, elk in één gezamenlijke bibliotheek. Muziek komt ook van je Navidrome-, Subsonic-, Jellyfin-, Emby- of Plex-servers, podcasts van elke willekeurige feed en luisterboeken van je Audiobookshelf-server. Alles kan worden gedownload om offline te luisteren, de voortgang van luisterboeken wordt gesynchroniseerd met je server, en muziek, podcasts en luisterboeken spelen ook af op je Wear OS-horloge.</string>
     <string name="about_help">Vragen over het gebruik? Hulp en veelgestelde vragen (in het Engels):</string>
     <string name="about_more_info">Meer informatie en de broncode vind je op GitHub:</string>
     <string name="about_feedback">Meld bugs en functieverzoeken in de issuetracker:</string>
@@ -352,6 +352,24 @@
     <string name="add_server_not_subsonic">Op dit adres reageert geen Subsonic-server.</string>
     <string name="add_server_not_jellyfin">Op dit adres reageert geen Jellyfin-server.</string>
     <string name="add_server_not_emby">Op dit adres reageert geen Emby-server.</string>
+    <string name="add_server_not_plex">Op dit adres reageert geen Plex-server.</string>
+    <string name="plex_sign_in_intro">Log in met je Plex-account. EarLoft ziet je wachtwoord nooit.</string>
+    <string name="plex_sign_in">Inloggen met Plex</string>
+    <string name="plex_sign_in_code">Bevestig deze code op de Plex-pagina die net is geopend. Of open plex.tv/link op een ander apparaat en voer hem daar in:</string>
+    <string name="plex_sign_in_open">Plex-pagina openen</string>
+    <string name="plex_sign_in_waiting">Wachten op bevestiging…</string>
+    <string name="plex_sign_in_expired">De code is verlopen.</string>
+    <string name="plex_sign_in_new_code">Nieuwe code aanvragen</string>
+    <string name="plex_servers">Kies een server</string>
+    <string name="plex_no_servers">Bij dit Plex-account hoort geen server.</string>
+    <string name="plex_server_shared">Met je gedeeld</string>
+    <string name="plex_manual">In plaats daarvan adres en token invoeren</string>
+    <string name="plex_via_account">In plaats daarvan inloggen met Plex</string>
+    <string name="plex_token">Token</string>
+    <string name="plex_token_keep">Laat leeg om het opgeslagen token te houden.</string>
+    <string name="plex_token_required">Geen token opgeslagen. Voer een token in, of verwijder de server en log opnieuw in.</string>
+    <string name="plex_wrong_token">Het token is niet geldig voor deze server.</string>
+    <string name="plex_credentials_needed">Dit adres hoort bij een andere server. Voer het token opnieuw in.</string>
     <string name="add_server_type">Servertype</string>
     <string name="edit_server_login_keep">Laat leeg om ingelogd te blijven.</string>
     <string name="edit_server_login_required">Niet ingelogd. Voer het wachtwoord in om opnieuw in te loggen.</string>
@@ -1312,7 +1330,7 @@
     <string name="area_hide_podcasts">Podcasts verbergen</string>
     <string name="area_hide_books">Luisterboeken verbergen</string>
     <string name="home_setup_server">Muziekserver instellen</string>
-    <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, muziek op dit apparaat</string>
+    <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, Plex, muziek op dit apparaat</string>
     <string name="settings_area_podcasts_summary">RSS-feeds, podcasts op dit apparaat</string>
     <string name="settings_area_books_summary">Audiobookshelf, luisterboeken op dit apparaat</string>
 
@@ -1323,7 +1341,7 @@
     <string name="setup_start">Aan de slag</string>
     <string name="setup_finish">App openen</string>
     <string name="setup_welcome_title">Welkom bij EarLoft</string>
-    <string name="setup_welcome_text">EarLoft speelt je eigen collectie af: muziek van je Navidrome-, Subsonic-, Jellyfin- of Emby-server, podcasts van elke willekeurige feed en luisterboeken van Audiobookshelf, plus de bestanden op dit apparaat. Alles kan worden gedownload en speelt ook af op je Wear OS-horloge en in Android Auto.</string>
+    <string name="setup_welcome_text">EarLoft speelt je eigen collectie af: muziek van je Navidrome-, Subsonic-, Jellyfin-, Emby- of Plex-server, podcasts van elke willekeurige feed en luisterboeken van Audiobookshelf, plus de bestanden op dit apparaat. Alles kan worden gedownload en speelt ook af op je Wear OS-horloge en in Android Auto.</string>
     <string name="setup_welcome_hint">In de volgende stappen stel je in waar alles vandaan komt. Je kunt elke stap overslaan en alles later wijzigen in de instellingen.</string>
     <string name="setup_areas_title">Waar luister je naar?</string>
     <string name="setup_areas_text">Kies de onderdelen die EarLoft toont. De volgende stappen gaan alleen hierover.</string>

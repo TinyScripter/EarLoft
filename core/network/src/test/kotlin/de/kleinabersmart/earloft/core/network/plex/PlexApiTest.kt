@@ -1,0 +1,150 @@
+package de.kleinabersmart.earloft.core.network.plex
+
+import de.kleinabersmart.earloft.core.network.HttpStatusException
+import kotlinx.coroutines.test.runTest
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Test
+
+class PlexApiTest {
+
+    private lateinit var mockServer: MockWebServer
+    private val registry = PlexServerRegistry()
+    private val clientInfo = PlexClientInfo("PixelÜ10", "1.0")
+    private lateinit var client: OkHttpClient
+    private lateinit var api: PlexApi
+    private lateinit var server: PlexServer
+    private val recorded = mutableListOf<RecordedRequest>()
+
+    @Before
+    fun setUp() {
+        mockServer = MockWebServer().apply {
+            dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    synchronized(recorded) { recorded += request }
+                    val path = request.url.encodedPath
+                    return when {
+                        path.endsWith("/not-plex/identity") -> json("""{"something":"else"}""")
+                        path.endsWith("/identity") -> json("""{"MediaContainer":{"size":0,"machineIdentifier":"m1","version":"1.43"}}""")
+                        path.endsWith("/decision") -> json("""{"MediaContainer":{"generalDecisionCode":1001}}""")
+                        path.endsWith("/start.ogg") && recorded.none { it.url.encodedPath.endsWith("/decision") } ->
+                            MockResponse.Builder().code(400).build()
+                        path.endsWith("/start.ogg") -> MockResponse.Builder().addHeader("Content-Type", "audio/ogg").body("OggS").build()
+                        path.endsWith("/library/sections") ->
+                            json("""{"MediaContainer":{"Directory":[{"key":"1","type":"artist","title":"Musik"},{"key":"2","type":"photo"}]}}""")
+                        path.endsWith("/library/streams/684") ->
+                            if (request.headers["Accept"] == "application/json") json("{}") else MockResponse.Builder().body("[00:01.00] Hello").build()
+                        path.endsWith("/library/metadata/404") -> MockResponse.Builder().code(404).build()
+                        else -> MockResponse.Builder().code(404).build()
+                    }
+                }
+            }
+            start()
+        }
+        client = OkHttpClient.Builder()
+            .addInterceptor(PlexTranscodeInterceptor(registry))
+            .addNetworkInterceptor(PlexAuthInterceptor(registry, clientInfo))
+            .build()
+        api = PlexApi(client, clientInfo)
+        server = PlexServer("px", mockServer.url("/plex/"), token = "tok", machineId = "m1", clientId = "earloft-c1")
+        registry.replaceAll(listOf(server))
+    }
+
+    @After
+    fun tearDown() {
+        mockServer.close()
+    }
+
+    private fun json(body: String) = MockResponse.Builder().addHeader("Content-Type", "application/json").body(body).build()
+
+    @Test
+    fun `API calls carry token and client headers, the device name only in ASCII`() = runTest {
+        api.musicSections(server)
+
+        val request = recorded.single()
+        assertEquals("tok", request.headers["X-Plex-Token"])
+        assertEquals("earloft-c1", request.headers["X-Plex-Client-Identifier"])
+        assertEquals("EarLoft", request.headers["X-Plex-Product"])
+        assertEquals("Pixel10", request.headers["X-Plex-Device-Name"])
+        assertEquals("application/json", request.headers["Accept"])
+    }
+
+    @Test
+    fun `only music libraries count`() = runTest {
+        assertEquals(listOf("1"), api.musicSections(server).map { it.key })
+    }
+
+    @Test
+    fun `streams of a registered server get the token without a tag, foreign hosts don't`() {
+        client.newCall(Request.Builder().url(api.streamUrl(server, "11")).build()).execute().close()
+        assertEquals("tok", recorded.last().headers["X-Plex-Token"])
+
+        registry.replaceAll(emptyList())
+        client.newCall(Request.Builder().url(api.streamUrl(server, "11")).build()).execute().close()
+        assertNull(recorded.last().headers["X-Plex-Token"])
+    }
+
+    @Test
+    fun `a token in the URL is left alone`() {
+        client.newCall(Request.Builder().url(api.withToken(server, api.streamUrl(server, "11"))).build()).execute().close()
+
+        assertNull(recorded.last().headers["X-Plex-Token"])
+        assertEquals("tok", recorded.last().url.queryParameter("X-Plex-Token"))
+    }
+
+    @Test
+    fun `a conversion asks for the decision first, with the same parameters and the token`() {
+        val url = api.transcodeUrl(server, "1213", "opus", 128)
+
+        val body = client.newCall(Request.Builder().url(url).build()).execute().use { it.body.string() }
+
+        assertEquals("OggS", body)
+        val (decision, start) = recorded
+        assertTrue(decision.url.encodedPath.endsWith("/music/:/transcode/universal/decision"))
+        assertEquals(url.query, decision.url.query)
+        assertEquals("tok", decision.headers["X-Plex-Token"])
+        assertTrue(start.url.encodedPath.endsWith("/start.ogg"))
+        assertEquals("128", start.url.queryParameter("musicBitrate"))
+        assertEquals("/library/metadata/1213", start.url.queryParameter("path"))
+        assertTrue(start.url.queryParameter("X-Plex-Client-Profile-Extra")!!.contains("container=ogg&audioCodec=opus"))
+    }
+
+    @Test
+    fun `identity names the machine, other answers are no Plex server`() = runTest {
+        assertEquals("m1", api.identity(server.baseUrl).machineIdentifier)
+        try {
+            api.identity(mockServer.url("/not-plex/"))
+            fail("Expected NotPlexException")
+        } catch (e: NotPlexException) {
+            // expected
+        }
+        // No token to an address that belongs to no known server (addresses still being tried while signing in).
+        assertNull(recorded.last().headers["X-Plex-Token"])
+    }
+
+    @Test
+    fun `lyrics come as the file itself, not as JSON`() = runTest {
+        assertEquals("[00:01.00] Hello", api.lyricsText(server, "/library/streams/684"))
+    }
+
+    @Test
+    fun `a missing item is null, other errors throw`() = runTest {
+        assertNull(api.metadata(server, "404"))
+        try {
+            api.playlistItems(server, "nope")
+            fail("Expected HttpStatusException")
+        } catch (e: HttpStatusException) {
+            assertEquals(404, e.status)
+        }
+    }
+}

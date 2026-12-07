@@ -8,7 +8,7 @@ import javax.inject.Inject
 /**
  * Covers practically never change. Regardless of the server's cache headers they may therefore
  * stay in the HTTP cache for a long time – this way they also show up offline. Applies to Subsonic (`getCoverArt`) and
- * Jellyfin (`Items/<id>/Images/Primary`).
+ * Jellyfin (`Items/<id>/Images/Primary`) and Plex (`/photo/:/transcode?url=…/thumb/<time>`: the time in the image path changes with the image).
  */
 class CoverArtCacheInterceptor @Inject constructor() : Interceptor {
 
@@ -24,7 +24,8 @@ class CoverArtCacheInterceptor @Inject constructor() : Interceptor {
     }
 
     private fun HttpUrl.isCoverArt(): Boolean =
-        encodedPath.endsWith("/rest/getCoverArt") || encodedPath.endsWith("/Images/Primary")
+        encodedPath.endsWith("/rest/getCoverArt") || encodedPath.endsWith("/Images/Primary") ||
+            (encodedPath.endsWith("/photo/:/transcode") && queryParameter("url")?.contains("/thumb") == true)
 
     private companion object {
         const val MAX_AGE_SECONDS = 60L * 60 * 24 * 90

@@ -26,6 +26,7 @@ import de.kleinabersmart.earloft.core.data.wear.WearServerMirror
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.datasource.jellyfin.JellyfinDataSourceFactory
+import de.kleinabersmart.earloft.core.datasource.plex.PlexDataSourceFactory
 import de.kleinabersmart.earloft.core.datasource.local.LocalDataSource
 import de.kleinabersmart.earloft.core.datasource.subsonic.SubsonicDataSourceFactory
 import de.kleinabersmart.earloft.core.download.BookStorage
@@ -38,6 +39,9 @@ import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinApi
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinClientInfo
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinServerRegistry
+import de.kleinabersmart.earloft.core.network.plex.PlexApi
+import de.kleinabersmart.earloft.core.network.plex.PlexClientInfo
+import de.kleinabersmart.earloft.core.network.plex.PlexServerRegistry
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicApi
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServerRegistry
 import de.kleinabersmart.earloft.core.wearsync.WearBookDto
@@ -109,6 +113,8 @@ class PhoneLibrarySyncTest {
             serverRegistry = SubsonicServerRegistry(),
             jellyfinFactory = JellyfinDataSourceFactory(context, JellyfinApi(client, JellyfinClientInfo("Test", "1"))),
             jellyfinRegistry = JellyfinServerRegistry(),
+            plexFactory = PlexDataSourceFactory(context, PlexApi(OkHttpClient(), PlexClientInfo("Test", "1"))),
+            plexRegistry = PlexServerRegistry(),
             librarySettings = LibrarySettings(context),
         )
         val absApi = AbsApi(client)

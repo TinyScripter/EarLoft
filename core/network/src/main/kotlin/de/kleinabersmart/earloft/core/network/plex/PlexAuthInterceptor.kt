@@ -1,0 +1,71 @@
+package de.kleinabersmart.earloft.core.network.plex
+
+import de.kleinabersmart.earloft.core.network.acceptsCredentialsOf
+import de.kleinabersmart.earloft.core.network.podcast.FeedAuth
+import okhttp3.HttpUrl
+import okhttp3.Interceptor
+import okhttp3.Response
+import javax.inject.Inject
+
+/**
+ * Sets `X-Plex-Token` and the `X-Plex-*` client headers for requests to known Plex servers (concept 16).
+ *
+ * Registered as a *network* interceptor like the Jellyfin one: stream, download and cover URLs contain no token, cache keys stay
+ * stable. The server comes from the request tag [PlexServer] (set by [PlexApi], after a redirect only to the same host) or from
+ * the [PlexServerRegistry]. A request that already names a token (cast URLs, the token check while signing in) stays as it is.
+ */
+class PlexAuthInterceptor @Inject constructor(
+    private val registry: PlexServerRegistry,
+    private val clientInfo: PlexClientInfo,
+) : Interceptor {
+
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val original = chain.request()
+        if (original.header(TOKEN) != null || original.url.queryParameter(TOKEN) != null) return chain.proceed(original)
+        val tagged = original.tag(PlexServer::class.java)?.takeIf { original.url.acceptsCredentialsOf(it.baseUrl) }
+        if (tagged == null && original.tag(FeedAuth::class.java) != null) return chain.proceed(original)
+        val server = tagged ?: registry.forUrl(original.url) ?: return chain.proceed(original)
+        val authorized = clientInfo.applyTo(original.newBuilder(), server.clientId).header(TOKEN, server.token).build()
+        return chain.proceed(authorized).newBuilder().request(original).build()
+    }
+
+    internal companion object {
+        const val TOKEN = "X-Plex-Token"
+    }
+}
+
+/**
+ * Plex only starts a conversion ([PlexApi.transcodeUrl]) after the same request went to `…/decision` first; otherwise it answers
+ * 400 (measured on PMS 1.43). This *application* interceptor makes that call, so the player and the downloader get by with a plain
+ * URL like for the other servers. The decision goes through the network interceptors and thus gets the token.
+ */
+class PlexTranscodeInterceptor @Inject constructor(
+    private val registry: PlexServerRegistry,
+) : Interceptor {
+
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        if (!isTranscodeStart(request.url)) return chain.proceed(request)
+        val known = request.tag(PlexServer::class.java) != null || registry.forUrl(request.url) != null ||
+            request.url.queryParameter(PlexAuthInterceptor.TOKEN) != null
+        if (!known) return chain.proceed(request)
+        val decisionUrl = request.url.newBuilder().setPathSegment(request.url.pathSize - 1, "decision").build()
+        val decision = chain.proceed(request.newBuilder().url(decisionUrl).get().build())
+        // A failed decision is the more telling answer (e.g. 401); the start would only say 400.
+        if (!decision.isSuccessful) return decision
+        decision.close()
+        return chain.proceed(request)
+    }
+
+    private companion object {
+        /** `/{music|audio}/:/transcode/universal/start.{ext}`. */
+        fun isTranscodeStart(url: HttpUrl): Boolean {
+            val segments = url.pathSegments
+            return segments.size >= 4 &&
+                segments.last().startsWith("start.") &&
+                segments[segments.size - 2] == "universal" &&
+                segments[segments.size - 3] == "transcode" &&
+                segments[segments.size - 4] == ":"
+        }
+    }
+}

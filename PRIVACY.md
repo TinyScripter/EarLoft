@@ -1,12 +1,12 @@
 # Privacy Policy for EarLoft
 
-**Last updated:** December 4, 2026  
+**Last updated:** December 7, 2026  
 **Application ID:** de.kleinabersmart.earloft (phone and Wear OS watch)
 
 ## Overview
 
-EarLoft is an open-source player for your own collection: music from your Navidrome, Subsonic, Jellyfin or Emby
-server, podcasts from RSS and Atom feeds, audiobooks from your Audiobookshelf server or from ARD Sounds, and audio
+EarLoft is an open-source player for your own collection: music from your Navidrome, Subsonic, Jellyfin, Emby or
+Plex server, podcasts from RSS and Atom feeds, audiobooks from your Audiobookshelf server or from ARD Sounds, and audio
 files on your device.
 It is built with privacy as a foundational principle. The developer does not track you, does not collect personal
 data and does not operate any server of their own. There is no account to create.
@@ -34,9 +34,9 @@ data and does not operate any server of their own. There is no account to create
 EarLoft connects to the internet only for the features you use. Each connection goes directly from your device (or
 watch) to the respective service:
 
-* **Your own servers:** Navidrome / Subsonic, Jellyfin, Emby and Audiobookshelf servers you add. The app syncs your
-  library, streams and downloads files, and sends back what you do in the app: favorites, playlists, play counts and
-  listening progress. If you leave scrobbling on (**Settings → Music**), played songs are reported to your music
+* **Your own servers:** Navidrome / Subsonic, Jellyfin, Emby, Plex and Audiobookshelf servers you add. The app syncs
+  your library, streams and downloads files, and sends back what you do in the app: favorites, playlists, play counts
+  and listening progress. If you leave scrobbling on (**Settings → Music**), played songs are reported to your music
   server, which may forward them to services you configured there (for example Last.fm or ListenBrainz).
 * **Podcast feeds:** the feeds you subscribe to and the sites that host their episodes and images, operated by the
   respective publishers.
@@ -63,6 +63,15 @@ watch) to the respective service:
   lyrics.
 * **OpenID sign-in for Audiobookshelf (optional):** the sign-in page of your server's identity provider opens in your
   browser. EarLoft only receives the tokens from your Audiobookshelf server.
+* **Plex sign-in (only when you add a Plex server):** while you sign in and choose one of your servers, EarLoft talks
+  to plex.tv (`plex.tv/api/v2/pins`, `plex.tv/api/v2/user` and `clients.plex.tv/api/v2/resources`). plex.tv receives
+  the app's name "EarLoft", its version, the platform "Android", your device model as the device name and a random
+  client ID per server (`earloft-` and a random UUID), and, as with any request, your IP address. You confirm the
+  code on the Plex page in your browser; EarLoft never sees your Plex password. After the sign-in EarLoft doesn't
+  contact plex.tv again. The same details (name, version, platform, device model and client ID) go to your own Plex
+  server with every request. If EarLoft can reach your Plex server only through Plex's relay, music and covers pass
+  through Plex's servers; addresses ending in `plex.direct` are resolved by Plex's DNS. plex.tv is a service of Plex;
+  its own privacy policy applies.
 * **Sync between devices (optional, off by default):** in **Settings → General → Sync between devices** you can
   keep several devices in step. Nothing is sent until you switch a way on there:
   * **Google Drive:** after you choose a Google account and allow access, each of your devices writes one file into a
@@ -101,8 +110,8 @@ and feed, Open Library), never to your own servers; the app itself does not cont
   on your device (and on your watch, for what you load onto it).
 * **Credentials:** server passwords (including the one of a gpodder or Nextcloud account for the sync), API keys and
   sign-in tokens are stored encrypted with the Android Keystore. For Jellyfin and Emby only the sign-in token is kept,
-  not the password. For Google Drive EarLoft keeps no password or token; Google Play services provide a short-lived
-  access token for each sync.
+  not the password. For Plex EarLoft keeps the token and the server's ID, never your Plex password. For Google Drive
+  EarLoft keeps no password or token; Google Play services provide a short-lived access token for each sync.
 * **Unencrypted connections:** servers and feeds can be reached over plain HTTP (for example at home). The app warns
   you before using an unencrypted connection to a server.
 

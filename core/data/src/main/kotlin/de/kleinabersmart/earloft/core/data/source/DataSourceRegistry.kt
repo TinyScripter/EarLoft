@@ -8,11 +8,14 @@ import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.datasource.MusicDataSource
 import de.kleinabersmart.earloft.core.datasource.jellyfin.JellyfinDataSourceFactory
 import de.kleinabersmart.earloft.core.datasource.local.LocalDataSource
+import de.kleinabersmart.earloft.core.datasource.plex.PlexDataSourceFactory
 import de.kleinabersmart.earloft.core.datasource.subsonic.SubsonicDataSourceFactory
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinFlavor
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinServer
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinServerRegistry
+import de.kleinabersmart.earloft.core.network.plex.PlexServer
+import de.kleinabersmart.earloft.core.network.plex.PlexServerRegistry
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicCredentials
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServer
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServerRegistry
@@ -35,7 +38,7 @@ interface MusicDataSources {
 
 /**
  * Local source (if enabled, [LibrarySettings.useLocalMedia]) plus all configured servers. Servers are loaded on first access from the
- * database and the [SecretStore] and at the same time registered in the [SubsonicServerRegistry] or [JellyfinServerRegistry],
+ * database and the [SecretStore] and at the same time registered in the [SubsonicServerRegistry], [JellyfinServerRegistry] or [PlexServerRegistry],
  * so streams and covers are authenticated.
  */
 @Singleton
@@ -47,6 +50,8 @@ class DataSourceRegistry @Inject constructor(
     private val serverRegistry: SubsonicServerRegistry,
     private val jellyfinFactory: JellyfinDataSourceFactory,
     private val jellyfinRegistry: JellyfinServerRegistry,
+    private val plexFactory: PlexDataSourceFactory,
+    private val plexRegistry: PlexServerRegistry,
     private val librarySettings: LibrarySettings,
 ) : MusicDataSources {
 
@@ -98,17 +103,20 @@ class DataSourceRegistry @Inject constructor(
         disabled = entities.filterNot { it.enabled }.mapTo(HashSet()) { it.sourceId }
         val subsonic = mutableListOf<SubsonicServer>()
         val jellyfin = mutableListOf<JellyfinServer>()
+        val plex = mutableListOf<PlexServer>()
         val loaded = entities.mapNotNull { entity ->
             when (entity.type) {
                 SourceType.SUBSONIC -> toSubsonicServer(entity)?.also(subsonic::add)?.let { subsonicFactory.create(it, entity.name) }
                 SourceType.JELLYFIN, SourceType.EMBY ->
                     toJellyfinServer(entity)?.also(jellyfin::add)?.let { jellyfinFactory.create(it, entity.name) }
+                SourceType.PLEX -> toPlexServer(entity)?.also(plex::add)?.let { plexFactory.create(it, entity.name) }
                 SourceType.LOCAL, SourceType.PHONE -> null
             }
         }
         unusable.value = entities.mapTo(HashSet()) { it.sourceId } - loaded.mapTo(HashSet()) { it.sourceId }
         serverRegistry.replaceAll(subsonic)
         jellyfinRegistry.replaceAll(jellyfin)
+        plexRegistry.replaceAll(plex)
         return loaded.associateBy { it.sourceId }
     }
 
@@ -122,6 +130,20 @@ class DataSourceRegistry @Inject constructor(
         }
         return JellyfinServer(entity.sourceId, baseUrl, secret.userId, secret.token, flavor, jellyfinDeviceId(entity.sourceId))
     }
+
+    private suspend fun toPlexServer(entity: SourceEntity): PlexServer? {
+        val baseUrl = entity.baseUrl?.toHttpUrlOrNull()
+        val secret = secretStore.get(passwordKey(entity.sourceId))?.let(PlexSecret::decode)
+        if (baseUrl == null || secret == null) {
+            Log.w(TAG, "Server ${entity.name} is incompletely set up and is skipped")
+            return null
+        }
+        return PlexServer(entity.sourceId, baseUrl, secret.token, secret.machineId, plexClientId(entity.sourceId))
+    }
+
+    /** The `X-Plex-Client-Identifier` this installation signed in as (stored like the Jellyfin device, [deviceIdKey]). */
+    suspend fun plexClientId(sourceId: String): String =
+        secretStore.get(deviceIdKey(sourceId)) ?: "earloft-$sourceId"
 
     /** The device this installation is logged in as with Jellyfin or Emby (see [deviceIdKey]). */
     suspend fun jellyfinDeviceId(sourceId: String): String =
@@ -147,11 +169,11 @@ class DataSourceRegistry @Inject constructor(
     companion object {
         private const val TAG = "DataSourceRegistry"
 
-        /** A server's secret: with Subsonic the password, with Jellyfin and Emby [JellyfinSecret] (user ID and token). */
+        /** A server's secret: with Subsonic the password, with Jellyfin and Emby [JellyfinSecret] (user ID and token), with Plex [PlexSecret]. */
         fun passwordKey(sourceId: String) = "server:$sourceId:password"
 
         /**
-         * Jellyfin and Emby: the device of the login. Like the secret, not part of the backup, so that a second device with
+         * Jellyfin and Emby: the device of the login; Plex: the client identifier. Like the secret, not part of the backup, so that a second device with
          * the same backup logs in as its own. Missing for logins from before ([JellyfinServer.legacyDeviceId]).
          */
         fun deviceIdKey(sourceId: String) = "server:$sourceId:device"
