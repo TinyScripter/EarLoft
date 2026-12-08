@@ -57,7 +57,7 @@ class ServerStatsRepository @Inject constructor(
             statsDao.putServerStats(ServerStatsCacheEntity(serverId, KIND, api.listeningStats(server), now))
             true
         } catch (e: IOException) {
-            Log.w(TAG, "Statistics of ${server.baseUrl} not available", e)
+            Log.w(TAG, "Statistics of ${server.baseUrl.host} not available", e)
             false
         }
     }

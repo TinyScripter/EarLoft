@@ -908,9 +908,12 @@ private fun PositionIndicator(positionMs: () -> Long, durationMs: Long, modifier
 private val VOLUME_BAR_WIDTH = 110.dp
 private val VOLUME_BAR_HEIGHT = 8.dp
 
-/** The sleep timer minutes in place of the icon: a little room to the edge, never smaller than this. */
+/**
+ * The sleep timer minutes in place of the icon: a little room to the edge, never smaller than this (WO-V14: important text at
+ * least 10 sp). If they don't fit even then, the button keeps its icon; the minutes stay in its state description (W2).
+ */
 private val NUMBER_PADDING = 2.dp
-private val NUMBER_MIN_FONT = 8.sp
+private val NUMBER_MIN_FONT = 10.sp
 
 /** [active]: filled in the accent color, otherwise muted on the cover. */
 @Composable
@@ -925,6 +928,13 @@ private fun ControlButton(
     stateText: String? = null,
 ) {
     val description = stringResource(descriptionRes)
+    val numberStyle = MaterialTheme.typography.titleSmall
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val shownNumber = number?.takeIf {
+        val smallest = measurer.measure(it.toString(), numberStyle.copy(fontSize = NUMBER_MIN_FONT), maxLines = 1)
+        smallest.size.width <= with(density) { (size - NUMBER_PADDING * 2).roundToPx() }
+    }
     IconButton(
         onClick = onClick,
         // Otherwise the active state is only recognizable by color; screen readers get it as "selected".
@@ -933,10 +943,10 @@ private fun ControlButton(
             .then(if (stateText != null) Modifier.semantics { stateDescription = stateText } else Modifier),
         colors = if (active) IconButtonDefaults.filledIconButtonColors() else IconButtonDefaults.filledTonalIconButtonColors(),
     ) {
-        if (number != null) {
-            val style = MaterialTheme.typography.titleSmall
+        if (shownNumber != null) {
+            val style = numberStyle
             BasicText(
-                number.toString(),
+                shownNumber.toString(),
                 // Read as the button's name; the minutes come with the state description.
                 modifier = Modifier.padding(horizontal = NUMBER_PADDING).clearAndSetSemantics { contentDescription = description },
                 style = style.copy(color = LocalContentColor.current, textAlign = TextAlign.Center),

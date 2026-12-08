@@ -24,6 +24,12 @@
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         tools:node="remove" />
 
+    <!-- Comes from :core:playback for shaking to extend the sleep timer, which is off on the watch
+         (WearApplication: shakeToExtendSleepTimer = false). -->
+    <uses-permission
+        android:name="android.permission.VIBRATE"
+        tools:node="remove" />
+
     <!-- largeHeap: The watch plays long M4B files with the same ExoPlayer as the phone; it keeps the sample table of the whole file
          in the Java heap (a 17 h book about 85 MB, briefly double that while parsing); the normal limit is 192 MB even on
          the watch emulator (512 MB with largeHeap).
@@ -40,7 +46,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.DeviceDefault">
+        android:theme="@style/Theme.EarLoft">
 
         <!-- Not standalone: server, credentials and selection only come from the phone app (there is no login on the
              watch, WO-P6). After that the watch plays and downloads without the phone too. -->
@@ -51,7 +57,8 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:taskAffinity="">
+            android:taskAffinity=""
+            android:theme="@style/Theme.EarLoft.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

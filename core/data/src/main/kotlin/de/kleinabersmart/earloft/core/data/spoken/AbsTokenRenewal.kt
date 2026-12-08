@@ -104,23 +104,23 @@ class AbsTokenRenewal @Inject constructor(
             withContext(Dispatchers.IO) { authApi.refreshBlocking(server.baseUrl, refreshToken) }
         } catch (e: AbsException) {
             if (e.code != 401) {
-                Log.w(TAG, "Renewal at ${server.baseUrl} failed", e)
+                Log.w(TAG, "Renewal at ${server.baseUrl.host} failed", e)
                 throw IOException("Token renewal at ${server.baseUrl} failed temporarily", e)
             }
-            Log.w(TAG, "Login at ${server.baseUrl} expired", e)
+            Log.w(TAG, "Login at ${server.baseUrl.host} expired", e)
             expire(server.serverId)
             return null
         } catch (e: IOException) {
             // Not a rejection: the original 401 would otherwise reach the caller and count as a refused login, and a download
             // would give up at once instead of retrying later (review4 T29).
-            Log.w(TAG, "Renewal at ${server.baseUrl} not possible", e)
+            Log.w(TAG, "Renewal at ${server.baseUrl.host} not possible", e)
             throw IOException("Token renewal at ${server.baseUrl} not possible", e)
         }
         secretStore.put(AbsSecrets.token(server.serverId), tokens.accessToken)
         tokens.refreshToken?.let { secretStore.put(AbsSecrets.refresh(server.serverId), it) }
         retired[server.serverId] = (listOf(server.token) + retired[server.serverId].orEmpty()).take(RETIRED_KEPT)
         registry.register(server.copy(token = tokens.accessToken))
-        Log.d(TAG, "Access token for ${server.baseUrl} renewed")
+        Log.d(TAG, "Access token for ${server.baseUrl.host} renewed")
         return tokens.accessToken
     }
 

@@ -18,14 +18,19 @@ import javax.inject.Singleton
 // `systemAllocatableBytes` (`getAllocatableBytes`, review H7). Suppressed so that real cases stand out (review2 J100).
 @SuppressLint("UsableSpace")
 @Singleton
-class EpisodeStorage internal constructor(
-    val directory: File,
-    private val allocatable: (File) -> Long = { it.usableSpace },
+class EpisodeStorage private constructor(
+    directoryOf: () -> File,
+    private val allocatable: (File) -> Long,
 ) : PartFiles {
+
+    internal constructor(directory: File, allocatable: (File) -> Long = { it.usableSpace }) : this({ directory }, allocatable)
 
     @Inject
     constructor(@ApplicationContext context: Context) :
-        this(File(context.noBackupFilesDir, "episodes"), { directory -> systemAllocatableBytes(context, directory) })
+        this({ File(context.noBackupFilesDir, "episodes") }, { directory -> systemAllocatableBytes(context, directory) })
+
+    /** Resolved on first use: `noBackupFilesDir` checks the disk, and injection often happens on the main thread (StrictMode). */
+    val directory: File by lazy(directoryOf)
 
     fun fileFor(bookId: Long, mimeType: String?): File =
         File(directory, "episode-$bookId.${DownloadStorage.extensionFor(mimeType)}")

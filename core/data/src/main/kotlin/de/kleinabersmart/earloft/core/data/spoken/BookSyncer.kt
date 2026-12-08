@@ -85,7 +85,7 @@ class BookSyncer @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {
-            Log.w(TAG, "Sync with ${server.baseUrl} failed", e)
+            Log.w(TAG, "Sync with ${server.baseUrl.host} failed", e)
             failedSyncs.update { it + (server.serverId to absSyncFailure(e)) }
             BookSyncResult(ok = false, newBooks = emptyList())
         }
@@ -156,7 +156,7 @@ class BookSyncer @Inject constructor(
         val authors = try {
             libraryIds.flatMap { api.authors(server, it) }
         } catch (e: IOException) {
-            Log.w(TAG, "Authors of ${server.baseUrl} not available", e)
+            Log.w(TAG, "Authors of ${server.baseUrl.host} not available", e)
             return
         }
         dao.replaceAuthors(

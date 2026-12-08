@@ -17,9 +17,11 @@ import de.kleinabersmart.earloft.core.network.acceptsCredentialsOf
 import de.kleinabersmart.earloft.core.network.keepsCredentialsOf
 import de.kleinabersmart.earloft.core.model.SpokenLibrary
 import de.kleinabersmart.earloft.core.model.SpokenServer
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -109,7 +111,7 @@ class AudiobookshelfServers @Inject constructor(
             val secret = if (it.openId) secretStore.get(AbsSecrets.login(it.serverId)) else secretStore.get(tokenKey(it.serverId))
             MirroredAbsServer(it.serverId, it.name, it.baseUrl, stamps.absStamp(it.serverId, secret))
         }
-    }
+    }.flowOn(Dispatchers.IO) // Keystore, not on the collector's main thread (StrictMode).
 
     /**
      * Servers whose API key or sign-in is missing (e.g. after a restore on another device, or the refresh token has
@@ -118,7 +120,7 @@ class AudiobookshelfServers @Inject constructor(
      */
     val serversWithoutKey: Flow<Set<String>> = combine(bookDao.observeServers(), renewal.expired) { list, _ ->
         list.filter { secretStore.get(tokenKey(it.serverId)) == null }.mapTo(HashSet()) { it.serverId }
-    }
+    }.flowOn(Dispatchers.IO) // Keystore; the playback service collects on the main thread (StrictMode).
 
     private val mutex = Mutex()
     private val librariesMutex = Mutex()
@@ -162,7 +164,7 @@ class AudiobookshelfServers @Inject constructor(
         return try {
             authApi.loginOptions(baseUrl)
         } catch (e: IOException) {
-            Log.d(TAG, "Login methods of $baseUrl not readable", e)
+            Log.d(TAG, "Login methods of ${baseUrl.host} not readable", e)
             null
         }
     }
@@ -173,10 +175,10 @@ class AudiobookshelfServers @Inject constructor(
         return try {
             BeginOpenIdResult.Started(authApi.beginOpenId(baseUrl, redirectUri))
         } catch (e: AbsException) {
-            Log.w(TAG, "OpenID at $baseUrl not possible", e)
+            Log.w(TAG, "OpenID at ${baseUrl.host} not possible", e)
             if (e.code == 400) BeginOpenIdResult.RedirectNotAllowed(redirectUri) else BeginOpenIdResult.Unreachable
         } catch (e: IOException) {
-            Log.w(TAG, "Server $baseUrl unreachable", e)
+            Log.w(TAG, "Server ${baseUrl.host} unreachable", e)
             BeginOpenIdResult.Unreachable
         }
     }
@@ -190,10 +192,10 @@ class AudiobookshelfServers @Inject constructor(
         val tokens = try {
             authApi.finishOpenId(login, redirectUrl)
         } catch (e: AbsException) {
-            Log.w(TAG, "OpenID at ${login.baseUrl} rejected", e)
+            Log.w(TAG, "OpenID at ${login.baseUrl.host} rejected", e)
             return AddServerResult.OpenIdFailed
         } catch (e: IOException) {
-            Log.w(TAG, "Server ${login.baseUrl} unreachable", e)
+            Log.w(TAG, "Server ${login.baseUrl.host} unreachable", e)
             return AddServerResult.Unreachable
         }
         return connect(serverId, name, login.baseUrl.toString(), Credentials.OpenId(tokens.accessToken, tokens.refreshToken))
@@ -249,10 +251,10 @@ class AudiobookshelfServers @Inject constructor(
             api.me(candidate)
             api.libraries(candidate).filter { it.mediaType == "book" }
         } catch (e: AbsException) {
-            Log.w(TAG, "Server $baseUrl rejected", e)
+            Log.w(TAG, "Server ${baseUrl.host} rejected", e)
             return if (e.isAuthError) AddServerResult.AuthFailed else AddServerResult.Unreachable
         } catch (e: IOException) {
-            Log.w(TAG, "Server $baseUrl unreachable", e)
+            Log.w(TAG, "Server ${baseUrl.host} unreachable", e)
             return AddServerResult.Unreachable
         }
         val library = libraries.firstOrNull { it.id !in existing?.hiddenLibraryIds.orEmpty() } ?: libraries.firstOrNull()

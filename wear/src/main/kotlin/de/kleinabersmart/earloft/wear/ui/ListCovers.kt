@@ -114,8 +114,11 @@ class ListCovers internal constructor(
      * phone never came either (review5 P68). Without the phone the old one stays.
      */
     private suspend fun fromPhone(thumbnail: WearThumbnailFile.Ref): Bitmap? {
-        val file = File(context.cacheDir, "$PHONE_DIRECTORY/${fileName(thumbnail)}.jpg")
-        val current = withContext(Dispatchers.IO) { file.isFile && System.currentTimeMillis() - file.lastModified() < PHONE_MAX_AGE_MS }
+        // `cacheDir` checks the disk too, so not on the composition's main thread (StrictMode).
+        val (file, current) = withContext(Dispatchers.IO) {
+            val file = File(context.cacheDir, "$PHONE_DIRECTORY/${fileName(thumbnail)}.jpg")
+            file to (file.isFile && System.currentTimeMillis() - file.lastModified() < PHONE_MAX_AGE_MS)
+        }
         if (!current) fetchFromPhone(thumbnail, file)
         return withContext(Dispatchers.IO) { if (file.isFile) BitmapFactory.decodeFile(file.path) else null }
     }

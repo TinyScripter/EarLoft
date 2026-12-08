@@ -61,6 +61,7 @@ import de.kleinabersmart.earloft.wear.ui.SleepTimerScreen
 import de.kleinabersmart.earloft.wear.ui.StartScreen
 import de.kleinabersmart.earloft.wear.ui.StorageScreen
 import de.kleinabersmart.earloft.wear.ui.WearTheme
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
 
@@ -88,6 +89,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Icon on black while starting, also on Wear OS 3 without a system splash screen (WO-V15); then Theme.EarLoft.
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         lifecycle.addObserver(AmbientLifecycleObserver(this, ambientCallback))
         // Only on a fresh start: after a recreation (rotation, process) the intent is still on the activity. A start from

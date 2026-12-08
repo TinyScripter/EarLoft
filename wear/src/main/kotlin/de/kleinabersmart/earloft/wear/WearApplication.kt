@@ -1,7 +1,11 @@
 package de.kleinabersmart.earloft.wear
 
 import android.app.Application
+import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.os.StrictMode
+import android.util.Log
+import com.google.android.gms.security.ProviderInstaller
 import dagger.hilt.android.HiltAndroidApp
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.repository.PlaybackPolicy
@@ -40,6 +44,8 @@ class WearApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        if (debuggable()) enableStrictMode()
+        updateSecurityProvider()
         // Before the playback service starts: only downloads, not through the speaker (Wear concept 7.3, 9).
         playbackPolicy.allowStreaming = false
         playbackPolicy.requireSuitableOutput = !debugAllowsSpeaker()
@@ -86,8 +92,37 @@ class WearApplication : Application() {
      * Only for tests in the emulator, which has no Bluetooth output: in debuggable builds the switch
      * `debug_allow_speaker` in `watch_state` allows the speaker (see `stand.md`, Wear test notes).
      */
-    private fun debugAllowsSpeaker(): Boolean {
-        val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-        return debuggable && getSharedPreferences("watch_state", MODE_PRIVATE).getBoolean("debug_allow_speaker", false)
+    private fun debugAllowsSpeaker(): Boolean =
+        debuggable() && getSharedPreferences("watch_state", MODE_PRIVATE).getBoolean("debug_allow_speaker", false)
+
+    private fun debuggable() = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+
+    /**
+     * Core app quality StrictMode_Compliance: debug builds log every violation (tag `StrictMode`), so a test run shows
+     * new disk or network access on the main thread and leaked resources.
+     */
+    private fun enableStrictMode() {
+        StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build())
+        StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().detectAll().penaltyLog().build())
+    }
+
+    /**
+     * Core app quality Security_Provider_Initialization: lets Play services bring the TLS provider up to date. Without
+     * Play services or on failure the platform provider stays, which Android keeps current itself from API 29 on. Only TLS moves
+     * to it: the trust managers stay those of the network security config (`AndroidNSSP`, checked on the emulator), so user CAs
+     * for home servers keep working.
+     */
+    private fun updateSecurityProvider() {
+        ProviderInstaller.installIfNeededAsync(this, object : ProviderInstaller.ProviderInstallListener {
+            override fun onProviderInstalled() = Unit
+
+            override fun onProviderInstallFailed(errorCode: Int, recoveryIntent: Intent?) {
+                Log.w(TAG, "Security provider not updated: $errorCode")
+            }
+        })
+    }
+
+    private companion object {
+        const val TAG = "WearApplication"
     }
 }

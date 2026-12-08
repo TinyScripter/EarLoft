@@ -105,7 +105,7 @@ class ArdBookUploader @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {
-            Log.w(TAG, "Targets on ${server.baseUrl} not available", e)
+            Log.w(TAG, "Targets on ${server.baseUrl.host} not available", e)
             emptyList()
         }
     }

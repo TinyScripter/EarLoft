@@ -23,7 +23,8 @@ enum class OnlineImageKind(internal val directory: String) {
 class OnlineImageFiles @Inject constructor(
     @ApplicationContext context: Context,
 ) {
-    private val root = File(context.noBackupFilesDir, "online")
+    // On first use, not on injection: `noBackupFilesDir` checks the disk (StrictMode).
+    private val root by lazy { File(context.noBackupFilesDir, "online") }
 
     fun read(kind: OnlineImageKind, id: Long): Bitmap? =
         file(kind, id, "jpg").takeIf { it.isFile }?.let { BitmapFactory.decodeFile(it.path) }
