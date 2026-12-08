@@ -14,6 +14,7 @@ import de.kleinabersmart.earloft.core.model.SpokenEffects
 import de.kleinabersmart.earloft.core.network.ApiCachePurge
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.playback.ReplayGainSettings
+import de.kleinabersmart.earloft.core.playback.StreamCacheWarmUp
 import de.kleinabersmart.earloft.wear.download.WatchState
 import de.kleinabersmart.earloft.wear.sync.PhoneSyncWorker
 import de.kleinabersmart.earloft.wear.sync.WatchEpisodeReporter
@@ -40,6 +41,7 @@ class WearApplication : Application() {
     @Inject lateinit var watchState: WatchState
     @Inject lateinit var spokenSettings: SpokenSettings
     @Inject lateinit var apiCachePurge: ApiCachePurge
+    @Inject lateinit var streamCacheWarmUp: StreamCacheWarmUp
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
 
     override fun onCreate() {
@@ -81,6 +83,7 @@ class WearApplication : Application() {
         }
         applicationScope.launch { watchInfoPublisher.publish() }
         applicationScope.launch { apiCachePurge.runOnce() }
+        applicationScope.launch { streamCacheWarmUp.run() }
         watchStatusPublisher.start(applicationScope)
         // Episodes listened to on the watch go to the phone (Wear concept 16.1).
         episodeReporter.start(applicationScope)

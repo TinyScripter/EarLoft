@@ -38,7 +38,8 @@ class RestoreNotice @Inject constructor(
     private val registry: Lazy<DataSourceRegistry>,
     private val audiobookshelf: Lazy<AudiobookshelfServers>,
 ) {
-    private val marker = File(context.noBackupFilesDir, MARKER)
+    // On first use, not on injection: `noBackupFilesDir` checks the disk, and services are injected on the main thread (StrictMode).
+    private val marker by lazy { File(context.noBackupFilesDir, MARKER) }
     private val restored = MutableStateFlow(0)
     private val backups = Channel<FullBackupResult>(Channel.BUFFERED)
 

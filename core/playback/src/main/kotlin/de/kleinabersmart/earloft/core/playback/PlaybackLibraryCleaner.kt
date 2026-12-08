@@ -5,6 +5,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.cache.SimpleCache
 import dagger.Binds
+import dagger.Lazy
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
@@ -37,18 +38,20 @@ internal class LibraryRemovals @Inject constructor() {
 @OptIn(UnstableApi::class)
 internal class PlaybackLibraryCleaner @Inject constructor(
     private val libraryRepository: LibraryRepository,
-    private val streamCache: SimpleCache,
+    // Lazy: listeners are injected on the main thread (e.g. into the watch's listener service), and creating the cache reads
+    // `cacheDir` (StrictMode); it is only needed here, on IO.
+    private val streamCache: Lazy<SimpleCache>,
     private val removals: LibraryRemovals,
 ) : LibraryChangeListener {
 
     override suspend fun onSongSourcesRemoved() {
         // The queue first, so that the player has ideally already released the cache files.
         removals.notifyRemoved()
-        val keys = withContext(Dispatchers.IO) { streamCache.keys.toList() }
+        val keys = withContext(Dispatchers.IO) { streamCache.get().keys.toList() }
         val stale = staleStreamCacheKeys(keys) { libraryRepository.existingSourceUids(it) }
         withContext(Dispatchers.IO) {
             stale.forEach { key ->
-                runCatching { streamCache.removeResource(key) }
+                runCatching { streamCache.get().removeResource(key) }
                     .onFailure { Log.w(TAG, "Cache for $key not deleted", it) }
             }
         }
