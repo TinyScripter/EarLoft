@@ -7,7 +7,7 @@ The store listing exists in English (`en-US`) and German (`de-DE`) only; see `LA
 | Screenshots | Folder | Size |
 |---|---|---|
 | Phone: `1_library`, `2_player`, `3_podcasts`, `4_audiobooks`, `5_watch` – headline and subline above the app (`promo.py`) | `phoneScreenshots` | 1440×2560 |
-| Watch: `1_watch_home`, `2_phone_home`, `3_downloads`, `4_phone_playback` (`capture.py wear`) | `wearScreenshots` | 454×454 |
+| Watch: `1_watch_home`, `2_book_player`, `3_chapters`, `4_phone_playback`, `5_phone_albums` (`capture.py wear`) | `wearScreenshots` | 454×454 |
 | 7" tablet: `1_library`, `2_player`, `3_podcasts`, `4_audiobooks` (`PROFILE=tablet7`) | `sevenInchScreenshots` | 1440×2560 |
 | 10" tablet: the same four (`PROFILE=tablet10`) | `tenInchScreenshots` | 2560×1600 |
 
@@ -44,7 +44,10 @@ or the lyrics next to the player.
   published, so no real artists, covers, shows or books.
 - A few albums, a book and an episode loaded onto the watch and downloaded there (on the emulator
   `adb -s <watch> shell dumpsys battery set ac 1` plus `set status 2` lets it download, `dumpsys battery reset`
-  afterwards), and the watch shows the phone's playback (`TRACK` in `capture.py`) under **Phone**.
+  afterwards). Servers with real content are switched off on the phone (Settings → Music / Audiobooks, per server)
+  and nothing else is selected for the watch; a held removal on the watch ("The phone removed …") is deleted there.
+- The watch plays its own copy of "How to build the EarLoft app" (`WATCH_BOOK`), **paused** in the chapter
+  "The watch learns to wait" at about half; the phone has `TRACK` paused at about 1:16 (shown under **Phone**).
 - Do not run another `uiautomator` against the emulators while capturing, the dumps get in each other's way.
 - Python 3 with Pillow; the Lato font (`fonts-lato`), otherwise DejaVu.
 

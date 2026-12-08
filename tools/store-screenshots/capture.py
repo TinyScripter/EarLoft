@@ -5,7 +5,7 @@ Usage: capture.py <phone|wear> <outdir> [fastlane-locale ...]
 Run prepare.sh first (phone display size, status bar) and see README.md for the required emulator state.
 
 Phone (1080x1920, demo-mode status bar):  1_music_home, 2_playback, 3_podcast_library, 4_audiobook
-Watch (454x454):                          1_watch_home, 2_phone_home, 3_downloads, 4_phone_playback
+Watch (454x454):                          1_watch_home, 2_book_player, 3_chapters, 4_phone_playback, 5_phone_albums
 Files land in <outdir>/<fastlane-locale>/<kind>/<name>.png as RGB PNG (Play rejects alpha).
 The screens show the made-up demo library (tools/demo-library), never real artists, shows or books.
 """
@@ -26,6 +26,8 @@ PKG = "de.kleinabersmart.earloft.debug"
 # From the demo library (tools/demo-library/catalog.py): the paused track and the book with progress.
 TRACK = "Gapless (Finally)"
 BOOK = "Ashes of the Ninth Moon"
+# The book the watch plays itself (loaded onto the watch, paused in the chapter "The watch learns to wait").
+WATCH_BOOK = "How to build the EarLoft app"
 
 # (fastlane locale, locale tag for the app, values-qualifier; None = default English)
 # The store listing exists in English and German only. Add a tuple, e.g. ("fr-FR", "fr-FR", "fr"), for more.
@@ -143,12 +145,39 @@ def wear_find(text, tries=4):
     return []
 
 
+def wear_back(times=1):
+    for _ in range(times):
+        ui.adb(WATCH, "shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.5)
+
+
+def wear_section_entry(header, entry):
+    """Scrolls the start list until the [header] row sits near the top, then returns the first [entry] node below it."""
+    for _ in range(12):
+        hit = ui.find(ui.dump(WATCH), header)
+        if hit:
+            cy = ui.center(hit[0])[1]
+            if 60 <= cy <= 125:
+                break
+            wear_swipe(max(-150, min(150, cy - 90)))
+        else:
+            wear_swipe(150)
+        time.sleep(1.2)
+    nodes = ui.dump(WATCH)
+    hdr = ui.find(nodes, header)
+    hy = ui.center(hdr[0])[1] if hdr else 0
+    below = [n for n in ui.find(nodes, entry) if ui.center(n)[1] > hy]
+    return below[0] if below else None
+
+
 def wear(out, only):
+    keys = ("start_section_watch", "start_section_phone", "start_current_playback", "player_chapters", "player_pause",
+            "list_music", "list_albums")
     for fl, tag, q in LANGS:
         if only and fl not in only:
             continue
         d = f"{out}/{fl}/wear"
-        s = {k: lookup("wear", q, k) for k in ("start_section_watch", "start_section_phone", "start_current_playback", "storage_title")}
+        s = {k: lookup("wear", q, k) for k in keys}
         set_locale(WATCH, tag)
         ui.adb(WATCH, "shell", "am", "force-stop", PKG)
         time.sleep(1)
@@ -157,56 +186,51 @@ def wear(out, only):
 
         if not wear_find(s["start_section_watch"], tries=5):
             log(f"WARN {fl}: watch home header not found")
+        if not wear_find(WATCH_BOOK, tries=3):
+            log(f"WARN {fl}: the watch's own playback is not '{WATCH_BOOK}'")
         time.sleep(1)
         log(f"{fl} watch_home {save(WATCH, f'{d}/1_watch_home.png')}")
 
-        header = None
-        for _ in range(12):
-            hit = ui.find(ui.dump(WATCH), s["start_section_phone"])
-            if hit:
-                cy = ui.center(hit[0])[1]
-                header = hit[0]
-                if 95 <= cy <= 125:
-                    break
-                wear_swipe(max(-150, min(150, cy - 110)))
+        # The watch's own player with the book; it must stay paused, a tap on Pause would start the countdown otherwise.
+        if ui.tap_text(WATCH, s["start_current_playback"]):
+            time.sleep(4)
+            if has_text(ui.dump(WATCH), s["player_pause"]):
+                log(f"WARN {fl}: the book is playing, pause it before capturing")
+            log(f"{fl} book_player {save(WATCH, f'{d}/2_book_player.png')}")
+            if ui.tap_text(WATCH, s["player_chapters"]):
+                time.sleep(3.5)
+                log(f"{fl} chapters {save(WATCH, f'{d}/3_chapters.png')}")
+                wear_back()
             else:
-                wear_swipe(150)
-            time.sleep(1.2)
-        if header is None:
-            log(f"WARN {fl}: Phone header not found")
-        time.sleep(4)  # let the scroll indicator fade
-        log(f"{fl} phone_home {save(WATCH, f'{d}/2_phone_home.png')}")
+                log(f"WARN {fl}: chapters button not found")
+            wear_back()
+        else:
+            log(f"WARN {fl}: watch 'now playing' entry not found")
 
-        nodes = ui.dump(WATCH)
-        hdr = ui.find(nodes, s["start_section_phone"])
-        hy = ui.center(hdr[0])[1] if hdr else 0
-        below = [n for n in ui.find(nodes, s["start_current_playback"]) if ui.center(n)[1] > hy]
-        if below:
-            ui.tap(WATCH, *ui.center(below[0]))
+        entry = wear_section_entry(s["start_section_phone"], s["start_current_playback"])
+        if entry:
+            ui.tap(WATCH, *ui.center(entry))
             time.sleep(4)
             if not has_text(ui.dump(WATCH), TRACK):
                 log(f"WARN {fl}: phone player not open")
             log(f"{fl} phone_playback {save(WATCH, f'{d}/4_phone_playback.png')}")
-            ui.adb(WATCH, "shell", "input", "keyevent", "KEYCODE_BACK")
-            time.sleep(2.5)
+            wear_back()
         else:
             log(f"WARN {fl}: phone 'now playing' entry not found")
 
-        hit = ui.find(ui.dump(WATCH), s["storage_title"])
-        if not hit or ui.center(hit[0])[1] < 100:
-            wear_swipe(-130)
-            time.sleep(2)
-            hit = ui.find(ui.dump(WATCH), s["storage_title"])
-        if hit:
-            ui.tap(WATCH, *ui.center(hit[0]))
-            time.sleep(4)
-            if not has_text(ui.dump(WATCH), lookup("wear", q, "storage_title")):
-                log(f"WARN {fl}: storage screen title missing")
-            log(f"{fl} downloads {save(WATCH, f'{d}/3_downloads.png')}")
-            ui.adb(WATCH, "shell", "input", "keyevent", "KEYCODE_BACK")
-            time.sleep(1.5)
+        entry = wear_section_entry(s["start_section_phone"], s["list_music"])
+        if entry:
+            ui.tap(WATCH, *ui.center(entry))
+            time.sleep(2.5)
+            if ui.tap_text(WATCH, s["list_albums"]):
+                time.sleep(6)  # the thumbnails come from the phone
+                log(f"{fl} phone_albums {save(WATCH, f'{d}/5_phone_albums.png')}")
+                wear_back()
+            else:
+                log(f"WARN {fl}: albums entry not found")
+            wear_back()
         else:
-            log(f"WARN {fl}: storage entry not found")
+            log(f"WARN {fl}: phone music entry not found")
 
 
 if __name__ == "__main__":
