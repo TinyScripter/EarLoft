@@ -1,7 +1,8 @@
 # Datenschutzerklärung für EarLoft
 
 **Stand:** 8. Dezember 2026  
-**App-ID:** de.kleinabersmart.earloft (Handy und Wear-OS-Uhr)
+**App-ID:** de.kleinabersmart.earloft (Handy und Wear-OS-Uhr)  
+**Entwickler:** kleinabersmart (Sebastian Walczyk)
 
 Maßgeblich ist die englische Fassung (PRIVACY.md); dies ist eine Übersetzung.
 
@@ -192,8 +193,8 @@ https://github.com/TinyScripter/EarLoft
 
 ## 8. Kontakt und Anfragen
 
-EarLoft wird von Sebastian Walczyk entwickelt und veröffentlicht. Verantwortlich für diese Datenschutzerklärung ist
-Sebastian Walczyk.
+EarLoft wird von Sebastian Walczyk entwickelt und bei Google Play unter dem Entwicklernamen kleinabersmart veröffentlicht.
+Verantwortlich für diese Datenschutzerklärung: Sebastian Walczyk (kleinabersmart).
 
 Für Fragen oder Anliegen zu deinen Daten und zu dieser Datenschutzerklärung schreib bitte eine E-Mail. Fehlerberichte und
 allgemeine Fragen kannst du auch als Issue im öffentlichen Repository eröffnen (dafür brauchst du ein GitHub-Konto, und
