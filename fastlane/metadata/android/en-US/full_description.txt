@@ -29,4 +29,4 @@ EarLoft is an audio player for your own collection: music, podcasts and audioboo
 • Material You design, light and dark, in English and German
 
 <b>Privacy</b>
-No ads, no tracking, no analytics. EarLoft is open source (GPLv3). Your library and listening history stay on your device and your own servers.
+No ads, no tracking, no analytics. EarLoft is open source (GPLv3). Your library and listening history stay on your device, your own servers and the sync services you switch on yourself (Google Drive, gpodder.net, your own gpodder server or Nextcloud).
