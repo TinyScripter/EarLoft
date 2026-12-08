@@ -1,6 +1,6 @@
 # Privacy Policy for EarLoft
 
-**Last updated:** December 7, 2026  
+**Last updated:** December 8, 2026  
 **Application ID:** de.kleinabersmart.earloft (phone and Wear OS watch)
 
 ## Overview
@@ -180,7 +180,10 @@ https://github.com/TinyScripter/EarLoft
 
 ## 8. Contact and Inquiries
 
-If you have questions, bug reports or concerns regarding this privacy policy, please open an issue in the public
-repository:
+EarLoft is developed and published by Sebastian Walczyk, who is responsible for this privacy policy.
 
+For questions or requests about your data and this privacy policy, write an email. For bug reports and general
+questions you can also open an issue in the public repository (this needs a GitHub account, and issues are public):
+
+* **Email:** info@kleinabersmart.de
 * **GitHub Issues:** https://github.com/TinyScripter/EarLoft/issues
