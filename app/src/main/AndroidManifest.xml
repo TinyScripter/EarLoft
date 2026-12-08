@@ -157,6 +157,11 @@
             android:name=".notification.NewEpisodeActionReceiver"
             android:exported="false" />
 
+        <!-- Playback buttons of the widget (WidgetCommandReceiver explains why not a Glance callback). -->
+        <receiver
+            android:name=".widget.WidgetCommandReceiver"
+            android:exported="false" />
+
         <!-- Widget configuration when it is added and via "Customize widget" (note 8.14). -->
         <activity
             android:name=".widget.WidgetConfigActivity"

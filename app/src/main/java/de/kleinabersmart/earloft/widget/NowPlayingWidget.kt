@@ -37,8 +37,6 @@ import androidx.glance.appwidget.ImageProvider
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.LocalSize
 import androidx.glance.appwidget.SizeMode
-import androidx.glance.appwidget.action.ActionCallback
-import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionSendBroadcast
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
@@ -75,7 +73,6 @@ import de.kleinabersmart.earloft.R
 import com.materialkolor.dynamicColorScheme
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.playback.EXTRA_OPEN_NOW_PLAYING
-import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.core.designsystem.theme.appColorScheme
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.playback.R as PlaybackR
@@ -257,7 +254,7 @@ private fun NowPlayingContent(state: WidgetState, entry: WidgetEntry?, areas: Se
                         } else {
                             context.getString(R.string.action_previous)
                         },
-                        action = playerCommand(if (isBook) WidgetPlayerAction.SKIP_BACK else WidgetPlayerAction.PREVIOUS),
+                        action = playerCommand(context, if (isBook) WidgetCommandReceiver.SKIP_BACK else WidgetCommandReceiver.PREVIOUS),
                         isPrimary = false,
                         badge = if (isBook) back.toString() else null,
                     )
@@ -267,8 +264,8 @@ private fun NowPlayingContent(state: WidgetState, entry: WidgetEntry?, areas: Se
                     icon = if (isPlaying) DesignR.drawable.ic_pause else DesignR.drawable.ic_play,
                     label = context.getString(if (isPlaying) R.string.action_pause else R.string.action_play),
                     action = when {
-                        isPlaying -> playerCommand(WidgetPlayerAction.PAUSE)
-                        nowPlaying != null && !isCurrent -> resumeAction(nowPlaying.bookId)
+                        isPlaying -> playerCommand(context, WidgetCommandReceiver.PAUSE)
+                        nowPlaying != null && !isCurrent -> resumeAction(context, nowPlaying.bookId)
                         nowPlaying == null && !areas.containsAll(SpokenMode.entries) -> openAppAction(showNowPlaying = false)
                         else -> actionSendBroadcast(playIntent(context))
                     },
@@ -285,7 +282,7 @@ private fun NowPlayingContent(state: WidgetState, entry: WidgetEntry?, areas: Se
                         } else {
                             context.getString(R.string.action_next)
                         },
-                        action = playerCommand(if (isBook) WidgetPlayerAction.SKIP_FORWARD else WidgetPlayerAction.NEXT),
+                        action = playerCommand(context, if (isBook) WidgetCommandReceiver.SKIP_FORWARD else WidgetCommandReceiver.NEXT),
                         isPrimary = false,
                         badge = if (isBook) forward.toString() else null,
                     )
@@ -434,17 +431,15 @@ private fun ColorProvider.argb(context: Context, night: Boolean): Int {
     return getColor(context.createConfigurationContext(configuration)).toArgb()
 }
 
-private fun playerCommand(command: String): Action =
-    actionRunCallback<WidgetPlayerAction>(actionParametersOf(WidgetPlayerAction.CommandKey to command))
+private fun playerCommand(context: Context, command: String): Action =
+    actionSendBroadcast(WidgetCommandReceiver.intent(context, command))
 
 /** The book or episode [bookId] at the stored position; without it: the stored music queue. */
-private fun resumeAction(bookId: Long?): Action =
+private fun resumeAction(context: Context, bookId: Long?): Action =
     if (bookId == null) {
-        playerCommand(WidgetPlayerAction.RESUME_MUSIC)
+        playerCommand(context, WidgetCommandReceiver.RESUME_MUSIC)
     } else {
-        actionRunCallback<WidgetPlayerAction>(
-            actionParametersOf(WidgetPlayerAction.CommandKey to WidgetPlayerAction.RESUME_BOOK, WidgetPlayerAction.BookIdKey to bookId),
-        )
+        actionSendBroadcast(WidgetCommandReceiver.intent(context, WidgetCommandReceiver.RESUME_BOOK, bookId))
     }
 
 @OptIn(UnstableApi::class)
@@ -462,39 +457,10 @@ private fun playIntent(context: Context): Intent =
         .setData("earloft://widget/media_button/${KeyEvent.KEYCODE_MEDIA_PLAY}".toUri())
         .putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY))
 
-/** Controls the running service via the [PlaybackConnection]. */
-class WidgetPlayerAction : ActionCallback {
-    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        val connection = context.widgetEntryPoint().playbackConnection()
-        when (parameters[CommandKey]) {
-            PAUSE -> connection.pause()
-            NEXT -> connection.next()
-            PREVIOUS -> connection.previous()
-            SKIP_BACK -> connection.skipBack()
-            SKIP_FORWARD -> connection.skipForward()
-            RESUME_MUSIC -> connection.resumeMusic()
-            RESUME_BOOK -> parameters[BookIdKey]?.let { connection.playBook(it) }
-        }
-    }
-
-    companion object {
-        val CommandKey = ActionParameters.Key<String>("command")
-        val BookIdKey = ActionParameters.Key<Long>("book_id")
-        const val RESUME_MUSIC = "resume_music"
-        const val RESUME_BOOK = "resume_book"
-        const val PAUSE = "pause"
-        const val NEXT = "next"
-        const val PREVIOUS = "previous"
-        const val SKIP_BACK = "skip_back"
-        const val SKIP_FORWARD = "skip_forward"
-    }
-}
-
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 internal interface WidgetEntryPoint {
     fun widgetUpdater(): NowPlayingWidgetUpdater
-    fun playbackConnection(): PlaybackConnection
 }
 
 private fun Context.widgetEntryPoint(): WidgetEntryPoint =
