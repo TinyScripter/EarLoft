@@ -1,14 +1,9 @@
 package de.kleinabersmart.earloft.wear
 
-import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -95,7 +90,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycle.addObserver(AmbientLifecycleObserver(this, ambientCallback))
-        requestPermissions()
         // Only on a fresh start: after a recreation (rotation, process) the intent is still on the activity. A start from
         // recents redelivers the old intent (e.g. from the download icon); it does not apply again (Review V19).
         if (savedInstanceState == null && (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) openRoute = routeOf(intent)
@@ -112,8 +106,8 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Downloads that waited for the home network start as soon as it is allowed: in the dialog at the start, on the storage
-     * screen or in the settings of the app. Before, only the next sync of the phone started them (review6 XN13).
+     * Downloads that waited for the home network start as soon as it is allowed: in the dialog of the start screen, on the
+     * storage screen or in the settings of the app. Before, only the next sync of the phone started them (review6 XN13).
      */
     private fun resumeHomeNetworkDownloads() {
         if (watchState.lastError.value != WearDownloadError.LOCAL_NETWORK_DENIED || !LocalNetwork.isGranted(this)) return
@@ -131,17 +125,6 @@ class MainActivity : ComponentActivity() {
         intent.getBooleanExtra(EXTRA_OPEN_STORAGE, false) -> StorageRoute
         else -> null
     }
-
-    private val permissionRequest = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}
-
-    /** Home network (downloads from the server) and notifications (icon of running downloads); the system asks one after the other. */
-    private fun requestPermissions() {
-        val missing = buildList {
-            if (Build.VERSION.SDK_INT >= 37) add(LOCAL_NETWORK_PERMISSION)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
-        }.filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
-        if (missing.isNotEmpty()) permissionRequest.launch(missing.toTypedArray())
-    }
 }
 
 @Serializable
@@ -149,12 +132,6 @@ data object StartRoute : NavKey
 
 /** Extra on the launch intent: open Storage & downloads directly (tap on the icon of the running downloads). */
 const val EXTRA_OPEN_STORAGE = "de.kleinabersmart.earloft.wear.OPEN_STORAGE"
-
-/**
- * The watch downloads directly from the server on the home network. From Android 17 on this only works with `ACCESS_LOCAL_NETWORK`; without it
- * connections into the LAN run into a timeout.
- */
-private const val LOCAL_NETWORK_PERMISSION = "android.permission.ACCESS_LOCAL_NETWORK"
 
 /** A selection from the phone; [playlistId] is its device playlist on the watch (Wear concept 7.2). */
 @Serializable

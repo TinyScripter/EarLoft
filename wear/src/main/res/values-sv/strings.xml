@@ -157,6 +157,10 @@
     <string name="storage_phone_charger_hint">Helst under laddning.</string>
     <string name="storage_retry">Försök igen</string>
     <string name="storage_allow_network">Tillåt hemnätverk</string>
+    <string name="start_home_network_waiting">Nedladdningar från ditt hemnätverk väntar på ditt tillstånd.</string>
+    <string name="permission_prompt_title">Tillåta åtkomst?</string>
+    <string name="permission_prompt_home_network">Hemnätverk: så att klockan kan ladda ner direkt från din server hemma.</string>
+    <string name="permission_prompt_notifications">Aviseringar: så att du ser på urtavlan när något överförs till klockan.</string>
     <string name="storage_last_error">Senaste fel: %s</string>
     <string name="storage_clear_all">Ta bort allt</string>
     <string name="storage_clear_confirm">Vill du ta bort all musik, alla poddar och alla ljudböcker från klockan? Urvalet på telefonen töms.</string>

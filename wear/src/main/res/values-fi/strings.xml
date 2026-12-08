@@ -157,6 +157,10 @@
     <string name="storage_phone_charger_hint">Parasta laturissa.</string>
     <string name="storage_retry">Yritä uudelleen</string>
     <string name="storage_allow_network">Salli kotiverkko</string>
+    <string name="start_home_network_waiting">Lataukset kotiverkosta odottavat lupaasi.</string>
+    <string name="permission_prompt_title">Salli käyttö?</string>
+    <string name="permission_prompt_home_network">Kotiverkko: jotta kello voi ladata suoraan kotisi palvelimelta.</string>
+    <string name="permission_prompt_notifications">Ilmoitukset: jotta näet kellotaulusta, kun jotain siirretään kelloon.</string>
     <string name="storage_last_error">Viimeisin virhe: %s</string>
     <string name="storage_clear_all">Poista kaikki</string>
     <string name="storage_clear_confirm">Poistetaanko kaikki musiikki, podcastit ja äänikirjat kellosta? Puhelimen valinta tyhjennetään.</string>

@@ -9,7 +9,12 @@ import de.kleinabersmart.earloft.core.data.podcast.ContinueListening
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.core.model.SpokenMode
+import de.kleinabersmart.earloft.core.wearsync.WearDownloadError
+import de.kleinabersmart.earloft.wear.download.HomeNetworkAddresses
+import de.kleinabersmart.earloft.wear.download.LocalNetwork
 import de.kleinabersmart.earloft.wear.download.WatchState
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import de.kleinabersmart.earloft.wear.download.WatchStorageRepository
@@ -65,8 +70,9 @@ class StartViewModel @Inject constructor(
     playback: PlaybackConnection,
     continueListening: ContinueListening,
     books: BookRepository,
-    watchState: WatchState,
+    private val watchState: WatchState,
     private val removalGuard: RemovalGuard,
+    private val homeAddresses: HomeNetworkAddresses,
     @param:ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -109,7 +115,39 @@ class StartViewModel @Inject constructor(
         )
     }.combine(removalGuard.held) { state, held -> state.copy(removalHeld = held) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StartUiState())
 
-    fun refresh() = phoneConnection.refresh()
+    /** Counted up on every return to the start screen: permissions may have been given in the system settings meanwhile. */
+    private val permissionRecheck = MutableStateFlow(0)
+
+    /**
+     * The permissions to explain and ask for now ([permissionsToExplain], W3). The home network counts as needed if a server the phone
+     * handed over is at home or downloads already wait for it (e.g. an episode feed at home).
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val permissionsToAsk: StateFlow<List<String>> = combine(
+        state.map { it.hasContent }.distinctUntilChanged(),
+        watchState.lastError,
+        watchState.explainedPermissions,
+        permissionRecheck,
+    ) { setUp, lastError, explained, _ -> Triple(setUp, lastError, explained) }
+        .mapLatest { (setUp, lastError, explained) ->
+            val homeNetworkNeeded = setUp && LocalNetwork.PERMISSION !in explained && !LocalNetwork.isGranted(context) &&
+                (lastError == WearDownloadError.LOCAL_NETWORK_DENIED || homeAddresses.anyServerAtHome())
+            permissionsToExplain(setUp, homeNetworkNeeded, explained) { isPermissionGranted(context, it) }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Downloads from the home network wait for the permission: the start screen offers it (not only Storage & downloads). */
+    val homeNetworkWaiting: StateFlow<Boolean> = combine(watchState.lastError, permissionRecheck) { lastError, _ ->
+        lastError == WearDownloadError.LOCAL_NETWORK_DENIED && !LocalNetwork.isGranted(context)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun refresh() {
+        phoneConnection.refresh()
+        permissionRecheck.update { it + 1 }
+    }
+
+    /** Explained once, whatever the answer: afterwards only the hints ask again. */
+    fun markExplained(permissions: List<String>) = watchState.markPermissionsExplained(permissions)
 
     /** Applies the phone's state here too, with what it removes. */
     fun confirmRemoval() {

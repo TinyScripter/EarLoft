@@ -157,6 +157,10 @@
     <string name="storage_phone_charger_hint">Helst under opladning.</string>
     <string name="storage_retry">Prøv igen</string>
     <string name="storage_allow_network">Tillad hjemmenetværk</string>
+    <string name="start_home_network_waiting">Overførsler fra dit hjemmenetværk venter på din tilladelse.</string>
+    <string name="permission_prompt_title">Tillad adgang?</string>
+    <string name="permission_prompt_home_network">Hjemmenetværk: så uret kan hente direkte fra din server derhjemme.</string>
+    <string name="permission_prompt_notifications">Notifikationer: så du kan se på urskiven, når noget overføres til uret.</string>
     <string name="storage_last_error">Seneste fejl: %s</string>
     <string name="storage_clear_all">Fjern alt</string>
     <string name="storage_clear_confirm">Vil du fjerne al musik, alle podcasts og alle lydbøger fra uret? Valget på telefonen ryddes.</string>

@@ -649,7 +649,7 @@
     <string name="watch_error_phone_no_copy">Phone has no copy</string>
     <string name="watch_error_storage_full">The watch’s storage is full</string>
     <string name="watch_error_phone_unreachable">Phone unreachable</string>
-    <string name="watch_error_local_network">The watch may not access the home network. Allow it on the watch under Storage &amp; downloads.</string>
+    <string name="watch_error_local_network">The watch may not access the home network. Open EarLoft on the watch and allow it there.</string>
     <string name="watch_error_server_denied">The server refused the watch’s login, and the phone has no copy. Check the server’s login in the app.</string>
     <string name="watch_selection_progress" tools:ignore="PluralsCandidate">%1$s · %2$d of %3$d loaded</string>
     <plurals name="watch_status_missing">

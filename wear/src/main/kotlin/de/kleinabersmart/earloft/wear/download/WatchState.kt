@@ -89,6 +89,20 @@ class WatchState @Inject constructor(@ApplicationContext context: Context) {
     )
     val lastError: StateFlow<WearDownloadError?> = _lastError.asStateFlow()
 
+    private val _explainedPermissions = MutableStateFlow(prefs.getStringSet(KEY_EXPLAINED_PERMISSIONS, null).orEmpty().toSet())
+
+    /**
+     * Runtime permissions the start screen has already explained and asked for (W3): it asks for each once, at the first
+     * opening where it is needed. Afterwards only the hints remain (home network on the start and storage screens).
+     */
+    val explainedPermissions: StateFlow<Set<String>> = _explainedPermissions.asStateFlow()
+
+    fun markPermissionsExplained(permissions: Collection<String>) {
+        val explained = _explainedPermissions.value + permissions
+        prefs.edit { putStringSet(KEY_EXPLAINED_PERMISSIONS, explained) }
+        _explainedPermissions.value = explained
+    }
+
     private val _waitingForWifi = MutableStateFlow(prefs.getBoolean(KEY_WAITING_WIFI, false))
 
     /** The last run got no Wi-Fi (off or out of range); the downloads wait for the next attempt. */
@@ -307,6 +321,7 @@ class WatchState @Inject constructor(@ApplicationContext context: Context) {
         private const val KEY_LAST_ERROR_STORAGE_FULL = "last_error_storage_full"
         private const val KEY_LAST_ERROR_CODE = "last_error_code"
         private const val KEY_WAITING_WIFI = "waiting_wifi"
+        private const val KEY_EXPLAINED_PERMISSIONS = "explained_permissions"
         private const val KEY_APPLIED_STAMP = "applied_phone_stamp"
         private const val KEY_RESTART_PENDING = "download_restart_pending"
         private const val KEY_PHONE_FAILURES = "phone_unreachable_runs"

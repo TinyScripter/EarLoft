@@ -157,6 +157,10 @@
     <string name="storage_phone_charger_hint">Helst under lading.</string>
     <string name="storage_retry">Prøv igjen</string>
     <string name="storage_allow_network">Tillat hjemmenettverk</string>
+    <string name="start_home_network_waiting">Nedlastinger fra hjemmenettverket venter på tillatelsen din.</string>
+    <string name="permission_prompt_title">Tillate tilgang?</string>
+    <string name="permission_prompt_home_network">Hjemmenettverk: slik at klokken kan laste ned direkte fra serveren din hjemme.</string>
+    <string name="permission_prompt_notifications">Varsler: slik at du ser på urskiven når noe lastes inn på klokken.</string>
     <string name="storage_last_error">Siste feil: %s</string>
     <string name="storage_clear_all">Fjern alt</string>
     <string name="storage_clear_confirm">Vil du fjerne all musikk, alle podkaster og alle lydbøker fra klokken? Utvalget på telefonen tømmes.</string>

@@ -167,6 +167,10 @@
     <string name="storage_phone_charger_hint">De preferência durante o carregamento.</string>
     <string name="storage_retry">Tentar novamente</string>
     <string name="storage_allow_network">Permitir rede doméstica</string>
+    <string name="start_home_network_waiting">Os downloads da sua rede doméstica estão aguardando sua permissão.</string>
+    <string name="permission_prompt_title">Permitir acesso?</string>
+    <string name="permission_prompt_home_network">Rede doméstica: para o relógio baixar direto do seu servidor em casa.</string>
+    <string name="permission_prompt_notifications">Notificações: para você ver no mostrador quando algo está carregando no relógio.</string>
     <string name="storage_last_error">Último erro: %s</string>
     <string name="storage_clear_all">Remover tudo</string>
     <string name="storage_clear_confirm">Remover todas as músicas, podcasts e audiolivros do relógio? A seleção no smartphone será apagada.</string>

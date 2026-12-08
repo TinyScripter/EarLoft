@@ -177,6 +177,10 @@
     <string name="storage_phone_charger_hint">Najlepiej podczas ładowania.</string>
     <string name="storage_retry">Spróbuj ponownie</string>
     <string name="storage_allow_network">Zezwól na sieć domową</string>
+    <string name="start_home_network_waiting">Pobieranie z sieci domowej czeka na twoją zgodę.</string>
+    <string name="permission_prompt_title">Zezwolić na dostęp?</string>
+    <string name="permission_prompt_home_network">Sieć domowa: aby zegarek mógł pobierać bezpośrednio z twojego serwera w domu.</string>
+    <string name="permission_prompt_notifications">Powiadomienia: aby na tarczy było widać, kiedy coś wgrywa się na zegarek.</string>
     <string name="storage_last_error">Ostatni błąd: %s</string>
     <string name="storage_clear_all">Usuń wszystko</string>
     <string name="storage_clear_confirm">Usunąć całą muzykę, podcasty i audiobooki z zegarka? Wybór na telefonie zostanie wyczyszczony.</string>

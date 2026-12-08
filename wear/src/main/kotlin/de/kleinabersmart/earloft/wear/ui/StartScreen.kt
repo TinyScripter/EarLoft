@@ -1,5 +1,7 @@
 package de.kleinabersmart.earloft.wear.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -58,10 +60,26 @@ fun StartScreen(
     viewModel: StartViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    // Whether a phone is connected is not reported by the API as an event.
+    val permissionsToAsk by viewModel.permissionsToAsk.collectAsStateWithLifecycle()
+    val homeNetworkWaiting by viewModel.homeNetworkWaiting.collectAsStateWithLifecycle()
+    // Whether a phone is connected is not reported by the API as an event; permissions may have changed in the settings.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
+    // Asked only here, once the phone has set up the watch, not on the very first start (W3). Whatever waited for the home network
+    // starts on return from the system dialog (MainActivity.onResume).
+    val permissionRequest = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}
+    PermissionExplainDialog(
+        permissions = permissionsToAsk,
+        onAllow = {
+            val asked = permissionsToAsk
+            viewModel.markExplained(asked)
+            permissionRequest.launch(asked.toTypedArray())
+        },
+        onLater = { viewModel.markExplained(permissionsToAsk) },
+    )
     StartContent(
         state = state,
+        homeNetworkWaiting = homeNetworkWaiting,
+        onAllowHomeNetwork = rememberHomeNetworkRequest(onGranted = {}),
         onNowPlayingClick = onNowPlayingClick,
         onClick = onClick,
         onOpenOnPhone = viewModel::openStoreOnPhone,
@@ -73,6 +91,8 @@ fun StartScreen(
 @Composable
 private fun StartContent(
     state: StartUiState,
+    homeNetworkWaiting: Boolean,
+    onAllowHomeNetwork: () -> Unit,
     onNowPlayingClick: (Boolean) -> Unit,
     onClick: (StartTarget) -> Unit,
     onOpenOnPhone: (nodeId: String) -> Unit,
@@ -108,6 +128,10 @@ private fun StartContent(
                 if (state.removalHeld) {
                     message(R.string.removal_held_text, transformationSpec)
                     action(R.string.removal_held_delete, transformationSpec, onClick = { confirmRemoval = true })
+                }
+                if (homeNetworkWaiting) {
+                    message(R.string.start_home_network_waiting, transformationSpec)
+                    action(R.string.storage_allow_network, transformationSpec, onClick = onAllowHomeNetwork)
                 }
                 action(R.string.start_current_playback, transformationSpec, onClick = { onNowPlayingClick(false) }, secondary = state.nowPlaying)
                 // Only one entry per kind if some of it is on the watch (even if it is still downloading).
@@ -217,10 +241,13 @@ internal fun TransformingLazyColumnScope.action(
     )
 }
 
-private val previewCallbacks: @Composable (StartUiState) -> Unit = { state ->
+@Composable
+private fun StartPreview(state: StartUiState, homeNetworkWaiting: Boolean = false) {
     MaterialTheme {
         StartContent(
             state = state,
+            homeNetworkWaiting = homeNetworkWaiting,
+            onAllowHomeNetwork = {},
             onNowPlayingClick = {},
             onClick = {},
             onOpenOnPhone = {},
@@ -233,27 +260,35 @@ private val previewCallbacks: @Composable (StartUiState) -> Unit = { state ->
 @WearPreviewDevices
 @WearPreviewFontScales
 @Composable
-private fun StartAppMissingPreview() = previewCallbacks(StartUiState(phone = PhoneStatus.AppMissing("phone")))
+private fun StartAppMissingPreview() = StartPreview(StartUiState(phone = PhoneStatus.AppMissing("phone")))
 
 @WearPreviewDevices
 @Composable
-private fun StartPhoneConnectedPreview() = previewCallbacks(
+private fun StartPhoneConnectedPreview() = StartPreview(
     StartUiState(phone = PhoneStatus.Connected("phone"), phoneNowPlaying = "Moonlight"),
 )
 
 @WearPreviewDevices
 @WearPreviewFontScales
 @Composable
-private fun StartRemovalHeldPreview() = previewCallbacks(
+private fun StartRemovalHeldPreview() = StartPreview(
     StartUiState(phone = PhoneStatus.Connected("phone"), hasMusic = true, removalHeld = true),
 )
 
 @WearPreviewDevices
 @WearPreviewFontScales
 @Composable
-private fun StartSelectionsPreview() = previewCallbacks(
+private fun StartSelectionsPreview() = StartPreview(
     StartUiState(
         phone = PhoneStatus.Connected("phone"),
         hasMusic = true,
     ),
+)
+
+@WearPreviewDevices
+@WearPreviewFontScales
+@Composable
+private fun StartHomeNetworkWaitingPreview() = StartPreview(
+    StartUiState(phone = PhoneStatus.Connected("phone"), hasMusic = true),
+    homeNetworkWaiting = true,
 )

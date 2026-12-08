@@ -177,6 +177,10 @@
     <string name="storage_phone_charger_hint">Nejlépe při nabíjení.</string>
     <string name="storage_retry">Zkusit znovu</string>
     <string name="storage_allow_network">Povolit domácí síť</string>
+    <string name="start_home_network_waiting">Stahování z domácí sítě čeká na vaše povolení.</string>
+    <string name="permission_prompt_title">Povolit přístup?</string>
+    <string name="permission_prompt_home_network">Domácí síť: aby hodinky mohly stahovat přímo z vašeho serveru doma.</string>
+    <string name="permission_prompt_notifications">Oznámení: abyste na ciferníku viděli, když se něco nahrává do hodinek.</string>
     <string name="storage_last_error">Poslední chyba: %s</string>
     <string name="storage_clear_all">Odstranit vše</string>
     <string name="storage_clear_confirm">Odstranit z hodinek veškerou hudbu, podcasty a audioknihy? Výběr v telefonu se vymaže.</string>

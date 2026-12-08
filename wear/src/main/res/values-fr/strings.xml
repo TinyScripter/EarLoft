@@ -167,6 +167,10 @@
     <string name="storage_phone_charger_hint">De préférence pendant la recharge.</string>
     <string name="storage_retry">Réessayer</string>
     <string name="storage_allow_network">Autoriser le réseau local</string>
+    <string name="start_home_network_waiting">Les téléchargements depuis votre réseau domestique attendent votre autorisation.</string>
+    <string name="permission_prompt_title">Autoriser l’accès ?</string>
+    <string name="permission_prompt_home_network">Réseau domestique : pour que la montre télécharge directement depuis votre serveur à la maison.</string>
+    <string name="permission_prompt_notifications">Notifications : pour voir sur le cadran quand quelque chose se charge sur la montre.</string>
     <string name="storage_last_error">Dernière erreur : %s</string>
     <string name="storage_clear_all">Tout retirer</string>
     <string name="storage_clear_confirm">Retirer toute la musique, tous les podcasts et tous les livres audio de la montre ? La sélection sur le téléphone est effacée.</string>

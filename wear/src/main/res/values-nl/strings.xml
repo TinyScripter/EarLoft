@@ -157,6 +157,10 @@
     <string name="storage_phone_charger_hint">Het best tijdens het opladen.</string>
     <string name="storage_retry">Opnieuw proberen</string>
     <string name="storage_allow_network">Thuisnetwerk toestaan</string>
+    <string name="start_home_network_waiting">Downloads van je thuisnetwerk wachten op je toestemming.</string>
+    <string name="permission_prompt_title">Toegang toestaan?</string>
+    <string name="permission_prompt_home_network">Thuisnetwerk: zodat het horloge direct van je server thuis kan downloaden.</string>
+    <string name="permission_prompt_notifications">Meldingen: zodat je op de wijzerplaat ziet wanneer er iets naar het horloge wordt geladen.</string>
     <string name="storage_last_error">Laatste fout: %s</string>
     <string name="storage_clear_all">Alles verwijderen</string>
     <string name="storage_clear_confirm">Alle muziek, podcasts en luisterboeken van het horloge verwijderen? De selectie op de telefoon wordt gewist.</string>

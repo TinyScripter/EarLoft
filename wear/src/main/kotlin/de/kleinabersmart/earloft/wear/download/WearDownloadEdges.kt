@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Network
 import android.os.Build
-import android.util.Log
 import androidx.core.content.ContextCompat
 import dagger.Binds
 import dagger.Module
@@ -27,13 +26,7 @@ import de.kleinabersmart.earloft.core.download.Downloader
 import de.kleinabersmart.earloft.core.download.EpisodeDownloader
 import de.kleinabersmart.earloft.wear.sync.CredentialsRequester
 import de.kleinabersmart.earloft.wear.sync.PhoneReturn
-import java.io.IOException
-import java.net.InetAddress
 import javax.inject.Inject
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-
-private const val TAG = "WearDownloadEdges"
 
 /** The permission for the home network, which exists from Android 17 on. */
 internal object LocalNetwork {
@@ -121,6 +114,7 @@ internal class WearDownloadEdgesImpl @Inject constructor(
     private val phone: PhoneFileFetcher,
     private val bookCovers: BookCovers,
     private val artwork: ArtworkRepository,
+    private val homeAddresses: HomeNetworkAddresses,
 ) : WearDownloadEdges {
     override suspend fun acquireWifi(): WifiLease? = wifi.acquire()
 
@@ -140,21 +134,7 @@ internal class WearDownloadEdgesImpl @Inject constructor(
         return isHomeNetwork(address)
     }
 
-    private suspend fun isHomeNetwork(address: String?): Boolean =
-        address != null && ShareLinks.leadsToHomeNetwork(address, ::resolve)
-
-    /** The addresses of [host] as text; none if it does not resolve (no network, unknown name). */
-    private suspend fun resolve(host: String): List<String> = withContext(Dispatchers.IO) {
-        try {
-            InetAddress.getAllByName(host).mapNotNull { it.hostAddress }
-        } catch (e: IOException) {
-            Log.i(TAG, "Could not resolve a server name: ${e.javaClass.simpleName}")
-            emptyList()
-        } catch (e: SecurityException) {
-            Log.i(TAG, "Could not resolve a server name: ${e.javaClass.simpleName}")
-            emptyList()
-        }
-    }
+    private suspend fun isHomeNetwork(address: String?): Boolean = homeAddresses.isHomeNetwork(address)
 
     override suspend fun downloadSong(download: DownloadEntity, profile: DownloadProfile, network: Network, onProgress: TransferProgress) =
         downloader.download(download, profile, network, onProgress)

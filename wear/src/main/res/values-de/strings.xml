@@ -155,6 +155,10 @@
     <string name="storage_phone_charger_hint">Am besten am Ladegerät.</string>
     <string name="storage_retry">Erneut versuchen</string>
     <string name="storage_allow_network">Heimnetz erlauben</string>
+    <string name="start_home_network_waiting">Downloads aus dem Heimnetz warten auf deine Erlaubnis.</string>
+    <string name="permission_prompt_title">Zugriff erlauben?</string>
+    <string name="permission_prompt_home_network">Heimnetz: damit die Uhr direkt von deinem Server zu Hause laden kann.</string>
+    <string name="permission_prompt_notifications">Benachrichtigungen: damit du am Zifferblatt siehst, wenn etwas auf die Uhr lädt.</string>
     <string name="storage_last_error">Letzter Fehler: %s</string>
     <string name="storage_clear_all">Alles entfernen</string>
     <string name="storage_clear_confirm">Alle Musik, Podcasts und Hörbücher von der Uhr entfernen? Die Auswahl am Telefon wird geleert.</string>

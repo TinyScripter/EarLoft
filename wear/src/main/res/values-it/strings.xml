@@ -167,6 +167,10 @@
     <string name="storage_phone_charger_hint">Meglio durante la ricarica.</string>
     <string name="storage_retry">Riprova</string>
     <string name="storage_allow_network">Consenti rete domestica</string>
+    <string name="start_home_network_waiting">I download dalla rete domestica attendono il tuo permesso.</string>
+    <string name="permission_prompt_title">Consentire l’accesso?</string>
+    <string name="permission_prompt_home_network">Rete domestica: così l’orologio può scaricare direttamente dal tuo server di casa.</string>
+    <string name="permission_prompt_notifications">Notifiche: così vedi sul quadrante quando qualcosa si sta caricando sull’orologio.</string>
     <string name="storage_last_error">Ultimo errore: %s</string>
     <string name="storage_clear_all">Rimuovi tutto</string>
     <string name="storage_clear_confirm">Rimuovere tutta la musica, i podcast e gli audiolibri dall’orologio? La selezione sul telefono viene cancellata.</string>

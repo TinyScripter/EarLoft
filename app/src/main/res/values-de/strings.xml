@@ -637,7 +637,7 @@
     <string name="watch_error_phone_no_copy">Telefon hat keine Kopie</string>
     <string name="watch_error_storage_full">Der Speicher der Uhr ist voll</string>
     <string name="watch_error_phone_unreachable">Telefon nicht erreichbar</string>
-    <string name="watch_error_local_network">Die Uhr darf nicht auf das Heimnetz zugreifen. Auf der Uhr unter „Speicher &amp; Downloads“ erlauben.</string>
+    <string name="watch_error_local_network">Die Uhr darf nicht auf das Heimnetz zugreifen. Öffne EarLoft auf der Uhr und erlaube es dort.</string>
     <string name="watch_error_server_denied">Der Server lehnt die Anmeldung der Uhr ab, und das Telefon hat keine Kopie. Die Anmeldedaten des Servers in der App prüfen.</string>
     <string name="watch_selection_progress">%1$s · %2$d von %3$d geladen</string>
     <plurals name="watch_status_missing">
