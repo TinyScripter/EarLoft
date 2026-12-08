@@ -1,0 +1,1 @@
+No changes on the watch in this beta; it only shares the version number with the phone app.
