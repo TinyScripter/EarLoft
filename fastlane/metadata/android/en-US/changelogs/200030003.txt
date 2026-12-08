@@ -1,0 +1,7 @@
+New in this beta:
+• Home network and notifications are asked for only once the phone has set up the watch, with a short explanation first
+• Titles stay readable on bright covers
+• Player buttons no longer overlap on small watches
+• Splash screen with the app icon, also on Wear OS 3
+• Smoother start
+• English and German only for now

@@ -1,0 +1,7 @@
+Neu in dieser Beta:
+• Heimnetz und Benachrichtigungen fragt die Uhr erst, wenn das Handy sie eingerichtet hat, mit kurzer Erklärung vorab
+• Titel bleiben auf hellen Covern lesbar
+• Die Knöpfe im Player überlappen auf kleinen Uhren nicht mehr
+• Startbildschirm mit dem App-Symbol, auch unter Wear OS 3
+• Flüssigerer Start
+• Vorerst nur Deutsch und Englisch

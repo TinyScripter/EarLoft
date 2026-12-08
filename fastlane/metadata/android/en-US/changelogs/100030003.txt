@@ -1,0 +1,4 @@
+New in this beta:
+• English and German only for now; on phones set to another language the app shows English
+• Turning on music on this device asks only for access to your music, no longer for notifications and the home network at the same time
+• The privacy policy names the developer and an email address for privacy questions
