@@ -19,6 +19,14 @@ object BuildConfig {
     const val MIN_SDK_WEAR = 30
     val JAVA_VERSION = JavaVersion.VERSION_17
 
+    /**
+     * The languages phone and watch app are built with. The other translations stay in `values-*` but are left out of the
+     * build, including those of the libraries: the Play listing has to be in every language the app offers (Wear OS app
+     * quality WO-G2), and it only exists in English and German. To enable a language again, add it here and, for the phone,
+     * in `app/src/main/res/xml/locales_config.xml` (the watch generates its list from the built resources).
+     */
+    val APP_LANGUAGES = setOf("en", "de")
+
     /** Robolectric needs access to internal JDK classes on JDK 25. */
     const val ROBOLECTRIC_JVM_ARGS = "--add-opens=java.base/jdk.internal.access=ALL-UNNAMED"
 }

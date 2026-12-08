@@ -26,7 +26,7 @@ EarLoft is an audio player for your own collection: music, podcasts and audioboo
 • Sleep timer – for podcasts and audiobooks, shaking your phone extends the sleep timer
 • Wear OS app: music, podcasts and audiobooks on your watch without your phone, with Bluetooth headphones
 • Android Auto, Chromecast and home screen widgets
-• Material You design, light and dark, in 14 languages
+• Material You design, light and dark, in English and German
 
 <b>Privacy</b>
 No ads, no tracking, no analytics. EarLoft is open source (GPLv3). Your library and listening history stay on your device and your own servers.

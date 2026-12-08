@@ -31,6 +31,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                     targetSdk = BuildConfig.TARGET_SDK
                     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
                 }
+                // Only the enabled languages go into the APK; see BuildConfig.APP_LANGUAGES.
+                androidResources.localeFilters += BuildConfig.APP_LANGUAGES
                 compileOptions {
                     sourceCompatibility = BuildConfig.JAVA_VERSION
                     targetCompatibility = BuildConfig.JAVA_VERSION
