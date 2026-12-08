@@ -5,10 +5,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 
 /**
  * Placement of the small buttons below play/pause, in pixels at density 2 as on the emulators: small round watch 384 px (192 dp, like a
- * 41 mm Pixel Watch), large round watch 454 px. Sizes as in [NowPlayingScreen]: play/pause 64 dp, skip buttons 52 dp, small buttons 40 dp.
+ * 41 mm Pixel Watch), large round watch 454 px. Sizes as in [NowPlayingScreen]: play/pause 64 dp, skip buttons 52 dp, small buttons 40 dp,
+ * touch areas 48 dp.
  */
 class SecondaryButtonsTest {
 
@@ -24,6 +26,7 @@ class SecondaryButtonsTest {
         maxSize = 80f,
         minSize = 64f,
         sizeStep = 4f,
+        touchSize = 96f,
     )
 
     private val small = geometry(384f)
@@ -40,33 +43,61 @@ class SecondaryButtonsTest {
     }
 
     @Test
-    fun `on a small watch three buttons follow the cover's edge symmetrically and keep clear of the skip buttons`() {
+    fun `on a small watch only two of three buttons get a place, so that no touch areas overlap`() {
         val placement = placeSecondaryButtons(3, small)
 
+        assertEquals(2, placement.centers.size)
+        assertEquals(80f, placement.size)
         assertInside(placement, small)
         assertSymmetric(placement)
         assertClear(placement, small)
-        // The middle one is the lowest; the outer ones rise along the circle.
-        assertTrue(placement.centers[1].y > placement.centers[0].y)
-        // Smaller only as far as needed.
-        assertTrue(placement.size in 64f..80f)
-        assertTrue(placement.size < 80f)
+        assertTouchApart(placement, small)
+    }
+
+    @Test
+    fun `on a large watch the touch areas of the row overlap nothing either`() {
+        assertTouchApart(placeSecondaryButtons(3, large), large)
+        assertTouchApart(placeSecondaryButtons(2, large), large)
+    }
+
+    @Test
+    fun `without room for all, the sleep timer keeps its place and the order stays`() {
+        val buttons = listOf("shuffle", "repeat", "sleep")
+        assertEquals(listOf("shuffle", "sleep"), shownButtons(buttons, 2) { it == "sleep" })
+        assertEquals(listOf("sleep", "bookmark"), shownButtons(listOf("sleep", "bookmark", "chapters"), 2) { it == "sleep" })
+        assertEquals(buttons, shownButtons(buttons, 3) { it == "sleep" })
     }
 
     @Test
     fun `on a small watch two buttons keep their full size on the arc`() {
         val placement = placeSecondaryButtons(2, small)
 
+        assertEquals(2, placement.centers.size)
         assertEquals(80f, placement.size)
         assertInside(placement, small)
         assertSymmetric(placement)
         assertClear(placement, small)
+        assertTouchApart(placement, small)
     }
 
     @Test
     fun `the remaining time stands below the buttons where it fits inside the ring, otherwise not`() {
         assertTrue(placeSecondaryButtons(3, large, badgeHeight = 32f, badgeWidth = 70f).badgeBelow)
         assertFalse(placeSecondaryButtons(3, small, badgeHeight = 32f, badgeWidth = 70f).badgeBelow)
+    }
+
+    /** 48 dp squares around the small buttons vs. each other and the bounds of play/pause and the skip buttons (W6). */
+    private fun assertTouchApart(placement: SecondaryPlacement, g: SecondaryGeometry) {
+        val half = maxOf(placement.size, g.touchSize) / 2
+        fun overlap(a: Offset, aHalf: Float, b: Offset, bHalf: Float) =
+            abs(a.x - b.x) < aHalf + bHalf - 0.5f && abs(a.y - b.y) < aHalf + bHalf - 0.5f
+        placement.centers.forEach { c ->
+            assertFalse("$c overlaps play/pause", overlap(c, half, Offset.Zero, g.playHalf))
+            listOf(-g.skipCenterX, g.skipCenterX).forEach { x ->
+                assertFalse("$c overlaps a skip button", overlap(c, half, Offset(x, 0f), g.skipHalf))
+            }
+        }
+        placement.centers.zipWithNext().forEach { (a, b) -> assertFalse("$a overlaps $b", overlap(a, half, b, half)) }
     }
 
     private fun assertInside(placement: SecondaryPlacement, g: SecondaryGeometry) {

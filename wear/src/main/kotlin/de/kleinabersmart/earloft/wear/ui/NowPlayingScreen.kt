@@ -602,6 +602,7 @@ internal fun SecondaryButtons(buttons: List<SmallButton>, sleepTimerMinutes: Int
                     maxSize = SECONDARY_BUTTON_SIZE.toPx(),
                     minSize = SECONDARY_BUTTON_MIN_SIZE.toPx(),
                     sizeStep = SECONDARY_SIZE_STEP.toPx(),
+                    touchSize = SECONDARY_TOUCH_SIZE.toPx(),
                 ),
                 badgeHeight = badgeSize?.height?.toFloat() ?: 0f,
                 badgeWidth = badgeSize?.width?.toFloat() ?: 0f,
@@ -610,9 +611,10 @@ internal fun SecondaryButtons(buttons: List<SmallButton>, sleepTimerMinutes: Int
     }
     val size = with(density) { placement.size.toDp() }
     val badgeBelow = badge != null && placement.badgeBelow
+    val shown = shownButtons(buttons, placement.centers.size) { it.sleepTimer }
     Layout(
         content = {
-            buttons.forEach { button ->
+            shown.forEach { button ->
                 ControlButton(
                     button.iconRes,
                     button.descriptionRes,
@@ -840,6 +842,9 @@ private val SECONDARY_SPACING = 8.dp
 
 /** Air between the small buttons and play/pause or the skip buttons when they follow the arc. */
 private val SECONDARY_CLEARANCE = 4.dp
+
+/** The area a small button reacts to (WO-V2, minimum interactive size of the icon buttons). */
+private val SECONDARY_TOUCH_SIZE = 48.dp
 
 /** The sleep timer's remaining time below the buttons keeps this distance to the ring. */
 private val BADGE_RING_GAP = 2.dp
