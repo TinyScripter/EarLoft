@@ -1,12 +1,10 @@
 package de.kleinabersmart.earloft.ui.permission
 
-import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -68,9 +66,10 @@ fun AudioPermissionGate(
     var permanentlyDenied by rememberSaveable { mutableStateOf(false) }
     val request = remember { RequestState() }
 
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+    // Only the permission the rationale explains (Play policy: ask in context): notifications have their own page in the setup
+    // wizard, the home network is asked for by the server forms and [HomeNetworkPermissionPrompt] once a server at home exists.
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { audioGranted ->
         requested = true
-        val audioGranted = result[AudioPermission.name] == true
         granted = audioGranted
         // The system shows no dialog anymore only if it answered at once, as in [rememberPermissionRequester]: a dialog closed
         // with Back or beside it also leaves the rationale flag `false` (review2 J63).
@@ -84,7 +83,7 @@ fun AudioPermissionGate(
         onPauseOrDispose { }
     }
 
-    // Record the home-network state before the gate can grant it alongside audio or via settings (review5 P41).
+    // Record the home-network state before it can be granted in the app settings opened from here (review5 P41).
     LaunchedEffect(Unit) { LocalNetworkPermission.isGranted(context) }
 
     // Only on change: otherwise every new activity (rotation, light/dark, language) would run a full music scan.
@@ -102,9 +101,7 @@ fun AudioPermissionGate(
             onRequest = {
                 request.rationaleBefore = context.findActivity()?.shouldShowRequestPermissionRationale(AudioPermission.name) == true
                 request.launchedAt = SystemClock.elapsedRealtime()
-                val permissions = requestedPermissions()
-                recordPermissionsRequested(permissions)
-                launcher.launch(permissions)
+                launcher.launch(AudioPermission.name)
             },
             onOpenSettings = { context.openAppSettings() },
             onSkip = onSkip,
@@ -226,19 +223,6 @@ private fun PermissionRationale(
             Text(stringResource(R.string.permission_skip))
         }
     }
-}
-
-internal fun requestedPermissions(includeLocalNetwork: Boolean = LocalNetworkPermission.isRequired): Array<String> = buildList {
-    add(AudioPermission.name)
-    // The playback notification is exempt from this, but the app's notices aren't.
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
-    // So that existing and newly set up home network servers are reachable right away.
-    if (includeLocalNetwork) add(LocalNetworkPermission.name)
-}.toTypedArray()
-
-/** Marks the home network permission as asked when the audio gate requests it along with audio (review5 P40). */
-internal fun recordPermissionsRequested(permissions: Array<String>) {
-    if (LocalNetworkPermission.name in permissions) LocalNetworkPermission.askedThisProcess = true
 }
 
 internal fun Context.openAppSettings() = startOrHint(this) {

@@ -65,7 +65,7 @@ object LocalNetworkPermission {
 
     internal fun isRequiredFor(sdkInt: Int): Boolean = sdkInt >= REQUIRED_SDK
 
-    /** The system was asked in this process (by a form, [AudioPermissionGate] or [HomeNetworkPermissionPrompt]): don't ask a second time right away. */
+    /** The system was asked in this process (by a form or [HomeNetworkPermissionPrompt]): don't ask a second time right away. */
     @Volatile
     var askedThisProcess = false
 
@@ -81,7 +81,7 @@ object LocalNetworkPermission {
 
 /**
  * Process-wide tracker for the home network permission (review5 P41). Keeping the last state here instead of per-screen
- * `remember` ensures that granting it outside [HomeNetworkPermissionPrompt] (via [AudioPermissionGate], or in system settings
+ * `remember` ensures that granting it outside [HomeNetworkPermissionPrompt] (via a form, or in system settings
  * while the activity is recreated for theme/language changes) still triggers [HomeNetworkViewModel.resyncFailedAtHome].
  */
 internal class GrantState {
@@ -349,7 +349,7 @@ fun HomeNetworkPermissionPrompt(
             }
         }
     }
-    // Granted from this request, a form, the audio gate or the app settings ("Open settings" at a sync error): each shows up here.
+    // Granted from this request, a form or the app settings ("Open settings" at a sync error): each shows up here.
     val granted = rememberLocalNetworkGranted()
     LaunchedEffect(granted) {
         if (LocalNetworkPermission.consumeNewlyGranted(granted)) viewModel.resyncFailedAtHome()

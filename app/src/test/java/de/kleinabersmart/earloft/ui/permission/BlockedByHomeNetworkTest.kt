@@ -101,22 +101,7 @@ class BlockedByHomeNetworkTest {
     }
 
     @Test
-    fun `requesting the audio gate with local network marks home network as asked in this process`() {
-        val previous = LocalNetworkPermission.askedThisProcess
-        try {
-            LocalNetworkPermission.askedThisProcess = false
-            recordPermissionsRequested(requestedPermissions(includeLocalNetwork = false))
-            assertFalse(LocalNetworkPermission.askedThisProcess)
-
-            recordPermissionsRequested(requestedPermissions(includeLocalNetwork = true))
-            assertTrue(LocalNetworkPermission.askedThisProcess)
-        } finally {
-            LocalNetworkPermission.askedThisProcess = previous
-        }
-    }
-
-    @Test
-    fun `a grant via the audio gate or across activity recreation triggers resync once`() {
+    fun `a grant via a form or across activity recreation triggers resync once`() {
         val state = GrantState()
         // Audio gate observes denied before the prompt ever composed.
         state.observe(granted = false)
