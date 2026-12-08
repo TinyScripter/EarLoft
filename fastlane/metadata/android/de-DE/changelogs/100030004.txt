@@ -1,0 +1,5 @@
+Neu in dieser Beta:
+• Suche und Trends in Podcast Index funktionieren wieder (der Zugang der App zu Podcast Index war falsch)
+• Vorerst nur Deutsch und Englisch; ist das Handy auf eine andere Sprache eingestellt, zeigt die App Englisch
+• Musik auf diesem Gerät fragt nur noch nach Zugriff auf deine Musik
+• Die Datenschutzerklärung nennt den Entwickler und eine E-Mail-Adresse für Datenschutzfragen

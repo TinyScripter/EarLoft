@@ -1,0 +1,5 @@
+New in this beta:
+• Searching and trending podcasts in Podcast Index work again (the app's access to Podcast Index was wrong)
+• English and German only for now; on phones set to another language the app shows English
+• Turning on music on this device asks only for access to your music
+• The privacy policy names the developer and an email address for privacy questions
