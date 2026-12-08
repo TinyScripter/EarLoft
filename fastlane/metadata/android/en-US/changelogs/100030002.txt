@@ -1,0 +1,4 @@
+New in this beta:
+• Plex Media Server as a music source: sign in with a short code, shared servers too
+• Plex keeps playing when you leave home: the app finds the server at its new address, also in the middle of a song
+• Widget: every button does what it shows (back no longer skipped forward)

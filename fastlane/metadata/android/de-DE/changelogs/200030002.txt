@@ -1,0 +1,2 @@
+Neu in dieser Beta:
+• Musik von Plex auch auf der Uhr, direkt vom Server geladen

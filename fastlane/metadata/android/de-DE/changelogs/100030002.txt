@@ -1,0 +1,4 @@
+Neu in dieser Beta:
+• Plex Media Server als Musikquelle: Anmeldung mit kurzem Code, auch freigegebene Server
+• Plex spielt weiter, wenn du das Haus verlässt: die App findet den Server unter seiner neuen Adresse, auch mitten im Song
+• Widget: jeder Knopf tut, was er zeigt („Zurück“ sprang nach vorn)
