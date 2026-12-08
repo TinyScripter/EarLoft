@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.layout.ContentScale
@@ -761,9 +762,18 @@ private fun ProgressRing(progress: () -> Float, modifier: Modifier = Modifier) {
     }
 }
 
-/** The cover as background: large, only slightly blurred, darkened and fading softly to black toward the edge, with a gap to the ring. */
+/**
+ * The cover as background: large, only slightly blurred, darkened and fading softly to black toward the edge, with a gap to the ring.
+ * Bright covers are darkened further, so that the title lines (white and in the accent color) keep 4.5:1 ([coverDimFor], W1).
+ */
 @Composable
 private fun CoverBackground(cover: android.graphics.Bitmap?, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val textLuminance = min(colors.primary.luminance(), colors.onBackground.luminance())
+    // Computed right away, not in the background: otherwise a bright cover would flash up undarkened for a moment. A 40 px
+    // sample once per cover.
+    val coverLuminance = remember(cover) { cover?.let(::textBandLuminance) }
+    val dim = coverLuminance?.let { coverDimFor(it, textLuminance) } ?: MIN_COVER_DIM
     Box(modifier.fillMaxSize().padding(COVER_INSET).clip(CircleShape)) {
         if (cover != null) {
             Image(
@@ -774,7 +784,7 @@ private fun CoverBackground(cover: android.graphics.Bitmap?, modifier: Modifier 
                 modifier = Modifier.fillMaxSize().blur(COVER_BLUR, BlurredEdgeTreatment.Unbounded),
             )
             // Darken: title and buttons must stay readable on bright covers too.
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = COVER_DIM)))
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
             // Soft to black toward the outside: the cover does not end at a hard edge but blends into the black background.
             Box(
                 Modifier.fillMaxSize().background(
@@ -801,7 +811,6 @@ private val RING_STROKE = 5.dp
 /** Distance of the cover from the edge: ring (5 dp) plus some air so that the cover does not touch the progress ring. */
 private val COVER_INSET = 14.dp
 private val COVER_BLUR = 3.dp
-private const val COVER_DIM = 0.3f
 
 /** From this fraction of the radius on, the gradient to black begins (at the edge it is fully black). */
 private const val COVER_FADE_START = 0.6f
