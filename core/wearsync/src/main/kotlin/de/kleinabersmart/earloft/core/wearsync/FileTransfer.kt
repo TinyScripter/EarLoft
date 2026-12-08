@@ -187,20 +187,23 @@ private suspend fun ChannelClient.receive(
         }
         try {
             withContext(Dispatchers.IO) {
-                val input = DataInputStream(getInputStream(channel).await().buffered(BUFFER_BYTES))
-                val length = input.readLong()
-                // The deadline for a stalled transfer only starts now; the wait for the header doesn't count.
-                lastActivity.set(System.nanoTime())
-                headerRead.set(true)
-                if (length == NO_FILE) return@withContext FileReceive.Missing
-                if (from > 0 && from >= length) throw LengthChanged()
-                val output = open(length)
-                lastActivity.set(System.nanoTime())
-                copyExactly(input, output, length - from) { done, _ ->
+                // Closed here too, not only the channel: the stream holds a file descriptor of Play services that otherwise
+                // stays open until garbage collection (StrictMode LeakedClosableViolation).
+                DataInputStream(getInputStream(channel).await().buffered(BUFFER_BYTES)).use { input ->
+                    val length = input.readLong()
+                    // The deadline for a stalled transfer only starts now; the wait for the header doesn't count.
                     lastActivity.set(System.nanoTime())
-                    onProgress(from + done, length)
+                    headerRead.set(true)
+                    if (length == NO_FILE) return@withContext FileReceive.Missing
+                    if (from > 0 && from >= length) throw LengthChanged()
+                    val output = open(length)
+                    lastActivity.set(System.nanoTime())
+                    copyExactly(input, output, length - from) { done, _ ->
+                        lastActivity.set(System.nanoTime())
+                        onProgress(from + done, length)
+                    }
+                    FileReceive.Received(length)
                 }
-                FileReceive.Received(length)
             }
         } catch (e: CancellationException) {
             throw e
