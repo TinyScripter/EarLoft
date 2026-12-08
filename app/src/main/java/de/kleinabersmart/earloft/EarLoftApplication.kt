@@ -2,6 +2,8 @@ package de.kleinabersmart.earloft
 
 import android.app.Application
 import androidx.annotation.OptIn
+import androidx.compose.foundation.ComposeFoundationFlags
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.media3.cast.Cast
 import androidx.media3.common.util.UnstableApi
 import coil3.ImageLoader
@@ -73,8 +75,12 @@ class EarLoftApplication : Application(), SingletonImageLoader.Factory {
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
 
     @OptIn(UnstableApi::class)
+    @kotlin.OptIn(ExperimentalFoundationApi::class)
     override fun onCreate() {
         super.onCreate()
+        // Compose Foundation 1.13's new border drew rounded rectangles with unequal corners (the outer area buttons in the
+        // header: rounded only at one end) as scattered pixels or not at all; the previous implementation draws them right.
+        ComposeFoundationFlags.isNewBorderImplementationEnabled = false
         // Before the playback service and the cast button; loads in the background, without Play services Cast stays off.
         Cast.getSingletonInstance(this).initialize()
         // After a device change, first restore the backed-up user data, then mirror changes to user.db.
