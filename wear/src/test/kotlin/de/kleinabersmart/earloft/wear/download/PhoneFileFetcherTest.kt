@@ -23,6 +23,7 @@ import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.wearsync.FileDoesNotFit
 import de.kleinabersmart.earloft.core.wearsync.FileReceive
+import de.kleinabersmart.earloft.core.wearsync.WearAlbumCoverFile
 import de.kleinabersmart.earloft.core.wearsync.WearBookFile
 import de.kleinabersmart.earloft.core.wearsync.WearCoverFile
 import de.kleinabersmart.earloft.core.wearsync.WearEpisodeFile
@@ -313,6 +314,35 @@ class PhoneFileFetcherTest {
         channel.nodeId = null
         assertNull(fetcher.fetchCover(bookId))
     }
+
+    @Test
+    fun `an album cover is asked for with a downloaded song of the album, by the phone's id of the song`() = runTest {
+        val phoneSong = queuedSong(remoteId = "local:5")
+        val phoneAlbum = albumOf(phoneSong)
+        assertNull("nothing of the album downloaded yet", fetcher.fetchAlbumCover(phoneAlbum))
+        assertTrue(channel.requested.isEmpty())
+
+        db.downloadDao().markRunning(phoneSong.sourceUid)
+        db.downloadDao().markDone(phoneSong.sourceUid, "/songs/5.mp3", 1)
+        assertArrayEquals(CONTENT, fetcher.fetchAlbumCover(phoneAlbum))
+        assertEquals("the phone knows the song by its own sourceUid", WearAlbumCoverFile.uid("local:5"), channel.requested.last())
+
+        // A server song: watch and phone share the sourceUid.
+        db.sourceDao().upsert(SourceEntity("nd", SourceType.SUBSONIC, "Navidrome"))
+        val serverAlbum = db.mergeDao().insertAlbum(AlbumEntity(title = "Other", sortTitle = "Other", normTitle = "other", albumArtistDisplay = "B", normAlbumArtist = "b"))
+        val songId = db.mergeDao().insertSong(SongEntity(albumId = serverAlbum, title = "Song", normTitle = "song", artistDisplay = "B", trackNumber = 1, durationMs = 1_000, dateAdded = 0))
+        db.mergeDao().insertSongSource(SongSourceEntity(uid = "nd:t1", songId = songId, sourceId = "nd", remoteId = "t1", seenInGeneration = 1, mimeType = "audio/flac"))
+        db.downloadDao().insertIfAbsent(listOf(DownloadEntity(sourceUid = "nd:t1", songId = songId, state = DownloadState.QUEUED)))
+        db.downloadDao().markRunning("nd:t1")
+        db.downloadDao().markDone("nd:t1", "/songs/t1.flac", 1)
+        assertArrayEquals(CONTENT, fetcher.fetchAlbumCover(serverAlbum))
+        assertEquals(WearAlbumCoverFile.uid("nd:t1"), channel.requested.last())
+
+        channel.nodeId = null
+        assertNull(fetcher.fetchAlbumCover(phoneAlbum))
+    }
+
+    private suspend fun albumOf(download: DownloadEntity): Long = db.mergeDao().getSong(download.songId)!!.albumId
 
     private companion object {
         val CONTENT = "audio from the phone".toByteArray()

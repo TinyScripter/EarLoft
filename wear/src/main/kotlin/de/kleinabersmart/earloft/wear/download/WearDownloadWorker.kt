@@ -778,7 +778,13 @@ class WearDownloadWorker internal constructor(
         for (albumId in downloadDao.getAlbumIdsWithDoneDownload()) {
             try {
                 val key = WatchState.albumCoverKey(albumId)
-                if (edges.cacheAlbumCover(albumId, COVER_SIZE_PX)) state.clearCoverMissing(key) else if (!serversOnly) state.recordCoverMissing(key)
+                if (edges.cacheAlbumCover(albumId, COVER_SIZE_PX)) {
+                    state.clearCoverMissing(key)
+                } else if (!serversOnly && !state.coverRecentlyMissing(key)) {
+                    // Albums from the phone's device, servers without a cover or out of reach: the phone sends the cover it shows.
+                    val cover = edges.albumCoverFromPhone(albumId)
+                    if (cover != null && edges.storeAlbumCover(albumId, cover)) state.clearCoverMissing(key) else state.recordCoverMissing(key)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

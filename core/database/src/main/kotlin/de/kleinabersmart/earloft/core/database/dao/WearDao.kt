@@ -178,6 +178,10 @@ interface WearDao {
     @Query("SELECT uid, songId FROM song_sources WHERE uid IN (:uids)")
     suspend fun getSongIdsOfSources(uids: List<String>): List<SourceSongIdRow>
 
+    /** The album of the song source [uid] belongs to (album cover for the watch); `null` if the phone does not know it. */
+    @Query("SELECT s.albumId FROM song_sources ss JOIN songs s ON s.songId = ss.songId WHERE ss.uid = :uid LIMIT 1")
+    suspend fun getAlbumIdOfSource(uid: String): Long?
+
     /** Server sources the watch can download from directly (not the pseudo source `phone`). Max. ~900 IDs. */
     @Query(
         """

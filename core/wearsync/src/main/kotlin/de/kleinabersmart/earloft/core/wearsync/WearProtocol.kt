@@ -62,8 +62,9 @@ object WearPaths {
     /**
      * Channel opened by the watch: `/earloft/file/<sourceUid>`, or for an episode `/earloft/file/`[WearEpisodeFile.uid], for
      * a book file `/earloft/file/`[WearBookFile.uid], for the image of an episode or book `/earloft/file/`[WearCoverFile.uid],
-     * for the thumbnail of an album, subscription, book or episode of the phone `/earloft/file/`[WearThumbnailFile.uid]; the
-     * phone writes the original file (thumbnails scaled down).
+     * for the thumbnail of an album, subscription, book or episode of the phone `/earloft/file/`[WearThumbnailFile.uid], for
+     * the cover of a downloaded album `/earloft/file/`[WearAlbumCoverFile.uid]; the phone writes the original file (images
+     * scaled down).
      */
     const val FILE_CHANNEL_PREFIX = "/earloft/file/"
 
@@ -220,6 +221,31 @@ object WearCoverFile {
         val parts = uid.removePrefix(PREFIX).split(':')
         if (parts.size != 2) return null
         return (decode(parts[0]) ?: return null) to (decode(parts[1]) ?: return null)
+    }
+
+    private fun encode(value: String) = java.net.URLEncoder.encode(value, "UTF-8")
+
+    private fun decode(value: String): String? = decodePart(value)
+}
+
+/**
+ * Identifier of an album cover in the file channel: `albumcover:<sourceUid>` with the phone's `sourceUid` of one of the album's
+ * songs, URL-encoded. For albums of downloaded songs whose cover the watch can't load itself (files from the phone's device,
+ * server unreachable or without a cover). The phone sends a JPEG of at most [SIZE_PX]; an older phone doesn't know the prefix
+ * and answers "no file".
+ */
+object WearAlbumCoverFile {
+    private const val PREFIX = "albumcover:"
+
+    /** Longest side of the image, like the cover files the watch loads from servers. */
+    const val SIZE_PX = 400
+
+    fun uid(songSourceUid: String): String = PREFIX + encode(songSourceUid)
+
+    /** @return the song's `sourceUid`; `null` if [uid] doesn't denote an album cover. */
+    fun parse(uid: String): String? {
+        if (!uid.startsWith(PREFIX)) return null
+        return decode(uid.removePrefix(PREFIX))?.takeIf { it.isNotEmpty() }
     }
 
     private fun encode(value: String) = java.net.URLEncoder.encode(value, "UTF-8")

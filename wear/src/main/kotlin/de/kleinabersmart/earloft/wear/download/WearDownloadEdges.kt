@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.wear.download
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
 import android.net.Network
 import android.os.Build
 import androidx.core.content.ContextCompat
@@ -15,6 +16,7 @@ import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.dao.DownloadDao
 import de.kleinabersmart.earloft.core.database.dao.SourceDao
 import de.kleinabersmart.earloft.core.data.repository.ArtworkRepository
+import de.kleinabersmart.earloft.core.data.repository.CoverFiles
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
 import de.kleinabersmart.earloft.core.data.spoken.BookCovers
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
@@ -26,6 +28,8 @@ import de.kleinabersmart.earloft.core.download.Downloader
 import de.kleinabersmart.earloft.core.download.EpisodeDownloader
 import de.kleinabersmart.earloft.wear.sync.CredentialsRequester
 import de.kleinabersmart.earloft.wear.sync.PhoneReturn
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /** The permission for the home network, which exists from Android 17 on. */
@@ -97,6 +101,12 @@ internal interface WearDownloadEdges {
 
     /** Caches the cover of [albumId] as a file; `false` if there is none. */
     suspend fun cacheAlbumCover(albumId: Long, sizePx: Int): Boolean
+
+    /** The cover of album [albumId] from the phone; `null` if it has none or is unreachable. */
+    suspend fun albumCoverFromPhone(albumId: Long): ByteArray?
+
+    /** Stores [bytes] as the cover file of [albumId]; `false` if they are no readable image. */
+    suspend fun storeAlbumCover(albumId: Long, bytes: ByteArray): Boolean
 }
 
 internal class WearDownloadEdgesImpl @Inject constructor(
@@ -114,6 +124,7 @@ internal class WearDownloadEdgesImpl @Inject constructor(
     private val phone: PhoneFileFetcher,
     private val bookCovers: BookCovers,
     private val artwork: ArtworkRepository,
+    private val coverFiles: CoverFiles,
     private val homeAddresses: HomeNetworkAddresses,
 ) : WearDownloadEdges {
     override suspend fun acquireWifi(): WifiLease? = wifi.acquire()
@@ -172,6 +183,14 @@ internal class WearDownloadEdgesImpl @Inject constructor(
     }
 
     override suspend fun cacheAlbumCover(albumId: Long, sizePx: Int): Boolean = artwork.cacheAlbumCover(albumId, sizePx)
+
+    override suspend fun albumCoverFromPhone(albumId: Long): ByteArray? = phone.fetchAlbumCover(albumId)
+
+    override suspend fun storeAlbumCover(albumId: Long, bytes: ByteArray): Boolean = withContext(Dispatchers.IO) {
+        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@withContext false
+        coverFiles.write(albumId, bitmap)
+        true
+    }
 }
 
 @Module

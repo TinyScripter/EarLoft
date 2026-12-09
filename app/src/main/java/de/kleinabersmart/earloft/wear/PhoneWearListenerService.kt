@@ -17,6 +17,7 @@ import de.kleinabersmart.earloft.core.data.wear.WatchSpoken
 import de.kleinabersmart.earloft.core.data.wear.WearSelectionRepository
 import de.kleinabersmart.earloft.core.data.wear.WearServerMirror
 import de.kleinabersmart.earloft.core.model.BookKind
+import de.kleinabersmart.earloft.core.wearsync.WearAlbumCoverFile
 import de.kleinabersmart.earloft.core.wearsync.WearBookFile
 import de.kleinabersmart.earloft.core.wearsync.WearClearRequest
 import de.kleinabersmart.earloft.core.wearsync.WearClearScope
@@ -152,7 +153,7 @@ class PhoneWearListenerService : WearableListenerService() {
 
     /**
      * The watch fetches a file (`/earloft/file/<sourceUid>`, Wear concept 8.4; episodes: [WearEpisodeFile], 16.1; book files:
-     * [WearBookFile], 16.2; images: [WearCoverFile], thumbnails: [WearThumbnailFile], 17): the phone sends the local file or the finished download as the original,
+     * [WearBookFile], 16.2; images: [WearCoverFile], thumbnails: [WearThumbnailFile], 17; album covers: [WearAlbumCoverFile]): the phone sends the local file or the finished download as the original,
      * without a file only the "no file" header. If the watch resumes (`/earloft/file-from/<offset>/…`), only the rest goes out.
      * Audio files run under [WatchFileTransfers] so the process isn't frozen in the meantime.
      */
@@ -163,12 +164,14 @@ class PhoneWearListenerService : WearableListenerService() {
             val bookTrack = WearBookFile.parse(sourceUid)
             val cover = WearCoverFile.parse(sourceUid)
             val thumbnail = WearThumbnailFile.parse(sourceUid)
+            val albumCover = WearAlbumCoverFile.parse(sourceUid)
             val file = try {
                 when {
                     episode != null -> fileLocator.openEpisode(episode.first, episode.second)
                     bookTrack != null -> fileLocator.openBookTrack(bookTrack.serverId, bookTrack.remoteId, bookTrack.trackIndex)
                     cover != null -> fileLocator.openCover(cover.first, cover.second)
                     thumbnail != null -> thumbnails.open(thumbnail)?.let { PhoneFile(it.size.toLong(), ByteArrayInputStream(it)) }
+                    albumCover != null -> thumbnails.albumCover(albumCover)?.let { PhoneFile(it.size.toLong(), ByteArrayInputStream(it)) }
                     else -> fileLocator.open(sourceUid)
                 }
             } catch (e: CancellationException) {
@@ -181,7 +184,7 @@ class PhoneWearListenerService : WearableListenerService() {
             Log.d(TAG, "File $sourceUid for the watch: ${file?.length?.let { "$it bytes from $from" } ?: "no file"}")
             val send: suspend () -> Unit = { channelClient.sendFile(channel, file?.length ?: 0, file?.input, from) }
             // Images are small and come by the dozen when browsing lists; no work request for them.
-            if (file != null && cover == null && thumbnail == null) transfers.track(send) else send()
+            if (file != null && cover == null && thumbnail == null && albumCover == null) transfers.track(send) else send()
         }
     }
 

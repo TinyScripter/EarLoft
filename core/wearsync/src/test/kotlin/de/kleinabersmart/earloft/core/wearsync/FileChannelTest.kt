@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.wearsync
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -32,6 +33,21 @@ class FileChannelTest {
         assertNull(WearPaths.parseFileChannel("/earloft/file-from/x/local:1"))
         assertNull(WearPaths.parseFileChannel("/earloft/file-from/-3/local:1"))
         assertNull(WearPaths.parseFileChannel("/earloft/file-from/12"))
+    }
+
+    @Test
+    fun `album cover ids survive arbitrary characters and are no other file`() {
+        for (songUid in listOf("local:123", "nd:a/b c:ä", "jf:x%y")) {
+            val uid = WearAlbumCoverFile.uid(songUid)
+            assertEquals(songUid, WearAlbumCoverFile.parse(uid))
+            // No slash in the channel's path.
+            assertFalse(uid.contains('/'))
+            assertNull(WearCoverFile.parse(uid))
+            assertNull(WearThumbnailFile.parse(uid))
+        }
+        assertNull(WearAlbumCoverFile.parse("albumcover:%zz"))
+        assertNull(WearAlbumCoverFile.parse("albumcover:"))
+        assertNull(WearAlbumCoverFile.parse("local:123"))
     }
 
     @Test

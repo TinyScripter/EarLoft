@@ -84,6 +84,9 @@ class PhoneFileLocator @Inject constructor(
         return PhoneFile(bytes.size.toLong(), ByteArrayInputStream(bytes))
     }
 
+    /** The album of the song the watch knows by [sourceUid] (its cover, `WearAlbumCoverFile`); `null` if the phone does not know it. */
+    suspend fun albumIdOf(sourceUid: String): Long? = wearDao.getAlbumIdOfSource(sourceUid)
+
     private suspend fun openLocal(source: WearSourceRow): PhoneFile? {
         val location = sources[source.sourceId]?.resolvePlayback(source.remoteId) as? PlaybackLocation.LocalFile ?: return null
         return openContent(location.uri, source.sizeBytes, source.uid)

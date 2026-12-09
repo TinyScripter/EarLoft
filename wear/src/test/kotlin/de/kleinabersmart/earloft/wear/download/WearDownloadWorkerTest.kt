@@ -328,6 +328,41 @@ class WearDownloadWorkerTest {
         assertTrue(foregroundStarts > 0)
     }
 
+    @Test
+    fun `an album cover the server cannot deliver comes from the phone, once per album`() = runTest {
+        doneSongs("nd:t1", "nd:t2")
+        edges.serverAlbumCover = false
+        edges.phoneAlbumCover = byteArrayOf(1, 2, 3)
+
+        runWorker()
+
+        val albumId = db.downloadDao().getAlbumIdsWithDoneDownload().single()
+        assertEquals(listOf(albumId), edges.albumCoverPhoneCalls)
+        assertEquals(listOf(albumId), edges.storedAlbumCovers)
+        assertFalse(state.coverRecentlyMissing(WatchState.albumCoverKey(albumId)))
+    }
+
+    @Test
+    fun `an album cover the phone has neither is only asked for again after a while`() = runTest {
+        doneSongs("nd:t1")
+        edges.serverAlbumCover = false
+
+        repeat(2) { runWorker() }
+
+        val albumId = db.downloadDao().getAlbumIdsWithDoneDownload().single()
+        assertEquals(listOf(albumId), edges.albumCoverPhoneCalls)
+        assertTrue(state.coverRecentlyMissing(WatchState.albumCoverKey(albumId)))
+    }
+
+    @Test
+    fun `an album cover from the server does not ask the phone`() = runTest {
+        doneSongs("nd:t1")
+
+        runWorker()
+
+        assertTrue(edges.albumCoverPhoneCalls.isEmpty())
+    }
+
     private suspend fun runWorker(foreground: ForegroundUpdater? = null): ListenableWorker.Result =
         TestListenableWorkerBuilder<WearDownloadWorker>(context)
             .setWorkerFactory(object : WorkerFactory() {
@@ -395,6 +430,15 @@ class WearDownloadWorkerTest {
         db.downloadDao().insertIfAbsent(downloads)
     }
 
+    /** Like [songs], already downloaded; their album has no cover file yet. */
+    private suspend fun doneSongs(vararg uids: String) {
+        songs(*uids)
+        uids.forEach {
+            db.downloadDao().markRunning(it)
+            db.downloadDao().markDone(it, "/songs/$it.flac", 1)
+        }
+    }
+
     private fun failureKey(bookId: Long) = "book:$bookId"
 
     /** Wi-Fi, server and phone; the transfers update the entries like the real ones ([de.kleinabersmart.earloft.core.download.BookDownloader], [PhoneFileFetcher]). */
@@ -457,7 +501,22 @@ class WearDownloadWorkerTest {
         override suspend fun coverFromPhone(bookId: Long): ByteArray? = null
         override suspend fun ensureBookCover(bookId: Long) = true
         override suspend fun storeBookCover(bookId: Long, bytes: ByteArray) = Unit
-        override suspend fun cacheAlbumCover(albumId: Long, sizePx: Int) = true
+        var serverAlbumCover = true
+        var phoneAlbumCover: ByteArray? = null
+        val albumCoverPhoneCalls = mutableListOf<Long>()
+        val storedAlbumCovers = mutableListOf<Long>()
+
+        override suspend fun cacheAlbumCover(albumId: Long, sizePx: Int) = serverAlbumCover
+
+        override suspend fun albumCoverFromPhone(albumId: Long): ByteArray? {
+            albumCoverPhoneCalls += albumId
+            return phoneAlbumCover
+        }
+
+        override suspend fun storeAlbumCover(albumId: Long, bytes: ByteArray): Boolean {
+            storedAlbumCovers += albumId
+            return true
+        }
 
         var songServer: (DownloadEntity) -> DownloadOutcome = { DownloadOutcome.Done }
         var songPhone: (DownloadEntity) -> DownloadOutcome = { DownloadOutcome.Done }

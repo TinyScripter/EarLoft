@@ -5,6 +5,8 @@ import androidx.core.graphics.scale
 import de.kleinabersmart.earloft.core.data.repository.ArtworkRepository
 import de.kleinabersmart.earloft.core.data.spoken.BookCovers
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
+import de.kleinabersmart.earloft.core.data.wear.PhoneFileLocator
+import de.kleinabersmart.earloft.core.wearsync.WearAlbumCoverFile
 import de.kleinabersmart.earloft.core.wearsync.WearThumbnailFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -14,13 +16,15 @@ import javax.inject.Singleton
 
 /**
  * Thumbnails for the watch's lists in the "Phone" area (Wear concept 17): album cover, image of a subscription, cover of a
- * book or image of an episode, as a small JPEG over the file channel. The same images the app shows.
+ * book or image of an episode, as a small JPEG over the file channel. The same images the app shows. Likewise the cover of an
+ * album the watch has downloaded songs of ([albumCover]).
  */
 @Singleton
 class WearThumbnails @Inject constructor(
     private val artwork: ArtworkRepository,
     private val bookCovers: BookCovers,
     private val books: BookRepository,
+    private val fileLocator: PhoneFileLocator,
 ) {
     /** `null` if the album, subscription or book doesn't exist or has no image. */
     suspend fun open(ref: WearThumbnailFile.Ref): ByteArray? {
@@ -30,6 +34,17 @@ class WearThumbnails @Inject constructor(
             is WearThumbnailFile.Ref.Feed -> bookCovers.feedThumbnail(ref.feedId, size)
             is WearThumbnailFile.Ref.Book -> books.idByRemote(ref.serverId, ref.remoteId)?.let { bookCovers.thumbnail(it, size, load = true) }
         } ?: return null
+        return withContext(Dispatchers.Default) { bitmap.scaledTo(size).toJpeg() }
+    }
+
+    /**
+     * Cover of the album the song [songSourceUid] belongs to, as a JPEG of at most [WearAlbumCoverFile.SIZE_PX] (the watch
+     * keeps it as its cover file). `null` if the phone does not know the song or the album has no cover.
+     */
+    suspend fun albumCover(songSourceUid: String): ByteArray? {
+        val size = WearAlbumCoverFile.SIZE_PX
+        val albumId = fileLocator.albumIdOf(songSourceUid) ?: return null
+        val bitmap = artwork.albumCover(albumId, size) ?: return null
         return withContext(Dispatchers.Default) { bitmap.scaledTo(size).toJpeg() }
     }
 

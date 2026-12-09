@@ -16,6 +16,7 @@ import de.kleinabersmart.earloft.core.download.EpisodeStorage
 import de.kleinabersmart.earloft.core.download.isNoSpace
 import de.kleinabersmart.earloft.core.wearsync.FileDoesNotFit
 import de.kleinabersmart.earloft.core.wearsync.FileReceive
+import de.kleinabersmart.earloft.core.wearsync.WearAlbumCoverFile
 import de.kleinabersmart.earloft.core.wearsync.WearBookFile
 import de.kleinabersmart.earloft.core.wearsync.WearCoverFile
 import de.kleinabersmart.earloft.core.wearsync.WearEpisodeFile
@@ -56,8 +57,7 @@ class PhoneFileFetcher @Inject internal constructor(
         if (downloadDao.markRunning(uid) == 0) return DownloadOutcome.Cancelled
         val songSource = downloadDao.getSongSource(uid) ?: return DownloadOutcome.Cancelled
         val nodeId = channel.phoneNodeId() ?: return DownloadOutcome.Retry(IOException("Phone not connected"))
-        // The phone knows the source by its own `sourceUid`; the watch's pseudo source carries it as `remoteId`.
-        val requestUid = if (songSource.sourceId == WearManifestSource.PHONE_SOURCE_ID) songSource.remoteId else uid
+        val requestUid = phoneSourceUid(uid, songSource.sourceId, songSource.remoteId)
 
         val part = storage.phonePartFileFor(uid)
         val lengthFile = storage.phoneLengthFileFor(uid)
@@ -264,6 +264,17 @@ class PhoneFileFetcher @Inject internal constructor(
         return fetchBytes(WearCoverFile.uid(book.serverId, book.remoteId))
     }
 
+    /**
+     * Fetches the cover of [albumId] from the phone: for albums from the phone's device and when the server has none or is
+     * unreachable. Asks with one of the album's downloaded songs, which the phone knows by its own `sourceUid`.
+     * @return `null` if no song of the album is downloaded, or the phone has no cover or is unreachable.
+     */
+    suspend fun fetchAlbumCover(albumId: Long): ByteArray? {
+        val uid = downloadDao.getDoneSourceUidOfAlbum(albumId) ?: return null
+        val songSource = downloadDao.getSongSource(uid) ?: return null
+        return fetchBytes(WearAlbumCoverFile.uid(phoneSourceUid(uid, songSource.sourceId, songSource.remoteId)))
+    }
+
     /** Thumbnail of a phone album, subscription, book or episode for the lists in the "Phone" section (Wear concept 17). */
     suspend fun fetchThumbnail(ref: WearThumbnailFile.Ref): ByteArray? = fetchBytes(WearThumbnailFile.uid(ref))
 
@@ -293,6 +304,10 @@ class PhoneFileFetcher @Inject internal constructor(
         Log.d(TAG, "Loaded from the phone: $uid ($bytes bytes)")
         return DownloadOutcome.Done
     }
+
+    /** The phone knows a song by its own `sourceUid`; the watch's pseudo source carries it as `remoteId`. */
+    private fun phoneSourceUid(uid: String, sourceId: String, remoteId: String): String =
+        if (sourceId == WearManifestSource.PHONE_SOURCE_ID) remoteId else uid
 
     /** Whether this file is still the one being fetched: removing it takes it out of the running state. */
     private suspend fun isRunning(bookId: Long, trackIndex: Int): Boolean =

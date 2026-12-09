@@ -344,6 +344,18 @@ interface DownloadDao {
     )
     suspend fun getAlbumIdsWithDoneDownload(): List<Long>
 
+    /** The `sourceUid` of one fully downloaded song of [albumId] (watch: asks the phone for the album cover with it). */
+    @Query(
+        """
+        SELECT d.sourceUid FROM downloads d
+        JOIN song_sources ss ON ss.uid = d.sourceUid
+        JOIN songs s ON s.songId = ss.songId
+        WHERE d.state = 'DONE' AND s.albumId = :albumId
+        LIMIT 1
+        """,
+    )
+    suspend fun getDoneSourceUidOfAlbum(albumId: Long): String?
+
     // --- Display ---
 
     /**
