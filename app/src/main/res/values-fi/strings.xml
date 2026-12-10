@@ -388,6 +388,7 @@
     <string name="add_server_unreachable_plain">Palvelimeen ei saada yhteyttä.</string>
     <string name="add_server_server_error">Palvelin ilmoittaa virheen %1$d: %2$s</string>
     <string name="add_server_already_set_up">Tämä palvelin on jo määritetty. Voit muuttaa sitä tässä.</string>
+    <string name="secret_not_stored">Yhteys toimii, mutta laite ei voinut tallentaa kirjautumistietoja turvallisesti. Palvelinta ei tallennettu.</string>
     <string name="sync_failed_library_changed">Kirjasto ”%1$s” muuttui palvelimella synkronoinnin aikana. Mitään ei poistettu; seuraava synkronointi yrittää uudelleen.</string>
     <string name="sync_failed_permission">EarLoft ei saa lukea tämän laitteen musiikkia. Salli pääsy sovelluksen asetuksissa kohdassa ”Luvat”.</string>
     <string name="sync_failed_home_network">pääsyä kotiverkkoon ei ole sallittu</string>

@@ -388,6 +388,7 @@
     <string name="add_server_unreachable_plain">Servern går inte att nå.</string>
     <string name="add_server_server_error">Servern rapporterar fel %1$d: %2$s</string>
     <string name="add_server_already_set_up">Den här servern är redan konfigurerad. Här kan du ändra den.</string>
+    <string name="secret_not_stored">Anslutningen fungerar, men enheten kunde inte spara inloggningsuppgifterna säkert. Servern sparades inte.</string>
     <string name="sync_failed_library_changed">Biblioteket ”%1$s” ändrades på servern under synkroniseringen. Inget har tagits bort, och nästa synkronisering försöker igen.</string>
     <string name="sync_failed_permission">EarLoft får inte läsa musiken på den här enheten. Tillåt åtkomst i appinställningarna under ”Behörigheter”.</string>
     <string name="sync_failed_home_network">åtkomst till hemnätverket är inte tillåten</string>

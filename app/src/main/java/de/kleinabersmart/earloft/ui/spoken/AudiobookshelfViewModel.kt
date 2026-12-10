@@ -157,6 +157,7 @@ class AudiobookshelfViewModel @Inject constructor(
         AddServerResult.CredentialsNeeded -> ConnectState.Failed(R.string.spoken_abs_error_credentials_needed)
         AddServerResult.OpenIdFailed -> ConnectState.Failed(R.string.spoken_abs_error_openid)
         AddServerResult.NoBookLibrary -> ConnectState.Failed(R.string.spoken_abs_error_library)
+        AddServerResult.SecretNotStored -> ConnectState.Failed(R.string.secret_not_stored)
     }
 
     /**

@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.data.spoken
 
 import android.util.Log
+import de.kleinabersmart.earloft.core.data.security.SecretNotStoredException
 import de.kleinabersmart.earloft.core.data.security.SecretStore
 import de.kleinabersmart.earloft.core.data.wear.CredentialsStamps
 import de.kleinabersmart.earloft.core.database.dao.BookDao
@@ -41,6 +42,8 @@ sealed interface AddServerResult {
     /** The server did not complete the OpenID sign-in (rejected, expired, foreign redirect). */
     data object OpenIdFailed : AddServerResult
     data object NoBookLibrary : AddServerResult
+    /** The Keystore refused to encrypt key or token; the server entry was neither created nor changed. */
+    data object SecretNotStored : AddServerResult
 }
 
 /** Start of an OpenID sign-in ([AudiobookshelfServers.beginOpenId]). */
@@ -253,6 +256,10 @@ class AudiobookshelfServers @Inject constructor(
         } catch (e: AbsException) {
             Log.w(TAG, "Server ${baseUrl.host} rejected", e)
             return if (e.isAuthError) AddServerResult.AuthFailed else AddServerResult.Unreachable
+        } catch (e: SecretNotStoredException) {
+            // A token renewed during the check could not be stored.
+            Log.e(TAG, "Credentials of ${baseUrl.host} not stored", e)
+            return AddServerResult.SecretNotStored
         } catch (e: IOException) {
             Log.w(TAG, "Server ${baseUrl.host} unreachable", e)
             return AddServerResult.Unreachable
@@ -261,20 +268,26 @@ class AudiobookshelfServers @Inject constructor(
             ?: return AddServerResult.NoBookLibrary
 
         val serverId = candidate.serverId
-        when (credentials) {
-            // When keeping, write nothing: an access token may have been renewed during the check.
-            is Credentials.ApiKey -> if (!keep) {
-                secretStore.put(tokenKey(serverId), key)
-                secretStore.remove(AbsSecrets.refresh(serverId))
-                secretStore.remove(AbsSecrets.login(serverId))
+        try {
+            when (credentials) {
+                // When keeping, write nothing: an access token may have been renewed during the check.
+                is Credentials.ApiKey -> if (!keep) {
+                    secretStore.put(tokenKey(serverId), key)
+                    secretStore.remove(AbsSecrets.refresh(serverId))
+                    secretStore.remove(AbsSecrets.login(serverId))
+                }
+                is Credentials.OpenId -> {
+                    secretStore.put(tokenKey(serverId), key)
+                    credentials.refreshToken?.let { secretStore.put(AbsSecrets.refresh(serverId), it) }
+                        ?: secretStore.remove(AbsSecrets.refresh(serverId))
+                    secretStore.put(AbsSecrets.login(serverId), UUID.randomUUID().toString())
+                    renewal.forget(serverId)
+                }
             }
-            is Credentials.OpenId -> {
-                secretStore.put(tokenKey(serverId), key)
-                credentials.refreshToken?.let { secretStore.put(AbsSecrets.refresh(serverId), it) }
-                    ?: secretStore.remove(AbsSecrets.refresh(serverId))
-                secretStore.put(AbsSecrets.login(serverId), UUID.randomUUID().toString())
-                renewal.forget(serverId)
-            }
+        } catch (e: SecretNotStoredException) {
+            // Before the entry below, which is then neither created nor changed.
+            Log.e(TAG, "Credentials of ${baseUrl.host} not stored", e)
+            return AddServerResult.SecretNotStored
         }
         // Sync generation, timestamp and switch stay, otherwise mark-and-sweep would consider everything new.
         bookDao.upsertServer(

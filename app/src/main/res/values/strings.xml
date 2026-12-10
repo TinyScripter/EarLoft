@@ -404,6 +404,7 @@
     <string name="add_server_unreachable_plain">Server unreachable.</string>
     <string name="add_server_server_error">The server reports error %1$d: %2$s</string>
     <string name="add_server_already_set_up">This server is already set up. You can change it here.</string>
+    <string name="secret_not_stored">The connection works, but this device could not store the sign-in details securely. The server was not saved.</string>
     <string name="sync_failed_library_changed">The library “%1$s” changed on the server during the sync. Nothing was removed; the next sync tries again.</string>
     <string name="sync_failed_permission">EarLoft isn’t allowed to read the music on this device. Allow access in the app settings under “Permissions”.</string>
     <string name="sync_failed_home_network">access to the home network not allowed</string>

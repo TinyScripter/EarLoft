@@ -428,6 +428,7 @@
     <string name="add_server_unreachable_plain">Serwer jest nieosiągalny.</string>
     <string name="add_server_server_error">Serwer zgłasza błąd %1$d: %2$s</string>
     <string name="add_server_already_set_up">Ten serwer jest już skonfigurowany. Tutaj możesz go zmienić.</string>
+    <string name="secret_not_stored">Połączenie działa, ale urządzenie nie mogło bezpiecznie zapisać danych logowania. Serwer nie został zapisany.</string>
     <string name="sync_failed_library_changed">Biblioteka „%1$s” zmieniła się na serwerze podczas synchronizacji. Niczego nie usunięto; następna synchronizacja spróbuje ponownie.</string>
     <string name="sync_failed_permission">EarLoft nie ma uprawnień do odczytu muzyki na tym urządzeniu. Zezwól na dostęp w ustawieniach aplikacji w sekcji „Uprawnienia”.</string>
     <string name="sync_failed_home_network">brak zgody na dostęp do sieci domowej</string>

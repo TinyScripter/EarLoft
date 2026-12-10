@@ -388,6 +388,7 @@
     <string name="add_server_unreachable_plain">Server onbereikbaar.</string>
     <string name="add_server_server_error">De server meldt fout %1$d: %2$s</string>
     <string name="add_server_already_set_up">Deze server is al ingesteld. Hier kun je hem wijzigen.</string>
+    <string name="secret_not_stored">De verbinding werkt, maar het apparaat kon de inloggegevens niet veilig opslaan. De server is niet opgeslagen.</string>
     <string name="sync_failed_library_changed">De bibliotheek ‘%1$s’ is tijdens de synchronisatie op de server gewijzigd. Er is niets verwijderd; de volgende synchronisatie probeert het opnieuw.</string>
     <string name="sync_failed_permission">EarLoft mag de muziek op dit apparaat niet lezen. Sta toegang toe in de app-instellingen onder ‘Rechten’.</string>
     <string name="sync_failed_home_network">toegang tot het thuisnetwerk niet toegestaan</string>

@@ -390,6 +390,7 @@
     <string name="add_server_unreachable_plain">Server nicht erreichbar.</string>
     <string name="add_server_server_error">Der Server meldet Fehler %1$d: %2$s</string>
     <string name="add_server_already_set_up">Dieser Server ist schon eingerichtet. Hier lässt er sich ändern.</string>
+    <string name="secret_not_stored">Die Verbindung klappt, aber das Gerät konnte die Anmeldedaten nicht sicher speichern. Der Server wurde nicht gespeichert.</string>
     <string name="sync_failed_library_changed">Die Bibliothek „%1$s“ hat sich während des Abgleichs auf dem Server geändert. Es wurde nichts entfernt; der nächste Abgleich versucht es erneut.</string>
     <string name="sync_failed_permission">Die Musik auf diesem Gerät darf nicht gelesen werden. Erlaube den Zugriff in den App-Einstellungen unter „Berechtigungen“.</string>
     <string name="sync_failed_home_network">Zugriff aufs Heimnetz nicht erlaubt</string>

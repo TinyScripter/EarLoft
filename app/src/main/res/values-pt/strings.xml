@@ -408,6 +408,7 @@
     <string name="add_server_unreachable_plain">Servidor inacessível.</string>
     <string name="add_server_server_error">O servidor informa o erro %1$d: %2$s</string>
     <string name="add_server_already_set_up">Este servidor já está configurado. Você pode alterá-lo aqui.</string>
+    <string name="secret_not_stored">A conexão funciona, mas o dispositivo não conseguiu salvar os dados de acesso com segurança. O servidor não foi salvo.</string>
     <string name="sync_failed_library_changed">A biblioteca “%1$s” mudou no servidor durante a sincronização. Nada foi removido; a próxima sincronização tentará novamente.</string>
     <string name="sync_failed_permission">O EarLoft não tem permissão para ler as músicas deste dispositivo. Permita o acesso nas configurações do app, em “Permissões”.</string>
     <string name="sync_failed_home_network">acesso à rede doméstica não permitido</string>

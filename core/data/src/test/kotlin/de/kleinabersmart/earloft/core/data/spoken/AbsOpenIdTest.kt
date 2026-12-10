@@ -3,6 +3,7 @@ package de.kleinabersmart.earloft.core.data.spoken
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import de.kleinabersmart.earloft.core.data.security.SecretNotStoredException
 import de.kleinabersmart.earloft.core.data.security.SecretStore
 import de.kleinabersmart.earloft.core.data.wear.CredentialsStamps
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
@@ -33,6 +34,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.security.KeyStoreException
 import java.security.MessageDigest
 import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
@@ -195,6 +197,18 @@ class AbsOpenIdTest {
         assertNull(registry[id])
         assertEquals(setOf(id), servers.serversWithoutKey.first())
         assertEquals(listOf(id), servers.withoutKey())
+    }
+
+    @Test
+    fun `tokens the keystore refuses create no server`() = runTest {
+        val started = servers.beginOpenId(baseUrl, AbsAuthApi.DEFAULT_REDIRECT_URI) as BeginOpenIdResult.Started
+        val state = started.login.authorizationUrl.queryParameter("state")
+        secrets.refuseWrites = true
+
+        val result = servers.connectOpenId(null, "Audiobooks", started.login, "audiobookshelf://oauth?code=the-code&state=$state")
+
+        assertEquals(AddServerResult.SecretNotStored, result)
+        assertTrue(db.bookDao().servers().isEmpty())
     }
 
     @Test
@@ -403,8 +417,14 @@ class AbsOpenIdTest {
 
     private class MemorySecrets : SecretStore {
         val values = ConcurrentHashMap<String, String>()
+
+        /** Like a Keystore that refuses to encrypt. */
+        @Volatile
+        var refuseWrites = false
+
         override suspend fun get(key: String) = values[key]
         override suspend fun put(key: String, value: String) {
+            if (refuseWrites) throw SecretNotStoredException(KeyStoreException("refused"))
             values[key] = value
         }
         override suspend fun remove(key: String) {

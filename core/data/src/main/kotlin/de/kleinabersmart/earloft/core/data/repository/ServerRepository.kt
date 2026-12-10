@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.core.data.repository
 
 import android.util.Log
 import androidx.room.withTransaction
+import de.kleinabersmart.earloft.core.data.security.SecretNotStoredException
 import de.kleinabersmart.earloft.core.data.security.SecretStore
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.source.JellyfinSecret
@@ -72,6 +73,9 @@ sealed interface ConnectionResult {
 
     /** Plex sign-in: the server answers only unencrypted, at [url]; nothing was created until the user agrees. */
     data class PlexOnlyUnencrypted(val url: String) : ConnectionResult
+
+    /** The connection works, but the Keystore refused to encrypt password or token; the server entry was neither created nor changed. */
+    data object SecretNotStored : ConnectionResult
 }
 
 /**
@@ -131,17 +135,18 @@ class ServerRepository @Inject constructor(
      * immediately afterwards. For Plex this is the way with address and token ([password]); the sign-in via plex.tv goes through
      * [addPlexServer]. @return the test result.
      */
-    suspend fun addServer(type: SourceType, name: String, url: String, username: String, password: String): ConnectionResult {
-        existingServer(type, url, username)?.let { return ConnectionResult.AlreadySetUp(it) }
-        return when (type) {
-            SourceType.SUBSONIC -> addSubsonicServer(name, url, username, password)
-            SourceType.JELLYFIN -> addJellyfinServer(JellyfinFlavor.JELLYFIN, name, url, username, password)
-            SourceType.EMBY -> addJellyfinServer(JellyfinFlavor.EMBY, name, url, username, password)
-            SourceType.PLEX -> addPlexServerWithToken(name, url, password)
-            SourceType.WEBDAV -> addWebDavServer(name, url, username, password)
-            SourceType.LOCAL, SourceType.PHONE -> ConnectionResult.InvalidUrl
+    suspend fun addServer(type: SourceType, name: String, url: String, username: String, password: String): ConnectionResult =
+        storingSecrets {
+            existingServer(type, url, username)?.let { return@storingSecrets ConnectionResult.AlreadySetUp(it) }
+            when (type) {
+                SourceType.SUBSONIC -> addSubsonicServer(name, url, username, password)
+                SourceType.JELLYFIN -> addJellyfinServer(JellyfinFlavor.JELLYFIN, name, url, username, password)
+                SourceType.EMBY -> addJellyfinServer(JellyfinFlavor.EMBY, name, url, username, password)
+                SourceType.PLEX -> addPlexServerWithToken(name, url, password)
+                SourceType.WEBDAV -> addWebDavServer(name, url, username, password)
+                SourceType.LOCAL, SourceType.PHONE -> ConnectionResult.InvalidUrl
+            }
         }
-    }
 
     /**
      * The server of [type] at [url] for [username], if set up already (address as stored, user name without regard to case,
@@ -175,9 +180,9 @@ class ServerRepository @Inject constructor(
         url: String,
         username: String,
         newPassword: String?,
-    ): ConnectionResult {
-        val existing = sourceDao.get(sourceId) ?: return ConnectionResult.InvalidUrl
-        return when (existing.type) {
+    ): ConnectionResult = storingSecrets {
+        val existing = sourceDao.get(sourceId) ?: return@storingSecrets ConnectionResult.InvalidUrl
+        when (existing.type) {
             SourceType.SUBSONIC -> updateSubsonicServer(existing, name, url, username, newPassword)
             SourceType.JELLYFIN -> updateJellyfinServer(JellyfinFlavor.JELLYFIN, existing, name, url, username, newPassword)
             SourceType.EMBY -> updateJellyfinServer(JellyfinFlavor.EMBY, existing, name, url, username, newPassword)
@@ -471,6 +476,14 @@ class ServerRepository @Inject constructor(
         clientId: String,
         accountToken: String,
         allowHttp: Boolean = false,
+    ): ConnectionResult = storingSecrets { addPlexServerFromSignIn(name, choice, clientId, accountToken, allowHttp) }
+
+    private suspend fun addPlexServerFromSignIn(
+        name: String,
+        choice: PlexServerChoice,
+        clientId: String,
+        accountToken: String,
+        allowHttp: Boolean,
     ): ConnectionResult {
         val username = plexUsername(clientId, accountToken)
         existingPlexServer(choice.machineId, username)?.let { return ConnectionResult.AlreadySetUp(it) }
@@ -501,6 +514,15 @@ class ServerRepository @Inject constructor(
         clientId: String,
         accountToken: String,
         allowHttp: Boolean = false,
+    ): ConnectionResult = storingSecrets { signInPlexServerAgainChecked(sourceId, name, choice, clientId, accountToken, allowHttp) }
+
+    private suspend fun signInPlexServerAgainChecked(
+        sourceId: String,
+        name: String,
+        choice: PlexServerChoice,
+        clientId: String,
+        accountToken: String,
+        allowHttp: Boolean,
     ): ConnectionResult {
         val existing = sourceDao.get(sourceId)?.takeIf { it.type == SourceType.PLEX } ?: return ConnectionResult.InvalidUrl
         val stored = existing.baseUrl?.toHttpUrlOrNull()
@@ -644,7 +666,20 @@ class ServerRepository @Inject constructor(
         return result
     }
 
+    /**
+     * [block] with a Keystore that refuses to encrypt as a result instead of an exception, which the form's coroutine would not survive.
+     * Secrets are stored before the server entry, so the entry was neither created nor changed then.
+     */
+    private inline fun storingSecrets(block: () -> ConnectionResult): ConnectionResult =
+        try {
+            block()
+        } catch (e: SecretNotStoredException) {
+            Log.e(TAG, "Credentials not stored", e)
+            ConnectionResult.SecretNotStored
+        }
+
     private fun connectionFailure(e: IOException): ConnectionResult = when (e) {
+        is SecretNotStoredException -> ConnectionResult.SecretNotStored
         is ServerApiException ->
             if (e.isAuthError) ConnectionResult.WrongCredentials else ConnectionResult.ServerError(e.code, e.serverMessage)
         is UnexpectedResponseException -> ConnectionResult.UnexpectedServer

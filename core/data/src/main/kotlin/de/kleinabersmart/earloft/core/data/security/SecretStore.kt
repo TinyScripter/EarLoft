@@ -16,6 +16,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.first
+import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.KeyStore
 import javax.crypto.Cipher
@@ -30,10 +31,18 @@ interface SecretStore {
     /** `null` if nothing is stored or it can no longer be decrypted. */
     suspend fun get(key: String): String?
 
+    /** @throws SecretNotStoredException if the secret could not be encrypted; nothing is stored under [key] then. */
     suspend fun put(key: String, value: String)
 
     suspend fun remove(key: String)
 }
+
+/**
+ * The Keystore refused to encrypt a secret (no key, key invalidated, Keystore broken after a system update). An [IOException], so
+ * that code which treats a failed request as "try again later" does the same here instead of crashing; forms that store a password
+ * tell the user what happened.
+ */
+class SecretNotStoredException(cause: Throwable) : IOException("Secret could not be encrypted", cause)
 
 private val Context.secretsDataStore: DataStore<Preferences> by preferencesDataStore(name = "secrets")
 
@@ -69,7 +78,13 @@ class KeystoreSecretStore @Inject constructor(
     }
 
     override suspend fun put(key: String, value: String) {
-        val encrypted = encrypt(value)
+        val encrypted = try {
+            encrypt(value)
+        } catch (e: GeneralSecurityException) {
+            throw SecretNotStoredException(e)
+        } catch (e: java.security.ProviderException) {
+            throw SecretNotStoredException(e)
+        }
         context.secretsDataStore.edit { it[stringPreferencesKey(key)] = encrypted }
     }
 

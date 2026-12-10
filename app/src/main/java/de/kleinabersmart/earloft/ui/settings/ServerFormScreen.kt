@@ -503,6 +503,7 @@ private fun ResultText(result: ConnectionResult, type: SourceType, address: Stri
         is ConnectionResult.AlreadySetUp -> stringResource(R.string.add_server_already_set_up) to false
         // Shown with the HTTP checkbox instead (the view model doesn't keep it as a result).
         is ConnectionResult.PlexOnlyUnencrypted -> return
+        ConnectionResult.SecretNotStored -> stringResource(R.string.secret_not_stored) to true
     }
     Text(
         text,

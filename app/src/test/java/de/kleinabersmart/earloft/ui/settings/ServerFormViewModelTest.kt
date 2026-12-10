@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import de.kleinabersmart.earloft.core.data.repository.ConnectionResult
 import de.kleinabersmart.earloft.core.data.repository.PlexSignIn
 import de.kleinabersmart.earloft.core.data.repository.ServerRepository
 import de.kleinabersmart.earloft.core.data.repository.UnencryptedProbe
@@ -12,6 +13,7 @@ import de.kleinabersmart.earloft.core.download.DownloadRepository
 import de.kleinabersmart.earloft.core.download.DownloadSettings
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.testing.MainDispatcherRule
+import de.kleinabersmart.earloft.testing.MemorySecretStore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -37,7 +39,7 @@ import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-/** The form for a new server: what happens to a connection test that is still running when the user discards the form. */
+/** The form for a new server: a connection test still running when the user discards the form, and a Keystore that refuses the password. */
 @HiltAndroidTest
 @Config(application = HiltTestApplication::class)
 @RunWith(RobolectricTestRunner::class)
@@ -55,6 +57,7 @@ class ServerFormViewModelTest {
     @Inject lateinit var unencryptedProbe: UnencryptedProbe
     @Inject lateinit var plexSignIn: PlexSignIn
     @Inject lateinit var sourceDao: SourceDao
+    @Inject lateinit var secrets: MemorySecretStore
 
     private val share = MockWebServer()
 
@@ -116,6 +119,21 @@ class ServerFormViewModelTest {
         assertFalse(state.isBusy)
         assertNull(state.result)
         assertTrue(state.choosesType)
+    }
+
+    @Test
+    fun `a keystore that refuses the password adds nothing and says so`() = runBlocking {
+        secrets.refuseWrites = true
+        answer.countDown()
+        val viewModel = newServerForm()
+
+        viewModel.save()
+
+        assertEquals(emptyList<String>(), addedOrResult(viewModel))
+        val state = viewModel.state.value
+        assertEquals(ConnectionResult.SecretNotStored, state.result)
+        assertFalse(state.isBusy)
+        assertFalse(state.done)
     }
 
     /** The addresses of the servers once the form is done or shows a result; `null` if neither happens in time. */
