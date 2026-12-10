@@ -1,5 +1,5 @@
 Die erste Version der Uhr-App von EarLoft im Play Store:
 • Musik, Podcasts und Hörbücher direkt auf der Uhr, auch ohne Handy mit Bluetooth-Kopfhörern
-• Was auf die Uhr kommt, wählst du in EarLoft auf dem Handy aus
+• Was auf die Uhr geladen wird, wählst du auf der Uhr selbst oder in EarLoft auf dem Handy aus
 • Steuert auch die Wiedergabe auf dem Handy
 Fehler und Wünsche gern über GitHub oder an info@kleinabersmart.de.
