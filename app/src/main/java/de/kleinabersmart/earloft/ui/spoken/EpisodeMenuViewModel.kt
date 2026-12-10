@@ -126,9 +126,7 @@ class EpisodeMenuViewModel @Inject constructor(
     ) { queued, downloaded, downloadedEpisodes, (head, second), (trialFeeds, loaded) ->
         EpisodeMenuFacts(queued, downloaded, downloadedEpisodes, head, second, trialFeeds, loaded)
     }
-        // Without the last value once nobody listens: from the second opening on the menu otherwise showed it for a moment, stale
-        // by then (review5 P46).
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), null)
+        .stateIn(viewModelScope, MENU_FACTS_SHARING, null)
 
     fun playNext(bookId: Long) {
         act { continueListening.playNext(bookId) }
@@ -395,6 +393,12 @@ internal fun reinsertAtOldPlaces(current: List<Long>, before: List<Long>, remove
     }
     return result
 }
+
+/**
+ * How [EpisodeMenuViewModel.facts] is shared: kept for 5 s like the other flows, but without the last value once nobody listens.
+ * From the second opening on the menu otherwise showed it for a moment, stale by then (review5 P46).
+ */
+internal val MENU_FACTS_SHARING: SharingStarted = SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0)
 
 /**
  * What [EpisodeMenu] needs besides the item. [queueHead]: the frontmost episode of the row, "Play next" goes after it; if the

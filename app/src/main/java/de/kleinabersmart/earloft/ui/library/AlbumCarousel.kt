@@ -128,21 +128,15 @@ internal fun AlbumCarousel(
     val lastReset = remember { CarouselResetKey(resetKey) }
     LaunchedEffect(albums, resetKey) {
         val current = state.currentItem
-        // As in the crate (review4 T52): while the carousel moves (fling, random run, slider), a new list must not break it off with a
-        // jump; it moves on through the new list, and only the front album is noted (review5 P57).
-        if (lastReset.key == resetKey && (state.isScrollInProgress || sliding)) {
-            frontId = albums.getOrNull(current.coerceIn(0, (albums.size - 1).coerceAtLeast(0)))?.id
-            return@LaunchedEffect
+        // While the carousel moves (fling, random run, slider), it carries on through the new list (review5 P57).
+        val change = frontOnListChange(
+            albums, current, atStart = current == 0, frontId, lastReset.key, resetKey, moving = state.isScrollInProgress || sliding,
+        )
+        if (change is FrontOnListChange.JumpTo) {
+            lastReset.key = resetKey
+            if (current != change.index) state.scrollToItem(change.index)
         }
-        val target = when {
-            // From `null` (filter still loading) to a value is no new filter (review4 T57).
-            lastReset.key != null && lastReset.key != resetKey -> 0
-            current == 0 -> 0
-            else -> albums.indexOfFirst { it.id == frontId }.takeIf { it >= 0 } ?: current.coerceAtMost((albums.size - 1).coerceAtLeast(0))
-        }
-        lastReset.key = resetKey
-        if (current != target) state.scrollToItem(target)
-        frontId = albums.getOrNull(target)?.id
+        frontId = change.frontId
     }
     LaunchedEffect(state) {
         snapshotFlow { state.currentItem }.distinctUntilChanged().drop(1).collect { index ->

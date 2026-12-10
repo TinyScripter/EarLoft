@@ -161,20 +161,20 @@ internal fun AlbumCrate(
         // While the crate moves (finger, slider, momentum, random run) a new list must not break it off: a jump would cancel the
         // animation, which happens on every batch of cover colors or listening event (review4 T52). It flips on through the new
         // list; only the front album is noted, so the next change keeps it in front.
-        if (lastReset.key == resetKey && (touching || sliding || position.isRunning)) {
-            frontId = albums.getOrNull(position.value.roundToInt().coerceIn(0, (albums.size - 1).coerceAtLeast(0)))?.id
-            return@LaunchedEffect
+        val change = frontOnListChange(
+            albums,
+            current = position.value.roundToInt(),
+            atStart = position.value == 0f,
+            frontId = frontId,
+            lastResetKey = lastReset.key,
+            resetKey = resetKey,
+            moving = touching || sliding || position.isRunning,
+        )
+        if (change is FrontOnListChange.JumpTo) {
+            lastReset.key = resetKey
+            if (position.value != change.index.toFloat()) position.snapTo(change.index.toFloat())
         }
-        val last = (albums.size - 1).coerceAtLeast(0)
-        val target = when {
-            // From `null` (filter still loading) to a value is no new filter (review4 T57).
-            lastReset.key != null && lastReset.key != resetKey -> 0
-            position.value == 0f -> 0
-            else -> albums.indexOfFirst { it.id == frontId }.takeIf { it >= 0 } ?: position.value.roundToInt().coerceAtMost(last)
-        }
-        lastReset.key = resetKey
-        if (position.value != target.toFloat()) position.snapTo(target.toFloat())
-        frontId = albums.getOrNull(target)?.id
+        frontId = change.frontId
     }
     LaunchedEffect(Unit) {
         snapshotFlow { position.value.roundToInt() }.distinctUntilChanged().drop(1).collect { index ->
