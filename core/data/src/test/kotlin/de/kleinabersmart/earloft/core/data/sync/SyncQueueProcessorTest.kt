@@ -275,5 +275,17 @@ class SyncQueueProcessorTest {
         }
     }
 
+    @Test
+    fun `a leftover action for a file share is dropped at once while the others are sent`() = runTest {
+        db.sourceDao().upsert(SourceEntity("share", SourceType.WEBDAV, "share"))
+        db.syncDao().replaceAction("share", SyncActionType.SET_FAVORITE, "share:Music/a.flac", "true")
+        db.syncDao().replaceAction("office", SyncActionType.SET_FAVORITE, "office:o", "true")
+
+        assertTrue(db.syncQueueProcessor(home, office, FakeFileShare("share")).process())
+
+        assertEquals(listOf("favorite o true"), office.calls)
+        assertEquals(0, db.syncDao().countActions())
+    }
+
     private fun processor() = db.syncQueueProcessor(home, office)
 }

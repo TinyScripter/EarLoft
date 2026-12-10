@@ -364,6 +364,12 @@
     <string name="add_server_type_plex" translatable="false">Plex</string>
     <string name="plex_url_hint" translatable="false">http://192.168.1.10:32400</string>
     <string name="add_server_not_plex">No Plex server responds at this address.</string>
+    <string name="add_server_not_webdav">No WebDAV folder responds at this address.</string>
+    <string name="add_server_choose_type">What kind of server?</string>
+    <string name="add_server_type_subsonic_summary">Navidrome, Gonic, Airsonic and other Subsonic servers</string>
+    <string name="add_server_type_jellyfin_summary">Music library of a Jellyfin server</string>
+    <string name="add_server_type_emby_summary">Music library of an Emby server</string>
+    <string name="add_server_type_plex_summary">Sign in with your Plex account</string>
     <string name="plex_sign_in_intro">Sign in with your Plex account. EarLoft never sees your password.</string>
     <string name="plex_sign_in">Sign in with Plex</string>
     <string name="plex_sign_in_code">Confirm this code on the Plex page that just opened. Or open plex.tv/link on another device and enter it there:</string>
@@ -384,7 +390,6 @@
     <string name="plex_token_required">No token saved. Sign in with Plex again or enter a token.</string>
     <string name="plex_wrong_token">The token is not valid for this server.</string>
     <string name="plex_credentials_needed">This address belongs to another server. Enter the token again.</string>
-    <string name="add_server_type">Server type</string>
     <string name="add_server_type_subsonic" translatable="false">Navidrome</string>
     <string name="add_server_type_jellyfin" translatable="false">Jellyfin</string>
     <string name="add_server_type_emby" translatable="false">Emby</string>

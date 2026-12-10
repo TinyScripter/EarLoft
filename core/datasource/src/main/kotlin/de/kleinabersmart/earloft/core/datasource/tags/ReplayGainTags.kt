@@ -1,4 +1,4 @@
-package de.kleinabersmart.earloft.core.playback
+package de.kleinabersmart.earloft.core.datasource.tags
 
 import androidx.annotation.OptIn
 import androidx.media3.common.Metadata
@@ -9,11 +9,11 @@ import androidx.media3.extractor.metadata.vorbis.VorbisComment
 import de.kleinabersmart.earloft.core.model.ReplayGain
 
 /**
- * Reads ReplayGain from the tags Media3 parses during playback anyway: Vorbis comments
- * (FLAC, Ogg, Opus incl. `R128_*`), ID3 `TXXX` (MP3) and iTunes `----` atoms (MP4).
+ * Reads ReplayGain from the tags Media3 parses: Vorbis comments (FLAC, Ogg, Opus incl. `R128_*`), ID3 `TXXX` (MP3) and iTunes `----`
+ * atoms (MP4). Used during playback and when a file share's tags are read on syncing (`datasource_webdav_plex.md` 2.4).
  */
 @OptIn(UnstableApi::class)
-internal fun Metadata?.replayGain(): ReplayGain? {
+fun Metadata?.replayGain(): ReplayGain? {
     if (this == null) return null
     val tags = mutableMapOf<String, String>()
     for (i in 0 until length()) {

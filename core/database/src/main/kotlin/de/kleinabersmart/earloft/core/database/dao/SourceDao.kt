@@ -15,6 +15,12 @@ import kotlinx.coroutines.flow.Flow
  */
 internal const val NOT_SERVER_TYPES = "('LOCAL', 'PHONE')"
 
+/**
+ * SQL list of source types without user data of their own (`SourceType.hasUserData == false`): favorites, plays and playlists of
+ * their songs live only in the app. Queries for "a source that keeps favorites" filter with `type NOT IN`.
+ */
+internal const val NO_USER_DATA_TYPES = "('LOCAL', 'WEBDAV', 'PHONE')"
+
 @Dao
 interface SourceDao {
     @Upsert

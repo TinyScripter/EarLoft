@@ -353,6 +353,12 @@
     <string name="add_server_not_jellyfin">Op dit adres reageert geen Jellyfin-server.</string>
     <string name="add_server_not_emby">Op dit adres reageert geen Emby-server.</string>
     <string name="add_server_not_plex">Op dit adres reageert geen Plex-server.</string>
+    <string name="add_server_not_webdav">Op dit adres reageert geen WebDAV-map.</string>
+    <string name="add_server_choose_type">Wat voor server?</string>
+    <string name="add_server_type_subsonic_summary">Navidrome, Gonic, Airsonic en andere Subsonic-servers</string>
+    <string name="add_server_type_jellyfin_summary">Muziekbibliotheek van een Jellyfin-server</string>
+    <string name="add_server_type_emby_summary">Muziekbibliotheek van een Emby-server</string>
+    <string name="add_server_type_plex_summary">Inloggen met je Plex-account</string>
     <string name="plex_sign_in_intro">Log in met je Plex-account. EarLoft ziet je wachtwoord nooit.</string>
     <string name="plex_sign_in">Inloggen met Plex</string>
     <string name="plex_sign_in_code">Bevestig deze code op de Plex-pagina die net is geopend. Of open plex.tv/link op een ander apparaat en voer hem daar in:</string>
@@ -373,7 +379,6 @@
     <string name="plex_token_required">Geen token opgeslagen. Log opnieuw in met Plex of voer een token in.</string>
     <string name="plex_wrong_token">Het token is niet geldig voor deze server.</string>
     <string name="plex_credentials_needed">Dit adres hoort bij een andere server. Voer het token opnieuw in.</string>
-    <string name="add_server_type">Servertype</string>
     <string name="edit_server_login_keep">Laat leeg om ingelogd te blijven.</string>
     <string name="edit_server_login_required">Niet ingelogd. Voer het wachtwoord in om opnieuw in te loggen.</string>
     <string name="add_server_unreachable">Server onbereikbaar (%1$s).</string>

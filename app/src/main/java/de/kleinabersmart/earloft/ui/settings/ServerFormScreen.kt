@@ -1,6 +1,10 @@
 package de.kleinabersmart.earloft.ui.settings
 
+import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.heightIn
+import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -42,9 +46,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -57,8 +58,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -102,6 +101,7 @@ fun ServerFormScreen(
         alreadySetUp = alreadySetUp,
         onBack = onDone,
         onTypeChange = viewModel::onTypeChange,
+        onBackToTypes = viewModel::backToTypeChoice,
         onNameChange = viewModel::onNameChange,
         onUrlChange = viewModel::onUrlChange,
         onUsernameChange = viewModel::onUsernameChange,
@@ -136,9 +136,14 @@ private fun ServerFormContent(
     onPlexSignIn: () -> Unit = {},
     onPlexServerSelect: (String) -> Unit = {},
     onPlexManualChange: (Boolean) -> Unit = {},
+    onBackToTypes: () -> Unit = {},
 ) {
+    // A new server's form goes back to the list of types, not out of the screen.
+    val backToTypes = !state.isEditing && state.typeChosen
     // Anything typed since the form opened is asked about before leaving (as in the Audiobookshelf form).
-    val close = rememberDiscardGuard(dirty = state.isDirty, onClose = onBack)
+    val close = rememberDiscardGuard(dirty = state.isDirty, onClose = if (backToTypes) onBackToTypes else onBack)
+    // Without input the guard lets Back through; it still only goes back one step.
+    BackHandler(enabled = backToTypes && !state.isDirty, onBack = onBackToTypes)
     Column(modifier.fillMaxSize().readableWidth()) {
         TopAppBar(
             title = {
@@ -148,6 +153,10 @@ private fun ServerFormContent(
         )
         if (state.isLoading) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
+            return@Column
+        }
+        if (state.choosesType) {
+            ServerTypeList(onTypeChange, Modifier.weight(1f))
             return@Column
         }
         // On low windows, result and buttons stay pinned at the bottom, otherwise they'd be out of sight below the fields.
@@ -177,8 +186,10 @@ private fun ServerFormContent(
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
-            // The type is fixed after creation: songs, favorites and playlists depend on it.
-            if (!state.isEditing) ServerTypeSelector(state.type, onTypeChange)
+            // The type is fixed after creation: songs, favorites and playlists depend on it. A new server names the type picked.
+            if (!state.isEditing) {
+                Text(stringResource(SERVER_TYPES.first { it.type == state.type }.name), style = MaterialTheme.typography.titleMedium)
+            }
             if (state.signsInViaPlex) {
                 PlexSignInSection(state.plex, onStart = onPlexSignIn, onSelect = onPlexServerSelect)
                 TextButton(onClick = { onPlexManualChange(true) }, modifier = Modifier.offset(x = (-12).dp)) {
@@ -415,29 +426,35 @@ private fun PlexServerList(servers: List<PlexServerChoice>, selected: String?, o
     }
 }
 
-/** The values the user can change, to notice unsaved input. */
-/** Navidrome/Subsonic, Jellyfin, Emby or Plex; the row is a selection group for accessibility services. */
+/**
+ * First step of a new server: which kind it is, one row each with a line of explanation (`datasource_webdav_plex.md` 2.5). A list
+ * rather than segmented buttons, which had no room for more than four types.
+ */
 @Composable
-private fun ServerTypeSelector(selected: SourceType, onSelect: (SourceType) -> Unit) {
-    val label = stringResource(R.string.add_server_type)
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().semantics { contentDescription = label }) {
-        SERVER_TYPES.forEachIndexed { index, (type, text) ->
-            SegmentedButton(
-                selected = type == selected,
-                onClick = { onSelect(type) },
-                shape = SegmentedButtonDefaults.itemShape(index, SERVER_TYPES.size),
-            ) {
-                Text(stringResource(text), maxLines = 1)
-            }
+private fun ServerTypeList(onSelect: (SourceType) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+        Text(
+            stringResource(R.string.add_server_choose_type),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        SERVER_TYPES.forEach { option ->
+            ListItem(
+                headlineContent = { Text(stringResource(option.name)) },
+                supportingContent = { Text(stringResource(option.summary)) },
+                modifier = Modifier.clickable { onSelect(option.type) },
+            )
         }
     }
 }
 
+private class ServerTypeOption(val type: SourceType, @param:StringRes val name: Int, @param:StringRes val summary: Int)
+
 private val SERVER_TYPES = listOf(
-    SourceType.SUBSONIC to R.string.add_server_type_subsonic,
-    SourceType.JELLYFIN to R.string.add_server_type_jellyfin,
-    SourceType.EMBY to R.string.add_server_type_emby,
-    SourceType.PLEX to R.string.add_server_type_plex,
+    ServerTypeOption(SourceType.SUBSONIC, R.string.add_server_type_subsonic, R.string.add_server_type_subsonic_summary),
+    ServerTypeOption(SourceType.JELLYFIN, R.string.add_server_type_jellyfin, R.string.add_server_type_jellyfin_summary),
+    ServerTypeOption(SourceType.EMBY, R.string.add_server_type_emby, R.string.add_server_type_emby_summary),
+    ServerTypeOption(SourceType.PLEX, R.string.add_server_type_plex, R.string.add_server_type_plex_summary),
 )
 
 /** Jellyfin and Emby: the password is only used to sign in, the token is stored. */
@@ -481,6 +498,7 @@ private fun ServerFormContentPreview() {
     EarLoftTheme {
         ServerFormContent(
             state = ServerFormUiState(
+                typeChosen = true,
                 url = "http://10.0.2.2:4533",
                 username = "kal",
                 password = "x",

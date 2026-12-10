@@ -393,6 +393,12 @@
     <string name="add_server_not_jellyfin">Na této adrese neodpovídá žádný server Jellyfin.</string>
     <string name="add_server_not_emby">Na této adrese neodpovídá žádný server Emby.</string>
     <string name="add_server_not_plex">Na této adrese neodpovídá žádný server Plex.</string>
+    <string name="add_server_not_webdav">Na této adrese neodpovídá žádná složka WebDAV.</string>
+    <string name="add_server_choose_type">Jaký typ serveru?</string>
+    <string name="add_server_type_subsonic_summary">Navidrome, Gonic, Airsonic a další servery Subsonic</string>
+    <string name="add_server_type_jellyfin_summary">Hudební knihovna serveru Jellyfin</string>
+    <string name="add_server_type_emby_summary">Hudební knihovna serveru Emby</string>
+    <string name="add_server_type_plex_summary">Přihlášení účtem Plex</string>
     <string name="plex_sign_in_intro">Přihlaste se svým účtem Plex. EarLoft vaše heslo nikdy neuvidí.</string>
     <string name="plex_sign_in">Přihlásit se přes Plex</string>
     <string name="plex_sign_in_code">Potvrďte tento kód na právě otevřené stránce Plex. Nebo na jiném zařízení otevřete plex.tv/link a zadejte ho tam:</string>
@@ -413,7 +419,6 @@
     <string name="plex_token_required">Není uložen žádný token. Přihlaste se znovu přes Plex nebo zadejte token.</string>
     <string name="plex_wrong_token">Token pro tento server neplatí.</string>
     <string name="plex_credentials_needed">Tato adresa patří jinému serveru. Zadejte token znovu.</string>
-    <string name="add_server_type">Typ serveru</string>
     <string name="edit_server_login_keep">Ponechte prázdné, chcete-li zůstat přihlášeni.</string>
     <string name="edit_server_login_required">Nepřihlášeno. Zadejte prosím heslo a přihlaste se znovu.</string>
     <string name="add_server_unreachable">Server není dostupný (%1$s).</string>

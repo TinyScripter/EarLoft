@@ -353,6 +353,12 @@
     <string name="add_server_not_jellyfin">Tässä osoitteessa ei vastaa Jellyfin-palvelin.</string>
     <string name="add_server_not_emby">Tässä osoitteessa ei vastaa Emby-palvelin.</string>
     <string name="add_server_not_plex">Tässä osoitteessa ei vastaa Plex-palvelin.</string>
+    <string name="add_server_not_webdav">Tässä osoitteessa ei vastaa WebDAV-kansio.</string>
+    <string name="add_server_choose_type">Millainen palvelin?</string>
+    <string name="add_server_type_subsonic_summary">Navidrome, Gonic, Airsonic ja muut Subsonic-palvelimet</string>
+    <string name="add_server_type_jellyfin_summary">Jellyfin-palvelimen musiikkikirjasto</string>
+    <string name="add_server_type_emby_summary">Emby-palvelimen musiikkikirjasto</string>
+    <string name="add_server_type_plex_summary">Kirjaudu Plex-tililläsi</string>
     <string name="plex_sign_in_intro">Kirjaudu Plex-tililläsi. EarLoft ei koskaan näe salasanaasi.</string>
     <string name="plex_sign_in">Kirjaudu Plexillä</string>
     <string name="plex_sign_in_code">Vahvista tämä koodi juuri avautuneella Plex-sivulla. Tai avaa toisella laitteella plex.tv/link ja anna koodi siellä:</string>
@@ -373,7 +379,6 @@
     <string name="plex_token_required">Tunnusta ei ole tallennettu. Kirjaudu uudelleen Plexillä tai anna tunnus.</string>
     <string name="plex_wrong_token">Tunnus ei kelpaa tälle palvelimelle.</string>
     <string name="plex_credentials_needed">Tämä osoite kuuluu toiselle palvelimelle. Anna tunnus uudelleen.</string>
-    <string name="add_server_type">Palvelimen tyyppi</string>
     <string name="edit_server_login_keep">Jätä tyhjäksi, niin pysyt kirjautuneena.</string>
     <string name="edit_server_login_required">Et ole kirjautunut. Kirjaudu uudelleen antamalla salasana.</string>
     <string name="add_server_unreachable">Palvelimeen ei saada yhteyttä (%1$s).</string>

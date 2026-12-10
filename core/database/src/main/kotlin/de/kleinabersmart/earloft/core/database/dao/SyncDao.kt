@@ -53,10 +53,11 @@ interface SyncDao {
     @Query("SELECT isFavorite FROM songs WHERE songId = :songId")
     suspend fun isSongFavorite(songId: Long): Boolean?
 
+    /** Sources of the song that keep favorites ([NO_USER_DATA_TYPES]); a plain file share is not among them. */
     @Query(
         """
         SELECT ss.* FROM song_sources ss JOIN sources src ON src.sourceId = ss.sourceId
-        WHERE ss.songId = :songId AND src.type NOT IN $NOT_SERVER_TYPES
+        WHERE ss.songId = :songId AND src.type NOT IN $NO_USER_DATA_TYPES
         """,
     )
     suspend fun getServerSources(songId: Long): List<SongSourceEntity>
@@ -93,7 +94,7 @@ interface SyncDao {
         """
         SELECT als.sourceId, als.remoteId, als.albumId AS id, als.starredAt FROM album_sources als
         JOIN sources src ON src.sourceId = als.sourceId
-        WHERE als.albumId = :albumId AND src.type NOT IN $NOT_SERVER_TYPES
+        WHERE als.albumId = :albumId AND src.type NOT IN $NO_USER_DATA_TYPES
         """,
     )
     suspend fun getAlbumServerSources(albumId: Long): List<CollectionStarState>
@@ -128,7 +129,7 @@ interface SyncDao {
         """
         SELECT ars.sourceId, ars.remoteId, ars.artistId AS id, ars.starredAt FROM artist_sources ars
         JOIN sources src ON src.sourceId = ars.sourceId
-        WHERE ars.artistId = :artistId AND src.type NOT IN $NOT_SERVER_TYPES
+        WHERE ars.artistId = :artistId AND src.type NOT IN $NO_USER_DATA_TYPES
         """,
     )
     suspend fun getArtistServerSources(artistId: Long): List<CollectionStarState>

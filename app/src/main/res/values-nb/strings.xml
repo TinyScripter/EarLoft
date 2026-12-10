@@ -353,6 +353,12 @@
     <string name="add_server_not_jellyfin">Ingen Jellyfin-server svarer på denne adressen.</string>
     <string name="add_server_not_emby">Ingen Emby-server svarer på denne adressen.</string>
     <string name="add_server_not_plex">Ingen Plex-server svarer på denne adressen.</string>
+    <string name="add_server_not_webdav">Ingen WebDAV-mappe svarer på denne adressen.</string>
+    <string name="add_server_choose_type">Hva slags server?</string>
+    <string name="add_server_type_subsonic_summary">Navidrome, Gonic, Airsonic og andre Subsonic-servere</string>
+    <string name="add_server_type_jellyfin_summary">Musikkbibliotek på en Jellyfin-server</string>
+    <string name="add_server_type_emby_summary">Musikkbibliotek på en Emby-server</string>
+    <string name="add_server_type_plex_summary">Logg inn med Plex-kontoen din</string>
     <string name="plex_sign_in_intro">Logg på med Plex-kontoen din. EarLoft ser aldri passordet ditt.</string>
     <string name="plex_sign_in">Logg på med Plex</string>
     <string name="plex_sign_in_code">Bekreft denne koden på Plex-siden som nettopp ble åpnet. Eller åpne plex.tv/link på en annen enhet og skriv den inn der:</string>
@@ -373,7 +379,6 @@
     <string name="plex_token_required">Ingen token lagret. Logg på med Plex igjen, eller skriv inn et token.</string>
     <string name="plex_wrong_token">Tokenet gjelder ikke for denne serveren.</string>
     <string name="plex_credentials_needed">Denne adressen tilhører en annen server. Skriv inn tokenet på nytt.</string>
-    <string name="add_server_type">Servertype</string>
     <string name="edit_server_login_keep">La feltet stå tomt for å forbli pålogget.</string>
     <string name="edit_server_login_required">Ikke pålogget. Skriv inn passordet for å logge på igjen.</string>
     <string name="add_server_unreachable">Serveren kan ikke nås (%1$s).</string>

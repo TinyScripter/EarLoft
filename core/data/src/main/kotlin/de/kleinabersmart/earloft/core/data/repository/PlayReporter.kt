@@ -49,8 +49,9 @@ class SyncQueuePlayReporter @Inject constructor(
 
     override suspend fun report(songId: Long, playedAt: Long, listenedMs: Long, live: Boolean) {
         if (!syncSettings.scrobble.first()) return
+        // Only a server that keeps plays; a file share (WebDAV) has no play count to report to.
         val server = libraryDao.getPlayableSources(songId)
-            .filter { it.sourceType.isServer }
+            .filter { it.sourceType.hasUserData }
             .minWithOrNull(SourcePreference)
             ?: return
         val actionId = syncDao.insert(

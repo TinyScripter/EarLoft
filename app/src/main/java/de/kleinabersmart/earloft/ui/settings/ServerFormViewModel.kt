@@ -35,6 +35,8 @@ data class ServerFormUiState(
     val isLoading: Boolean = false,
     /** Selectable only when creating. */
     val type: SourceType = SourceType.SUBSONIC,
+    /** Creating: the type was picked from the list ([choosesType]); the type's form shows. */
+    val typeChosen: Boolean = false,
     val name: String = "",
     val url: String = "",
     val username: String = "",
@@ -77,7 +79,11 @@ data class ServerFormUiState(
     /** Something was typed since the form opened: leaving asks first. */
     val isDirty: Boolean get() = initialFields != null && !done && fields() != initialFields
 
-    internal fun fields(): List<Any?> = listOf(url, username, password, name, allowHttp, autoDownload, type, plex?.selected)
+    /** Picking a type is no input of its own: the list comes before any field (`datasource_webdav_plex.md` 2.5). */
+    internal fun fields(): List<Any?> = listOf(url, username, password, name, allowHttp, autoDownload, plex?.selected)
+
+    /** Creating a server starts with the list of types; editing keeps the type the server has. */
+    val choosesType: Boolean get() = !isEditing && !typeChosen
 
     val keepsStoredPassword: Boolean get() = isEditing && hasStoredPassword && password.isEmpty()
 
@@ -183,7 +189,14 @@ class ServerFormViewModel @AssistedInject constructor(
         }
     }
 
-    fun onTypeChange(value: SourceType) = _state.update { if (it.isEditing) it else it.copy(type = value, result = null) }
+    fun onTypeChange(value: SourceType) = _state.update { if (it.isEditing) it else it.copy(type = value, typeChosen = true, result = null) }
+
+    /** Back from a type's form to the list of types: what was typed there is dropped (the form asked first if anything was). */
+    fun backToTypeChoice() {
+        plexJob?.cancel()
+        plexAccountToken = null
+        _state.value = ServerFormUiState().withInitialFields()
+    }
     fun onPlexManualChange(value: Boolean) = _state.update { it.copy(plexManual = value, result = null, plexHttpUrl = null) }
     fun onPlexServerSelect(machineId: String) =
         _state.update { it.copy(plex = it.plex?.copy(selected = machineId), result = null, plexHttpUrl = null) }
@@ -331,6 +344,7 @@ class ServerFormViewModel @AssistedInject constructor(
 /** The form fields that go into the saved instance state: no password. */
 internal data class SavedFields(
     val type: SourceType,
+    val typeChosen: Boolean,
     val name: String,
     val url: String,
     val username: String,
@@ -339,6 +353,7 @@ internal data class SavedFields(
     /** Over [state]'s values; [ServerFormUiState.initialFields] stays, so leaving still asks if this differs from it. */
     fun applyTo(state: ServerFormUiState): ServerFormUiState = state.copy(
         type = if (state.isEditing) state.type else type,
+        typeChosen = if (state.isEditing) state.typeChosen else typeChosen,
         name = name,
         url = url,
         username = username,
@@ -347,6 +362,7 @@ internal data class SavedFields(
 
     fun writeTo(handle: SavedStateHandle) {
         handle[KEY_TYPE] = type.name
+        handle[KEY_TYPE_CHOSEN] = typeChosen
         handle[KEY_NAME] = name
         handle[KEY_URL] = url
         handle[KEY_USERNAME] = username
@@ -355,18 +371,22 @@ internal data class SavedFields(
 
     companion object {
         private const val KEY_TYPE = "server_form_type"
+        private const val KEY_TYPE_CHOSEN = "server_form_type_chosen"
         private const val KEY_NAME = "server_form_name"
         private const val KEY_URL = "server_form_url"
         private const val KEY_USERNAME = "server_form_username"
         private const val KEY_ALLOW_HTTP = "server_form_allow_http"
 
-        fun of(state: ServerFormUiState) = SavedFields(state.type, state.name, state.url, state.username, state.allowHttp)
+        fun of(state: ServerFormUiState) =
+            SavedFields(state.type, state.typeChosen, state.name, state.url, state.username, state.allowHttp)
 
         /** `null` on a fresh start of the form. */
         fun from(handle: SavedStateHandle): SavedFields? {
             val url = handle.get<String>(KEY_URL) ?: return null
             return SavedFields(
                 type = handle.get<String>(KEY_TYPE)?.let { name -> SourceType.entries.find { it.name == name } } ?: SourceType.SUBSONIC,
+                // Saved before the list of types existed: the form was already showing.
+                typeChosen = handle.get<Boolean>(KEY_TYPE_CHOSEN) ?: true,
                 name = handle.get<String>(KEY_NAME).orEmpty(),
                 url = url,
                 username = handle.get<String>(KEY_USERNAME).orEmpty(),

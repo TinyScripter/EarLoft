@@ -133,6 +133,15 @@ internal class FakeLocalSource(private val tracks: List<RawTrack>) : MusicDataSo
     override suspend fun loadArtwork(remoteId: String, sizePx: Int): Bitmap? = null
 }
 
+/** File share (WebDAV): a server without favorites, plays or playlists of its own. */
+internal class FakeFileShare(override val sourceId: String, var tracks: List<RawTrack> = emptyList()) : MusicDataSource {
+    override val type = SourceType.WEBDAV
+    override val displayName = sourceId
+    override fun fullScan(): Flow<SourceBatch> = flowOf(SourceBatch(tracks))
+    override suspend fun resolvePlayback(remoteId: String) = PlaybackLocation.LocalFile(Uri.EMPTY)
+    override suspend fun loadArtwork(remoteId: String, sizePx: Int): Bitmap? = null
+}
+
 internal class FixedSources(private vararg val sources: MusicDataSource) : MusicDataSources {
     override suspend fun all(): List<MusicDataSource> = sources.toList()
     override suspend fun get(sourceId: String): MusicDataSource? = sources.firstOrNull { it.sourceId == sourceId }

@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -47,11 +48,19 @@ class LibrarySyncer @Inject constructor(
     private val addressRecovery: ServerAddressRecovery = ServerAddressRecovery.None,
     private val syncActivity: SyncActivity = SyncActivity(),
 ) {
-    private val mutex = Mutex()
+    /**
+     * One lock per source (decision E7 of `datasource_webdav_plex.md`): a first scan of a file share that takes an hour must not
+     * hold up the other sources or their intermediate syncs. Syncs of different sources may run side by side: [MergeResolver]
+     * keeps no state between calls and works per batch in a Room transaction, Room writes one transaction at a time, and the
+     * sweep only removes what its own source left behind plus orphans, which a committed batch never produces.
+     */
+    private val locks = ConcurrentHashMap<String, Mutex>()
     private val failedSyncs = MutableStateFlow<Map<String, SyncFailure>>(emptyMap())
 
-    /** Only in memory: after a restart `lastFullSyncAt` suffices as the boundary. Access only under [mutex]. */
-    private val lastQuickSyncAt = HashMap<String, Long>()
+    /** Only in memory: after a restart `lastFullSyncAt` suffices as the boundary. Written under the source's lock. */
+    private val lastQuickSyncAt = ConcurrentHashMap<String, Long>()
+
+    private fun lockOf(sourceId: String): Mutex = locks.getOrPut(sourceId) { Mutex() }
 
     /** Number of running syncs; > 0 means "library is being updated". */
     val activeSyncs: StateFlow<Int> = syncActivity.count
@@ -92,12 +101,13 @@ class LibrarySyncer @Inject constructor(
     /**
      * Cheap intermediate sync of a server (only [RemoteQuickSync] sources that have been fully synced
      * at least once): new albums, favorites and playlists. Never deletes anything and leaves the generation unchanged.
-     * Skipped if a sync is currently running. Errors are only logged – an intermediate sync is optional.
+     * Skipped if a sync of the same source is currently running. Errors are only logged – an intermediate sync is optional.
      * @return `true` if it ran.
      */
     suspend fun quickSync(source: MusicDataSource, recovered: Boolean = false): Boolean {
         if (source !is RemoteQuickSync) return false
         if (!recovered) addressRecovery.returnHome(source)?.let { return quickSync(it, recovered = false) }
+        val mutex = lockOf(source.sourceId)
         if (!mutex.tryLock()) return false
         val unreachable: Boolean
         try {
@@ -110,7 +120,7 @@ class LibrarySyncer @Inject constructor(
                 val starred = source.starred()
                 val applyStars = starsCredible(source.sourceId, starred)
                 database.withTransaction {
-                    added.forEach { mergeResolver.merge(source.sourceId, it, entity.syncGeneration, syncsFavorites = true) }
+                    added.forEach { mergeResolver.merge(source.sourceId, it, entity.syncGeneration, syncsFavorites = source.type.hasUserData) }
                     if (applyStars) {
                         mergeResolver.mergeStarred(source.sourceId, starred.songs)
                         applyCollectionStars(source.sourceId, starred)
@@ -130,8 +140,8 @@ class LibrarySyncer @Inject constructor(
         } finally {
             mutex.unlock()
         }
-        // Outside the lock: looking for a new address can take up to 15 s (the relay), other sources' syncs must not wait for it (and
-        // the lock isn't reentrant).
+        // Outside the lock: looking for a new address can take up to 15 s (the relay), a full sync of the source must not wait for
+        // it (and the lock isn't reentrant).
         if (!unreachable || recovered) return false
         val moved = addressRecovery.recover(source) ?: return false
         return quickSync(moved, recovered = true)
@@ -141,17 +151,18 @@ class LibrarySyncer @Inject constructor(
      * @return `false` if the sweep was postponed ([SweepGuard], review G6 and P2). [background]: the periodic sync nobody started;
      * it does not confirm a drop to nothing (review6 XN12).
      */
-    suspend fun sync(source: MusicDataSource, background: Boolean = false): Boolean = mutex.withLock {
+    suspend fun sync(source: MusicDataSource, background: Boolean = false): Boolean = lockOf(source.sourceId).withLock {
         syncActivity.started()
         try {
             if (source.type.isServer) {
-                // Removed while waiting for the mutex: don't bring it back as a server without address along with its library.
+                // Removed while waiting for the lock: don't bring it back as a server without address along with its library.
                 if (sourceDao.get(source.sourceId) == null) return@withLock true
             } else {
                 sourceDao.insertIfAbsent(SourceEntity(sourceId = source.sourceId, type = source.type, name = source.displayName))
             }
             val generation = (sourceDao.get(source.sourceId)?.syncGeneration ?: 0) + 1
-            val syncsFavorites = source.type.isServer
+            // A file share (WebDAV) has no favorites of its own: its songs keep the app's favorite, nothing is sent to it.
+            val syncsFavorites = source.type.hasUserData
 
             val isUnchanged: suspend (String, Long) -> Boolean = { remoteId, lastModified ->
                 mergeDao.getSongSource("${source.sourceId}:$remoteId")?.lastModified == lastModified
@@ -267,7 +278,7 @@ class LibrarySyncer @Inject constructor(
 
     /**
      * Removes everything [sourceId] has delivered (local music turned off). Songs with other sources
-     * stay. Deliberately does **not** wait for [mutex]: a long server sync shouldn't delay turning it
+     * stay. Deliberately does **not** wait for the source's lock: a long server sync shouldn't delay turning it
      * off. The caller must ensure that no sync of this source is running or starting anymore
      * (see [LibraryRefresher.start]); each batch transaction of another sync is atomic on its own.
      */

@@ -110,7 +110,8 @@ class DataSourceRegistry @Inject constructor(
                 SourceType.JELLYFIN, SourceType.EMBY ->
                     toJellyfinServer(entity)?.also(jellyfin::add)?.let { jellyfinFactory.create(it, entity.name) }
                 SourceType.PLEX -> toPlexServer(entity)?.also(plex::add)?.let { plexFactory.create(it, entity.name) }
-                SourceType.LOCAL, SourceType.PHONE -> null
+                // From stage W1 on (`datasource_webdav_plex.md`); until then no WebDAV source can be set up.
+                SourceType.WEBDAV, SourceType.LOCAL, SourceType.PHONE -> null
             }
         }
         unusable.value = entities.mapTo(HashSet()) { it.sourceId } - loaded.mapTo(HashSet()) { it.sourceId }

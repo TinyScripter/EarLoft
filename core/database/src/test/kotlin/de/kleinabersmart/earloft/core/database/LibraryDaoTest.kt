@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.database.dao.LibraryDao
 import de.kleinabersmart.earloft.core.database.dao.MergeDao
 import de.kleinabersmart.earloft.core.database.dao.NOT_SERVER_TYPES
+import de.kleinabersmart.earloft.core.database.dao.NO_USER_DATA_TYPES
 import de.kleinabersmart.earloft.core.database.dao.SourceDao
 import de.kleinabersmart.earloft.core.database.entity.AlbumArtistCrossRef
 import de.kleinabersmart.earloft.core.database.entity.AlbumEntity
@@ -78,27 +79,37 @@ class LibraryDaoTest {
     }
 
     @Test
-    fun `server queries skip the device sources and follow isServer`() = runTest {
+    fun `server queries skip the device sources and follow isServer and hasUserData`() = runTest {
         assertEquals(
             SourceType.entries.filterNot { it.isServer }.joinToString(", ", "(", ")") { "'${it.name}'" },
             NOT_SERVER_TYPES,
         )
+        assertEquals(
+            SourceType.entries.filterNot { it.hasUserData }.joinToString(", ", "(", ")") { "'${it.name}'" },
+            NO_USER_DATA_TYPES,
+        )
         sourceDao.upsert(SourceEntity(sourceId = LOCAL, type = SourceType.LOCAL, name = "Device"))
         sourceDao.upsert(SourceEntity(sourceId = PHONE, type = SourceType.PHONE, name = "Phone"))
         sourceDao.upsert(SourceEntity(sourceId = NAVIDROME, type = SourceType.SUBSONIC, name = "Navidrome"))
+        sourceDao.upsert(SourceEntity(sourceId = WEBDAV, type = SourceType.WEBDAV, name = "File share"))
         val albumId = mergeDao.insertAlbum(album("Ágætis byrjun", "Sigur Rós"))
         val songId = insertSong(song(albumId, "Svefn-g-englar", track = 1))
         mergeDao.insertSongSource(songSource(songId, LOCAL, "1"))
         mergeDao.insertSongSource(songSource(songId, PHONE, "local:1"))
         mergeDao.insertSongSource(songSource(songId, NAVIDROME, "a"))
+        mergeDao.insertSongSource(songSource(songId, WEBDAV, "Music/a.flac"))
 
-        assertEquals(listOf(NAVIDROME), sourceDao.getServers().map { it.sourceId })
+        // The file share is a server, but it keeps no favorites.
+        assertEquals(setOf(NAVIDROME, WEBDAV), sourceDao.getServers().map { it.sourceId }.toSet())
         assertEquals(listOf("$NAVIDROME:a"), db.syncDao().getServerSources(songId).map { it.uid })
-        assertEquals(listOf("$NAVIDROME:a"), db.lyricsDao().getServerSources(songId).map { it.uid })
+        assertEquals(
+            setOf("$NAVIDROME:a", "$WEBDAV:Music/a.flac"),
+            db.lyricsDao().getServerSources(songId).map { it.uid }.toSet(),
+        )
 
         // A disabled server is not asked for lyrics.
         sourceDao.upsert(SourceEntity(sourceId = NAVIDROME, type = SourceType.SUBSONIC, name = "Navidrome", enabled = false))
-        assertTrue(db.lyricsDao().getServerSources(songId).isEmpty())
+        assertEquals(listOf("$WEBDAV:Music/a.flac"), db.lyricsDao().getServerSources(songId).map { it.uid })
     }
 
     @Test
@@ -518,5 +529,6 @@ class LibraryDaoTest {
         const val LOCAL = "local"
         const val NAVIDROME = "navidrome"
         const val PHONE = "phone"
+        const val WEBDAV = "webdav"
     }
 }

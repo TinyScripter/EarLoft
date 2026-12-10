@@ -112,7 +112,7 @@ class ServerRepository @Inject constructor(
         val hasSecret = when (entity.type) {
             SourceType.JELLYFIN, SourceType.EMBY -> storedJellyfinSecret(sourceId) != null
             SourceType.PLEX -> storedPlexSecret(sourceId) != null
-            SourceType.SUBSONIC -> storedPassword(sourceId) != null
+            SourceType.SUBSONIC, SourceType.WEBDAV -> storedPassword(sourceId) != null
             SourceType.LOCAL, SourceType.PHONE -> false
         }
         val machineId = if (entity.type == SourceType.PLEX) PlexCapabilities.machineId(entity.serverCapabilities) else null
@@ -131,7 +131,8 @@ class ServerRepository @Inject constructor(
             SourceType.JELLYFIN -> addJellyfinServer(JellyfinFlavor.JELLYFIN, name, url, username, password)
             SourceType.EMBY -> addJellyfinServer(JellyfinFlavor.EMBY, name, url, username, password)
             SourceType.PLEX -> addPlexServerWithToken(name, url, password)
-            SourceType.LOCAL, SourceType.PHONE -> ConnectionResult.InvalidUrl
+            // WebDAV is set up from stage W1 on (`datasource_webdav_plex.md`); nothing offers the type before.
+            SourceType.WEBDAV, SourceType.LOCAL, SourceType.PHONE -> ConnectionResult.InvalidUrl
         }
     }
 
@@ -144,7 +145,7 @@ class ServerRepository @Inject constructor(
             SourceType.SUBSONIC -> SubsonicServer.normalizeBaseUrl(url)
             SourceType.JELLYFIN, SourceType.EMBY -> JellyfinServer.normalizeBaseUrl(url)
             // Plex: the same server under another address is found by its machine ID ([existingPlexServer]).
-            SourceType.PLEX, SourceType.LOCAL, SourceType.PHONE -> null
+            SourceType.PLEX, SourceType.WEBDAV, SourceType.LOCAL, SourceType.PHONE -> null
         }?.toString() ?: return null
         val user = username.trim()
         return sourceDao.observeServers().first().firstOrNull {
@@ -173,7 +174,7 @@ class ServerRepository @Inject constructor(
             SourceType.JELLYFIN -> updateJellyfinServer(JellyfinFlavor.JELLYFIN, existing, name, url, username, newPassword)
             SourceType.EMBY -> updateJellyfinServer(JellyfinFlavor.EMBY, existing, name, url, username, newPassword)
             SourceType.PLEX -> updatePlexServer(existing, name, url, newPassword)
-            SourceType.LOCAL, SourceType.PHONE -> ConnectionResult.InvalidUrl
+            SourceType.WEBDAV, SourceType.LOCAL, SourceType.PHONE -> ConnectionResult.InvalidUrl
         }
     }
 

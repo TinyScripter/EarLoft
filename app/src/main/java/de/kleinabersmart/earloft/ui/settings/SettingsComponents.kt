@@ -401,6 +401,7 @@ internal fun notServerText(type: SourceType): Int = when (type) {
     SourceType.JELLYFIN -> R.string.add_server_not_jellyfin
     SourceType.EMBY -> R.string.add_server_not_emby
     SourceType.PLEX -> R.string.add_server_not_plex
+    SourceType.WEBDAV -> R.string.add_server_not_webdav
     SourceType.SUBSONIC, SourceType.LOCAL, SourceType.PHONE -> R.string.add_server_not_subsonic
 }
 

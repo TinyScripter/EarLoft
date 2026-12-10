@@ -48,6 +48,20 @@ class ServerFormSavedFieldsTest {
     }
 
     @Test
+    fun `the list of types and a chosen type both survive a restore`() {
+        val fresh = ServerFormUiState().let { it.copy(initialFields = it.fields()) }
+        listOf(false, true).forEach { chosen ->
+            val handle = SavedStateHandle()
+            SavedFields.of(typed.copy(typeChosen = chosen)).writeTo(handle)
+
+            val restored = SavedFields.from(handle)!!.applyTo(fresh)
+
+            assertEquals(chosen, restored.typeChosen)
+            assertEquals(!chosen, restored.choosesType)
+        }
+    }
+
+    @Test
     fun `an edited server keeps its type`() {
         val editing = ServerFormUiState(isEditing = true, type = SourceType.SUBSONIC)
 

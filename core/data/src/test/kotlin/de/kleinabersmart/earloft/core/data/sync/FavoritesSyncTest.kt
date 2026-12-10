@@ -115,6 +115,23 @@ class FavoritesSyncTest {
     }
 
     @Test
+    fun `a file share neither changes the favorite nor is sent one`() = runTest {
+        syncer.syncAdding(db, source("nd", track("a", starredAt = 1_000)))
+
+        // A star from the share (it has none of its own) is ignored, and the share does not take the app's favorite.
+        syncer.syncAdding(db, FakeFileShare("share", listOf(track("Music/a.flac", starredAt = null))))
+        assertTrue(song().isFavorite)
+        assertEquals(0, db.syncDao().countActions())
+
+        favorites.setFavorite(song().songId, false)
+        assertEquals(listOf("nd:a"), db.syncDao().getActions().map { it.targetKey })
+
+        syncer.syncAdding(db, FakeFileShare("share", listOf(track("Music/a.flac", starredAt = 5_000).copy(lastModified = 2))))
+        assertFalse(song().isFavorite)
+        assertEquals(listOf("nd:a"), db.syncDao().getActions().map { it.targetKey })
+    }
+
+    @Test
     fun `star on one server is passed on to the others`() = runTest {
         syncer.syncAdding(db, source("nd", track("a")))
         syncer.syncAdding(db, source("office", track("x")))

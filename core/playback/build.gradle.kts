@@ -12,6 +12,8 @@ dependencies {
     implementation(projects.core.common)
     implementation(libs.androidx.core.ktx)
     implementation(projects.core.data)
+    // The ReplayGain tag parser, shared with reading tags of a file share.
+    implementation(projects.core.datasource)
     implementation(projects.core.download)
 
     api(libs.androidx.media3.session)

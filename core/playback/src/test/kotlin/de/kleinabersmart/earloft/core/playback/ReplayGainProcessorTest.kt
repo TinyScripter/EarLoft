@@ -12,6 +12,7 @@ import androidx.media3.common.audio.AudioProcessor.StreamMetadata
 import androidx.media3.extractor.metadata.id3.InternalFrame
 import androidx.media3.extractor.metadata.id3.TextInformationFrame
 import androidx.media3.extractor.metadata.vorbis.VorbisComment
+import de.kleinabersmart.earloft.core.datasource.tags.replayGain
 import de.kleinabersmart.earloft.core.model.ReplayGain
 import de.kleinabersmart.earloft.core.model.ReplayGainMode
 import org.junit.Assert.assertEquals

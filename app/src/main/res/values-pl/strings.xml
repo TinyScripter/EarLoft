@@ -393,6 +393,12 @@
     <string name="add_server_not_jellyfin">Pod tym adresem nie odpowiada żaden serwer Jellyfin.</string>
     <string name="add_server_not_emby">Pod tym adresem nie odpowiada żaden serwer Emby.</string>
     <string name="add_server_not_plex">Pod tym adresem nie odpowiada żaden serwer Plex.</string>
+    <string name="add_server_not_webdav">Pod tym adresem nie odpowiada żaden folder WebDAV.</string>
+    <string name="add_server_choose_type">Jaki rodzaj serwera?</string>
+    <string name="add_server_type_subsonic_summary">Navidrome, Gonic, Airsonic i inne serwery Subsonic</string>
+    <string name="add_server_type_jellyfin_summary">Biblioteka muzyczna serwera Jellyfin</string>
+    <string name="add_server_type_emby_summary">Biblioteka muzyczna serwera Emby</string>
+    <string name="add_server_type_plex_summary">Logowanie kontem Plex</string>
     <string name="plex_sign_in_intro">Zaloguj się kontem Plex. EarLoft nigdy nie widzi Twojego hasła.</string>
     <string name="plex_sign_in">Zaloguj się przez Plex</string>
     <string name="plex_sign_in_code">Potwierdź ten kod na właśnie otwartej stronie Plex. Albo otwórz plex.tv/link na innym urządzeniu i wpisz go tam:</string>
@@ -413,7 +419,6 @@
     <string name="plex_token_required">Nie zapisano tokenu. Zaloguj się ponownie przez Plex albo wpisz token.</string>
     <string name="plex_wrong_token">Token nie jest ważny dla tego serwera.</string>
     <string name="plex_credentials_needed">Ten adres należy do innego serwera. Wprowadź token ponownie.</string>
-    <string name="add_server_type">Typ serwera</string>
     <string name="edit_server_login_keep">Zostaw puste, aby pozostać zalogowanym.</string>
     <string name="edit_server_login_required">Nie zalogowano. Wpisz hasło, aby zalogować się ponownie.</string>
     <string name="add_server_unreachable">Serwer jest nieosiągalny (%1$s).</string>

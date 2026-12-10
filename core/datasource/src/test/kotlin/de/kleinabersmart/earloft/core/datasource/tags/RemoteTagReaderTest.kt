@@ -1,0 +1,182 @@
+package de.kleinabersmart.earloft.core.datasource.tags
+
+import androidx.test.core.app.ApplicationProvider
+import de.kleinabersmart.earloft.core.model.ReplayGain
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
+import okhttp3.Headers.Companion.headersOf
+import okhttp3.OkHttpClient
+import okio.Buffer
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.util.concurrent.CopyOnWriteArrayList
+
+/**
+ * Reads the samples in `resources/tags` (made by `make_tag_samples.sh`) over HTTP with range requests, as from a WebDAV share
+ * (`datasource_webdav_plex.md` 2.4): one file per format, among them an M4A whose `moov` atom sits at the end.
+ */
+@RunWith(RobolectricTestRunner::class)
+class RemoteTagReaderTest {
+
+    private val server = MockWebServer()
+    private val ranges = CopyOnWriteArrayList<String?>()
+    private lateinit var reader: RemoteTagReader
+
+    @Before
+    fun setUp() {
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val name = request.url.pathSegments.last()
+                val bytes = javaClass.getResourceAsStream("/tags/$name")?.readBytes() ?: return MockResponse.Builder().code(404).build()
+                val range = request.headers["Range"]
+                ranges += range
+                return ranged(bytes, range)
+            }
+        }
+        server.start()
+        reader = RemoteTagReader(ApplicationProvider.getApplicationContext(), OkHttpClient())
+    }
+
+    @After
+    fun tearDown() {
+        server.close()
+    }
+
+    private fun read(name: String) = runBlocking { withContext(Dispatchers.IO) { reader.read(server.url("/music/$name")) } }
+
+    @Test
+    fun `mp3 with id3 v2_3, picture and replay gain`() {
+        val result = read("id3v23.mp3")!!
+        val tags = result.tags
+
+        assertEquals("Mondlicht", tags.title)
+        assertEquals(listOf("Testband"), tags.artists)
+        assertEquals("Nachtstücke", tags.album)
+        assertEquals(listOf("Testband"), tags.albumArtists)
+        assertEquals(3, tags.trackNumber)
+        assertEquals(2, tags.discNumber)
+        assertEquals(2016, tags.year)
+        assertEquals(listOf("Rock"), tags.genres)
+        assertEquals(ReplayGain(trackGainDb = -6.5f), tags.replayGain)
+        assertEquals("11111111-2222-3333-4444-555555555555", tags.recordingMbid)
+        assertTrue(tags.hasPicture)
+        assertDuration(result)
+    }
+
+    @Test
+    fun `mp3 with id3 v2_4 as part of a compilation`() {
+        val result = read("id3v24.mp3")!!
+
+        assertEquals("Lied 1", result.tags.title)
+        assertEquals(listOf("Testband Alpha"), result.tags.artists)
+        assertTrue(result.tags.albumArtists.isEmpty())
+        assertEquals(2025, result.tags.year)
+        assertTrue(result.tags.isCompilation)
+        assertFalse(result.tags.hasPicture)
+        assertDuration(result)
+    }
+
+    @Test
+    fun `flac with vorbis comments`() {
+        val result = read("vorbis.flac")!!
+        val tags = result.tags
+
+        assertEquals("Duett", tags.title)
+        assertEquals(listOf("Anna"), tags.artists)
+        assertEquals(listOf("Anna & Bernd"), tags.albumArtists)
+        assertEquals(7, tags.trackNumber)
+        assertEquals(2001, tags.year)
+        assertEquals(listOf("Jazz"), tags.genres)
+        assertFalse(tags.isCompilation)
+        assertEquals("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", tags.releaseMbid)
+        assertEquals(ReplayGain(albumGainDb = 1.5f), tags.replayGain)
+        assertTrue(tags.hasPicture)
+        assertDuration(result)
+    }
+
+    @Test
+    fun `ogg opus`() {
+        val result = read("opus.opus")!!
+
+        assertEquals("Opus Eins", result.tags.title)
+        assertEquals(listOf("Testband Opus"), result.tags.artists)
+        assertEquals("Ogg", result.tags.album)
+        assertEquals(1, result.tags.trackNumber)
+        assertEquals(1999, result.tags.year)
+        assertDuration(result)
+    }
+
+    @Test
+    fun `m4a with the moov atom at the end is read with a range request near the end`() {
+        val result = read("moov_at_end.m4a")!!
+        val tags = result.tags
+
+        assertEquals("Moov hinten", tags.title)
+        assertEquals(listOf("Testband M4A"), tags.artists)
+        assertEquals("M4A Test", tags.album)
+        assertEquals(listOf("Testband M4A"), tags.albumArtists)
+        assertEquals(2, tags.trackNumber)
+        assertEquals(1, tags.discNumber)
+        assertEquals(2020, tags.year)
+        assertEquals(listOf("Electronic"), tags.genres)
+        assertTrue(tags.isCompilation)
+        assertDuration(result)
+        assertTrue("seeks past the start: $ranges", ranges.any { it != null && it != "bytes=0-" })
+    }
+
+    @Test
+    fun `embedded picture`() {
+        val picture = runBlocking { withContext(Dispatchers.IO) { reader.readPicture(server.url("/music/vorbis.flac")) } }
+
+        assertNotNull(picture)
+        // JPEG start of image.
+        assertArrayEquals(byteArrayOf(0xFF.toByte(), 0xD8.toByte()), picture!!.copyOfRange(0, 2))
+    }
+
+    @Test
+    fun `missing, refused and broken files give null`() {
+        assertNull(read("missing.mp3"))
+        assertNull(runBlocking { withContext(Dispatchers.IO) { reader.read(server.url("/music/../tags/make_tag_samples.sh")) } })
+    }
+
+    private fun assertDuration(result: RemoteFileTags) {
+        val duration = result.durationMs
+        assertNotNull(duration)
+        assertTrue("about 2 s: $duration", duration!! in 1_900L..2_200L)
+    }
+
+    private companion object {
+        private val RANGE = Regex("""bytes=(\d*)-(\d*)""")
+
+        /** Answers `Range` like a WebDAV server (206 with `Content-Range`), the whole file without it. */
+        fun ranged(bytes: ByteArray, range: String?): MockResponse {
+            val match = range?.let(RANGE::matchEntire) ?: return MockResponse.Builder()
+                .code(200)
+                .headers(headersOf("Accept-Ranges", "bytes"))
+                .body(Buffer().write(bytes))
+                .build()
+            val (from, to) = match.destructured
+            val start = if (from.isEmpty()) bytes.size - to.toInt() else from.toInt()
+            val end = if (from.isEmpty() || to.isEmpty()) bytes.size - 1 else minOf(to.toInt(), bytes.size - 1)
+            return MockResponse.Builder()
+                .code(206)
+                .headers(headersOf("Accept-Ranges", "bytes", "Content-Range", "bytes $start-$end/${bytes.size}"))
+                .body(Buffer().write(bytes.copyOfRange(start, end + 1)))
+                .build()
+        }
+    }
+}

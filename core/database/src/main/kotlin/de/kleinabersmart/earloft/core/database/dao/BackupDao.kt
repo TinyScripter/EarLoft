@@ -33,11 +33,11 @@ abstract class BackupDao {
     @Query("SELECT songId, isFavorite, favoriteChangedAt FROM songs WHERE songId IN (:songIds)")
     abstract suspend fun favoriteStates(songIds: List<Long>): List<FavoriteState>
 
-    /** Favorites of songs without a server source; the server holds the others and the sync brings them back. */
+    /** Favorites of songs without a source that keeps favorites ([NO_USER_DATA_TYPES]); such a server holds the others and the sync brings them back. */
     @Query(
         "SELECT $KEYED_SONG, s.favoriteChangedAt AS changedAt FROM songs s JOIN albums a ON a.albumId = s.albumId " +
             "WHERE s.isFavorite = 1 AND NOT EXISTS (SELECT 1 FROM song_sources ss JOIN sources src ON src.sourceId = ss.sourceId " +
-            "WHERE ss.songId = s.songId AND src.type NOT IN $NOT_SERVER_TYPES)",
+            "WHERE ss.songId = s.songId AND src.type NOT IN $NO_USER_DATA_TYPES)",
     )
     abstract suspend fun localFavorites(): List<KeyedFavorite>
 
@@ -56,16 +56,16 @@ abstract class BackupDao {
 
     // --- Favorites of albums and artists ---
 
-    /** Like [localFavorites] for albums and artists without a server source; for the key see `UserCollectionFavoriteEntity`. */
+    /** Like [localFavorites] for albums and artists without a source that keeps favorites; for the key see `UserCollectionFavoriteEntity`. */
     @Query(
         "SELECT 'ALBUM' AS kind, a.normAlbumArtist AS artist, a.normTitle AS title, a.favoriteChangedAt AS changedAt, " +
             "COALESCE(a.year, 0) AS year " +
             "FROM albums a WHERE a.isFavorite = 1 AND NOT EXISTS (SELECT 1 FROM album_sources als " +
-            "JOIN sources src ON src.sourceId = als.sourceId WHERE als.albumId = a.albumId AND src.type NOT IN $NOT_SERVER_TYPES) " +
+            "JOIN sources src ON src.sourceId = als.sourceId WHERE als.albumId = a.albumId AND src.type NOT IN $NO_USER_DATA_TYPES) " +
             "UNION ALL " +
             "SELECT 'ARTIST' AS kind, ar.normName AS artist, '' AS title, ar.favoriteChangedAt AS changedAt, 0 AS year " +
             "FROM artists ar WHERE ar.isFavorite = 1 AND NOT EXISTS (SELECT 1 FROM artist_sources ars " +
-            "JOIN sources src ON src.sourceId = ars.sourceId WHERE ars.artistId = ar.artistId AND src.type NOT IN $NOT_SERVER_TYPES)",
+            "JOIN sources src ON src.sourceId = ars.sourceId WHERE ars.artistId = ar.artistId AND src.type NOT IN $NO_USER_DATA_TYPES)",
     )
     abstract suspend fun localCollectionFavorites(): List<KeyedCollectionFavorite>
 

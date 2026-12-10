@@ -128,7 +128,15 @@ class SyncQueueProcessor @Inject constructor(
         val unreachable = mutableSetOf<String>()
         for (action in syncDao.getActions()) {
             if (action.sourceId in unreachable) continue
-            val remote = sources[action.sourceId] as? RemoteLibraryActions
+            val source = sources[action.sourceId]
+            val remote = source as? RemoteLibraryActions
+            if (remote == null && source != null && !source.type.hasUserData) {
+                // A source without user data (a file share) never takes favorites, plays or playlists: the action is a leftover
+                // and would otherwise be retried for 30 days.
+                Log.w(TAG, "${action.actionType} to ${action.sourceId} without user data discarded")
+                syncDao.deleteAction(action.actionId)
+                continue
+            }
             if (remote == null) {
                 // The server still exists (its removal deletes its actions), but is not usable right now: switched off or its
                 // password can't be decrypted (e.g. keystore after a system update, G43). Kept like for an unreachable server
