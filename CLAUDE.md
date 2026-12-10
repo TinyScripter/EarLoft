@@ -17,3 +17,13 @@ The only exceptions are the contents of localization files (e.g., `values-de/str
 
 # Commits
 All commit messages must strictly be written in English.
+
+# Branches and Releases
+`main` is the only long-lived branch and holds the current development state; all regular work is committed there.
+Every release is marked by its tag (`v1.0.0`, `v1.1.0-beta.1`, …); publishing a GitHub release for the tag starts the signed build (`.github/workflows/release.yml`).
+A fix for an already released version while `main` holds unreleased work goes on a release branch:
+1. Create `release/<major>.<minor>` (e.g. `release/1.0`) from the release tag, or reuse it if it already exists.
+2. Commit only the fix there and raise `VERSION_PATCH` in `gradle.properties` (e.g. 1.0.1), with release notes for the new version codes of phone and watch.
+3. Tag and publish the release from that branch (e.g. `v1.0.1`).
+4. Cherry-pick the fix (not the version change) to `main`.
+Keep the release branch for further fixes of that version; never merge it back into `main`.
