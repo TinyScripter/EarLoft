@@ -171,6 +171,7 @@ internal fun EarLoftDatabase.librarySyncer(
     notices: SyncNotices = SyncNotices(),
     adopted: AdoptedSongs = AdoptedSongs(),
     addressRecovery: ServerAddressRecovery = ServerAddressRecovery.None,
+    longScans: LongScanScheduler = LongScanScheduler.None,
 ) = LibrarySyncer(
     database = this,
     sourceDao = sourceDao(),
@@ -183,6 +184,7 @@ internal fun EarLoftDatabase.librarySyncer(
     syncDao = syncDao(),
     sweepGuard = SweepGuard(ApplicationProvider.getApplicationContext()),
     addressRecovery = addressRecovery,
+    longScans = longScans,
 )
 
 /**

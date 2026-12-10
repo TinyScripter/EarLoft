@@ -39,6 +39,8 @@ import de.kleinabersmart.earloft.core.data.spoken.SpokenRefresher
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
 import de.kleinabersmart.earloft.core.data.sync.LibrarySyncer
+import de.kleinabersmart.earloft.core.data.sync.LongScanState
+import de.kleinabersmart.earloft.core.data.sync.LongScans
 import de.kleinabersmart.earloft.core.data.sync.SyncFailure
 import de.kleinabersmart.earloft.core.data.sync.SyncSettings
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
@@ -96,6 +98,8 @@ data class ServerItem(
     val autoDownload: Boolean = false,
     /** Plex replaces the files' tags with online data ("Prefer local metadata" off); a hint how to change it. */
     val replacesTags: Boolean = false,
+    /** The share is read by the scan worker, or waits for Wi-Fi to be. */
+    val longScan: LongScanState? = null,
 )
 
 data class SettingsUiState(
@@ -236,6 +240,7 @@ class SettingsViewModel @Inject constructor(
     private val snackbars: Snackbars,
     audiobookServers: AudiobookshelfServers,
     syncer: LibrarySyncer,
+    longScans: LongScans,
 ) : ViewModel() {
 
     /** The podcast statistics are synced through Google Drive: resetting them resets them on the other devices too (review6 X29). */
@@ -260,8 +265,8 @@ class SettingsViewModel @Inject constructor(
         syncer.failures,
         registry.unusableServers,
         downloadSettings.autoDownloadServers,
-        plexReplacingTags,
-    ) { servers, failures, unusable, autoServers, replacingTags ->
+        combine(plexReplacingTags, longScans.states, ::Pair),
+    ) { servers, failures, unusable, autoServers, (replacingTags, scans) ->
         servers.map {
             ServerItem(
                 server = it,
@@ -269,6 +274,7 @@ class SettingsViewModel @Inject constructor(
                 passwordLost = it.sourceId in unusable,
                 autoDownload = it.sourceId in autoServers,
                 replacesTags = it.sourceId in replacingTags,
+                longScan = scans[it.sourceId],
             )
         }
     }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_scan_channel_name">Indlæsning af musik</string>
+    <string name="library_scan_title">Indlæser musik fra »%1$s«</string>
+    <string name="library_scan_listing">Gennemgår mapper …</string>
+    <string name="library_scan_waiting">Indlæsningen venter på wi-fi</string>
+    <plurals name="library_scan_progress">
+        <item quantity="one">%1$d af %2$d fil læst</item>
+        <item quantity="other">%1$d af %2$d filer læst</item>
+    </plurals>
+</resources>

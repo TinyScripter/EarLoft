@@ -149,7 +149,8 @@ class LibraryRefresher @Inject constructor(
                 registry.servers().forEach { syncer.syncSafely(it) }
                 // The local scan only starts after the debounce; until then the spinner shouldn't briefly turn off.
                 if (librarySettings.useLocalMedia.first()) delay(DEBOUNCE_MS + LOCAL_START_SLACK_MS)
-                syncer.activeSyncs.first { it == 0 }
+                // Not for a share the scan worker reads: that may take an hour and shows its own progress.
+                syncer.shortSyncs.first { it == 0 }
                 val fresh = newSongs.newSongs(baseline)
                 // Only sources of this run: a server removed or turned off since its last failure doesn't count (review G24).
                 val active = activeSourceIds()

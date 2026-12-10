@@ -10,6 +10,8 @@ import de.kleinabersmart.earloft.core.database.dao.SourceDao
 import de.kleinabersmart.earloft.core.database.dao.SyncDao
 import de.kleinabersmart.earloft.core.data.repository.mergeCollectionStars
 import de.kleinabersmart.earloft.core.data.source.ServerAddressRecovery
+import de.kleinabersmart.earloft.core.datasource.LongScan
+import de.kleinabersmart.earloft.core.datasource.LongScanNeededException
 import de.kleinabersmart.earloft.core.datasource.RemoteStarred
 import de.kleinabersmart.earloft.core.model.FavoriteKind
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
@@ -18,9 +20,12 @@ import de.kleinabersmart.earloft.core.datasource.RemoteLibraryActions
 import de.kleinabersmart.earloft.core.datasource.RemoteQuickSync
 import de.kleinabersmart.earloft.core.model.SourceType
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -47,6 +52,7 @@ class LibrarySyncer @Inject constructor(
     private val sweepGuard: SweepGuard,
     private val addressRecovery: ServerAddressRecovery = ServerAddressRecovery.None,
     private val syncActivity: SyncActivity = SyncActivity(),
+    private val longScans: LongScanScheduler = LongScanScheduler.None,
 ) {
     /**
      * One lock per source (decision E7 of `datasource_webdav_plex.md`): a first scan of a file share that takes an hour must not
@@ -65,15 +71,28 @@ class LibrarySyncer @Inject constructor(
     /** Number of running syncs; > 0 means "library is being updated". */
     val activeSyncs: StateFlow<Int> = syncActivity.count
 
+    private val longSyncs = MutableStateFlow(0)
+
+    /** Running syncs without the long scans of the [LibraryScanWorker]: what someone pulling to refresh waits for. */
+    val shortSyncs: Flow<Int> = combine(activeSyncs, longSyncs) { all, long -> all - long }
+
     /** Error of the respective last sync per `sourceId`; a successful sync removes the entry. */
     val failures: StateFlow<Map<String, SyncFailure>> = failedSyncs.asStateFlow()
 
     /**
      * Like [sync], but catches errors and remembers them in [failures]. @return `true` on success; `false` also if the sweep
      * was postponed (then the scan has to run again, review G6 and P2). A server that doesn't answer at its address is tried once
-     * more at a new one ([ServerAddressRecovery], Plex away from home); back home it returns to the earlier one first.
+     * more at a new one ([ServerAddressRecovery], Plex away from home); back home it returns to the earlier one first. A scan that
+     * would read many files goes to the [LibraryScanWorker] ([LongScan]); that counts as success, like a sync skipped because the
+     * worker already has the source.
      */
     suspend fun syncSafely(source: MusicDataSource, background: Boolean = false): Boolean {
+        // The scan worker has this source (waiting for Wi-Fi or reading): another sync would list the share again, or wait an hour
+        // for the lock.
+        if (currentCoroutineContext()[LongScan] == null && longScans.isPending(source.sourceId)) {
+            Log.i(TAG, "Sync of ${source.sourceId} skipped, the scan worker has it")
+            return true
+        }
         var current = addressRecovery.returnHome(source) ?: source
         var recovered = false
         while (true) {
@@ -83,6 +102,12 @@ class LibrarySyncer @Inject constructor(
                 return complete
             } catch (e: CancellationException) {
                 throw e
+            } catch (e: LongScanNeededException) {
+                // Nothing was read or changed yet; the worker does it on Wi-Fi with a notification (decision E6).
+                Log.i(TAG, "Sync of ${current.sourceId} would read ${e.files} files, handed to the scan worker")
+                longScans.schedule(current.sourceId)
+                failedSyncs.update { it - current.sourceId }
+                return true
             } catch (e: Exception) {
                 val moved = if (e is IOException && !recovered) addressRecovery.recover(current) else null
                 if (moved != null) {
@@ -152,7 +177,9 @@ class LibrarySyncer @Inject constructor(
      * it does not confirm a drop to nothing (review6 XN12).
      */
     suspend fun sync(source: MusicDataSource, background: Boolean = false): Boolean = lockOf(source.sourceId).withLock {
+        val long = currentCoroutineContext()[LongScan] != null
         syncActivity.started()
+        if (long) longSyncs.update { it + 1 }
         try {
             if (source.type.isServer) {
                 // Removed while waiting for the lock: don't bring it back as a server without address along with its library.
@@ -221,6 +248,7 @@ class LibrarySyncer @Inject constructor(
             changeListeners.forEach { it.onSyncFinished() }
             true
         } finally {
+            if (long) longSyncs.update { it - 1 }
             syncActivity.finished()
         }
     }

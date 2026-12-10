@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_scan_channel_name">Inläsning av musik</string>
+    <string name="library_scan_title">Läser in musik från ”%1$s”</string>
+    <string name="library_scan_listing">Går igenom mappar …</string>
+    <string name="library_scan_waiting">Inläsningen väntar på wifi</string>
+    <plurals name="library_scan_progress">
+        <item quantity="one">%1$d av %2$d fil läst</item>
+        <item quantity="other">%1$d av %2$d filer lästa</item>
+    </plurals>
+</resources>

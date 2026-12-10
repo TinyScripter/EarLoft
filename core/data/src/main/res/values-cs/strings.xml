@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_scan_channel_name">Načítání hudby</string>
+    <string name="library_scan_title">Načítá se hudba z „%1$s“</string>
+    <string name="library_scan_listing">Procházení složek…</string>
+    <string name="library_scan_waiting">Načítání čeká na Wi-Fi</string>
+    <plurals name="library_scan_progress">
+        <item quantity="one">Načteno %1$d z %2$d souboru</item>
+        <item quantity="few">Načteno %1$d z %2$d souborů</item>
+        <item quantity="many">Načteno %1$d z %2$d souboru</item>
+        <item quantity="other">Načteno %1$d z %2$d souborů</item>
+    </plurals>
+</resources>

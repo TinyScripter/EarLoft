@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_scan_channel_name">Lettura della musica</string>
+    <string name="library_scan_title">Lettura della musica da “%1$s”</string>
+    <string name="library_scan_listing">Elenco delle cartelle…</string>
+    <string name="library_scan_waiting">La lettura attende il Wi-Fi</string>
+    <plurals name="library_scan_progress">
+        <item quantity="one">%1$d di %2$d file letto</item>
+        <item quantity="many">%1$d di %2$d file letti</item>
+        <item quantity="other">%1$d di %2$d file letti</item>
+    </plurals>
+</resources>

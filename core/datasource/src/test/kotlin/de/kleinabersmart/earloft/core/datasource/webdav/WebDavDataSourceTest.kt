@@ -1,8 +1,11 @@
 package de.kleinabersmart.earloft.core.datasource.webdav
 
 import androidx.test.core.app.ApplicationProvider
+import de.kleinabersmart.earloft.core.datasource.LongScan
+import de.kleinabersmart.earloft.core.datasource.LongScanNeededException
 import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
 import de.kleinabersmart.earloft.core.datasource.RawTrack
+import de.kleinabersmart.earloft.core.datasource.SourceBatch
 import de.kleinabersmart.earloft.core.datasource.local.FallbackNames
 import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
 import de.kleinabersmart.earloft.core.network.HttpStatusException
@@ -34,6 +37,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * A share served by [MockWebServer] like copyparty (no ETag, no creation date): PROPFIND listings are built from [files], the audio
@@ -180,6 +184,39 @@ class WebDavDataSourceTest {
         } catch (e: HttpStatusException) {
             assertEquals(500, e.status)
         }
+    }
+
+    @Test
+    fun `more files to read than a sync may stops after listing, before reading or delivering anything`() {
+        repeat(LongScan.MAX_READS_ELSEWHERE - 3) { put("Viel/%03d Stück.mp3".format(it), bytes = byteArrayOf(9)) }
+        val delivered = mutableListOf<SourceBatch>()
+
+        try {
+            runBlocking { withContext(Dispatchers.IO) { source.fullScan { _, _ -> false }.toList(delivered) } }
+            fail("expected the scan to be handed over")
+        } catch (e: LongScanNeededException) {
+            assertEquals(LongScan.MAX_READS_ELSEWHERE + 1, e.files)
+            assertEquals("webdav:1", e.sourceId)
+        }
+
+        assertTrue(delivered.isEmpty())
+        assertTrue("only listings: $requests", requests.all { it.startsWith("PROPFIND") })
+    }
+
+    @Test
+    fun `in the scan worker the plan and every read are reported, a resumed scan only counts what is left`() {
+        val known = scan().associate { it.remoteId to it.lastModified!! }
+        put("Sampler/02 Duett.flac", bytes = javaClass.getResourceAsStream("/tags/vorbis.flac")!!.readBytes() + byteArrayOf(0))
+        val planned = mutableListOf<Int>()
+        val read = AtomicInteger()
+        val longScan = LongScan(onPlanned = { planned += it }, onRead = { read.incrementAndGet() })
+
+        runBlocking(longScan) {
+            withContext(Dispatchers.IO) { source.fullScan { remoteId, lastModified -> known[remoteId] == lastModified }.toList() }
+        }
+
+        assertEquals(listOf(2), planned)
+        assertEquals(2, read.get())
     }
 
     @Test

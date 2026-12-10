@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_scan_channel_name">Muziek inlezen</string>
+    <string name="library_scan_title">Muziek van ‘%1$s’ wordt ingelezen</string>
+    <string name="library_scan_listing">Mappen worden doorzocht…</string>
+    <string name="library_scan_waiting">Inlezen wacht op wifi</string>
+    <plurals name="library_scan_progress">
+        <item quantity="one">%1$d van %2$d bestand gelezen</item>
+        <item quantity="other">%1$d van %2$d bestanden gelezen</item>
+    </plurals>
+</resources>

@@ -27,6 +27,7 @@ import de.kleinabersmart.earloft.core.data.stats.StatsRepository
 import de.kleinabersmart.earloft.core.data.sync.LibraryRefresher
 import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
 import de.kleinabersmart.earloft.core.data.sync.LibrarySyncer
+import de.kleinabersmart.earloft.core.data.sync.LongScans
 import de.kleinabersmart.earloft.core.data.sync.SyncFailure
 import de.kleinabersmart.earloft.core.data.sync.SyncSettings
 import de.kleinabersmart.earloft.core.database.dao.SourceDao
@@ -119,6 +120,7 @@ class SettingsViewModelTest {
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
     @Inject lateinit var audiobookServers: AudiobookshelfServers
     @Inject lateinit var snackbars: Snackbars
+    @Inject lateinit var longScans: LongScans
 
     private val viewModel by lazy {
         SettingsViewModel(
@@ -126,6 +128,7 @@ class SettingsViewModelTest {
             smartShuffleSettings, themeSettings, librarySettings, spokenSettings, podcastSettings, artworkSettings, artworkRepository,
             lyricsSettings, lyricsRepository, authorImages, registry, spokenRefresher, localBooks, podcastRefresher, podcastRepository, opmlImporter, directorySearch,
             databaseImporter, databaseExport, statsRepository, deviceSyncSettings, context, applicationScope, snackbars, audiobookServers, syncer,
+            longScans,
         )
     }
 

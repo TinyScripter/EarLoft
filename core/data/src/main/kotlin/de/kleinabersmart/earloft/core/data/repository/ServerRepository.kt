@@ -9,6 +9,7 @@ import de.kleinabersmart.earloft.core.data.source.PlexCapabilities
 import de.kleinabersmart.earloft.core.data.source.PlexSecret
 import de.kleinabersmart.earloft.core.data.sync.LibraryChangeListener
 import de.kleinabersmart.earloft.core.data.sync.LibraryRefresher
+import de.kleinabersmart.earloft.core.data.sync.LongScans
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.LibraryDao
 import de.kleinabersmart.earloft.core.database.dao.PlaylistDao
@@ -93,6 +94,7 @@ class ServerRepository @Inject constructor(
     private val plexSignIn: PlexSignIn,
     private val webDavClient: WebDavClient,
     private val refresher: LibraryRefresher,
+    private val longScans: LongScans,
     private val changeListeners: Set<@JvmSuppressWildcards LibraryChangeListener>,
     @ApplicationScope private val applicationScope: CoroutineScope,
 ) {
@@ -652,7 +654,8 @@ class ServerRepository @Inject constructor(
     suspend fun setEnabled(sourceId: String, enabled: Boolean) {
         sourceDao.setEnabled(sourceId, enabled)
         registry.reload()
-        if (enabled) refresher.refreshSource(sourceId)
+        // A long scan of it stops; turned on again, the first sync hands what is left to the worker.
+        if (enabled) refresher.refreshSource(sourceId) else longScans.cancel(sourceId)
     }
 
     /**
@@ -662,6 +665,8 @@ class ServerRepository @Inject constructor(
      */
     suspend fun removeServer(sourceId: String) = withContext(NonCancellable) {
         val login = sourceDao.get(sourceId)?.let { jellyfinLogin(it) }
+        // Its long scan must not add songs to a source that is gone.
+        longScans.cancel(sourceId)
         database.withTransaction {
             sourceDao.delete(sourceId)
             // The server's playlists remain there; locally they disappear with it.

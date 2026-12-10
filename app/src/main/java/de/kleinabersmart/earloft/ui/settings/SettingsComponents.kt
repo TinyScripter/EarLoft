@@ -67,6 +67,8 @@ import de.kleinabersmart.earloft.core.data.spoken.ResumeRule
 import de.kleinabersmart.earloft.core.data.spoken.SeekSteps
 import de.kleinabersmart.earloft.core.data.podcast.PodcastSettings
 import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
+import de.kleinabersmart.earloft.core.data.sync.LibraryScanWorker
+import de.kleinabersmart.earloft.core.data.sync.LongScanState
 import de.kleinabersmart.earloft.core.data.sync.SyncFailure
 import de.kleinabersmart.earloft.core.model.MobileStreamQuality
 import de.kleinabersmart.earloft.core.model.ReplayGainMode
@@ -77,6 +79,7 @@ import de.kleinabersmart.earloft.ui.permission.blockedByHomeNetwork
 import de.kleinabersmart.earloft.ui.permission.openAppSettings
 import de.kleinabersmart.earloft.ui.permission.rememberLocalNetworkGranted
 import de.kleinabersmart.earloft.ui.theme.ThemeMode
+import de.kleinabersmart.earloft.core.data.R as DataR
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 
 /** Frame of a settings subpage: title bar with Back, below it the scrollable list. */
@@ -265,6 +268,8 @@ internal fun ServerRow(
                     item.passwordLost -> stringResource(R.string.server_password_lost)
                     homeNetworkBlocked -> stringResource(R.string.server_sync_failed, stringResource(R.string.sync_failed_home_network))
                     item.error != null -> stringResource(R.string.server_sync_failed, syncFailureText(item.error, server.type))
+                    item.longScan == LongScanState.Waiting -> stringResource(DataR.string.library_scan_waiting)
+                    item.longScan is LongScanState.Running -> LibraryScanWorker.progressText(LocalContext.current, item.longScan)
                     // 1: after a migration the full sync is due (`EarLoftDatabase.SeveralGenres`), not a point in time.
                     server.lastFullSyncAt <= 1L -> stringResource(R.string.server_never_synced)
                     else -> {

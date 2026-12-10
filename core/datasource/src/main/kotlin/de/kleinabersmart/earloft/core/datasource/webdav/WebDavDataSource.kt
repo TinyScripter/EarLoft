@@ -6,6 +6,8 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
+import de.kleinabersmart.earloft.core.datasource.LongScan
+import de.kleinabersmart.earloft.core.datasource.LongScanNeededException
 import de.kleinabersmart.earloft.core.datasource.MusicDataSource
 import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
 import de.kleinabersmart.earloft.core.datasource.RawTrack
@@ -26,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
@@ -54,35 +57,38 @@ class WebDavDataSource internal constructor(
     override val sourceId: String get() = server.sourceId
     override val type: SourceType = SourceType.WEBDAV
 
-    /** Called by the scan for every file it reads tags of (progress of the first scan). */
-    @Volatile
-    var onFileRead: (() -> Unit)? = null
-
     override fun fullScan(): Flow<SourceBatch> = fullScan { _, _ -> false }
 
     /**
-     * First the whole tree (folder by folder, a few at a time), then the folders in groups of about [BATCH_FILES] files: unchanged
-     * folders cost nothing, the others have their files' tags read in parallel. Errors abort the scan, so the sync deletes nothing.
+     * First the whole tree (folder by folder, a few at a time) and which folders changed, then the folders in groups of about
+     * [BATCH_FILES] files: unchanged folders cost nothing, the others have their files' tags read in parallel. Errors abort the
+     * scan, so the sync deletes nothing. More than [LongScan.MAX_READS_ELSEWHERE] files to read outside the scan worker stop the
+     * scan before the first batch ([LongScanNeededException]); a scan that was stopped in between (app killed, Wi-Fi gone) only
+     * reads what its committed batches did not cover.
      */
     override fun fullScan(isUnchanged: suspend (remoteId: String, lastModified: Long) -> Boolean): Flow<SourceBatch> = flow {
         val started = SystemClock.elapsedRealtime()
         val folders = crawl()
         val listed = SystemClock.elapsedRealtime()
         val covers = folders.associate { it.path to WebDavTrackMapper.coverImage(it.entries) }
+        val plans = folders.filter { it.audio.isNotEmpty() }.map { plan(it, covers, isUnchanged) }
+        val toRead = plans.filter { !it.unchanged }.sumOf { it.folder.audio.size }
+        val longScan = currentCoroutineContext()[LongScan]
+        if (longScan == null && toRead > LongScan.MAX_READS_ELSEWHERE) throw LongScanNeededException(sourceId, toRead)
+        longScan?.onPlanned(toRead)
         val stats = ScanStats()
-        val pending = mutableListOf<Folder>()
+        val pending = mutableListOf<FolderPlan>()
         var pendingFiles = 0
         suspend fun flush() {
             if (pending.isEmpty()) return
-            val tracks = scanFolders(pending, covers, isUnchanged, stats)
+            val tracks = scanFolders(pending, covers, stats, longScan)
             pending.clear()
             pendingFiles = 0
-            if (tracks.isNotEmpty()) emit(SourceBatch(tracks))
+            emit(SourceBatch(tracks))
         }
-        for (folder in folders) {
-            if (folder.audio.isEmpty()) continue
-            pending += folder
-            pendingFiles += folder.audio.size
+        for (plan in plans) {
+            pending += plan
+            pendingFiles += plan.folder.audio.size
             if (pendingFiles >= BATCH_FILES) flush()
         }
         flush()
@@ -94,19 +100,21 @@ class WebDavDataSource internal constructor(
         )
     }
 
+    /** Whether every audio file of [folder] is known with the state it has now; then nothing in it needs reading. */
+    private suspend fun plan(folder: Folder, covers: Map<String, DavEntry?>, isUnchanged: suspend (String, Long) -> Boolean): FolderPlan {
+        val parentCover = covers[parentOf(folder.path)]
+        val images = folder.entries.filter { !it.isFolder && WebDavTrackMapper.isImage(it.path) } + listOfNotNull(parentCover)
+        val lastModified = WebDavTrackMapper.lastModified(folder.audio, images)
+        val unchanged = folder.audio.all { isUnchanged(it.path, lastModified.getValue(it.path)) }
+        return FolderPlan(folder, parentCover, lastModified, unchanged)
+    }
+
     private suspend fun scanFolders(
-        folders: List<Folder>,
+        plans: List<FolderPlan>,
         covers: Map<String, DavEntry?>,
-        isUnchanged: suspend (String, Long) -> Boolean,
         stats: ScanStats,
+        longScan: LongScan?,
     ): List<RawTrack> = coroutineScope {
-        val plans = folders.map { folder ->
-            val parentCover = covers[parentOf(folder.path)]
-            val images = folder.entries.filter { !it.isFolder && WebDavTrackMapper.isImage(it.path) } + listOfNotNull(parentCover)
-            val lastModified = WebDavTrackMapper.lastModified(folder.audio, images)
-            val unchanged = folder.audio.all { isUnchanged(it.path, lastModified.getValue(it.path)) }
-            FolderPlan(folder, parentCover, lastModified, unchanged)
-        }
         // The tags of all changed folders in this group, [PARALLEL_READS] files at a time.
         val gate = Semaphore(PARALLEL_READS)
         val reads = plans.filter { !it.unchanged }.flatMap { it.folder.audio }.associate { entry ->
@@ -114,7 +122,7 @@ class WebDavDataSource internal constructor(
                 gate.withPermit { tagReader.read(server.fileUrl(entry.path)) }.also { read ->
                     stats.read.incrementAndGet()
                     if (read == null) stats.unreadable.incrementAndGet()
-                    onFileRead?.invoke()
+                    longScan?.onRead()
                 }
             }
         }
