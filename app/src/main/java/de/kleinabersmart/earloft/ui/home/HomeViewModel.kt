@@ -21,7 +21,10 @@ data class HomeUiState(
     val mostPlayed: List<Album> = emptyList(),
     val randomArtists: List<Artist> = emptyList(),
     val randomAlbums: List<Album> = emptyList(),
+    /** A sync someone waits for: the progress bar. */
     val isSyncing: Boolean = false,
+    /** Only a long scan of a file share runs; it shows in its server row and notification, Home only says so while still empty. */
+    val isScanning: Boolean = false,
     val isLoading: Boolean = true,
     val isFailed: Boolean = false,
 ) {
@@ -43,8 +46,8 @@ class HomeViewModel @Inject constructor(
             ::Triple,
         ),
         combine(libraryRepository.mostPlayedAlbums(), libraryRepository.randomArtists(), libraryRepository.randomAlbums(), ::Triple),
-        librarySyncer.activeSyncs,
-    ) { (added, rediscover, played), (mostPlayed, artists, albums), syncs ->
+        combine(librarySyncer.activeSyncs, librarySyncer.shortSyncs, ::Pair),
+    ) { (added, rediscover, played), (mostPlayed, artists, albums), (syncs, shortSyncs) ->
         HomeUiState(
             recentlyAdded = added,
             rediscover = rediscover,
@@ -52,7 +55,8 @@ class HomeViewModel @Inject constructor(
             mostPlayed = mostPlayed,
             randomArtists = artists,
             randomAlbums = albums,
-            isSyncing = syncs > 0,
+            isSyncing = shortSyncs > 0,
+            isScanning = syncs > shortSyncs,
             isLoading = false,
         )
     }

@@ -175,7 +175,7 @@ private fun HomeContent(
             return@Column
         }
         if (state.isEmpty) {
-            if (state.isSyncing) {
+            if (state.isSyncing || state.isScanning) {
                 EmptyHint(stringResource(R.string.library_syncing))
             } else {
                 EmptyAreaHint(SpokenMode.MUSIC, stringResource(R.string.library_empty), stringResource(R.string.home_setup_server), onAddServer)

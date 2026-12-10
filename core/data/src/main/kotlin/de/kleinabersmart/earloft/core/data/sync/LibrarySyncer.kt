@@ -73,8 +73,12 @@ class LibrarySyncer @Inject constructor(
 
     private val longSyncs = MutableStateFlow(0)
 
-    /** Running syncs without the long scans of the [LibraryScanWorker]: what someone pulling to refresh waits for. */
-    val shortSyncs: Flow<Int> = combine(activeSyncs, longSyncs) { all, long -> all - long }
+    /**
+     * Running syncs without the long scans of the [LibraryScanWorker]: what someone pulling to refresh waits for, and what the
+     * progress bars of Home and Settings show (a long scan shows in its server row and notification instead). A long scan is
+     * counted here before it counts as running and after it stopped, so it never shows up for a moment as a short one.
+     */
+    val shortSyncs: Flow<Int> = combine(activeSyncs, longSyncs) { all, long -> (all - long).coerceAtLeast(0) }
 
     /** Error of the respective last sync per `sourceId`; a successful sync removes the entry. */
     val failures: StateFlow<Map<String, SyncFailure>> = failedSyncs.asStateFlow()
@@ -178,8 +182,8 @@ class LibrarySyncer @Inject constructor(
      */
     suspend fun sync(source: MusicDataSource, background: Boolean = false): Boolean = lockOf(source.sourceId).withLock {
         val long = currentCoroutineContext()[LongScan] != null
-        syncActivity.started()
         if (long) longSyncs.update { it + 1 }
+        syncActivity.started()
         try {
             if (source.type.isServer) {
                 // Removed while waiting for the lock: don't bring it back as a server without address along with its library.
@@ -248,8 +252,8 @@ class LibrarySyncer @Inject constructor(
             changeListeners.forEach { it.onSyncFinished() }
             true
         } finally {
-            if (long) longSyncs.update { it - 1 }
             syncActivity.finished()
+            if (long) longSyncs.update { it - 1 }
         }
     }
 

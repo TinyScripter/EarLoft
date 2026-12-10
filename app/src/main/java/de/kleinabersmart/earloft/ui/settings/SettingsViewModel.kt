@@ -290,7 +290,8 @@ class SettingsViewModel @Inject constructor(
 
     val state: StateFlow<SettingsUiState> = combine(
         serverItems,
-        syncer.activeSyncs,
+        // A long scan shows in its server row, not as a bar over all of the settings.
+        syncer.shortSyncs,
         combine(downloadSettings.wifiOnly, downloadSettings.autoDownloadFavorites, ::Pair),
         syncSettings.scrobble,
     ) { servers, syncs, (wifiOnly, autoFavorites), scrobble ->

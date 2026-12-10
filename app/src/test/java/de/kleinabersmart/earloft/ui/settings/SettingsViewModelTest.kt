@@ -2,6 +2,9 @@ package de.kleinabersmart.earloft.ui.settings
 
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.work.testing.WorkManagerTestInitHelper
+import androidx.work.testing.SynchronousExecutor
+import androidx.work.Configuration
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -33,6 +36,13 @@ import de.kleinabersmart.earloft.core.data.sync.SyncSettings
 import de.kleinabersmart.earloft.core.database.dao.SourceDao
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.datasource.MusicDataSource
+import de.kleinabersmart.earloft.core.datasource.LongScan
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.TestScope
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
 import de.kleinabersmart.earloft.core.datasource.SourceBatch
 import de.kleinabersmart.earloft.core.download.DownloadRepository
@@ -135,6 +145,8 @@ class SettingsViewModelTest {
     @Before
     fun setUp() = runTest {
         hilt.inject()
+        // A sync asks the scan worker whether it has the source; alone, without another test before it, WorkManager isn't set up.
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, Configuration.Builder().setExecutor(SynchronousExecutor()).build())
         sourceDao.upsert(SourceEntity(SERVER_ID, SourceType.SUBSONIC, "Navidrome", baseUrl = "https://music.example/", username = "kal"))
     }
 
@@ -150,6 +162,35 @@ class SettingsViewModelTest {
         assertTrue(syncer.syncSafely(FakeSource { emit(SourceBatch(emptyList())) }))
         val synced = awaitReal { viewModel.state.first { it.servers.singleOrNull()?.error == null && !it.isLoading } }
         assertNull(synced.servers.single().error)
+    }
+
+    @Test
+    fun `a long scan shows no progress bar, a short sync does`() = runTest {
+        val bars = MutableStateFlow(emptyList<Boolean>())
+        backgroundScope.launch { viewModel.state.collect { state -> if (!state.isLoading) bars.update { it + state.isSyncing } } }
+        awaitReal { bars.first { it.isNotEmpty() } }
+
+        val long = blockedSync(LongScan())
+        awaitReal { syncer.activeSyncs.first { it == 1 } }
+        // The bar of a sync appears within milliseconds (see the short sync below).
+        awaitReal { delay(BAR_SHOWS_WITHIN_MS) }
+        assertFalse("bar during the long scan: ${bars.value}", true in bars.value)
+        long.complete(Unit)
+        awaitReal { syncer.activeSyncs.first { it == 0 } }
+
+        val short = blockedSync(EmptyCoroutineContext)
+        awaitReal { viewModel.state.first { it.isSyncing } }
+        short.complete(Unit)
+        awaitReal { viewModel.state.first { !it.isSyncing } }
+    }
+
+    /** Starts a sync of the server in [context] that waits for the returned signal. */
+    private fun TestScope.blockedSync(context: CoroutineContext): CompletableDeferred<Unit> {
+        val release = CompletableDeferred<Unit>()
+        backgroundScope.launch(Dispatchers.Default + context) {
+            syncer.syncSafely(FakeSource { release.await(); emit(SourceBatch(emptyList())) })
+        }
+        return release
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -202,5 +243,6 @@ class SettingsViewModelTest {
 
     private companion object {
         const val SERVER_ID = "server-1"
+        const val BAR_SHOWS_WITHIN_MS = 500L
     }
 }
