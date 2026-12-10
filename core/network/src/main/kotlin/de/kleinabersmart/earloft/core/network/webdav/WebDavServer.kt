@@ -1,7 +1,5 @@
 package de.kleinabersmart.earloft.core.network.webdav
 
-import de.kleinabersmart.earloft.core.network.acceptsCredentialsOf
-import de.kleinabersmart.earloft.core.network.bestFor
 import okhttp3.Credentials
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -22,9 +20,15 @@ data class WebDavServer(
 
     internal val authorization: String get() = Credentials.basic(username, password, Charsets.UTF_8)
 
-    /** Everything below the folder belongs to it; like the other servers also after a redirect from HTTP to HTTPS on the same host. */
+    /**
+     * Everything below the folder at exactly this scheme, host and port. Narrower than the other servers: a share often lies at
+     * the root of its server (copyparty, rclone, NAS), and with the HTTP → HTTPS leeway every HTTPS request to the host would carry
+     * its password, to a Navidrome or a feed on the same machine too. The connection test stores the address the share answers at
+     * ([DavProbe.baseUrl]), so its own requests don't need the leeway; [WebDavClient]'s requests follow redirects with their tag.
+     */
     fun owns(url: HttpUrl): Boolean =
-        url.acceptsCredentialsOf(baseUrl) && url.encodedPath.startsWith(baseUrl.encodedPath)
+        url.scheme == baseUrl.scheme && url.host == baseUrl.host && url.port == baseUrl.port &&
+            url.encodedPath.startsWith(baseUrl.encodedPath)
 
     /** The address of [relativePath] (a file's `remoteId`, decoded, segments separated by `/`); every segment is encoded on its own. */
     fun fileUrl(relativePath: String): HttpUrl =
@@ -65,9 +69,8 @@ class WebDavServerRegistry @Inject constructor() {
 
     operator fun get(sourceId: String): WebDavServer? = servers[sourceId]
 
-    /** Exactly this scheme and port first ([bestFor]); with nested folders the deepest one wins. */
-    fun forUrl(url: HttpUrl): WebDavServer? =
-        servers.values.filter { it.owns(url) }.bestFor(url, WebDavServer::baseUrl) { it.baseUrl.encodedPath.length }
+    /** With nested folders the deepest one wins. */
+    fun forUrl(url: HttpUrl): WebDavServer? = servers.values.filter { it.owns(url) }.maxByOrNull { it.baseUrl.encodedPath.length }
 
     /** The folders of all shares, so another server's interceptor leaves them alone (review G35). */
     fun baseUrls(): List<HttpUrl> = servers.values.map { it.baseUrl }

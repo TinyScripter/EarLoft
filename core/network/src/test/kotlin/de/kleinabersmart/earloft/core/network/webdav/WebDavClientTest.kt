@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.Credentials
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.junit.After
@@ -139,7 +140,7 @@ class WebDavClientTest {
         assertEquals("1203", entries.single { it.path == "01 So Easy.m4a" }.fileId)
         assertEquals("\"3c1f0d2e9a7b5c4d\"", entries.single { it.path == "01 So Easy.m4a" }.etag)
         assertTrue(entries.single { it.path == "Röyksopp - Melody A.M" }.isFolder)
-        assertEquals(DavProbe("Nextcloud", null, nextcloud = true), probe)
+        assertEquals(DavProbe("Nextcloud", null, nextcloud = true, share.baseUrl), probe)
         mockServer.takeRequest()
         assertEquals("0", mockServer.takeRequest().headers["Depth"])
     }
@@ -148,7 +149,58 @@ class WebDavClientTest {
     fun `the probe names the server from its header`() = runTest {
         mockServer.enqueue(multistatus("rclone_root.xml", mapOf("Server" to "rclone/v1.73.2")))
 
-        assertEquals(DavProbe("rclone", "v1.73.2", nextcloud = false), dav.probe(server("/Musik/")))
+        assertEquals(DavProbe("rclone", "v1.73.2", nextcloud = false, mockServer.url("/Musik/")), dav.probe(server("/Musik/")))
+    }
+
+    @Test
+    fun `the probe follows 307 and 308 on the same host with the password and reports where the folder answered`() = runTest {
+        mockServer.enqueue(MockResponse.Builder().code(307).addHeader("Location", "/moved/").build())
+        mockServer.enqueue(MockResponse.Builder().code(308).addHeader("Location", mockServer.url("/Musik/").toString()).build())
+        mockServer.enqueue(multistatus("rclone_root.xml"))
+        val share = server("/old/")
+
+        val probe = dav.probe(share)
+
+        assertEquals(mockServer.url("/Musik/"), probe.baseUrl)
+        for (path in listOf("/old/", "/moved/", "/Musik/")) {
+            val request = mockServer.takeRequest()
+            assertEquals(path, request.url.encodedPath)
+            assertEquals("PROPFIND", request.method)
+            assertEquals(share.authorization, request.headers["Authorization"])
+        }
+    }
+
+    @Test
+    fun `a redirect to another port gets no password, and its address is not adopted`() = runTest {
+        MockWebServer().use { other ->
+            other.start()
+            other.enqueue(multistatus("rclone_root.xml"))
+            mockServer.enqueue(MockResponse.Builder().code(308).addHeader("Location", other.url("/Musik/").toString()).build())
+            val share = server("/Musik/")
+
+            val probe = dav.probe(share)
+
+            assertNull(other.takeRequest().headers["Authorization"])
+            assertEquals(share.baseUrl, probe.baseUrl)
+        }
+    }
+
+    @Test
+    fun `a share takes only requests at exactly its scheme, host and port`() {
+        // At the root of its server: with the HTTP -> HTTPS leeway every HTTPS request to the host carried its password.
+        val share = WebDavServer("d", "http://nas:8081/".toHttpUrl(), "u", "p")
+        registry.replaceAll(listOf(share))
+
+        assertTrue(share.owns("http://nas:8081/Album/01.flac".toHttpUrl()))
+        for (other in listOf("https://nas/rest/stream?id=1", "https://nas:8081/Album/01.flac", "http://nas/feed.xml", "http://nas:8082/")) {
+            assertFalse(other, share.owns(other.toHttpUrl()))
+            assertNull(other, registry.forUrl(other.toHttpUrl()))
+        }
+        // Nested shares: the deepest one.
+        val inner = WebDavServer("e", "http://nas:8081/Hörbücher/".toHttpUrl(), "u2", "p2")
+        registry.replaceAll(listOf(share, inner))
+        assertEquals(inner, registry.forUrl("http://nas:8081/H%C3%B6rb%C3%BCcher/a.mp3".toHttpUrl()))
+        assertEquals(share, registry.forUrl("http://nas:8081/Musik/a.mp3".toHttpUrl()))
     }
 
     @Test

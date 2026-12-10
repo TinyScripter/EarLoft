@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.core.network.webdav
 
 import de.kleinabersmart.earloft.core.network.HttpStatusException
 import de.kleinabersmart.earloft.core.network.UnexpectedResponseException
+import de.kleinabersmart.earloft.core.network.acceptsCredentialsOf
 import de.kleinabersmart.earloft.core.network.await
 import de.kleinabersmart.earloft.core.network.notStored
 import de.kleinabersmart.earloft.core.network.podcast.rejectingEntityDeclarations
@@ -46,8 +47,12 @@ data class DavEntry(
     val name: String get() = path.substringAfterLast('/')
 }
 
-/** What the connection test learned: the server's name and version for the form, and whether it is a Nextcloud or ownCloud. */
-data class DavProbe(val product: String, val version: String?, val nextcloud: Boolean)
+/**
+ * What the connection test learned: the server's name and version for the form, whether it is a Nextcloud or ownCloud, and the
+ * folder's address as the share answered – after a redirect on the same host (to HTTPS, or a path with a closing slash) the one it
+ * was redirected to, which is what gets stored ([WebDavServer.owns] takes no leeway).
+ */
+data class DavProbe(val product: String, val version: String?, val nextcloud: Boolean, val baseUrl: HttpUrl)
 
 /**
  * WebDAV listings with `PROPFIND` (`datasource_webdav_plex.md` 3.2, 3.3). Always `Depth: 1` and folder by folder: many servers
@@ -59,7 +64,7 @@ class WebDavClient @Inject constructor(private val client: OkHttpClient) {
 
     /** `Depth: 0` on the share's folder: it must answer as a WebDAV collection. */
     suspend fun probe(server: WebDavServer): DavProbe {
-        val (entries, serverHeader) = propfind(server, server.baseUrl, depth = 0)
+        val (entries, serverHeader, baseUrl) = propfind(server, server.baseUrl, depth = 0, adoptRedirect = true)
         val self = entries.firstOrNull { it.path.isEmpty() }
             ?: throw NotWebDavException("No entry for the folder itself at ${server.baseUrl.host}")
         if (!self.isFolder) throw NotWebDavException("${server.baseUrl.host}: the address is a file, not a folder")
@@ -69,13 +74,14 @@ class WebDavClient @Inject constructor(private val client: OkHttpClient) {
             product = if (nextcloud) NEXTCLOUD else product?.substringBefore('/') ?: WEBDAV,
             version = if (nextcloud) null else product?.substringAfter('/', "")?.takeIf { it.isNotEmpty() },
             nextcloud = nextcloud,
+            baseUrl = baseUrl,
         )
     }
 
     /** The entries directly in [folderPath] (`""` = the share's folder), without the folder itself. */
     suspend fun list(server: WebDavServer, folderPath: String): List<DavEntry> {
         val url = if (folderPath.isEmpty()) server.baseUrl else server.fileUrl(folderPath).newBuilder().addPathSegment("").build()
-        return propfind(server, url, depth = 1).first.filter { it.path != folderPath && it.path.isNotEmpty() }
+        return propfind(server, url, depth = 1).entries.filter { it.path != folderPath && it.path.isNotEmpty() }
     }
 
     /**
@@ -95,7 +101,16 @@ class WebDavClient @Inject constructor(private val client: OkHttpClient) {
             }
         }
 
-    private suspend fun propfind(server: WebDavServer, url: HttpUrl, depth: Int): Pair<List<DavEntry>, String?> =
+    /** A listing, the `Server` header, and the folder the entries are relative to. */
+    private data class Listing(val entries: List<DavEntry>, val serverHeader: String?, val base: HttpUrl)
+
+    /**
+     * OkHttp follows redirects with `PROPFIND` and its body (301, 302, 307 and 308); the password goes along only on the same host,
+     * HTTP → HTTPS allowed ([WebDavAuthInterceptor] with the request's tag). [adoptRedirect]: the entries are relative to the folder
+     * the server answered at, if the password went there (the connection test, [DavProbe.baseUrl]); otherwise to the share's
+     * stored folder.
+     */
+    private suspend fun propfind(server: WebDavServer, url: HttpUrl, depth: Int, adoptRedirect: Boolean = false): Listing =
         withContext(Dispatchers.IO) {
             val request = Request.Builder()
                 .url(url)
@@ -115,9 +130,12 @@ class WebDavClient @Inject constructor(private val client: OkHttpClient) {
                         throw HttpStatusException(response.code)
                     }
                 }
-                val body = response.body.byteStream()
                 // The request's own URL: OkHttp may have followed a redirect, and relative hrefs refer to where the answer came from.
-                parse(body, response.request.url, server.baseUrl) to response.header("Server")
+                val answeredAt = response.request.url
+                val base = answeredAt.takeIf { adoptRedirect && it.acceptsCredentialsOf(server.baseUrl) }
+                    ?.let { WebDavServer.normalizeBaseUrl(it.toString()) }
+                    ?: server.baseUrl
+                Listing(parse(response.body.byteStream(), answeredAt, base), response.header("Server"), base)
             }
         }
 

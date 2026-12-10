@@ -15,9 +15,10 @@ import javax.inject.Inject
  *
  * A *network* interceptor like the other servers' ones: stream, download and cover URLs contain no credentials, cache keys stay
  * stable, and an authorization a request already carries (Jellyfin, Audiobookshelf, a protected feed on the same host) stays
- * untouched. The share comes from the request tag [WebDavServer] (set by [WebDavClient]; after a redirect only on the same host) or
- * from the [WebDavServerRegistry]. Below a share's folder, another signed-in server whose base lies deeper keeps its requests to
- * itself: the share's password must not go to it (review G35).
+ * untouched. The share comes from the request tag [WebDavServer] (set by [WebDavClient]; after a redirect only on the same host,
+ * HTTP → HTTPS allowed) or from the [WebDavServerRegistry] (only exactly the share's scheme, host and port, [WebDavServer.owns]).
+ * Below a share's folder, another signed-in server whose base lies deeper keeps its requests to itself: the share's password must
+ * not go to it (review G35).
  */
 class WebDavAuthInterceptor @Inject constructor(
     private val registry: WebDavServerRegistry,

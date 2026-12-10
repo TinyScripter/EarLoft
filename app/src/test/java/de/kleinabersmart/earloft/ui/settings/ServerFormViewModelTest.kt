@@ -65,6 +65,10 @@ class ServerFormViewModelTest {
     private val answer = CountDownLatch(1)
     private val asked = CountDownLatch(1)
 
+    /** Where the share's folder redirects to with 308, like Caddy from HTTP to HTTPS; `null` = it answers itself. */
+    @Volatile
+    private var movedTo: String? = null
+
     @Before
     fun setUp() {
         hilt.inject()
@@ -72,10 +76,12 @@ class ServerFormViewModelTest {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 asked.countDown()
                 answer.await(5, TimeUnit.SECONDS)
+                val path = request.url.encodedPath
+                movedTo?.takeIf { path == "/share/" }?.let { return MockResponse.Builder().code(308).addHeader("Location", it).build() }
                 return MockResponse.Builder()
                     .code(207)
                     .headers(headersOf("Content-Type", "text/xml; charset=UTF-8"))
-                    .body(FOLDER)
+                    .body(folder(path))
                     .build()
             }
         }
@@ -136,6 +142,18 @@ class ServerFormViewModelTest {
         assertFalse(state.done)
     }
 
+    @Test
+    fun `a share that redirects is stored at the address it answers at`() = runBlocking {
+        movedTo = "/music/"
+        answer.countDown()
+        val viewModel = newServerForm()
+
+        viewModel.save()
+
+        // The password only goes to exactly the stored address; stored as typed, every stream would run into the redirect.
+        assertEquals(listOf(share.url("/music/").toString()), addedOrResult(viewModel))
+    }
+
     /** The addresses of the servers once the form is done or shows a result; `null` if neither happens in time. */
     private suspend fun addedOrResult(viewModel: ServerFormViewModel): List<String>? = withTimeoutOrNull(TAKEN_OVER_WITHIN) {
         while (!viewModel.state.value.done && viewModel.state.value.result == null) delay(50.milliseconds)
@@ -154,8 +172,9 @@ class ServerFormViewModelTest {
     private companion object {
         val TAKEN_OVER_WITHIN = 5.seconds
 
-        const val FOLDER = """<?xml version="1.0" encoding="UTF-8"?><D:multistatus xmlns:D="DAV:"><D:response><D:href>/share/</D:href>""" +
-            """<D:propstat><D:prop><D:resourcetype><D:collection/></D:resourcetype></D:prop><D:status>HTTP/1.1 200 OK</D:status>""" +
-            """</D:propstat></D:response></D:multistatus>"""
+        fun folder(path: String) =
+            """<?xml version="1.0" encoding="UTF-8"?><D:multistatus xmlns:D="DAV:"><D:response><D:href>$path</D:href>""" +
+                """<D:propstat><D:prop><D:resourcetype><D:collection/></D:resourcetype></D:prop><D:status>HTTP/1.1 200 OK</D:status>""" +
+                """</D:propstat></D:response></D:multistatus>"""
     }
 }

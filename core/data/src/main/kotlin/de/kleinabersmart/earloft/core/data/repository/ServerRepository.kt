@@ -267,21 +267,29 @@ class ServerRepository @Inject constructor(
 
     // --- WebDAV (`datasource_webdav_plex.md` 3): a folder with Basic auth; the password is stored like a Subsonic one ---
 
-    /** The folder must answer as a WebDAV collection; the success names the server (Nextcloud, copyparty, rclone, Apache …). */
-    private suspend fun testWebDav(baseUrl: HttpUrl, username: String, password: String): ConnectionResult {
+    /**
+     * The folder must answer as a WebDAV collection; the success names the server (Nextcloud, copyparty, rclone, Apache …). With it
+     * the folder's address as the share answered: after a redirect on the same host (to HTTPS) that one is stored, because the
+     * password only goes to exactly the stored scheme and port ([WebDavServer.owns]).
+     */
+    private suspend fun testWebDav(baseUrl: HttpUrl, username: String, password: String): Pair<ConnectionResult, HttpUrl> {
         val server = WebDavServer(TEST_SOURCE_ID, baseUrl, username, password)
         return try {
             val probe = webDavClient.probe(server)
-            ConnectionResult.Success(serverName = probe.product, serverVersion = probe.version)
+            ConnectionResult.Success(serverName = probe.product, serverVersion = probe.version) to probe.baseUrl
         } catch (e: IOException) {
-            connectionFailure(e)
+            connectionFailure(e) to baseUrl
         }
     }
 
     private suspend fun addWebDavServer(name: String, url: String, username: String, password: String): ConnectionResult {
-        val baseUrl = WebDavServer.normalizeBaseUrl(url) ?: return ConnectionResult.InvalidUrl
-        val result = testWebDav(baseUrl, username, password)
+        val typed = WebDavServer.normalizeBaseUrl(url) ?: return ConnectionResult.InvalidUrl
+        val (result, baseUrl) = testWebDav(typed, username, password)
         if (result !is ConnectionResult.Success) return result
+        // Typed as HTTP, the share may already be set up at the HTTPS address it redirects to.
+        if (baseUrl != typed) {
+            existingServer(SourceType.WEBDAV, baseUrl.toString(), username)?.let { return ConnectionResult.AlreadySetUp(it) }
+        }
 
         val sourceId = UUID.randomUUID().toString()
         secretStore.put(DataSourceRegistry.passwordKey(sourceId), password)
@@ -307,10 +315,10 @@ class ServerRepository @Inject constructor(
         newPassword: String?,
     ): ConnectionResult {
         val sourceId = existing.sourceId
-        val baseUrl = WebDavServer.normalizeBaseUrl(url) ?: return ConnectionResult.InvalidUrl
-        if (newPassword == null && !baseUrl.keepsCredentialsOf(existing.baseUrl)) return ConnectionResult.CredentialsNeeded
+        val typed = WebDavServer.normalizeBaseUrl(url) ?: return ConnectionResult.InvalidUrl
+        if (newPassword == null && !typed.keepsCredentialsOf(existing.baseUrl)) return ConnectionResult.CredentialsNeeded
         val password = newPassword ?: storedPassword(sourceId) ?: return ConnectionResult.WrongCredentials
-        val result = testWebDav(baseUrl, username, password)
+        val (result, baseUrl) = testWebDav(typed, username, password)
         if (result !is ConnectionResult.Success) return result
 
         if (newPassword != null) secretStore.put(DataSourceRegistry.passwordKey(sourceId), newPassword)
