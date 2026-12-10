@@ -18,6 +18,7 @@ import de.kleinabersmart.earloft.core.network.plex.PlexTranscodeInterceptor
 import de.kleinabersmart.earloft.core.network.podcast.FeedAuthInterceptor
 import de.kleinabersmart.earloft.core.network.subsonic.CoverArtCacheInterceptor
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicAuthInterceptor
+import de.kleinabersmart.earloft.core.network.webdav.WebDavAuthInterceptor
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import java.io.File
@@ -40,6 +41,7 @@ internal object NetworkModule {
         jellyfinAuthInterceptor: JellyfinAuthInterceptor,
         plexAuthInterceptor: PlexAuthInterceptor,
         plexTranscodeInterceptor: PlexTranscodeInterceptor,
+        webDavAuthInterceptor: WebDavAuthInterceptor,
         coverArtCacheInterceptor: CoverArtCacheInterceptor,
         feedAuthInterceptor: FeedAuthInterceptor,
     ): OkHttpClient =
@@ -53,6 +55,8 @@ internal object NetworkModule {
             .addNetworkInterceptor(absAuthInterceptor)
             .addNetworkInterceptor(jellyfinAuthInterceptor)
             .addNetworkInterceptor(plexAuthInterceptor)
+            // After the servers whose authorization it leaves alone, before the feeds: a share's folder is its own.
+            .addNetworkInterceptor(webDavAuthInterceptor)
             // After the servers: their auth takes precedence on the same host.
             .addNetworkInterceptor(feedAuthInterceptor)
             .addNetworkInterceptor(coverArtCacheInterceptor)

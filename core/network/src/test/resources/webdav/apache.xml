@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<D:multistatus xmlns:D="DAV:" xmlns:ns1="http://owncloud.org/ns" xmlns:ns0="DAV:">
+<D:response xmlns:lp1="DAV:" xmlns:lp2="http://apache.org/dav/props/" xmlns:g0="http://owncloud.org/ns">
+<D:href>/dav/music/Sigur%20R%c3%b3s%20-%20Takk/</D:href>
+<D:propstat>
+<D:prop>
+<lp1:resourcetype><D:collection/></lp1:resourcetype>
+<lp1:creationdate>2026-12-01T10:00:00Z</lp1:creationdate>
+<lp1:getlastmodified>Mon, 01 Dec 2026 10:00:00 GMT</lp1:getlastmodified>
+<lp1:getetag>"1000-5e3a1"</lp1:getetag>
+<D:getcontenttype>httpd/unix-directory</D:getcontenttype>
+</D:prop>
+<D:status>HTTP/1.1 200 OK</D:status>
+</D:propstat>
+<D:propstat>
+<D:prop>
+<lp1:getcontentlength/>
+<g0:fileid/>
+</D:prop>
+<D:status>HTTP/1.1 404 Not Found</D:status>
+</D:propstat>
+</D:response>
+<D:response xmlns:lp1="DAV:" xmlns:lp2="http://apache.org/dav/props/" xmlns:g0="http://owncloud.org/ns">
+<D:href>/dav/music/Sigur%20R%c3%b3s%20-%20Takk/03%20Hopp%c3%adpolla.flac</D:href>
+<D:propstat>
+<D:prop>
+<lp1:resourcetype/>
+<lp1:creationdate>2026-12-01T10:00:01Z</lp1:creationdate>
+<lp1:getcontentlength>27458213</lp1:getcontentlength>
+<lp1:getlastmodified>Mon, 01 Dec 2026 10:00:01 GMT</lp1:getlastmodified>
+<lp1:getetag>"1a2fea5-5e3a2"</lp1:getetag>
+<lp2:executable>F</lp2:executable>
+<D:getcontenttype>audio/flac</D:getcontenttype>
+</D:prop>
+<D:status>HTTP/1.1 200 OK</D:status>
+</D:propstat>
+<D:propstat>
+<D:prop>
+<g0:fileid/>
+</D:prop>
+<D:status>HTTP/1.1 404 Not Found</D:status>
+</D:propstat>
+</D:response>
+<D:response xmlns:lp1="DAV:" xmlns:lp2="http://apache.org/dav/props/" xmlns:g0="http://owncloud.org/ns">
+<D:href>/dav/music/Sigur%20R%c3%b3s%20-%20Takk/Folder.JPG</D:href>
+<D:propstat>
+<D:prop>
+<lp1:resourcetype/>
+<lp1:getcontentlength>81234</lp1:getcontentlength>
+<lp1:getlastmodified>Mon, 01 Dec 2026 10:00:02 GMT</lp1:getlastmodified>
+<lp1:getetag>"13d52-5e3a3"</lp1:getetag>
+<D:getcontenttype>image/jpeg</D:getcontenttype>
+</D:prop>
+<D:status>HTTP/1.1 200 OK</D:status>
+</D:propstat>
+</D:response>
+</D:multistatus>

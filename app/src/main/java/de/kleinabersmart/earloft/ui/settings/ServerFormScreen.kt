@@ -266,11 +266,28 @@ private fun AddressAndLoginFields(
     onPasswordChange: (String) -> Unit,
 ) {
     val isPlex = state.type == SourceType.PLEX
+    val isWebDav = state.type == SourceType.WEBDAV
     OutlinedTextField(
         value = state.url,
         onValueChange = onUrlChange,
         label = { Text(stringResource(R.string.spoken_abs_url)) },
-        placeholder = { Text(stringResource(if (isPlex) R.string.plex_url_hint else R.string.add_server_url_hint)) },
+        placeholder = {
+            Text(
+                stringResource(
+                    when {
+                        isPlex -> R.string.plex_url_hint
+                        isWebDav -> R.string.webdav_url_hint
+                        else -> R.string.add_server_url_hint
+                    },
+                ),
+            )
+        },
+        // A share is a folder, not a server: where to find its address (Nextcloud) and which password to use.
+        supportingText = if (isWebDav) {
+            { Text(stringResource(R.string.webdav_url_help)) }
+        } else {
+            null
+        },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
         modifier = Modifier.fillMaxWidth(),
@@ -328,7 +345,8 @@ private fun HttpConfirmation(state: ServerFormUiState, onAllowHttpChange: (Boole
         state.onlyHttp -> Text(stringResource(R.string.add_server_http_only), style = MaterialTheme.typography.bodyMedium)
     }
     Text(
-        stringResource(R.string.add_server_http_warning),
+        // Basic auth sends the password itself with every request, not a token.
+        stringResource(if (state.type == SourceType.WEBDAV) R.string.webdav_http_warning else R.string.add_server_http_warning),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.error,
     )
@@ -455,6 +473,7 @@ private val SERVER_TYPES = listOf(
     ServerTypeOption(SourceType.JELLYFIN, R.string.add_server_type_jellyfin, R.string.add_server_type_jellyfin_summary),
     ServerTypeOption(SourceType.EMBY, R.string.add_server_type_emby, R.string.add_server_type_emby_summary),
     ServerTypeOption(SourceType.PLEX, R.string.add_server_type_plex, R.string.add_server_type_plex_summary),
+    ServerTypeOption(SourceType.WEBDAV, R.string.add_server_type_webdav, R.string.add_server_type_webdav_summary),
 )
 
 /** Jellyfin and Emby: the password is only used to sign in, the token is stored. */

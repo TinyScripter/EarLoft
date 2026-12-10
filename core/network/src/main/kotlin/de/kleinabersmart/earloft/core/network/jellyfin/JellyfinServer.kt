@@ -121,4 +121,7 @@ class JellyfinServerRegistry @Inject constructor() {
     /** Exactly this scheme and port first ([bestFor]); with nested base URLs the longest one wins. */
     fun forUrl(url: HttpUrl): JellyfinServer? =
         servers.values.filter { it.owns(url) }.bestFor(url, JellyfinServer::baseUrl) { it.baseUrl.encodedPath.length }
+
+    /** The base addresses of all known servers, so a file share's interceptor leaves their paths alone (review G35). */
+    fun baseUrls(): List<HttpUrl> = servers.values.map { it.baseUrl }
 }

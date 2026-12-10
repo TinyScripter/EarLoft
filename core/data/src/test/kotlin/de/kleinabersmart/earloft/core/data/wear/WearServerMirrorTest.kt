@@ -11,6 +11,8 @@ import de.kleinabersmart.earloft.core.datasource.jellyfin.JellyfinDataSourceFact
 import de.kleinabersmart.earloft.core.datasource.local.LocalDataSource
 import de.kleinabersmart.earloft.core.datasource.plex.PlexDataSourceFactory
 import de.kleinabersmart.earloft.core.datasource.subsonic.SubsonicDataSourceFactory
+import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
+import de.kleinabersmart.earloft.core.datasource.webdav.WebDavDataSourceFactory
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinApi
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinClientInfo
@@ -20,6 +22,8 @@ import de.kleinabersmart.earloft.core.network.plex.PlexClientInfo
 import de.kleinabersmart.earloft.core.network.plex.PlexServerRegistry
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicApi
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServerRegistry
+import de.kleinabersmart.earloft.core.network.webdav.WebDavClient
+import de.kleinabersmart.earloft.core.network.webdav.WebDavServerRegistry
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -60,6 +64,8 @@ class WearServerMirrorTest {
             jellyfinRegistry = JellyfinServerRegistry(),
             plexFactory = PlexDataSourceFactory(context, PlexApi(client, PlexClientInfo("Test", "1"))),
             plexRegistry = PlexServerRegistry(),
+            webDavFactory = WebDavDataSourceFactory(context, WebDavClient(client), RemoteTagReader(context, client)),
+            webDavRegistry = WebDavServerRegistry(),
             librarySettings = LibrarySettings(context),
         )
         mirror = WearServerMirror(db, db.sourceDao(), db.libraryDao(), secrets, registry, CredentialsStamps(secrets), emptySet())

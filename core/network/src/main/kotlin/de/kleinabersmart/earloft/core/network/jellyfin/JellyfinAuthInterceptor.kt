@@ -6,6 +6,7 @@ import de.kleinabersmart.earloft.core.network.plex.PlexServerRegistry
 import de.kleinabersmart.earloft.core.network.podcast.FeedAuth
 import de.kleinabersmart.earloft.core.network.podcast.FeedAuthRegistry
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServerRegistry
+import de.kleinabersmart.earloft.core.network.webdav.WebDavServerRegistry
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -30,6 +31,7 @@ class JellyfinAuthInterceptor @Inject constructor(
     private val subsonic: SubsonicServerRegistry,
     private val abs: AbsServerRegistry,
     private val plex: PlexServerRegistry,
+    private val webDav: WebDavServerRegistry,
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -53,12 +55,12 @@ class JellyfinAuthInterceptor @Inject constructor(
     }
 
     /**
-     * Whether [url] lies below another signed-in server (Navidrome, Audiobookshelf, Plex) whose base path is deeper than that of
+     * Whether [url] lies below another signed-in server (Navidrome, Audiobookshelf, Plex, a file share) whose base path is deeper than that of
      * [server]: everything below a Jellyfin base belongs to it, except what is visibly someone else's (review G35).
      */
     private fun inOtherServer(url: HttpUrl, server: JellyfinServer): Boolean {
         val depth = server.baseUrl.encodedPath.length
-        return sequenceOf(subsonic.baseUrls(), abs.baseUrls(), plex.baseUrls()).flatten().any { base ->
+        return sequenceOf(subsonic.baseUrls(), abs.baseUrls(), plex.baseUrls(), webDav.baseUrls()).flatten().any { base ->
             base.encodedPath.length > depth && url.acceptsCredentialsOf(base) && url.encodedPath.startsWith(base.encodedPath)
         }
     }

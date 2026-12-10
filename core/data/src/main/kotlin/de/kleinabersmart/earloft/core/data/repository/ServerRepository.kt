@@ -29,6 +29,8 @@ import de.kleinabersmart.earloft.core.network.plex.PlexServer
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicApi
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicCredentials
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServer
+import de.kleinabersmart.earloft.core.network.webdav.WebDavClient
+import de.kleinabersmart.earloft.core.network.webdav.WebDavServer
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -76,7 +78,7 @@ sealed interface ConnectionResult {
  */
 data class EditableServer(val info: ServerInfo, val hasPassword: Boolean, val plexMachineId: String? = null)
 
-/** Setting up, checking, editing and removing music servers (Navidrome/Subsonic, Jellyfin, Emby, Plex). */
+/** Setting up, checking, editing and removing music servers (Navidrome/Subsonic, Jellyfin, Emby, Plex) and WebDAV shares. */
 @Singleton
 class ServerRepository @Inject constructor(
     private val database: EarLoftDatabase,
@@ -89,6 +91,7 @@ class ServerRepository @Inject constructor(
     private val jellyfinApi: JellyfinApi,
     private val plexApi: PlexApi,
     private val plexSignIn: PlexSignIn,
+    private val webDavClient: WebDavClient,
     private val refresher: LibraryRefresher,
     private val changeListeners: Set<@JvmSuppressWildcards LibraryChangeListener>,
     @ApplicationScope private val applicationScope: CoroutineScope,
@@ -131,8 +134,8 @@ class ServerRepository @Inject constructor(
             SourceType.JELLYFIN -> addJellyfinServer(JellyfinFlavor.JELLYFIN, name, url, username, password)
             SourceType.EMBY -> addJellyfinServer(JellyfinFlavor.EMBY, name, url, username, password)
             SourceType.PLEX -> addPlexServerWithToken(name, url, password)
-            // WebDAV is set up from stage W1 on (`datasource_webdav_plex.md`); nothing offers the type before.
-            SourceType.WEBDAV, SourceType.LOCAL, SourceType.PHONE -> ConnectionResult.InvalidUrl
+            SourceType.WEBDAV -> addWebDavServer(name, url, username, password)
+            SourceType.LOCAL, SourceType.PHONE -> ConnectionResult.InvalidUrl
         }
     }
 
@@ -144,8 +147,9 @@ class ServerRepository @Inject constructor(
         val baseUrl = when (type) {
             SourceType.SUBSONIC -> SubsonicServer.normalizeBaseUrl(url)
             SourceType.JELLYFIN, SourceType.EMBY -> JellyfinServer.normalizeBaseUrl(url)
+            SourceType.WEBDAV -> WebDavServer.normalizeBaseUrl(url)
             // Plex: the same server under another address is found by its machine ID ([existingPlexServer]).
-            SourceType.PLEX, SourceType.WEBDAV, SourceType.LOCAL, SourceType.PHONE -> null
+            SourceType.PLEX, SourceType.LOCAL, SourceType.PHONE -> null
         }?.toString() ?: return null
         val user = username.trim()
         return sourceDao.observeServers().first().firstOrNull {
@@ -174,7 +178,8 @@ class ServerRepository @Inject constructor(
             SourceType.JELLYFIN -> updateJellyfinServer(JellyfinFlavor.JELLYFIN, existing, name, url, username, newPassword)
             SourceType.EMBY -> updateJellyfinServer(JellyfinFlavor.EMBY, existing, name, url, username, newPassword)
             SourceType.PLEX -> updatePlexServer(existing, name, url, newPassword)
-            SourceType.WEBDAV, SourceType.LOCAL, SourceType.PHONE -> ConnectionResult.InvalidUrl
+            SourceType.WEBDAV -> updateWebDavServer(existing, name, url, username, newPassword)
+            SourceType.LOCAL, SourceType.PHONE -> ConnectionResult.InvalidUrl
         }
     }
 
@@ -250,6 +255,68 @@ class ServerRepository @Inject constructor(
         refresher.refreshSource(sourceId)
         return result
     }
+
+    // --- WebDAV (`datasource_webdav_plex.md` 3): a folder with Basic auth; the password is stored like a Subsonic one ---
+
+    /** The folder must answer as a WebDAV collection; the success names the server (Nextcloud, copyparty, rclone, Apache …). */
+    private suspend fun testWebDav(baseUrl: HttpUrl, username: String, password: String): ConnectionResult {
+        val server = WebDavServer(TEST_SOURCE_ID, baseUrl, username, password)
+        return try {
+            val probe = webDavClient.probe(server)
+            ConnectionResult.Success(serverName = probe.product, serverVersion = probe.version)
+        } catch (e: IOException) {
+            connectionFailure(e)
+        }
+    }
+
+    private suspend fun addWebDavServer(name: String, url: String, username: String, password: String): ConnectionResult {
+        val baseUrl = WebDavServer.normalizeBaseUrl(url) ?: return ConnectionResult.InvalidUrl
+        val result = testWebDav(baseUrl, username, password)
+        if (result !is ConnectionResult.Success) return result
+
+        val sourceId = UUID.randomUUID().toString()
+        secretStore.put(DataSourceRegistry.passwordKey(sourceId), password)
+        sourceDao.upsert(
+            SourceEntity(
+                sourceId = sourceId,
+                type = SourceType.WEBDAV,
+                name = name.trim().ifEmpty { webDavName(baseUrl) },
+                baseUrl = baseUrl.toString(),
+                username = username,
+            ),
+        )
+        registry.reload()
+        refresher.refreshSource(sourceId)
+        return result.copy(sourceId = sourceId)
+    }
+
+    private suspend fun updateWebDavServer(
+        existing: SourceEntity,
+        name: String,
+        url: String,
+        username: String,
+        newPassword: String?,
+    ): ConnectionResult {
+        val sourceId = existing.sourceId
+        val baseUrl = WebDavServer.normalizeBaseUrl(url) ?: return ConnectionResult.InvalidUrl
+        if (newPassword == null && !baseUrl.keepsCredentialsOf(existing.baseUrl)) return ConnectionResult.CredentialsNeeded
+        val password = newPassword ?: storedPassword(sourceId) ?: return ConnectionResult.WrongCredentials
+        val result = testWebDav(baseUrl, username, password)
+        if (result !is ConnectionResult.Success) return result
+
+        if (newPassword != null) secretStore.put(DataSourceRegistry.passwordKey(sourceId), newPassword)
+        // Another folder is another library: the full sync that follows removes what isn't there anymore (songs keep their IDs
+        // where the paths below the new folder are the same).
+        sourceDao.upsert(
+            existing.copy(name = name.trim().ifEmpty { webDavName(baseUrl) }, baseUrl = baseUrl.toString(), username = username),
+        )
+        registry.reload()
+        refresher.refreshSource(sourceId)
+        return result
+    }
+
+    /** Without a name: the share's last folder ("Musik"), or the host for the server's root. */
+    private fun webDavName(baseUrl: HttpUrl): String = baseUrl.pathSegments.lastOrNull { it.isNotEmpty() } ?: baseUrl.host
 
     // --- Jellyfin and Emby (concept 14): only user ID and token are stored, never the password ---
 

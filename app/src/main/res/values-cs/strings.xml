@@ -399,6 +399,9 @@
     <string name="add_server_type_jellyfin_summary">Hudební knihovna serveru Jellyfin</string>
     <string name="add_server_type_emby_summary">Hudební knihovna serveru Emby</string>
     <string name="add_server_type_plex_summary">Přihlášení účtem Plex</string>
+    <string name="add_server_type_webdav_summary">Hudební složka na NAS, v Nextcloudu nebo na jiném souborovém serveru</string>
+    <string name="webdav_url_help">Adresa složky s vaší hudbou, např. z nastavení souborů v Nextcloudu (WebDAV). Při dvoufázovém přihlášení použijte heslo aplikace.</string>
+    <string name="webdav_http_warning">Nešifrované spojení: uživatelské jméno a heslo se při každém požadavku přenášejí v čitelné podobě – kdokoli, kdo spojení odposlouchává, je může použít k přístupu k vašim souborům. Používejte to jen ve vlastní domácí síti.</string>
     <string name="plex_sign_in_intro">Přihlaste se svým účtem Plex. EarLoft vaše heslo nikdy neuvidí.</string>
     <string name="plex_sign_in">Přihlásit se přes Plex</string>
     <string name="plex_sign_in_code">Potvrďte tento kód na právě otevřené stránce Plex. Nebo na jiném zařízení otevřete plex.tv/link a zadejte ho tam:</string>

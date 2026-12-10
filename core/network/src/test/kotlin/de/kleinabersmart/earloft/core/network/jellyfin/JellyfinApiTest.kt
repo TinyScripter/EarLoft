@@ -4,6 +4,7 @@ import de.kleinabersmart.earloft.core.network.HttpStatusException
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServer
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
 import de.kleinabersmart.earloft.core.network.plex.PlexServerRegistry
+import de.kleinabersmart.earloft.core.network.webdav.WebDavServerRegistry
 import de.kleinabersmart.earloft.core.network.podcast.FeedAuth
 import de.kleinabersmart.earloft.core.network.podcast.FeedAuthRegistry
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicCredentials
@@ -40,7 +41,7 @@ class JellyfinApiTest {
     fun setUp() {
         mockServer = MockWebServer().apply { start() }
         registry = JellyfinServerRegistry()
-        client = OkHttpClient.Builder().addNetworkInterceptor(JellyfinAuthInterceptor(registry, clientInfo, feedAuth, subsonic, abs, PlexServerRegistry())).build()
+        client = OkHttpClient.Builder().addNetworkInterceptor(JellyfinAuthInterceptor(registry, clientInfo, feedAuth, subsonic, abs, PlexServerRegistry(), WebDavServerRegistry())).build()
         api = JellyfinApi(client, clientInfo)
         server = JellyfinServer("jf", mockServer.url("/jellyfin/"), userId = "u1", token = "tok")
     }

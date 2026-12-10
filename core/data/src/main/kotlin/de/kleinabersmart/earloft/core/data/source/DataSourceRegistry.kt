@@ -10,6 +10,7 @@ import de.kleinabersmart.earloft.core.datasource.jellyfin.JellyfinDataSourceFact
 import de.kleinabersmart.earloft.core.datasource.local.LocalDataSource
 import de.kleinabersmart.earloft.core.datasource.plex.PlexDataSourceFactory
 import de.kleinabersmart.earloft.core.datasource.subsonic.SubsonicDataSourceFactory
+import de.kleinabersmart.earloft.core.datasource.webdav.WebDavDataSourceFactory
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinFlavor
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinServer
@@ -19,6 +20,8 @@ import de.kleinabersmart.earloft.core.network.plex.PlexServerRegistry
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicCredentials
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServer
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServerRegistry
+import de.kleinabersmart.earloft.core.network.webdav.WebDavServer
+import de.kleinabersmart.earloft.core.network.webdav.WebDavServerRegistry
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,7 +41,8 @@ interface MusicDataSources {
 
 /**
  * Local source (if enabled, [LibrarySettings.useLocalMedia]) plus all configured servers. Servers are loaded on first access from the
- * database and the [SecretStore] and at the same time registered in the [SubsonicServerRegistry], [JellyfinServerRegistry] or [PlexServerRegistry],
+ * database and the [SecretStore] and at the same time registered in the [SubsonicServerRegistry], [JellyfinServerRegistry], [PlexServerRegistry]
+ * or [WebDavServerRegistry],
  * so streams and covers are authenticated.
  */
 @Singleton
@@ -52,6 +56,8 @@ class DataSourceRegistry @Inject constructor(
     private val jellyfinRegistry: JellyfinServerRegistry,
     private val plexFactory: PlexDataSourceFactory,
     private val plexRegistry: PlexServerRegistry,
+    private val webDavFactory: WebDavDataSourceFactory,
+    private val webDavRegistry: WebDavServerRegistry,
     private val librarySettings: LibrarySettings,
 ) : MusicDataSources {
 
@@ -104,20 +110,22 @@ class DataSourceRegistry @Inject constructor(
         val subsonic = mutableListOf<SubsonicServer>()
         val jellyfin = mutableListOf<JellyfinServer>()
         val plex = mutableListOf<PlexServer>()
+        val webDav = mutableListOf<WebDavServer>()
         val loaded = entities.mapNotNull { entity ->
             when (entity.type) {
                 SourceType.SUBSONIC -> toSubsonicServer(entity)?.also(subsonic::add)?.let { subsonicFactory.create(it, entity.name) }
                 SourceType.JELLYFIN, SourceType.EMBY ->
                     toJellyfinServer(entity)?.also(jellyfin::add)?.let { jellyfinFactory.create(it, entity.name) }
                 SourceType.PLEX -> toPlexServer(entity)?.also(plex::add)?.let { plexFactory.create(it, entity.name) }
-                // From stage W1 on (`datasource_webdav_plex.md`); until then no WebDAV source can be set up.
-                SourceType.WEBDAV, SourceType.LOCAL, SourceType.PHONE -> null
+                SourceType.WEBDAV -> toWebDavServer(entity)?.also(webDav::add)?.let { webDavFactory.create(it, entity.name) }
+                SourceType.LOCAL, SourceType.PHONE -> null
             }
         }
         unusable.value = entities.mapTo(HashSet()) { it.sourceId } - loaded.mapTo(HashSet()) { it.sourceId }
         serverRegistry.replaceAll(subsonic)
         jellyfinRegistry.replaceAll(jellyfin)
         plexRegistry.replaceAll(plex)
+        webDavRegistry.replaceAll(webDav)
         return loaded.associateBy { it.sourceId }
     }
 
@@ -157,6 +165,18 @@ class DataSourceRegistry @Inject constructor(
     suspend fun jellyfinDeviceId(sourceId: String): String =
         secretStore.get(deviceIdKey(sourceId)) ?: JellyfinServer.legacyDeviceId(sourceId)
 
+    /** Basic auth with the account's password, stored like a Subsonic password. */
+    private suspend fun toWebDavServer(entity: SourceEntity): WebDavServer? {
+        val baseUrl = entity.baseUrl?.toHttpUrlOrNull()
+        val username = entity.username
+        val password = secretStore.get(passwordKey(entity.sourceId))
+        if (baseUrl == null || username == null || password == null) {
+            Log.w(TAG, "Server ${entity.name} is incompletely set up and is skipped")
+            return null
+        }
+        return WebDavServer(entity.sourceId, baseUrl, username, password)
+    }
+
     private suspend fun toSubsonicServer(entity: SourceEntity): SubsonicServer? {
         val baseUrl = entity.baseUrl?.toHttpUrlOrNull()
         val username = entity.username
@@ -177,7 +197,7 @@ class DataSourceRegistry @Inject constructor(
     companion object {
         private const val TAG = "DataSourceRegistry"
 
-        /** A server's secret: with Subsonic the password, with Jellyfin and Emby [JellyfinSecret] (user ID and token), with Plex [PlexSecret]. */
+        /** A server's secret: with Subsonic and WebDAV the password, with Jellyfin and Emby [JellyfinSecret] (user ID and token), with Plex [PlexSecret]. */
         fun passwordKey(sourceId: String) = "server:$sourceId:password"
 
         /**

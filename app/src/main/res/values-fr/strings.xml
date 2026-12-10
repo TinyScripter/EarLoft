@@ -379,6 +379,9 @@
     <string name="add_server_type_jellyfin_summary">Bibliothèque musicale d’un serveur Jellyfin</string>
     <string name="add_server_type_emby_summary">Bibliothèque musicale d’un serveur Emby</string>
     <string name="add_server_type_plex_summary">Connexion avec votre compte Plex</string>
+    <string name="add_server_type_webdav_summary">Dossier de musique sur un NAS, dans Nextcloud ou sur un autre serveur de fichiers</string>
+    <string name="webdav_url_help">Adresse du dossier contenant votre musique, p. ex. dans les paramètres Fichiers de Nextcloud (WebDAV). Avec la double authentification, utilisez un mot de passe d’application.</string>
+    <string name="webdav_http_warning">Connexion non chiffrée : le nom d’utilisateur et le mot de passe sont transmis en clair à chaque requête – toute personne qui écoute le réseau peut les utiliser pour accéder à vos fichiers. N’utilisez cette option que sur votre propre réseau domestique.</string>
     <string name="plex_sign_in_intro">Connectez-vous avec votre compte Plex. EarLoft ne voit jamais votre mot de passe.</string>
     <string name="plex_sign_in">Se connecter avec Plex</string>
     <string name="plex_sign_in_code">Confirmez ce code sur la page Plex qui vient de s\'ouvrir. Ou ouvrez plex.tv/link sur un autre appareil et saisissez-le là :</string>

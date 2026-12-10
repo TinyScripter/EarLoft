@@ -6,12 +6,12 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import de.kleinabersmart.earloft.core.data.repository.CoverFiles
+import de.kleinabersmart.earloft.core.data.repository.PlaybackPolicy
 import de.kleinabersmart.earloft.core.data.security.SecretStore
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.spoken.AbsTokenRenewal
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
 import de.kleinabersmart.earloft.core.data.spoken.BookProgressSync
-import de.kleinabersmart.earloft.core.data.repository.PlaybackPolicy
 import de.kleinabersmart.earloft.core.data.sync.CollectionSourceResolver
 import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
 import de.kleinabersmart.earloft.core.data.sync.LibrarySyncer
@@ -26,13 +26,18 @@ import de.kleinabersmart.earloft.core.data.wear.WearServerMirror
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.datasource.jellyfin.JellyfinDataSourceFactory
-import de.kleinabersmart.earloft.core.datasource.plex.PlexDataSourceFactory
 import de.kleinabersmart.earloft.core.datasource.local.LocalDataSource
+import de.kleinabersmart.earloft.core.datasource.plex.PlexDataSourceFactory
 import de.kleinabersmart.earloft.core.datasource.subsonic.SubsonicDataSourceFactory
+import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
+import de.kleinabersmart.earloft.core.datasource.webdav.WebDavDataSourceFactory
 import de.kleinabersmart.earloft.core.download.BookStorage
 import de.kleinabersmart.earloft.core.download.DownloadScheduler
 import de.kleinabersmart.earloft.core.download.DownloadStorage
 import de.kleinabersmart.earloft.core.download.EpisodeStorage
+import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
+import de.kleinabersmart.earloft.core.model.SpokenMode
+import de.kleinabersmart.earloft.core.model.WearSelectionKind
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsAuthApi
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
@@ -44,6 +49,8 @@ import de.kleinabersmart.earloft.core.network.plex.PlexClientInfo
 import de.kleinabersmart.earloft.core.network.plex.PlexServerRegistry
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicApi
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServerRegistry
+import de.kleinabersmart.earloft.core.network.webdav.WebDavClient
+import de.kleinabersmart.earloft.core.network.webdav.WebDavServerRegistry
 import de.kleinabersmart.earloft.core.wearsync.WearBookDto
 import de.kleinabersmart.earloft.core.wearsync.WearBookTrackDto
 import de.kleinabersmart.earloft.core.wearsync.WearCodec
@@ -54,9 +61,6 @@ import de.kleinabersmart.earloft.core.wearsync.WearPaths
 import de.kleinabersmart.earloft.core.wearsync.WearPodcastFeedDto
 import de.kleinabersmart.earloft.core.wearsync.WearPodcastManifest
 import de.kleinabersmart.earloft.core.wearsync.WearSelectionDto
-import de.kleinabersmart.earloft.core.model.SpokenMode
-import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
-import de.kleinabersmart.earloft.core.model.WearSelectionKind
 import de.kleinabersmart.earloft.core.wearsync.WearServerDto
 import de.kleinabersmart.earloft.core.wearsync.WearServerSourceDto
 import de.kleinabersmart.earloft.core.wearsync.WearServersDto
@@ -115,6 +119,8 @@ class PhoneLibrarySyncTest {
             jellyfinRegistry = JellyfinServerRegistry(),
             plexFactory = PlexDataSourceFactory(context, PlexApi(OkHttpClient(), PlexClientInfo("Test", "1"))),
             plexRegistry = PlexServerRegistry(),
+            webDavFactory = WebDavDataSourceFactory(context, WebDavClient(client), RemoteTagReader(context, client)),
+            webDavRegistry = WebDavServerRegistry(),
             librarySettings = LibrarySettings(context),
         )
         val absApi = AbsApi(client)

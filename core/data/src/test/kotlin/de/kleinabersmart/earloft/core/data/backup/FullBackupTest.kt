@@ -38,10 +38,12 @@ import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
 import de.kleinabersmart.earloft.core.database.entity.WearSelectionEntity
 import de.kleinabersmart.earloft.core.datasource.jellyfin.JellyfinDataSourceFactory
-import de.kleinabersmart.earloft.core.datasource.plex.PlexDataSourceFactory
 import de.kleinabersmart.earloft.core.datasource.local.AudioPermission
 import de.kleinabersmart.earloft.core.datasource.local.LocalDataSource
+import de.kleinabersmart.earloft.core.datasource.plex.PlexDataSourceFactory
 import de.kleinabersmart.earloft.core.datasource.subsonic.SubsonicDataSourceFactory
+import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
+import de.kleinabersmart.earloft.core.datasource.webdav.WebDavDataSourceFactory
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.model.TrackDownload
@@ -54,6 +56,8 @@ import de.kleinabersmart.earloft.core.network.plex.PlexClientInfo
 import de.kleinabersmart.earloft.core.network.plex.PlexServerRegistry
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicApi
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServerRegistry
+import de.kleinabersmart.earloft.core.network.webdav.WebDavClient
+import de.kleinabersmart.earloft.core.network.webdav.WebDavServerRegistry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -114,6 +118,8 @@ class FullBackupTest {
             jellyfinRegistry = JellyfinServerRegistry(),
             plexFactory = PlexDataSourceFactory(context, PlexApi(OkHttpClient(), PlexClientInfo("Test", "1"))),
             plexRegistry = PlexServerRegistry(),
+            webDavFactory = WebDavDataSourceFactory(context, WebDavClient(OkHttpClient()), RemoteTagReader(context, OkHttpClient())),
+            webDavRegistry = WebDavServerRegistry(),
             librarySettings = LibrarySettings(context),
         )
         private val notice = RestoreNotice(context, { registry }, { error("not needed") })

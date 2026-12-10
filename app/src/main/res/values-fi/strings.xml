@@ -359,6 +359,9 @@
     <string name="add_server_type_jellyfin_summary">Jellyfin-palvelimen musiikkikirjasto</string>
     <string name="add_server_type_emby_summary">Emby-palvelimen musiikkikirjasto</string>
     <string name="add_server_type_plex_summary">Kirjaudu Plex-tililläsi</string>
+    <string name="add_server_type_webdav_summary">Musiikkikansio NAS-laitteella, Nextcloudissa tai muulla tiedostopalvelimella</string>
+    <string name="webdav_url_help">Musiikkisi sisältävän kansion osoite, esim. Nextcloudin tiedostoasetuksista (WebDAV). Jos käytössä on kaksivaiheinen kirjautuminen, käytä sovellussalasanaa.</string>
+    <string name="webdav_http_warning">Salaamaton yhteys: käyttäjänimi ja salasana siirtyvät jokaisen pyynnön mukana luettavassa muodossa – kuka tahansa liikennettä kuunteleva voi käyttää niitä päästäkseen tiedostoihisi. Käytä tätä vain omassa kotiverkossasi.</string>
     <string name="plex_sign_in_intro">Kirjaudu Plex-tililläsi. EarLoft ei koskaan näe salasanaasi.</string>
     <string name="plex_sign_in">Kirjaudu Plexillä</string>
     <string name="plex_sign_in_code">Vahvista tämä koodi juuri avautuneella Plex-sivulla. Tai avaa toisella laitteella plex.tv/link ja anna koodi siellä:</string>

@@ -370,6 +370,11 @@
     <string name="add_server_type_jellyfin_summary">Music library of a Jellyfin server</string>
     <string name="add_server_type_emby_summary">Music library of an Emby server</string>
     <string name="add_server_type_plex_summary">Sign in with your Plex account</string>
+    <string name="add_server_type_webdav" translatable="false">WebDAV</string>
+    <string name="webdav_url_hint" translatable="false">https://cloud.example.com/remote.php/dav/files/me/Music</string>
+    <string name="add_server_type_webdav_summary">Music folder on a NAS, in Nextcloud or on another file server</string>
+    <string name="webdav_url_help">Address of the folder with your music, e.g. from the Nextcloud file settings (WebDAV). With two-factor sign-in, use an app password.</string>
+    <string name="webdav_http_warning">Unencrypted connection: username and password are sent in readable form with every request – anyone listening can use them to access your files. Only use this on your own home network.</string>
     <string name="plex_sign_in_intro">Sign in with your Plex account. EarLoft never sees your password.</string>
     <string name="plex_sign_in">Sign in with Plex</string>
     <string name="plex_sign_in_code">Confirm this code on the Plex page that just opened. Or open plex.tv/link on another device and enter it there:</string>

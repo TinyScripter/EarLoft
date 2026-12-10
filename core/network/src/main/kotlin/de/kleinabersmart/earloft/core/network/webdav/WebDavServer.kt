@@ -1,0 +1,74 @@
+package de.kleinabersmart.earloft.core.network.webdav
+
+import de.kleinabersmart.earloft.core.network.acceptsCredentialsOf
+import de.kleinabersmart.earloft.core.network.bestFor
+import okhttp3.Credentials
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * A folder on a WebDAV server (`datasource_webdav_plex.md` 3.1): [baseUrl] is the folder itself and always ends with `/`. Only HTTP
+ * Basic; the password goes with every request, so it is stored in plain text in the secret store like a Subsonic password.
+ */
+data class WebDavServer(
+    val sourceId: String,
+    val baseUrl: HttpUrl,
+    val username: String,
+    val password: String,
+) {
+    override fun toString() = "WebDavServer($sourceId, $baseUrl, $username)"
+
+    internal val authorization: String get() = Credentials.basic(username, password, Charsets.UTF_8)
+
+    /** Everything below the folder belongs to it; like the other servers also after a redirect from HTTP to HTTPS on the same host. */
+    fun owns(url: HttpUrl): Boolean =
+        url.acceptsCredentialsOf(baseUrl) && url.encodedPath.startsWith(baseUrl.encodedPath)
+
+    /** The address of [relativePath] (a file's `remoteId`, decoded, segments separated by `/`); every segment is encoded on its own. */
+    fun fileUrl(relativePath: String): HttpUrl =
+        // The base ends with an empty segment; OkHttp puts the first added segment in its place.
+        baseUrl.newBuilder().apply { relativePath.split('/').forEach { addPathSegment(it) } }.build()
+
+    companion object {
+        /**
+         * Adds `https://`, strips credentials, query and fragment and ensures the closing `/` of a folder. The path stays as typed
+         * (Nextcloud: `/remote.php/dav/files/<user>/Music/`). `null` for invalid input.
+         */
+        fun normalizeBaseUrl(input: String): HttpUrl? {
+            val trimmed = input.trim()
+            if (trimmed.isEmpty()) return null
+            val withScheme = if ("://" in trimmed) trimmed else "https://$trimmed"
+            val url = withScheme.toHttpUrlOrNull()?.takeIf { it.host.isNotEmpty() } ?: return null
+            if (url.scheme != "http" && url.scheme != "https") return null
+            val builder = url.newBuilder().username("").password("").query(null).fragment(null)
+            if (!url.encodedPath.endsWith("/")) builder.addPathSegment("")
+            return builder.build()
+        }
+    }
+}
+
+/**
+ * Known file shares, so that [WebDavAuthInterceptor] also signs in requests that don't come from [WebDavClient] (Media3 streams,
+ * tag reading, downloads, cover pictures).
+ */
+@Singleton
+class WebDavServerRegistry @Inject constructor() {
+
+    @Volatile
+    private var servers: Map<String, WebDavServer> = emptyMap()
+
+    fun replaceAll(newServers: Collection<WebDavServer>) {
+        servers = newServers.associateBy { it.sourceId }
+    }
+
+    operator fun get(sourceId: String): WebDavServer? = servers[sourceId]
+
+    /** Exactly this scheme and port first ([bestFor]); with nested folders the deepest one wins. */
+    fun forUrl(url: HttpUrl): WebDavServer? =
+        servers.values.filter { it.owns(url) }.bestFor(url, WebDavServer::baseUrl) { it.baseUrl.encodedPath.length }
+
+    /** The folders of all shares, so another server's interceptor leaves them alone (review G35). */
+    fun baseUrls(): List<HttpUrl> = servers.values.map { it.baseUrl }
+}

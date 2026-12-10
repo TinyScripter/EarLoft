@@ -5,6 +5,7 @@ import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.database.entity.DownloadEntity
 import java.io.File
+import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -78,7 +79,23 @@ class DownloadStorage internal constructor(
 
         private val UNSAFE_CHARS = Regex("[^A-Za-z0-9._-]")
 
-        fun safeName(sourceUid: String): String = sourceUid.replace(UNSAFE_CHARS, "_")
+        /** Room for the extension and the suffixes within the file system's 255 bytes. */
+        private const val MAX_PLAIN_NAME = 160
+        private const val READABLE_PREFIX = 80
+        private const val HASH_BYTES = 12
+
+        /**
+         * The file name of [sourceUid]. Server IDs keep their readable name (only the `:` between source and ID is replaced). Paths on
+         * a file share (WebDAV) would lose characters that tell files apart (`Bär.mp3` and `Bör.mp3`) or exceed the file system's
+         * limit: they get the beginning of the name and a hash of the whole ID.
+         */
+        fun safeName(sourceUid: String): String {
+            val plain = sourceUid.replace(UNSAFE_CHARS, "_")
+            if (UNSAFE_CHARS.findAll(sourceUid).count() <= 1 && plain.length <= MAX_PLAIN_NAME) return plain
+            val hash = MessageDigest.getInstance("SHA-256").digest(sourceUid.toByteArray(Charsets.UTF_8))
+                .take(HASH_BYTES).joinToString("") { "%02x".format(it) }
+            return plain.take(READABLE_PREFIX) + "-" + hash
+        }
 
         fun extensionFor(mimeType: String?): String = when (mimeType?.lowercase()) {
             "audio/flac", "audio/x-flac" -> "flac"
