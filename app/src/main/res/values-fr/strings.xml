@@ -1588,6 +1588,27 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synchronisation entre appareils</string>
     <string name="settings_device_sync_summary">Via Google Drive ou un serveur gpodder ou Nextcloud</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_summary">Quelles notifications s’affichent et comment</string>
+    <string name="settings_notifications_section_new">Nouveautés</string>
+    <string name="settings_notifications_section_problems">Problèmes</string>
+    <string name="settings_notifications_section_progress">Tâches en cours</string>
+    <string name="settings_notifications_disabled">Les notifications sont désactivées</string>
+    <string name="settings_notifications_disabled_summary">EarLoft ne peut afficher aucune notification ; les commandes de lecture s’affichent quand même. Appuyez pour autoriser les notifications.</string>
+    <string name="settings_notifications_podcast_hint">Les nouveaux épisodes peuvent aussi être désactivés podcast par podcast, dans les paramètres du podcast.</string>
+    <string name="settings_notifications_hint">Appuyez sur une notification pour la régler dans les paramètres Android : désactivée, silencieuse, avec son ou en pop-up. La notification de lecture en cours s’affiche toujours, Android en a besoin pour la lecture en arrière-plan.</string>
+    <string name="notification_channel_new_music_summary">Quand une synchronisation trouve de nouveaux albums sur vos serveurs</string>
+    <string name="notification_channel_new_episodes_summary">Quand une mise à jour trouve de nouveaux épisodes de vos podcasts</string>
+    <string name="notification_channel_new_books_summary">Quand une synchronisation trouve de nouveaux livres audio</string>
+    <string name="notification_channel_device_sync_summary">Quand la synchronisation entre appareils vous demande de vous reconnecter</string>
+    <string name="notification_channel_downloads_summary">Pendant le téléchargement de musique, d’épisodes ou de livres audio</string>
+    <string name="notification_channel_library_scan_summary">Pendant la lecture de nombreux nouveaux fichiers d’un partage de fichiers</string>
+    <string name="notification_channel_watch_transfer_summary">Pendant que le téléphone envoie des fichiers à la montre</string>
+    <string name="notification_level_off">Désactivée</string>
+    <string name="notification_level_minimized">Silencieuse, réduite</string>
+    <string name="notification_level_silent">Silencieuse</string>
+    <string name="notification_level_sound">Avec son</string>
+    <string name="notification_level_pop_up">Son et pop-up</string>
     <string name="device_sync_intro">Garde vos abonnements et votre progression d’écoute identiques sur vos appareils. Rien ne quitte cet appareil tant que vous n’activez rien ci-dessous. Les mots de passe de vos serveurs de musique et de livres audio n’arrivent jamais dans Google Drive ni sur un serveur gpodder.</string>
     <string name="device_sync_connect">Connecter un serveur</string>
     <string name="device_sync_connect_summary">gpodder.net, votre propre serveur gpodder ou Nextcloud</string>

@@ -165,12 +165,13 @@ fun transferMessageText(resources: Resources, message: TransferMessage): String 
     TransferMessage.DatabaseImportFailed -> resources.getString(R.string.settings_db_import_failed)
 }
 
-/** What applies to all areas: downloads, appearance, sync, backup, areas, setup. */
+/** What applies to all areas: downloads, appearance, notifications, sync, backup, areas, setup. */
 @Composable
 fun GeneralSettingsScreen(
     onBack: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenDeviceSync: () -> Unit,
+    onOpenNotifications: () -> Unit,
     onOpenSetup: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -253,6 +254,17 @@ fun GeneralSettingsScreen(
                     icon = DesignR.drawable.ic_expand_more,
                     checked = state.hideMiniPlayerOnScroll,
                     onCheckedChange = viewModel::setHideMiniPlayerOnScroll,
+                )
+            }
+        }
+
+        group("notifications", R.string.settings_notifications) {
+            row("notifications-open") {
+                ClickRow(
+                    title = stringResource(R.string.settings_notifications),
+                    value = stringResource(R.string.settings_notifications_summary),
+                    icon = DesignR.drawable.ic_notifications,
+                    onClick = onOpenNotifications,
                 )
             }
         }

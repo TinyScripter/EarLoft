@@ -1662,6 +1662,27 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synchronizacja między urządzeniami</string>
     <string name="settings_device_sync_summary">Przez Dysk Google lub serwer gpodder albo Nextcloud</string>
+    <string name="settings_notifications">Powiadomienia</string>
+    <string name="settings_notifications_summary">Jakie powiadomienia się pojawiają i jak</string>
+    <string name="settings_notifications_section_new">Nowe treści</string>
+    <string name="settings_notifications_section_problems">Problemy</string>
+    <string name="settings_notifications_section_progress">Trwające zadania</string>
+    <string name="settings_notifications_disabled">Powiadomienia są wyłączone</string>
+    <string name="settings_notifications_disabled_summary">EarLoft nie może pokazywać powiadomień; sterowanie odtwarzaniem i tak się pojawia. Dotknij, aby zezwolić na powiadomienia.</string>
+    <string name="settings_notifications_podcast_hint">Nowe odcinki można też wyłączyć dla pojedynczych podcastów, w ustawieniach podcastu.</string>
+    <string name="settings_notifications_hint">Dotknij powiadomienia, aby ustawić je w ustawieniach Androida: wyłączone, ciche, z dźwiękiem lub jako wyskakujące. Powiadomienie o tym, co jest odtwarzane, pojawia się zawsze – Android potrzebuje go do odtwarzania w tle.</string>
+    <string name="notification_channel_new_music_summary">Gdy synchronizacja znajdzie nowe albumy na Twoich serwerach</string>
+    <string name="notification_channel_new_episodes_summary">Gdy aktualizacja znajdzie nowe odcinki Twoich podcastów</string>
+    <string name="notification_channel_new_books_summary">Gdy synchronizacja znajdzie nowe audiobooki</string>
+    <string name="notification_channel_device_sync_summary">Gdy synchronizacja między urządzeniami wymaga ponownego zalogowania</string>
+    <string name="notification_channel_downloads_summary">Podczas pobierania muzyki, odcinków lub audiobooków</string>
+    <string name="notification_channel_library_scan_summary">Podczas wczytywania wielu nowych plików z udziału sieciowego</string>
+    <string name="notification_channel_watch_transfer_summary">Gdy telefon wysyła pliki na zegarek</string>
+    <string name="notification_level_off">Wyłączone</string>
+    <string name="notification_level_minimized">Ciche, zminimalizowane</string>
+    <string name="notification_level_silent">Ciche</string>
+    <string name="notification_level_sound">Z dźwiękiem</string>
+    <string name="notification_level_pop_up">Dźwięk i wyskakujące</string>
     <string name="device_sync_intro">Utrzymuje Twoje subskrypcje i postęp słuchania tak samo na Twoich urządzeniach. Nic nie opuszcza tego urządzenia, dopóki czegoś poniżej nie włączysz. Hasła do Twoich serwerów muzyki i audiobooków nigdy nie trafiają na Dysk Google ani na serwer gpodder.</string>
     <string name="device_sync_connect">Połącz serwer</string>
     <string name="device_sync_connect_summary">gpodder.net, własny serwer gpodder lub Nextcloud</string>

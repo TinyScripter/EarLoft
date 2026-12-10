@@ -139,6 +139,8 @@ import de.kleinabersmart.earloft.navigation.SettingsRoute
 import de.kleinabersmart.earloft.navigation.SetupRoute
 import de.kleinabersmart.earloft.navigation.WatchSettingsRoute
 import de.kleinabersmart.earloft.navigation.DeviceSyncRoute
+import de.kleinabersmart.earloft.navigation.NotificationSettingsRoute
+import de.kleinabersmart.earloft.ui.settings.NotificationSettingsScreen
 import de.kleinabersmart.earloft.navigation.GpodderConnectRoute
 import de.kleinabersmart.earloft.ui.settings.DeviceSyncScreen
 import de.kleinabersmart.earloft.ui.settings.GpodderConnectScreen
@@ -633,8 +635,12 @@ fun EarLoftApp(
                 onBack = { navigator.goBack(route) },
                 onOpenDownloads = { navigator.navigate(DownloadsRoute) },
                 onOpenDeviceSync = { navigator.navigate(DeviceSyncRoute) },
+                onOpenNotifications = { navigator.navigate(NotificationSettingsRoute) },
                 onOpenSetup = navigator::showSetup,
             )
+        }
+        entry<NotificationSettingsRoute>(metadata = detailPane()) { route ->
+            NotificationSettingsScreen(onBack = { navigator.goBack(route) })
         }
         entry<DeviceSyncRoute>(metadata = detailPane()) { route ->
             DeviceSyncScreen(

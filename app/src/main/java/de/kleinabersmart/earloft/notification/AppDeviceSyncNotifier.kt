@@ -30,11 +30,7 @@ class AppDeviceSyncNotifier @Inject constructor(
     override fun loginNeeded(channelId: String) {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
-        manager.createNotificationChannel(
-            NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
-                .setName(context.getString(R.string.settings_device_sync))
-                .build(),
-        )
+        createChannel(context)
         val drive = channelId == DriveChannel.ID
         val open = Intent(context, MainActivity::class.java)
             .putExtra(EXTRA_OPEN_DEVICE_SYNC, true)
@@ -65,7 +61,16 @@ class AppDeviceSyncNotifier @Inject constructor(
     companion object {
         /** Opens Settings → General → Sync between devices. */
         const val EXTRA_OPEN_DEVICE_SYNC = "de.kleinabersmart.earloft.OPEN_DEVICE_SYNC"
-        private const val CHANNEL_ID = "device_sync"
+        const val CHANNEL_ID = "device_sync"
         private const val NOTIFICATION_ID_BASE = 0x4453
+
+        /** With sound: unlike the other notices, the sync stays paused until the user acts. */
+        fun createChannel(context: Context) {
+            NotificationManagerCompat.from(context).createNotificationChannel(
+                NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                    .setName(context.getString(R.string.settings_device_sync))
+                    .build(),
+            )
+        }
     }
 }

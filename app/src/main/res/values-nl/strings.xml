@@ -1514,6 +1514,27 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synchronisatie tussen apparaten</string>
     <string name="settings_device_sync_summary">Via Google Drive of een gpodder- of Nextcloud-server</string>
+    <string name="settings_notifications">Meldingen</string>
+    <string name="settings_notifications_summary">Welke meldingen verschijnen en hoe</string>
+    <string name="settings_notifications_section_new">Nieuwe inhoud</string>
+    <string name="settings_notifications_section_problems">Problemen</string>
+    <string name="settings_notifications_section_progress">Lopende taken</string>
+    <string name="settings_notifications_disabled">Meldingen staan uit</string>
+    <string name="settings_notifications_disabled_summary">EarLoft kan geen meldingen tonen; de bediening van het afspelen verschijnt wel. Tik om meldingen toe te staan.</string>
+    <string name="settings_notifications_podcast_hint">Nieuwe afleveringen kun je ook per podcast uitzetten, in de instellingen van de podcast.</string>
+    <string name="settings_notifications_hint">Tik op een melding om die in de Android-instellingen in te stellen: uit, stil, met geluid of als pop-up. De melding voor wat er wordt afgespeeld, verschijnt altijd; Android heeft die nodig om op de achtergrond af te spelen.</string>
+    <string name="notification_channel_new_music_summary">Wanneer een synchronisatie nieuwe albums op je servers vindt</string>
+    <string name="notification_channel_new_episodes_summary">Wanneer een update nieuwe afleveringen van je podcasts vindt</string>
+    <string name="notification_channel_new_books_summary">Wanneer een synchronisatie nieuwe luisterboeken vindt</string>
+    <string name="notification_channel_device_sync_summary">Wanneer de synchronisatie tussen apparaten wil dat je opnieuw inlogt</string>
+    <string name="notification_channel_downloads_summary">Terwijl muziek, afleveringen of luisterboeken worden gedownload</string>
+    <string name="notification_channel_library_scan_summary">Terwijl veel nieuwe bestanden van een bestandsshare worden gelezen</string>
+    <string name="notification_channel_watch_transfer_summary">Terwijl de telefoon bestanden naar het horloge stuurt</string>
+    <string name="notification_level_off">Uit</string>
+    <string name="notification_level_minimized">Stil, geminimaliseerd</string>
+    <string name="notification_level_silent">Stil</string>
+    <string name="notification_level_sound">Met geluid</string>
+    <string name="notification_level_pop_up">Geluid en pop-up</string>
     <string name="device_sync_intro">Houdt je abonnementen en luistervoortgang gelijk op je apparaten. Er verlaat niets dit apparaat totdat je hieronder iets inschakelt. De wachtwoorden van je muziek- en luisterboekenservers komen nooit in Google Drive of op een gpodder-server terecht.</string>
     <string name="device_sync_connect">Server verbinden</string>
     <string name="device_sync_connect_summary">gpodder.net, je eigen gpodder-server of Nextcloud</string>

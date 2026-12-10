@@ -1514,6 +1514,27 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synkronointi laitteiden välillä</string>
     <string name="settings_device_sync_summary">Google Driven tai gpodder- tai Nextcloud-palvelimen kautta</string>
+    <string name="settings_notifications">Ilmoitukset</string>
+    <string name="settings_notifications_summary">Mitkä ilmoitukset näkyvät ja miten</string>
+    <string name="settings_notifications_section_new">Uusi sisältö</string>
+    <string name="settings_notifications_section_problems">Ongelmat</string>
+    <string name="settings_notifications_section_progress">Käynnissä olevat tehtävät</string>
+    <string name="settings_notifications_disabled">Ilmoitukset ovat pois päältä</string>
+    <string name="settings_notifications_disabled_summary">EarLoft ei voi näyttää ilmoituksia; toiston säätimet näkyvät silti. Napauta salliaksesi ilmoitukset.</string>
+    <string name="settings_notifications_podcast_hint">Uudet jaksot voi poistaa käytöstä myös yksittäisiltä podcasteilta podcastin asetuksissa.</string>
+    <string name="settings_notifications_hint">Napauta ilmoitusta määrittääksesi sen Androidin asetuksissa: pois, äänetön, äänellä tai ponnahdusilmoituksena. Toistettavan sisällön ilmoitus näkyy aina, sillä Android tarvitsee sen taustatoistoon.</string>
+    <string name="notification_channel_new_music_summary">Kun synkronointi löytää uusia albumeja palvelimiltasi</string>
+    <string name="notification_channel_new_episodes_summary">Kun päivitys löytää podcasteistasi uusia jaksoja</string>
+    <string name="notification_channel_new_books_summary">Kun synkronointi löytää uusia äänikirjoja</string>
+    <string name="notification_channel_device_sync_summary">Kun laitteiden välinen synkronointi vaatii uuden kirjautumisen</string>
+    <string name="notification_channel_downloads_summary">Kun musiikkia, jaksoja tai äänikirjoja ladataan</string>
+    <string name="notification_channel_library_scan_summary">Kun tiedostojaon monia uusia tiedostoja luetaan</string>
+    <string name="notification_channel_watch_transfer_summary">Kun puhelin lähettää tiedostoja kelloon</string>
+    <string name="notification_level_off">Pois</string>
+    <string name="notification_level_minimized">Äänetön, pienennetty</string>
+    <string name="notification_level_silent">Äänetön</string>
+    <string name="notification_level_sound">Äänellä</string>
+    <string name="notification_level_pop_up">Ääni ja ponnahdus</string>
     <string name="device_sync_intro">Pitää tilauksesi ja kuuntelun edistymisen samoina laitteillasi. Mitään ei lähde tältä laitteelta ennen kuin otat jotain käyttöön alta. Musiikki- ja äänikirjapalvelimiesi salasanat eivät koskaan päädy Google Driveen tai gpodder-palvelimelle.</string>
     <string name="device_sync_connect">Yhdistä palvelin</string>
     <string name="device_sync_connect_summary">gpodder.net, oma gpodder-palvelin tai Nextcloud</string>

@@ -108,11 +108,7 @@ class WatchTransferWorker(context: Context, params: WorkerParameters) : Coroutin
     }
 
     private fun buildNotification(): Notification {
-        NotificationManagerCompat.from(applicationContext).createNotificationChannel(
-            NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
-                .setName(applicationContext.getString(R.string.watch_transfer_channel))
-                .build(),
-        )
+        createChannel(applicationContext)
         return NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setSmallIcon(DownloadR.drawable.ic_stat_download)
             .setContentTitle(applicationContext.getString(R.string.watch_transfer_notification))
@@ -130,9 +126,21 @@ class WatchTransferWorker(context: Context, params: WorkerParameters) : Coroutin
     companion object {
         private const val TAG = "WatchTransferWorker"
         private const val WORK_NAME = "watch-file-transfer"
-        private const val CHANNEL_ID = "watch_transfer"
+        const val CHANNEL_ID = "watch_transfer"
         private const val NOTIFICATION_ID = 2101
         private const val GRACE_MS = 15_000L
+
+        /** Only used below Android 12 ([getForegroundInfo]); the notification settings list it only there. */
+        val isUsed: Boolean get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+
+        /** Before the notification, and for the notification settings. */
+        fun createChannel(context: Context) {
+            NotificationManagerCompat.from(context).createNotificationChannel(
+                NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
+                    .setName(context.getString(R.string.watch_transfer_channel))
+                    .build(),
+            )
+        }
 
         /** Upper limit in case a transfer hangs; the watch itself aborts after 30 s without data. */
         private const val MAX_RUN_MS = 60 * 60_000L

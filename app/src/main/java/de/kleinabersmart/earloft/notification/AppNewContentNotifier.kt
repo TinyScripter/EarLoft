@@ -30,7 +30,9 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Announces new music, episodes and books as a silent notification, one per area (each with its own channel). A tap
+ * Announces new music, episodes and books as a notification, one per area (each with its own channel). The channels start out
+ * silent; whether one makes a sound or pops up the user decides in the Android settings of the channel (Settings → General →
+ * Notifications links there), so the notification itself doesn't silence anything. A tap
  * opens Home in that area or, for exactly one album, podcast or book, its page ([NewContentTarget]); then the cover
  * is shown in the notification too. While the notification of an area is still there (neither tapped nor swiped away), the
  * next one takes over what it said ([withUnread], review5 P19).
@@ -61,7 +63,7 @@ class AppNewContentNotifier @Inject constructor(
         if (content.isEmpty) return
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
-        createChannels(manager)
+        createChannels(context)
         val shown = content.withUnread(unread(manager, content.mode))
         val message = when (shown) {
             is NewContent.Music -> music(shown)
@@ -92,7 +94,6 @@ class AppNewContentNotifier @Inject constructor(
             .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
             .setContentIntent(pending)
             .setAutoCancel(true)
-            .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
             .apply { message.actions.forEach(::addAction) }
             .addExtras(Bundle().apply { putString(EXTRA_CONTENT, NewContentJson.encode(shown)) })
@@ -264,31 +265,34 @@ class AppNewContentNotifier @Inject constructor(
         null
     }
 
-    private fun createChannels(manager: NotificationManagerCompat) {
-        // Until 2026-11 there was a shared channel for episodes and books.
-        manager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
-        manager.createNotificationChannelsCompat(
-            SpokenMode.entries.map { mode ->
-                NotificationChannelCompat.Builder(channelId(mode), NotificationManagerCompat.IMPORTANCE_LOW)
-                    .setName(context.getString(channelName(mode)))
-                    .build()
-            },
-        )
-    }
-
-    private fun channelId(mode: SpokenMode): String = when (mode) {
-        SpokenMode.MUSIC -> "new_music"
-        SpokenMode.PODCASTS -> "new_episodes"
-        SpokenMode.BOOKS -> "new_books"
-    }
-
-    private fun channelName(mode: SpokenMode): Int = when (mode) {
-        SpokenMode.MUSIC -> R.string.new_content_music_title
-        SpokenMode.PODCASTS -> R.string.new_content_episodes_title
-        SpokenMode.BOOKS -> R.string.new_content_books_title
-    }
-
     companion object {
+        /** The three channels, silent at first (concept 7.1); before the first notification and for the notification settings. */
+        fun createChannels(context: Context) {
+            val manager = NotificationManagerCompat.from(context)
+            // Until 2026-11 there was a shared channel for episodes and books.
+            manager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
+            manager.createNotificationChannelsCompat(
+                SpokenMode.entries.map { mode ->
+                    NotificationChannelCompat.Builder(channelId(mode), NotificationManagerCompat.IMPORTANCE_LOW)
+                        .setName(context.getString(channelName(mode)))
+                        .build()
+                },
+            )
+        }
+
+        fun channelId(mode: SpokenMode): String = when (mode) {
+            SpokenMode.MUSIC -> "new_music"
+            SpokenMode.PODCASTS -> "new_episodes"
+            SpokenMode.BOOKS -> "new_books"
+        }
+
+        /** Also the title of the notification about several albums, podcasts or books. */
+        fun channelName(mode: SpokenMode): Int = when (mode) {
+            SpokenMode.MUSIC -> R.string.new_content_music_title
+            SpokenMode.PODCASTS -> R.string.new_content_episodes_title
+            SpokenMode.BOOKS -> R.string.new_content_books_title
+        }
+
         /** "Play" from the new-episode notification; the `bookId` is in [NewEpisodeActionReceiver.EXTRA_BOOK_ID]. */
         const val ACTION_PLAY_EPISODE = "de.kleinabersmart.earloft.NEW_EPISODE_PLAY"
 

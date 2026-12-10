@@ -230,6 +230,10 @@ data object WatchSettingsRoute : NavKey
 @Serializable
 data object DeviceSyncRoute : NavKey
 
+/** Settings → General → Notifications. */
+@Serializable
+data object NotificationSettingsRoute : NavKey
+
 /** Connecting a gpodder or Nextcloud account; [reconnect]: entering a new password for the connected one. */
 @Serializable
 data class GpodderConnectRoute(val reconnect: Boolean = false) : NavKey

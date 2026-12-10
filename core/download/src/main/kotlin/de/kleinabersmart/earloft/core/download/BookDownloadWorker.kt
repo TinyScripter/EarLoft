@@ -5,9 +5,7 @@ import android.content.Context
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.util.Log
-import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
@@ -164,18 +162,13 @@ class BookDownloadWorker internal constructor(
         }
 
     private fun buildNotification(pending: Int, progress: Int?): Notification {
-        val manager = NotificationManagerCompat.from(applicationContext)
-        manager.createNotificationChannel(
-            NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
-                .setName(applicationContext.getString(R.string.download_channel_name))
-                .build(),
-        )
+        DownloadChannel.create(applicationContext)
         val text = if (pending > 0) {
             applicationContext.resources.getQuantityString(R.plurals.download_notification_pending, pending, pending)
         } else {
             null
         }
-        return NotificationCompat.Builder(applicationContext, CHANNEL_ID)
+        return NotificationCompat.Builder(applicationContext, DownloadChannel.ID)
             .setSmallIcon(R.drawable.ic_stat_download)
             .setContentTitle(applicationContext.getString(R.string.book_download_notification_title))
             .setContentText(text)
@@ -203,8 +196,6 @@ class BookDownloadWorker internal constructor(
 
         private const val TAG = "BookDownloadWorker"
 
-        /** The same channel as for the music downloads. */
-        private const val CHANNEL_ID = "downloads"
         private const val NOTIFICATION_ID = 2003
         private const val MAX_ATTEMPTS = 5
     }

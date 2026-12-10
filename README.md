@@ -280,12 +280,16 @@ it in your Google account at any time.
 
 **Notifications** (`POST_NOTIFICATIONS`, Android 13 and newer)
 
-- *Asked:* in the setup at the first start, when you tap **Allow notifications**.
-- *If you don't allow it:* no notifications about new music, episodes and audiobooks, and no progress notifications for
-  downloads and transfers to the watch (the downloads and transfers still run). The playback controls in the
-  notification shade and on the lock screen keep working, because Android exempts media playback from this
-  permission. If only some notifications bother you, switch off single channels instead (*New music*, *New episodes*,
-  *New audiobooks*, *Downloads*, *Transfers to the watch*).
+- *Asked:* in the setup at the first start, when you tap **Allow notifications**, and in **Settings → General →
+  Notifications** while they are off.
+- *If you don't allow it:* no notifications about new music, episodes and audiobooks, no notice when the sync between
+  devices needs you to sign in again, and no progress notifications for downloads, music scans and transfers to the
+  watch (all of these still run). The playback controls in the notification shade and on the lock screen keep
+  working, because Android exempts media playback from this permission. If only some notifications bother you, set
+  single ones in **Settings → General → Notifications** instead: it lists *New music*, *New episodes*, *New
+  audiobooks*, *Sync between devices*, *Downloads*, *Music scan* and (below Android 12) *Transfers to the watch* with
+  their current setting, and a tap opens each in the Android settings, where you turn it off or choose silent, with
+  sound or as a pop-up. The notices about new content start out silent.
 
 **Devices on your local network** (`ACCESS_LOCAL_NETWORK`, Android 17 and newer)
 

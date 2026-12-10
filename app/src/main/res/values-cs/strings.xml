@@ -1662,6 +1662,27 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synchronizace mezi zařízeními</string>
     <string name="settings_device_sync_summary">Přes Disk Google nebo server gpodder či Nextcloud</string>
+    <string name="settings_notifications">Oznámení</string>
+    <string name="settings_notifications_summary">Která oznámení se zobrazují a jak</string>
+    <string name="settings_notifications_section_new">Nový obsah</string>
+    <string name="settings_notifications_section_problems">Problémy</string>
+    <string name="settings_notifications_section_progress">Probíhající úlohy</string>
+    <string name="settings_notifications_disabled">Oznámení jsou vypnutá</string>
+    <string name="settings_notifications_disabled_summary">EarLoft nemůže zobrazovat oznámení; ovládání přehrávání se zobrazí i tak. Klepnutím oznámení povolíte.</string>
+    <string name="settings_notifications_podcast_hint">Nové epizody lze vypnout i pro jednotlivé podcasty, v nastavení podcastu.</string>
+    <string name="settings_notifications_hint">Klepnutím na oznámení ho nastavíte v nastavení Androidu: vypnuto, tiché, se zvukem nebo vyskakovací. Oznámení o právě přehrávané položce se zobrazuje vždy, Android ho potřebuje pro přehrávání na pozadí.</string>
+    <string name="notification_channel_new_music_summary">Když synchronizace najde na vašich serverech nová alba</string>
+    <string name="notification_channel_new_episodes_summary">Když aktualizace najde nové epizody vašich podcastů</string>
+    <string name="notification_channel_new_books_summary">Když synchronizace najde nové audioknihy</string>
+    <string name="notification_channel_device_sync_summary">Když synchronizace mezi zařízeními vyžaduje nové přihlášení</string>
+    <string name="notification_channel_downloads_summary">Během stahování hudby, epizod nebo audioknih</string>
+    <string name="notification_channel_library_scan_summary">Během načítání mnoha nových souborů ze sdílené složky</string>
+    <string name="notification_channel_watch_transfer_summary">Když telefon posílá soubory do hodinek</string>
+    <string name="notification_level_off">Vypnuto</string>
+    <string name="notification_level_minimized">Tiché, minimalizované</string>
+    <string name="notification_level_silent">Tiché</string>
+    <string name="notification_level_sound">Se zvukem</string>
+    <string name="notification_level_pop_up">Zvuk a vyskakovací</string>
     <string name="device_sync_intro">Udržuje vaše odběry a postup poslechu stejné na vašich zařízeních. Nic toto zařízení neopustí, dokud níže něco nezapnete. Hesla vašich serverů s hudbou a audioknihami se nikdy nedostanou na Disk Google ani na server gpodder.</string>
     <string name="device_sync_connect">Připojit server</string>
     <string name="device_sync_connect_summary">gpodder.net, vlastní server gpodder nebo Nextcloud</string>

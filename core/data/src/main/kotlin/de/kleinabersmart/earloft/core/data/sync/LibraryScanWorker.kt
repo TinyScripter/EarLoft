@@ -122,11 +122,7 @@ class LibraryScanWorker(
 
     private fun buildNotification(progress: LongScanState.Running): Notification {
         val context = applicationContext
-        NotificationManagerCompat.from(context).createNotificationChannel(
-            NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
-                .setName(context.getString(R.string.library_scan_channel_name))
-                .build(),
-        )
+        createChannel(context)
         val total = progress.total
         val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
             PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -158,7 +154,8 @@ class LibraryScanWorker(
         internal const val TAG = "library-scan"
         private const val SOURCE_TAG_PREFIX = "library-scan:"
         private const val KEY_SOURCE_ID = "source_id"
-        private const val CHANNEL_ID = "library_scan"
+        /** The scan's notification channel; the notification settings link to its page in the Android settings. */
+        const val CHANNEL_ID = "library_scan"
         private const val NOTIFICATION_ID_BASE = 0x5300
         private const val NOTIFICATION_IDS = 0x100
         private const val MAX_ATTEMPTS = 5
@@ -173,6 +170,15 @@ class LibraryScanWorker(
         fun progressText(context: Context, progress: LongScanState.Running): String {
             val total = progress.total ?: return context.getString(R.string.library_scan_listing)
             return context.resources.getQuantityString(R.plurals.library_scan_progress, total, progress.read, total)
+        }
+
+        /** Before the first notification, and for the notification settings. */
+        fun createChannel(context: Context) {
+            NotificationManagerCompat.from(context).createNotificationChannel(
+                NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
+                    .setName(context.getString(R.string.library_scan_channel_name))
+                    .build(),
+            )
         }
 
         /** One notification per source: two shares may be read at the same time. */

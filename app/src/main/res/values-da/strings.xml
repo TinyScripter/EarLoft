@@ -1514,6 +1514,27 @@
     <!-- Device sync (sync_konzept.md) -->
     <string name="settings_device_sync">Synkronisering mellem enheder</string>
     <string name="settings_device_sync_summary">Via Google Drev eller en gpodder- eller Nextcloud-server</string>
+    <string name="settings_notifications">Notifikationer</string>
+    <string name="settings_notifications_summary">Hvilke notifikationer der vises og hvordan</string>
+    <string name="settings_notifications_section_new">Nyt indhold</string>
+    <string name="settings_notifications_section_problems">Problemer</string>
+    <string name="settings_notifications_section_progress">Igangværende opgaver</string>
+    <string name="settings_notifications_disabled">Notifikationer er slået fra</string>
+    <string name="settings_notifications_disabled_summary">EarLoft kan ikke vise notifikationer; afspilningsknapperne vises alligevel. Tryk for at tillade notifikationer.</string>
+    <string name="settings_notifications_podcast_hint">Nye afsnit kan også slås fra for enkelte podcasts, i podcastens indstillinger.</string>
+    <string name="settings_notifications_hint">Tryk på en notifikation for at indstille den i Android-indstillingerne: fra, lydløs, med lyd eller som pop op. Notifikationen for det, der afspilles, vises altid; Android skal bruge den til afspilning i baggrunden.</string>
+    <string name="notification_channel_new_music_summary">Når en synkronisering finder nye album på dine servere</string>
+    <string name="notification_channel_new_episodes_summary">Når en opdatering finder nye afsnit af dine podcasts</string>
+    <string name="notification_channel_new_books_summary">Når en synkronisering finder nye lydbøger</string>
+    <string name="notification_channel_device_sync_summary">Når synkroniseringen mellem enheder kræver, at du logger ind igen</string>
+    <string name="notification_channel_downloads_summary">Mens musik, afsnit eller lydbøger downloades</string>
+    <string name="notification_channel_library_scan_summary">Mens mange nye filer fra en fildeling indlæses</string>
+    <string name="notification_channel_watch_transfer_summary">Mens telefonen sender filer til uret</string>
+    <string name="notification_level_off">Fra</string>
+    <string name="notification_level_minimized">Lydløs, minimeret</string>
+    <string name="notification_level_silent">Lydløs</string>
+    <string name="notification_level_sound">Med lyd</string>
+    <string name="notification_level_pop_up">Lyd og pop op</string>
     <string name="device_sync_intro">Holder dine abonnementer og dit lyttefremskridt ens på dine enheder. Intet forlader denne enhed, før du slår noget til nedenfor. Adgangskoderne til dine musik- og lydbogsservere havner aldrig på Google Drev eller en gpodder-server.</string>
     <string name="device_sync_connect">Forbind server</string>
     <string name="device_sync_connect_summary">gpodder.net, din egen gpodder-server eller Nextcloud</string>
