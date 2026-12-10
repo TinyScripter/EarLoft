@@ -63,4 +63,16 @@ class SweepGuardTest {
         assertEquals(false to 1_000L, SweepGuard.decide(10, 0, pendingSince = 1_000, nowMs = 1_000 + CONFIRM_AFTER_MS - 1))
         assertEquals(true to null, SweepGuard.decide(10, 0, pendingSince = 1_000, nowMs = 1_000 + CONFIRM_AFTER_MS))
     }
+
+    @Test
+    fun `after the user changed a share's folder, the first scan that sees something removes the rest right away`() {
+        assertEquals(true to null, SweepGuard.decide(230, 22, pendingSince = null, nowMs = 1_000, expected = true))
+        // Also in the background (the scan worker) and with a drop that was waiting.
+        assertEquals(
+            true to null,
+            SweepGuard.decide(230, 22, pendingSince = 500, nowMs = 1_000, lastSeenMs = 500, maxGapMs = SweepGuard.SERVER_MAX_GAP_MS, background = true, expected = true),
+        )
+        // A new folder that lists nothing still waits for the second opinion.
+        assertEquals(false to 1_000L, SweepGuard.decide(230, 0, pendingSince = null, nowMs = 1_000, expected = true))
+    }
 }

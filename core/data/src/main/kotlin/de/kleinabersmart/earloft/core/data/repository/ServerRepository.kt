@@ -10,6 +10,7 @@ import de.kleinabersmart.earloft.core.data.source.PlexSecret
 import de.kleinabersmart.earloft.core.data.sync.LibraryChangeListener
 import de.kleinabersmart.earloft.core.data.sync.LibraryRefresher
 import de.kleinabersmart.earloft.core.data.sync.LongScans
+import de.kleinabersmart.earloft.core.data.sync.SweepGuard
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.LibraryDao
 import de.kleinabersmart.earloft.core.database.dao.PlaylistDao
@@ -95,6 +96,7 @@ class ServerRepository @Inject constructor(
     private val webDavClient: WebDavClient,
     private val refresher: LibraryRefresher,
     private val longScans: LongScans,
+    private val sweepGuard: SweepGuard,
     private val changeListeners: Set<@JvmSuppressWildcards LibraryChangeListener>,
     @ApplicationScope private val applicationScope: CoroutineScope,
 ) {
@@ -317,6 +319,9 @@ class ServerRepository @Inject constructor(
         // the sync below would be skipped as long as it runs. Stopped, the sync hands the new folder to a new scan.
         val sameShare = baseUrl.toString() == existing.baseUrl && username == existing.username && newPassword == null
         if (!sameShare) longScans.cancel(sourceId)
+        // Another folder: the songs of the old one are not "gone for now" but no longer part of the share. Without this the sweep
+        // would wait for a second scan half an hour later, and meanwhile the old songs would point to paths below the new address.
+        if (baseUrl.toString() != existing.baseUrl) sweepGuard.expectChange(SweepGuard.serverArea(sourceId))
         refresher.refreshSource(sourceId)
         return result
     }

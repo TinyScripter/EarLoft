@@ -152,6 +152,9 @@ class ServerFormViewModel @AssistedInject constructor(
     private var plexAccountToken: String? = null
     private var plexJob: Job? = null
 
+    /** The connection test with saving that "Connect" started; going back to the type list must stop it. */
+    private var submitJob: Job? = null
+
     /** What was typed before the process ended; applied over the empty or loaded fields. */
     private val restored: SavedFields? = SavedFields.from(savedStateHandle)
 
@@ -194,6 +197,9 @@ class ServerFormViewModel @AssistedInject constructor(
     /** Back from a type's form to the list of types: what was typed there is dropped (the form asked first if anything was). */
     fun backToTypeChoice() {
         plexJob?.cancel()
+        // Discarded while the test runs: the server must not be added after all, nor its result show up on the type list. Before the
+        // type list was part of the form, leaving cleared the ViewModel and with it the test.
+        submitJob?.cancel()
         plexAccountToken = null
         _state.value = ServerFormUiState().withInitialFields()
     }
@@ -312,7 +318,7 @@ class ServerFormViewModel @AssistedInject constructor(
         val current = _state.value
         if (!current.canSubmit) return
         _state.update { it.copy(isBusy = true, result = null) }
-        viewModelScope.launch {
+        submitJob = viewModelScope.launch {
             val result = action(current)
             // Typed without "http(s)://": never switch to HTTP silently, but offer it if the server answers there.
             if (result is ConnectionResult.Unreachable && !current.signsInViaPlex && "://" !in current.url &&

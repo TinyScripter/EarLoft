@@ -18,6 +18,9 @@ import javax.inject.Singleton
  * night is no confirmation of the first (review6 X47). A drop to nothing is only confirmed by a scan while the app is used, not
  * by one in the background: a share that sleeps at night is still asleep half an hour later, and a server that really lost its
  * whole library is rare (review6 XN12). The background scan may still lift the drop when the list is back.
+ *
+ * A drop the user caused is no reason to wait: after pointing a share to another folder ([expectChange]) the next complete scan
+ * may remove any part of what is known; a drop to nothing still needs the second opinion.
  */
 @Singleton
 class SweepGuard @Inject constructor(
@@ -41,9 +44,11 @@ class SweepGuard @Inject constructor(
     ): Boolean {
         val pendingSince = prefs.getLong(area, 0).takeIf { it > 0 }
         val lastSeen = prefs.getLong(area + LAST_SEEN_SUFFIX, 0).takeIf { it > 0 } ?: pendingSince
-        val (allowed, next) = decide(known, listed, pendingSince, nowMs, lastSeen, maxGapMs, background)
+        val expected = prefs.getBoolean(area + EXPECTED_SUFFIX, false)
+        val (allowed, next) = decide(known, listed, pendingSince, nowMs, lastSeen, maxGapMs, background, expected)
         if (!allowed) Log.w(TAG, "$area: $listed of $known entries seen, removal postponed")
-        if (next != pendingSince || next != null) {
+        if (allowed && expected) Log.i(TAG, "$area: $listed of $known entries seen after a change by the user, removed without waiting")
+        if (next != pendingSince || next != null || (allowed && expected)) {
             prefs.edit {
                 if (next == null) {
                     remove(area)
@@ -52,9 +57,24 @@ class SweepGuard @Inject constructor(
                     putLong(area, next)
                     putLong(area + LAST_SEEN_SUFFIX, nowMs)
                 }
+                // Used up by the scan that swept; one that saw nothing at all leaves it for the next.
+                if (allowed) remove(area + EXPECTED_SUFFIX)
             }
         }
         return allowed
+    }
+
+    /**
+     * The user pointed [area] to other content (another folder of a share): the next complete scan sees fewer entries for a reason
+     * and may remove them right away, unless it sees none at all. A drop waiting for its confirmation is forgotten.
+     */
+    @Synchronized
+    fun expectChange(area: String) {
+        prefs.edit {
+            putBoolean(area + EXPECTED_SUFFIX, true)
+            remove(area)
+            remove(area + LAST_SEEN_SUFFIX)
+        }
     }
 
     /** Is a drop of [area] waiting for its confirmation? Changes nothing. */
@@ -65,6 +85,7 @@ class SweepGuard @Inject constructor(
         private const val TAG = "SweepGuard"
         private const val PREFS = "sweep_guard"
         private const val LAST_SEEN_SUFFIX = ".last_seen"
+        private const val EXPECTED_SUFFIX = ".expected"
 
         /** The index rebuild after an update takes minutes; two scans right after each other confirm nothing. */
         const val CONFIRM_AFTER_MS = 30L * 60 * 1000
@@ -83,7 +104,7 @@ class SweepGuard @Inject constructor(
         /**
          * Whether to sweep, and the start of a pending drop to remember (`null` = none). [lastSeenMs]: the last scan that saw the
          * pending drop; with [maxGapMs] a gap longer than that starts the waiting anew. [background]: a drop to nothing stays
-         * pending, the time of the observation moves on.
+         * pending, the time of the observation moves on. [expected]: the user changed what the area holds ([expectChange]).
          */
         internal fun decide(
             known: Int,
@@ -93,11 +114,13 @@ class SweepGuard @Inject constructor(
             lastSeenMs: Long? = null,
             maxGapMs: Long? = null,
             background: Boolean = false,
+            expected: Boolean = false,
         ): Pair<Boolean, Long?> {
             val drops = known > 0 && (listed == 0 || (known - listed) * 2 > known)
             val stale = pendingSince != null && maxGapMs != null && nowMs - (lastSeenMs ?: pendingSince) > maxGapMs
             return when {
                 !drops -> true to null
+                expected && listed > 0 -> true to null
                 stale -> false to nowMs
                 background && listed == 0 -> false to (pendingSince ?: nowMs)
                 pendingSince != null && nowMs - pendingSince >= CONFIRM_AFTER_MS -> true to null
