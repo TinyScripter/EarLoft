@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.core.network.jellyfin
 
 import de.kleinabersmart.earloft.core.network.HttpStatusException
 import de.kleinabersmart.earloft.core.network.UnexpectedResponseException
+import de.kleinabersmart.earloft.core.network.acceptsCredentialsOf
 import de.kleinabersmart.earloft.core.network.await
 import de.kleinabersmart.earloft.core.network.notStored
 import kotlinx.coroutines.Dispatchers
@@ -43,13 +44,31 @@ class JellyfinApi @Inject constructor(
 ) {
     /** Without login: is there a server of kind [flavor] at [baseUrl]? Jellyfin names itself, Emby gives no name. */
     suspend fun publicInfo(baseUrl: HttpUrl, flavor: JellyfinFlavor = JellyfinFlavor.JELLYFIN): JfPublicSystemInfo {
-        val url = baseUrl.newBuilder().addPathSegments("System/Info/Public").build()
-        val info = decode<JfPublicSystemInfo>(execute(Request.Builder().url(url).build()), "System/Info/Public")
+        val url = baseUrl.newBuilder().addPathSegments(PUBLIC_INFO).build()
+        val info = decode<JfPublicSystemInfo>(execute(Request.Builder().url(url).build()), PUBLIC_INFO)
         val isJellyfin = info.productName?.contains("Jellyfin", ignoreCase = true) == true
         if (info.id == null || isJellyfin != (flavor == JellyfinFlavor.JELLYFIN)) {
             throw NotJellyfinException("Not a ${flavor.productName} server: ${info.productName}")
         }
         return info
+    }
+
+    /**
+     * The address to sign in at: [baseUrl], or its HTTPS address if the server or a proxy redirects HTTP there on the same host
+     * (review G33). The login follows no redirects ([noRedirectClient]) and otherwise failed with "HTTP 301"; stored that way,
+     * streams and covers also go there directly. Any other answer, a redirect elsewhere included, keeps [baseUrl].
+     */
+    suspend fun secureAddressOf(baseUrl: HttpUrl): HttpUrl {
+        if (baseUrl.isHttps) return baseUrl
+        val probe = baseUrl.newBuilder().addPathSegments(PUBLIC_INFO).build()
+        val target = withContext(Dispatchers.IO) {
+            noRedirectClient.newCall(Request.Builder().url(probe).build().notStored()).await().use { response ->
+                response.header("Location")?.takeIf { response.isRedirect }?.let { probe.resolve(it) }
+            }
+        } ?: return baseUrl
+        val path = target.encodedPath
+        if (!target.isHttps || !target.acceptsCredentialsOf(baseUrl) || !path.endsWith("/$PUBLIC_INFO", ignoreCase = true)) return baseUrl
+        return target.newBuilder().encodedPath(path.dropLast(PUBLIC_INFO.length)).query(null).fragment(null).build()
     }
 
     /** Signs in the device [deviceId]; an earlier token of the same device becomes invalid. */
@@ -412,6 +431,8 @@ class JellyfinApi @Inject constructor(
         }
 
     internal companion object {
+        private const val PUBLIC_INFO = "System/Info/Public"
+
         /** `MediaSources` provides size and bitrate; without the field they are missing. */
         const val SONG_FIELDS = "ProviderIds,DateCreated,Genres,MediaSources"
         const val TICKS_PER_MS = 10_000L

@@ -1,8 +1,11 @@
 package de.kleinabersmart.earloft.core.network.jellyfin
 
 import de.kleinabersmart.earloft.core.network.acceptsCredentialsOf
+import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
+import de.kleinabersmart.earloft.core.network.plex.PlexServerRegistry
 import de.kleinabersmart.earloft.core.network.podcast.FeedAuth
 import de.kleinabersmart.earloft.core.network.podcast.FeedAuthRegistry
+import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServerRegistry
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -18,12 +21,15 @@ import javax.inject.Inject
  *
  * A protected feed on the host of a Jellyfin at the host root keeps its own credentials (review2 J40, G35): its fetch
  * (tag [FeedAuth]) and the files in its folder ([FeedAuthRegistry]) get no Jellyfin token, which would replace their Basic auth
- * and go to the feed's application.
+ * and go to the feed's application. Likewise another signed-in server below it, e.g. a Navidrome at `/navidrome/` (review G35).
  */
 class JellyfinAuthInterceptor @Inject constructor(
     private val registry: JellyfinServerRegistry,
     private val clientInfo: JellyfinClientInfo,
     private val feedAuth: FeedAuthRegistry,
+    private val subsonic: SubsonicServerRegistry,
+    private val abs: AbsServerRegistry,
+    private val plex: PlexServerRegistry,
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -32,7 +38,7 @@ class JellyfinAuthInterceptor @Inject constructor(
         val tagged = original.tag(JellyfinServer::class.java)?.takeIf { original.url.acceptsCredentialsOf(it.baseUrl) }
         if (tagged == null && original.tag(FeedAuth::class.java) != null) return chain.proceed(original)
         val server = tagged
-            ?: registry.forUrl(original.url)?.takeUnless { inProtectedFeedFolder(original.url, it) }
+            ?: registry.forUrl(original.url)?.takeUnless { inProtectedFeedFolder(original.url, it) || inOtherServer(original.url, it) }
             ?: return chain.proceed(original)
         val authorized = original.newBuilder().header(AUTHORIZATION, clientInfo.authorization(server.deviceId, server.token)).build()
         return chain.proceed(authorized).newBuilder().request(original).build()
@@ -44,6 +50,17 @@ class JellyfinAuthInterceptor @Inject constructor(
         val folder = feed.scope.pathSegments.dropLast(1)
         val base = server.baseUrl.pathSegments.filter { it.isNotEmpty() }
         return folder.size > base.size && url.pathSegments.take(folder.size) == folder
+    }
+
+    /**
+     * Whether [url] lies below another signed-in server (Navidrome, Audiobookshelf, Plex) whose base path is deeper than that of
+     * [server]: everything below a Jellyfin base belongs to it, except what is visibly someone else's (review G35).
+     */
+    private fun inOtherServer(url: HttpUrl, server: JellyfinServer): Boolean {
+        val depth = server.baseUrl.encodedPath.length
+        return sequenceOf(subsonic.baseUrls(), abs.baseUrls(), plex.baseUrls()).flatten().any { base ->
+            base.encodedPath.length > depth && url.acceptsCredentialsOf(base) && url.encodedPath.startsWith(base.encodedPath)
+        }
     }
 
     internal companion object {

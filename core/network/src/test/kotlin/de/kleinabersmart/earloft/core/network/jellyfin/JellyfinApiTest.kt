@@ -1,8 +1,14 @@
 package de.kleinabersmart.earloft.core.network.jellyfin
 
 import de.kleinabersmart.earloft.core.network.HttpStatusException
+import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServer
+import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
+import de.kleinabersmart.earloft.core.network.plex.PlexServerRegistry
 import de.kleinabersmart.earloft.core.network.podcast.FeedAuth
 import de.kleinabersmart.earloft.core.network.podcast.FeedAuthRegistry
+import de.kleinabersmart.earloft.core.network.subsonic.SubsonicCredentials
+import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServer
+import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServerRegistry
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -23,6 +29,8 @@ class JellyfinApiTest {
     private lateinit var mockServer: MockWebServer
     private lateinit var registry: JellyfinServerRegistry
     private val feedAuth = FeedAuthRegistry()
+    private val subsonic = SubsonicServerRegistry()
+    private val abs = AbsServerRegistry()
     private lateinit var client: OkHttpClient
     private lateinit var api: JellyfinApi
     private lateinit var server: JellyfinServer
@@ -32,7 +40,7 @@ class JellyfinApiTest {
     fun setUp() {
         mockServer = MockWebServer().apply { start() }
         registry = JellyfinServerRegistry()
-        client = OkHttpClient.Builder().addNetworkInterceptor(JellyfinAuthInterceptor(registry, clientInfo, feedAuth)).build()
+        client = OkHttpClient.Builder().addNetworkInterceptor(JellyfinAuthInterceptor(registry, clientInfo, feedAuth, subsonic, abs, PlexServerRegistry())).build()
         api = JellyfinApi(client, clientInfo)
         server = JellyfinServer("jf", mockServer.url("/jellyfin/"), userId = "u1", token = "tok")
     }
@@ -99,6 +107,68 @@ class JellyfinApiTest {
         // Jellyfin's own files keep their token.
         client.newCall(Request.Builder().url(mockServer.url("/Audio/s1/stream")).build()).execute().close()
         assertTrue("Token=\"tok\"" in mockServer.takeRequest().headers["Authorization"]!!)
+    }
+
+    @Test
+    fun `other servers below a jellyfin at the root get no jellyfin token`() = runTest {
+        val root = JellyfinServer("root", mockServer.url("/"), "u1", "tok")
+        registry.replaceAll(listOf(root))
+        subsonic.register(SubsonicServer("nd", mockServer.url("/navidrome/"), SubsonicCredentials.Password("claude", "secret")))
+        abs.register(AbsServer("abs", mockServer.url("/audiobookshelf/"), "abs-token"))
+        repeat(4) { mockServer.enqueue(MockResponse.Builder().body("x").build()) }
+
+        // Navidrome's API and a page outside it (`share/`, not owned by the Subsonic interceptor either).
+        client.newCall(Request.Builder().url(mockServer.url("/navidrome/rest/stream")).build()).execute().close()
+        assertNull(mockServer.takeRequest().headers["Authorization"])
+        client.newCall(Request.Builder().url(mockServer.url("/navidrome/share/abc")).build()).execute().close()
+        assertNull(mockServer.takeRequest().headers["Authorization"])
+        client.newCall(Request.Builder().url(mockServer.url("/audiobookshelf/public/session/1")).build()).execute().close()
+        assertNull(mockServer.takeRequest().headers["Authorization"])
+        // Jellyfin's own files keep their token.
+        client.newCall(Request.Builder().url(mockServer.url("/Items/1/Images/Primary")).build()).execute().close()
+        assertTrue("Token=\"tok\"" in mockServer.takeRequest().headers["Authorization"]!!)
+    }
+
+    @Test
+    fun `a jellyfin below another server keeps its token`() = runTest {
+        // Navidrome at the root, Jellyfin at `/jellyfin/`: the deeper one is Jellyfin, its paths are its own.
+        subsonic.register(SubsonicServer("nd", mockServer.url("/"), SubsonicCredentials.Password("claude", "secret")))
+        registry.replaceAll(listOf(server))
+        mockServer.enqueue(MockResponse.Builder().body("x").build())
+
+        client.newCall(Request.Builder().url(api.streamUrl(server, "s1")).build()).execute().close()
+
+        assertTrue("Token=\"tok\"" in mockServer.takeRequest().headers["Authorization"]!!)
+    }
+
+    @Test
+    fun `an http address the server redirects to https on the same host is taken over for the login`() = runTest {
+        val http = mockServer.url("/jellyfin/")
+        val https = http.newBuilder().scheme("https").port(8443).build()
+        mockServer.enqueue(redirect(https.resolve("System/Info/Public?from=proxy")!!.toString()))
+
+        assertEquals(https, api.secureAddressOf(http))
+
+        // Only the public info is asked for, without following the redirect.
+        assertEquals("/jellyfin/System/Info/Public", mockServer.takeRequest().url.encodedPath)
+        assertEquals(1, mockServer.requestCount)
+    }
+
+    @Test
+    fun `other redirects and answers keep the address as entered`() = runTest {
+        val http = mockServer.url("/jellyfin/")
+        // To another host, to plain http, and to another path: the login reports the redirect as before.
+        mockServer.enqueue(redirect("https://login.example/System/Info/Public"))
+        mockServer.enqueue(redirect(http.resolve("/other/System/Info/Public")!!.toString()))
+        mockServer.enqueue(redirect(http.newBuilder().scheme("https").port(8443).build().resolve("/login")!!.toString()))
+        mockServer.enqueue(json("""{"Id":"s","ProductName":"Jellyfin Server"}"""))
+
+        repeat(4) { assertEquals(http, api.secureAddressOf(http)) }
+
+        // An https address needs no check.
+        val https = http.newBuilder().scheme("https").build()
+        assertEquals(https, api.secureAddressOf(https))
+        assertEquals(4, mockServer.requestCount)
     }
 
     @Test
@@ -413,6 +483,8 @@ class JellyfinApiTest {
         assertFalse(server.owns("https://other.example/jellyfin/Audio/1/stream".toHttpUrl()))
         assertFalse(server.owns("https://media.example/navidrome/rest/ping".toHttpUrl()))
     }
+
+    private fun redirect(location: String) = MockResponse.Builder().code(301).addHeader("Location", location).build()
 
     private fun json(body: String) =
         MockResponse.Builder().addHeader("Content-Type", "application/json").body(body).build()

@@ -281,7 +281,9 @@ class ServerRepository @Inject constructor(
         username: String,
         password: String,
     ): ConnectionResult {
-        val baseUrl = JellyfinServer.normalizeBaseUrl(url) ?: return ConnectionResult.InvalidUrl
+        val baseUrl = jellyfinBaseUrl(url) ?: return ConnectionResult.InvalidUrl
+        // Entered as HTTP, the server may already be set up at its HTTPS address.
+        existingServer(flavor.sourceType, baseUrl.toString(), username)?.let { return ConnectionResult.AlreadySetUp(it) }
         val sourceId = UUID.randomUUID().toString()
         val (result, secret) = loginJellyfin(flavor, sourceId, baseUrl, username, password)
         if (result !is ConnectionResult.Success || secret == null) return result
@@ -311,7 +313,7 @@ class ServerRepository @Inject constructor(
         newPassword: String?,
     ): ConnectionResult {
         val sourceId = existing.sourceId
-        val baseUrl = JellyfinServer.normalizeBaseUrl(url) ?: return ConnectionResult.InvalidUrl
+        val baseUrl = jellyfinBaseUrl(url) ?: return ConnectionResult.InvalidUrl
         val result = if (newPassword != null) {
             val previous = jellyfinLogin(existing)
             val (result, secret) = loginJellyfin(flavor, sourceId, baseUrl, username, newPassword)
@@ -345,6 +347,19 @@ class ServerRepository @Inject constructor(
         registry.reload()
         refresher.refreshSource(sourceId)
         return result
+    }
+
+    /**
+     * The normalized address, on HTTPS if the server redirects HTTP there on the same host (review G33): the login, which follows no
+     * redirects, goes there, and it is stored that way. Unreachable: the address as entered, the login then reports the error.
+     */
+    private suspend fun jellyfinBaseUrl(url: String): HttpUrl? {
+        val baseUrl = JellyfinServer.normalizeBaseUrl(url) ?: return null
+        return try {
+            jellyfinApi.secureAddressOf(baseUrl)
+        } catch (e: IOException) {
+            baseUrl
+        }
     }
 
     /** The login that [logoutJellyfin] releases; `null` without a valid address or token. */

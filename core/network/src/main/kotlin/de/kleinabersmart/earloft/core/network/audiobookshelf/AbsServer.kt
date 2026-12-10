@@ -74,4 +74,7 @@ class AbsServerRegistry @Inject constructor() {
 
     fun forUrl(url: HttpUrl): AbsServer? =
         servers.values.filter { it.owns(url) }.bestFor(url, AbsServer::baseUrl) { it.baseUrl.encodedPath.length }
+
+    /** The base addresses of all known servers, so another server's interceptor can leave their paths alone (review G35). */
+    fun baseUrls(): List<HttpUrl> = servers.values.map { it.baseUrl }
 }

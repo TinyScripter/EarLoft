@@ -31,4 +31,7 @@ class SubsonicServerRegistry @Inject constructor() {
 
     fun forUrl(url: HttpUrl): SubsonicServer? =
         servers.values.filter { it.owns(url) }.bestFor(url, SubsonicServer::baseUrl) { it.baseUrl.encodedPath.length }
+
+    /** The base addresses of all known servers, so another server's interceptor can leave their paths alone (review G35). */
+    fun baseUrls(): List<HttpUrl> = servers.values.map { it.baseUrl }
 }
