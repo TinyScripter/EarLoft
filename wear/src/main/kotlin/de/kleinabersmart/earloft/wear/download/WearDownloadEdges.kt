@@ -28,6 +28,7 @@ import de.kleinabersmart.earloft.core.download.Downloader
 import de.kleinabersmart.earloft.core.download.EpisodeDownloader
 import de.kleinabersmart.earloft.wear.sync.CredentialsRequester
 import de.kleinabersmart.earloft.wear.sync.PhoneReturn
+import de.kleinabersmart.earloft.wear.sync.WatchStatusPublisher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -107,6 +108,9 @@ internal interface WearDownloadEdges {
 
     /** Stores [bytes] as the cover file of [albumId]; `false` if they are no readable image. */
     suspend fun storeAlbumCover(albumId: Long, bytes: ByteArray): Boolean
+
+    /** Sends the state of the downloads to the phone at once ([WatchStatusPublisher.publishNow]); never throws. */
+    suspend fun reportStatus()
 }
 
 internal class WearDownloadEdgesImpl @Inject constructor(
@@ -126,6 +130,7 @@ internal class WearDownloadEdgesImpl @Inject constructor(
     private val artwork: ArtworkRepository,
     private val coverFiles: CoverFiles,
     private val homeAddresses: HomeNetworkAddresses,
+    private val statusPublisher: WatchStatusPublisher,
 ) : WearDownloadEdges {
     override suspend fun acquireWifi(): WifiLease? = wifi.acquire()
 
@@ -190,6 +195,10 @@ internal class WearDownloadEdgesImpl @Inject constructor(
         val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@withContext false
         coverFiles.write(albumId, bitmap)
         true
+    }
+
+    override suspend fun reportStatus() {
+        statusPublisher.publishNow()
     }
 }
 

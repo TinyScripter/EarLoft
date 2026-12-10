@@ -44,6 +44,7 @@ import de.kleinabersmart.earloft.core.wearsync.WearQuality
 import de.kleinabersmart.earloft.wear.EXTRA_OPEN_STORAGE
 import de.kleinabersmart.earloft.wear.R
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -127,6 +128,9 @@ class WearDownloadWorker internal constructor(
     /**
      * Never fails: a new selection is appended to a running job (review4 T63), and a failed job would take it down with it, so it
      * waited for the next sync (8.6 Y29). Anything unexpected is retried like a missing server instead.
+     *
+     * Every run ends with a report to the phone: Android freezes the app seconds after the job, before the throttled report of
+     * `WatchStatusPublisher` goes out.
      */
     override suspend fun doWork(): Result = try {
         download()
@@ -137,6 +141,8 @@ class WearDownloadWorker internal constructor(
         // It waits like after a server error, not for Wi-Fi: the charger may replace the job only in the latter case (review5 P65).
         state.setWaitingForWifi(false)
         retryLater()
+    } finally {
+        withContext(NonCancellable) { withTimeoutOrNull(STATUS_TIMEOUT_MS) { edges.reportStatus() } }
     }
 
     private suspend fun download(): Result {
@@ -916,6 +922,9 @@ class WearDownloadWorker internal constructor(
         private const val KEY_MARGIN_SECONDS = 5 * 60L
         private const val KEY_WAIT_MS = 15_000L
         private const val KEY_POLL_MS = 500L
+
+        /** The report at the end of a run waits at most this long for the data layer. */
+        private const val STATUS_TIMEOUT_MS = 5_000L
     }
 }
 

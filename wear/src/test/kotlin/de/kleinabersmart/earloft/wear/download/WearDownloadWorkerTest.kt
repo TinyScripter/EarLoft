@@ -113,6 +113,23 @@ class WearDownloadWorkerTest {
     }
 
     @Test
+    fun `every run reports its end to the phone at once, also one that fails or has nothing to do`() = runTest {
+        // Android froze the app seconds after the job, before the throttled report: the phone kept showing "0 of 2".
+        runWorker()
+        assertEquals("a run without work", 1, edges.statusReports)
+
+        songs("nd:t1", "nd:t2")
+        runWorker()
+        assertEquals("a run that downloaded", 2, edges.statusReports)
+        assertEquals("both songs were transferred", 2, edges.songServerCalls)
+
+        book(files = 1)
+        edges.serverCheckError = IllegalStateException("Broken key store")
+        assertEquals(ListenableWorker.Result.success(), runWorker())
+        assertEquals("a run that failed", 3, edges.statusReports)
+    }
+
+    @Test
     fun `a login the server keeps refusing is what the watch tells when the phone has no copy either`() = runTest {
         // A3: the storage screen only said "failed", nothing about the login.
         book(files = 1)
@@ -518,9 +535,16 @@ class WearDownloadWorkerTest {
             return true
         }
 
+        var statusReports = 0
+
+        override suspend fun reportStatus() {
+            statusReports++
+        }
+
         var songServer: (DownloadEntity) -> DownloadOutcome = { DownloadOutcome.Done }
         var songPhone: (DownloadEntity) -> DownloadOutcome = { DownloadOutcome.Done }
         val songPhoneCalls = mutableListOf<String>()
+        var songServerCalls = 0
 
         override suspend fun knowsSource(uid: String) = true
 
@@ -530,6 +554,7 @@ class WearDownloadWorkerTest {
             network: Network,
             onProgress: TransferProgress,
         ): DownloadOutcome {
+            songServerCalls++
             if (db.downloadDao().markRunning(download.sourceUid) == 0) return DownloadOutcome.Cancelled
             return songServer(download)
         }

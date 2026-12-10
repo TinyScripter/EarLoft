@@ -6,6 +6,7 @@ import com.google.android.gms.wearable.DataClient
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.dao.WearDao
+import de.kleinabersmart.earloft.core.database.model.WearSelectionProgressRow
 import de.kleinabersmart.earloft.core.download.DownloadStorage
 import de.kleinabersmart.earloft.core.wearsync.WearCodec
 import de.kleinabersmart.earloft.core.wearsync.WearPaths
@@ -24,14 +25,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
  * Reports storage (songs, episodes and books) and progress per selection to the phone ([WearPaths.WATCH_STATUS], Wear concept 4). The
- * report is throttled (at most every [THROTTLE_MS]): while downloading, the progress changes with every song.
+ * report is throttled (at most every [THROTTLE_MS]): while downloading, the progress changes with every song. The end of a download run
+ * reports at once ([publishNow]).
  */
 @Singleton
 class WatchStatusPublisher @Inject constructor(
@@ -59,17 +64,37 @@ class WatchStatusPublisher @Inject constructor(
                 .conflate()
                 .collect { progress ->
                     // One failed report must not end the reports to the phone until the next start (review2 J92).
-                    try {
-                        publish(progress.map { WearSelectionStatusDto(it.key, it.done, it.total, it.failed) })
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Log.w(TAG, "Status not sent to the phone", e)
-                    }
+                    publishSafely { publish(progress.toStatus(), mayReplan = true) }
                     delay(THROTTLE_MS)
                 }
         }
     }
+
+    /**
+     * Reports the current state without waiting for the throttle. For the end of a download run: Android freezes the process of
+     * a watch app in the background seconds after its job ends, before the throttled report goes out, and the phone kept showing
+     * "0 of 2" until the app was opened again.
+     *
+     * It never plans: a run that ends must not queue the next one; the throttled report does that.
+     */
+    suspend fun publishNow() {
+        publishSafely { publish(wearDao.observeSelectionProgress().first().toStatus(), mayReplan = false) }
+    }
+
+    /** One report at a time: both kinds share [last] and [lastBudget]. */
+    private val publishing = Mutex()
+
+    private suspend fun publishSafely(block: suspend () -> Unit) {
+        try {
+            publishing.withLock { block() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Status not sent to the phone", e)
+        }
+    }
+
+    private fun List<WearSelectionProgressRow>.toStatus() = map { WearSelectionStatusDto(it.key, it.done, it.total, it.failed) }
 
     /** Last sent report; only a different one is sent (review G47). */
     private var last: WearStatusDto? = null
@@ -77,18 +102,20 @@ class WatchStatusPublisher @Inject constructor(
     /** Download budget to measure freed space from ([shouldReplanForRoom], [budgetReference]). */
     private var lastBudget: Long? = null
 
-    private suspend fun publish(selections: List<WearSelectionStatusDto>) {
+    private suspend fun publish(selections: List<WearSelectionStatusDto>, mayReplan: Boolean) {
         val settings = state.settings.value
         val used = wearDao.getDoneBytes() + bookDao.trackTotals().doneBytes
         val free = withContext(Dispatchers.IO) { storage.freeBytes() }
         // Room again after a full storage (or for titles left out): "storage full" is no longer true, and what it kept out
         // downloads by itself instead of waiting for "Retry" or the next change on the phone.
-        val budget = downloadBudget(settings, free, used, reservedBytes = 0)
-        val replan = shouldReplanForRoom(budget, state.isStorageFull, state.missingForStorage.value, lastBudget, FREE_BYTES_STEP)
-        lastBudget = budgetReference(lastBudget, budget, replan)
-        if (replan) {
-            state.clearStorageFullError()
-            planner.plan()
+        if (mayReplan) {
+            val budget = downloadBudget(settings, free, used, reservedBytes = 0)
+            val replan = shouldReplanForRoom(budget, state.isStorageFull, state.missingForStorage.value, lastBudget, FREE_BYTES_STEP)
+            lastBudget = budgetReference(lastBudget, budget, replan)
+            if (replan) {
+                state.clearStorageFullError()
+                planner.plan()
+            }
         }
         val status = WearStatusDto(
             usedBytes = used,
