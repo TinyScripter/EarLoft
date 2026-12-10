@@ -118,9 +118,10 @@ class KeystoreSecretStore @Inject constructor(
     }
 }
 
+/** Public so that tests of other modules can replace it: Robolectric has no Android Keystore. */
 @Module
 @InstallIn(SingletonComponent::class)
-internal interface SecretStoreModule {
+interface SecretStoreModule {
     @Binds
     fun bindSecretStore(store: KeystoreSecretStore): SecretStore
 }
