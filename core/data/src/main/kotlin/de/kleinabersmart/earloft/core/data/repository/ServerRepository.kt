@@ -313,6 +313,10 @@ class ServerRepository @Inject constructor(
             existing.copy(name = name.trim().ifEmpty { webDavName(baseUrl) }, baseUrl = baseUrl.toString(), username = username),
         )
         registry.reload()
+        // A long scan holds the share it started with: it would finish reading the old folder (or fail with the old password), and
+        // the sync below would be skipped as long as it runs. Stopped, the sync hands the new folder to a new scan.
+        val sameShare = baseUrl.toString() == existing.baseUrl && username == existing.username && newPassword == null
+        if (!sameShare) longScans.cancel(sourceId)
         refresher.refreshSource(sourceId)
         return result
     }

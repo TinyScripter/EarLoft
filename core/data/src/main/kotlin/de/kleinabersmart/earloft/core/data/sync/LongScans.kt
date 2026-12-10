@@ -3,6 +3,7 @@ package de.kleinabersmart.earloft.core.data.sync
 import android.content.Context
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import androidx.work.await
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -71,9 +72,13 @@ class LongScans @Inject constructor(
         WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(LibraryScanWorker.workName(sourceId)).first()
             .any { !it.state.isFinished }
 
-    /** The source was removed: its scan must not bring it back. */
-    fun cancel(sourceId: String) {
-        WorkManager.getInstance(context).cancelUniqueWork(LibraryScanWorker.workName(sourceId))
+    /**
+     * The source was removed, turned off or points to another folder: its scan must not bring back what it would read. Returns once
+     * WorkManager has taken note, so a sync started afterwards isn't skipped as one the worker still runs ([isPending]); a scan
+     * that is running holds the source's sync lock until it has stopped.
+     */
+    suspend fun cancel(sourceId: String) {
+        WorkManager.getInstance(context).cancelUniqueWork(LibraryScanWorker.workName(sourceId)).await()
     }
 
     internal fun started(sourceId: String) = progress.update { it + (sourceId to STARTING) }

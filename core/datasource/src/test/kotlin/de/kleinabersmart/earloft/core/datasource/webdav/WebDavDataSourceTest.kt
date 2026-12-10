@@ -32,6 +32,9 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.shadows.ShadowSystemClock
+import java.time.Duration
+import java.io.IOException
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -55,6 +58,9 @@ class WebDavDataSourceTest {
     /** Folders that answer with this status instead of a listing. */
     private val refused = ConcurrentHashMap<String, Int>()
 
+    /** Files that answer with this status instead of their content (key `*`: all of them). */
+    private val failing = ConcurrentHashMap<String, Int>()
+
     private lateinit var source: WebDavDataSource
     private lateinit var share: HttpUrl
 
@@ -66,12 +72,15 @@ class WebDavDataSourceTest {
                 requests += "${request.method} $path"
                 return when (request.method) {
                     "PROPFIND" -> refused[path]?.let { MockResponse.Builder().code(it).build() } ?: listing(path)
-                    "GET" -> files[path]?.let { ranged(it, request.headers["Range"]) } ?: MockResponse.Builder().code(404).build()
+                    "GET" -> (failing[path] ?: failing["*"])?.let { MockResponse.Builder().code(it).build() }
+                        ?: files[path]?.let { ranged(it, request.headers["Range"]) }
+                        ?: MockResponse.Builder().code(404).build()
                     else -> MockResponse.Builder().code(405).build()
                 }
             }
         }
         mockServer.start()
+        ticker.start()
         share = mockServer.url("/share/")
         val client = OkHttpClient()
         source = WebDavDataSource(
@@ -93,8 +102,21 @@ class WebDavDataSourceTest {
         put(".versteckt/geheim.mp3", "id3v24.mp3")
     }
 
+    /** Lets Media3 see load errors under Robolectric (see `RemoteTagReaderTest`); without it they only end with the timeout. */
+    private val ticker = Thread {
+        try {
+            while (true) {
+                ShadowSystemClock.advanceBy(Duration.ofMillis(TICK_MS))
+                Thread.sleep(TICK_MS / 10)
+            }
+        } catch (e: InterruptedException) {
+            // Test over.
+        }
+    }.apply { isDaemon = true }
+
     @After
     fun tearDown() {
+        ticker.interrupt()
         mockServer.close()
     }
 
@@ -103,7 +125,10 @@ class WebDavDataSourceTest {
     }
 
     private fun scan(isUnchanged: suspend (String, Long) -> Boolean = { _, _ -> false }): List<RawTrack> =
-        runBlocking { withContext(Dispatchers.IO) { source.fullScan(isUnchanged).toList() } }.flatMap { it.tracks }
+        scanBatches(isUnchanged).flatMap { it.tracks }
+
+    private fun scanBatches(isUnchanged: suspend (String, Long) -> Boolean = { _, _ -> false }): List<SourceBatch> =
+        runBlocking { withContext(Dispatchers.IO) { source.fullScan(isUnchanged).toList() } }
 
     @Test
     fun `the whole tree with tags, names for files without them, folder pictures`() {
@@ -187,6 +212,45 @@ class WebDavDataSourceTest {
     }
 
     @Test
+    fun `a file the server fails to deliver leaves its folder for the next scan, which reads only that folder`() {
+        failing["Sampler/02 Duett.flac"] = 503
+
+        val first = scanBatches()
+
+        assertFalse("incomplete, so nothing is swept", first.all { it.complete })
+        val known = first.flatMap { it.tracks }.associate { it.remoteId to it.lastModified!! }
+        // The whole folder stays out: its other file must not decide the album's artist on its own.
+        assertEquals(setOf("Testband/Nachtstücke/03 Mondlicht.mp3", "Ohne Tags/CD1/05 Kaputt.mp3"), known.keys)
+
+        failing.clear()
+        requests.clear()
+        val again = scanBatches { remoteId, lastModified -> known[remoteId] == lastModified }
+
+        assertTrue(again.all { it.complete })
+        val reads = requests.filter { it.startsWith("GET") }.map { it.substringAfter(' ').substringBeforeLast('/') }.toSet()
+        assertEquals(setOf("Sampler"), reads)
+        assertEquals("Duett", again.flatMap { it.tracks }.single { it.remoteId == "Sampler/02 Duett.flac" }.title)
+    }
+
+    @Test
+    fun `a few files that always fail don't stop the scan, a share that delivers nothing at all does`() {
+        failing["*"] = 503
+
+        val stubborn = scanBatches()
+
+        assertTrue(stubborn.flatMap { it.tracks }.isEmpty())
+        assertFalse(stubborn.all { it.complete })
+
+        repeat(WebDavDataSource.ABORT_AFTER_FAILED) { put("Viel/%02d Stück.mp3".format(it), "id3v24.mp3") }
+        try {
+            scanBatches()
+            fail("expected the scan to be aborted")
+        } catch (e: IOException) {
+            assertTrue(e.message!!.contains("webdav:1"))
+        }
+    }
+
+    @Test
     fun `more files to read than a sync may stops after listing, before reading or delivering anything`() {
         repeat(LongScan.MAX_READS_ELSEWHERE - 3) { put("Viel/%03d Stück.mp3".format(it), bytes = byteArrayOf(9)) }
         val delivered = mutableListOf<SourceBatch>()
@@ -264,6 +328,7 @@ class WebDavDataSourceTest {
     }
 
     private companion object {
+        const val TICK_MS = 50L
         val MODIFIED: String = DateTimeFormatter.RFC_1123_DATE_TIME.format(Instant.ofEpochSecond(1_765_000_000).atOffset(ZoneOffset.UTC))
         private val RANGE = Regex("""bytes=(\d*)-(\d*)""")
 

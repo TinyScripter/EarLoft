@@ -10,6 +10,7 @@ import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
 import okhttp3.Headers.Companion.headersOf
+import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okio.Buffer
 import org.junit.After
@@ -23,6 +24,9 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.shadows.ShadowSystemClock
+import java.time.Duration
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
@@ -34,6 +38,9 @@ class RemoteTagReaderTest {
 
     private val server = MockWebServer()
     private val ranges = CopyOnWriteArrayList<String?>()
+
+    /** File name → status the server answers with instead of the file. */
+    private val statuses = ConcurrentHashMap<String, Int>()
     private lateinit var reader: RemoteTagReader
 
     @Before
@@ -41,6 +48,7 @@ class RemoteTagReaderTest {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val name = request.url.pathSegments.last()
+                statuses[name]?.let { return MockResponse.Builder().code(it).build() }
                 val bytes = javaClass.getResourceAsStream("/tags/$name")?.readBytes() ?: return MockResponse.Builder().code(404).build()
                 val range = request.headers["Range"]
                 ranges += range
@@ -48,11 +56,28 @@ class RemoteTagReaderTest {
             }
         }
         server.start()
+        ticker.start()
         reader = RemoteTagReader(ApplicationProvider.getApplicationContext(), OkHttpClient())
     }
 
+    /**
+     * Media3 looks for load errors with delayed messages, which Robolectric's clock never reaches on its own: without the ticker
+     * every error would look like the timeout.
+     */
+    private val ticker = Thread {
+        try {
+            while (true) {
+                ShadowSystemClock.advanceBy(Duration.ofMillis(TICK_MS))
+                Thread.sleep(TICK_MS / 10)
+            }
+        } catch (e: InterruptedException) {
+            // Test over.
+        }
+    }.apply { isDaemon = true }
+
     @After
     fun tearDown() {
+        ticker.interrupt()
         server.close()
     }
 
@@ -153,6 +178,33 @@ class RemoteTagReaderTest {
         assertNull(runBlocking { withContext(Dispatchers.IO) { reader.read(server.url("/music/../tags/make_tag_samples.sh")) } })
     }
 
+    @Test
+    fun `for a scan, a file that is gone, refused or no audio is unreadable`() {
+        statuses["refused.mp3"] = 403
+        statuses["deleted.mp3"] = 410
+
+        assertEquals(TagRead.Unreadable, readForScan(server.url("/music/missing.mp3")))
+        assertEquals(TagRead.Unreadable, readForScan(server.url("/music/refused.mp3")))
+        assertEquals(TagRead.Unreadable, readForScan(server.url("/music/deleted.mp3")))
+        assertEquals(TagRead.Unreadable, readForScan(server.url("/music/../tags/make_tag_samples.sh")))
+        assertTrue(readForScan(server.url("/music/opus.opus")) is TagRead.Read)
+    }
+
+    @Test
+    fun `for a scan, a server error, refused credentials or no connection failed on the way`() {
+        statuses["busy.mp3"] = 503
+        statuses["signed_out.mp3"] = 401
+        val gone = MockWebServer().apply { start() }
+        val unreachable = gone.url("/music/opus.opus")
+        gone.close()
+
+        assertEquals(TagRead.Failed, readForScan(server.url("/music/busy.mp3")))
+        assertEquals(TagRead.Failed, readForScan(server.url("/music/signed_out.mp3")))
+        assertEquals(TagRead.Failed, readForScan(unreachable))
+    }
+
+    private fun readForScan(url: HttpUrl) = runBlocking { withContext(Dispatchers.IO) { reader.readForScan(url) } }
+
     private fun assertDuration(result: RemoteFileTags) {
         val duration = result.durationMs
         assertNotNull(duration)
@@ -160,6 +212,7 @@ class RemoteTagReaderTest {
     }
 
     private companion object {
+        const val TICK_MS = 50L
         private val RANGE = Regex("""bytes=(\d*)-(\d*)""")
 
         /** Answers `Range` like a WebDAV server (206 with `Content-Range`), the whole file without it. */

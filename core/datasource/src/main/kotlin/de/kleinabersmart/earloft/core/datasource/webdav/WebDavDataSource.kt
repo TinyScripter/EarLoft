@@ -15,8 +15,8 @@ import de.kleinabersmart.earloft.core.datasource.RemoteLyrics
 import de.kleinabersmart.earloft.core.datasource.SourceBatch
 import de.kleinabersmart.earloft.core.datasource.decodeSampled
 import de.kleinabersmart.earloft.core.datasource.local.FallbackNames
-import de.kleinabersmart.earloft.core.datasource.tags.RemoteFileTags
 import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
+import de.kleinabersmart.earloft.core.datasource.tags.TagRead
 import de.kleinabersmart.earloft.core.model.LrcParser
 import de.kleinabersmart.earloft.core.model.Lyrics
 import de.kleinabersmart.earloft.core.model.SourceType
@@ -65,6 +65,11 @@ class WebDavDataSource internal constructor(
      * scan, so the sync deletes nothing. More than [LongScan.MAX_READS_ELSEWHERE] files to read outside the scan worker stop the
      * scan before the first batch ([LongScanNeededException]); a scan that was stopped in between (app killed, Wi-Fi gone) only
      * reads what its committed batches did not cover.
+     *
+     * A folder with a file whose way failed ([TagRead.Failed]: timeout, server error, connection lost) is left out of its batch,
+     * which then counts as incomplete: its files keep what the library has (nothing is removed, nothing is stored as untagged), and
+     * as their `lastModified` was not stored, the next sync reads the folder again. A batch in which not one of at least
+     * [ABORT_AFTER_FAILED] reads got through aborts the scan: the share is gone, reading the rest would only wait for timeouts.
      */
     override fun fullScan(isUnchanged: suspend (remoteId: String, lastModified: Long) -> Boolean): Flow<SourceBatch> = flow {
         val started = SystemClock.elapsedRealtime()
@@ -81,10 +86,10 @@ class WebDavDataSource internal constructor(
         var pendingFiles = 0
         suspend fun flush() {
             if (pending.isEmpty()) return
-            val tracks = scanFolders(pending, covers, stats, longScan)
+            val group = scanFolders(pending, covers, stats, longScan)
             pending.clear()
             pendingFiles = 0
-            emit(SourceBatch(tracks))
+            emit(SourceBatch(group.tracks, complete = group.complete))
         }
         for (plan in plans) {
             pending += plan
@@ -96,7 +101,8 @@ class WebDavDataSource internal constructor(
         Log.i(
             TAG,
             "Scan of $sourceId: ${folders.size} folders, ${folders.sumOf { it.audio.size }} audio files, ${stats.read} read " +
-                "(${stats.unreadable} unreadable); listing ${listed - started} ms, total ${SystemClock.elapsedRealtime() - started} ms",
+                "(${stats.unreadable} unreadable, ${stats.failed} failed, ${stats.skippedFolders} folders left for the next sync); " +
+                "listing ${listed - started} ms, total ${SystemClock.elapsedRealtime() - started} ms",
         )
     }
 
@@ -114,26 +120,32 @@ class WebDavDataSource internal constructor(
         covers: Map<String, DavEntry?>,
         stats: ScanStats,
         longScan: LongScan?,
-    ): List<RawTrack> = coroutineScope {
+    ): ScannedGroup = coroutineScope {
         // The tags of all changed folders in this group, [PARALLEL_READS] files at a time.
         val gate = Semaphore(PARALLEL_READS)
         val reads = plans.filter { !it.unchanged }.flatMap { it.folder.audio }.associate { entry ->
             entry.path to async {
-                gate.withPermit { tagReader.read(server.fileUrl(entry.path)) }.also { read ->
+                gate.withPermit { tagReader.readForScan(server.fileUrl(entry.path)) }.also { read ->
                     stats.read.incrementAndGet()
-                    if (read == null) stats.unreadable.incrementAndGet()
+                    if (read == TagRead.Unreadable) stats.unreadable.incrementAndGet()
+                    if (read == TagRead.Failed) stats.failed.incrementAndGet()
                     longScan?.onRead()
                 }
             }
         }
-        val tags: Map<String, RemoteFileTags?> = reads.keys.zip(reads.values.awaitAll()).toMap()
-        plans.flatMap { plan ->
+        val results: Map<String, TagRead> = reads.keys.zip(reads.values.awaitAll()).toMap()
+        if (results.size >= ABORT_AFTER_FAILED && results.values.all { it == TagRead.Failed }) {
+            throw IOException("No file of $sourceId readable (${results.size} tried), scan aborted")
+        }
+        val (complete, failed) = plans.partition { plan -> plan.unchanged || plan.folder.audio.none { results[it.path] == TagRead.Failed } }
+        stats.skippedFolders.addAndGet(failed.size)
+        val tracks = complete.flatMap { plan ->
             if (plan.unchanged) {
                 plan.folder.audio.map { WebDavTrackMapper.unchanged(it, plan.lastModified.getValue(it.path), names) }
             } else {
                 WebDavTrackMapper.map(
                     folderPath = plan.folder.path,
-                    files = plan.folder.audio.map { it to tags[it.path] },
+                    files = plan.folder.audio.map { it to (results[it.path] as? TagRead.Read)?.result },
                     folderCover = covers[plan.folder.path]?.path,
                     parentCover = plan.parentCover?.path,
                     lastModified = plan.lastModified,
@@ -141,6 +153,7 @@ class WebDavDataSource internal constructor(
                 )
             }
         }
+        ScannedGroup(tracks, complete = failed.isEmpty())
     }
 
     /**
@@ -201,7 +214,12 @@ class WebDavDataSource internal constructor(
     private class ScanStats {
         val read = AtomicInteger()
         val unreadable = AtomicInteger()
+        val failed = AtomicInteger()
+        val skippedFolders = AtomicInteger()
     }
+
+    /** [complete] `false`: folders were left out because reading one of their files failed on the way ([TagRead.Failed]). */
+    private class ScannedGroup(val tracks: List<RawTrack>, val complete: Boolean)
 
     private class FolderPlan(val folder: Folder, val parentCover: DavEntry?, val lastModified: Map<String, Long>, val unchanged: Boolean)
 
@@ -216,6 +234,9 @@ class WebDavDataSource internal constructor(
         /** Media3 opens a connection per file; more would make a NAS (and the phone's battery) suffer more than they gain. */
         const val PARALLEL_READS = 4
         const val PARALLEL_LISTINGS = 4
+
+        /** Fewer failed reads may be one stubborn file or album, which must not hold up the rest of the share. */
+        const val ABORT_AFTER_FAILED = 2 * PARALLEL_READS
 
         /** Deeper folders are left out (symlink loops on some servers). */
         const val MAX_DEPTH = 20

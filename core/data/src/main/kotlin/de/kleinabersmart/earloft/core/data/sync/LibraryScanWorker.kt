@@ -66,7 +66,9 @@ class LibraryScanWorker(
             val complete = coroutineScope {
                 val shown = launch { showProgress(scans, sourceId) }
                 val scan = LongScan(onPlanned = { scans.planned(sourceId, it) }, onRead = { scans.read(sourceId) })
-                withContext(scan) { entryPoint.syncer().syncSafely(source) }.also { shown.cancel() }
+                // A background scan (SweepGuard): WorkManager starts it whenever Wi-Fi is there, also at night or as a retry, so a
+                // share that is asleep or not mounted must not confirm a drop to nothing that an earlier sync postponed.
+                withContext(scan) { entryPoint.syncer().syncSafely(source, background = true) }.also { shown.cancel() }
             }
             val postponed = !complete && entryPoint.sweepGuard().isPending(SweepGuard.serverArea(sourceId))
             return when {
