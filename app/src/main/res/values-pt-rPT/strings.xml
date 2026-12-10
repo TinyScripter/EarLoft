@@ -1602,7 +1602,7 @@
     <string name="notification_channel_new_books_summary">Quando uma sincronização encontra audiolivros novos</string>
     <string name="notification_channel_device_sync_summary">Quando a sincronização entre dispositivos precisa que inicie sessão de novo</string>
     <string name="notification_channel_downloads_summary">Enquanto se transferem músicas, episódios ou audiolivros</string>
-    <string name="notification_channel_library_scan_summary">Enquanto se leem muitos ficheiros novos de uma partilha</string>
+    <string name="notification_channel_library_scan_summary">Enquanto são lidos muitos ficheiros novos de uma partilha</string>
     <string name="notification_channel_watch_transfer_summary">Enquanto o telemóvel envia ficheiros para o relógio</string>
     <string name="notification_level_off">Desativada</string>
     <string name="notification_level_minimized">Silenciosa, minimizada</string>

@@ -66,11 +66,13 @@
             </intent-filter>
         </activity>
 
-        <!-- The worker starts a dataSync foreground service; :core:download declares it too, but Lint only checks this manifest. -->
+        <!-- The worker starts a dataSync foreground service; :core:download and :core:data declare it too, but Lint only checks
+             this manifest. replace prevents a merged "dataSync|dataSync|dataSync". -->
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"
             android:foregroundServiceType="dataSync"
-            tools:node="merge" />
+            tools:node="merge"
+            tools:replace="android:foregroundServiceType" />
 
         <!-- Changes and messages from the phone (Wear concept 4); Play services start the service when needed. Only the
              paths the service handles: remote control, covers and phone info are read only by the open app, and every
