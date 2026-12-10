@@ -656,6 +656,7 @@
     <string name="watch_quality">Qualité</string>
     <string name="watch_quality_opus">Opus 128 kbit/s (économise de l’espace)</string>
     <string name="watch_quality_original">Original</string>
+    <string name="watch_quality_webdav_original">Les partages WebDAV envoient toujours le fichier original</string>
     <string name="watch_storage_limit">Limite de stockage</string>
     <string name="watch_storage_auto">Jusqu’à 1 Go d’espace libre</string>
     <string name="watch_storage_gb">%1$d Go maximum</string>

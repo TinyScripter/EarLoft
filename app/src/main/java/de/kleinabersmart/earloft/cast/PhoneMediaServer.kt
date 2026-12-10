@@ -22,6 +22,7 @@ import de.kleinabersmart.earloft.core.data.repository.ArtworkRepository
 import de.kleinabersmart.earloft.core.data.repository.PhoneCastServer
 import de.kleinabersmart.earloft.core.data.spoken.BookCovers
 import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
@@ -47,6 +48,9 @@ import javax.inject.Singleton
  *   don't count, their tunnel address is out of the receiver's reach ([CastLanAddress], review J12). Without it there are no
  *   addresses, and the titles are dropped when casting as before. In the debug build, `phone_address` (host:port) in the SharedPreferences `cast_debug` replaces
  *   the announced address: in the emulator the receiver can only reach the phone through port forwarding on the host.
+ * - Streams of a server the receiver can't load from itself (a WebDAV share needs credentials in a header) are relayed:
+ *   the phone fetches them with the app's client ([relayUrl], [RelayResource]), so it has to stay on the network like for
+ *   its own files.
  * - While the server is running and being accessed, a partial wake lock and a Wi-Fi lock keep CPU and Wi-Fi awake
  *   (like ExoPlayer when streaming); they expire by themselves [LOCK_TIMEOUT_MS] after the last delivery
  *   ([HttpFileServer.onActivity], also renewed during a long transfer).
@@ -56,9 +60,11 @@ internal class PhoneMediaServer @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val artwork: ArtworkRepository,
     private val bookCovers: BookCovers,
+    private val client: OkHttpClient,
 ) : PhoneCastServer {
 
-    private class PublishedFile(val uri: Uri, val mimeType: String)
+    /** [relayed]: [uri] is a server's stream; [length] its size, if known (otherwise asked once when first requested). */
+    private class PublishedFile(val uri: Uri, val mimeType: String, val relayed: Boolean = false, @Volatile var length: Long? = null)
 
     private val server = HttpFileServer(::resolve).apply { onActivity = ::keepAwake }
     private val random = SecureRandom()
@@ -136,6 +142,15 @@ internal class PhoneMediaServer @Inject constructor(
         val base = baseUrl() ?: return null
         val key = keys.computeIfAbsent("$mimeType $uri") {
             nextKey.incrementAndGet().toString().also { files[it] = PublishedFile(uri, mimeType) }
+        }
+        return "$base/f/$key"
+    }
+
+    override fun relayUrl(url: Uri, mimeType: String, length: Long?): String? {
+        if (url.scheme != "http" && url.scheme != "https") return null
+        val base = baseUrl() ?: return null
+        val key = keys.computeIfAbsent("relay $mimeType $url") {
+            nextKey.incrementAndGet().toString().also { files[it] = PublishedFile(url, mimeType, relayed = true, length = length) }
         }
         return "$base/f/$key"
     }
@@ -237,6 +252,10 @@ internal class PhoneMediaServer @Inject constructor(
 
     private fun openFile(file: PublishedFile): HttpFileServer.Resource? {
         val uri = file.uri
+        if (file.relayed) {
+            val length = file.length ?: RelayResource.probeLength(client, uri.toString())?.also { file.length = it } ?: return null
+            return RelayResource(client, uri.toString(), file.mimeType, length)
+        }
         if (uri.scheme == "file") {
             val local = uri.path?.let(::File)?.takeIf { it.isFile } ?: return null
             return object : HttpFileServer.Resource {

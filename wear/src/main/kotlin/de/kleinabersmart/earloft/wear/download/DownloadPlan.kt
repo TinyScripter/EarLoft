@@ -78,14 +78,23 @@ fun hasRoomForAny(pendingEstimates: List<Long>, budgetBytes: Long): Boolean =
 /**
  * Estimated size of the file. Opus: duration × 128 kbit/s + 3 % container; original: [knownOriginalBytes] (the size a
  * transfer reported when it did not fit, [WatchState.songSize]), the size of the source, otherwise from the bitrate
- * (default 320 kbit/s).
+ * (default 320 kbit/s). Sources that can't transcode always deliver the original, whatever the quality.
  */
 fun estimateBytes(candidate: WearCandidateRow, quality: WearQuality, knownOriginalBytes: Long? = null): Long = when {
-    // The phone always sends the original (Wear concept 8.4).
-    candidate.sourceType == SourceType.PHONE || quality == WearQuality.ORIGINAL ->
+    candidate.sourceType.deliversOriginal || quality == WearQuality.ORIGINAL ->
         knownOriginalBytes ?: candidate.sizeBytes ?: (candidate.durationMs * (candidate.bitRate ?: DEFAULT_KBIT) / BITS_PER_BYTE)
     else -> (candidate.durationMs * OPUS_BYTES_PER_MS * OPUS_OVERHEAD).toLong()
 }
+
+/**
+ * Whether a download from this source is always the original file: the phone sends it as it is (Wear concept 8.4), and a WebDAV
+ * share has nothing that could transcode (WebDAV concept 3.7).
+ */
+private val SourceType.deliversOriginal: Boolean
+    get() = when (this) {
+        SourceType.PHONE, SourceType.WEBDAV, SourceType.LOCAL -> true
+        SourceType.SUBSONIC, SourceType.JELLYFIN, SourceType.EMBY, SourceType.PLEX -> false
+    }
 
 /**
  * Rough duration in minutes of transferring [bytes] via the phone (rounded up, at least 1). The channel runs over

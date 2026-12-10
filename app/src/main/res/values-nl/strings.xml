@@ -626,6 +626,7 @@
     <string name="watch_quality">Kwaliteit</string>
     <string name="watch_quality_opus">Opus 128 kbit/s (bespaart opslag)</string>
     <string name="watch_quality_original">Origineel</string>
+    <string name="watch_quality_webdav_original">WebDAV-shares sturen altijd het originele bestand</string>
     <string name="watch_storage_limit">Opslaglimiet</string>
     <string name="watch_storage_auto">Tot 1 GB vrije opslag</string>
     <string name="watch_storage_gb">Maximaal %1$d GB</string>

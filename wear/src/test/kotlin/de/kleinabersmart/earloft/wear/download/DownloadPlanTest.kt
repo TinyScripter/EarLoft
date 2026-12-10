@@ -77,6 +77,14 @@ class DownloadPlanTest {
     }
 
     @Test
+    fun `a share cannot transcode, the watch plans with the size of its file`() {
+        val candidate = WearCandidateRow("dav:a.flac", 1, SourceType.WEBDAV, 0, bitRate = 900, sizeBytes = 30_000_000, durationMs = 200_000)
+
+        assertEquals(30_000_000, estimateBytes(candidate, WearQuality.OPUS_128))
+        assertEquals(30_000_000, estimateBytes(candidate, WearQuality.ORIGINAL))
+    }
+
+    @Test
     fun `the size a transfer reported replaces the estimate of the original, not the opus one`() {
         val phone = WearCandidateRow("phone:local:1", 1, SourceType.PHONE, 0, bitRate = 128, sizeBytes = null, durationMs = 200_000)
         val server = WearCandidateRow("nd:1", 1, SourceType.SUBSONIC, 0, bitRate = 900, sizeBytes = 30_000_000, durationMs = 200_000)

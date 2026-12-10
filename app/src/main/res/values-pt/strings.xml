@@ -656,6 +656,7 @@
     <string name="watch_quality">Qualidade</string>
     <string name="watch_quality_opus">Opus 128 kbit/s (economiza armazenamento)</string>
     <string name="watch_quality_original">Original</string>
+    <string name="watch_quality_webdav_original">Pastas WebDAV sempre enviam o arquivo original</string>
     <string name="watch_storage_limit">Limite de armazenamento</string>
     <string name="watch_storage_auto">Até restar 1 GB livre</string>
     <string name="watch_storage_gb">No máximo %1$d GB</string>

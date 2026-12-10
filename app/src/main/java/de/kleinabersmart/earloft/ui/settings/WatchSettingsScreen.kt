@@ -164,7 +164,15 @@ private fun WatchSettingsContent(
                 row("quality") {
                     ListItem(
                         headlineContent = { Text(stringResource(R.string.watch_quality)) },
-                        supportingContent = { Text(stringResource(settings.quality.label)) },
+                        supportingContent = {
+                            Column {
+                                Text(stringResource(settings.quality.label))
+                                // Opus only comes from a server that transcodes; a share's FLAC files take their full size.
+                                if (state.hasOriginalOnlySource && settings.quality == WearQuality.OPUS_128) {
+                                    Text(stringResource(R.string.watch_quality_webdav_original))
+                                }
+                            }
+                        },
                         leadingContent = { Icon(painterResource(DesignR.drawable.ic_music_note), contentDescription = null) },
                         modifier = Modifier.clickable { choosingQuality = true },
                     )

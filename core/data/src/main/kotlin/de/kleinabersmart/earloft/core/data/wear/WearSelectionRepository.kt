@@ -149,7 +149,7 @@ class WearSelectionRepository @Inject constructor(
     }
 
     private fun WearSourceRow.toPlayable() =
-        PlayableSourceRow(uid, songId, sourceId, remoteId, coverRemoteId, sourceType, sourcePriority, mimeType, bitRate)
+        PlayableSourceRow(uid, songId, sourceId, remoteId, coverRemoteId, sourceType, sourcePriority, mimeType, bitRate, sizeBytes)
 
     private companion object {
         const val THROTTLE_MS = 2_000L

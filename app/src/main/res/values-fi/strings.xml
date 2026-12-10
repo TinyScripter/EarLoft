@@ -626,6 +626,7 @@
     <string name="watch_quality">Laatu</string>
     <string name="watch_quality_opus">Opus 128 kbit/s (säästää tilaa)</string>
     <string name="watch_quality_original">Alkuperäinen</string>
+    <string name="watch_quality_webdav_original">WebDAV-jaot lähettävät aina alkuperäisen tiedoston</string>
     <string name="watch_storage_limit">Tallennustilan raja</string>
     <string name="watch_storage_auto">Kunnes vapaata tilaa on 1 Gt</string>
     <string name="watch_storage_gb">Enintään %1$d Gt</string>

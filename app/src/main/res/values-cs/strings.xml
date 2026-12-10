@@ -686,6 +686,7 @@
     <string name="watch_quality">Kvalita</string>
     <string name="watch_quality_opus">Opus 128 kbit/s (šetří úložiště)</string>
     <string name="watch_quality_original">Originál</string>
+    <string name="watch_quality_webdav_original">Sdílené složky WebDAV vždy posílají původní soubor</string>
     <string name="watch_storage_limit">Limit úložiště</string>
     <string name="watch_storage_auto">Až do 1 GB volného úložiště</string>
     <string name="watch_storage_gb">Nejvýše %1$d GB</string>

@@ -626,6 +626,7 @@
     <string name="watch_quality">Kvalitet</string>
     <string name="watch_quality_opus">Opus 128 kbit/s (sparar lagringsutrymme)</string>
     <string name="watch_quality_original">Original</string>
+    <string name="watch_quality_webdav_original">WebDAV-delningar skickar alltid originalfilen</string>
     <string name="watch_storage_limit">Lagringsgräns</string>
     <string name="watch_storage_auto">Tills 1 GB lagringsutrymme är ledigt</string>
     <string name="watch_storage_gb">Högst %1$d GB</string>

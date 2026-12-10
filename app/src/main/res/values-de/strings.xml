@@ -628,6 +628,7 @@
     <string name="watch_quality">Qualität</string>
     <string name="watch_quality_opus">Opus 128 kbit/s (spart Speicher)</string>
     <string name="watch_quality_original">Original</string>
+    <string name="watch_quality_webdav_original">WebDAV-Freigaben liefern immer die Originaldatei</string>
     <string name="watch_storage_limit">Speichergrenze</string>
     <string name="watch_storage_auto">Bis auf 1 GB freien Speicher</string>
     <string name="watch_storage_gb">Höchstens %1$d GB</string>

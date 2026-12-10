@@ -29,7 +29,8 @@ class CastMedia(val streamUrl: String, val mimeType: String, val coverUrl: Strin
  * sources come first – even for downloaded songs, because the server stays reachable when the phone sleeps or
  * leaves the Wi-Fi. Server order as for playback ([SourcePreference]). If a song has no reachable
  * server, the phone serves it itself ([PhoneCastServer], Chromecast stage 2): the file on the device, otherwise the
- * download. Whatever the receiver can't play is dropped (only a server can transcode).
+ * download, otherwise it relays the stream of a server the receiver can't load from (a WebDAV share needs credentials
+ * in a header, concept WebDAV 3.6). Whatever the receiver can't play is dropped (only a server can transcode).
  */
 @Singleton
 class CastMediaResolver @Inject constructor(
@@ -77,9 +78,30 @@ class CastMediaResolver @Inject constructor(
     }
 
     private suspend fun fromPhone(songId: Long, rows: List<PlayableSourceRow>, albumId: Long?): CastMedia? {
-        val (uri, mimeType) = phoneFile(songId, rows) ?: return null
-        val url = phone.fileUrl(uri, mimeType) ?: return null
+        val (url, mimeType) = phoneFile(songId, rows)?.let { (uri, mimeType) -> phone.fileUrl(uri, mimeType)?.let { it to mimeType } }
+            ?: relayed(rows)
+            ?: return null
         return CastMedia(url, mimeType, albumId?.let(phone::albumCoverUrl), PhoneCastServer.SOURCE_ID)
+    }
+
+    /** The stream of a server without [ExternalPlayback], relayed by the phone; only in a format for the receiver. */
+    private suspend fun relayed(rows: List<PlayableSourceRow>): Pair<String, String>? {
+        for (row in rows.filter { it.sourceType.isServer }.sortedWith(SourcePreference)) {
+            val mimeType = CastFormats.playableMimeType(row.mimeType) ?: continue
+            val source = registry[row.sourceId]?.takeIf { it !is ExternalPlayback } ?: continue
+            val location = try {
+                source.resolvePlayback(row.remoteId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Source ${row.uid} not usable", e)
+                null
+            }
+            if (location !is PlaybackLocation.Remote) continue
+            // Without an address on the network the next source wouldn't get one either.
+            return phone.relayUrl(location.uri, mimeType, row.sizeBytes)?.let { it to mimeType }
+        }
+        return null
     }
 
     /** The file on the device (local source), otherwise the finished download – each only in a format for the receiver. */

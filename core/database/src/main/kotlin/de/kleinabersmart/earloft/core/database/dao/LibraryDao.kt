@@ -588,7 +588,7 @@ abstract class LibraryDao {
     @Query(
         """
         SELECT ss.uid, ss.songId, ss.sourceId, ss.remoteId, ss.coverRemoteId, src.type AS sourceType,
-               src.priority AS sourcePriority, ss.mimeType, ss.bitRate
+               src.priority AS sourcePriority, ss.mimeType, ss.bitRate, ss.sizeBytes
         FROM song_sources ss JOIN sources src ON src.sourceId = ss.sourceId
         WHERE ss.songId = :songId AND src.enabled = 1
         """,
@@ -598,7 +598,7 @@ abstract class LibraryDao {
     @Query(
         """
         SELECT ss.uid, ss.songId, ss.sourceId, ss.remoteId, ss.coverRemoteId, src.type AS sourceType,
-               src.priority AS sourcePriority, ss.mimeType, ss.bitRate
+               src.priority AS sourcePriority, ss.mimeType, ss.bitRate, ss.sizeBytes
         FROM song_sources ss
         JOIN sources src ON src.sourceId = ss.sourceId
         WHERE ss.songId IN (:songIds) AND src.enabled = 1
@@ -659,7 +659,7 @@ abstract class LibraryDao {
     @Query(
         """
         SELECT ss.uid, ss.songId, ss.sourceId, ss.remoteId, ss.coverRemoteId, src.type AS sourceType,
-               src.priority AS sourcePriority, ss.mimeType, ss.bitRate
+               src.priority AS sourcePriority, ss.mimeType, ss.bitRate, ss.sizeBytes
         FROM song_sources ss
         JOIN songs s ON s.songId = ss.songId
         JOIN sources src ON src.sourceId = ss.sourceId

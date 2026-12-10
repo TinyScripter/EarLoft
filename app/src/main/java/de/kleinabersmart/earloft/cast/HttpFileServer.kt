@@ -163,8 +163,22 @@ internal class HttpFileServer(private val resolve: (path: String) -> Resource?) 
                 return keepAlive
             }
         }
-        writeHead(output, status, keepAlive, common + extra + ("Content-Length" to count.toString()))
-        if (request.method == "GET" && count > 0) resource.open(start).use { copy(it, output, count) }
+        // Opened before the head: a relayed stream whose server fails is reported as such instead of being cut off.
+        val body = if (request.method == "GET" && count > 0) {
+            try {
+                resource.open(start)
+            } catch (e: IOException) {
+                Log.w(TAG, "Not readable: ${e.message}")
+                writeHead(output, "502 Bad Gateway", false, listOf("Content-Length" to "0"))
+                return false
+            }
+        } else {
+            null
+        }
+        body.use {
+            writeHead(output, status, keepAlive, common + extra + ("Content-Length" to count.toString()))
+            if (it != null) copy(it, output, count)
+        }
         return keepAlive
     }
 

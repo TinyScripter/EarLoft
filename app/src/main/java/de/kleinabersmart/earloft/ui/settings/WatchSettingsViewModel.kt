@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kleinabersmart.earloft.core.data.backup.UserDataBackup
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
+import de.kleinabersmart.earloft.core.data.repository.ServerRepository
 import de.kleinabersmart.earloft.core.data.wear.WatchSpoken
 import de.kleinabersmart.earloft.core.data.wear.WearSelectionRepository
+import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
 import de.kleinabersmart.earloft.core.wearsync.WearQuality
 import de.kleinabersmart.earloft.core.wearsync.WearStatusDto
@@ -18,6 +20,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -44,6 +48,8 @@ data class WatchSettingsUiState(
     val episodes: List<WatchEpisodeItem> = emptyList(),
     /** The watch's last report; `null` as long as it hasn't reported anything. */
     val status: WearStatusDto? = null,
+    /** A music source that can't transcode (WebDAV share): the watch always gets its originals, whatever the quality. */
+    val hasOriginalOnlySource: Boolean = false,
 )
 
 @HiltViewModel
@@ -53,6 +59,7 @@ class WatchSettingsViewModel @Inject constructor(
     private val episodes: WatchSpoken,
     private val userDataBackup: UserDataBackup,
     watchStatus: WatchStatusRepository,
+    servers: ServerRepository,
     @param:ApplicationScope private val applicationScope: CoroutineScope,
 ) : ViewModel() {
 
@@ -61,7 +68,8 @@ class WatchSettingsViewModel @Inject constructor(
         selections.content(),
         episodes.content(),
         watchStatus.status,
-    ) { settings, content, podcasts, status ->
+        servers.servers().map { list -> list.any { it.enabled && it.type == SourceType.WEBDAV } }.distinctUntilChanged(),
+    ) { settings, content, podcasts, status, originalOnly ->
         val feedTitles = podcasts.feeds.associate { it.feedId to it.title }
         WatchSettingsUiState(
             settings = settings,
@@ -69,6 +77,7 @@ class WatchSettingsViewModel @Inject constructor(
             episodes = podcasts.episodes.map { WatchEpisodeItem(it.bookId, it.title, feedTitles[it.feedId].orEmpty()) } +
                 podcasts.books.map { WatchEpisodeItem(it.bookId, it.title, it.author, isBook = true) },
             status = status,
+            hasOriginalOnlySource = originalOnly,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WatchSettingsUiState())
 

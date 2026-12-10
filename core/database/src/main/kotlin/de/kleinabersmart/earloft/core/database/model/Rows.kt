@@ -68,6 +68,8 @@ data class PlayableSourceRow(
     val sourcePriority: Int,
     val mimeType: String?,
     val bitRate: Int?,
+    /** Size of the file on the source as last synced; `null` if the source didn't report it. */
+    val sizeBytes: Long? = null,
 )
 
 /** What a book or episode needs for its image (without description and other long columns). */

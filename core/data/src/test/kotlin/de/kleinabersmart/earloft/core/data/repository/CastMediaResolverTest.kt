@@ -46,6 +46,7 @@ class CastMediaResolverTest {
         db.sourceDao().upsert(SourceEntity("local", SourceType.LOCAL, "local"))
         db.sourceDao().upsert(SourceEntity("nd", SourceType.SUBSONIC, "nd", priority = 0))
         db.sourceDao().upsert(SourceEntity("nd2", SourceType.SUBSONIC, "nd2", priority = 5))
+        db.sourceDao().upsert(SourceEntity("dav", SourceType.WEBDAV, "dav"))
         albumId = db.mergeDao().insertAlbum(AlbumEntity(title = "A", sortTitle = "A", normTitle = "a", albumArtistDisplay = "B", normAlbumArtist = "b"))
     }
 
@@ -130,7 +131,43 @@ class CastMediaResolverTest {
         assertEquals("http://nd/stream/3?format=mp3&maxBitRate=320", media[unknown]?.streamUrl)
     }
 
-    private suspend fun song(vararg sources: Pair<String, String>, mimeType: String? = "audio/mpeg"): Long {
+    @Test
+    fun `a share's song is relayed by the phone with the size of its file`() = runTest {
+        val songId = song("dav" to "Album/1.flac", mimeType = "audio/flac", sizeBytes = 1234)
+
+        val media = resolver.resolve(listOf(songId))[songId]
+
+        assertEquals("relay:http://dav/Album/1.flac audio/flac 1234", media?.streamUrl)
+        assertEquals("audio/flac", media?.mimeType)
+        assertEquals("phone-cover:$albumId", media?.coverUrl)
+        assertEquals(PhoneCastServer.SOURCE_ID, media?.sourceId)
+    }
+
+    @Test
+    fun `a server the receiver loads from itself comes before the relay, and so does a download`() = runTest {
+        val alsoOnServer = song("dav" to "1.mp3", "nd" to "1")
+        val downloaded = song("dav" to "2.mp3")
+        val file = File.createTempFile("download", ".mp3").apply { deleteOnExit() }
+        db.downloadDao().insertIfAbsent(listOf(DownloadEntity(sourceUid = "dav:2.mp3", songId = downloaded, state = DownloadState.DONE, filePath = file.path)))
+
+        val media = resolver.resolve(listOf(alsoOnServer, downloaded))
+
+        assertEquals("http://nd/stream/1", media[alsoOnServer]?.streamUrl)
+        assertEquals("phone:${Uri.fromFile(file)} audio/mpeg", media[downloaded]?.streamUrl)
+    }
+
+    @Test
+    fun `no relay without the phone or for a format the receiver cannot play`() = runTest {
+        val mp3 = song("dav" to "1.mp3")
+        val wma = song("dav" to "2.wma", mimeType = "audio/x-ms-wma")
+
+        assertNull(resolver.resolve(listOf(wma))[wma])
+        assertNull(resolver.resolve(listOf(mp3), excludedSources = setOf(PhoneCastServer.SOURCE_ID))[mp3])
+        phone.online = false
+        assertNull(resolver.resolve(listOf(mp3))[mp3])
+    }
+
+    private suspend fun song(vararg sources: Pair<String, String>, mimeType: String? = "audio/mpeg", sizeBytes: Long? = null): Long {
         val songId = db.mergeDao().insertSong(
             SongEntity(albumId = albumId, title = "S", normTitle = "s", artistDisplay = "B", durationMs = 1, dateAdded = 0),
         )
@@ -138,7 +175,7 @@ class CastMediaResolverTest {
             db.mergeDao().insertSongSource(
                 SongSourceEntity(
                     uid = "$sourceId:$remoteId", songId = songId, sourceId = sourceId, remoteId = remoteId,
-                    mimeType = mimeType, seenInGeneration = 1,
+                    mimeType = mimeType, sizeBytes = sizeBytes, seenInGeneration = 1,
                 ),
             )
         }
@@ -148,6 +185,7 @@ class CastMediaResolverTest {
     private class FakePhone : PhoneCastServer {
         var online = true
         override fun fileUrl(uri: Uri, mimeType: String) = if (online) "phone:$uri $mimeType" else null
+        override fun relayUrl(url: Uri, mimeType: String, length: Long?) = if (online) "relay:$url $mimeType $length" else null
         override fun albumCoverUrl(albumId: Long) = if (online) "phone-cover:$albumId" else null
         override fun bookCoverUrl(bookId: Long) = null
     }
@@ -174,7 +212,18 @@ class CastMediaResolverTest {
             override fun externalCoverUrl(coverRemoteId: String, sizePx: Int) = "http://$sourceId/cover/$coverRemoteId"
         }
 
-        private val all = listOf(local(), Server("nd"), Server("nd2"))
+        /** Like a WebDAV share: the receiver can't load from it itself. */
+        private fun share() = object : MusicDataSource {
+            override val sourceId = "dav"
+            override val type = SourceType.WEBDAV
+            override val displayName = "dav"
+            override fun fullScan(): Flow<SourceBatch> = emptyFlow()
+            override suspend fun resolvePlayback(remoteId: String) =
+                PlaybackLocation.Remote(Uri.parse("http://dav/$remoteId"), "dav:$remoteId")
+            override suspend fun loadArtwork(remoteId: String, sizePx: Int): Bitmap? = null
+        }
+
+        private val all = listOf(local(), Server("nd"), Server("nd2"), share())
 
         override suspend fun all() = all
         override suspend fun get(sourceId: String) = all.firstOrNull { it.sourceId == sourceId }
