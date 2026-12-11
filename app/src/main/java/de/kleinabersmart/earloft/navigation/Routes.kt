@@ -201,6 +201,14 @@ data object PodcastQueueSearchRoute : NavKey
 @Serializable
 data object PodcastHistoryRoute : NavKey
 
+/** Transcript of an episode as its own page (from the episode page, concept 12.5 "Transcripts"). */
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class EpisodeTranscriptRoute(
+    val bookId: Long,
+    @EncodeDefault val instanceId: String = newInstanceId(),
+) : NavKey
+
 /** The year review of the podcast statistics for [year] (from a year in the podcasts' "Statistics" tab). */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
@@ -287,6 +295,7 @@ private fun NavKey.withoutInstance(): NavKey = when (this) {
     is GenreRoute -> copy(instanceId = "")
     is MusicYearReviewRoute -> copy(instanceId = "")
     is PodcastYearReviewRoute -> copy(instanceId = "")
+    is EpisodeTranscriptRoute -> copy(instanceId = "")
     is PlaylistRoute -> copy(instanceId = "")
     is SmartPlaylistRoute -> copy(instanceId = "")
     is BookRoute -> copy(instanceId = "")

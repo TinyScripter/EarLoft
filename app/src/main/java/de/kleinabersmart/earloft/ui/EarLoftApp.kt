@@ -86,6 +86,8 @@ import de.kleinabersmart.earloft.navigation.PodcastQueueRoute
 import de.kleinabersmart.earloft.navigation.PodcastQueueSearchRoute
 import de.kleinabersmart.earloft.navigation.PodcastHistoryRoute
 import de.kleinabersmart.earloft.navigation.PodcastYearReviewRoute
+import de.kleinabersmart.earloft.navigation.EpisodeTranscriptRoute
+import de.kleinabersmart.earloft.ui.spoken.EpisodeTranscriptScreen
 import de.kleinabersmart.earloft.ui.spoken.PodcastYearReviewScreen
 import de.kleinabersmart.earloft.navigation.BookmarksRoute
 import de.kleinabersmart.earloft.ui.spoken.BookmarksScreen
@@ -427,7 +429,11 @@ fun EarLoftApp(
                 onOpenGroup = { kind, name -> navigator.navigate(BookGroupRoute(kind, name)) },
                 // After uploading, the book on the server takes the place of this page.
                 onReplaceBook = { navigator.replaceTop(BookRoute(it)) },
+                onOpenTranscript = { navigator.navigate(EpisodeTranscriptRoute(route.bookId)) },
             )
+        }
+        entry<EpisodeTranscriptRoute> { route ->
+            EpisodeTranscriptScreen(bookId = route.bookId, onBack = { navigator.goBack(route) })
         }
         entry<ArdSoundsRoute>(metadata = detailPane()) { route ->
             ArdSoundsScreen(

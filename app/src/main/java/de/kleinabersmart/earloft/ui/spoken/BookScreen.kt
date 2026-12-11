@@ -125,6 +125,8 @@ fun BookScreen(
     onOpenFeed: (String) -> Unit,
     onOpenGroup: (BookGroupKind, String) -> Unit,
     onReplaceBook: (Long) -> Unit,
+    /** Episodes with a transcript: opens it as its own page. */
+    onOpenTranscript: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: BookViewModel = hiltViewModel<BookViewModel, BookViewModel.Factory> { it.create(bookId) },
     upload: ArdUploadViewModel = hiltViewModel<ArdUploadViewModel, ArdUploadViewModel.Factory> { it.create(bookId) },
@@ -220,6 +222,7 @@ fun BookScreen(
                 },
                 onOpenGroup = onOpenGroup,
                 onUpload = upload::start.takeIf { book.isArdSounds && canUpload },
+                onTranscript = onOpenTranscript.takeIf { book.kind == BookKind.EPISODE && book.transcriptUrl != null },
                 trialNotice = trialFeedId?.let { feedId ->
                     @Composable {
                         TrialNotice(
@@ -282,6 +285,8 @@ private fun BookHeader(
     onOpenGroup: (BookGroupKind, String) -> Unit,
     /** Books from ARD Sounds: "Upload to Audiobookshelf" (`null` = don't offer). */
     onUpload: (() -> Unit)? = null,
+    /** Episodes with a transcript (`podcast:transcript`): opens it (`null` = none). */
+    onTranscript: (() -> Unit)? = null,
     trialNotice: (@Composable () -> Unit)? = null,
 ) {
     Column(
@@ -423,6 +428,13 @@ private fun BookHeader(
                         tint = if (queued) MaterialTheme.colorScheme.primary else LocalContentColor.current,
                     )
                 }
+            }
+        }
+        // The transcript is otherwise only in the player; here it can be read before or without playing (concept 12.5).
+        if (onTranscript != null) {
+            TextButton(onClick = onTranscript) {
+                Icon(painterResource(DesignR.drawable.ic_description), contentDescription = null)
+                Text(stringResource(R.string.spoken_transcript), modifier = Modifier.padding(start = 8.dp))
             }
         }
         if (onUpload != null) {
