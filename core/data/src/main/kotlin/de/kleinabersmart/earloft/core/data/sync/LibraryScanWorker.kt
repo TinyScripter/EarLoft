@@ -46,7 +46,8 @@ import kotlinx.coroutines.withContext
  * Stopped halfway (Wi-Fi gone, process ended), WorkManager starts it again: the batches committed so far count as known, so the
  * next run only lists the share again and goes on where it was. Nothing is removed until a run saw the whole share. Started while
  * the app is in the background, the system refuses the foreground: the scan then runs as a normal job, which the system ends after
- * about ten minutes and WorkManager resumes later, in steps.
+ * about ten minutes and WorkManager resumes later, in steps. The same once scans have used their share of the foreground time
+ * ([ScanForegroundBudget]), so that downloads keep theirs.
  */
 class LibraryScanWorker(
     context: Context,
@@ -57,6 +58,10 @@ class LibraryScanWorker(
     private var displayName: String = ""
     private var title: Int = R.string.library_scan_title
     private var foregroundDenied = false
+    private val budget = ScanForegroundBudget(context)
+
+    /** Since when the foreground time not yet counted in [budget] runs; 0 = not in the foreground. */
+    private var foregroundSince = 0L
 
     override suspend fun doWork(): Result {
         val sourceId = sourceId ?: return Result.failure()
@@ -94,8 +99,17 @@ class LibraryScanWorker(
                 else -> Result.success()
             }
         } finally {
+            countForeground()
             scans.finished(sourceId)
         }
+    }
+
+    /** Adds the foreground time since the last count to [budget]. */
+    private fun countForeground() {
+        if (foregroundSince == 0L) return
+        val now = System.currentTimeMillis()
+        budget.add(now - foregroundSince)
+        foregroundSince = now
     }
 
     /** The notification follows the progress, at most once every [UPDATE_INTERVAL_MS]. */
@@ -107,6 +121,8 @@ class LibraryScanWorker(
                 startForeground(current)
                 shown = current
             }
+            // Counted along the way: a process that is ended takes its time along otherwise.
+            if (foregroundSince != 0L && System.currentTimeMillis() - foregroundSince >= COUNT_INTERVAL_MS) countForeground()
             delay(UPDATE_INTERVAL_MS)
         }
     }
@@ -115,8 +131,14 @@ class LibraryScanWorker(
 
     private suspend fun startForeground(progress: LongScanState.Running) {
         if (foregroundDenied) return
+        if (foregroundSince == 0L && !budget.allows()) {
+            foregroundDenied = true
+            Log.i(TAG, "Foreground time of scans used up for today, scanning in the background")
+            return
+        }
         try {
             setForeground(foregroundInfo(buildNotification(progress)))
+            if (foregroundSince == 0L) foregroundSince = System.currentTimeMillis()
         } catch (e: CancellationException) {
             throw e
         } catch (e: IllegalStateException) {
@@ -177,6 +199,7 @@ class LibraryScanWorker(
         private const val NOTIFICATION_IDS = 0x100
         private const val MAX_ATTEMPTS = 5
         private const val UPDATE_INTERVAL_MS = 1_000L
+        private const val COUNT_INTERVAL_MS = 60_000L
 
         internal fun workName(sourceId: String): String = SOURCE_TAG_PREFIX + sourceId
 
