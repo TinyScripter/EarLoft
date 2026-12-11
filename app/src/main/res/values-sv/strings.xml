@@ -1008,6 +1008,7 @@
     <string name="episode_star">Stjärnmärk</string>
     <string name="episode_unstar">Ta bort stjärna</string>
     <string name="episode_starred">Stjärnmärkt</string>
+    <string name="explicit_mark">Explicit innehåll</string>
     <string name="book_volume">Bok %1$s</string>
     <string name="book_filter_not_started">Inte påbörjade</string>
     <string name="book_remaining">%1$s kvar</string>

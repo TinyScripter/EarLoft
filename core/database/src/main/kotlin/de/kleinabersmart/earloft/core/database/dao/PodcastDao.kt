@@ -52,7 +52,7 @@ private const val EPISODE_COLUMNS =
     "bookId, serverId, kind, remoteId, title, normTitle, author, narrator, series, '' AS description, durationMs, " +
         "remoteUpdatedAt, addedAt, detailsLoaded, seenInGeneration, coverUrl, chaptersUrl, webUrl, isbn, subtitle, " +
         "publishedYear, publisher, language, chapterSource, starredAt, season, episodeNumber, episodeType, transcriptUrl, " +
-        "transcriptType, genres, libraryId, availableUntil"
+        "transcriptType, genres, libraryId, availableUntil, explicit"
 
 /**
  * Podcast subscriptions; their episodes are `books` rows with `kind = 'EPISODE'` and `serverId = feedId` (concept 12.1).

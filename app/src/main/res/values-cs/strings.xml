@@ -1092,6 +1092,7 @@
     <string name="episode_star">Označit hvězdičkou</string>
     <string name="episode_unstar">Odebrat hvězdičku</string>
     <string name="episode_starred">S hvězdičkou</string>
+    <string name="explicit_mark">Explicitní obsah</string>
     <string name="book_volume">Díl %1$s</string>
     <string name="book_filter_not_started">Nespuštěné</string>
     <string name="book_remaining">Zbývá %1$s</string>

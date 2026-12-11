@@ -1092,6 +1092,7 @@
     <string name="episode_star">Oznacz gwiazdką</string>
     <string name="episode_unstar">Usuń gwiazdkę</string>
     <string name="episode_starred">Z gwiazdką</string>
+    <string name="explicit_mark">Treści dla dorosłych</string>
     <string name="book_volume">Tom %1$s</string>
     <string name="book_filter_not_started">Nierozpoczęte</string>
     <string name="book_remaining">Pozostało: %1$s</string>

@@ -740,15 +740,21 @@ private fun FeedHeaderRow(current: PodcastFeed, fraction: () -> Float, onInfo: (
         Box(Modifier.weight(1f).collapsingHeight(HEADER_ART_SIZE, HEADER_ART_SIZE_COMPACT, fraction).padding(start = 16.dp)) {
             Column(Modifier.align(Alignment.Center).fillMaxWidth()) {
                 FeedHeaderTitle(current.title, fraction)
-                if (current.author.isNotBlank()) {
-                    Text(
-                        current.author,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.collapsingBlock(fraction, fadeSpeed = 2f),
-                    )
+                // A podcast the feed marks as explicit gets the mark in front of its author.
+                if (current.author.isNotBlank() || current.explicit) {
+                    Row(Modifier.collapsingBlock(fraction, fadeSpeed = 2f), verticalAlignment = Alignment.CenterVertically) {
+                        if (current.explicit) ExplicitMark(Modifier.padding(end = 6.dp), size = 18.dp)
+                        if (current.author.isNotBlank()) {
+                            Text(
+                                current.author,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                        }
+                    }
                 }
             }
             // Only recomposes when the buttons appear or disappear, not on every scroll step.

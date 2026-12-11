@@ -1050,6 +1050,7 @@
     <string name="episode_star">Marquer d’une étoile</string>
     <string name="episode_unstar">Retirer l’étoile</string>
     <string name="episode_starred">Étoilé</string>
+    <string name="explicit_mark">Explicite</string>
     <string name="book_volume">Tome %1$s</string>
     <string name="book_filter_not_started">Non commencés</string>
     <string name="book_remaining">Il reste %1$s</string>

@@ -88,6 +88,7 @@ internal fun EpisodeSummaryRow(
                     Text(book.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (book.starred) StarredMark(Modifier.padding(end = 4.dp))
+                        if (book.explicit) ExplicitMark(Modifier.padding(end = 4.dp))
                         val source = if (withPodcast) book.author.takeIf { it.isNotBlank() } else episodeLabel(book, withSeason = false)
                         val day = book.addedAt.takeIf { it > 0 }?.let { formatEpisodeDay(it, withTime) }
                         val style = MaterialTheme.typography.bodySmall

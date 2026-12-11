@@ -1025,6 +1025,7 @@
     <string name="episode_star">Star</string>
     <string name="episode_unstar">Remove star</string>
     <string name="episode_starred">Starred</string>
+    <string name="explicit_mark">Explicit</string>
     <string name="book_volume">Book %1$s</string>
     <string name="book_filter_not_started">Not started</string>
     <string name="book_remaining">%1$s left</string>

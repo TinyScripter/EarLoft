@@ -3,6 +3,7 @@ package de.kleinabersmart.earloft.core.network.podcast
 import de.kleinabersmart.earloft.core.model.EpisodePerson
 import de.kleinabersmart.earloft.core.model.EpisodeType
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -529,6 +530,36 @@ class PodcastFeedParserTest {
         assertNull(episode.episodeType)
         assertNull(episode.transcriptUrl)
         assertTrue(episode.persons.isEmpty())
+        assertFalse(feed.explicit)
+        assertFalse(episode.explicit)
+    }
+
+    @Test
+    fun `the explicit mark of an episode is its own, otherwise that of the podcast`() {
+        val feed = parse(
+            """
+            <rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>P</title>
+              <itunes:explicit>yes</itunes:explicit>
+              <item><guid>inherits</guid><enclosure url="https://e.com/1.mp3"/></item>
+              <item><guid>clean</guid><enclosure url="https://e.com/2.mp3"/><itunes:explicit>false</itunes:explicit></item>
+              <item><guid>unknown</guid><enclosure url="https://e.com/3.mp3"/><itunes:explicit>maybe</itunes:explicit></item>
+            </channel></rss>
+            """,
+        )
+        assertTrue(feed.explicit)
+        assertEquals(mapOf("inherits" to true, "clean" to false, "unknown" to true), feed.episodes.associate { it.guid to it.explicit })
+
+        val clean = parse(
+            """
+            <feed xmlns="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><title>A</title>
+              <itunes:explicit>clean</itunes:explicit>
+              <entry><id>own</id><link rel="enclosure" href="https://e.com/1.mp3"/><itunes:explicit> True </itunes:explicit></entry>
+              <entry><id>inherits</id><link rel="enclosure" href="https://e.com/2.mp3"/></entry>
+            </feed>
+            """,
+        )
+        assertFalse(clean.explicit)
+        assertEquals(mapOf("own" to true, "inherits" to false), clean.episodes.associate { it.guid to it.explicit })
     }
 
     @Test

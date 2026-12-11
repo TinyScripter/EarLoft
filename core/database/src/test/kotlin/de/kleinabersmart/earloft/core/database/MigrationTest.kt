@@ -751,6 +751,37 @@ class MigrationTest {
     }
 
     @Test
+    fun `v57 to v58 marks nothing as explicit and has every feed read fully once`() {
+        helper.createDatabase(DB_NAME, 57).use { db ->
+            db.execSQL(
+                "INSERT INTO podcast_feeds (feedId, url, title, author, description, lastRefreshAt, syncGeneration, autoDownload, " +
+                    "etag, lastModified) VALUES ('f', 'https://example.org/feed', 'Feed', '', '', 1, 3, 0, 'e1', 'yesterday')",
+            )
+            db.execSQL(
+                "INSERT INTO books (bookId, serverId, kind, remoteId, title, normTitle, author, narrator, series, description, durationMs, " +
+                    "remoteUpdatedAt, addedAt, detailsLoaded, seenInGeneration) " +
+                    "VALUES (7, 'f', 'EPISODE', 'guid-7', 'Episode', 'episode', '', '', '', '', 60000, 0, 1, 1, 2)",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 58, true).use { db ->
+            db.query("SELECT title, explicit, etag, lastModified FROM podcast_feeds WHERE feedId = 'f'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Feed", cursor.getString(0))
+                assertEquals(0, cursor.getInt(1))
+                // Without validators an unchanged feed is read fully once, so its marks arrive.
+                assertTrue(cursor.isNull(2))
+                assertTrue(cursor.isNull(3))
+            }
+            db.query("SELECT title, explicit FROM books WHERE bookId = 7").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Episode", cursor.getString(0))
+                assertEquals(0, cursor.getInt(1))
+            }
+        }
+    }
+
+    @Test
     fun `v44 to v45 keeps the one genre of each song and has the servers synced again`() {
         helper.createDatabase(DB_NAME, 44).use { db ->
             db.execSQL(

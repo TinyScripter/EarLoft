@@ -114,7 +114,7 @@ import java.io.File
         SmartPlaylistEntity::class,
         WebDavBookServerEntity::class,
     ],
-    version = 57,
+    version = 58,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = EarLoftDatabase.AddSearchIndex::class),
@@ -173,6 +173,7 @@ import java.io.File
         AutoMigration(from = 54, to = 55, spec = EarLoftDatabase.ResolvePodrollGuids::class),
         AutoMigration(from = 55, to = 56),
         AutoMigration(from = 56, to = 57),
+        AutoMigration(from = 57, to = 58, spec = EarLoftDatabase.ReadExplicit::class),
     ],
 )
 abstract class EarLoftDatabase : RoomDatabase() {
@@ -263,6 +264,16 @@ abstract class EarLoftDatabase : RoomDatabase() {
      * feed fully once; otherwise an unchanged feed (304) would bring its list only with its next episode.
      */
     class ReadPodroll : AutoMigrationSpec {
+        override fun onPostMigrate(db: SupportSQLiteDatabase) {
+            db.execSQL("UPDATE podcast_feeds SET etag = NULL, lastModified = NULL")
+        }
+    }
+
+    /**
+     * v57 → v58: the explicit mark of podcasts and episodes (`itunes:explicit`). Without validators the next sync reads every feed
+     * fully once; otherwise an unchanged feed (304) would get its mark only with its next episode.
+     */
+    class ReadExplicit : AutoMigrationSpec {
         override fun onPostMigrate(db: SupportSQLiteDatabase) {
             db.execSQL("UPDATE podcast_feeds SET etag = NULL, lastModified = NULL")
         }

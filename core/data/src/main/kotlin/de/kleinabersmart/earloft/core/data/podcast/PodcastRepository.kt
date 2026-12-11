@@ -1298,6 +1298,7 @@ class PodcastRepository @Inject constructor(
                 podcastGuid = parsed.podcastGuid,
                 fundingUrl = parsed.fundingUrl,
                 fundingLabel = parsed.fundingLabel.takeIf { parsed.fundingUrl != null },
+                explicit = parsed.explicit,
                 etag = fetched.etag,
                 lastModified = fetched.lastModified,
                 lastRefreshAt = now,
@@ -1441,6 +1442,7 @@ class PodcastRepository @Inject constructor(
         episodeType = episodeType,
         transcriptUrl = transcriptUrl,
         transcriptType = transcriptType,
+        explicit = explicit,
     )
 
     private fun String.toHttpUrlOrThrow() = normalizeFeedUrl(this) ?: throw IOException("Invalid feed address: $this")
@@ -1527,6 +1529,7 @@ private fun PodcastFeedEntity.toModel() = PodcastFeed(
     fundingLabel = fundingLabel.orEmpty(),
     keepUpdated = keepUpdated,
     podcastGuid = podcastGuid,
+    explicit = explicit,
 )
 
 /** A successful sync ends the streak of failures. */

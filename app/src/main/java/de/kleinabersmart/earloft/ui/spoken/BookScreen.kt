@@ -367,7 +367,20 @@ private fun BookHeader(
             book.durationMs.takeIf { it > 0 }?.let { formatDuration(it) },
             remaining,
         )
-        if (facts.isNotEmpty()) Text(facts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+        // Episodes the feed marks as explicit get the mark in front of the facts.
+        if (facts.isNotEmpty() || book.explicit) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (book.explicit) ExplicitMark(Modifier.padding(end = 6.dp), size = 18.dp)
+                if (facts.isNotEmpty()) {
+                    Text(
+                        facts.joinToString(" · "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                }
+            }
+        }
         // Books from ARD Sounds are often only available for a limited time (`books_improvements.md` M9).
         if (book.isArdSounds) book.availableUntil?.let { AvailabilityText(it, downloaded = download == TrackDownload.DONE) }
         if (progress != null && progress.positionMs > 0) {

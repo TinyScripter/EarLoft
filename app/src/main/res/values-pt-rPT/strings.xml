@@ -1050,6 +1050,7 @@
     <string name="episode_star">Marcar com estrela</string>
     <string name="episode_unstar">Remover estrela</string>
     <string name="episode_starred">Com estrela</string>
+    <string name="explicit_mark">Explícito</string>
     <string name="book_volume">Livro %1$s</string>
     <string name="book_filter_not_started">Não iniciados</string>
     <string name="book_remaining">Faltam %1$s</string>

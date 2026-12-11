@@ -151,6 +151,8 @@ data class PodcastFeedEntity(
      * subscription; only syncing it on its own page fetches it. A subscription that was never synced is fetched anyway.
      */
     @ColumnInfo(defaultValue = "1") val keepUpdated: Boolean = true,
+    /** Marked as explicit in the feed (`itunes:explicit`, v58); only shown as a mark, nothing is filtered. */
+    @ColumnInfo(defaultValue = "0") val explicit: Boolean = false,
 )
 
 /**
@@ -236,6 +238,8 @@ data class BookEntity(
      * `null` = unlimited or unknown.
      */
     val availableUntil: Long? = null,
+    /** Episodes (v58): marked as explicit in the feed (`itunes:explicit`, otherwise that of the podcast). */
+    @ColumnInfo(defaultValue = "0") val explicit: Boolean = false,
 )
 
 /** Contributors of an episode from the feed (`podcast:person`, v36), in the feed's order. */

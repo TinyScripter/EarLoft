@@ -1008,6 +1008,7 @@
     <string name="episode_star">Stjernemerk</string>
     <string name="episode_unstar">Fjern stjerne</string>
     <string name="episode_starred">Stjernemerket</string>
+    <string name="explicit_mark">Eksplisitt</string>
     <string name="book_volume">Bok %1$s</string>
     <string name="book_filter_not_started">Ikke startet</string>
     <string name="book_remaining">%1$s igjen</string>

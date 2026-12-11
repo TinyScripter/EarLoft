@@ -146,6 +146,7 @@ class PodcastRepositoryTest {
                 <title>P20</title>
                 <podcast:guid>abc</podcast:guid>
                 <podcast:funding url="https://example.com/support">Donate</podcast:funding>
+                <itunes:explicit>true</itunes:explicit>
                 <item>
                   <title>One</title><guid>1</guid><pubDate>Thu, 30 Oct 2025 06:00:00 GMT</pubDate>
                   <enclosure url="https://example.com/1.mp3"/>
@@ -168,12 +169,14 @@ class PodcastRepositoryTest {
         assertEquals("abc", feed.podcastGuid)
         assertEquals("https://example.com/support", repository.feed(feedId).first()!!.fundingUrl)
         assertEquals("Donate", repository.feed(feedId).first()!!.fundingLabel)
+        assertTrue(repository.feed(feedId).first()!!.explicit)
         val episodes = repository.episodes(feedId).first().map { it.book }
         assertEquals(listOf("One"), episodes.map { it.title })
         val first = episodes.single()
         assertEquals(2, first.season)
         assertEquals(7, first.episodeNumber)
         assertEquals("https://example.com/1.vtt", first.transcriptUrl)
+        assertTrue(first.explicit)
         assertEquals(listOf("Bob"), db.bookDao().personsOf(feedId).map { it.name })
 
         served = podcasting20("Carla")

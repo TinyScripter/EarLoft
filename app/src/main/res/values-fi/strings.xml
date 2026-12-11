@@ -1008,6 +1008,7 @@
     <string name="episode_star">Lisää tähti</string>
     <string name="episode_unstar">Poista tähti</string>
     <string name="episode_starred">Tähdelliset</string>
+    <string name="explicit_mark">Sopimatonta sisältöä</string>
     <string name="book_volume">Kirja %1$s</string>
     <string name="book_filter_not_started">Aloittamattomat</string>
     <string name="book_remaining">%1$s jäljellä</string>

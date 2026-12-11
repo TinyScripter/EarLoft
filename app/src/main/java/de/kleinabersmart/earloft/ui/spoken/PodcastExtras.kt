@@ -72,6 +72,20 @@ internal fun <T> seasonRuns(items: List<T>, season: (T) -> Int?): List<Pair<Int?
 internal fun seasonTitle(season: Int?): String =
     if (season != null) stringResource(R.string.podcast_season, season) else stringResource(R.string.podcast_season_other)
 
+/**
+ * Small "E" in front of the author of a subscription, the facts of an episode and the date line of an episode row: the feed marks
+ * the podcast or episode as explicit (`itunes:explicit`). Only a hint; nothing is filtered or hidden.
+ */
+@Composable
+internal fun ExplicitMark(modifier: Modifier = Modifier, size: Dp = 16.dp) {
+    Icon(
+        painterResource(DesignR.drawable.ic_explicit),
+        contentDescription = stringResource(R.string.explicit_mark),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.size(size),
+    )
+}
+
 /** "Support" button on the subscription page (`podcast:funding`); opens the page in the browser. */
 @Composable
 internal fun FundingButton(url: String, label: String, size: Dp) {

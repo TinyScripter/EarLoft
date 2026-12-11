@@ -1010,6 +1010,7 @@
     <string name="episode_star">Merken</string>
     <string name="episode_unstar">Nicht mehr merken</string>
     <string name="episode_starred">Gemerkt</string>
+    <string name="explicit_mark">Explizit</string>
     <string name="book_volume">Band %1$s</string>
     <string name="book_filter_not_started">Nicht begonnen</string>
     <string name="book_remaining">noch %1$s</string>

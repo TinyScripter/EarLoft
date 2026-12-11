@@ -1008,6 +1008,7 @@
     <string name="episode_star">Markeren met ster</string>
     <string name="episode_unstar">Ster verwijderen</string>
     <string name="episode_starred">Met ster</string>
+    <string name="explicit_mark">Expliciet</string>
     <string name="book_volume">Boek %1$s</string>
     <string name="book_filter_not_started">Niet gestart</string>
     <string name="book_remaining">Nog %1$s</string>

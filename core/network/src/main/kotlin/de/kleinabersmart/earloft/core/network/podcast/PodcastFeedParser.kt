@@ -35,6 +35,8 @@ data class ParsedFeed(
     val fundingLabel: String = "",
     /** Recommendations of the podcaster (`podcast:podroll`), in feed order, at most [MAX_PODROLL]. */
     val podroll: List<PodrollItem> = emptyList(),
+    /** The podcast is marked as explicit (`itunes:explicit`, see [explicitFlag]). */
+    val explicit: Boolean = false,
 )
 
 /**
@@ -74,6 +76,8 @@ data class ParsedEpisode(
     /** The most readable transcript (`podcast:transcript`, see [pickTranscript]) and its MIME type. */
     val transcriptUrl: String? = null,
     val transcriptType: String? = null,
+    /** `itunes:explicit` of the episode; without one, that of the podcast. */
+    val explicit: Boolean = false,
 )
 
 /**
@@ -109,6 +113,7 @@ object PodcastFeedParser {
     private fun parseRss(rss: Node): ParsedFeed {
         val channel = rss.child("channel") ?: throw PodcastFeedException("RSS without channel")
         val feedPersons = channel.persons()
+        val feedExplicit = explicitFlag(channel.text("explicit", NS_ITUNES)) ?: false
         val episodes = channel.children("item").mapNotNull { item ->
             val enclosure = item.child("enclosure")
             // Only http(s): the player would open a `content://` or `file://` address from a feed directly (review5 P38).
@@ -127,6 +132,7 @@ object PodcastFeedParser {
                 webUrl = webPage(item.text("link", NS_NONE))
                     ?: guid?.takeIf { it.attr("isPermaLink")?.trim() != "false" }?.let { webPage(it.text.toString()) },
                 chapters = item.simpleChapters(),
+                explicit = explicitFlag(item.text("explicit", NS_ITUNES)) ?: feedExplicit,
             ).withPodcasting20(item, feedPersons)
         }
         return ParsedFeed(
@@ -138,11 +144,13 @@ object PodcastFeedParser {
             episodes = episodes,
             websiteUrl = webPage(channel.text("link", NS_NONE)),
             newFeedUrl = webAddress(channel.text("new-feed-url", NS_ITUNES)),
+            explicit = feedExplicit,
         ).withPodcasting20(channel)
     }
 
     private fun parseAtom(feed: Node): ParsedFeed {
         val feedPersons = feed.persons()
+        val feedExplicit = explicitFlag(feed.text("explicit", NS_ITUNES)) ?: false
         val episodes = feed.children("entry").mapNotNull { entry ->
             val enclosure = entry.children("link").firstOrNull { it.attr("rel") == "enclosure" }
             val url = webAddress(enclosure?.attr("href")) ?: return@mapNotNull null
@@ -158,6 +166,7 @@ object PodcastFeedParser {
                 chaptersUrl = entry.podcastChild("chapters")?.attr("url")?.takeIf { it.isNotBlank() },
                 webUrl = entry.alternateLink(),
                 chapters = entry.simpleChapters(),
+                explicit = explicitFlag(entry.text("explicit", NS_ITUNES)) ?: feedExplicit,
             ).withPodcasting20(entry, feedPersons)
         }
         return ParsedFeed(
@@ -169,7 +178,18 @@ object PodcastFeedParser {
             episodes = episodes,
             websiteUrl = feed.alternateLink(),
             newFeedUrl = webAddress(feed.text("new-feed-url", NS_ITUNES)),
+            explicit = feedExplicit,
         ).withPodcasting20(feed)
+    }
+
+    /**
+     * `itunes:explicit`: "true" (formerly "yes" or "explicit") marks it, "false" (formerly "no" or "clean") doesn't; `null` for
+     * a missing or unknown value, so an episode without its own takes the podcast's.
+     */
+    private fun explicitFlag(raw: String): Boolean? = when (raw.trim().lowercase()) {
+        "true", "yes", "explicit" -> true
+        "false", "no", "clean" -> false
+        else -> null
     }
 
     /** `podcast:guid`, `podcast:funding` and `podcast:podroll` of the channel or Atom feed (concept 12.10). */

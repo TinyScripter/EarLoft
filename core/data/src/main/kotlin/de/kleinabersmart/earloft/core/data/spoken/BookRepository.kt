@@ -226,6 +226,7 @@ internal fun BookEntity.toModel() = Book(
     libraryId = libraryId,
     availableUntil = availableUntil,
     webUrl = webUrl,
+    explicit = explicit,
 )
 
 internal fun EpisodePersonEntity.toModel() = EpisodePerson(name, role, personGroup, imageUrl, url)
