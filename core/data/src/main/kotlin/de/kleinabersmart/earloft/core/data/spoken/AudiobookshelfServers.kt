@@ -60,9 +60,15 @@ data class EditableAbsServer(val name: String, val baseUrl: String, val hasKey: 
 
 /**
  * A server as the phone hands it to the watch (without key, Wear concept 16.2). [credentialsStamp] changes with the
- * key ([CredentialsStamps]); `null` if the phone has none.
+ * key ([CredentialsStamps]); `null` if the phone has none. Not [enabled]: its books are hidden on the watch too, nothing is deleted.
  */
-data class MirroredAbsServer(val serverId: String, val name: String, val baseUrl: String, val credentialsStamp: String? = null)
+data class MirroredAbsServer(
+    val serverId: String,
+    val name: String,
+    val baseUrl: String,
+    val credentialsStamp: String? = null,
+    val enabled: Boolean = true,
+)
 
 /**
  * Configured Audiobookshelf servers (concept 12.1). Signed in via API key or via OpenID (12.11); the API key or access and
@@ -105,14 +111,15 @@ class AudiobookshelfServers @Inject constructor(
     }
 
     /**
-     * Phone: the enabled servers for the watch. Disabled ones are missing; their books are hidden on the phone and drop off
-     * the watch. A new key also rewrites the server ([connect]), which brings a new stamp. With OpenID the stamp is tied to
-     * the sign-in, not to the access token that renews hourly: the watch fetches that itself once it has expired.
+     * Phone: all servers for the watch. A disabled one only hides its books there as well (concept 6: nothing is deleted); they stay
+     * chosen and downloaded and come back when it is enabled again. A new key also rewrites the server ([connect]), which brings a
+     * new stamp. With OpenID the stamp is tied to the sign-in, not to the access token that renews hourly: the watch fetches that
+     * itself once it has expired.
      */
     val mirrored: Flow<List<MirroredAbsServer>> = bookDao.observeServers().map { list ->
-        list.filter { it.enabled }.map {
+        list.map {
             val secret = if (it.openId) secretStore.get(AbsSecrets.login(it.serverId)) else secretStore.get(tokenKey(it.serverId))
-            MirroredAbsServer(it.serverId, it.name, it.baseUrl, stamps.absStamp(it.serverId, secret))
+            MirroredAbsServer(it.serverId, it.name, it.baseUrl, stamps.absStamp(it.serverId, secret), it.enabled)
         }
     }.flowOn(Dispatchers.IO) // Keystore, not on the collector's main thread (StrictMode).
 
@@ -345,8 +352,8 @@ class AudiobookshelfServers @Inject constructor(
     }
 
     /**
-     * Watch: adopts the phone's servers. If one is missing there, it disappears along with its books and key; the
-     * others keep their books (same `serverId`).
+     * Watch: adopts the phone's servers, switched on or off as there. If one is missing there, it disappears along with its books
+     * and key; the others keep their books (same `serverId`).
      * @return the servers whose key was discarded because it changed on the phone or belongs to the old host: the
      * watch requests it again right away.
      */
@@ -357,7 +364,7 @@ class AudiobookshelfServers @Inject constructor(
         renewed.forEach { forgetKey(it) }
         servers.forEach { server ->
             val entity = (existing[server.serverId] ?: SpokenServerEntity(server.serverId, server.name, server.baseUrl))
-                .copy(name = server.name, baseUrl = server.baseUrl)
+                .copy(name = server.name, baseUrl = server.baseUrl, enabled = server.enabled)
             if (entity != existing[server.serverId]) bookDao.upsertServer(entity)
             val previousUrl = existing[server.serverId]?.baseUrl
             if (previousUrl != null && entity.baseUrl != previousUrl) {

@@ -241,7 +241,7 @@ class WatchSpokenTest {
     }
 
     @Test
-    fun `books of a disabled server stay chosen but off the watch, local books go without file ids`() = runTest {
+    fun `books of a disabled server still go to the watch, which hides them, and local books go without file ids`() = runTest {
         val remote = book("b1")
         val local = book("own", serverId = LOCAL_BOOK_SERVER_ID)
         spoken.setSelected(remote, selected = true)
@@ -249,9 +249,9 @@ class WatchSpokenTest {
 
         db.bookDao().setServerEnabled("abs", false)
 
-        val book = spoken.load().books.single()
-        assertEquals(LOCAL_BOOK_SERVER_ID, book.serverId)
-        assertNull(book.tracks.single().fileId)
+        val books = spoken.load().books.associateBy { it.serverId }
+        assertEquals(setOf("abs", LOCAL_BOOK_SERVER_ID), books.keys)
+        assertNull(books.getValue(LOCAL_BOOK_SERVER_ID).tracks.single().fileId)
         assertEquals(setOf(remote, local), spoken.selectedIds().first())
     }
 

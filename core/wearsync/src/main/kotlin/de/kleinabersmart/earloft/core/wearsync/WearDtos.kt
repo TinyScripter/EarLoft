@@ -114,9 +114,11 @@ data class WearPhoneWantedDto(val since: Long)
  * Servers without secrets; the password or API key only comes via [WearCredentialsDto] on request.
  * [servers]: the Subsonic servers. [otherServers]: all other music servers (Jellyfin, Emby, concept 14) – a separate list because
  * older watches mirror every entry in [servers] as Subsonic; they don't know this list.
- * [spokenServers]: the enabled Audiobookshelf servers (books on the watch, Wear concept 16.2).
- * [bookShares]: the enabled WebDAV shares with audiobooks (type `WEBDAV`; `datasource_webdav_plex.md` 5.3, decision E5): the watch
+ * [spokenServers]: the Audiobookshelf servers (books on the watch, Wear concept 16.2).
+ * [bookShares]: the WebDAV shares with audiobooks (type `WEBDAV`; `datasource_webdav_plex.md` 5.3, decision E5): the watch
  * downloads their books itself. Older watches don't know the list and fetch those books via the phone.
+ * Both lists also hold the disabled ones (`enabled = false`): the watch hides their books and keeps them. Older watches, which only
+ * got the enabled ones, ignore the flag and show them.
  * [databaseId]: changes when the phone's database is created anew (new installation, data cleared, recreated after damage);
  * the watch then holds back removals until the user confirms them (review5 P1). `null` from older phones.
  */
@@ -137,6 +139,8 @@ data class WearSpokenServerDto(
     val baseUrl: String,
     /** Like [WearServerDto.credentialsStamp], for the API key. */
     val credentialsStamp: String? = null,
+    /** Switched off on the phone: its books are hidden on the watch, not removed. */
+    val enabled: Boolean = true,
 )
 
 @Serializable
@@ -151,6 +155,8 @@ data class WearServerDto(
     val formPost: Boolean = false,
     /** Changes with the credentials on the phone (HMAC, reveals nothing about them); `null` if the phone has none. */
     val credentialsStamp: String? = null,
+    /** Only for [WearServersDto.bookShares]: switched off on the phone, its books are hidden on the watch, not removed. */
+    val enabled: Boolean = true,
 )
 
 enum class WearQuality {

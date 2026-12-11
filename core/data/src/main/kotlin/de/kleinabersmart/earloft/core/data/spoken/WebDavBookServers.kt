@@ -44,7 +44,7 @@ data class WebDavBookShare(
 
 /**
  * A share as the phone hands it to the watch, without password (decision E5). [credentialsStamp] changes with the password
- * ([CredentialsStamps]); `null` if the phone has none.
+ * ([CredentialsStamps]); `null` if the phone has none. Not [enabled]: its books are hidden on the watch too, nothing is deleted.
  */
 data class MirroredBookShare(
     val serverId: String,
@@ -52,6 +52,7 @@ data class MirroredBookShare(
     val baseUrl: String,
     val username: String,
     val credentialsStamp: String? = null,
+    val enabled: Boolean = true,
 )
 
 /** A sync of share [serverId] stopped because the share is being changed or removed. */
@@ -114,11 +115,11 @@ class WebDavBookServers @Inject constructor(
     val entries: Flow<List<WebDavBookShare>> = dao.observeWebDavServers().map { list -> list.map { it.toShare() } }
 
     /**
-     * Phone: the enabled shares for the watch, like the Audiobookshelf servers ([AudiobookshelfServers.mirrored]). Disabling one
-     * removes it from the watch with its downloads; its books chosen for the watch come back there via the phone.
+     * Phone: all shares for the watch, like the Audiobookshelf servers ([AudiobookshelfServers.mirrored]). Disabling one only hides
+     * its books there as well: they stay chosen, downloaded and in their place, and come back when it is enabled again.
      */
     val mirrored: Flow<List<MirroredBookShare>> = dao.observeWebDavServers().map { list ->
-        list.filter { it.enabled }.map { MirroredBookShare(it.serverId, it.name, it.baseUrl, it.username, stamps.stamp(it.serverId)) }
+        list.map { MirroredBookShare(it.serverId, it.name, it.baseUrl, it.username, stamps.stamp(it.serverId), it.enabled) }
     }.flowOn(Dispatchers.IO) // Keystore, not on the collector's main thread (StrictMode).
 
     /** The enabled shares that have their password. */
@@ -220,8 +221,8 @@ class WebDavBookServers @Inject constructor(
     }
 
     /**
-     * Watch: adopts the phone's shares (decision E5). One missing there disappears with its books and password; the others keep their
-     * books (same `serverId`). The password stays with an address on the same host and the same user, otherwise it is dropped (it
+     * Watch: adopts the phone's shares (decision E5), switched on or off as there. One missing there disappears with its books and
+     * password; the others keep their books (same `serverId`). The password stays with an address on the same host and the same user, otherwise it is dropped (it
      * belongs to the old one) and requested again.
      * @return the shares whose password was dropped: the watch requests it from the phone right away.
      */
@@ -231,7 +232,7 @@ class WebDavBookServers @Inject constructor(
         shares.forEach { share ->
             val old = existing[share.serverId]
             val entity = (old ?: WebDavBookServerEntity(share.serverId, share.name, share.baseUrl, share.username))
-                .copy(name = share.name, baseUrl = share.baseUrl, username = share.username, enabled = true)
+                .copy(name = share.name, baseUrl = share.baseUrl, username = share.username, enabled = share.enabled)
             if (entity != old) dao.upsertWebDavServer(entity)
             val moved = old != null && old.baseUrl != share.baseUrl && share.baseUrl.toHttpUrlOrNull()?.keepsCredentialsOf(old.baseUrl) != true
             if (old != null && (moved || old.username != share.username)) {

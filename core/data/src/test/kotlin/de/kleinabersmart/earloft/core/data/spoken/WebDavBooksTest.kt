@@ -22,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import mockwebserver3.Dispatcher
@@ -236,7 +237,7 @@ class WebDavBooksTest {
     }
 
     @Test
-    fun `a disabled share is not synced and its books are hidden`() = io {
+    fun `a disabled share is not synced and its books are hidden, also on the watch`() = io {
         put("books/Eins.mp3")
         val id = addShare("books")
         books.syncSafely(id)
@@ -246,6 +247,8 @@ class WebDavBooksTest {
         assertFalse(books.syncSafely(id).result.ok)
         assertTrue(requests.isEmpty())
         assertTrue(books.syncAll().result().isEmpty())
+        // The watch keeps it and hides its books instead of deleting them.
+        assertFalse(servers.mirrored.first().single { it.serverId == id }.enabled)
     }
 
     @Test

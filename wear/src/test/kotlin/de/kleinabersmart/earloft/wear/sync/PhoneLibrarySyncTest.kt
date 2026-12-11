@@ -380,6 +380,45 @@ class PhoneLibrarySyncTest {
     }
 
     @Test
+    fun `a server or share switched off on the phone only hides its books on the watch`() = runTest {
+        val abs = WearSpokenServerDto("abs1", "Audiobookshelf", "https://books.example.org", credentialsStamp = "k1")
+        val share = WearServerDto("dav:1", "WEBDAV", "NAS", "https://nas.example.org/books/", "me", credentialsStamp = "s1")
+        val books = listOf(
+            WearBookDto("abs1", "b1", "Book", durationMs = 60_000, tracks = listOf(WearBookTrackDto(0, "f1", durationMs = 60_000))),
+            WearBookDto(
+                "dav:1", "Anna/Book/", "Book", durationMs = 60_000,
+                tracks = listOf(WearBookTrackDto(0, "https://nas.example.org/books/Anna/Book/01.mp3", durationMs = 60_000)),
+            ),
+        )
+        fun servers(on: Boolean) = WearServersDto(
+            servers = listOf(navidrome),
+            spokenServers = listOf(abs.copy(enabled = on)),
+            bookShares = listOf(share.copy(enabled = on)),
+        )
+        publish(servers = servers(on = true), podcasts = podcasts("e1").copy(books = books))
+        sync.sync()
+        assertTrue(shares.storePassword("dav:1", "secret"))
+        val ids = (db.bookDao().booksOf("abs1") + db.bookDao().booksOf("dav:1")).map { it.bookId }
+        assertEquals(2, ids.size)
+        assertTrue(ids.all { db.bookDao().isVisible(it) })
+
+        // Off on the phone: the books stay with their files and the password, but are hidden.
+        publish(servers = servers(on = false), podcasts = podcasts("e1").copy(books = books))
+        sync.sync()
+        assertFalse(db.bookDao().webDavServer("dav:1")!!.enabled)
+        assertFalse(db.bookDao().server("abs1")!!.enabled)
+        assertEquals(ids, (db.bookDao().booksOf("abs1") + db.bookDao().booksOf("dav:1")).map { it.bookId })
+        assertTrue(ids.none { db.bookDao().isVisible(it) })
+        assertEquals("secret", shares.password("dav:1"))
+
+        // On again: back as they were.
+        publish(servers = servers(on = true), podcasts = podcasts("e1").copy(books = books))
+        sync.sync()
+        assertTrue(ids.all { db.bookDao().isVisible(it) })
+        assertEquals("secret", shares.password("dav:1"))
+    }
+
+    @Test
     fun `a phone that suddenly reports nothing removes nothing until it is confirmed on the watch`() = runTest {
         publish(manifest = manifest("s1", "s2"), podcasts = podcasts("e1", "e2"))
         sync.sync()

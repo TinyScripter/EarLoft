@@ -160,9 +160,14 @@ class WearPublisher internal constructor(
                 WearServersDto(
                     servers = subsonic.map { it.toDto() },
                     otherServers = other.map { it.toDto() },
-                    spokenServers = spoken.map { WearSpokenServerDto(it.serverId, it.name, it.baseUrl, it.credentialsStamp) },
+                    spokenServers = spoken.map { WearSpokenServerDto(it.serverId, it.name, it.baseUrl, it.credentialsStamp, it.enabled) },
                     databaseId = databaseId,
-                    bookShares = shares.map { WearServerDto(it.serverId, SourceType.WEBDAV.name, it.name, it.baseUrl, it.username, credentialsStamp = it.credentialsStamp) },
+                    bookShares = shares.map {
+                        WearServerDto(
+                            it.serverId, SourceType.WEBDAV.name, it.name, it.baseUrl, it.username, credentialsStamp = it.credentialsStamp,
+                            enabled = it.enabled,
+                        )
+                    },
                 )
             }
                 .distinctUntilChanged()

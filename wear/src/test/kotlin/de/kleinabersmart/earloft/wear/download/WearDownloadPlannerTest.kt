@@ -17,6 +17,7 @@ import de.kleinabersmart.earloft.core.database.entity.PlaylistEntryEntity
 import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
+import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
 import de.kleinabersmart.earloft.core.database.entity.WearSelectionEntity
 import de.kleinabersmart.earloft.core.download.DownloadScheduler
 import de.kleinabersmart.earloft.core.download.DownloadStorage
@@ -136,6 +137,25 @@ class WearDownloadPlannerTest {
         assertEquals(1, db.podcastDao().countPendingDownloads())
         assertEquals(1, state.missingForStorage.value)
         assertEquals(1, scheduler.calls)
+    }
+
+    @Test
+    fun `books of a server switched off on the phone are not loaded`() = runTest {
+        state.updateSettings(WearSettingsDto(minFreeBytes = 0, storageLimitBytes = 1_000_000_000))
+        db.bookDao().upsertServer(SpokenServerEntity("abs", "Audiobookshelf", "https://books.example.org"))
+        val hidden = book("b1", files = 1)
+        episodeQueue.setOrder(listOf(hidden))
+        db.bookDao().setServerEnabled("abs", false)
+
+        planner.plan()
+
+        assertEquals(TrackDownload.NONE, db.bookDao().tracks(hidden).single().downloadState)
+        assertEquals(0, state.missingForStorage.value)
+
+        db.bookDao().setServerEnabled("abs", true)
+        planner.plan()
+
+        assertEquals(TrackDownload.QUEUED, db.bookDao().tracks(hidden).single().downloadState)
     }
 
     private suspend fun book(remoteId: String, files: Int): Long {

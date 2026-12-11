@@ -52,17 +52,19 @@ class AudiobookshelfMirrorTest {
     }
 
     @Test
-    fun `the phone stamps the key of enabled servers`() = runTest {
+    fun `the phone stamps the key and hands over disabled servers switched off`() = runTest {
         db.bookDao().upsertServer(SpokenServerEntity("abs", "Audiobooks", "https://abs.example.org/"))
         db.bookDao().upsertServer(SpokenServerEntity("off", "Off", "https://off.example.org/", enabled = false))
-        assertNull(servers.mirrored.first().single().credentialsStamp)
+        suspend fun stamp() = servers.mirrored.first().single { it.serverId == "abs" }.credentialsStamp
+        assertEquals(mapOf("abs" to true, "off" to false), servers.mirrored.first().associate { it.serverId to it.enabled })
+        assertNull(stamp())
 
         secrets.values["abs:abs:token"] = "key1"
-        val first = servers.mirrored.first().single().credentialsStamp
+        val first = stamp()
         assertNotNull(first)
-        assertEquals(first, servers.mirrored.first().single().credentialsStamp)
+        assertEquals(first, stamp())
         secrets.values["abs:abs:token"] = "key2"
-        assertNotEquals(first, servers.mirrored.first().single().credentialsStamp)
+        assertNotEquals(first, stamp())
     }
 
     @Test

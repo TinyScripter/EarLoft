@@ -131,11 +131,12 @@ class WearDownloadPlanner @Inject constructor(
     /**
      * Unfinished books with never-downloaded files in the order of "Continue listening", with the estimated size of
      * these files. A book with a failed file waits until the phone adds it to the manifest again (as with episodes).
-     * Files that are no longer available do not count: they will never be downloaded.
+     * Files that are no longer available do not count: they will never be downloaded. Books of a server switched off on the phone
+     * are hidden and wait: what is downloaded stays, nothing new is fetched from it.
      */
     private suspend fun booksToLoad(order: List<Long>): List<Pair<Long, Long>> = order.mapNotNull { bookId ->
         val book = bookDao.book(bookId)?.takeIf { it.kind == BookKind.BOOK } ?: return@mapNotNull null
-        if (bookDao.progress(book.bookId)?.finished == true) return@mapNotNull null
+        if (bookDao.progress(book.bookId)?.finished == true || !bookDao.isVisible(bookId)) return@mapNotNull null
         val tracks = bookDao.tracks(bookId).filter { it.unavailableSince == null }
         val missing = tracks.filter { it.downloadState == TrackDownload.NONE }
         if (missing.isEmpty() || tracks.any { it.downloadState == TrackDownload.FAILED }) return@mapNotNull null

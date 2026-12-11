@@ -186,6 +186,10 @@ abstract class BookDao {
     @Query("SELECT * FROM books WHERE bookId = :bookId")
     abstract suspend fun book(bookId: Long): BookEntity?
 
+    /** Whether [bookId] is not hidden by a disabled server or share or a deselected library. */
+    @Query("SELECT EXISTS(SELECT 1 FROM books WHERE bookId = :bookId AND $BOOK_VISIBLE)")
+    abstract suspend fun isVisible(bookId: Long): Boolean
+
     @Query("SELECT * FROM books WHERE serverId = :serverId AND remoteId = :remoteId")
     abstract suspend fun bookByRemote(serverId: String, remoteId: String): BookEntity?
 
