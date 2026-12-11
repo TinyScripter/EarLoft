@@ -178,6 +178,19 @@ class WebDavBookScannerTest {
     }
 
     @Test
+    fun `a file given up on no longer holds its unit back`() = runBlocking {
+        share.file("Otto/Buch/01.mp3", tags = tags("Eins", album = "Buch"))
+        share.file("Otto/Buch/02.mp3", read = TagRead.Failed)
+
+        assertFalse(scanAll().first.complete)
+
+        share.givenUp += "Otto/Buch/02.mp3"
+        val (result, units) = scanAll()
+        assertTrue(result.complete)
+        assertEquals(listOf(share.url("Otto/Buch/01.mp3")), units.single().books!!.single().details!!.tracks.map { it.uri })
+    }
+
+    @Test
     fun `a share whose files all fail aborts the scan`() = runBlocking {
         repeat(8) { share.file("Buch $it.mp3", read = TagRead.Failed) }
 
@@ -283,6 +296,12 @@ class WebDavBookScannerTest {
             reads += path
             return reads_[path] ?: TagRead.Unreadable
         }
+
+        /** Paths the scan has given up on ([RemoteTagReader.settle]). */
+        val givenUp = ConcurrentHashMap.newKeySet<String>()
+
+        override suspend fun settle(results: Map<String, TagRead>, reachable: Boolean) =
+            results.mapValues { (path, read) -> if (read == TagRead.Failed && reachable && path in givenUp) TagRead.Unreadable else read }
 
         override suspend fun text(path: String): ByteArray? = contents[path]
 

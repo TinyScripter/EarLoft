@@ -130,10 +130,12 @@ class WebDavDataSource internal constructor(
                 }
             }
         }
-        val results: Map<String, TagRead> = reads.keys.zip(reads.values.awaitAll()).toMap()
-        if (results.size >= ABORT_AFTER_FAILED && results.values.all { it == TagRead.Failed }) {
-            throw IOException("No file of $sourceId readable (${results.size} tried), scan aborted")
+        val raw: Map<String, TagRead> = reads.keys.zip(reads.values.awaitAll()).toMap()
+        if (raw.size >= ABORT_AFTER_FAILED && raw.values.all { it == TagRead.Failed }) {
+            throw IOException("No file of $sourceId readable (${raw.size} tried), scan aborted")
         }
+        // A file that keeps failing while the share answers is read as unreadable after a while ([RemoteTagReader.settle]).
+        val results = tagReader.settle(raw, reachable = stats.read.get() > stats.failed.get()) { server.fileUrl(it) }
         val (complete, failed) = plans.partition { plan -> plan.unchanged || plan.folder.audio.none { results[it.path] == TagRead.Failed } }
         stats.skippedFolders.addAndGet(failed.size)
         val tracks = complete.flatMap { plan ->

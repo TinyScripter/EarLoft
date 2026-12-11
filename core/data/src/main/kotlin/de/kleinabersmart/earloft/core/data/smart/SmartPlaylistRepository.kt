@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.withContext
 import java.util.UUID
 import javax.inject.Inject
@@ -68,10 +69,11 @@ class SmartPlaylistRepository @Inject constructor(
     /**
      * When the list of playlists counts its songs again (concept 1.4): at once, whenever the availability changes and after every
      * full sync – not after every played song or download, which with many playlists over a large library would query all of them
-     * while music plays. Every emission is a new [Recount], also with the same availability.
+     * while music plays. Every emission is a new [Recount], also with the same availability. The first one comes at once, even while
+     * a sync runs: a file share's long first scan would otherwise leave the counts and the editor's preview empty for an hour.
      */
     fun recounts(): Flow<Recount> {
-        val syncsDone = syncActivity.count.map { it == 0 }.distinctUntilChanged().filter { idle -> idle }
+        val syncsDone = syncActivity.count.map { it == 0 }.distinctUntilChanged().withIndex().filter { (index, idle) -> index == 0 || idle }
         return combine(availability.reachableSources(), syncsDone) { reachable, _ -> Recount(reachable) }
     }
 

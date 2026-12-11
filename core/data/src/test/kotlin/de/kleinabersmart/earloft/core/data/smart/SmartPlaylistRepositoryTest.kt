@@ -226,6 +226,19 @@ class SmartPlaylistRepositoryTest {
     }
 
     @Test
+    fun `the list of playlists is counted at once even while a long scan runs`() = runBlocking {
+        syncActivity.started()
+        val recounts = Channel<SmartPlaylistRepository.Recount>(Channel.UNLIMITED)
+        val collecting = launch(Dispatchers.Unconfined) { repository.recounts().collect { recounts.send(it) } }
+
+        assertNull(withTimeout(5_000) { recounts.receive() }.reachable)
+        assertTrue("no second one until the scan ends", recounts.tryReceive().isFailure)
+        syncActivity.finished()
+        withTimeout(5_000) { recounts.receive() }
+        collecting.cancel()
+    }
+
+    @Test
     fun `renaming keeps rules this version can't read`() = runBlocking {
         val newer = """{"version":9,"match":"ALL","sort":"MOOD","limit":20,"rules":[{"type":"favorite"}],"extra":1}"""
         val fromNewer = db.smartPlaylistDao().insert(SmartPlaylistEntity(name = "Newer", specJson = newer, updatedAt = 1, backupKey = "n"))

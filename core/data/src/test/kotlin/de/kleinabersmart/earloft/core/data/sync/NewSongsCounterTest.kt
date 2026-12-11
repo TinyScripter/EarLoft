@@ -120,14 +120,17 @@ class NewSongsCounterTest {
     }
 
     @Test
-    fun `one source never synced makes the whole refresh a first import`() = runTest {
+    fun `a source read for the first time counts nothing, the others' new songs still count`() = runTest {
         syncer.syncAdding(db, nd)
         nd.tracks = listOf(track("a", "First"), track("b", "Second"))
+        val share = FakeServer("dav", listOf(track("x", "Shared", album = "Ágætis byrjun"), track("y", "Other", album = "Ágætis byrjun")))
 
-        val baseline = counter.begin(listOf("nd", "other"))
+        val baseline = counter.begin(listOf("nd", "dav"))
         syncer.syncAdding(db, nd)
+        syncer.syncAdding(db, share)
 
-        assertEquals(0, counter.newSongs(baseline))
+        assertEquals(1, counter.newSongs(baseline))
+        assertEquals(listOf("Takk..." to 1), counter.newAlbums(baseline).map { it.title to it.songs })
     }
 
     private fun track(remoteId: String, title: String, lastModified: Long = 1, album: String = "Takk...") = RawTrack(

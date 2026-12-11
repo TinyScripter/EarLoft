@@ -4,6 +4,8 @@ import de.kleinabersmart.earloft.core.network.HttpStatusException
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinServerRegistry
 import de.kleinabersmart.earloft.core.network.plex.PlexServerRegistry
+import de.kleinabersmart.earloft.core.network.podcast.FeedAuth
+import de.kleinabersmart.earloft.core.network.podcast.FeedAuthRegistry
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicCredentials
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServer
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServerRegistry
@@ -29,6 +31,7 @@ class WebDavClientTest {
     private lateinit var mockServer: MockWebServer
     private val registry = WebDavServerRegistry()
     private val subsonic = SubsonicServerRegistry()
+    private val feeds = FeedAuthRegistry()
     private lateinit var client: OkHttpClient
     private lateinit var dav: WebDavClient
 
@@ -36,7 +39,7 @@ class WebDavClientTest {
     fun setUp() {
         mockServer = MockWebServer().apply { start() }
         client = OkHttpClient.Builder()
-            .addNetworkInterceptor(WebDavAuthInterceptor(registry, subsonic, JellyfinServerRegistry(), AbsServerRegistry(), PlexServerRegistry()))
+            .addNetworkInterceptor(WebDavAuthInterceptor(registry, subsonic, JellyfinServerRegistry(), AbsServerRegistry(), PlexServerRegistry(), feeds))
             .build()
         dav = WebDavClient(client)
     }
@@ -258,6 +261,25 @@ class WebDavClientTest {
         // An authorization of its own stays.
         client.newCall(Request.Builder().url(share.fileUrl("a.mp3")).header("Authorization", "Bearer x").build()).execute().close()
         assertEquals("Bearer x", mockServer.takeRequest().headers["Authorization"])
+    }
+
+    @Test
+    fun `a protected feed below a share keeps its own credentials`() {
+        val share = server("/")
+        registry.replaceAll(listOf(share))
+        val feed = FeedAuth(mockServer.url("/podcasts/feed.xml"), "hoerer", "feed-pw")
+        feeds.replaceAll(mapOf("f" to feed))
+        repeat(3) { mockServer.enqueue(MockResponse.Builder().build()) }
+
+        // Its fetch and its files: the feed's interceptor signs them in with the feed's password, not this one.
+        client.newCall(Request.Builder().url(feed.scope).tag(FeedAuth::class.java, feed).build()).execute().close()
+        assertNull(mockServer.takeRequest().headers["Authorization"])
+        get(mockServer.url("/podcasts/episode.mp3").toString())
+        assertNull(mockServer.takeRequest().headers["Authorization"])
+
+        // The rest of the share stays the share's.
+        get(share.fileUrl("Album/01.mp3").toString())
+        assertEquals(share.authorization, mockServer.takeRequest().headers["Authorization"])
     }
 
     @Test

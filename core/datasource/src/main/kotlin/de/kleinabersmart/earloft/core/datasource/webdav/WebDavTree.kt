@@ -24,12 +24,13 @@ internal object WebDavTree {
     const val MAX_DEPTH = 20
 
     private const val TAG = "WebDavTree"
-    private val SKIPPED_FOLDER_CODES = setOf(403, 404)
+    private val SKIPPED_FOLDER_CODES = setOf(401, 403, 404)
 
     /**
      * All folders below the share's one, sorted by path; recycle bins, thumbnails and hidden folders are left out. A subfolder that
-     * is gone or refused (404, 403) counts as empty: what was in it leaves the library like deleted files; the share's folder itself
-     * must answer.
+     * is gone or refused (404, 403, and 401: Apache and some NAS answer a folder the account may not read that way, while the share's
+     * folder took the same credentials) counts as empty: what was in it leaves the library like deleted files. The share's folder
+     * itself must answer.
      */
     suspend fun crawl(list: suspend (path: String) -> List<DavEntry>, server: WebDavServer): List<DavFolder> = coroutineScope {
         val found = ConcurrentLinkedQueue<DavFolder>()

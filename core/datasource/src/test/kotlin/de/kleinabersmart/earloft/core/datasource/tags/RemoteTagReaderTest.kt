@@ -179,6 +179,27 @@ class RemoteTagReaderTest {
     }
 
     @Test
+    fun `a file failing in three scans an hour apart while the share answers is given up on, a read forgets it`() = runBlocking {
+        val url = server.url("/music/stuck.m4a")
+        val other = server.url("/music/other.m4a")
+        val failed = mapOf("stuck" to TagRead.Failed)
+        val hour = 60 * 60 * 1000L
+        fun settle(at: Long, reachable: Boolean = true, results: Map<String, TagRead> = failed) =
+            runBlocking { reader.settle(results, reachable, nowMs = at) { if (it == "stuck") url else other } }
+
+        assertEquals(TagRead.Failed, settle(hour).getValue("stuck"))
+        // Scans in quick succession and scans of a share that is off don't count.
+        assertEquals(TagRead.Failed, settle(hour + 1_000).getValue("stuck"))
+        assertEquals(TagRead.Failed, settle(5 * hour, reachable = false).getValue("stuck"))
+        assertEquals(TagRead.Failed, settle(2 * hour).getValue("stuck"))
+        assertEquals(TagRead.Unreadable, settle(3 * hour).getValue("stuck"))
+
+        // Once it comes through, it starts over.
+        settle(4 * hour, results = mapOf("stuck" to TagRead.Unreadable))
+        assertEquals(TagRead.Failed, settle(5 * hour).getValue("stuck"))
+    }
+
+    @Test
     fun `for a scan, a file that is gone, refused or no audio is unreadable`() {
         statuses["refused.mp3"] = 403
         statuses["deleted.mp3"] = 410

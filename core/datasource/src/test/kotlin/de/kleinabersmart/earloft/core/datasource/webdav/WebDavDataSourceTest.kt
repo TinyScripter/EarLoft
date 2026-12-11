@@ -187,6 +187,9 @@ class WebDavDataSourceTest {
     fun `a refused or vanished subfolder counts as empty, a refused share aborts`() {
         refused["Sampler"] = 403
         refused["Ohne Tags"] = 404
+        // Apache's answer to a folder the account may not read, while the share's folder took the credentials.
+        put("Testband/Gesperrt/01 Lied.mp3", "id3v23.mp3")
+        refused["Testband/Gesperrt"] = 401
 
         assertEquals(listOf("Testband/Nachtstücke/03 Mondlicht.mp3"), scan().map { it.remoteId })
 

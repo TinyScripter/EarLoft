@@ -16,20 +16,21 @@ class NewSongsCounter @Inject constructor(
     private val sourceDao: SourceDao,
     private val adopted: AdoptedSongs = AdoptedSongs(),
 ) {
-    /** [firstImport]: one of the sources is read for the first time; then everything is "new" and isn't counted. */
-    data class Baseline(val maxSongId: Long, val firstImport: Boolean)
+    /**
+     * [firstImports]: the sources read for the first time; everything of theirs is "new" and isn't counted. The others still are: a
+     * file share whose first scan waits for Wi-Fi or takes an hour must not hide the new albums of a music server meanwhile.
+     */
+    data class Baseline(val maxSongId: Long, val firstImports: Set<String>)
 
     suspend fun begin(sourceIds: List<String>): Baseline = Baseline(
         maxSongId = libraryDao.maxSongId(),
-        firstImport = sourceIds.any { (sourceDao.get(it)?.lastFullSyncAt ?: 0L) == 0L },
+        firstImports = sourceIds.filterTo(HashSet()) { (sourceDao.get(it)?.lastFullSyncAt ?: 0L) == 0L },
     )
 
-    suspend fun newSongs(baseline: Baseline): Int =
-        if (baseline.firstImport) 0 else newSongsByAlbum(baseline).values.sumOf { it.size }
+    suspend fun newSongs(baseline: Baseline): Int = newSongsByAlbum(baseline).values.sumOf { it.size }
 
     /** The albums of the new songs ([NewAlbum.songs] counts only the new ones), those with the most new ones first. */
     suspend fun newAlbums(baseline: Baseline): List<NewAlbum> {
-        if (baseline.firstImport) return emptyList()
         val byAlbum = newSongsByAlbum(baseline)
         if (byAlbum.isEmpty()) return emptyList()
         return libraryDao.albumsWithSongsAfter(baseline.maxSongId)
@@ -38,7 +39,7 @@ class NewSongsCounter @Inject constructor(
     }
 
     private suspend fun newSongsByAlbum(baseline: Baseline): Map<Long, List<Long>> =
-        libraryDao.visibleSongsAfter(baseline.maxSongId)
+        libraryDao.visibleSongsAfter(baseline.maxSongId, baseline.firstImports.toList())
             .filterNot { it.songId in adopted }
             .groupBy({ it.albumId }, { it.songId })
 }

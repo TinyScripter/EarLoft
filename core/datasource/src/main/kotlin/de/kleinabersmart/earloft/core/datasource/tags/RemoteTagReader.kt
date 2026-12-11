@@ -17,12 +17,15 @@ import androidx.media3.inspector.MetadataRetriever
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.datasource.local.SpokenTags
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.guava.await
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import java.io.IOException
+import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -75,6 +78,47 @@ class RemoteTagReader @Inject constructor(
         is Attempt.Error -> if (attempt.transient) TagRead.Failed else TagRead.Unreadable
     }
 
+    private val failures by lazy { context.getSharedPreferences(FAILURES_PREFS, Context.MODE_PRIVATE) }
+
+    /**
+     * After a scan's reads ([readForScan]): remembers the files whose way failed, forgets those that came through. A file that failed
+     * in [GIVE_UP_AFTER] scans at least [FAILURE_SPACING_MS] apart counts as [TagRead.Unreadable] from then on (its name has to do):
+     * one file that never comes through (a server error for just it, an MP4 whose end a slow share never delivers in time) would
+     * otherwise keep its folder out and every removal of the share waiting for good. Only counted if the share answered in this scan
+     * ([reachable]: some read got through), so a share that is off doesn't wear its files down.
+     */
+    suspend fun <K> settle(
+        results: Map<K, TagRead>,
+        reachable: Boolean,
+        nowMs: Long = System.currentTimeMillis(),
+        urlOf: (K) -> HttpUrl,
+    ): Map<K, TagRead> = withContext(Dispatchers.IO) {
+        val editor = failures.edit()
+        val settled = results.mapValues { (key, read) ->
+            val id = failureKey(urlOf(key))
+            when {
+                read != TagRead.Failed -> read.also { if (failures.contains(id)) editor.remove(id) }
+                !reachable -> read
+                else -> {
+                    val stored = failures.getString(id, null)?.split(',')
+                    val count = stored?.getOrNull(0)?.toIntOrNull() ?: 0
+                    val lastAt = stored?.getOrNull(1)?.toLongOrNull() ?: 0L
+                    val counts = nowMs - lastAt >= FAILURE_SPACING_MS
+                    val now = if (counts) count + 1 else count
+                    if (counts) editor.putString(id, "$now,$nowMs")
+                    if (now >= GIVE_UP_AFTER) {
+                        Log.w(TAG, "Tags of ${urlOf(key).redact()} failed in $now scans, read as unreadable")
+                        TagRead.Unreadable
+                    } else {
+                        read
+                    }
+                }
+            }
+        }
+        editor.apply()
+        settled
+    }
+
     /** The embedded picture (front cover first), for a file share's album without a picture file next to it. */
     suspend fun readPicture(url: HttpUrl): ByteArray? = when (val attempt = retrieve(url) { _, metadata -> picture(metadata) }) {
         is Attempt.Done -> attempt.value
@@ -120,6 +164,16 @@ class RemoteTagReader @Inject constructor(
 
     private companion object {
         const val TAG = "RemoteTagReader"
+        const val FAILURES_PREFS = "failed_tag_reads"
+        const val GIVE_UP_AFTER = 3
+        const val FAILURE_SPACING_MS = 60 * 60 * 1000L
+
+        /** Not the address itself (paths name the user's files): a digest of it. */
+        fun failureKey(url: HttpUrl): String =
+            MessageDigest.getInstance("SHA-256").digest(url.toString().toByteArray(Charsets.UTF_8)).take(KEY_BYTES)
+                .joinToString("") { "%02x".format(it) }
+
+        const val KEY_BYTES = 12
 
         /** Answers that say something about the file itself: it is gone or may not be read. */
         val FILE_CODES = setOf(403, 404, 410, 416)

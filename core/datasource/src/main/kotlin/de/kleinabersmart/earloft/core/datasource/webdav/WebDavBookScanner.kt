@@ -60,6 +60,9 @@ internal interface DavBookShare {
 
     suspend fun read(path: String): TagRead
 
+    /** [RemoteTagReader.settle] for the reads of one unit. */
+    suspend fun settle(results: Map<String, TagRead>, reachable: Boolean): Map<String, TagRead>
+
     /** A small file (`desc.txt` …), `null` if it is gone, refused or too large; `IOException` if the way failed. */
     suspend fun text(path: String): ByteArray?
 
@@ -149,7 +152,7 @@ class WebDavBookScanner internal constructor(private val share: DavBookShare) {
         stats: Stats,
         longScan: LongScan?,
     ): List<LocalBook>? = coroutineScope {
-        val results = unit.audio.map { entry ->
+        val raw = unit.audio.map { entry ->
             async {
                 entry to reads.withPermit { share.read(entry.path) }.also { read ->
                     stats.read.incrementAndGet()
@@ -165,6 +168,9 @@ class WebDavBookScanner internal constructor(private val share: DavBookShare) {
         if (stats.succeeded.get() == 0 && stats.failed.get() >= ABORT_AFTER_FAILED) {
             throw IOException("No file of $serverId readable (${stats.failed.get()} tried), scan aborted")
         }
+        // A file that keeps failing while the share answers is read as unreadable after a while ([RemoteTagReader.settle]).
+        val settled = share.settle(raw.associate { (entry, read) -> entry.path to read }, stats.succeeded.get() + stats.unreadable.get() > 0)
+        val results = raw.map { (entry, _) -> entry to settled.getValue(entry.path) }
         if (results.any { it.second == TagRead.Failed }) return@coroutineScope null
         // A file no extractor understands can't be played either: it is no part of the book.
         val tagged = results.mapNotNull { (entry, read) -> (read as? TagRead.Read)?.let { entry to it.result } }
@@ -347,6 +353,8 @@ class WebDavBookScannerFactory @Inject constructor(
             override val server = server
             override suspend fun list(path: String) = client.list(server, path)
             override suspend fun read(path: String) = tagReader.readForScan(server.fileUrl(path))
+            override suspend fun settle(results: Map<String, TagRead>, reachable: Boolean) =
+                tagReader.settle(results, reachable) { server.fileUrl(it) }
             override suspend fun text(path: String) = client.bytes(server, path, MAX_TEXT_BYTES)
             override fun range(path: String, position: Long, length: Int) = client.range(server, path, position, length)
             override fun url(path: String) = server.fileUrl(path).toString()
