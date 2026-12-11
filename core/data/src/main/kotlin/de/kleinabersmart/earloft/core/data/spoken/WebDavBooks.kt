@@ -48,15 +48,23 @@ class WebDavBooks @Inject constructor(
     /** Error of the last sync per share, for its row; a successful sync removes the entry. */
     val failures: StateFlow<Map<String, SyncFailure>> = failedSyncs.asStateFlow()
 
-    /** All enabled shares; `ok` if each could be synced (or was handed to the scan worker). */
-    suspend fun syncAll(): BookSyncResult {
-        val results = servers.all().map { syncSafely(it.sourceId).result }
+    /**
+     * All enabled shares; `ok` if each could be synced (or was handed to the scan worker). [background]: the periodic worker, which
+     * doesn't confirm a drop to nothing ([SweepGuard]).
+     */
+    suspend fun syncAll(background: Boolean = false): BookSyncResult {
+        val results = servers.all().map { syncSafely(it.sourceId, background).result }
         return BookSyncResult(results.all { it.ok }, results.flatMap { it.newBooks })
     }
 
-    /** The shares whose last complete scan is older than [maxAgeMs] (opening the app). */
+    /**
+     * The shares whose last complete scan is older than [maxAgeMs] (opening the app), and those with a drop waiting for its second
+     * opinion: only a scan while the app is used confirms a drop to nothing, and it has to come within [SweepGuard.SERVER_MAX_GAP_MS].
+     */
     suspend fun syncStale(maxAgeMs: Long, nowMs: Long = System.currentTimeMillis()): BookSyncResult {
-        val due = dao.webDavServers().filter { it.enabled && nowMs - it.lastFullSyncAt > maxAgeMs }.map { it.serverId }.toSet()
+        val due = dao.webDavServers().filter {
+            it.enabled && (nowMs - it.lastFullSyncAt > maxAgeMs || sweepGuard.isPending(SweepGuard.serverArea(it.serverId)))
+        }.map { it.serverId }.toSet()
         val results = servers.all().filter { it.sourceId in due }.map { syncSafely(it.sourceId).result }
         return BookSyncResult(results.all { it.ok }, results.flatMap { it.newBooks })
     }
@@ -142,8 +150,10 @@ class WebDavBooks @Inject constructor(
             },
         )
         // An aborted scan never gets this far; an incomplete one (a unit unreachable) or a suspicious drop removes nothing. Disc books
-        // a merged book took over are no drop (as on the device).
-        if (result.complete && sweepGuard.allows(SweepGuard.serverArea(serverId), known - adopted, seen, background = background)) {
+        // a merged book took over are no drop (as on the device). As for a music server: the confirming scan has to follow within
+        // the gap, and one in the background never confirms a drop to nothing (an empty mount point, a sleeping NAS).
+        val area = SweepGuard.serverArea(serverId)
+        if (result.complete && sweepGuard.allows(area, known - adopted, seen, maxGapMs = SweepGuard.SERVER_MAX_GAP_MS, background = background)) {
             dao.deleteUnseen(serverId, generation)
         } else {
             Log.w(TAG, "Removal of books of $serverId postponed (${if (result.complete) "$seen of $known seen" else "scan incomplete"})")

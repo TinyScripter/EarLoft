@@ -10,6 +10,7 @@ import de.kleinabersmart.earloft.core.data.repository.ConnectionResult
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.sync.LongScanScheduler
 import de.kleinabersmart.earloft.core.data.sync.LongScans
+import de.kleinabersmart.earloft.core.data.sync.SweepGuard
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
@@ -201,6 +202,52 @@ class WebDavBooksTest {
     }
 
     @Test
+    fun `a share gone empty is only emptied by a sync while the app is used, never by the worker`() = io {
+        put("books/Eins.mp3", "books/Zwei.mp3")
+        val id = addShare("books")
+        books.syncSafely(id)
+        val eins = db.bookDao().bookByRemote(id, "Eins.mp3")!!
+        db.bookDao().upsertProgress(BookProgressEntity(eins.bookId, positionMs = 1234, durationMs = 5000, updatedAt = 1))
+
+        // An empty mount point: the folder is there, without books.
+        files.clear()
+        put("books/readme.txt")
+        books.syncSafely(id)
+        assertNotNull("the first sight of the drop removes nothing", db.bookDao().bookByRemote(id, "Eins.mp3"))
+
+        olderPendingDrop(id, CONFIRM_AFTER)
+        books.syncAll(background = true)
+        assertNotNull("the worker doesn't confirm a drop to nothing", db.bookDao().bookByRemote(id, "Eins.mp3"))
+        assertEquals(1234L, db.bookDao().progressOf(listOf(eins.bookId)).single().positionMs)
+
+        // Opening the app syncs the share again despite its recent scan, and that confirms it.
+        olderPendingDrop(id, CONFIRM_AFTER)
+        requests.clear()
+        books.syncStale(maxAgeMs = Long.MAX_VALUE)
+        assertTrue(requests.toString(), requests.any { it.startsWith("PROPFIND") })
+        assertTrue(db.bookDao().booksOf(id).isEmpty())
+    }
+
+    @Test
+    fun `a drop seen again only after a long gap starts its waiting anew`() = io {
+        put("books/Eins.mp3", "books/Zwei.mp3")
+        val id = addShare("books")
+        books.syncSafely(id)
+
+        files.clear()
+        put("books/readme.txt")
+        books.syncSafely(id)
+        // Another outage on another day is no confirmation of the first.
+        olderPendingDrop(id, LONG_GAP)
+        books.syncSafely(id)
+
+        assertEquals(2, db.bookDao().booksOf(id).size)
+        olderPendingDrop(id, CONFIRM_AFTER)
+        books.syncSafely(id)
+        assertTrue(db.bookDao().booksOf(id).isEmpty())
+    }
+
+    @Test
     fun `another folder with the same layout keeps the books and moves their addresses`() = io {
         put("alt/Anna/Erstes/01.mp3", "neu/Anna/Erstes/01.mp3")
         val id = addShare("alt")
@@ -294,6 +341,16 @@ class WebDavBooksTest {
 
     private fun BookSyncResult.result() = newBooks
 
+    /** Moves the pending drop of the share [id] and the last scan that saw it [byMs] into the past. */
+    private fun olderPendingDrop(id: String, byMs: Long) {
+        val prefs = context.getSharedPreferences("sweep_guard", Context.MODE_PRIVATE)
+        val area = SweepGuard.serverArea(id)
+        val since = prefs.getLong(area, 0)
+        assertTrue("a drop is pending", since > 0)
+        val lastSeen = prefs.getLong("$area.last_seen", since)
+        prefs.edit().putLong(area, since - byMs).putLong("$area.last_seen", lastSeen - byMs).commit()
+    }
+
     private suspend fun addShare(folder: String): String {
         val result = servers.add("Hörbücher", mockServer.url("/share/$folder/").toString(), USER, "secret")
         return (result as ConnectionResult.Success).sourceId!!
@@ -344,6 +401,8 @@ class WebDavBooksTest {
 
     private companion object {
         const val TICK_MS = 50L
+        const val CONFIRM_AFTER = SweepGuard.CONFIRM_AFTER_MS + 60_000L
+        const val LONG_GAP = SweepGuard.SERVER_MAX_GAP_MS + 60 * 60_000L
         const val GATE_S = 20L
         const val USER = "claude"
         val MODIFIED: String = DateTimeFormatter.RFC_1123_DATE_TIME.format(Instant.ofEpochSecond(1_765_000_000).atOffset(ZoneOffset.UTC))

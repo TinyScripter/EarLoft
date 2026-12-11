@@ -250,7 +250,9 @@ class BookRefreshWorker(
         val ardBooks = entryPoint.ardBooks()
         val ardOn = ardBooks.enabled.first()
         if (servers.isEmpty() && shares.isEmpty() && !ardOn) return Result.success()
-        val results = servers.map { entryPoint.bookSyncer().syncSafely(it) } + entryPoint.webDavBooks().syncAll()
+        // A background scan for the shares: WorkManager starts it whenever Wi-Fi is there, also at night, so an empty mount point or
+        // a sleeping NAS must not confirm a drop to nothing (SweepGuard).
+        val results = servers.map { entryPoint.bookSyncer().syncSafely(it) } + entryPoint.webDavBooks().syncAll(background = true)
         // Even without a server: books from ARD Sounds (expiry, new books of subscribed shows).
         val ard = ardBooks.refresh()
         val fresh = results.flatMap { it.newBooks } + ard.newBooks
