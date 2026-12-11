@@ -1,0 +1,5 @@
+• Neu: Musik und Hörbücher aus WebDAV-Freigaben (NAS, Nextcloud u. a.)
+• Neue Einstellungsseite für Benachrichtigungen; gewählter Ton oder Pop-up wirkt jetzt
+• Abgeschaltete Hörbuchserver behalten ihre Downloads auf der Uhr
+• Behoben: Jellyfin/Emby-Anmeldung bei Weiterleitung auf HTTPS, geänderte Songtexte, Server hinzufügen
+Bitte auch die Uhr-App aktualisieren.

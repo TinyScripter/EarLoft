@@ -1,0 +1,5 @@
+• New: music and audiobooks from WebDAV shares (NAS, Nextcloud and others)
+• New settings page for notifications; your choice of sound or pop-up now takes effect
+• Switched-off audiobook servers keep their downloads on the watch
+• Fixes: Jellyfin/Emby sign-in with HTTPS redirect, changed lyrics, adding a server
+Please update the watch app too.

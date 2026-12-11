@@ -1,0 +1,5 @@
+• Musik und Hörbücher aus deinen WebDAV-Freigaben, direkt auf die Uhr geladen
+• Alben aus dem Handyspeicher haben jetzt Cover
+• Das Handy zeigt das Ende eines Uhr-Downloads sofort an
+• Bücher abgeschalteter Server oder Bibliotheken werden nur ausgeblendet; Downloads und Stelle bleiben
+Bitte auch die Handy-App aktualisieren.

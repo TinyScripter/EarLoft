@@ -1,0 +1,5 @@
+• Music and audiobooks from your WebDAV shares, downloaded straight to the watch
+• Albums from your phone's storage now have covers
+• Your phone shows the end of a watch download right away
+• Books of a switched-off server or library are only hidden; downloads and position stay
+Please update the phone app too.
