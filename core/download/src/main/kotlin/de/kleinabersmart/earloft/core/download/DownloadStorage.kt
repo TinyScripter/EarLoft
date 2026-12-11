@@ -36,10 +36,22 @@ class DownloadStorage internal constructor(
      * Partial file of a transfer from the phone (watch, Wear concept 8.4). Separate from [partFileFor] because the server may
      * send a different version (Opus); it stays after an interruption so the next attempt can continue.
      */
-    fun phonePartFileFor(sourceUid: String): File = File(directory, "${safeName(sourceUid)}$PHONE_PART_SUFFIX")
+    fun phonePartFileFor(sourceUid: String): File = phoneFile(sourceUid, PHONE_PART_SUFFIX)
 
     /** Total length of the file according to the phone, for [phonePartFileFor]. */
-    fun phoneLengthFileFor(sourceUid: String): File = File(directory, "${safeName(sourceUid)}$PHONE_LENGTH_SUFFIX")
+    fun phoneLengthFileFor(sourceUid: String): File = phoneFile(sourceUid, PHONE_LENGTH_SUFFIX)
+
+    /**
+     * Up to 1.0.0 every ID kept its plain name ([legacyName]); the watch's songs from the phone (`phone:local:39`) and paths now
+     * have another one. A transfer the update interrupted is taken over under the new name instead of starting again; [deleteOrphans]
+     * asks for these files of every unfinished download first, so it never sees the old name.
+     */
+    private fun phoneFile(sourceUid: String, suffix: String): File {
+        val file = File(directory, safeName(sourceUid) + suffix)
+        val legacy = File(directory, legacyName(sourceUid) + suffix)
+        if (legacy.name != file.name && !file.exists() && legacy.isFile) legacy.renameTo(file)
+        return file
+    }
 
     fun ensureDirectory(): File = directory.apply { mkdirs() }
 
@@ -96,6 +108,9 @@ class DownloadStorage internal constructor(
                 .take(HASH_BYTES).joinToString("") { "%02x".format(it) }
             return plain.take(READABLE_PREFIX) + "-" + hash
         }
+
+        /** The file name of [sourceUid] up to 1.0.0. */
+        private fun legacyName(sourceUid: String): String = sourceUid.replace(UNSAFE_CHARS, "_")
 
         fun extensionFor(mimeType: String?): String = when (mimeType?.lowercase()) {
             "audio/flac", "audio/x-flac" -> "flac"
