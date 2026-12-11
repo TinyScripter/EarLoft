@@ -137,7 +137,9 @@ class CastMediaCache @Inject constructor(
         if (PhoneCastServer.SOURCE_ID in excluded) return null
         val mimeType = CastFormats.playableMimeType(source.mimeType) ?: return null
         val url = phone.fileUrl(uri, mimeType) ?: return null
-        return CastMedia(url, mimeType, source.coverUrl ?: source.bookId?.let(phone::bookCoverUrl), PhoneCastServer.SOURCE_ID)
+        return CastMedia(
+            url, mimeType, source.coverUrl ?: source.bookId?.let(phone::bookCoverUrl), PhoneCastServer.SOURCE_ID, viaPhone = true,
+        )
     }
 
     /**
@@ -152,7 +154,7 @@ class CastMediaCache @Inject constructor(
             ?: CastFormats.playableMimeType(guessMimeType(url.lastPathSegment))
             ?: return null
         val streamUrl = phone.relayUrl(url, mimeType) ?: return null
-        return CastMedia(streamUrl, mimeType, source.bookId?.let(phone::bookCoverUrl), share)
+        return CastMedia(streamUrl, mimeType, source.bookId?.let(phone::bookCoverUrl), share, viaPhone = true)
     }
 
     /** Feeds often omit the type or get it wrong (`audio/x-m4b`); then the file extension decides. */

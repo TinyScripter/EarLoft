@@ -22,7 +22,9 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -65,8 +67,11 @@ class CastMediaResolverTest {
         assertEquals("phone:content://media/9 audio/mpeg", media[localOnly]?.streamUrl)
         assertEquals("phone-cover:$albumId", media[localOnly]?.coverUrl)
         assertEquals(PhoneCastServer.SOURCE_ID, media[localOnly]?.sourceId)
+        assertTrue(media[localOnly]!!.viaPhone)
         assertEquals("http://nd/stream/1", media[both]?.streamUrl)
         assertEquals("http://nd/cover/1", media[both]?.coverUrl)
+        // The receiver loads from the server itself: a VPN on the phone is not in its way.
+        assertFalse(media[both]!!.viaPhone)
     }
 
     @Test
@@ -142,6 +147,8 @@ class CastMediaResolverTest {
         assertEquals("phone-cover:$albumId", media?.coverUrl)
         // A share the phone can't reach is excluded on its own, not with the phone's files.
         assertEquals("dav", media?.sourceId)
+        // But the receiver loads from the phone, so a VPN there can block it (the hint on a failed load).
+        assertTrue(media!!.viaPhone)
     }
 
     @Test

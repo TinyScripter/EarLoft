@@ -586,9 +586,11 @@ internal class CastSessionPlayerFactory @Inject constructor(
         fun onLoadFailed() {
             val handedOver = handOver.state ?: return
             queueWatch.stop()
-            val failedSource = handedOver.mediaItems.getOrNull(handedOver.currentMediaItemIndex)?.let(cache::get)?.sourceId
-            // Only for the phone's own files: a server the receiver can't reach has nothing to do with the phone's VPN.
-            val behindVpn = failedSource == PhoneCastServer.SOURCE_ID && phone.receiverBehindVpn()
+            val failed = handedOver.mediaItems.getOrNull(handedOver.currentMediaItemIndex)?.let(cache::get)
+            val failedSource = failed?.sourceId
+            // Only when the receiver loads from the phone (its own files and relayed streams): a server the receiver can't
+            // reach has nothing to do with the phone's VPN.
+            val behindVpn = failed?.viaPhone == true && phone.receiverBehindVpn()
             if (failedSource != null && cache.exclude(failedSource)) {
                 retryElsewhere(handedOver, failedSource, behindVpn)
             } else {

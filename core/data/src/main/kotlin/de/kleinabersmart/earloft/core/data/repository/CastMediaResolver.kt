@@ -18,10 +18,17 @@ import javax.inject.Singleton
 /**
  * What a cast receiver needs to play a song. [streamUrl] and [coverUrl] contain
  * credentials – don't store, don't log. [sourceId]: the server the receiver loads from ([PhoneCastServer.SOURCE_ID] for files
- * from the phone, the share for a stream the phone relays, `null` for books and episodes from servers and feeds).
+ * from the phone, the share for a stream the phone relays, `null` for books and episodes from servers and feeds). [viaPhone]: the
+ * receiver loads from the phone (its own file or a relayed stream), so a VPN on the phone can be what blocks it.
  */
-class CastMedia(val streamUrl: String, val mimeType: String, val coverUrl: String?, val sourceId: String? = null) {
-    override fun toString() = "CastMedia(mimeType=$mimeType, sourceId=$sourceId)"
+class CastMedia(
+    val streamUrl: String,
+    val mimeType: String,
+    val coverUrl: String?,
+    val sourceId: String? = null,
+    val viaPhone: Boolean = false,
+) {
+    override fun toString() = "CastMedia(mimeType=$mimeType, sourceId=$sourceId, viaPhone=$viaPhone)"
 }
 
 /**
@@ -86,7 +93,7 @@ class CastMediaResolver @Inject constructor(
             phone.fileUrl(uri, mimeType)?.let { Triple(it, mimeType, PhoneCastServer.SOURCE_ID) }
         }
         val (url, mimeType, sourceId) = file ?: relayed(rows, excludedSources) ?: return null
-        return CastMedia(url, mimeType, albumId?.let(phone::albumCoverUrl), sourceId)
+        return CastMedia(url, mimeType, albumId?.let(phone::albumCoverUrl), sourceId, viaPhone = true)
     }
 
     /** The stream of a server without [ExternalPlayback], relayed by the phone; only in a format for the receiver. With its server. */
