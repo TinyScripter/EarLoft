@@ -254,7 +254,7 @@ class SyncApplier @Inject constructor(
             keepEpisodes = payload.keepEpisodes,
         )
         // The episodes name the subscription by its title, so only a changed one is written.
-        if (payload.customTitle != before.customTitle) podcastDao.setCustomTitle(feedId, payload.customTitle)
+        if (payload.customTitle != before.customTitle) podcastDao.setCustomTitle(feedId, payload.customTitle, asGiven = true)
     }
 
     /**

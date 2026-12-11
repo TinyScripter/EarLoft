@@ -379,8 +379,9 @@ fun WebDavBookServerEntity.toUser() = UserWebDavBookServerEntity(serverId, name,
 /** Back into the main database; the next sync reads the share again. */
 fun UserWebDavBookServerEntity.toMain() = WebDavBookServerEntity(serverId, name, baseUrl, username, enabled)
 
+/** The feed's own title as `title`, the user's beside it: restored, each goes back to its place. */
 fun PodcastFeedEntity.toUser() = UserPodcastEntity(
-    feedId, url, title, author, imageUrl, autoDownload, newestFirst, continuous, notifyNew, archived,
+    feedId, url, ownTitle, author, imageUrl, autoDownload, newestFirst, continuous, notifyNew, archived,
     speed, skipSilence, volumeBoostDb, skipIntroS, skipOutroS, episodeFilter, listOldestFirst, queueMode, keepEpisodes,
     autoDownloadCount, keepUpdated, customTitle,
 )
@@ -431,7 +432,7 @@ fun UserSpokenServerEntity.toMain() = SpokenServerEntity(
 fun UserPodcastEntity.toMain() = PodcastFeedEntity(
     feedId = feedId,
     url = url,
-    title = title,
+    title = customTitle ?: title,
     author = author,
     imageUrl = imageUrl,
     autoDownload = autoDownload,
@@ -450,7 +451,6 @@ fun UserPodcastEntity.toMain() = PodcastFeedEntity(
     keepEpisodes = keepEpisodes,
     autoDownloadCount = autoDownloadCount,
     keepUpdated = keepUpdated,
-    // The feed's own title comes with the first sync; until then the shown one stands in for it.
     customTitle = customTitle,
     feedTitle = title.takeIf { customTitle != null },
 )

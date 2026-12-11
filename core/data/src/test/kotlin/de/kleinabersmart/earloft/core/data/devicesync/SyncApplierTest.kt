@@ -213,6 +213,23 @@ class SyncApplierTest {
     }
 
     @Test
+    fun `an own title that is the feed's title here stays and is not answered with none`() = runTest {
+        // The other device names the subscription as its feed is called here already (renamed since, not synced there yet).
+        val url = "https://example.org/feed.xml"
+        actions.subscribe(url)
+        val feedId = db.podcastDao().feedByUrl(url)!!.feedId
+        val ownTitle = db.podcastDao().feed(feedId)!!.title
+        ledger.refreshLocked(now = 1_000)
+
+        applier.adopt(listOf(feedRecord(url, 5_000, FeedPayload(url, customTitle = ownTitle))), applyDeletions = true)
+
+        assertEquals(ownTitle, db.podcastDao().feed(feedId)!!.customTitle)
+        assertEquals(0, ledger.refreshLocked(now = 6_000))
+        val record = db.deviceSyncDao().record(SyncKind.FEED.name, SyncKeys.feedKey(url))!!
+        assertEquals(ownTitle, FeedPayload.serializer().decodeOrNull(record.payload)!!.customTitle)
+    }
+
+    @Test
     fun `an older state loses, a removal only counts after the first exchange`() = runTest {
         val url = "https://example.org/feed.xml"
         // Synced before; the subscription is a change of its own (not a state of unknown age from before the first sync).

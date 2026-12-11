@@ -23,6 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import java.io.IOException
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
@@ -35,6 +36,8 @@ class DatabaseExporterTest {
     private lateinit var importer: DatabaseImporter
     private lateinit var exporter: DatabaseExporter
     private lateinit var settings: SpokenSettings
+    private lateinit var repository: PodcastRepository
+    private var offline = false
 
     @Before
     fun setUp() = runTest {
@@ -43,13 +46,14 @@ class DatabaseExporterTest {
             .build()
         val client = OkHttpClient.Builder()
             .addInterceptor { chain ->
+                if (offline) throw IOException("offline")
                 Response.Builder()
                     .request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
                     .body(FEED.toResponseBody("application/rss+xml".toMediaType()))
                     .build()
             }
             .build()
-        val repository = PodcastRepository(db, db.podcastDao(), db.bookDao(), PodcastFeedApi(client), ArdSoundsApi(client), PodcastSettings(ApplicationProvider.getApplicationContext()), AudioFileChapters(ApplicationProvider.getApplicationContext()), { error("no source switch in tests") }, testFeedCredentials(db), EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao()))
+        repository = PodcastRepository(db, db.podcastDao(), db.bookDao(), PodcastFeedApi(client), ArdSoundsApi(client), PodcastSettings(ApplicationProvider.getApplicationContext()), AudioFileChapters(ApplicationProvider.getApplicationContext()), { error("no source switch in tests") }, testFeedCredentials(db), EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao()))
         importer = DatabaseImporter(repository, db.podcastDao(), db.bookDao(), db.statsDao())
         settings = SpokenSettings(ApplicationProvider.getApplicationContext())
         // The DataStore persists between tests in the same JVM.
@@ -145,6 +149,26 @@ class DatabaseExporterTest {
         assertEquals("Mine", imported.customTitle)
         assertEquals("Test-Podcast", imported.ownTitle)
         assertTrue(db.bookDao().booksOf(imported.feedId).all { it.author == "Mine" })
+    }
+
+    @Test
+    fun `an own title imported offline outlasts the first sync`() = runTest {
+        val feedId = db.podcastDao().feedByUrl(FEED_URL)!!.feedId
+        db.podcastDao().setCustomTitle(feedId, "Mine")
+        val file = folder.newFile("offline.db")
+        exporter.export(file, rssBridge = null)
+
+        db.clearAllTables()
+        offline = true
+        importer.import(DatabaseReader.read(file))
+        assertEquals("Mine", db.podcastDao().feedByUrl(FEED_URL)!!.customTitle)
+
+        offline = false
+        repository.refresh(db.podcastDao().feedByUrl(FEED_URL)!!.feedId)
+        val synced = db.podcastDao().feedByUrl(FEED_URL)!!
+        assertEquals("Mine", synced.title)
+        assertEquals("Mine", synced.customTitle)
+        assertEquals("Test-Podcast", synced.ownTitle)
     }
 
     @Test

@@ -155,12 +155,16 @@ abstract class PodcastDao {
     /**
      * The user's own title of a subscription ([PodcastFeedEntity.customTitle]); `null`, blank or the feed's own title bring the
      * feed's back. The subscription and its episodes (their `author`) then show it everywhere. `false` if the subscription is gone.
+     *
+     * [asGiven] for a title decided elsewhere (device sync, database import): kept even when it is the feed's title here. The feed
+     * may differ here (not synced yet, or only the file's title known offline); dropped, the sync would send "none" back to the
+     * other devices and the import would lose it with the first sync.
      */
     @Transaction
-    open suspend fun setCustomTitle(feedId: String, customTitle: String?): Boolean {
+    open suspend fun setCustomTitle(feedId: String, customTitle: String?, asGiven: Boolean = false): Boolean {
         val feed = feed(feedId) ?: return false
         val own = feed.ownTitle
-        val custom = customTitle?.trim()?.takeIf { it.isNotEmpty() && it != own }
+        val custom = if (asGiven) customTitle?.takeIf { it.isNotBlank() } else customTitle?.trim()?.takeIf { it.isNotEmpty() && it != own }
         val shown = custom ?: own
         setTitles(feedId, shown, custom, own.takeIf { custom != null })
         setEpisodeAuthors(feedId, shown)

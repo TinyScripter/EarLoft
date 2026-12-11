@@ -86,7 +86,7 @@ class DatabaseImporter @Inject constructor(
         // title the sync brings beside it.
         added.forEach { (feed, customTitle) ->
             repository.refresh(feed.feedId)
-            if (customTitle != null) podcastDao.setCustomTitle(feed.feedId, customTitle)
+            if (customTitle != null) podcastDao.setCustomTitle(feed.feedId, customTitle, asGiven = true)
         }
 
         val subscriptions = HashMap<String, PodcastFeedEntity?>()

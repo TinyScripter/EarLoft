@@ -339,9 +339,10 @@ class UserDataBackupTest {
             assertTrue(feed.autoDownload)
             assertNull(feed.etag)
             assertEquals(0L, feed.lastRefreshAt)
-            // The own title stays; the feed's comes with the first sync.
+            // The own title is shown again, the feed's stays beside it (the reset in the dialog brings that one back).
             assertEquals("My log", feed.title)
             assertEquals("My log", feed.customTitle)
+            assertEquals("Logbook", feed.ownTitle)
             assertEquals(60_000L, newDevice.statsDao().all().single().listenedMs)
             assertEquals(60_000L, newDevice.statsDao().allDays().single().listenedMs)
         } finally {
