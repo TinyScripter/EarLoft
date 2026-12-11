@@ -256,6 +256,18 @@ class WatchSpokenTest {
     }
 
     @Test
+    fun `books of a deselected library still go to the watch with their library, which hides them`() = runTest {
+        val id = book("b1")
+        db.bookDao().updateBook(db.bookDao().book(id)!!.copy(libraryId = "lib-b"))
+        spoken.setSelected(id, selected = true)
+
+        db.bookDao().setHiddenLibraries("abs", "lib-b")
+
+        assertEquals("lib-b", spoken.load().books.single().libraryId)
+        assertEquals(setOf(id), spoken.selectedIds().first())
+    }
+
+    @Test
     fun `a finished book leaves the watch`() = runTest {
         val id = book("b1")
         spoken.setSelected(id, selected = true)

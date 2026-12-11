@@ -141,6 +141,8 @@ data class WearSpokenServerDto(
     val credentialsStamp: String? = null,
     /** Switched off on the phone: its books are hidden on the watch, not removed. */
     val enabled: Boolean = true,
+    /** Libraries deselected on the phone: their books ([WearBookDto.libraryId]) are hidden on the watch, not removed. */
+    val hiddenLibraries: List<String> = emptyList(),
 )
 
 @Serializable
@@ -277,6 +279,8 @@ data class WearBookDto(
     val tracks: List<WearBookTrackDto> = emptyList(),
     val progress: WearEpisodeProgressDto? = null,
     val chapters: List<WearChapterDto> = emptyList(),
+    /** The Audiobookshelf library; hidden on the watch while it is deselected ([WearSpokenServerDto.hiddenLibraries]). */
+    val libraryId: String? = null,
 )
 
 /**

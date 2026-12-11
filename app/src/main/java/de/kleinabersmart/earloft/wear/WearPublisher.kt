@@ -160,7 +160,9 @@ class WearPublisher internal constructor(
                 WearServersDto(
                     servers = subsonic.map { it.toDto() },
                     otherServers = other.map { it.toDto() },
-                    spokenServers = spoken.map { WearSpokenServerDto(it.serverId, it.name, it.baseUrl, it.credentialsStamp, it.enabled) },
+                    spokenServers = spoken.map {
+                        WearSpokenServerDto(it.serverId, it.name, it.baseUrl, it.credentialsStamp, it.enabled, it.hiddenLibraries.sorted())
+                    },
                     databaseId = databaseId,
                     bookShares = shares.map {
                         WearServerDto(

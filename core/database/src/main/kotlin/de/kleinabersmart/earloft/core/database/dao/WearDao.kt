@@ -83,10 +83,10 @@ interface WearDao {
     suspend fun finishedKeyedBooks(): List<KeyedWearBook>
 
     /**
-     * Selected episodes and books in the order they were selected. Episodes of archived subscriptions and books of deselected
-     * Audiobookshelf libraries (review G46) stay selected but are kept off the watch; books from the device (`local…`) and from ARD
-     * Sounds have no server. Books of a disabled server or WebDAV share (`dav:…`) go along: the watch hides them like the phone
-     * (it knows the switch) and keeps them for when the server is enabled again.
+     * Selected episodes and books in the order they were selected. Episodes of archived subscriptions stay selected but are kept off
+     * the watch; books from the device (`local…`) and from ARD Sounds have no server. Books of a disabled server or WebDAV share
+     * (`dav:…`) or of a deselected Audiobookshelf library (review G46) go along: the watch hides them like the phone (it knows the
+     * switch and the libraries) and keeps them for when they are enabled or selected again.
      */
     @Query(
         """
@@ -96,8 +96,7 @@ interface WearDao {
         LEFT JOIN spoken_servers s ON s.serverId = b.serverId
         LEFT JOIN webdav_book_servers d ON d.serverId = b.serverId
         WHERE (b.kind = 'EPISODE' AND f.feedId IS NOT NULL AND NOT f.archived)
-           OR (b.kind = 'BOOK' AND (b.serverId LIKE 'local%' OR b.serverId = '$ARD_BOOK_SERVER_ID' OR d.serverId IS NOT NULL OR (s.serverId IS NOT NULL AND
-               (b.libraryId IS NULL OR instr(',' || s.hiddenLibraries || ',', ',' || b.libraryId || ',') = 0))))
+           OR (b.kind = 'BOOK' AND (b.serverId LIKE 'local%' OR b.serverId = '$ARD_BOOK_SERVER_ID' OR d.serverId IS NOT NULL OR s.serverId IS NOT NULL))
         ORDER BY w.addedAt, w.bookId
         """,
     )

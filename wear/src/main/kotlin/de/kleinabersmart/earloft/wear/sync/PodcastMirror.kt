@@ -194,6 +194,8 @@ class PodcastMirror @Inject constructor(
         // The file list comes with the manifest; the watch never asks Audiobookshelf for details.
         detailsLoaded = true,
         seenInGeneration = generation,
+        // Hidden while the library is deselected on the phone, as there (the server's `hiddenLibraries`).
+        libraryId = libraryId,
     )
 
     private companion object {

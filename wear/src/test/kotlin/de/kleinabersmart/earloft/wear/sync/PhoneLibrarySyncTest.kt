@@ -419,6 +419,30 @@ class PhoneLibrarySyncTest {
     }
 
     @Test
+    fun `a library deselected on the phone only hides its books on the watch`() = runTest {
+        val abs = WearSpokenServerDto("abs1", "Audiobookshelf", "https://books.example.org")
+        val books = listOf(
+            WearBookDto("abs1", "b1", "Kept", durationMs = 60_000, tracks = listOf(WearBookTrackDto(0, "f1", durationMs = 60_000)), libraryId = "lib-a"),
+            WearBookDto("abs1", "b2", "Hidden", durationMs = 60_000, tracks = listOf(WearBookTrackDto(0, "f2", durationMs = 60_000)), libraryId = "lib-b"),
+        )
+        fun servers(hidden: List<String>) = WearServersDto(servers = listOf(navidrome), spokenServers = listOf(abs.copy(hiddenLibraries = hidden)))
+        publish(servers = servers(hidden = emptyList()), podcasts = podcasts("e1").copy(books = books))
+        sync.sync()
+        val ids = db.bookDao().booksOf("abs1").associate { it.remoteId to it.bookId }
+        assertEquals("lib-b", db.bookDao().book(ids.getValue("b2"))!!.libraryId)
+
+        publish(servers = servers(hidden = listOf("lib-b")), podcasts = podcasts("e1").copy(books = books))
+        sync.sync()
+        assertEquals(setOf("b1", "b2"), db.bookDao().booksOf("abs1").map { it.remoteId }.toSet())
+        assertTrue(db.bookDao().isVisible(ids.getValue("b1")))
+        assertFalse(db.bookDao().isVisible(ids.getValue("b2")))
+
+        publish(servers = servers(hidden = emptyList()), podcasts = podcasts("e1").copy(books = books))
+        sync.sync()
+        assertTrue(db.bookDao().isVisible(ids.getValue("b2")))
+    }
+
+    @Test
     fun `a phone that suddenly reports nothing removes nothing until it is confirmed on the watch`() = runTest {
         publish(manifest = manifest("s1", "s2"), podcasts = podcasts("e1", "e2"))
         sync.sync()

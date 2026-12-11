@@ -128,7 +128,11 @@ class PhoneLibrarySync @Inject internal constructor(
         if (servers != null && serversDto != null) {
             val dto = serversDto
             val renewed = serverMirror.apply((dto.servers + dto.otherServers).mapNotNull { it.toMirrored() }) +
-                audiobookshelf.mirror(dto.spokenServers.map { MirroredAbsServer(it.serverId, it.name, it.baseUrl, it.credentialsStamp, it.enabled) }) +
+                audiobookshelf.mirror(
+                    dto.spokenServers.map {
+                        MirroredAbsServer(it.serverId, it.name, it.baseUrl, it.credentialsStamp, it.enabled, it.hiddenLibraries.toSet())
+                    },
+                ) +
                 webDavBookServers.mirror(
                     dto.bookShares.map { MirroredBookShare(it.sourceId, it.name, it.baseUrl, it.username, it.credentialsStamp, it.enabled) },
                 )

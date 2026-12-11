@@ -58,6 +58,7 @@ object WearPodcastManifestBuilder {
                 tracks = book.tracks.map { WearBookTrackDto(it.index, it.fileId, it.startMs, it.durationMs, it.mimeType, it.unavailable) },
                 progress = book.progress?.toDto(),
                 chapters = book.chapters.toDto(),
+                libraryId = book.libraryId,
             )
         },
         finished = content.finished.map { WearSpokenKeyDto(it.serverId, it.remoteId) },

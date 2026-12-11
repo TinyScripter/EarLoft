@@ -73,6 +73,8 @@ data class WatchBookContent(
     val tracks: List<WatchBookTrackContent>,
     val progress: BookProgress?,
     val chapters: List<BookChapter> = emptyList(),
+    /** The Audiobookshelf library; the watch hides the book while it is deselected. */
+    val libraryId: String? = null,
 )
 
 /** A file of the book; [fileId] is the identifier at Audiobookshelf, `null` for books from the device (only via the file channel). */
@@ -219,6 +221,7 @@ class WatchSpoken @Inject constructor(
             },
             progress = bookDao.progress(book.bookId)?.toModel(),
             chapters = bookDao.chapters(book.bookId).map { it.toModel() },
+            libraryId = book.libraryId,
         )
     }
 
