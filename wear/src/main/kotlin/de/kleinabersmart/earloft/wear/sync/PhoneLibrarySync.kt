@@ -207,7 +207,10 @@ class PhoneLibrarySync @Inject internal constructor(
                 val first = bookDao.tracks(ref.bookId).firstOrNull()?.durationMs ?: return false
                 return first <= 0 || first in lengths
             }
-            if (RemovalGuard.drops(known.size, known.count { (it.serverId to it.remoteId) in incoming || replaced(it) }, newPhone, atLeast = 2)) return true
+            // A WebDAV book that moved on its share stays under its new path (review8 I4): a share set to its parent folder moves all of them.
+            val moved = bookDao.movedWebDavBooks(podcasts.books).keys
+            val kept = known.count { (it.serverId to it.remoteId) in incoming || it.bookId in moved || replaced(it) }
+            if (RemovalGuard.drops(known.size, kept, newPhone, atLeast = 2)) return true
         }
         return false
     }

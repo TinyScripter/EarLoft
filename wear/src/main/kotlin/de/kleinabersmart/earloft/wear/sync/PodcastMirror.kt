@@ -27,7 +27,8 @@ import javax.inject.Inject
  * Applies the phone's episode manifest to the watch's database (Wear concept 16.1/16.2): subscriptions and episodes with the same
  * keys as on the phone (`feedId`, guid), for each episode the audio address as the only file; audiobooks with `serverId` and
  * `remoteId` and their file list. The phone's progress applies if it is newer. Whatever is no longer in the manifest
- * disappears along with its progress and file.
+ * disappears along with its progress and file; a WebDAV book that moved on its share keeps its row and files under the new path
+ * ([movedWebDavBooks], review8 I4).
  */
 class PodcastMirror @Inject constructor(
     private val database: EarLoftDatabase,
@@ -91,9 +92,14 @@ class PodcastMirror @Inject constructor(
             applyProgress(bookId, dto.feedId, dto.guid, dto.progress)
             bookId
         }
+        // Before the books: under the new path the upsert finds the row that is on the watch.
+        val moved = bookDao.movedWebDavBooks(manifest.books)
+        moved.forEach { (bookId, dto) -> bookDao.setRemoteId(bookId, dto.remoteId) }
+        if (moved.isNotEmpty()) Log.i(TAG, "${moved.size} books moved on their share keep their files on the watch")
+        val movedIds = moved.keys
         val bookIds = manifest.books.filter { it.tracks.isNotEmpty() }.map { dto ->
             val bookId = bookDao.upsertBook(dto.toEntity(generation))
-            applyTracks(bookId, dto)
+            applyTracks(bookId, dto, moved = bookId in movedIds)
             applyChapters(bookId, dto.chapters)
             applyProgress(bookId, dto.serverId, dto.remoteId, dto.progress)
             bookId
@@ -132,10 +138,11 @@ class PodcastMirror @Inject constructor(
     }
 
     /**
-     * Same file list: downloaded files stay, only what is no longer available changes. Otherwise new (the download job
-     * cleans up old files as orphaned).
+     * Same file list: downloaded files stay, only what is no longer available changes. A [moved] book with the same files under
+     * new addresses keeps its downloads as well (the files on the watch are named after book and file number). Otherwise new (the
+     * download job cleans up old files as orphaned).
      */
-    private suspend fun applyTracks(bookId: Long, dto: WearBookDto) {
+    private suspend fun applyTracks(bookId: Long, dto: WearBookDto, moved: Boolean = false) {
         val now = System.currentTimeMillis()
         val tracks = dto.tracks.map { track ->
             BookTrackEntity(
@@ -155,8 +162,21 @@ class PodcastMirror @Inject constructor(
                 .forEach { (old, new) -> bookDao.setTrackUnavailable(bookId, old.trackIndex, new.unavailableSince) }
             return
         }
+        val kept = if (moved && sameMovedFiles(existing, dto)) existing.associateBy { it.trackIndex } else emptyMap()
         bookDao.deleteTracks(bookId)
-        bookDao.insertTracks(tracks)
+        bookDao.insertTracks(
+            tracks.map { track ->
+                val own = kept[track.trackIndex] ?: return@map track
+                track.copy(
+                    downloadState = own.downloadState,
+                    filePath = own.filePath,
+                    fileSize = own.fileSize,
+                    downloadFailure = own.downloadFailure,
+                    // Unavailable since then, as long as it still is.
+                    unavailableSince = track.unavailableSince?.let { own.unavailableSince ?: it },
+                )
+            },
+        )
     }
 
     private suspend fun applyChapters(bookId: Long, chapters: List<WearChapterDto>) {

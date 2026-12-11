@@ -166,6 +166,62 @@ class PodcastMirrorTest {
         return file
     }
 
+    /** A book of the WebDAV share `dav:1` at [path] with the files [names], each an hour long. */
+    private fun davBook(path: String, names: List<String> = listOf("01.mp3", "02.mp3"), progress: WearEpisodeProgressDto? = null) =
+        book(path, "dav:1", names.map { "https://nas.example.org/books/$path$it" }, progress)
+
+    @Test
+    fun `a WebDAV book moved on its share keeps its row, its download and the progress of the watch`() = runTest {
+        mirror.apply(WearPodcastManifest(books = listOf(davBook("Anna/Buch/"), davBook("Otto/Anders/", listOf("a.mp3")))))
+        val before = db.bookDao().bookByRemote("dav:1", "Anna/Buch/")!!.bookId
+        val other = db.bookDao().bookByRemote("dav:1", "Otto/Anders/")!!.bookId
+        val file = downloadBook(before)
+        val otherFile = downloadBook(other)
+        // Listened to on the watch, not yet reported.
+        db.bookDao().upsertProgress(BookProgressEntity(before, positionMs = 900_000, durationMs = 7_200_000, updatedAt = 9))
+
+        // Renamed on the NAS; another book went and a new one with other files came.
+        mirror.apply(
+            WearPodcastManifest(
+                books = listOf(
+                    davBook("Anna/Reihe/1 Buch/", progress = WearEpisodeProgressDto(60_000, 7_200_000, updatedAt = 5)),
+                    davBook("Otto/Neu/", listOf("b.mp3")),
+                ),
+            ),
+        )
+
+        val moved = db.bookDao().bookByRemote("dav:1", "Anna/Reihe/1 Buch/")!!
+        assertEquals(before, moved.bookId)
+        assertNull(db.bookDao().bookByRemote("dav:1", "Anna/Buch/"))
+        val tracks = db.bookDao().tracks(before).sortedBy { it.trackIndex }
+        assertEquals(
+            listOf("https://nas.example.org/books/Anna/Reihe/1 Buch/01.mp3", "https://nas.example.org/books/Anna/Reihe/1 Buch/02.mp3"),
+            tracks.map { it.remoteFileId },
+        )
+        assertEquals(TrackDownload.DONE, tracks[0].downloadState)
+        assertEquals(file.absolutePath, tracks[0].filePath)
+        assertTrue(file.isFile)
+        assertEquals("the newer progress of the watch stays", 900_000, db.bookDao().progress(before)!!.positionMs)
+        // Other files: no move, the old book goes with its file.
+        assertNull(db.bookDao().bookByRemote("dav:1", "Otto/Anders/"))
+        assertFalse(otherFile.exists())
+        assertTrue(db.bookDao().bookByRemote("dav:1", "Otto/Neu/")!!.bookId != other)
+    }
+
+    @Test
+    fun `a new book that could be either of two gone ones takes over neither`() = runTest {
+        mirror.apply(WearPodcastManifest(books = listOf(davBook("A/"), davBook("B/"))))
+        val a = db.bookDao().bookByRemote("dav:1", "A/")!!.bookId
+        val b = db.bookDao().bookByRemote("dav:1", "B/")!!.bookId
+
+        mirror.apply(WearPodcastManifest(books = listOf(davBook("C/"))))
+
+        val c = db.bookDao().bookByRemote("dav:1", "C/")!!.bookId
+        assertTrue(c != a && c != b)
+        assertNull(db.bookDao().book(a))
+        assertNull(db.bookDao().book(b))
+    }
+
     @Test
     fun `chapters of a book follow the manifest`() = runTest {
         val chapters = listOf(WearChapterDto("One", 0, 1_800_000), WearChapterDto("Two", 1_800_000, 3_600_000))

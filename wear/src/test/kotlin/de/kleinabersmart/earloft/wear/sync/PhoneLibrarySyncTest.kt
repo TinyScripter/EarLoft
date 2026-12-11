@@ -380,6 +380,31 @@ class PhoneLibrarySyncTest {
     }
 
     @Test
+    fun `a share set to its parent folder on the phone moves all its books at once, without a hold`() = runTest {
+        val share = WearServerDto("dav:1", "WEBDAV", "NAS", "https://nas.example.org/books/", "me", credentialsStamp = "s1")
+        fun book(path: String, name: String) = WearBookDto(
+            "dav:1", path, name, durationMs = 60_000,
+            tracks = listOf(WearBookTrackDto(0, "https://nas.example.org/books/Anna/$name/$name.mp3", durationMs = 60_000)),
+        )
+        val names = listOf("Eins", "Zwei", "Drei")
+        val servers = WearServersDto(servers = listOf(navidrome), bookShares = listOf(share))
+        publish(servers = servers, podcasts = podcasts("e1").copy(books = names.map { book("Anna/$it/", it) }))
+        sync.sync()
+        val before = names.associateWith { db.bookDao().bookByRemote("dav:1", "Anna/$it/")!!.bookId }
+
+        // The phone now lists them below the parent folder; their files stay where they were.
+        publish(
+            servers = servers.copy(bookShares = listOf(share.copy(baseUrl = "https://nas.example.org/"))),
+            podcasts = podcasts("e1").copy(books = names.map { book("books/Anna/$it/", it) }),
+        )
+        sync.sync()
+
+        assertFalse(guard.held.value)
+        names.forEach { assertEquals(before.getValue(it), db.bookDao().bookByRemote("dav:1", "books/Anna/$it/")!!.bookId) }
+        assertEquals(3, db.bookDao().booksOf("dav:1").size)
+    }
+
+    @Test
     fun `a server or share switched off on the phone only hides its books on the watch`() = runTest {
         val abs = WearSpokenServerDto("abs1", "Audiobookshelf", "https://books.example.org", credentialsStamp = "k1")
         val share = WearServerDto("dav:1", "WEBDAV", "NAS", "https://nas.example.org/books/", "me", credentialsStamp = "s1")

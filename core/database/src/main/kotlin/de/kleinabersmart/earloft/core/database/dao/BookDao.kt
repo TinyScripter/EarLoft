@@ -292,6 +292,10 @@ abstract class BookDao {
         }
     }
 
+    /** Watch: a WebDAV book the phone now lists under another path keeps its row (review8 I4). */
+    @Query("UPDATE books SET remoteId = :remoteId WHERE bookId = :bookId")
+    abstract suspend fun setRemoteId(bookId: Long, remoteId: String)
+
     /** The book is unchanged and counts as seen for this sync. */
     @Query("UPDATE books SET seenInGeneration = :generation WHERE serverId = :serverId AND remoteId = :remoteId")
     abstract suspend fun markSeen(serverId: String, remoteId: String, generation: Long)
