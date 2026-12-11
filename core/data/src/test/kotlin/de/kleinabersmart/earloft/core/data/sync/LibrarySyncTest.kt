@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.entity.DownloadEntity
 import de.kleinabersmart.earloft.core.database.entity.DownloadExclusionEntity
+import de.kleinabersmart.earloft.core.database.entity.LyricsEntity
 import de.kleinabersmart.earloft.core.database.entity.PlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntryEntity
@@ -17,6 +18,7 @@ import de.kleinabersmart.earloft.core.datasource.RawTrack
 import de.kleinabersmart.earloft.core.datasource.SourceBatch
 import de.kleinabersmart.earloft.core.model.DownloadState
 import de.kleinabersmart.earloft.core.model.Genre
+import de.kleinabersmart.earloft.core.model.LyricsKind
 import de.kleinabersmart.earloft.core.model.SourceType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -277,6 +279,20 @@ class LibrarySyncTest {
 
         syncer.syncAdding(db, FakeSource("nd", listOf(track("x", "Gong", lastModified = 3, sizeBytes = 120))))
         assertEquals(DownloadState.QUEUED, db.downloadDao().get("nd:x")!!.state)
+    }
+
+    @Test
+    fun `stored lyrics of a changed file are forgotten, those of unchanged files stay`() = runTest {
+        syncer.syncAdding(db, FakeSource("dav", listOf(track("a", "Gong", lastModified = 1), track("b", "Hoppipolla", track = 3, lastModified = 1))))
+        val songs = db.libraryDao().observeSongRows().first().associate { it.title to it.songId }
+        db.lyricsDao().upsert(LyricsEntity(songs.getValue("Gong"), LyricsKind.NONE, "", origin = "", fetchedAt = 1))
+        db.lyricsDao().upsert(LyricsEntity(songs.getValue("Hoppipolla"), LyricsKind.PLAIN, "Text", origin = "dav", fetchedAt = 1))
+
+        // Lyrics added to the first file with a tagger: only its stored "none" goes.
+        syncer.syncAdding(db, FakeSource("dav", listOf(track("a", "Gong", lastModified = 2), track("b", "Hoppipolla", track = 3, lastModified = 1))))
+
+        assertEquals(null, db.lyricsDao().get(songs.getValue("Gong")))
+        assertEquals("Text", db.lyricsDao().get(songs.getValue("Hoppipolla"))?.content)
     }
 
     @Test

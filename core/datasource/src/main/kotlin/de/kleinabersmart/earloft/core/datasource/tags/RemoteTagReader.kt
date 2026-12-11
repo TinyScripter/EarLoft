@@ -22,6 +22,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import okhttp3.CacheControl
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import java.io.IOException
@@ -50,7 +51,8 @@ sealed interface TagRead {
  * Reads the tags of a file on a server without downloading it (`datasource_webdav_plex.md` 2.4): Media3's extractors fetch the tag
  * block and the first audio frame (and the end of an MP4 whose `moov` is at the back) with range requests. The requests go through
  * the shared [OkHttpClient] and with it through the servers' auth interceptors; Media3's own HTTP stack would sign in nowhere. No
- * stream cache: the beginnings of a whole library would push the songs being played out of it.
+ * stream cache: the beginnings of a whole library would push the songs being played out of it. Nor the client's HTTP cache: a file
+ * read to its end stayed there and counted as fresh for minutes, so a retagged file came back with its old tags (and old lyrics).
  */
 @OptIn(UnstableApi::class)
 @Singleton
@@ -58,7 +60,9 @@ class RemoteTagReader @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val client: OkHttpClient,
 ) {
-    private val mediaSourceFactory by lazy { ProgressiveMediaSource.Factory(OkHttpDataSource.Factory(client)) }
+    private val mediaSourceFactory by lazy {
+        ProgressiveMediaSource.Factory(OkHttpDataSource.Factory(client).setCacheControl(NOT_CACHED))
+    }
 
     /** `null` if the file can't be read (no audio, broken, gone, refused, or slower than [TIMEOUT_MS]). */
     suspend fun read(url: HttpUrl): RemoteFileTags? = (readForScan(url) as? TagRead.Read)?.result
@@ -164,6 +168,7 @@ class RemoteTagReader @Inject constructor(
 
     private companion object {
         const val TAG = "RemoteTagReader"
+        val NOT_CACHED: CacheControl = CacheControl.Builder().noCache().noStore().build()
         const val FAILURES_PREFS = "failed_tag_reads"
         const val GIVE_UP_AFTER = 3
         const val FAILURE_SPACING_MS = 60 * 60 * 1000L

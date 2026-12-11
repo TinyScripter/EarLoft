@@ -114,6 +114,10 @@ interface MergeDao {
     @Query("UPDATE downloads SET state = 'QUEUED', bytesDone = 0 WHERE sourceUid = :uid AND state = 'DONE'")
     suspend fun requeueDownload(uid: String)
 
+    /** Forgets the stored lyrics (also "none") of [songIds]; they are looked up again the next time they are shown. */
+    @Query("DELETE FROM lyrics WHERE songId IN (:songIds)")
+    suspend fun forgetLyrics(songIds: List<Long>)
+
     @Query("UPDATE song_sources SET seenInGeneration = :generation WHERE uid = :uid")
     suspend fun markSeen(uid: String, generation: Long)
 

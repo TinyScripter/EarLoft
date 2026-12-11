@@ -38,6 +38,7 @@ class RemoteTagReaderTest {
 
     private val server = MockWebServer()
     private val ranges = CopyOnWriteArrayList<String?>()
+    private val cacheControls = CopyOnWriteArrayList<String?>()
 
     /** File name → status the server answers with instead of the file. */
     private val statuses = ConcurrentHashMap<String, Int>()
@@ -52,6 +53,7 @@ class RemoteTagReaderTest {
                 val bytes = javaClass.getResourceAsStream("/tags/$name")?.readBytes() ?: return MockResponse.Builder().code(404).build()
                 val range = request.headers["Range"]
                 ranges += range
+                cacheControls += request.headers["Cache-Control"]
                 return ranged(bytes, range)
             }
         }
@@ -86,6 +88,8 @@ class RemoteTagReaderTest {
     @Test
     fun `mp3 with id3 v2_3, picture and replay gain`() {
         val result = read("id3v23.mp3")!!
+        // Never from or into the HTTP cache: a retagged file would come back with its old tags (and lyrics) for minutes.
+        assertTrue(cacheControls.all { it != null && "no-cache" in it && "no-store" in it })
         val tags = result.tags
 
         assertEquals("Mondlicht", tags.title)
