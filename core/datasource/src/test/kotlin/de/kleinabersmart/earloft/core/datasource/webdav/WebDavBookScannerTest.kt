@@ -8,6 +8,7 @@ import de.kleinabersmart.earloft.core.datasource.tags.RemoteFileTags
 import de.kleinabersmart.earloft.core.datasource.tags.TagRead
 import de.kleinabersmart.earloft.core.network.HttpStatusException
 import de.kleinabersmart.earloft.core.network.webdav.DavEntry
+import de.kleinabersmart.earloft.core.network.webdav.DavRange
 import de.kleinabersmart.earloft.core.network.webdav.WebDavServer
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -111,6 +112,42 @@ class WebDavBookScannerTest {
         assertEquals(listOf("Anfang", "Mitte", "Ende"), details.chapters.map { it.title })
         assertEquals(listOf(0L, 10_000L, 20_000L), details.chapters.map { it.startMs })
         assertTrue(share.ranges.isNotEmpty())
+    }
+
+    @Test
+    fun `a server without ranges sends the chapters at the end of an m4b with one more request, not one per block`() = runBlocking {
+        // moov behind the audio data and larger than a block: by 64 KB blocks a second download of the file just for its rest.
+        val m4b = box("ftyp", "M4B ".toByteArray() + u32(0)) + box("mdat", ByteArray(300_000)) +
+            moovWithChapters(0L to "Anfang", 10_000L to "Ende", padding = 200_000)
+        share.file("Kapitelbuch.m4b", tags = tags("Kapitelbuch", durationMs = 30_000), bytes = m4b)
+        share.ignoreRanges = true
+
+        val (_, units) = scanAll()
+
+        assertEquals(listOf("Anfang", "Ende"), units.single().books!!.single().details!!.chapters.map { it.title })
+        assertEquals(share.ranges.toString(), 2, share.ranges.size)
+    }
+
+    @Test
+    fun `a server without ranges gives up on chapters that would cost the file again and again`() = runBlocking {
+        // Every atom header lies farther than a large block from the one before it: each costs the file up to there again.
+        val far = (1..5).fold(box("ftyp", "M4B ".toByteArray() + u32(0))) { acc, _ -> acc + box("free", ByteArray(4_500_000)) }
+        val m4b = far + moovWithChapters(0L to "Anfang", 10_000L to "Ende")
+        share.file("Kapitelbuch.m4b", tags = tags("Kapitelbuch", durationMs = 30_000), bytes = m4b)
+        share.ignoreRanges = true
+
+        val (result, units) = scanAll()
+
+        assertTrue(result.complete)
+        assertTrue(units.single().books!!.single().details!!.chapters.isEmpty())
+        assertEquals(share.ranges.toString(), 4, share.ranges.size)
+
+        // The same file from a server with ranges has its chapters.
+        share.ignoreRanges = false
+        share.ranges.clear()
+        share.file("Kapitelbuch.m4b", tags = tags("Kapitelbuch", durationMs = 30_000), bytes = m4b, etag = "e2")
+        val (_, again) = scanAll()
+        assertEquals(listOf("Anfang", "Ende"), again.single().books!!.single().details!!.chapters.map { it.title })
     }
 
     @Test
@@ -272,6 +309,7 @@ class WebDavBookScannerTest {
         val reads = CopyOnWriteArrayList<String>()
         val ranges = CopyOnWriteArrayList<String>()
         var refuseRanges: Int? = null
+        var ignoreRanges = false
 
         fun file(
             path: String,
@@ -307,12 +345,12 @@ class WebDavBookScannerTest {
 
         override suspend fun text(path: String): ByteArray? = contents[path]
 
-        override fun range(path: String, position: Long, length: Int): ByteArray {
+        override fun range(path: String, position: Long, length: Int): DavRange {
             ranges += "$path@$position+$length"
             refuseRanges?.let { throw HttpStatusException(it) }
             val data = contents[path] ?: throw HttpStatusException(404)
             val from = position.toInt().coerceAtMost(data.size)
-            return data.copyOfRange(from, (from + length).coerceAtMost(data.size))
+            return DavRange(data.copyOfRange(from, (from + length).coerceAtMost(data.size)), ranged = !ignoreRanges)
         }
 
         override fun url(path: String): String = server.fileUrl(path).toString()
@@ -321,13 +359,18 @@ class WebDavBookScannerTest {
     private companion object {
         const val MINUTE = 60_000L
 
-        fun m4bWithChapters(vararg chapters: Pair<Long, String>): ByteArray {
+        fun m4bWithChapters(vararg chapters: Pair<Long, String>): ByteArray =
+            box("ftyp", "M4B ".toByteArray() + u32(0)) + moovWithChapters(*chapters) + box("mdat", ByteArray(4096))
+
+        /** A `moov` with only the chapter list, after a `free` atom of [padding] bytes if any. */
+        fun moovWithChapters(vararg chapters: Pair<Long, String>, padding: Int = 0): ByteArray {
             val entries = chapters.fold(ByteArray(0)) { acc, (startMs, title) ->
                 val utf8 = title.toByteArray()
                 acc + ByteBuffer.allocate(8).putLong(startMs * 10_000).array() + byteArrayOf(utf8.size.toByte()) + utf8
             }
             val chpl = box("chpl", byteArrayOf(1, 0, 0, 0) + u32(0) + byteArrayOf(chapters.size.toByte()) + entries)
-            return box("ftyp", "M4B ".toByteArray() + u32(0)) + box("moov", box("udta", chpl)) + box("mdat", ByteArray(4096))
+            val free = if (padding > 0) box("free", ByteArray(padding)) else ByteArray(0)
+            return box("moov", free + box("udta", chpl))
         }
 
         fun u32(value: Long) = ByteBuffer.allocate(4).putInt(value.toInt()).array()

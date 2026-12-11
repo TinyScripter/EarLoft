@@ -54,6 +54,9 @@ data class DavEntry(
  */
 data class DavProbe(val product: String, val version: String?, val nextcloud: Boolean, val baseUrl: HttpUrl)
 
+/** A part of a file ([WebDavClient.range]); [ranged] `false`: the server ignored the range and sent the file from its start. */
+class DavRange(val bytes: ByteArray, val ranged: Boolean)
+
 /**
  * WebDAV listings with `PROPFIND` (`datasource_webdav_plex.md` 3.2, 3.3). Always `Depth: 1` and folder by folder: many servers
  * (Apache `mod_dav`, nginx, copyparty, NAS) refuse `Depth: infinity`. Errors as [HttpStatusException] (401 = credentials,
@@ -104,9 +107,10 @@ class WebDavClient @Inject constructor(private val client: OkHttpClient) {
     /**
      * [length] bytes of the file at [relativePath] from [position] on (fewer at its end), blocking: for reading parts of a large
      * file, such as the MP4 atoms with an audiobook's chapters. A server without ranges sends the whole file; the part is cut out of
-     * it. `IOException` on any error, including an answer that is no success.
+     * it, and [DavRange.ranged] tells the caller so, since every further part costs the file up to there again. `IOException` on
+     * any error, including an answer that is no success.
      */
-    fun range(server: WebDavServer, relativePath: String, position: Long, length: Int): ByteArray {
+    fun range(server: WebDavServer, relativePath: String, position: Long, length: Int): DavRange {
         val request = Request.Builder()
             .url(server.fileUrl(relativePath))
             .header("Range", "bytes=$position-${position + length - 1}")
@@ -116,10 +120,11 @@ class WebDavClient @Inject constructor(private val client: OkHttpClient) {
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw HttpStatusException(response.code)
             val source = response.body.source()
-            if (response.code != PARTIAL_CONTENT) source.skip(position)
+            val ranged = response.code == PARTIAL_CONTENT
+            if (!ranged) source.skip(position)
             val out = okio.Buffer()
             while (out.size < length && source.read(out, (length - out.size)) != -1L) Unit
-            return out.readByteArray()
+            return DavRange(out.readByteArray(), ranged)
         }
     }
 

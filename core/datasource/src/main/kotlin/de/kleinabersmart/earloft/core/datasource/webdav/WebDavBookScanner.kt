@@ -22,6 +22,7 @@ import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
 import de.kleinabersmart.earloft.core.datasource.tags.TagRead
 import de.kleinabersmart.earloft.core.network.HttpStatusException
 import de.kleinabersmart.earloft.core.network.webdav.DavEntry
+import de.kleinabersmart.earloft.core.network.webdav.DavRange
 import de.kleinabersmart.earloft.core.network.webdav.WebDavClient
 import de.kleinabersmart.earloft.core.network.webdav.WebDavServer
 import kotlinx.coroutines.Dispatchers
@@ -68,7 +69,7 @@ internal interface DavBookShare {
     suspend fun text(path: String): ByteArray?
 
     /** Blocking, for [Mp4Chapters]; `IOException` on any error. */
-    fun range(path: String, position: Long, length: Int): ByteArray
+    fun range(path: String, position: Long, length: Int): DavRange
 
     fun url(path: String): String
 }
@@ -251,23 +252,42 @@ class WebDavBookScanner internal constructor(private val share: DavBookShare) {
         }
     }
 
-    /** Range requests of at least [BLOCK_BYTES], the last block kept: the atoms are read in many small steps. */
+    /**
+     * Range requests of at least [BLOCK_BYTES], the last block kept: the atoms are read in many small steps. A server that ignores
+     * ranges sends the file from its start each time, so every further block costs the file up to there again: from then on the
+     * blocks are [UNRANGED_BLOCK_BYTES] (the whole `moov` in one), and after [MAX_UNRANGED_READS] such reads the file stays without
+     * chapters ([TooManyFullReads]) instead of being downloaded once per chapter of a text track.
+     */
     private inner class RangeSource(private val path: String, override val length: Long) : RandomAccessSource {
         private var blockStart = -1L
         private var block = ByteArray(0)
+        private var unrangedReads = 0
 
         override fun read(position: Long, length: Int): ByteArray {
             if (position >= this.length || length <= 0) return ByteArray(0)
             val end = minOf(position + length, this.length)
             if (blockStart < 0 || position < blockStart || end > blockStart + block.size) {
-                val size = maxOf(length.toLong(), BLOCK_BYTES).coerceAtMost(this.length - position).toInt()
-                block = share.range(path, position, size)
+                if (unrangedReads >= MAX_UNRANGED_READS) throw TooManyFullReads()
+                val least = if (unrangedReads > 0) UNRANGED_BLOCK_BYTES else BLOCK_BYTES
+                val size = maxOf(length.toLong(), least).coerceAtMost(this.length - position).toInt()
+                val part = share.range(path, position, size)
+                if (!part.ranged) {
+                    if (unrangedReads == 0) Log.i(TAG, "A share of ${share.server.baseUrl.host} ignores ranges, reading larger blocks")
+                    unrangedReads++
+                }
+                block = part.bytes
                 blockStart = position
             }
             val from = (position - blockStart).toInt()
             return block.copyOfRange(from, minOf(from + (end - position).toInt(), block.size))
         }
     }
+
+    /**
+     * A server without ranges would have to send the file once more. A [RuntimeException], so that [Mp4Chapters] ends with no
+     * chapters as for a garbled file; the unit is complete all the same, and the next change of the file tries again.
+     */
+    private class TooManyFullReads : RuntimeException("The server ignores ranges, chapters left out")
 
     /** A row like the ones MediaStore gives the device's scan; the path below a made-up "Audiobooks" folder. */
     private fun row(entry: DavEntry, read: RemoteFileTags?): AudioFileRow {
@@ -302,6 +322,10 @@ class WebDavBookScanner internal constructor(private val share: DavBookShare) {
         private const val PARALLEL_READS = 4
         private const val ABORT_AFTER_FAILED = 2 * PARALLEL_READS
         private const val BLOCK_BYTES = 64L * 1024
+        private const val UNRANGED_BLOCK_BYTES = 4L * 1024 * 1024
+
+        /** Each up to a download of the whole file: the start, the jump to a `moov` at the end, and a little more. */
+        private const val MAX_UNRANGED_READS = 4
         private const val MS_PER_SECOND = 1000L
         private val REFUSED = setOf(403, 404, 410, 416)
         private val SIDECAR = Regex("""(?i).+\.(jpe?g|png|webp|txt|opf)$""")
