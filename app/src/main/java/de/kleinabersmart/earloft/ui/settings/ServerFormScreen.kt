@@ -481,7 +481,7 @@ private val SourceType.signsIn: Boolean get() = this == SourceType.JELLYFIN || t
 
 /** [address]: as typed; a timeout on the home network without the permission says so instead (review5 P4). */
 @Composable
-private fun ResultText(result: ConnectionResult, type: SourceType, address: String) {
+internal fun ResultText(result: ConnectionResult, type: SourceType, address: String) {
     when (rememberHomeNetworkError(result, result is ConnectionResult.Unreachable, address)) {
         HomeNetworkError.BLOCKED -> return HomeNetworkBlockedHint()
         HomeNetworkError.GRANTED_SINCE -> return

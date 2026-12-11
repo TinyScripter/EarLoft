@@ -18,6 +18,7 @@ import de.kleinabersmart.earloft.core.database.entity.UserFavoriteEntity
 import de.kleinabersmart.earloft.core.database.entity.UserPlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.UserWearBookEntity
 import de.kleinabersmart.earloft.core.database.entity.UserWearSelectionEntity
+import de.kleinabersmart.earloft.core.database.entity.UserWebDavBookServerEntity
 import de.kleinabersmart.earloft.core.database.entity.UserListeningDayEntity
 import de.kleinabersmart.earloft.core.database.entity.UserListeningStatEntity
 import de.kleinabersmart.earloft.core.database.entity.UserPodcastEntity
@@ -34,6 +35,9 @@ abstract class UserDataDao {
 
     @Query("SELECT * FROM spoken_servers")
     abstract suspend fun spokenServers(): List<UserSpokenServerEntity>
+
+    @Query("SELECT * FROM webdav_book_servers")
+    abstract suspend fun webDavBookServers(): List<UserWebDavBookServerEntity>
 
     @Query("SELECT * FROM podcasts")
     abstract suspend fun podcasts(): List<UserPodcastEntity>
@@ -97,6 +101,12 @@ abstract class UserDataDao {
 
     @Delete
     protected abstract suspend fun deleteSpokenServers(rows: List<UserSpokenServerEntity>)
+
+    @Upsert
+    protected abstract suspend fun upsertWebDavBookServers(rows: List<UserWebDavBookServerEntity>)
+
+    @Delete
+    protected abstract suspend fun deleteWebDavBookServers(rows: List<UserWebDavBookServerEntity>)
 
     @Upsert
     protected abstract suspend fun upsertPodcasts(rows: List<UserPodcastEntity>)
@@ -233,7 +243,7 @@ abstract class UserDataDao {
 
     /**
      * Writes all changes in one go; [UserDataChanges.isEmpty] saves the call. With a subscription or
-     * Audiobookshelf server, its progress, bookmarks and watch selections are dropped too, including those not yet applied; with
+     * Audiobookshelf server or WebDAV share with audiobooks, its progress, bookmarks and watch selections are dropped too, including those not yet applied; with
      * a subscription also its downloads and starred episodes.
      */
     @Transaction
@@ -243,6 +253,8 @@ abstract class UserDataDao {
             if (servers.deletes.isNotEmpty()) deleteServers(servers.deletes)
             if (spokenServers.upserts.isNotEmpty()) upsertSpokenServers(spokenServers.upserts)
             if (spokenServers.deletes.isNotEmpty()) deleteSpokenServers(spokenServers.deletes)
+            if (webDavBookServers.upserts.isNotEmpty()) upsertWebDavBookServers(webDavBookServers.upserts)
+            if (webDavBookServers.deletes.isNotEmpty()) deleteWebDavBookServers(webDavBookServers.deletes)
             if (podcasts.upserts.isNotEmpty()) upsertPodcasts(podcasts.upserts)
             if (podcasts.deletes.isNotEmpty()) deletePodcasts(podcasts.deletes)
             if (listeningStats.upserts.isNotEmpty()) upsertListeningStats(listeningStats.upserts)
@@ -277,7 +289,8 @@ abstract class UserDataDao {
             if (downloadExclusions.deletes.isNotEmpty()) deleteDownloadExclusions(downloadExclusions.deletes)
             if (smartPlaylists.upserts.isNotEmpty()) upsertSmartPlaylists(smartPlaylists.upserts)
             if (smartPlaylists.deletes.isNotEmpty()) deleteSmartPlaylists(smartPlaylists.deletes)
-            val removedServers = podcasts.deletes.map { it.feedId } + spokenServers.deletes.map { it.serverId }
+            val removedServers = podcasts.deletes.map { it.feedId } + spokenServers.deletes.map { it.serverId } +
+                webDavBookServers.deletes.map { it.serverId }
             removedServers.chunked(MAX_ARGS).forEach {
                 deleteProgressOf(it)
                 deleteBookmarksOf(it)
@@ -305,6 +318,7 @@ data class RowChanges<T>(val upserts: List<T> = emptyList(), val deletes: List<T
 data class UserDataChanges(
     val servers: RowChanges<UserServerEntity> = RowChanges(),
     val spokenServers: RowChanges<UserSpokenServerEntity> = RowChanges(),
+    val webDavBookServers: RowChanges<UserWebDavBookServerEntity> = RowChanges(),
     val podcasts: RowChanges<UserPodcastEntity> = RowChanges(),
     val listeningStats: RowChanges<UserListeningStatEntity> = RowChanges(),
     val listeningDays: RowChanges<UserListeningDayEntity> = RowChanges(),
@@ -324,7 +338,7 @@ data class UserDataChanges(
     val smartPlaylists: RowChanges<UserSmartPlaylistEntity> = RowChanges(),
 ) {
     val isEmpty: Boolean
-        get() = servers.isEmpty && spokenServers.isEmpty && podcasts.isEmpty && listeningStats.isEmpty && listeningDays.isEmpty &&
+        get() = servers.isEmpty && spokenServers.isEmpty && webDavBookServers.isEmpty && podcasts.isEmpty && listeningStats.isEmpty && listeningDays.isEmpty &&
             progress.isEmpty && bookmarks.isEmpty && playlists.isEmpty && playlistEntries.isEmpty && favorites.isEmpty && collectionFavorites.isEmpty &&
             playEvents.isEmpty &&
             wearSelections.isEmpty && episodeDownloads.isEmpty && episodeStars.isEmpty && ardBooks.isEmpty && wearBooks.isEmpty &&

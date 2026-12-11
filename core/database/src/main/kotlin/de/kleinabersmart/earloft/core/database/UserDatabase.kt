@@ -28,6 +28,7 @@ import de.kleinabersmart.earloft.core.database.entity.UserSmartPlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.UserSpokenServerEntity
 import de.kleinabersmart.earloft.core.database.entity.UserWearBookEntity
 import de.kleinabersmart.earloft.core.database.entity.UserWearSelectionEntity
+import de.kleinabersmart.earloft.core.database.entity.UserWebDavBookServerEntity
 import java.io.File
 
 /**
@@ -42,12 +43,13 @@ import java.io.File
  * 18 books from ARD Sounds; 19 their parts; 20 album year in the keys of songs, albums and the watch selection; 21 "Keep up to date"
  * per subscription; 22 the watch's individually selected episodes and books; 23 the source of the listening time per day, and the
  * device in the source of own listening time (`app@<device>`, device sync); 24 download exclusions (songs whose download the user
- * removed); 25 dynamic playlists.
+ * removed); 25 dynamic playlists; 26 WebDAV shares with audiobooks.
  */
 @Database(
     entities = [
         UserServerEntity::class,
         UserSpokenServerEntity::class,
+        UserWebDavBookServerEntity::class,
         UserPodcastEntity::class,
         UserListeningStatEntity::class,
         UserListeningDayEntity::class,
@@ -93,6 +95,7 @@ import java.io.File
         AutoMigration(from = 22, to = 23),
         AutoMigration(from = 23, to = 24),
         AutoMigration(from = 24, to = 25),
+        AutoMigration(from = 25, to = 26),
     ],
 )
 abstract class UserDatabase : RoomDatabase() {
@@ -113,7 +116,7 @@ abstract class UserDatabase : RoomDatabase() {
         const val NAME = "user.db"
 
         /** Schema version; the full backup rejects files of a newer one. */
-        const val VERSION = 25
+        const val VERSION = 26
 
         /**
          * A copy outside the app databases (full backup, `FullBackup`): older versions are migrated when

@@ -402,6 +402,13 @@
     <string name="add_server_type_webdav_summary">Folder z muzyką na serwerze NAS, w Nextcloud lub na innym serwerze plików</string>
     <string name="webdav_url_help">Adres folderu z Twoją muzyką, np. z ustawień plików w Nextcloud (WebDAV). Przy logowaniu dwuetapowym użyj hasła aplikacji.</string>
     <string name="webdav_http_warning">Połączenie nieszyfrowane: nazwa użytkownika i hasło są przesyłane w czytelnej postaci przy każdym żądaniu – każdy, kto podsłuchuje, może ich użyć, by uzyskać dostęp do Twoich plików. Używaj tego tylko we własnej sieci domowej.</string>
+    <string name="webdav_books_add">Dodaj udział WebDAV</string>
+    <string name="webdav_books_add_title">Nowy udział z audiobookami</string>
+    <string name="webdav_books_edit_title">Udział z audiobookami</string>
+    <string name="webdav_books_url_help">Adres folderu z twoimi audiobookami, uporządkowanego jak Autor/Seria/1 – Tytuł. Przy logowaniu dwuetapowym użyj hasła aplikacji.</string>
+    <string name="webdav_books_copy_title">Użyj logowania udziału z muzyką:</string>
+    <string name="webdav_books_copied_password">Używane jest hasło z „%1$s”.</string>
+    <string name="webdav_books_remove_text">Jego audiobooki znikną z biblioteki razem z postępem, zakładkami i pobranymi plikami na tym urządzeniu. Pliki w udziale pozostaną nienaruszone.</string>
     <string name="plex_sign_in_intro">Zaloguj się kontem Plex. EarLoft nigdy nie widzi Twojego hasła.</string>
     <string name="plex_sign_in">Zaloguj się przez Plex</string>
     <string name="plex_sign_in_code">Potwierdź ten kod na właśnie otwartej stronie Plex. Albo otwórz plex.tv/link na innym urządzeniu i wpisz go tam:</string>

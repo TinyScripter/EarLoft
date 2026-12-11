@@ -171,6 +171,10 @@ data object AddAudiobookshelfRoute : NavKey
 @Serializable
 data class EditAudiobookshelfRoute(val serverId: String) : NavKey
 
+/** A WebDAV share with audiobooks: new ([serverId] `null`) or existing. */
+@Serializable
+data class WebDavBooksRoute(val serverId: String? = null) : NavKey
+
 @Serializable
 data object FavoritesRoute : NavKey
 

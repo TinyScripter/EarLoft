@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="library_scan_channel_name">Innlesing av musikk</string>
+    <string name="library_scan_channel_name">Innlesing av musikk og lydbøker</string>
     <string name="library_scan_title">Leser inn musikk fra «%1$s»</string>
+    <string name="library_scan_books_title">Leser inn lydbøker fra «%1$s»</string>
     <string name="library_scan_listing">Går gjennom mapper …</string>
     <string name="library_scan_waiting">Innlesingen venter på Wi-Fi</string>
     <plurals name="library_scan_progress">

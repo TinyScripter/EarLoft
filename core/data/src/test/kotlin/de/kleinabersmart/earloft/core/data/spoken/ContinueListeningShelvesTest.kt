@@ -1,8 +1,5 @@
 package de.kleinabersmart.earloft.core.data.spoken
 
-import de.kleinabersmart.earloft.core.data.sync.SweepGuard
-import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdSoundsBooks
-import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdSoundsApi
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -10,14 +7,18 @@ import androidx.work.Configuration
 import androidx.work.WorkManager
 import de.kleinabersmart.earloft.core.data.repository.PlaybackPolicy
 import de.kleinabersmart.earloft.core.data.security.SecretStore
+import de.kleinabersmart.earloft.core.data.sync.SweepGuard
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
+import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
 import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedApi
+import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdSoundsApi
+import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdSoundsBooks
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
@@ -58,10 +59,10 @@ class ContinueListeningShelvesTest {
         // Books from the device: no server, so no network in the test.
         progressSync = BookProgressSync(context, dao, servers, api, PlaybackPolicy())
         val scanner = LocalBookScanner(context)
-        val covers = BookCovers(context, dao, db.podcastDao(), servers, api, PodcastFeedApi(client), scanner)
+        val covers = BookCovers(context, dao, db.podcastDao(), servers, api, PodcastFeedApi(client), scanner, testWebDavBookServers(context, dao), RemoteTagReader(context, OkHttpClient()))
         val syncer = BookSyncer(dao, servers, api, progressSync, AbsSessionReporter(context, db.absSessionDao(), dao, servers, api, PlaybackPolicy()), covers, Bookmarks(context, dao, servers, api, PlaybackPolicy()), LocalBooks(dao, scanner, SpokenSettings(context), covers, SweepGuard(context)),
             ArdBooks(dao, ArdSoundsBooks(ArdSoundsApi(OkHttpClient())), SpokenSettings(context), covers, { _, _ -> }),
-            ArdUploadAdoption(context, dao, progressSync, Bookmarks(context, dao, servers, api, PlaybackPolicy())))
+            ArdUploadAdoption(context, dao, progressSync, Bookmarks(context, dao, servers, api, PlaybackPolicy())), testWebDavBooks(context, dao, covers))
         books = BookRepository(dao, syncer)
     }
 

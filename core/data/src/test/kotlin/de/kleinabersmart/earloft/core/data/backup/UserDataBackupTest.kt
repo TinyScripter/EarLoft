@@ -8,21 +8,15 @@ import de.kleinabersmart.earloft.core.data.devicesync.DeviceIdentity
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.spoken.ArdBooks
 import de.kleinabersmart.earloft.core.data.spoken.DeviceScans
+import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
 import de.kleinabersmart.earloft.core.data.spoken.testArdBooks
+import de.kleinabersmart.earloft.core.data.spoken.testWebDavBookServers
 import de.kleinabersmart.earloft.core.data.sync.SweepGuard
-import de.kleinabersmart.earloft.core.database.entity.UserArdBookEntity
-import de.kleinabersmart.earloft.core.database.dao.RowChanges
-import de.kleinabersmart.earloft.core.database.dao.UserDataChanges
-import de.kleinabersmart.earloft.core.database.entity.UserSmartPlaylistEntity
-import de.kleinabersmart.earloft.core.database.entity.UserWearBookEntity
-import de.kleinabersmart.earloft.core.database.entity.UserWearSelectionEntity
-import de.kleinabersmart.earloft.core.model.WearSelectionKind
-import okhttp3.HttpUrl.Companion.toHttpUrl
-import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
-import mockwebserver3.MockResponse
-import mockwebserver3.MockWebServer
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.UserDatabase
+import de.kleinabersmart.earloft.core.database.dao.RowChanges
+import de.kleinabersmart.earloft.core.database.dao.UserDataChanges
 import de.kleinabersmart.earloft.core.database.entity.AlbumEntity
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
@@ -32,19 +26,26 @@ import de.kleinabersmart.earloft.core.database.entity.DownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningDayEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
+import de.kleinabersmart.earloft.core.database.entity.SmartPlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
-import de.kleinabersmart.earloft.core.database.entity.SmartPlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenLibraryEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
+import de.kleinabersmart.earloft.core.database.entity.UserArdBookEntity
+import de.kleinabersmart.earloft.core.database.entity.UserSmartPlaylistEntity
+import de.kleinabersmart.earloft.core.database.entity.UserWearBookEntity
+import de.kleinabersmart.earloft.core.database.entity.UserWearSelectionEntity
+import de.kleinabersmart.earloft.core.database.entity.UserWebDavBookServerEntity
 import de.kleinabersmart.earloft.core.database.entity.WearBookEntity
+import de.kleinabersmart.earloft.core.database.entity.WebDavBookServerEntity
+import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.model.TrackDownload
-import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
+import de.kleinabersmart.earloft.core.model.WearSelectionKind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -54,10 +55,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -94,6 +98,7 @@ class UserDataBackupTest {
         ard: ArdBooks? = null,
         scope: CoroutineScope = TestScope(),
         identity: DeviceIdentity = DeviceIdentity(context),
+        webDav: WebDavBookServers? = null,
     ) = UserDataBackup(
         context = context,
         database = db,
@@ -103,9 +108,10 @@ class UserDataBackupTest {
         podcastDao = db.podcastDao(),
         statsDao = db.statsDao(),
         music = MusicBackup(db.backupDao(), db.playlistDao(), db.syncDao(), db.smartPlaylistDao()),
-        restoreNotice = RestoreNotice(context, { error("not needed") }, { error("not needed") }),
+        restoreNotice = RestoreNotice(context, { error("not needed") }, { error("not needed") }, { error("not needed") }),
         registry = Lazy<DataSourceRegistry> { error("not needed") },
         ardBooks = { ard ?: error("not needed") },
+        webDavBooks = { webDav ?: error("not needed") },
         scope = scope,
         identity = identity,
     )
@@ -337,6 +343,52 @@ class UserDataBackupTest {
         } finally {
             newDevice.close()
         }
+    }
+
+    @Test
+    fun `WebDAV book shares are saved without password and come back with their progress, removing one drops it`() = runTest {
+        main.bookDao().upsertWebDavServer(WebDavBookServerEntity("dav:1", "NAS", "https://nas.example/books/", "u", lastFullSyncAt = 5))
+        main.bookDao().upsertProgress(progress(book(main, "dav:1", "Anna/Erstes/", BookKind.BOOK), 300, updatedAt = 30))
+        val mainBackup = backupFor(main)
+        mainBackup.mirror()
+        assertEquals(listOf("NAS"), user.userDataDao().webDavBookServers().map { it.name })
+        assertEquals(listOf("Anna/Erstes/"), user.userDataDao().progress().map { it.remoteId })
+
+        val newDevice = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            val backup = backupFor(newDevice, webDav = testWebDavBookServers(context, newDevice.bookDao()))
+            backup.restore(user.userDataDao().snapshot())
+            val share = newDevice.bookDao().webDavServer("dav:1")!!
+            assertEquals("https://nas.example/books/", share.baseUrl)
+            assertEquals("u", share.username)
+            assertEquals(0L, share.lastFullSyncAt)
+            // The share's books come with its first sync; until then the progress waits, and the mirror keeps it.
+            assertEquals(1, backup.applyProgress(user.userDataDao().progress()).size)
+            backup.mirror()
+            assertEquals(1, user.userDataDao().progress().size)
+
+            val bookId = book(newDevice, "dav:1", "Anna/Erstes/", BookKind.BOOK)
+            assertTrue(backup.applyProgress(user.userDataDao().progress()).isEmpty())
+            assertEquals(300L, newDevice.bookDao().progress(bookId)!!.positionMs)
+        } finally {
+            newDevice.close()
+        }
+
+        main.bookDao().deleteWebDavServer("dav:1")
+        mainBackup.mirror()
+        assertTrue(user.userDataDao().webDavBookServers().isEmpty())
+        assertTrue(user.userDataDao().progress().isEmpty())
+    }
+
+    @Test
+    fun `progress of a WebDAV share that is gone is orphaned, of one that is backed up not`() {
+        val snapshot = UserDataSnapshot.ofUser(
+            servers = emptyList(), spokenServers = emptyList(), podcasts = emptyList(), listeningStats = emptyList(), listeningDays = emptyList(),
+            webDavBookServers = listOf(UserWebDavBookServerEntity("dav:1", "NAS", "https://nas.example/books/", "u", enabled = true)),
+        )
+        assertFalse(snapshot.isOrphan("dav:1"))
+        assertTrue(snapshot.isOrphan("dav:2"))
+        assertFalse(snapshot.isOrphan(LOCAL_BOOK_SERVER_ID))
     }
 
     @Test

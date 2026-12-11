@@ -1,35 +1,35 @@
 package de.kleinabersmart.earloft.ui.spoken
 
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import de.kleinabersmart.earloft.core.data.spoken.ArdBooks
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
+import de.kleinabersmart.earloft.core.data.spoken.BookGroup
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.data.spoken.SpokenRefresher
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
-import de.kleinabersmart.earloft.testing.FakePlaybackConnection
-import de.kleinabersmart.earloft.testing.MainDispatcherRule
-import de.kleinabersmart.earloft.testing.awaitReal
-import de.kleinabersmart.earloft.core.data.spoken.BookGroup
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.navigation.BookGroupKind
+import de.kleinabersmart.earloft.testing.FakePlaybackConnection
+import de.kleinabersmart.earloft.testing.MainDispatcherRule
+import de.kleinabersmart.earloft.testing.awaitReal
 import de.kleinabersmart.earloft.ui.LoadState
 import de.kleinabersmart.earloft.ui.valueOrNull
-import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
-import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -37,6 +37,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.concurrent.CopyOnWriteArrayList
 import javax.inject.Inject
 
 /** Whether the books area has a source at all, or only offers to set one up. */
@@ -60,9 +61,10 @@ class SpokenLibraryViewModelTest {
     @Inject lateinit var settings: SpokenSettings
     @Inject lateinit var ardBooks: ArdBooks
     @Inject lateinit var bookDao: BookDao
+    @Inject lateinit var webDavServers: WebDavBookServers
 
     private val viewModel by lazy {
-        SpokenLibraryViewModel(books, servers, launcher, playback, queue, refresher, settings, ardBooks)
+        SpokenLibraryViewModel(books, servers, launcher, playback, queue, refresher, settings, ardBooks, webDavServers)
     }
 
     @Before

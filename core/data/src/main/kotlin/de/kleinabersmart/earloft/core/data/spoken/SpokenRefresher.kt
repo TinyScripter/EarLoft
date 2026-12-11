@@ -68,6 +68,7 @@ class SpokenRefresher @Inject constructor(
     private val localBooks: LocalBooks,
     private val localPodcasts: LocalPodcasts,
     private val ardBooks: ArdBooks,
+    private val webDavBooks: WebDavBooks,
     private val settings: SpokenSettings,
     private val serverStats: ServerStatsRepository,
     private val mediaStoreChanges: MediaStoreChanges,
@@ -176,6 +177,8 @@ class SpokenRefresher @Inject constructor(
                 Log.w(TAG, "Progress from ${server.baseUrl.host} not available", e)
             }
         }
+        // WebDAV shares like a server: a full sync after [FULL_SYNC_INTERVAL_MS]; a large first scan goes to the scan worker.
+        fresh += webDavBooks.syncStale(FULL_SYNC_INTERVAL_MS, now).newBooks.size
         // The books from ARD Sounds don't belong to a server: they are synced even without Audiobookshelf.
         val lastArdAt = lastArd.get()
         if (now - lastArdAt > FULL_SYNC_INTERVAL_MS && lastArd.compareAndSet(lastArdAt, now)) fresh += ardBooks.refresh().newBooks.size
@@ -243,17 +246,18 @@ class BookRefreshWorker(
         // Hidden books (General → Sections): no sync with Audiobookshelf.
         if (SpokenMode.BOOKS !in entryPoint.spokenSettings().areas.first()) return Result.success()
         val servers = entryPoint.bookServers().all()
+        val shares = entryPoint.webDavBookServers().all()
         val ardBooks = entryPoint.ardBooks()
         val ardOn = ardBooks.enabled.first()
-        if (servers.isEmpty() && !ardOn) return Result.success()
-        val results = servers.map { entryPoint.bookSyncer().syncSafely(it) }
+        if (servers.isEmpty() && shares.isEmpty() && !ardOn) return Result.success()
+        val results = servers.map { entryPoint.bookSyncer().syncSafely(it) } + entryPoint.webDavBooks().syncAll()
         // Even without a server: books from ARD Sounds (expiry, new books of subscribed shows).
         val ard = ardBooks.refresh()
         val fresh = results.flatMap { it.newBooks } + ard.newBooks
         if (fresh.isNotEmpty()) entryPoint.notifier().show(NewContent.Books(fresh))
         // As with podcasts: a server that isn't reachable here (home network only) would otherwise re-sync all servers every
         // few minutes; it retries only if none succeeded.
-        val reached = results.any { it.ok } || (servers.isEmpty() && ard.ok)
+        val reached = results.any { it.ok } || (servers.isEmpty() && shares.isEmpty() && ard.ok)
         return if (!reached && runAttemptCount < MAX_RETRIES) Result.retry() else Result.success()
     }
 
@@ -267,6 +271,8 @@ class BookRefreshWorker(
         fun bookSyncer(): BookSyncer
         fun bookServers(): AudiobookshelfServers
         fun ardBooks(): ArdBooks
+        fun webDavBooks(): WebDavBooks
+        fun webDavBookServers(): WebDavBookServers
         fun notifier(): NewContentNotifier
         fun spokenSettings(): SpokenSettings
     }

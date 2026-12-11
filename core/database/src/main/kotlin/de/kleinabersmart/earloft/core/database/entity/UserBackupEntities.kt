@@ -43,6 +43,16 @@ data class UserSpokenServerEntity(
     @ColumnInfo(defaultValue = "''") val hiddenLibraries: String = "",
 )
 
+/** A WebDAV share with audiobooks (`webdav_book_servers`, v26). The password doesn't come along. */
+@Entity(tableName = "webdav_book_servers")
+data class UserWebDavBookServerEntity(
+    @PrimaryKey val serverId: String,
+    val name: String,
+    val baseUrl: String,
+    val username: String,
+    val enabled: Boolean,
+)
+
 /**
  * A subscribed (including archived) podcast (`podcast_feeds`) together with its settings; podcasts from the device are
  * rebuilt by the scan.

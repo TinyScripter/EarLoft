@@ -382,6 +382,13 @@
     <string name="add_server_type_webdav_summary">Carpeta de música en un NAS, en Nextcloud o en otro servidor de archivos</string>
     <string name="webdav_url_help">Dirección de la carpeta con tu música, p. ej. de los ajustes de archivos de Nextcloud (WebDAV). Con la verificación en dos pasos, usa una contraseña de aplicación.</string>
     <string name="webdav_http_warning">Conexión sin cifrar: el nombre de usuario y la contraseña se transmiten de forma legible en cada solicitud; cualquiera que escuche la conexión puede usarlos para acceder a tus archivos. Úsala solo en tu propia red doméstica.</string>
+    <string name="webdav_books_add">Añadir carpeta WebDAV</string>
+    <string name="webdav_books_add_title">Nueva carpeta de audiolibros</string>
+    <string name="webdav_books_edit_title">Carpeta de audiolibros</string>
+    <string name="webdav_books_url_help">Dirección de la carpeta con tus audiolibros, organizada como Autor/Serie/1 – Título. Con la verificación en dos pasos, usa una contraseña de aplicación.</string>
+    <string name="webdav_books_copy_title">Usar el inicio de sesión de una carpeta de música:</string>
+    <string name="webdav_books_copied_password">Se usa la contraseña de «%1$s».</string>
+    <string name="webdav_books_remove_text">Sus audiolibros desaparecen de la biblioteca, junto con su progreso, marcadores y descargas en este dispositivo. Los archivos de la carpeta no se modifican.</string>
     <string name="plex_sign_in_intro">Inicia sesión con tu cuenta de Plex. EarLoft nunca ve tu contraseña.</string>
     <string name="plex_sign_in">Iniciar sesión con Plex</string>
     <string name="plex_sign_in_code">Confirma este código en la página de Plex que se acaba de abrir. O abre plex.tv/link en otro dispositivo e introdúcelo allí:</string>

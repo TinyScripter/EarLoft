@@ -5,17 +5,23 @@ import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
 
 /**
- * A book on the device merged from its disc folders (review5 P35) takes over what the disc folders had as books of their own
+ * A book on the device (or on a WebDAV share, [serverId]) merged from its disc folders (review5 P35) takes over what the disc folders had as books of their own
  * ("X/CD 1/"): the newest progress, moved by the length of the discs before it, and the bookmarks of all of them (review5 8.12).
  * Otherwise it would start at 0, and the old books go with the next sweep. Also for a book that was there before, e.g. when the parent
  * folder already was a book of its own ("X/00 Intro.mp3" beside the discs, review6 X50); its own progress stays unless a disc's is
  * newer. A disc is found by its first file in [tracks] of the merged book [bookId] with the key [key].
  * @return how many disc books it took over.
  */
-internal suspend fun BookDao.adoptDiscBooks(bookId: Long, key: String, tracks: List<BookTrackEntity>, durationMs: Long): Int {
+internal suspend fun BookDao.adoptDiscBooks(
+    bookId: Long,
+    key: String,
+    tracks: List<BookTrackEntity>,
+    durationMs: Long,
+    serverId: String = LOCAL_BOOK_SERVER_ID,
+): Int {
     if (!key.endsWith("/")) return 0
     val startOf = tracks.associate { it.remoteFileId to it.startMs }
-    val discs = booksOf(LOCAL_BOOK_SERVER_ID)
+    val discs = booksOf(serverId)
         .filter { it.bookId != bookId && it.remoteId.length > key.length && it.remoteId.startsWith(key) }
         .mapNotNull { disc -> tracks(disc.bookId).firstOrNull()?.let { startOf[it.remoteFileId] }?.let { disc to it } }
     if (discs.isEmpty()) return 0

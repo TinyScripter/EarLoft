@@ -1,15 +1,14 @@
 package de.kleinabersmart.earloft.core.data.podcast
 
 import android.content.Context
-import de.kleinabersmart.earloft.core.data.devicesync.DeviceIdentity
-import de.kleinabersmart.earloft.core.data.devicesync.FeedMoves
-import de.kleinabersmart.earloft.core.datasource.local.AudioFileChapters
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import dagger.Lazy
 import de.kleinabersmart.earloft.core.data.backup.MusicBackup
 import de.kleinabersmart.earloft.core.data.backup.RestoreNotice
 import de.kleinabersmart.earloft.core.data.backup.UserDataBackup
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceIdentity
+import de.kleinabersmart.earloft.core.data.devicesync.FeedMoves
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.spoken.BookKeyRenamer
 import de.kleinabersmart.earloft.core.data.spoken.BookKeys
@@ -18,6 +17,7 @@ import de.kleinabersmart.earloft.core.database.UserDatabase
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningDayEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
+import de.kleinabersmart.earloft.core.datasource.local.AudioFileChapters
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.network.podcast.ParsedEpisode
@@ -80,9 +80,10 @@ class PodcastSourceSwitchTest {
             podcastDao = db.podcastDao(),
             statsDao = db.statsDao(),
             music = MusicBackup(db.backupDao(), db.playlistDao(), db.syncDao(), db.smartPlaylistDao()),
-            restoreNotice = RestoreNotice(context, { error("not needed") }, { error("not needed") }),
+            restoreNotice = RestoreNotice(context, { error("not needed") }, { error("not needed") }, { error("not needed") }),
             registry = Lazy<DataSourceRegistry> { error("not needed") },
             ardBooks = { error("not needed") },
+            webDavBooks = { error("not needed") },
             scope = TestScope(),
             identity = DeviceIdentity(context),
         )

@@ -29,7 +29,10 @@ import de.kleinabersmart.earloft.core.data.spoken.PreparedBook
 import de.kleinabersmart.earloft.core.data.spoken.ResumeRule
 import de.kleinabersmart.earloft.core.data.spoken.SpokenEffectsRepository
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBooks
 import de.kleinabersmart.earloft.core.data.stats.StatsRepository
+import de.kleinabersmart.earloft.core.data.sync.LongScans
 import de.kleinabersmart.earloft.core.data.sync.SweepGuard
 import de.kleinabersmart.earloft.core.data.wear.CredentialsStamps
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
@@ -38,6 +41,8 @@ import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
+import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
+import de.kleinabersmart.earloft.core.datasource.webdav.WebDavBookScannerFactory
 import de.kleinabersmart.earloft.core.model.BookChapter
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.BookTimeline
@@ -48,6 +53,8 @@ import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
 import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedApi
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdSoundsApi
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdSoundsBooks
+import de.kleinabersmart.earloft.core.network.webdav.WebDavClient
+import de.kleinabersmart.earloft.core.network.webdav.WebDavServerRegistry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -115,13 +122,19 @@ class BookPlaybackListenerTest {
         val policy = PlaybackPolicy()
         progressSync = BookProgressSync(context, dao, servers, api, policy)
         val scanner = LocalBookScanner(context)
-        val covers = BookCovers(context, dao, db.podcastDao(), servers, api, PodcastFeedApi(client), scanner)
+        val webDavServers = WebDavBookServers(dao, secrets, WebDavClient(client), WebDavServerRegistry(), LongScans(context), SweepGuard(context))
+        val covers = BookCovers(context, dao, db.podcastDao(), servers, api, PodcastFeedApi(client), scanner, webDavServers, RemoteTagReader(context, client))
         val bookmarks = Bookmarks(context, dao, servers, api, policy)
         val sessions = AbsSessionReporter(context, db.absSessionDao(), dao, servers, api, policy)
+        val webDavBooks = WebDavBooks(
+            dao, webDavServers, WebDavBookScannerFactory(WebDavClient(client), RemoteTagReader(context, client)), covers, SweepGuard(context),
+            LongScans(context),
+        )
         val syncer = BookSyncer(
             dao, servers, api, progressSync, sessions, covers, bookmarks, LocalBooks(dao, scanner, settings, covers, SweepGuard(context)),
             ArdBooks(dao, ArdSoundsBooks(ArdSoundsApi(client)), settings, covers) { _, _ -> },
             ArdUploadAdoption(context, dao, progressSync, bookmarks),
+            webDavBooks,
         )
         books = BookRepository(dao, syncer)
         effects = SpokenEffectsRepository(dao, db.podcastDao(), settings)

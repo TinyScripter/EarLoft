@@ -15,6 +15,7 @@ import androidx.media3.extractor.metadata.flac.PictureFrame
 import androidx.media3.extractor.metadata.id3.ApicFrame
 import androidx.media3.inspector.MetadataRetriever
 import dagger.hilt.android.qualifiers.ApplicationContext
+import de.kleinabersmart.earloft.core.datasource.local.SpokenTags
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.guava.await
@@ -25,8 +26,8 @@ import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** [FileTags] and the length of a file on the network. */
-data class RemoteFileTags(val tags: FileTags, val durationMs: Long?)
+/** [FileTags] and the length of a file on the network; [spoken]: what an audiobook file says about itself (chapters, series …). */
+data class RemoteFileTags(val tags: FileTags, val durationMs: Long?, val spoken: SpokenTags = SpokenTags())
 
 /** What reading a file's tags during a scan gave ([RemoteTagReader.readForScan]). */
 sealed interface TagRead {
@@ -63,7 +64,11 @@ class RemoteTagReader @Inject constructor(
     suspend fun readForScan(url: HttpUrl): TagRead = when (
         val attempt = retrieve(url) { retriever, metadata ->
             val durationUs = retriever.retrieveDurationUs().await()
-            RemoteFileTags(FileTags.from(metadata), durationUs.takeIf { it != C.TIME_UNSET && it > 0 }?.let { it / 1000 })
+            RemoteFileTags(
+                FileTags.from(metadata),
+                durationUs.takeIf { it != C.TIME_UNSET && it > 0 }?.let { it / 1000 },
+                SpokenTags.from(metadata),
+            )
         }
     ) {
         is Attempt.Done -> TagRead.Read(attempt.value)

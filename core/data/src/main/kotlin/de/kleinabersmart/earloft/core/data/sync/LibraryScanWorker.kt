@@ -25,6 +25,9 @@ import de.kleinabersmart.earloft.core.data.R
 import de.kleinabersmart.earloft.core.data.repository.wifiWorkNetwork
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBooks
+import de.kleinabersmart.earloft.core.database.dao.BookDao
+import de.kleinabersmart.earloft.core.model.isWebDavBook
 import de.kleinabersmart.earloft.core.datasource.LongScan
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import kotlinx.coroutines.CancellationException
@@ -35,7 +38,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The full scan of a source that reads many files (a WebDAV share, [LongScan], `datasource_webdav_plex.md` 2.3): only on Wi-Fi
+ * The full scan of a source that reads many files (a WebDAV share with music or audiobooks, [LongScan], `datasource_webdav_plex.md`
+ * 2.3, 5.3): only on Wi-Fi
  * (decision E6), as a foreground worker with its progress in a notification, so it may take an hour. Every other sync of the
  * source is skipped meanwhile ([LibrarySyncer.syncSafely]).
  *
@@ -51,24 +55,35 @@ class LibraryScanWorker(
 
     private val sourceId: String? = params.inputData.getString(KEY_SOURCE_ID)
     private var displayName: String = ""
+    private var title: Int = R.string.library_scan_title
     private var foregroundDenied = false
 
     override suspend fun doWork(): Result {
         val sourceId = sourceId ?: return Result.failure()
         val entryPoint = EntryPointAccessors.fromApplication(applicationContext, ScanEntryPoint::class.java)
-        // Hidden music (General → Sections), a source removed or turned off: nothing to read.
-        if (SpokenMode.MUSIC !in entryPoint.spokenSettings().areas.first()) return Result.success()
-        val source = entryPoint.registry().servers().firstOrNull { it.sourceId == sourceId } ?: return Result.success()
-        displayName = source.displayName
+        val books = isWebDavBook(sourceId)
+        // Hidden music or books (General → Sections), a source removed or turned off: nothing to read.
+        if ((if (books) SpokenMode.BOOKS else SpokenMode.MUSIC) !in entryPoint.spokenSettings().areas.first()) return Result.success()
+        val sync: suspend () -> Boolean = if (books) {
+            val share = entryPoint.bookDao().webDavServer(sourceId)?.takeIf { it.enabled } ?: return Result.success()
+            displayName = share.name
+            title = R.string.library_scan_books_title
+            // As below: a background scan.
+            suspend { entryPoint.webDavBooks().syncSafely(sourceId, background = true).complete }
+        } else {
+            val source = entryPoint.registry().servers().firstOrNull { it.sourceId == sourceId } ?: return Result.success()
+            displayName = source.displayName
+            // A background scan (SweepGuard): WorkManager starts it whenever Wi-Fi is there, also at night or as a retry, so a
+            // share that is asleep or not mounted must not confirm a drop to nothing that an earlier sync postponed.
+            suspend { entryPoint.syncer().syncSafely(source, background = true) }
+        }
         val scans = entryPoint.longScans()
         scans.started(sourceId)
         try {
             val complete = coroutineScope {
                 val shown = launch { showProgress(scans, sourceId) }
                 val scan = LongScan(onPlanned = { scans.planned(sourceId, it) }, onRead = { scans.read(sourceId) })
-                // A background scan (SweepGuard): WorkManager starts it whenever Wi-Fi is there, also at night or as a retry, so a
-                // share that is asleep or not mounted must not confirm a drop to nothing that an earlier sync postponed.
-                withContext(scan) { entryPoint.syncer().syncSafely(source, background = true) }.also { shown.cancel() }
+                withContext(scan) { sync() }.also { shown.cancel() }
             }
             val postponed = !complete && entryPoint.sweepGuard().isPending(SweepGuard.serverArea(sourceId))
             return when {
@@ -129,7 +144,7 @@ class LibraryScanWorker(
         }
         return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_library_scan)
-            .setContentTitle(context.getString(R.string.library_scan_title, displayName))
+            .setContentTitle(context.getString(title, displayName))
             .setContentText(progressText(context, progress))
             .setProgress(total ?: 0, progress.read, total == null || total == 0)
             .setContentIntent(open)
@@ -148,6 +163,8 @@ class LibraryScanWorker(
         fun spokenSettings(): SpokenSettings
         fun sweepGuard(): SweepGuard
         fun longScans(): LongScans
+        fun webDavBooks(): WebDavBooks
+        fun bookDao(): BookDao
     }
 
     companion object {

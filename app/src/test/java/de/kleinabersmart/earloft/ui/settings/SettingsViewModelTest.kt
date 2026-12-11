@@ -2,13 +2,15 @@ package de.kleinabersmart.earloft.ui.settings
 
 import android.content.Context
 import android.graphics.Bitmap
-import androidx.work.testing.WorkManagerTestInitHelper
-import androidx.work.testing.SynchronousExecutor
+import android.net.Uri
 import androidx.work.Configuration
+import androidx.work.testing.SynchronousExecutor
+import androidx.work.testing.WorkManagerTestInitHelper
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.data.devicesync.DeviceSyncSettings
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.podcast.DatabaseImporter
@@ -24,8 +26,10 @@ import de.kleinabersmart.earloft.core.data.repository.ServerRepository
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
 import de.kleinabersmart.earloft.core.data.spoken.AuthorImages
+import de.kleinabersmart.earloft.core.data.spoken.LocalBooks
 import de.kleinabersmart.earloft.core.data.spoken.SpokenRefresher
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
 import de.kleinabersmart.earloft.core.data.stats.StatsRepository
 import de.kleinabersmart.earloft.core.data.sync.LibraryRefresher
 import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
@@ -35,37 +39,34 @@ import de.kleinabersmart.earloft.core.data.sync.SyncFailure
 import de.kleinabersmart.earloft.core.data.sync.SyncSettings
 import de.kleinabersmart.earloft.core.database.dao.SourceDao
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
-import de.kleinabersmart.earloft.core.datasource.MusicDataSource
 import de.kleinabersmart.earloft.core.datasource.LongScan
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.test.TestScope
-import kotlin.coroutines.CoroutineContext
-import kotlin.coroutines.EmptyCoroutineContext
+import de.kleinabersmart.earloft.core.datasource.MusicDataSource
 import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
 import de.kleinabersmart.earloft.core.datasource.SourceBatch
 import de.kleinabersmart.earloft.core.download.DownloadRepository
 import de.kleinabersmart.earloft.core.download.DownloadSettings
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.playback.EndlessMixSettings
-import de.kleinabersmart.earloft.core.playback.SmartShuffleSettings
 import de.kleinabersmart.earloft.core.playback.ReplayGainSettings
+import de.kleinabersmart.earloft.core.playback.SmartShuffleSettings
 import de.kleinabersmart.earloft.testing.MainDispatcherRule
 import de.kleinabersmart.earloft.testing.awaitReal
+import de.kleinabersmart.earloft.ui.snackbar.Snackbars
 import de.kleinabersmart.earloft.ui.spoken.OpmlImporter
 import de.kleinabersmart.earloft.ui.theme.ThemeSettings
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import android.net.Uri
-import de.kleinabersmart.earloft.R
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -78,10 +79,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import de.kleinabersmart.earloft.core.data.spoken.LocalBooks
-import de.kleinabersmart.earloft.ui.snackbar.Snackbars
 import java.io.IOException
 import javax.inject.Inject
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 
 /** The server list in settings with the reason for the last failed sync (review A3, S2). */
 @HiltAndroidTest
@@ -131,6 +132,7 @@ class SettingsViewModelTest {
     @Inject lateinit var audiobookServers: AudiobookshelfServers
     @Inject lateinit var snackbars: Snackbars
     @Inject lateinit var longScans: LongScans
+    @Inject lateinit var webDavBookServers: WebDavBookServers
 
     private val viewModel by lazy {
         SettingsViewModel(
@@ -138,7 +140,7 @@ class SettingsViewModelTest {
             smartShuffleSettings, themeSettings, librarySettings, spokenSettings, podcastSettings, artworkSettings, artworkRepository,
             lyricsSettings, lyricsRepository, authorImages, registry, spokenRefresher, localBooks, podcastRefresher, podcastRepository, opmlImporter, directorySearch,
             databaseImporter, databaseExport, statsRepository, deviceSyncSettings, context, applicationScope, snackbars, audiobookServers, syncer,
-            longScans,
+            longScans, webDavBookServers,
         )
     }
 

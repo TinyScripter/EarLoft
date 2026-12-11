@@ -1,6 +1,5 @@
 package de.kleinabersmart.earloft.core.data.spoken
 
-import de.kleinabersmart.earloft.core.data.sync.SweepGuard
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -9,6 +8,7 @@ import androidx.work.WorkManager
 import de.kleinabersmart.earloft.core.common.normalizeForMerge
 import de.kleinabersmart.earloft.core.data.repository.PlaybackPolicy
 import de.kleinabersmart.earloft.core.data.security.SecretStore
+import de.kleinabersmart.earloft.core.data.sync.SweepGuard
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.entity.BookChapterEntity
@@ -17,6 +17,7 @@ import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.database.entity.BookmarkEntity
 import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
+import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
 import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.TrackDownload
@@ -118,7 +119,7 @@ class ArdBookUploaderTest {
         val progressSync = BookProgressSync(context, dao, servers, api, PlaybackPolicy())
         bookmarks = Bookmarks(context, dao, servers, api, PlaybackPolicy())
         val scanner = LocalBookScanner(context)
-        val covers = BookCovers(context, dao, db.podcastDao(), servers, api, PodcastFeedApi(client), scanner)
+        val covers = BookCovers(context, dao, db.podcastDao(), servers, api, PodcastFeedApi(client), scanner, testWebDavBookServers(context, dao), RemoteTagReader(context, OkHttpClient()))
         val settings = SpokenSettings(context)
         val adoption = ArdUploadAdoption(context, dao, progressSync, bookmarks)
         syncer = BookSyncer(
@@ -126,6 +127,7 @@ class ArdBookUploaderTest {
             LocalBooks(dao, scanner, settings, covers, SweepGuard(context)),
             ArdBooks(dao, ArdSoundsBooks(ArdSoundsApi(client)), settings, covers, { _, _ -> }),
             adoption,
+            testWebDavBooks(context, dao, covers),
         )
         uploader = ArdBookUploader(context, dao, servers, api, syncer, covers, adoption)
         audio = File(context.cacheDir, "part.mp3").apply { writeBytes(ByteArray(2048) { it.toByte() }) }

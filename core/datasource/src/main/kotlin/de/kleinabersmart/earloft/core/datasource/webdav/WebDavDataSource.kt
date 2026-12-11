@@ -20,7 +20,6 @@ import de.kleinabersmart.earloft.core.datasource.tags.TagRead
 import de.kleinabersmart.earloft.core.model.LrcParser
 import de.kleinabersmart.earloft.core.model.Lyrics
 import de.kleinabersmart.earloft.core.model.SourceType
-import de.kleinabersmart.earloft.core.network.HttpStatusException
 import de.kleinabersmart.earloft.core.network.webdav.DavEntry
 import de.kleinabersmart.earloft.core.network.webdav.WebDavClient
 import de.kleinabersmart.earloft.core.network.webdav.WebDavServer
@@ -31,12 +30,10 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.io.IOException
-import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -156,33 +153,9 @@ class WebDavDataSource internal constructor(
         ScannedGroup(tracks, complete = failed.isEmpty())
     }
 
-    /**
-     * All folders below the share's one, sorted by path. A subfolder that is gone or refused (404, 403) counts as empty: its songs
-     * leave the library like deleted ones; the share's folder itself must answer.
-     */
-    private suspend fun crawl(): List<Folder> = coroutineScope {
-        val found = ConcurrentLinkedQueue<Folder>()
-        val gate = Semaphore(PARALLEL_LISTINGS)
-        fun visit(path: String, depth: Int) {
-            launch {
-                val entries = gate.withPermit {
-                    try {
-                        client.list(server, path)
-                    } catch (e: HttpStatusException) {
-                        if (path.isEmpty() || e.status !in SKIPPED_FOLDER_CODES) throw e
-                        Log.w(TAG, "Folder of $sourceId skipped (${e.status})")
-                        emptyList()
-                    }
-                }
-                found += Folder(path, entries)
-                if (depth < MAX_DEPTH) {
-                    entries.filter { it.isFolder && !WebDavTrackMapper.isSkippedFolder(it.name) }.forEach { visit(it.path, depth + 1) }
-                }
-            }
-        }
-        visit("", 0)
-        found
-    }.sortedBy { it.path }
+    /** All folders below the share's one, sorted by path ([WebDavTree.crawl]). */
+    private suspend fun crawl(): List<Folder> =
+        WebDavTree.crawl({ client.list(server, it) }, server).map { Folder(it.path, it.entries) }
 
     override suspend fun resolvePlayback(remoteId: String): PlaybackLocation =
         PlaybackLocation.Remote(uri = server.fileUrl(remoteId).toString().toUri(), cacheKey = "$sourceId:$remoteId")
@@ -233,15 +206,10 @@ class WebDavDataSource internal constructor(
 
         /** Media3 opens a connection per file; more would make a NAS (and the phone's battery) suffer more than they gain. */
         const val PARALLEL_READS = 4
-        const val PARALLEL_LISTINGS = 4
 
         /** Fewer failed reads may be one stubborn file or album, which must not hold up the rest of the share. */
         const val ABORT_AFTER_FAILED = 2 * PARALLEL_READS
 
-        /** Deeper folders are left out (symlink loops on some servers). */
-        const val MAX_DEPTH = 20
-
-        private val SKIPPED_FOLDER_CODES = setOf(403, 404)
     }
 }
 

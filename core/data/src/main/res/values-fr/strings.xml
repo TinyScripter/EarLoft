@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="library_scan_channel_name">Lecture de la musique</string>
+    <string name="library_scan_channel_name">Lecture de la musique et des livres audio</string>
     <string name="library_scan_title">Lecture de la musique de « %1$s »</string>
+    <string name="library_scan_books_title">Lecture des livres audio de « %1$s »</string>
     <string name="library_scan_listing">Analyse des dossiers…</string>
     <string name="library_scan_waiting">La lecture attend le Wi-Fi</string>
     <plurals name="library_scan_progress">

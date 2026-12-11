@@ -17,6 +17,7 @@ import de.kleinabersmart.earloft.core.data.share.HomeNetworkNames
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
 import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
 import de.kleinabersmart.earloft.core.datasource.local.AudioPermission
 import de.kleinabersmart.earloft.core.model.Book
@@ -122,6 +123,7 @@ internal class PhoneActionHints @Inject constructor(
     private val podcastRepository: PodcastRepository,
     private val bookRepository: BookRepository,
     private val bookServers: AudiobookshelfServers,
+    private val webDavServers: WebDavBookServers,
     private val sourceResolver: PlaybackSourceResolver,
 ) : PhoneActionState {
     /** Emits whenever the set of Audiobookshelf servers missing a key changes (sign-in restored or expired). */
@@ -191,6 +193,7 @@ internal class PhoneActionHints @Inject constructor(
 
     private suspend fun bookAddresses(book: Book): List<String> = when {
         book.isLocal || book.isArdSounds -> emptyList()
+        book.isWebDav -> listOfNotNull(webDavServers.enabledBaseUrl(book.serverId))
         book.kind == BookKind.EPISODE -> listOfNotNull(podcastRepository.feeds.first().find { it.id == book.serverId }?.url)
         else -> listOfNotNull(bookServers.servers.first().find { it.enabled && it.serverId == book.serverId }?.baseUrl)
     }

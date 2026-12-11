@@ -14,6 +14,7 @@ import de.kleinabersmart.earloft.core.datasource.local.LocalBookDetails
 import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
 import de.kleinabersmart.earloft.core.datasource.local.LocalBookTrack
 import de.kleinabersmart.earloft.core.datasource.local.LocalScan
+import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
@@ -51,7 +52,7 @@ class LocalBooksTest {
         }
         val dao = db.bookDao()
         val scanner = LocalBookScanner(context)
-        val covers = BookCovers(context, dao, db.podcastDao(), testAudiobookshelfServers(dao, secrets, api), api, PodcastFeedApi(client), scanner)
+        val covers = BookCovers(context, dao, db.podcastDao(), testAudiobookshelfServers(dao, secrets, api), api, PodcastFeedApi(client), scanner, testWebDavBookServers(context, dao), RemoteTagReader(context, OkHttpClient()))
         val settings = SpokenSettings(context)
         settings.setUseLocalBooks(true)
         books = LocalBooks(dao, scanner, settings, covers, SweepGuard(context)) { LocalScan(scanned) }

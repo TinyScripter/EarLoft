@@ -10,9 +10,10 @@ import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
-import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
-import de.kleinabersmart.earloft.core.model.AppUris
 import de.kleinabersmart.earloft.core.database.model.BookCoverRow
+import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
+import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
+import de.kleinabersmart.earloft.core.model.AppUris
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
@@ -27,8 +28,8 @@ import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -85,7 +86,7 @@ class BookCoversTest {
         val dao = db.bookDao()
         val api = AbsApi(client)
         val servers = testAudiobookshelfServers(dao, secrets, api)
-        covers = BookCovers(context, dao, db.podcastDao(), servers, api, PodcastFeedApi(client), LocalBookScanner(context))
+        covers = BookCovers(context, dao, db.podcastDao(), servers, api, PodcastFeedApi(client), LocalBookScanner(context), testWebDavBookServers(context, dao), RemoteTagReader(context, OkHttpClient()))
         db.podcastDao().upsertFeed(PodcastFeedEntity("f1", "https://example.org/feed", "Podcast", imageUrl = FEED_IMAGE))
     }
 

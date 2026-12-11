@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="library_scan_channel_name">Musik einlesen</string>
+    <string name="library_scan_channel_name">Musik und Hörbücher einlesen</string>
     <string name="library_scan_title">Musik von „%1$s“ wird eingelesen</string>
+    <string name="library_scan_books_title">Hörbücher von „%1$s“ werden eingelesen</string>
     <string name="library_scan_listing">Ordner werden aufgelistet …</string>
     <string name="library_scan_waiting">Einlesen wartet auf WLAN</string>
     <plurals name="library_scan_progress">

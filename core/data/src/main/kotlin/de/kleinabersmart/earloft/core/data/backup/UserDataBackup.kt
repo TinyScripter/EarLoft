@@ -11,6 +11,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.spoken.ArdBooks
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
 import de.kleinabersmart.earloft.core.data.spoken.DeviceScans
 import de.kleinabersmart.earloft.core.data.spoken.decodeArdParts
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
@@ -114,6 +115,8 @@ class UserDataBackup @Inject constructor(
     /** Only needed once something has actually been restored. */
     private val registry: Lazy<DataSourceRegistry>,
     private val ardBooks: Lazy<ArdBooks>,
+    /** Like [registry]: registers restored WebDAV shares with audiobooks. */
+    private val webDavBooks: Lazy<WebDavBookServers>,
     @param:ApplicationScope private val scope: CoroutineScope,
     /** Names this device in the source of its own listening time ([backedUpSource]). */
     private val identity: DeviceIdentity,
@@ -411,7 +414,8 @@ class UserDataBackup @Inject constructor(
 
     /** [serverId] has no backed-up server or subscription, nor one here. */
     private suspend fun isOrphanHere(saved: UserDataSnapshot, serverId: String): Boolean =
-        saved.isOrphan(serverId) && bookDao.server(serverId) == null && podcastDao.feed(serverId)?.subscribed != true
+        saved.isOrphan(serverId) && bookDao.server(serverId) == null && bookDao.webDavServer(serverId) == null &&
+            podcastDao.feed(serverId)?.subscribed != true
 
     /**
      * A backed-up subscription that is a trial subscription here (preview open, episode in the queue) becomes a real one, with the
@@ -601,6 +605,9 @@ class UserDataBackup @Inject constructor(
             sourceDao.observeAll().first().any { it.type != SourceType.PHONE && it.enabled && it.lastFullSyncAt < restoredAt }
         val booksWait = pending.wearBooks.isNotEmpty() && (
             bookDao.servers().any { it.enabled && it.lastFullSyncAt < restoredAt } ||
+                bookDao.webDavServers().any { share ->
+                    share.enabled && share.lastFullSyncAt < restoredAt && pending.wearBooks.any { it.serverId == share.serverId }
+                } ||
                 restoredFeeds().any { podcastDao.feed(it)?.lastRefreshAt == 0L } ||
                 (pending.wearBooks.any { it.serverId == LOCAL_BOOK_SERVER_ID } && DeviceScans.books.value < restoredAt) ||
                 (pending.wearBooks.any { it.serverId.startsWith(LOCAL_PODCAST_PREFIX) } && DeviceScans.podcasts.value < restoredAt) ||
@@ -675,7 +682,8 @@ class UserDataBackup @Inject constructor(
             val spokenIds = bookDao.servers().map { it.serverId }.toSet()
             val result = BackupCounts(
                 musicServers = adjusted.servers.keys.count { it !in musicIds },
-                audiobookServers = adjusted.spokenServers.keys.count { it !in spokenIds },
+                audiobookServers = adjusted.spokenServers.keys.count { it !in spokenIds } +
+                    adjusted.webDavBookServers.keys.count { bookDao.webDavServer(it) == null },
                 podcasts = adjusted.podcasts.keys.count { podcastDao.feed(it) == null } + trials,
                 playlists = music.missingPlaylists(adjusted.playlists.keys) + music.missingSmartPlaylists(adjusted.smartPlaylists.keys),
             )
@@ -692,13 +700,15 @@ class UserDataBackup @Inject constructor(
         scope.launch { restoreArdBooks() }
         // `FullBackup` reports the note about missing passwords with its result.
         if (result.musicServers > 0) registry.get().reload()
+        if (saved.webDavBookServers.isNotEmpty()) webDavBooks.get().reload()
         Log.i(TAG, "Backup restored: $result")
         return BackupImport(result, ids)
     }
 
     /**
      * IDs of servers and subscriptions from [saved] that exist here under a different ID: backed-up → local. Music servers by
-     * type, address and account, Audiobookshelf by address, subscriptions by feed URL.
+     * type, address and account, Audiobookshelf by address, WebDAV shares with audiobooks by address and account, subscriptions by
+     * feed URL.
      */
     private suspend fun localIdsOf(saved: UserDataSnapshot): Map<String, String> {
         val music = sourceDao.getServers()
@@ -714,11 +724,16 @@ class UserDataBackup @Inject constructor(
                 ?: spoken.filter { sameUrl(it.baseUrl, server.baseUrl) }.let { same -> same.firstOrNull { it.libraryId == server.libraryId } ?: same.firstOrNull() }
             local?.serverId?.takeIf { it != server.serverId }?.let { server.serverId to it }
         }
+        val shares = bookDao.webDavServers()
+        val shareIds = saved.webDavBookServers.values.mapNotNull { share ->
+            if (shares.any { it.serverId == share.serverId }) return@mapNotNull null
+            shares.firstOrNull { sameUrl(it.baseUrl, share.baseUrl) && it.username == share.username }?.let { share.serverId to it.serverId }
+        }
         val byKey = LocalFeedsByKey()
         val feedIds = saved.podcasts.values.mapNotNull { podcast ->
             localFeedOf(podcast, byKey)?.feedId?.takeIf { it != podcast.feedId }?.let { podcast.feedId to it }
         }
-        return (musicIds + spokenIds + feedIds).toMap()
+        return (musicIds + spokenIds + shareIds + feedIds).toMap()
     }
 
     /**
@@ -739,6 +754,7 @@ class UserDataBackup @Inject constructor(
             wearSelections = saved.wearSelections.values.map { it.withLocalSourceIds(ids) }.associateBy { it.key },
             servers = saved.servers.filterKeys { it !in ids },
             spokenServers = saved.spokenServers.filterKeys { it !in ids },
+            webDavBookServers = saved.webDavBookServers.filterKeys { it !in ids },
             podcasts = saved.podcasts.filterKeys { it !in ids },
             progress = saved.progress.values
                 .map { it.copy(serverId = ids[it.serverId] ?: it.serverId) }
@@ -763,9 +779,10 @@ class UserDataBackup @Inject constructor(
     private fun sameUrl(a: String?, b: String?) = a != null && b != null && a.trimEnd('/').equals(b.trimEnd('/'), ignoreCase = true)
 
     /** The list of servers without a password is built on load; the settings should show "re-enter password". */
-    private suspend fun serversRestored(music: Boolean, audiobooks: Boolean) {
+    private suspend fun serversRestored(music: Boolean, audiobooks: Boolean, shares: Boolean = false) {
         if (music) registry.get().reload()
-        if (music || audiobooks) restoreNotice.serversRestored()
+        if (shares) webDavBooks.get().reload()
+        if (music || audiobooks || shares) restoreNotice.serversRestored()
     }
 
     /**
@@ -787,11 +804,17 @@ class UserDataBackup @Inject constructor(
         if (!saved.isEmpty) {
             val musicIds = sourceDao.getServers().mapTo(HashSet()) { it.sourceId }
             val spokenIds = bookDao.servers().mapTo(HashSet()) { it.serverId }
+            val shareIds = bookDao.webDavServers().mapTo(HashSet()) { it.serverId }
             restore(saved)
-            serversRestored(saved.servers.keys.any { it !in musicIds }, saved.spokenServers.keys.any { it !in spokenIds })
+            serversRestored(
+                music = saved.servers.keys.any { it !in musicIds },
+                audiobooks = saved.spokenServers.keys.any { it !in spokenIds },
+                shares = saved.webDavBookServers.keys.any { it !in shareIds },
+            )
             Log.i(
                 TAG,
                 "User data restored: ${saved.servers.size} music servers, ${saved.spokenServers.size} ABS servers, " +
+                    "${saved.webDavBookServers.size} WebDAV book shares, " +
                     "${saved.podcasts.size} podcasts, ${saved.listeningStats.size} statistics entries, " +
                     "${saved.progress.size} progress entries, ${saved.bookmarks.size} bookmarks, ${saved.playlists.size} playlists, ${saved.favorites.size} favorites, " +
                     "${saved.playEvents.size} listening history entries, ${saved.wearSelections.size} watch selections, " +
@@ -851,6 +874,7 @@ class UserDataBackup @Inject constructor(
         database.withTransaction {
             saved.servers.values.forEach { sourceDao.insertIfAbsent(it.toMain()) }
             saved.spokenServers.values.forEach { if (bookDao.server(it.serverId) == null) bookDao.upsertServer(it.toMain()) }
+            saved.webDavBookServers.values.forEach { if (bookDao.webDavServer(it.serverId) == null) bookDao.upsertWebDavServer(it.toMain()) }
             newFeeds.forEach {
                 if (podcastDao.feed(it.feedId) == null && podcastDao.feedByUrl(it.url) == null) podcastDao.upsertFeed(it.toMain())
             }
@@ -1266,6 +1290,7 @@ class UserDataBackup @Inject constructor(
         fun read(vararg tables: String) = base == null || tables.any { it in changed }
         val servers = read("sources")
         val spokenServers = read("spoken_servers")
+        val shares = read("webdav_book_servers")
         val feeds = read("podcast_feeds")
         val stats = read("listening_stats")
         val days = read("listening_days")
@@ -1276,7 +1301,7 @@ class UserDataBackup @Inject constructor(
         val downloads = read("book_tracks", "podcast_feeds")
         val stars = read("books")
         // Which watch selections are backed up depends on the backed-up servers and subscriptions.
-        val wearBooks = read("wear_books", "books", "spoken_servers", "podcast_feeds")
+        val wearBooks = read("wear_books", "books", "spoken_servers", "webdav_book_servers", "podcast_feeds")
         // The parts of the books from ARD Sounds change on sync.
         val ards = read("books", "book_tracks")
         // While music plays, only the listening history grows: then only its new events are read, not all of it (J18 in review2).
@@ -1309,11 +1334,13 @@ class UserDataBackup @Inject constructor(
             ardBooks = if (ards) bookDao.keyedBooksOf(ARD_BOOK_SERVER_ID) else emptyList(),
             ardParts = if (ards) bookDao.keyedPartsOf(ARD_BOOK_SERVER_ID) else emptyList(),
             wearBooks = if (wearBooks) database.wearDao().keyedBooks() else emptyList(),
+            webDavBookServers = if (shares || wearBooks) bookDao.webDavServers() else emptyList(),
         )
         if (base == null) return fresh to playEventId
         return UserDataSnapshot(
             servers = if (servers) fresh.servers else base.servers,
             spokenServers = if (spokenServers) fresh.spokenServers else base.spokenServers,
+            webDavBookServers = if (shares) fresh.webDavBookServers else base.webDavBookServers,
             podcasts = if (feeds) fresh.podcasts else base.podcasts,
             listeningStats = if (stats) fresh.listeningStats else base.listeningStats,
             listeningDays = if (days) fresh.listeningDays else base.listeningDays,
@@ -1364,12 +1391,14 @@ class UserDataBackup @Inject constructor(
 
         /** The longest the watch waits for its restored selections ([holdsWatch]); a full sync takes hours at most. */
         const val WATCH_HOLD_MS = 24 * 60 * 60_000L
-        val WATCH_HOLD_TABLES = arrayOf("sources", "songs", "wear_selections", "spoken_servers", "podcast_feeds", "books", "wear_books")
+        val WATCH_HOLD_TABLES = arrayOf(
+            "sources", "songs", "wear_selections", "spoken_servers", "webdav_book_servers", "podcast_feeds", "books", "wear_books",
+        )
         const val ARD_ATTEMPTS = 3
         const val ARD_RETRY_MS = 30_000L
         const val MAX_ARGS = 500
         val MIRRORED_TABLES = arrayOf(
-            "sources", "spoken_servers", "podcast_feeds", "listening_stats", "listening_days", "book_progress", "bookmarks",
+            "sources", "spoken_servers", "webdav_book_servers", "podcast_feeds", "listening_stats", "listening_days", "book_progress", "bookmarks",
             "songs", "albums", "artists", "playlists", "playlist_entries", "play_events", "wear_selections", "download_exclusions", "book_tracks",
             "smart_playlists",
             // Only for the saved episodes and the watch selections; then only their parts are read.

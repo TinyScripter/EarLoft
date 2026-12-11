@@ -42,6 +42,24 @@ data class SpokenServerEntity(
 }
 
 /**
+ * A WebDAV share with audiobooks (v57, `datasource_webdav_plex.md` 5.2): a folder laid out like "Audiobooks" on the device. Its
+ * books have the `serverId` [serverId] (`dav:<uuid>`). Not a row of [SpokenServerEntity]: that table is Audiobookshelf's, and
+ * its callers treat every row as such a server. The password lives in the SecretStore, never here.
+ */
+@Entity(tableName = "webdav_book_servers")
+data class WebDavBookServerEntity(
+    @PrimaryKey val serverId: String,
+    val name: String,
+    /** The share's folder, ending with `/`, as the connection test found it answering. */
+    val baseUrl: String,
+    val username: String,
+    /** Disabled: no sync, books hidden; books, progress and downloads are kept. */
+    val enabled: Boolean = true,
+    /** End of the last complete scan (Unix ms); 0 = none yet. */
+    val lastFullSyncAt: Long = 0,
+)
+
+/**
  * A book library of an Audiobookshelf server (v38), as the last sync saw it; for names and selection.
  * No foreign key: `upsertServer` replaces the server's row, and a cascade would take the libraries with it.
  */

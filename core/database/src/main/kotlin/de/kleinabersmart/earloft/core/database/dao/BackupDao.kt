@@ -148,7 +148,7 @@ abstract class BackupDao {
      * every sync and mirrored the backup every few seconds then.
      */
     @Query(
-        "SELECT (SELECT COUNT(*) FROM sources) AS sources, (SELECT COUNT(*) FROM spoken_servers) AS spokenServers, " +
+        "SELECT (SELECT COUNT(*) FROM sources) AS sources, (SELECT COUNT(*) FROM spoken_servers) + (SELECT COUNT(*) FROM webdav_book_servers) AS spokenServers, " +
             "(SELECT COUNT(*) FROM podcast_feeds WHERE subscribed = 1) AS feeds, " +
             "(SELECT COUNT(*) FROM book_progress p JOIN books b ON b.bookId = p.bookId " +
             "WHERE b.serverId NOT IN (SELECT feedId FROM podcast_feeds WHERE subscribed = 0)) AS progress, " +

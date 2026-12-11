@@ -1,33 +1,34 @@
 package de.kleinabersmart.earloft.core.data.spoken
 
-import de.kleinabersmart.earloft.core.data.sync.SweepGuard
-import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdSoundsBooks
-import de.kleinabersmart.earloft.core.data.podcast.testFeedCredentials
 import android.content.Context
-import de.kleinabersmart.earloft.core.datasource.local.AudioFileChapters
 import android.net.Uri
-import de.kleinabersmart.earloft.core.data.RaceSeam
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.Configuration
 import androidx.work.WorkManager
+import de.kleinabersmart.earloft.core.data.RaceSeam
 import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.data.podcast.PodcastSettings
+import de.kleinabersmart.earloft.core.data.podcast.testFeedCredentials
 import de.kleinabersmart.earloft.core.data.repository.PlaybackPolicy
 import de.kleinabersmart.earloft.core.data.security.SecretStore
+import de.kleinabersmart.earloft.core.data.sync.SweepGuard
 import de.kleinabersmart.earloft.core.data.wear.CredentialsStamps
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
+import de.kleinabersmart.earloft.core.datasource.local.AudioFileChapters
 import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
+import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
 import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedApi
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdSoundsApi
+import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdSoundsBooks
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -74,10 +75,10 @@ class BookPlaybackSourceTest {
         val progressSync = BookProgressSync(context, dao, servers, api, policy)
         val settings = SpokenSettings(context)
         val scanner = LocalBookScanner(context)
-        val covers = BookCovers(context, dao, db.podcastDao(), servers, api, PodcastFeedApi(client), scanner)
+        val covers = BookCovers(context, dao, db.podcastDao(), servers, api, PodcastFeedApi(client), scanner, testWebDavBookServers(context, dao), RemoteTagReader(context, OkHttpClient()))
         val syncer = BookSyncer(dao, servers, api, progressSync, AbsSessionReporter(context, db.absSessionDao(), dao, servers, api, PlaybackPolicy()), covers, Bookmarks(context, dao, servers, api, PlaybackPolicy()), LocalBooks(dao, scanner, settings, covers, SweepGuard(context)),
             ArdBooks(dao, ArdSoundsBooks(ArdSoundsApi(OkHttpClient())), settings, covers, { _, _ -> }),
-            ArdUploadAdoption(context, dao, progressSync, Bookmarks(context, dao, servers, api, PlaybackPolicy())))
+            ArdUploadAdoption(context, dao, progressSync, Bookmarks(context, dao, servers, api, PlaybackPolicy())), testWebDavBooks(context, dao, covers))
         source = BookPlaybackSource(
             BookRepository(dao, syncer),
             servers,
@@ -89,6 +90,7 @@ class BookPlaybackSourceTest {
             policy,
             SpokenEffectsRepository(dao, db.podcastDao(), settings),
             covers,
+            testWebDavBookServers(context, dao),
         )
         bookId = dao.upsertBook(
             BookEntity(

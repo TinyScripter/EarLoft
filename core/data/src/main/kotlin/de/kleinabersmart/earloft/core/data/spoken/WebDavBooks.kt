@@ -1,0 +1,148 @@
+package de.kleinabersmart.earloft.core.data.spoken
+
+import android.util.Log
+import de.kleinabersmart.earloft.core.data.refresh.NewBook
+import de.kleinabersmart.earloft.core.data.sync.LongScanScheduler
+import de.kleinabersmart.earloft.core.data.sync.SweepGuard
+import de.kleinabersmart.earloft.core.data.sync.SyncFailure
+import de.kleinabersmart.earloft.core.database.dao.BookDao
+import de.kleinabersmart.earloft.core.datasource.LongScan
+import de.kleinabersmart.earloft.core.datasource.LongScanNeededException
+import de.kleinabersmart.earloft.core.datasource.webdav.DavBookUnit
+import de.kleinabersmart.earloft.core.datasource.webdav.WebDavBookScanner
+import de.kleinabersmart.earloft.core.datasource.webdav.WebDavBookScannerFactory
+import de.kleinabersmart.earloft.core.network.webdav.WebDavServer
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** How a share's sync went: [complete] if it saw the whole share (the scan worker retries otherwise). */
+internal data class WebDavBookSync(val result: BookSyncResult, val complete: Boolean)
+
+/**
+ * Keeps the books of the WebDAV shares ([WebDavBookServers]) in `books` (`datasource_webdav_plex.md` 5.3): `serverId` = the share's,
+ * `remoteId` = the book's path below its folder, `remoteUpdatedAt` = the fingerprint of its unit ([WebDavBookScanner.unitOf]), the
+ * files with their addresses in `book_tracks.remoteFileId`. Like the books on the device: what is unchanged is only marked as seen,
+ * what disappeared goes with a complete scan (mark-and-sweep, [SweepGuard]), progress and bookmarks stay here.
+ *
+ * A first scan of a large share (more than [LongScan.MAX_READS_ELSEWHERE] files to read) is the scan worker's (Wi-Fi only, with a
+ * notification, decision E6); every other sync of the share is skipped while the worker waits for or runs it.
+ */
+@Singleton
+class WebDavBooks @Inject constructor(
+    private val dao: BookDao,
+    private val servers: WebDavBookServers,
+    private val scanners: WebDavBookScannerFactory,
+    private val covers: BookCovers,
+    private val sweepGuard: SweepGuard,
+    private val longScans: LongScanScheduler,
+) {
+    private val locks = ConcurrentHashMap<String, Mutex>()
+    private val failedSyncs = MutableStateFlow<Map<String, SyncFailure>>(emptyMap())
+
+    /** Error of the last sync per share, for its row; a successful sync removes the entry. */
+    val failures: StateFlow<Map<String, SyncFailure>> = failedSyncs.asStateFlow()
+
+    /** All enabled shares; `ok` if each could be synced (or was handed to the scan worker). */
+    suspend fun syncAll(): BookSyncResult {
+        val results = servers.all().map { syncSafely(it.sourceId).result }
+        return BookSyncResult(results.all { it.ok }, results.flatMap { it.newBooks })
+    }
+
+    /** The shares whose last complete scan is older than [maxAgeMs] (opening the app). */
+    suspend fun syncStale(maxAgeMs: Long, nowMs: Long = System.currentTimeMillis()): BookSyncResult {
+        val due = dao.webDavServers().filter { it.enabled && nowMs - it.lastFullSyncAt > maxAgeMs }.map { it.serverId }.toSet()
+        val results = servers.all().filter { it.sourceId in due }.map { syncSafely(it.sourceId).result }
+        return BookSyncResult(results.all { it.ok }, results.flatMap { it.newBooks })
+    }
+
+    /**
+     * Syncs the share [serverId]. [background]: a scan nobody started (the worker), which doesn't confirm a drop to nothing. Errors
+     * end up in [failures], not as an exception.
+     */
+    internal suspend fun syncSafely(serverId: String, background: Boolean = false): WebDavBookSync {
+        val server = servers.server(serverId)
+        if (server == null || dao.webDavServer(serverId)?.enabled != true) {
+            return WebDavBookSync(BookSyncResult(ok = false, newBooks = emptyList()), complete = false)
+        }
+        val inWorker = currentCoroutineContext()[LongScan] != null
+        // The worker has it: listing the share again here would only wait for its lock (or read over mobile data).
+        if (!inWorker && longScans.isPending(serverId)) {
+            Log.i(TAG, "Sync of $serverId skipped, the scan worker has it")
+            return WebDavBookSync(BookSyncResult(ok = true, newBooks = emptyList()), complete = false)
+        }
+        return try {
+            val synced = locks.getOrPut(serverId) { Mutex() }.withLock { sync(server, background) }
+            failedSyncs.update { it - serverId }
+            synced
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: LongScanNeededException) {
+            Log.i(TAG, "Book scan of $serverId would read ${e.files} files, handed to the scan worker")
+            longScans.schedule(serverId)
+            failedSyncs.update { it - serverId }
+            WebDavBookSync(BookSyncResult(ok = true, newBooks = emptyList()), complete = false)
+        } catch (e: IOException) {
+            Log.w(TAG, "Book sync of $serverId failed", e)
+            failedSyncs.update { it + (serverId to SyncFailure.of(e)) }
+            WebDavBookSync(BookSyncResult(ok = false, newBooks = emptyList()), complete = false)
+        }
+    }
+
+    private suspend fun sync(server: WebDavServer, background: Boolean): WebDavBookSync {
+        val serverId = server.sourceId
+        val entity = dao.webDavServer(serverId) ?: return WebDavBookSync(BookSyncResult(ok = false, newBooks = emptyList()), complete = false)
+        val firstSync = entity.lastFullSyncAt == 0L
+        val generation = dao.nextGeneration()
+        val stored = dao.booksOf(serverId)
+        val known = stored.size
+        val knownKeys = stored.mapTo(HashSet()) { it.remoteId }
+        val byUnit = stored.groupBy { WebDavBookScanner.unitOf(it.remoteId) }
+        var seen = 0
+        var adopted = 0
+        val fresh = mutableListOf<NewBook>()
+        val result = scanners.create(server).scan(
+            isUnchanged = { unit, fingerprint ->
+                byUnit[unit].orEmpty().let { books -> books.isNotEmpty() && books.all { it.remoteUpdatedAt == fingerprint && it.detailsLoaded } }
+            },
+            onUnit = { unit: DavBookUnit ->
+                val books = unit.books
+                if (books == null) {
+                    byUnit[unit.key].orEmpty().forEach { dao.markSeen(serverId, it.remoteId, generation) }
+                    seen += byUnit[unit.key].orEmpty().size
+                } else {
+                    for (book in books) {
+                        val details = book.details ?: continue
+                        adopted += dao.storeScannedBook(serverId, book.key, unit.fingerprint, book.addedAtMs, details, generation, covers, TAG)
+                        seen++
+                        if (!firstSync && book.key !in knownKeys) {
+                            dao.bookByRemote(serverId, book.key)?.let { fresh += NewBook(it.bookId, it.title, it.author) }
+                        }
+                    }
+                }
+            },
+        )
+        // An aborted scan never gets this far; an incomplete one (a unit unreachable) or a suspicious drop removes nothing. Disc books
+        // a merged book took over are no drop (as on the device).
+        if (result.complete && sweepGuard.allows(SweepGuard.serverArea(serverId), known - adopted, seen, background = background)) {
+            dao.deleteUnseen(serverId, generation)
+        } else {
+            Log.w(TAG, "Removal of books of $serverId postponed (${if (result.complete) "$seen of $known seen" else "scan incomplete"})")
+        }
+        if (result.complete) dao.finishWebDavSync(serverId, System.currentTimeMillis())
+        return WebDavBookSync(BookSyncResult(ok = true, newBooks = fresh), result.complete)
+    }
+
+    private companion object {
+        const val TAG = "WebDavBooks"
+    }
+}

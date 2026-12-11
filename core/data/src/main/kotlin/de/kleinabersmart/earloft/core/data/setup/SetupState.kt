@@ -49,7 +49,8 @@ class SetupState internal constructor(
         dataStore = context.setupDataStore,
         awaitRestore = backup::awaitRestore,
         hasContent = {
-            sourceDao.getServers().isNotEmpty() || bookDao.servers().isNotEmpty() || podcastDao.feeds().isNotEmpty() ||
+            sourceDao.getServers().isNotEmpty() || bookDao.servers().isNotEmpty() || bookDao.webDavServers().isNotEmpty() ||
+                podcastDao.feeds().isNotEmpty() ||
                 librarySettings.useLocalMedia.first() || spokenSettings.useLocalBooks.first() ||
                 spokenSettings.useLocalPodcasts.first()
         },

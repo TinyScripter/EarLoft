@@ -44,17 +44,22 @@ import de.kleinabersmart.earloft.core.database.entity.UserServerEntity
 import de.kleinabersmart.earloft.core.database.entity.UserSmartPlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.UserSongKey
 import de.kleinabersmart.earloft.core.database.entity.UserSpokenServerEntity
+import de.kleinabersmart.earloft.core.database.entity.UserWebDavBookServerEntity
+import de.kleinabersmart.earloft.core.database.entity.WebDavBookServerEntity
 import de.kleinabersmart.earloft.core.database.entity.UserWearBookEntity
 import de.kleinabersmart.earloft.core.database.entity.UserWearSelectionEntity
 import de.kleinabersmart.earloft.core.model.FavoriteKind
 import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.model.hasNoBookServer
+import de.kleinabersmart.earloft.core.model.isWebDavBook
 
 /** The contents of `user.db` (or what belongs in it), per table by its stable key. */
 data class UserDataSnapshot(
     val servers: Map<String, UserServerEntity> = emptyMap(),
     val spokenServers: Map<String, UserSpokenServerEntity> = emptyMap(),
+    /** WebDAV shares with audiobooks, without their passwords. */
+    val webDavBookServers: Map<String, UserWebDavBookServerEntity> = emptyMap(),
     val podcasts: Map<String, UserPodcastEntity> = emptyMap(),
     val listeningStats: Map<StatKey, UserListeningStatEntity> = emptyMap(),
     val listeningDays: Map<DayKey, UserListeningDayEntity> = emptyMap(),
@@ -78,7 +83,7 @@ data class UserDataSnapshot(
     val smartPlaylists: Map<String, UserSmartPlaylistEntity> = emptyMap(),
 ) {
     val isEmpty: Boolean
-        get() = servers.isEmpty() && spokenServers.isEmpty() && podcasts.isEmpty() && listeningStats.isEmpty() &&
+        get() = servers.isEmpty() && spokenServers.isEmpty() && webDavBookServers.isEmpty() && podcasts.isEmpty() && listeningStats.isEmpty() &&
             listeningDays.isEmpty() && progress.isEmpty() && playlists.isEmpty() && favorites.isEmpty() &&
             playEvents.isEmpty() && wearSelections.isEmpty() && episodeDownloads.isEmpty() && collectionFavorites.isEmpty() &&
             bookmarks.isEmpty() && episodeStars.isEmpty() && ardBooks.isEmpty() && wearBooks.isEmpty() &&
@@ -89,15 +94,19 @@ data class UserDataSnapshot(
      * database without all of them, next to a backup with some, has lost its data rather than been emptied by the user.
      */
     val hasServersFeedsOrStats: Boolean
-        get() = servers.isNotEmpty() || spokenServers.isNotEmpty() || podcasts.isNotEmpty() || listeningStats.isNotEmpty() ||
+        get() = servers.isNotEmpty() || spokenServers.isNotEmpty() || webDavBookServers.isNotEmpty() || podcasts.isNotEmpty() || listeningStats.isNotEmpty() ||
             listeningDays.isNotEmpty()
 
     /**
-     * Whether progress or bookmarks of [serverId] have no place: neither an Audiobookshelf server nor a subscription of this snapshot,
-     * nor the device or ARD Sounds (e.g. a trial subscription the cleaner has deleted, review4 T25).
+     * Whether progress or bookmarks of [serverId] have no place: neither an Audiobookshelf server, a WebDAV share nor a subscription
+     * of this snapshot, nor the device or ARD Sounds (e.g. a trial subscription the cleaner has deleted, review4 T25).
      */
     fun isOrphan(serverId: String): Boolean =
-        !hasNoBookServer(serverId) && serverId !in spokenServers && serverId !in podcasts
+        if (isWebDavBook(serverId)) {
+            serverId !in webDavBookServers
+        } else {
+            !hasNoBookServer(serverId) && serverId !in spokenServers && serverId !in podcasts
+        }
 
     /** Entries of the backed-up playlists, in their order. */
     fun entriesOf(playlistKey: String): List<UserSongKey> =
@@ -126,6 +135,7 @@ data class UserDataSnapshot(
         return UserDataSnapshot(
             servers = other.servers + servers,
             spokenServers = other.spokenServers + spokenServers,
+            webDavBookServers = other.webDavBookServers + webDavBookServers,
             podcasts = other.podcasts + podcasts,
             listeningStats = other.listeningStats + listeningStats,
             listeningDays = other.listeningDays + listeningDays,
@@ -150,6 +160,7 @@ data class UserDataSnapshot(
     fun changesSince(previous: UserDataSnapshot): UserDataChanges = UserDataChanges(
         servers = rowChanges(previous.servers, servers),
         spokenServers = rowChanges(previous.spokenServers, spokenServers),
+        webDavBookServers = rowChanges(previous.webDavBookServers, webDavBookServers),
         podcasts = rowChanges(previous.podcasts, podcasts),
         listeningStats = rowChanges(previous.listeningStats, listeningStats),
         listeningDays = rowChanges(previous.listeningDays, listeningDays),
@@ -191,9 +202,11 @@ data class UserDataSnapshot(
             wearBooks: List<UserWearBookEntity> = emptyList(),
             downloadExclusions: List<UserDownloadExclusionEntity> = emptyList(),
             smartPlaylists: List<UserSmartPlaylistEntity> = emptyList(),
+            webDavBookServers: List<UserWebDavBookServerEntity> = emptyList(),
         ) = UserDataSnapshot(
             servers = servers.associateBy { it.sourceId },
             spokenServers = spokenServers.associateBy { it.serverId },
+            webDavBookServers = webDavBookServers.associateBy { it.serverId },
             podcasts = podcasts.associateBy { it.feedId },
             listeningStats = listeningStats.associateBy { StatKey(it.source, it.groupKey, it.itemKey) },
             listeningDays = listeningDays.associateBy { DayKey(it.day, it.kind.name, it.groupKey, it.source) },
@@ -246,9 +259,11 @@ data class UserDataSnapshot(
             wearBooks: List<KeyedWearBook> = emptyList(),
             downloadExclusions: List<KeyedDownloadExclusion> = emptyList(),
             smartPlaylists: List<SmartPlaylistEntity> = emptyList(),
+            webDavBookServers: List<WebDavBookServerEntity> = emptyList(),
         ) = ofUser(
             servers = sources.filter { it.type.isServer }.map { it.toUser() },
             spokenServers = spokenServers.map { it.toUser() },
+            webDavBookServers = webDavBookServers.map { it.toUser() },
             // Podcasts from the device are rebuilt by the scan from the folders.
             podcasts = feeds.filterNot { it.feedId.startsWith(LOCAL_PODCAST_PREFIX) }.map { it.toUser() },
             episodeDownloads = feeds.filterNot { it.feedId.startsWith(LOCAL_PODCAST_PREFIX) }.map { it.feedId }.toSet().let { kept ->
@@ -260,10 +275,11 @@ data class UserDataSnapshot(
                 ardBooks.map { UserArdBookEntity(it.remoteId, it.addedAt, parts[it.remoteId]?.let(::encodeArdParts)) }
             },
             // Like the starred episodes, also those from the device (the scan creates them again).
-            wearBooks = (spokenServers.map { it.serverId } + feeds.map { it.feedId }).toSet().let { kept ->
-                wearBooks.filter { hasNoBookServer(it.serverId) || it.serverId in kept }
-                    .map { UserWearBookEntity(it.serverId, it.remoteId, it.addedAt) }
-            },
+            wearBooks = (spokenServers.map { it.serverId } + webDavBookServers.map { it.serverId } + feeds.map { it.feedId })
+                .toSet().let { kept ->
+                    wearBooks.filter { (hasNoBookServer(it.serverId) && !isWebDavBook(it.serverId)) || it.serverId in kept }
+                        .map { UserWearBookEntity(it.serverId, it.remoteId, it.addedAt) }
+                },
             listeningStats = listeningStats.map { it.toUser() },
             listeningDays = listeningDays.map { it.toUser() },
             // Audiobookshelf keeps the position, but not the book's own speed and effects: those stay in the backup after reporting
@@ -341,6 +357,7 @@ suspend fun UserDataDao.snapshot() = UserDataSnapshot.ofUser(
     wearBooks = wearBooks(),
     downloadExclusions = downloadExclusions(),
     smartPlaylists = smartPlaylists(),
+    webDavBookServers = webDavBookServers(),
 )
 
 /** [mine] where it is at least as new as [other], otherwise [other]. */
@@ -356,6 +373,11 @@ fun SourceEntity.toUser() =
     UserServerEntity(sourceId, type, name, baseUrl, username, priority, serverCapabilities, enabled)
 
 fun SpokenServerEntity.toUser() = UserSpokenServerEntity(serverId, name, baseUrl, libraryId, enabled, openId, hiddenLibraries)
+
+fun WebDavBookServerEntity.toUser() = UserWebDavBookServerEntity(serverId, name, baseUrl, username, enabled)
+
+/** Back into the main database; the next sync reads the share again. */
+fun UserWebDavBookServerEntity.toMain() = WebDavBookServerEntity(serverId, name, baseUrl, username, enabled)
 
 fun PodcastFeedEntity.toUser() = UserPodcastEntity(
     feedId, url, title, author, imageUrl, autoDownload, newestFirst, continuous, notifyNew, archived,

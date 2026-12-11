@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="library_scan_channel_name">Music scan</string>
+    <string name="library_scan_channel_name">Music and audiobook scan</string>
     <string name="library_scan_title">Reading music from “%1$s”</string>
+    <string name="library_scan_books_title">Reading audiobooks from “%1$s”</string>
     <string name="library_scan_listing">Listing folders …</string>
-    <string name="library_scan_waiting">Waiting for Wi-Fi to read the music</string>
+    <string name="library_scan_waiting">Waiting for Wi-Fi to read the files</string>
     <plurals name="library_scan_progress">
         <item quantity="one">%1$d of %2$d file read</item>
         <item quantity="other">%1$d of %2$d files read</item>

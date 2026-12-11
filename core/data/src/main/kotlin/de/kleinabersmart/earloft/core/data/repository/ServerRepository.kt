@@ -686,18 +686,7 @@ class ServerRepository @Inject constructor(
             ConnectionResult.SecretNotStored
         }
 
-    private fun connectionFailure(e: IOException): ConnectionResult = when (e) {
-        is SecretNotStoredException -> ConnectionResult.SecretNotStored
-        is ServerApiException ->
-            if (e.isAuthError) ConnectionResult.WrongCredentials else ConnectionResult.ServerError(e.code, e.serverMessage)
-        is UnexpectedResponseException -> ConnectionResult.UnexpectedServer
-        is HttpStatusException -> when {
-            e.isAuthError -> ConnectionResult.WrongCredentials
-            e.status == 404 -> ConnectionResult.UnexpectedServer
-            else -> ConnectionResult.Unreachable(e.message)
-        }
-        else -> ConnectionResult.Unreachable(e.message)
-    }
+    private fun connectionFailure(e: IOException): ConnectionResult = connectionFailureOf(e)
 
     /**
      * Turns the server on or off. When off, everything is kept (songs, downloads, favorites,
@@ -773,4 +762,18 @@ class ServerRepository @Inject constructor(
         const val TEST_SOURCE_ID = "connection-test"
         const val LOGOUT_TIMEOUT_MS = 5_000L
     }
+}
+
+/** What a failed connection test tells the user (also for the audiobook shares, `WebDavBookServers`). */
+internal fun connectionFailureOf(e: IOException): ConnectionResult = when (e) {
+    is SecretNotStoredException -> ConnectionResult.SecretNotStored
+    is ServerApiException ->
+        if (e.isAuthError) ConnectionResult.WrongCredentials else ConnectionResult.ServerError(e.code, e.serverMessage)
+    is UnexpectedResponseException -> ConnectionResult.UnexpectedServer
+    is HttpStatusException -> when {
+        e.isAuthError -> ConnectionResult.WrongCredentials
+        e.status == 404 -> ConnectionResult.UnexpectedServer
+        else -> ConnectionResult.Unreachable(e.message)
+    }
+    else -> ConnectionResult.Unreachable(e.message)
 }

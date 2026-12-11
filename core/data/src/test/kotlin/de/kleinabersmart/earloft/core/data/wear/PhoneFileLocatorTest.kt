@@ -1,6 +1,5 @@
 package de.kleinabersmart.earloft.core.data.wear
 
-import de.kleinabersmart.earloft.core.data.spoken.testAudiobookshelfServers
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
@@ -9,11 +8,13 @@ import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.data.security.SecretStore
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
 import de.kleinabersmart.earloft.core.data.spoken.BookCovers
+import de.kleinabersmart.earloft.core.data.spoken.testAudiobookshelfServers
+import de.kleinabersmart.earloft.core.data.spoken.testWebDavBookServers
 import de.kleinabersmart.earloft.core.data.sync.FakeServer
 import de.kleinabersmart.earloft.core.data.sync.FixedSources
 import de.kleinabersmart.earloft.core.data.sync.LibrarySyncer
-import de.kleinabersmart.earloft.core.data.sync.syncAdding
 import de.kleinabersmart.earloft.core.data.sync.librarySyncer
+import de.kleinabersmart.earloft.core.data.sync.syncAdding
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
@@ -22,13 +23,14 @@ import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.datasource.MusicDataSource
 import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
 import de.kleinabersmart.earloft.core.datasource.RawArtist
-import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
 import de.kleinabersmart.earloft.core.datasource.RawTrack
 import de.kleinabersmart.earloft.core.datasource.SourceBatch
+import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
+import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.DownloadState
-import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.model.SourceType
+import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
 import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedApi
@@ -81,7 +83,7 @@ class PhoneFileLocatorTest {
             override suspend fun remove(key: String) = Unit
         }
         val servers = testAudiobookshelfServers(db.bookDao(), secrets, api)
-        covers = BookCovers(context, db.bookDao(), db.podcastDao(), servers, api, PodcastFeedApi(client), LocalBookScanner(context))
+        covers = BookCovers(context, db.bookDao(), db.podcastDao(), servers, api, PodcastFeedApi(client), LocalBookScanner(context), testWebDavBookServers(context, db.bookDao()), RemoteTagReader(context, OkHttpClient()))
         locator = PhoneFileLocator(context, db.wearDao(), FixedSources(nd, local), db.bookDao(), db.podcastDao(), covers)
         syncer.syncAdding(db, nd)
         syncer.syncAdding(db, local)

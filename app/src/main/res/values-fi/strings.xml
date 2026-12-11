@@ -362,6 +362,13 @@
     <string name="add_server_type_webdav_summary">Musiikkikansio NAS-laitteella, Nextcloudissa tai muulla tiedostopalvelimella</string>
     <string name="webdav_url_help">Musiikkisi sisältävän kansion osoite, esim. Nextcloudin tiedostoasetuksista (WebDAV). Jos käytössä on kaksivaiheinen kirjautuminen, käytä sovellussalasanaa.</string>
     <string name="webdav_http_warning">Salaamaton yhteys: käyttäjänimi ja salasana siirtyvät jokaisen pyynnön mukana luettavassa muodossa – kuka tahansa liikennettä kuunteleva voi käyttää niitä päästäkseen tiedostoihisi. Käytä tätä vain omassa kotiverkossasi.</string>
+    <string name="webdav_books_add">Lisää WebDAV-jako</string>
+    <string name="webdav_books_add_title">Uusi äänikirjajako</string>
+    <string name="webdav_books_edit_title">Äänikirjajako</string>
+    <string name="webdav_books_url_help">Äänikirjojesi kansion osoite, järjestettynä muotoon Kirjailija/Sarja/1 – Nimi. Kaksivaiheisessa kirjautumisessa käytä sovellussalasanaa.</string>
+    <string name="webdav_books_copy_title">Käytä musiikkijaon kirjautumistietoja:</string>
+    <string name="webdav_books_copied_password">Käytetään kohteen ”%1$s” salasanaa.</string>
+    <string name="webdav_books_remove_text">Sen äänikirjat poistuvat kirjastosta kuunteluedistymisineen, kirjanmerkkeineen ja latauksineen tällä laitteella. Jaon tiedostot säilyvät ennallaan.</string>
     <string name="plex_sign_in_intro">Kirjaudu Plex-tililläsi. EarLoft ei koskaan näe salasanaasi.</string>
     <string name="plex_sign_in">Kirjaudu Plexillä</string>
     <string name="plex_sign_in_code">Vahvista tämä koodi juuri avautuneella Plex-sivulla. Tai avaa toisella laitteella plex.tv/link ja anna koodi siellä:</string>

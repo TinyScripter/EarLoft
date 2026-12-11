@@ -3,10 +3,10 @@ package de.kleinabersmart.earloft.core.database
 import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -720,6 +720,37 @@ class MigrationTest {
     }
 
     @Test
+    fun `v56 to v57 keeps audiobook servers and adds empty WebDAV book shares`() {
+        helper.createDatabase(DB_NAME, 56).use { db ->
+            db.execSQL(
+                "INSERT INTO spoken_servers (serverId, name, baseUrl, syncGeneration, lastFullSyncAt) " +
+                    "VALUES ('abs1', 'ABS', 'https://abs.example/', 3, 1700000000000)",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 57, true).use { db ->
+            db.query("SELECT name, lastFullSyncAt FROM spoken_servers WHERE serverId = 'abs1'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("ABS", cursor.getString(0))
+                assertEquals(1700000000000L, cursor.getLong(1))
+            }
+            db.query("SELECT COUNT(*) FROM webdav_book_servers").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+            }
+            db.execSQL(
+                "INSERT INTO webdav_book_servers (serverId, name, baseUrl, username, enabled, lastFullSyncAt) " +
+                    "VALUES ('dav:1', 'NAS', 'https://nas.example/books/', 'u', 1, 0)",
+            )
+            db.query("SELECT name, username FROM webdav_book_servers WHERE serverId = 'dav:1'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("NAS", cursor.getString(0))
+                assertEquals("u", cursor.getString(1))
+            }
+        }
+    }
+
+    @Test
     fun `v44 to v45 keeps the one genre of each song and has the servers synced again`() {
         helper.createDatabase(DB_NAME, 44).use { db ->
             db.execSQL(
@@ -1246,6 +1277,31 @@ class UserMigrationTest {
                 assertTrue(cursor.moveToFirst())
                 assertEquals("Neu", cursor.getString(0))
                 assertEquals("{}", cursor.getString(1))
+            }
+        }
+    }
+
+    @Test
+    fun `v25 to v26 keeps audiobook servers and adds empty WebDAV book shares`() {
+        helper.createDatabase(DB_NAME, 25).use { db ->
+            db.execSQL("INSERT INTO spoken_servers (serverId, name, baseUrl, enabled) VALUES ('abs1', 'ABS', 'https://abs.example/', 1)")
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 26, true).use { db ->
+            db.query("SELECT name FROM spoken_servers WHERE serverId = 'abs1'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("ABS", cursor.getString(0))
+            }
+            db.query("SELECT COUNT(*) FROM webdav_book_servers").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+            }
+            db.execSQL(
+                "INSERT INTO webdav_book_servers (serverId, name, baseUrl, username, enabled) VALUES ('dav:1', 'NAS', 'https://nas.example/books/', 'u', 1)",
+            )
+            db.query("SELECT baseUrl FROM webdav_book_servers WHERE serverId = 'dav:1'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("https://nas.example/books/", cursor.getString(0))
             }
         }
     }

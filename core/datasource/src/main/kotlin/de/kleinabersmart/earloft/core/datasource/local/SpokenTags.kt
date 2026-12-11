@@ -12,7 +12,7 @@ import androidx.media3.extractor.metadata.vorbis.VorbisComment
  * What an episode or book says about itself that MediaStore doesn't provide (concept 12.1): publication date,
  * description, subtitle and chapters (ID3 `CHAP`). Empty values are `null`; the chapters are ordered by start.
  */
-internal data class SpokenTags(
+data class SpokenTags(
     val date: String? = null,
     val description: String? = null,
     val subtitle: String? = null,
@@ -41,7 +41,7 @@ internal data class SpokenTags(
         private val YEAR = Regex("""^\d{4}(?!\d)""")
 
         @OptIn(UnstableApi::class)
-        fun from(metadata: List<Metadata>): SpokenTags {
+        internal fun from(metadata: List<Metadata>): SpokenTags {
             val frames = mutableMapOf<String, String>()
             val descriptions = mutableMapOf<String, String>()
             val chapters = mutableListOf<LocalBookChapter>()

@@ -4,6 +4,7 @@ import android.content.res.Resources
 import de.kleinabersmart.earloft.ui.valueOrNull
 import de.kleinabersmart.earloft.ui.LoadState
 import de.kleinabersmart.earloft.ui.spoken.AudiobookshelfViewModel
+import de.kleinabersmart.earloft.ui.spoken.WebDavBooksViewModel
 import de.kleinabersmart.earloft.ui.components.AddRow
 import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
 import android.net.Uri
@@ -1126,6 +1127,8 @@ fun AudiobookSettingsScreen(
     onBack: () -> Unit,
     onAddServer: () -> Unit,
     onEditServer: (serverId: String) -> Unit,
+    onAddWebDav: () -> Unit,
+    onEditWebDav: (serverId: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -1136,6 +1139,8 @@ fun AudiobookSettingsScreen(
     val absServers by absViewModel.list.collectAsStateWithLifecycle()
     val absWithoutKey by absViewModel.withoutKey.collectAsStateWithLifecycle()
     val absFailures by absViewModel.failures.collectAsStateWithLifecycle()
+    val webDavViewModel: WebDavBooksViewModel = hiltViewModel()
+    val webDavShares by webDavViewModel.items.collectAsStateWithLifecycle()
     var confirmingBookStatsReset by rememberSaveable { mutableStateOf(false) }
     var choosingBookDelete by rememberSaveable { mutableStateOf(false) }
     var choosingBookButtons by rememberSaveable { mutableStateOf(false) }
@@ -1173,6 +1178,18 @@ fun AudiobookSettingsScreen(
                 }
             }
             row("abs-add") { AddRow(stringResource(R.string.spoken_abs_add), onAddServer) }
+            // WebDAV shares with audiobooks (`datasource_webdav_plex.md` 5.6), like the servers above.
+            webDavShares.forEach { item ->
+                row("webdav-${item.serverId}") {
+                    WebDavBookRow(
+                        item = item,
+                        onEdit = { onEditWebDav(item.serverId) },
+                        onSyncNow = { webDavViewModel.syncNow(item.serverId) },
+                        onEnabledChange = { webDavViewModel.setEnabled(item.serverId, it) },
+                    )
+                }
+            }
+            row("webdav-add") { AddRow(stringResource(R.string.webdav_books_add), onAddWebDav) }
             // Books on this device after the servers, in the order of the setup wizard.
             row("local-books") {
                 SwitchRow(

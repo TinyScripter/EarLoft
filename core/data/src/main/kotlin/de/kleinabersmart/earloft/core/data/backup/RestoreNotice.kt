@@ -5,6 +5,7 @@ import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -18,7 +19,7 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Enabled servers that are missing a password or API key after restoring. */
+/** Enabled servers (WebDAV shares with audiobooks count as audiobook servers) that are missing a password or API key after restoring. */
 data class MissingCredentials(val musicServers: Int, val audiobookServers: Int) {
     val total: Int get() = musicServers + audiobookServers
 }
@@ -37,6 +38,7 @@ class RestoreNotice @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val registry: Lazy<DataSourceRegistry>,
     private val audiobookshelf: Lazy<AudiobookshelfServers>,
+    private val webDavBooks: Lazy<WebDavBookServers>,
 ) {
     // On first use, not on injection: `noBackupFilesDir` checks the disk, and services are injected on the main thread (StrictMode).
     private val marker by lazy { File(context.noBackupFilesDir, MARKER) }
@@ -68,7 +70,7 @@ class RestoreNotice @Inject constructor(
 
     private suspend fun missing() = MissingCredentials(
         musicServers = registry.get().withoutPassword().size,
-        audiobookServers = audiobookshelf.get().withoutKey().size,
+        audiobookServers = audiobookshelf.get().withoutKey().size + webDavBooks.get().withoutPassword().size,
     )
 
     private companion object {

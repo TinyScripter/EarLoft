@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="library_scan_channel_name">Musiikin luku</string>
+    <string name="library_scan_channel_name">Musiikin ja äänikirjojen luku</string>
     <string name="library_scan_title">Luetaan musiikkia kohteesta ”%1$s”</string>
+    <string name="library_scan_books_title">Luetaan äänikirjoja kohteesta ”%1$s”</string>
     <string name="library_scan_listing">Listataan kansioita…</string>
     <string name="library_scan_waiting">Luku odottaa Wi-Fi-yhteyttä</string>
     <plurals name="library_scan_progress">

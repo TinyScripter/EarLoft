@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenAuthorEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenLibraryEntity
 import de.kleinabersmart.earloft.core.model.BookKind
+import de.kleinabersmart.earloft.core.model.isWebDavBook
 import de.kleinabersmart.earloft.core.model.parseGenres
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsException
@@ -52,6 +53,7 @@ class BookSyncer @Inject constructor(
     private val localBooks: LocalBooks,
     private val ardBooks: ArdBooks,
     private val uploads: ArdUploadAdoption,
+    private val webDavBooks: WebDavBooks,
 ) {
     private val syncMutex = Mutex()
     private val failedSyncs = MutableStateFlow<Map<String, SyncFailure>>(emptyMap())
@@ -62,18 +64,22 @@ class BookSyncer @Inject constructor(
      */
     val failures: StateFlow<Map<String, SyncFailure>> = failedSyncs.asStateFlow()
 
-    /** `ok` if all servers, the "Audiobooks" folder and the books from ARD Sounds could be synced. */
+    /** `ok` if all servers, the WebDAV shares, the "Audiobooks" folder and the books from ARD Sounds could be synced. */
     suspend fun syncAll(): BookSyncResult = coroutineScope {
         // With folder access, the "Audiobooks" folder queries the provider once per book folder; the servers don't wait for it.
         val local = async { localBooks.sync() }
-        val results = servers.all().map { syncSafely(it) }
+        val results = servers.all().map { syncSafely(it) } + webDavBooks.syncAll()
         val ard = ardBooks.refresh()
         BookSyncResult(results.all { it.ok } && local.await() && ard.ok, results.flatMap { it.newBooks } + ard.newBooks)
     }
 
-    /** Only the server [serverId] ("Sync now" on its row); not `ok` if it no longer exists. */
+    /** Only the server or share [serverId] ("Sync now" on its row); not `ok` if it no longer exists. */
     suspend fun syncServer(serverId: String): BookSyncResult =
-        servers.all().firstOrNull { it.serverId == serverId }?.let { syncSafely(it) } ?: BookSyncResult(ok = false, newBooks = emptyList())
+        if (isWebDavBook(serverId)) {
+            webDavBooks.syncSafely(serverId).result
+        } else {
+            servers.all().firstOrNull { it.serverId == serverId }?.let { syncSafely(it) } ?: BookSyncResult(ok = false, newBooks = emptyList())
+        }
 
     suspend fun syncSafely(server: AbsServer): BookSyncResult =
         try {

@@ -35,6 +35,8 @@ data class FileTags(
     val lyrics: String? = null,
     /** The file carries a picture (ID3 `APIC`, FLAC/Vorbis picture, MP4 `covr`). */
     val hasPicture: Boolean = false,
+    /** `TCOM`/`COMPOSER`; audiobooks name their narrator here (concept 12.1). */
+    val composer: String? = null,
 ) {
     @OptIn(UnstableApi::class)
     companion object {
@@ -94,13 +96,14 @@ data class FileTags(
                 replayGain = flat.replayGain(),
                 lyrics = embedded.lyrics,
                 hasPicture = hasPicture,
+                composer = first("TCOM", "V:COMPOSER"),
             )
         }
 
         /** ID3v2.2 frame IDs and the v2.3 year under the names of v2.4. */
         private val ID3_ALIASES = mapOf(
             "TT2" to "TIT2", "TP1" to "TPE1", "TP2" to "TPE2", "TAL" to "TALB", "TRK" to "TRCK", "TPA" to "TPOS",
-            "TYE" to "TYER", "TCO" to "TCON", "TCP" to "TCMP",
+            "TYE" to "TYER", "TCO" to "TCON", "TCP" to "TCMP", "TCM" to "TCOM",
         )
 
         private val LEADING_NUMBER = Regex("""^\s*(\d+)""")

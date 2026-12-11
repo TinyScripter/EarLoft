@@ -109,6 +109,8 @@ import de.kleinabersmart.earloft.navigation.GenreRoute
 import de.kleinabersmart.earloft.navigation.MusicYearReviewRoute
 import de.kleinabersmart.earloft.navigation.DownloadsRoute
 import de.kleinabersmart.earloft.navigation.EditAudiobookshelfRoute
+import de.kleinabersmart.earloft.navigation.WebDavBooksRoute
+import de.kleinabersmart.earloft.ui.spoken.WebDavBookFormScreen
 import de.kleinabersmart.earloft.navigation.EditServerRoute
 import de.kleinabersmart.earloft.navigation.FavoritesRoute
 import de.kleinabersmart.earloft.navigation.HomeRoute
@@ -513,6 +515,7 @@ fun EarLoftApp(
             )
         }
         entry<AddAudiobookshelfRoute>(metadata = detailPane()) { route -> AudiobookshelfFormScreen(serverId = null, onDone = { navigator.goBack(route) }) }
+        entry<WebDavBooksRoute>(metadata = detailPane()) { route -> WebDavBookFormScreen(serverId = route.serverId, onDone = { navigator.goBack(route) }) }
         entry<EditAudiobookshelfRoute>(metadata = detailPane()) { route ->
             AudiobookshelfFormScreen(serverId = route.serverId, onDone = { navigator.goBack(route) })
         }
@@ -665,6 +668,8 @@ fun EarLoftApp(
                 onBack = { navigator.goBack(route) },
                 onAddServer = setupAudiobookshelf,
                 onEditServer = { navigator.navigate(EditAudiobookshelfRoute(it)) },
+                onAddWebDav = { navigator.navigate(WebDavBooksRoute()) },
+                onEditWebDav = { navigator.navigate(WebDavBooksRoute(it)) },
             )
         }
         entry<WatchSettingsRoute>(metadata = detailPane()) { route -> WatchSettingsScreen(onBack = { navigator.goBack(route) }) }
@@ -702,6 +707,8 @@ fun EarLoftApp(
                 onAddPodcast = openAddPodcast,
                 onAddAudiobookshelf = setupAudiobookshelf,
                 onEditAudiobookshelf = { navigator.navigate(EditAudiobookshelfRoute(it)) },
+                onAddWebDavBooks = { navigator.navigate(WebDavBooksRoute()) },
+                onEditWebDavBooks = { navigator.navigate(WebDavBooksRoute(it)) },
             )
         }
     }

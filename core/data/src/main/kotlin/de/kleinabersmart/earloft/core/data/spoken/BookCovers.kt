@@ -25,6 +25,9 @@ import de.kleinabersmart.earloft.core.model.AppUris
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.isArdSoundsBook
 import de.kleinabersmart.earloft.core.model.isLocalSource
+import de.kleinabersmart.earloft.core.model.isWebDavBook
+import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
 import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedApi
 import kotlinx.coroutines.Dispatchers
@@ -50,6 +53,8 @@ class BookCovers @Inject constructor(
     private val api: AbsApi,
     private val podcastApi: PodcastFeedApi,
     private val localScanner: LocalBookScanner,
+    private val webDavServers: WebDavBookServers,
+    private val tagReader: RemoteTagReader,
 ) {
     suspend fun cover(bookId: Long): Bitmap? = withContext(Dispatchers.IO) {
         file(bookId)?.let { BitmapFactory.decodeFile(it.path) }
@@ -211,6 +216,12 @@ class BookCovers @Inject constructor(
         } else if (isArdSoundsBook(book.serverId)) {
             // Books from ARD Sounds carry the image address from there.
             book.coverUrl?.takeIf { it.startsWith("http") }?.let { podcastApi.image(it) }
+        } else if (isWebDavBook(book.serverId)) {
+            // A share's book: the picture in its folder, otherwise the one embedded in its first file; both signed in by the share's
+            // interceptor once the shares are loaded.
+            webDavServers.ensureLoaded()
+            book.coverUrl?.takeIf { it.startsWith("http") }?.let { podcastApi.image(it) }
+                ?: dao.tracks(book.bookId).firstOrNull()?.remoteFileId?.toHttpUrlOrNull()?.let { tagReader.readPicture(it) }
         } else {
             servers.server(book.serverId)?.let { api.cover(it, book.remoteId, WIDTH_PX) }
         }

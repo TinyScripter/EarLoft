@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="library_scan_channel_name">Načítání hudby</string>
+    <string name="library_scan_channel_name">Načítání hudby a audioknih</string>
     <string name="library_scan_title">Načítá se hudba z „%1$s“</string>
+    <string name="library_scan_books_title">Načítají se audioknihy z „%1$s“</string>
     <string name="library_scan_listing">Procházení složek…</string>
     <string name="library_scan_waiting">Načítání čeká na Wi-Fi</string>
     <plurals name="library_scan_progress">

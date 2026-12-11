@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="library_scan_channel_name">Muziek inlezen</string>
+    <string name="library_scan_channel_name">Muziek en luisterboeken inlezen</string>
     <string name="library_scan_title">Muziek van ‘%1$s’ wordt ingelezen</string>
+    <string name="library_scan_books_title">Luisterboeken van ‘%1$s’ worden ingelezen</string>
     <string name="library_scan_listing">Mappen worden doorzocht…</string>
     <string name="library_scan_waiting">Inlezen wacht op wifi</string>
     <plurals name="library_scan_progress">

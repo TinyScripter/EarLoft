@@ -61,8 +61,17 @@ const val ARD_BOOK_SERVER_ID = "ardsounds"
 
 fun isArdSoundsBook(serverId: String): Boolean = serverId == ARD_BOOK_SERVER_ID
 
-/** Books without an Audiobookshelf server (from the device, from ARD Sounds): progress, bookmarks and sessions stay here. */
-fun hasNoBookServer(serverId: String): Boolean = isLocalSource(serverId) || isArdSoundsBook(serverId)
+/**
+ * Prefix of the `serverId` of the books from a WebDAV share (`datasource_webdav_plex.md` 5.2): `dav:<uuid>`, one per share. As with
+ * ARD Sounds the file ID is the file's address; progress and bookmarks stay on the device (and go to other devices through the device
+ * sync), downloading and casting work. The prefix tells such books apart without the database.
+ */
+const val WEBDAV_BOOK_PREFIX = "dav:"
+
+fun isWebDavBook(serverId: String): Boolean = serverId.startsWith(WEBDAV_BOOK_PREFIX)
+
+/** Books without an Audiobookshelf server (from the device, ARD Sounds, a WebDAV share): progress, bookmarks and sessions stay here. */
+fun hasNoBookServer(serverId: String): Boolean = isLocalSource(serverId) || isArdSoundsBook(serverId) || isWebDavBook(serverId)
 
 /** Switch in the top bar of Home and Library (concept 12.5). */
 enum class SpokenMode { MUSIC, PODCASTS, BOOKS }
@@ -107,6 +116,9 @@ data class Book(
 
     /** From ARD Sounds (`books_improvements.md` M9). */
     val isArdSounds: Boolean get() = isArdSoundsBook(serverId)
+
+    /** From a WebDAV share (`datasource_webdav_plex.md` 5). */
+    val isWebDav: Boolean get() = isWebDavBook(serverId)
 
     val starred: Boolean get() = starredAt != null
 }

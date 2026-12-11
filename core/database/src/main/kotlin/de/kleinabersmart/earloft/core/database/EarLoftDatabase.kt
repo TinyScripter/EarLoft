@@ -66,6 +66,7 @@ import de.kleinabersmart.earloft.core.database.entity.SyncCursorEntity
 import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
 import de.kleinabersmart.earloft.core.database.entity.WearBookEntity
 import de.kleinabersmart.earloft.core.database.entity.WearSelectionEntity
+import de.kleinabersmart.earloft.core.database.entity.WebDavBookServerEntity
 import java.io.File
 
 @Database(
@@ -111,8 +112,9 @@ import java.io.File
         SyncRecordEntity::class,
         SyncCursorEntity::class,
         SmartPlaylistEntity::class,
+        WebDavBookServerEntity::class,
     ],
-    version = 56,
+    version = 57,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = EarLoftDatabase.AddSearchIndex::class),
@@ -170,6 +172,7 @@ import java.io.File
         AutoMigration(from = 53, to = 54, spec = EarLoftDatabase.ReadPodroll::class),
         AutoMigration(from = 54, to = 55, spec = EarLoftDatabase.ResolvePodrollGuids::class),
         AutoMigration(from = 55, to = 56),
+        AutoMigration(from = 56, to = 57),
     ],
 )
 abstract class EarLoftDatabase : RoomDatabase() {

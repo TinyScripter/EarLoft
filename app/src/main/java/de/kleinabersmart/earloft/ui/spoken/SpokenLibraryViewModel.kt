@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kleinabersmart.earloft.core.data.spoken.ArdBooks
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import de.kleinabersmart.earloft.core.data.spoken.BookGroup
@@ -58,6 +59,7 @@ class SpokenLibraryViewModel @Inject constructor(
     private val refresher: SpokenRefresher,
     private val settings: SpokenSettings,
     ardBooks: ArdBooks,
+    webDavServers: WebDavBookServers,
 ) : ViewModel() {
 
     /** The book currently playing (not: paused). */
@@ -230,7 +232,7 @@ class SpokenLibraryViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /**
-     * An Audiobookshelf server, ARD Sounds or the books on this device as a source (or books from ARD Sounds);
+     * An Audiobookshelf server, a WebDAV share, ARD Sounds or the books on this device as a source (or books from ARD Sounds);
      * `null` while still loading. Books on the device alone are enough: without them counting, the area only
      * offered to set up Audiobookshelf although the device's books were in the library.
      */
@@ -239,8 +241,9 @@ class SpokenLibraryViewModel @Inject constructor(
         settings.ardSoundsBooks,
         settings.useLocalBooks,
         ardBooks.library,
-    ) { list, ard, local, ardLibrary ->
-        list.isNotEmpty() || ard || local || ardLibrary.isNotEmpty()
+        webDavServers.entries,
+    ) { list, ard, local, ardLibrary, shares ->
+        list.isNotEmpty() || ard || local || ardLibrary.isNotEmpty() || shares.isNotEmpty()
     }
         .map<_, Boolean?> { it }
         // Stays "loading" instead of ending the app (review2 J49).

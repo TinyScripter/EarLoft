@@ -364,6 +364,13 @@
     <string name="add_server_type_webdav_summary">Musikordner auf einem NAS, in Nextcloud oder auf einem anderen Dateiserver</string>
     <string name="webdav_url_help">Adresse des Ordners mit deiner Musik, z. B. aus den Datei-Einstellungen von Nextcloud (WebDAV). Bei Zwei-Faktor-Anmeldung ein App-Passwort verwenden.</string>
     <string name="webdav_http_warning">Unverschlüsselte Verbindung: Benutzername und Passwort werden bei jeder Anfrage lesbar übertragen – wer mitliest, kann damit auf deine Dateien zugreifen. Nur im eigenen Heimnetz verwenden.</string>
+    <string name="webdav_books_add">WebDAV-Freigabe hinzufügen</string>
+    <string name="webdav_books_add_title">Neue Hörbuch-Freigabe</string>
+    <string name="webdav_books_edit_title">Hörbuch-Freigabe</string>
+    <string name="webdav_books_url_help">Adresse des Ordners mit deinen Hörbüchern, aufgebaut wie Autor/Serie/1 – Titel. Bei Zwei-Faktor-Anmeldung ein App-Passwort verwenden.</string>
+    <string name="webdav_books_copy_title">Anmeldung einer Musik-Freigabe übernehmen:</string>
+    <string name="webdav_books_copied_password">Das Passwort von „%1$s“ wird verwendet.</string>
+    <string name="webdav_books_remove_text">Ihre Hörbücher verschwinden aus der Bibliothek, mit Fortschritt, Lesezeichen und Downloads auf diesem Gerät. Die Dateien auf der Freigabe bleiben unberührt.</string>
     <string name="plex_sign_in_intro">Melde dich mit deinem Plex-Konto an. EarLoft sieht dein Passwort nie.</string>
     <string name="plex_sign_in">Mit Plex anmelden</string>
     <string name="plex_sign_in_code">Bestätige diesen Code auf der eben geöffneten Plex-Seite. Oder öffne auf einem anderen Gerät plex.tv/link und gib ihn dort ein:</string>

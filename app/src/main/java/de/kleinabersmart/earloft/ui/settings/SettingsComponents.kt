@@ -69,6 +69,7 @@ import de.kleinabersmart.earloft.core.data.podcast.PodcastSettings
 import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
 import de.kleinabersmart.earloft.core.data.sync.LibraryScanWorker
 import de.kleinabersmart.earloft.core.data.sync.LongScanState
+import de.kleinabersmart.earloft.ui.spoken.WebDavBookItem
 import de.kleinabersmart.earloft.core.data.sync.SyncFailure
 import de.kleinabersmart.earloft.core.model.MobileStreamQuality
 import de.kleinabersmart.earloft.core.model.ReplayGainMode
@@ -386,6 +387,63 @@ internal fun AbsServerRow(
             }
         }
     }
+}
+
+/**
+ * A WebDAV share with audiobooks (`datasource_webdav_plex.md` 5.6), built like [AbsServerRow]: name, account and address, state (off,
+ * password lost, sync error, long scan, last sync), sync and switch. A tap opens the edit form.
+ */
+@Composable
+internal fun WebDavBookRow(
+    item: WebDavBookItem,
+    onEdit: () -> Unit,
+    onSyncNow: () -> Unit,
+    onEnabledChange: (Boolean) -> Unit,
+) {
+    val server = item
+    val narrow = narrowServerRow()
+    val actions: @Composable () -> Unit = {
+        ServerRowActions(server.name, server.enabled, stringResource(R.string.spoken_abs_sync), onSyncNow, onEnabledChange)
+    }
+    ListItem(
+        modifier = Modifier.clickable(onClickLabel = stringResource(R.string.server_edit), onClick = onEdit),
+        headlineContent = { Text(server.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        supportingContent = {
+            Column {
+                Text(
+                    stringResource(R.string.server_account_at_address, server.username, server.baseUrl),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                val failure = item.failure
+                val homeNetworkBlocked = server.enabled && !item.passwordLost &&
+                    blockedByHomeNetwork(failure is SyncFailure.Unreachable, server.baseUrl, rememberLocalNetworkGranted())
+                val status = when {
+                    !server.enabled -> stringResource(R.string.server_disabled)
+                    item.passwordLost -> stringResource(R.string.server_password_lost)
+                    homeNetworkBlocked -> stringResource(R.string.server_sync_failed, stringResource(R.string.sync_failed_home_network))
+                    failure != null -> stringResource(R.string.server_sync_failed, syncFailureText(failure, SourceType.WEBDAV))
+                    item.longScan == LongScanState.Waiting -> stringResource(DataR.string.library_scan_waiting)
+                    item.longScan is LongScanState.Running -> LibraryScanWorker.progressText(LocalContext.current, item.longScan)
+                    server.lastFullSyncAt <= 0L -> stringResource(R.string.server_never_synced)
+                    else -> {
+                        val ageMs = System.currentTimeMillis() - server.lastFullSyncAt
+                        if (ageMs < MINUTE_MS) stringResource(R.string.server_synced_just_now) else stringResource(R.string.server_last_sync, relativeAge(ageMs))
+                    }
+                }
+                Text(
+                    status,
+                    color = if (server.enabled && (item.passwordLost || failure != null)) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (homeNetworkBlocked) HomeNetworkSettingsButton()
+                if (narrow) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { actions() }
+            }
+        },
+        leadingContent = { Icon(painterResource(DesignR.drawable.ic_folder), contentDescription = null) },
+        trailingContent = if (narrow) null else actions,
+    )
 }
 
 internal const val MINUTE_MS = 60_000L

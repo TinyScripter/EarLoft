@@ -382,6 +382,13 @@
     <string name="add_server_type_webdav_summary">Pasta de música num NAS, no Nextcloud ou noutro servidor de ficheiros</string>
     <string name="webdav_url_help">Endereço da pasta com a sua música, por exemplo nas definições de ficheiros do Nextcloud (WebDAV). Com a autenticação de dois fatores, utilize uma palavra-passe de aplicação.</string>
     <string name="webdav_http_warning">Ligação não encriptada: o nome de utilizador e a palavra-passe são transmitidos de forma legível em cada pedido – quem estiver à escuta pode utilizá-los para aceder aos seus ficheiros. Utilize isto apenas na sua própria rede doméstica.</string>
+    <string name="webdav_books_add">Adicionar partilha WebDAV</string>
+    <string name="webdav_books_add_title">Nova partilha de audiolivros</string>
+    <string name="webdav_books_edit_title">Partilha de audiolivros</string>
+    <string name="webdav_books_url_help">Endereço da pasta com os seus audiolivros, organizada como Autor/Série/1 – Título. Com autenticação de dois fatores, utilize uma palavra-passe de aplicação.</string>
+    <string name="webdav_books_copy_title">Utilizar o início de sessão de uma partilha de música:</string>
+    <string name="webdav_books_copied_password">É utilizada a palavra-passe de «%1$s».</string>
+    <string name="webdav_books_remove_text">Os seus audiolivros desaparecem da biblioteca, com o progresso, marcadores e transferências neste dispositivo. Os ficheiros na partilha não são alterados.</string>
     <string name="plex_sign_in_intro">Inicie sessão com a sua conta Plex. O EarLoft nunca vê a sua palavra-passe.</string>
     <string name="plex_sign_in">Iniciar sessão com Plex</string>
     <string name="plex_sign_in_code">Confirme este código na página do Plex que acabou de abrir. Ou abra plex.tv/link noutro dispositivo e introduza-o lá:</string>

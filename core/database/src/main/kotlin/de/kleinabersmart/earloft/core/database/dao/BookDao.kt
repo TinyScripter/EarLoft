@@ -16,6 +16,7 @@ import de.kleinabersmart.earloft.core.database.entity.EpisodePersonEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenAuthorEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenLibraryEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
+import de.kleinabersmart.earloft.core.database.entity.WebDavBookServerEntity
 import de.kleinabersmart.earloft.core.database.model.BookCoverRow
 import de.kleinabersmart.earloft.core.database.model.BookPeopleRow
 import de.kleinabersmart.earloft.core.database.model.BookSearchRow
@@ -30,7 +31,8 @@ import kotlinx.coroutines.flow.Flow
  * Books (and episodes) of disabled Audiobookshelf servers are hidden, as are books of deselected libraries
  * (they stay stored until the library is selected again); podcast feeds are not in `spoken_servers`.
  */
-private const val BOOK_VISIBLE = "serverId NOT IN (SELECT serverId FROM spoken_servers WHERE enabled = 0) AND (libraryId IS NULL OR " +
+private const val BOOK_VISIBLE = "serverId NOT IN (SELECT serverId FROM spoken_servers WHERE enabled = 0) AND " +
+    "serverId NOT IN (SELECT serverId FROM webdav_book_servers WHERE enabled = 0) AND (libraryId IS NULL OR " +
     "NOT EXISTS (SELECT 1 FROM spoken_servers s WHERE s.serverId = books.serverId AND " +
     "instr(',' || s.hiddenLibraries || ',', ',' || books.libraryId || ',') > 0))"
 
@@ -123,6 +125,50 @@ abstract class BookDao {
         deleteAuthors(serverId)
         deleteServerRow(serverId)
     }
+
+    // --- WebDAV shares with books (`datasource_webdav_plex.md` 5.2) ---
+
+    @Query("SELECT * FROM webdav_book_servers ORDER BY name")
+    abstract fun observeWebDavServers(): Flow<List<WebDavBookServerEntity>>
+
+    @Query("SELECT * FROM webdav_book_servers ORDER BY name")
+    abstract suspend fun webDavServers(): List<WebDavBookServerEntity>
+
+    @Query("SELECT * FROM webdav_book_servers WHERE serverId = :serverId")
+    abstract suspend fun webDavServer(serverId: String): WebDavBookServerEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun upsertWebDavServer(server: WebDavBookServerEntity)
+
+    @Query("UPDATE webdav_book_servers SET enabled = :enabled WHERE serverId = :serverId")
+    abstract suspend fun setWebDavServerEnabled(serverId: String, enabled: Boolean)
+
+    /** After a complete scan; `0` if the share was removed in the meantime (an upsert would bring it back). */
+    @Query("UPDATE webdav_book_servers SET lastFullSyncAt = :syncedAt WHERE serverId = :serverId")
+    abstract suspend fun finishWebDavSync(serverId: String, syncedAt: Long): Int
+
+    @Query("DELETE FROM webdav_book_servers WHERE serverId = :serverId")
+    protected abstract suspend fun deleteWebDavServerRow(serverId: String)
+
+    /** The share and its books, with their progress, bookmarks and downloads (cascade). */
+    @Transaction
+    open suspend fun deleteWebDavServer(serverId: String) {
+        deleteBooksOf(serverId)
+        deleteWebDavServerRow(serverId)
+    }
+
+    /** A book's stored file addresses move along when the share's address changes; the paths below it stay. */
+    @Query(
+        "UPDATE book_tracks SET remoteFileId = :newBase || substr(remoteFileId, length(:oldBase) + 1) " +
+            "WHERE substr(remoteFileId, 1, length(:oldBase)) = :oldBase AND bookId IN (SELECT bookId FROM books WHERE serverId = :serverId)",
+    )
+    abstract suspend fun moveWebDavTracks(serverId: String, oldBase: String, newBase: String)
+
+    @Query(
+        "UPDATE books SET coverUrl = :newBase || substr(coverUrl, length(:oldBase) + 1) " +
+            "WHERE serverId = :serverId AND substr(coverUrl, 1, length(:oldBase)) = :oldBase",
+    )
+    abstract suspend fun moveWebDavCovers(serverId: String, oldBase: String, newBase: String)
 
     // --- Books ---
 

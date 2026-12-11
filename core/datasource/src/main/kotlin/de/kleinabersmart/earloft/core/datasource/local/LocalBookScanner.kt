@@ -172,10 +172,7 @@ class LocalBookScanner @Inject constructor(
     /** Cover from the book folder ([LocalBookDetails.coverUri]); `null` if it is not (or no longer) readable. */
     suspend fun folderCover(uri: String): ByteArray? = withContext(Dispatchers.IO) { folders.read(uri, MAX_IMAGE_BYTES) }
 
-    /**
-     * Reads a book. Precedence as with Audiobookshelf, the first one present in each case: `metadata.opf` before `desc.txt` or
-     * `reader.txt` before the tags before the folder names.
-     */
+    /** Reads a book; the precedence of the sources is [BookDetailsRanking]'s. */
     private suspend fun read(book: LocalBookFiles, sidecars: BookSidecars): LocalBookDetails {
         var start = 0L
         val tracks = mutableListOf<LocalBookTrack>()
@@ -186,59 +183,25 @@ class LocalBookScanner @Inject constructor(
         for (file in book.files) {
             val uri = contentUri(file.id)
             tracks += LocalBookTrack(uri.toString(), start, file.durationMs, file.mimeType)
-            chapters += chaptersOf(file, uri, start, multiFile, tags?.chapters.orEmpty())
+            val marks = if (isMp4(file)) readMarks(uri) else emptyList()
+            chapters += BookDetailsRanking.chaptersOf(file, marks, start, multiFile, tags?.chapters.orEmpty())
             start += file.durationMs
         }
         val composer = withRetriever(contentUri(book.files.first().id)) { it.extractMetadata(MediaMetadataRetriever.METADATA_KEY_COMPOSER) }
-        val folder = FolderMetadata.parse(book.key)
-        val opf = sidecars.opf?.let(::readText)?.let(OpfMetadata::parse)
-        val description = sidecars.description?.let(::readText)?.trim()?.ifEmpty { null }
-        // One narrator per line or separated by commas.
-        val reader = sidecars.reader?.let(::readText)?.lines()?.map { it.trim() }?.filter { it.isNotEmpty() }?.joinToString(", ")?.ifEmpty { null }
-        val tagSeries = tags?.series?.let { name -> tags.seriesPart?.let { "$name #$it" } ?: name }
-        return LocalBookDetails(
-            title = opf?.title ?: LocalBookLayout.bookTitle(book, folder.title),
-            author = opf?.authors?.joinToString(", ")?.ifEmpty { null } ?: LocalBookLayout.bookAuthor(book).ifEmpty { folder.author.orEmpty() },
-            narrator = opf?.narrators?.joinToString(", ")?.ifEmpty { null } ?: reader ?: composer?.trim()?.ifEmpty { null } ?: folder.narrator.orEmpty(),
-            durationMs = start,
+        return BookDetailsRanking.details(
+            book = book,
             tracks = tracks,
             chapters = chapters,
-            subtitle = opf?.subtitle ?: tags?.subtitle,
-            year = opf?.year ?: tags?.year ?: folder.year,
-            description = opf?.description ?: description ?: tags?.description,
-            series = opf?.seriesEntry ?: tagSeries ?: folder.seriesEntry,
-            publisher = opf?.publisher,
-            language = opf?.language,
-            isbn = opf?.isbn,
-            genres = opf?.genres.orEmpty(),
+            tags = tags,
+            composer = composer,
+            opf = sidecars.opf?.let(::readText),
+            description = sidecars.description?.let(::readText),
+            reader = sidecars.reader?.let(::readText),
             coverUri = sidecars.cover?.uri,
         )
     }
 
-    /** Text of a companion file: UTF-8, otherwise (Windows editors) Windows-1252. */
-    private fun readText(file: SideFile): String? {
-        val bytes = folders.read(file.uri, MAX_TEXT_BYTES) ?: return null
-        val utf8 = String(bytes, Charsets.UTF_8)
-        return (if ('\uFFFD' in utf8) String(bytes, charset("windows-1252")) else utf8).removePrefix("\uFEFF")
-    }
-
-    /**
-     * Chapters of a file as a position in the book. Embedded chapters (m4b) take precedence; a single MP3 uses its
-     * ID3 chapters ([id3]); otherwise, for a book made of several files, each file is a chapter, and a single file
-     * without chapters has none.
-     */
-    private fun chaptersOf(
-        file: AudioFileRow,
-        uri: Uri,
-        offsetMs: Long,
-        multiFile: Boolean,
-        id3: List<LocalBookChapter>,
-    ): List<LocalBookChapter> {
-        val marks = if (isMp4(file)) readMarks(uri) else emptyList()
-        if (marks.isNotEmpty()) return marks.toChapters(file.durationMs, offsetMs)
-        if (!multiFile) return id3
-        return listOf(LocalBookChapter(LocalBookLayout.chapterTitle(file.title, file.fileName), offsetMs, offsetMs + file.durationMs))
-    }
+    private fun readText(file: SideFile): String? = folders.read(file.uri, MAX_TEXT_BYTES)?.let(BookDetailsRanking::decodeText)
 
     private fun isMp4(file: AudioFileRow): Boolean = isMp4(file.mimeType, file.fileName)
 

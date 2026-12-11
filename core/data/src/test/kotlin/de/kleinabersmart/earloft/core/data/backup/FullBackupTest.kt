@@ -122,7 +122,7 @@ class FullBackupTest {
             webDavRegistry = WebDavServerRegistry(),
             librarySettings = LibrarySettings(context),
         )
-        private val notice = RestoreNotice(context, { registry }, { error("not needed") })
+        private val notice = RestoreNotice(context, { registry }, { error("not needed") }, { error("not needed") })
         val userData = UserDataBackup(
             context = context,
             database = main,
@@ -135,6 +135,7 @@ class FullBackupTest {
             restoreNotice = notice,
             registry = { registry },
             ardBooks = { error("not needed") },
+            webDavBooks = { error("not needed") },
             scope = scope,
             identity = DeviceIdentity(context),
         ).also { it.start() }

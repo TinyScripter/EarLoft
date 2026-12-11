@@ -34,9 +34,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -79,9 +79,10 @@ class MusicBackupTest {
         podcastDao = db.podcastDao(),
         statsDao = db.statsDao(),
         music = MusicBackup(db.backupDao(), db.playlistDao(), db.syncDao(), db.smartPlaylistDao()),
-        restoreNotice = RestoreNotice(context, { error("not needed") }, { error("not needed") }),
+        restoreNotice = RestoreNotice(context, { error("not needed") }, { error("not needed") }, { error("not needed") }),
         registry = Lazy<DataSourceRegistry> { error("not needed") },
         ardBooks = { error("not needed") },
+        webDavBooks = { error("not needed") },
         scope = scope,
         identity = DeviceIdentity(context),
     )

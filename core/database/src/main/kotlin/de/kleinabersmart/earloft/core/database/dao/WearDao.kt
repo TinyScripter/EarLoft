@@ -85,7 +85,7 @@ interface WearDao {
     /**
      * Selected episodes and books in the order they were selected. Episodes of archived subscriptions and books of disabled servers
      * or of deselected Audiobookshelf libraries (review G46) stay selected but are kept off the watch; books from the device
-     * (`local…`) and from ARD Sounds have no server.
+     * (`local…`) and from ARD Sounds have no server; those of a WebDAV share (`dav:…`) follow its switch.
      */
     @Query(
         """
@@ -93,8 +93,9 @@ interface WearDao {
         JOIN books b ON b.bookId = w.bookId
         LEFT JOIN podcast_feeds f ON f.feedId = b.serverId
         LEFT JOIN spoken_servers s ON s.serverId = b.serverId
+        LEFT JOIN webdav_book_servers d ON d.serverId = b.serverId
         WHERE (b.kind = 'EPISODE' AND f.feedId IS NOT NULL AND NOT f.archived)
-           OR (b.kind = 'BOOK' AND (b.serverId LIKE 'local%' OR b.serverId = '$ARD_BOOK_SERVER_ID' OR (s.enabled AND
+           OR (b.kind = 'BOOK' AND (b.serverId LIKE 'local%' OR b.serverId = '$ARD_BOOK_SERVER_ID' OR d.enabled OR (s.enabled AND
                (b.libraryId IS NULL OR instr(',' || s.hiddenLibraries || ',', ',' || b.libraryId || ',') = 0))))
         ORDER BY w.addedAt, w.bookId
         """,

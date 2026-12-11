@@ -34,6 +34,9 @@ internal object WebDavTrackMapper {
         "mka" to "audio/x-matroska",
     )
 
+    /** Audiobook files (`datasource_webdav_plex.md` 5): not songs in a music share. */
+    private val BOOK_ONLY_TYPES = mapOf("m4b" to "audio/mp4")
+
     private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp")
 
     /** Picture files that stand for the album of their folder, in this order (`datasource_webdav_plex.md` 3.4). */
@@ -49,6 +52,11 @@ internal object WebDavTrackMapper {
 
     fun isAudio(entry: DavEntry): Boolean =
         !entry.isFolder && !entry.name.startsWith(".") && extension(entry.name) in AUDIO_TYPES &&
+            PlayableFormats.isPlayable(mimeType(entry))
+
+    /** An audio file of an audiobook share: the music formats and `m4b`. */
+    fun isBookAudio(entry: DavEntry): Boolean =
+        !entry.isFolder && !entry.name.startsWith(".") && extension(entry.name).let { it in AUDIO_TYPES || it in BOOK_ONLY_TYPES } &&
             PlayableFormats.isPlayable(mimeType(entry))
 
     /** The folder's picture for the album: `cover.jpg` before `folder.png` and so on; `null` without one. */
@@ -172,7 +180,7 @@ internal object WebDavTrackMapper {
 
     fun mimeType(entry: DavEntry): String? =
         entry.contentType?.substringBefore(';')?.trim()?.lowercase()?.takeIf { it.startsWith("audio/") }
-            ?: AUDIO_TYPES[extension(entry.name)]
+            ?: extension(entry.name).let { AUDIO_TYPES[it] ?: BOOK_ONLY_TYPES[it] }
 
     private class Draft(
         val entry: DavEntry,

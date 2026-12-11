@@ -55,16 +55,24 @@ data class WebDavServer(
 
 /**
  * Known file shares, so that [WebDavAuthInterceptor] also signs in requests that don't come from [WebDavClient] (Media3 streams,
- * tag reading, downloads, cover pictures).
+ * tag reading, downloads, cover pictures). The music shares and the audiobook shares are kept by their owners each as a [Group].
  */
 @Singleton
 class WebDavServerRegistry @Inject constructor() {
 
+    /** Who keeps a set of shares: they replace only their own. */
+    enum class Group { MUSIC, BOOKS }
+
+    @Volatile
+    private var groups: Map<Group, Map<String, WebDavServer>> = emptyMap()
+
     @Volatile
     private var servers: Map<String, WebDavServer> = emptyMap()
 
-    fun replaceAll(newServers: Collection<WebDavServer>) {
-        servers = newServers.associateBy { it.sourceId }
+    @Synchronized
+    fun replaceAll(newServers: Collection<WebDavServer>, group: Group = Group.MUSIC) {
+        groups = groups + (group to newServers.associateBy { it.sourceId })
+        servers = groups.values.fold(emptyMap()) { all, some -> all + some }
     }
 
     operator fun get(sourceId: String): WebDavServer? = servers[sourceId]

@@ -3,11 +3,13 @@ package de.kleinabersmart.earloft.core.download
 import android.net.Network
 import android.util.Log
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.model.isArdSoundsBook
+import de.kleinabersmart.earloft.core.model.isWebDavBook
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -26,6 +28,7 @@ import javax.inject.Inject
 class BookDownloader @Inject constructor(
     private val dao: BookDao,
     private val servers: AudiobookshelfServers,
+    private val webDavServers: WebDavBookServers,
     private val api: AbsApi,
     private val client: OkHttpClient,
     private val storage: BookStorage,
@@ -67,8 +70,12 @@ class BookDownloader @Inject constructor(
 
     private suspend fun fetch(track: BookTrackEntity, network: Network?, onProgress: suspend (Long, Long?) -> Unit): DownloadOutcome {
         val book = dao.book(track.bookId) ?: return DownloadOutcome.Cancelled
-        // Books from ARD Sounds: the file ID is the file's URL (`books_improvements.md` M9).
-        val url = if (isArdSoundsBook(book.serverId)) {
+        // Books from ARD Sounds and from a WebDAV share: the file ID is the file's URL (`books_improvements.md` M9,
+        // `datasource_webdav_plex.md` 5.5); a share's interceptor signs the requests in once the shares are loaded.
+        val url = if (isArdSoundsBook(book.serverId) || isWebDavBook(book.serverId)) {
+            if (isWebDavBook(book.serverId) && webDavServers.server(book.serverId) == null) {
+                return DownloadOutcome.Failed("Share not set up")
+            }
             track.remoteFileId.toHttpUrlOrNull() ?: return DownloadOutcome.Failed("No address", failure = DownloadFailure.INVALID_ADDRESS)
         } else {
             val server = servers.server(book.serverId) ?: return DownloadOutcome.Failed("Server not set up")

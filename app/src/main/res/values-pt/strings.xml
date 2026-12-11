@@ -382,6 +382,13 @@
     <string name="add_server_type_webdav_summary">Pasta de música em um NAS, no Nextcloud ou em outro servidor de arquivos</string>
     <string name="webdav_url_help">Endereço da pasta com suas músicas, por exemplo nas configurações de arquivos do Nextcloud (WebDAV). Com a verificação em duas etapas, use uma senha de app.</string>
     <string name="webdav_http_warning">Conexão não criptografada: o nome de usuário e a senha são transmitidos de forma legível em cada solicitação – quem estiver interceptando pode usá-los para acessar seus arquivos. Use isso apenas na sua própria rede doméstica.</string>
+    <string name="webdav_books_add">Adicionar pasta WebDAV</string>
+    <string name="webdav_books_add_title">Nova pasta de audiolivros</string>
+    <string name="webdav_books_edit_title">Pasta de audiolivros</string>
+    <string name="webdav_books_url_help">Endereço da pasta com seus audiolivros, organizada como Autor/Série/1 – Título. Com verificação em duas etapas, use uma senha de app.</string>
+    <string name="webdav_books_copy_title">Usar o login de uma pasta de música:</string>
+    <string name="webdav_books_copied_password">A senha de “%1$s” é usada.</string>
+    <string name="webdav_books_remove_text">Os audiolivros dela somem da biblioteca, junto com progresso, marcadores e downloads neste dispositivo. Os arquivos na pasta não são alterados.</string>
     <string name="plex_sign_in_intro">Entre com sua conta Plex. O EarLoft nunca vê sua senha.</string>
     <string name="plex_sign_in">Entrar com Plex</string>
     <string name="plex_sign_in_code">Confirme este código na página do Plex que acabou de abrir. Ou abra plex.tv/link em outro dispositivo e digite-o lá:</string>

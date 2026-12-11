@@ -9,6 +9,7 @@ import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
+import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
 import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
@@ -59,7 +60,7 @@ class ArdBooksTest {
             override suspend fun remove(key: String) = Unit
         }
         val api = AbsApi(client)
-        val covers = BookCovers(context, dao, db.podcastDao(), testAudiobookshelfServers(dao, secrets, api), api, PodcastFeedApi(client), LocalBookScanner(context))
+        val covers = BookCovers(context, dao, db.podcastDao(), testAudiobookshelfServers(dao, secrets, api), api, PodcastFeedApi(client), LocalBookScanner(context), testWebDavBookServers(context, dao), RemoteTagReader(context, OkHttpClient()))
         settings = SpokenSettings(context)
         settings.setArdSoundsBooks(true)
         ardBooks = ArdBooks(dao, ArdSoundsBooks(ArdSoundsApi(client, server.url("/graphql"))), settings, covers) { serverId, renames ->

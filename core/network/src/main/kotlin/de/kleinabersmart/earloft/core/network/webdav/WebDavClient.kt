@@ -101,6 +101,28 @@ class WebDavClient @Inject constructor(private val client: OkHttpClient) {
             }
         }
 
+    /**
+     * [length] bytes of the file at [relativePath] from [position] on (fewer at its end), blocking: for reading parts of a large
+     * file, such as the MP4 atoms with an audiobook's chapters. A server without ranges sends the whole file; the part is cut out of
+     * it. `IOException` on any error, including an answer that is no success.
+     */
+    fun range(server: WebDavServer, relativePath: String, position: Long, length: Int): ByteArray {
+        val request = Request.Builder()
+            .url(server.fileUrl(relativePath))
+            .header("Range", "bytes=$position-${position + length - 1}")
+            .tag(WebDavServer::class.java, server)
+            .build()
+            .notStored()
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) throw HttpStatusException(response.code)
+            val source = response.body.source()
+            if (response.code != PARTIAL_CONTENT) source.skip(position)
+            val out = okio.Buffer()
+            while (out.size < length && source.read(out, (length - out.size)) != -1L) Unit
+            return out.readByteArray()
+        }
+    }
+
     /** A listing, the `Server` header, and the folder the entries are relative to. */
     private data class Listing(val entries: List<DavEntry>, val serverHeader: String?, val base: HttpUrl)
 
@@ -141,6 +163,7 @@ class WebDavClient @Inject constructor(private val client: OkHttpClient) {
 
     internal companion object {
         const val MULTI_STATUS = 207
+        const val PARTIAL_CONTENT = 206
         const val METHOD_NOT_ALLOWED = 405
         const val NOT_IMPLEMENTED = 501
         const val NEXTCLOUD = "Nextcloud"

@@ -27,6 +27,7 @@ import de.kleinabersmart.earloft.ui.settings.SwitchRow
 import de.kleinabersmart.earloft.ui.settings.areaIcon
 import de.kleinabersmart.earloft.ui.settings.areaSummary
 import de.kleinabersmart.earloft.ui.settings.areaTitle
+import de.kleinabersmart.earloft.ui.spoken.WebDavBookItem
 import de.kleinabersmart.earloft.ui.spoken.label
 import de.kleinabersmart.earloft.ui.spoken.summary
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
@@ -54,6 +55,8 @@ internal class SetupActions(
     val setOnlineLyrics: (Boolean) -> Unit,
     val setAuthorImages: (Boolean) -> Unit,
     val setArdSoundsBooks: (Boolean) -> Unit = {},
+    val onAddWebDavBooks: () -> Unit = {},
+    val onEditWebDavBooks: (serverId: String) -> Unit = {},
 )
 
 /** Music, podcasts, books on or off; the source pages after it exist only for the enabled ones. */
@@ -199,7 +202,12 @@ internal fun LazyListScope.podcastsPage(state: SettingsUiState, actions: SetupAc
  */
 internal data class SetupBookServer(val server: SpokenServer, val keyLost: Boolean, val failure: SyncFailure? = null)
 
-internal fun LazyListScope.booksPage(state: SettingsUiState, servers: List<SetupBookServer>, actions: SetupActions) {
+internal fun LazyListScope.booksPage(
+    state: SettingsUiState,
+    servers: List<SetupBookServer>,
+    shares: List<WebDavBookItem>,
+    actions: SetupActions,
+) {
     pageHeader(R.string.settings_audiobooks, R.string.setup_books_text, icon = areaIcon(SpokenMode.BOOKS))
     group("servers", R.string.setup_section_servers) {
         servers.forEach { (server, keyLost, failure) ->
@@ -221,6 +229,18 @@ internal fun LazyListScope.booksPage(state: SettingsUiState, servers: List<Setup
             }
         }
         row("add-server") { AddRow(stringResource(R.string.spoken_abs_add), actions.onAddAudiobookshelf) }
+        // WebDAV shares with audiobooks after the servers (`datasource_webdav_plex.md` 5.6).
+        shares.forEach { item ->
+            row(item.serverId) {
+                SourceRow(
+                    item.name,
+                    item.baseUrl,
+                    DesignR.drawable.ic_folder,
+                    problem = if (item.passwordLost) stringResource(R.string.server_password_lost) else null,
+                ) { actions.onEditWebDavBooks(item.serverId) }
+            }
+        }
+        row("add-webdav") { AddRow(stringResource(R.string.webdav_books_add), actions.onAddWebDavBooks) }
     }
     group("device", R.string.setup_section_device) {
         row("local-books") {

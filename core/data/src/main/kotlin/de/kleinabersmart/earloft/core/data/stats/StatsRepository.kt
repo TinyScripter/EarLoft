@@ -77,7 +77,8 @@ class StatsRepository @Inject constructor(
                 source = ListeningStatEntity.SOURCE_APP,
                 kind = BookKind.BOOK,
                 groupKey = book.serverId,
-                groupTitle = bookDao.server(book.serverId)?.name ?: if (isArdSoundsBook(book.serverId)) "ARD Sounds" else "",
+                groupTitle = bookDao.server(book.serverId)?.name ?: bookDao.webDavServer(book.serverId)?.name
+                    ?: if (isArdSoundsBook(book.serverId)) "ARD Sounds" else "",
                 itemKey = book.remoteId,
                 itemTitle = book.title,
                 listenedMs = ms,

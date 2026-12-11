@@ -57,6 +57,7 @@ class BookPlaybackSource @Inject constructor(
     private val policy: PlaybackPolicy,
     private val effects: SpokenEffectsRepository,
     private val covers: BookCovers,
+    private val webDavServers: WebDavBookServers,
 ) {
     /**
      * For playback: reconciles progress with the server (without a connection the local state applies), applies the resume
@@ -91,7 +92,9 @@ class BookPlaybackSource @Inject constructor(
         // A downloaded file takes precedence over the stream (episodes and books, also mixed if only part is downloaded).
         // Episodes and books from the device and from ARD Sounds have no Audiobookshelf server; their file identifier is the address itself.
         // Without streams everything is available as a file: the server is then not needed (watch without key, 16.2).
-        val server = if (episode || book.isLocal || book.isArdSounds) {
+        // A share's book: its files are addresses on the share, signed in by the share's interceptor once the shares are loaded.
+        if (book.isWebDav) webDavServers.ensureLoaded()
+        val server = if (episode || book.isLocal || book.isArdSounds || book.isWebDav) {
             null
         } else {
             servers.server(book.serverId) ?: if (policy.allowStreaming) return null else null

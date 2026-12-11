@@ -60,6 +60,8 @@ import de.kleinabersmart.earloft.ui.settings.SettingsUiState
 import de.kleinabersmart.earloft.ui.settings.SettingsViewModel
 import de.kleinabersmart.earloft.ui.settings.rememberFullBackupImport
 import de.kleinabersmart.earloft.ui.spoken.AudiobookshelfViewModel
+import de.kleinabersmart.earloft.ui.spoken.WebDavBookItem
+import de.kleinabersmart.earloft.ui.spoken.WebDavBooksViewModel
 import de.kleinabersmart.earloft.ui.valueOrNull
 import de.kleinabersmart.earloft.wear.WatchSettings
 import de.kleinabersmart.earloft.wear.WatchSetup
@@ -105,6 +107,8 @@ fun SetupScreen(
     onAddPodcast: () -> Unit,
     onAddAudiobookshelf: () -> Unit,
     onEditAudiobookshelf: (serverId: String) -> Unit,
+    onAddWebDavBooks: () -> Unit,
+    onEditWebDavBooks: (serverId: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
     watchViewModel: SetupWatchViewModel = hiltViewModel(),
@@ -121,6 +125,13 @@ fun SetupScreen(
         val withoutKey by absViewModel.withoutKey.collectAsStateWithLifecycle()
         val failures by absViewModel.failures.collectAsStateWithLifecycle()
         list.valueOrNull.orEmpty().map { SetupBookServer(it, keyLost = it.serverId in withoutKey, failure = failures[it.serverId]) }
+    } else {
+        emptyList()
+    }
+    val webDavShares = if (page == SetupPage.BOOKS) {
+        val sharesViewModel = hiltViewModel<WebDavBooksViewModel>()
+        val items by sharesViewModel.items.collectAsStateWithLifecycle()
+        items
     } else {
         emptyList()
     }
@@ -141,6 +152,8 @@ fun SetupScreen(
         onImportPodcastDatabase = { podcastDatabaseLauncher.launchOrHint(arrayOf("*/*"), context) },
         onAddAudiobookshelf = onAddAudiobookshelf,
         onEditAudiobookshelf = onEditAudiobookshelf,
+        onAddWebDavBooks = onAddWebDavBooks,
+        onEditWebDavBooks = onEditWebDavBooks,
         setArea = viewModel::setAreaEnabled,
         setLocalMusic = { if (it) requestLocalMusic() else viewModel.setUseLocalMedia(false) },
         setLocalPodcasts = { if (it) requestLocalPodcasts() else viewModel.setUseLocalPodcasts(false) },
@@ -161,6 +174,7 @@ fun SetupScreen(
     )
     SetupContent(
         page, state, absServers, watch, watchSettings, actions, moreActions, onNext, onBack, onSkip, onFinish, modifier,
+        webDavShares = webDavShares,
     )
 }
 
@@ -178,6 +192,7 @@ private fun SetupContent(
     onSkip: () -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier,
+    webDavShares: List<WebDavBookItem> = emptyList(),
 ) {
     val pages = setupPages(state.areas, watch, page)
     val index = pages.indexOf(page)
@@ -202,7 +217,7 @@ private fun SetupContent(
             SetupPage.AREAS -> areasPage(state, actions)
             SetupPage.MUSIC -> musicPage(state, actions)
             SetupPage.PODCASTS -> podcastsPage(state, actions)
-            SetupPage.BOOKS -> booksPage(state, absServers, actions)
+            SetupPage.BOOKS -> booksPage(state, absServers, webDavShares, actions)
             SetupPage.NOTIFICATIONS -> notificationsPage()
             SetupPage.WATCH -> watchPage(watch ?: WatchSetup.NONE, watchSettings, moreActions)
             SetupPage.DESIGN -> designPage(state, moreActions)

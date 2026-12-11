@@ -162,8 +162,9 @@ class FeedCredentialsTest {
         val backup = UserDataBackup(
             context = context, database = db, userDao = user.userDataDao(), sourceDao = db.sourceDao(), bookDao = db.bookDao(),
             podcastDao = db.podcastDao(), statsDao = db.statsDao(), music = MusicBackup(db.backupDao(), db.playlistDao(), db.syncDao(), db.smartPlaylistDao()),
-            restoreNotice = RestoreNotice(context, { error("not needed") }, { error("not needed") }),
-            registry = { error("not needed") }, ardBooks = { error("not needed") }, scope = TestScope(), identity = DeviceIdentity(context),
+            restoreNotice = RestoreNotice(context, { error("not needed") }, { error("not needed") }, { error("not needed") }),
+            registry = { error("not needed") }, ardBooks = { error("not needed") }, webDavBooks = { error("not needed") },
+            scope = TestScope(), identity = DeviceIdentity(context),
         )
         switch = PodcastSourceSwitch(db, repository, db.podcastDao(), db.bookDao(), db.statsDao(), backup, emptySet())
         val feedId = (repository.subscribe(old, PodcastRepository.Credentials("anna", "secretpw")) as SubscribeResult.Added).feedId

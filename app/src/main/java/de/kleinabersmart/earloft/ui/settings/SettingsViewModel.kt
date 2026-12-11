@@ -31,6 +31,7 @@ import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.data.podcast.PodcastSettings
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
 import de.kleinabersmart.earloft.core.data.spoken.AuthorImages
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
 import de.kleinabersmart.earloft.core.data.spoken.ResumeRule
 import de.kleinabersmart.earloft.core.data.spoken.BookButtons
 import de.kleinabersmart.earloft.core.data.spoken.SeekSteps
@@ -241,6 +242,7 @@ class SettingsViewModel @Inject constructor(
     audiobookServers: AudiobookshelfServers,
     syncer: LibrarySyncer,
     longScans: LongScans,
+    webDavBookServers: WebDavBookServers,
 ) : ViewModel() {
 
     /** The podcast statistics are synced through Google Drive: resetting them resets them on the other devices too (review6 X29). */
@@ -320,8 +322,9 @@ class SettingsViewModel @Inject constructor(
         state.copy(playerCoverColors = player, hideMiniPlayerOnScroll = hideMini)
     }.combine(combine(spokenSettings.useLocalBooks, spokenSettings.useLocalPodcasts, localBooks.folderShared, ::Triple)) { state, (books, podcasts, folder) ->
         state.copy(useLocalBooks = books, useLocalPodcasts = podcasts, localBooksFolderShared = folder)
-    }.combine(combine(audiobookServers.servers, spokenSettings.ardSoundsBooks, ::Pair)) { state, (list, ard) ->
-        state.copy(audiobookServerCount = list.size, ardSoundsBooks = ard)
+    }.combine(combine(audiobookServers.servers, webDavBookServers.entries, spokenSettings.ardSoundsBooks, ::Triple)) { state, (list, shares, ard) ->
+        // WebDAV shares with audiobooks count as servers, as the music ones do in the music row.
+        state.copy(audiobookServerCount = list.size + shares.size, ardSoundsBooks = ard)
     }.combine(combine(podcastRepository.feeds, podcastRepository.archivedFeeds, ::Pair)) { state, (feeds, archived) ->
         state.copy(podcastFeedCount = feeds.size, archivedPodcasts = archived, problemPodcasts = feeds.filter { it.hasProblem })
     }.combine(combine(librarySettings.syncIntervalDays, librarySettings.mobileStreamQuality, ::Pair)) { state, (days, quality) ->

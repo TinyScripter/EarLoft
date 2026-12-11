@@ -1,0 +1,304 @@
+package de.kleinabersmart.earloft.core.data.spoken
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.work.Configuration
+import androidx.work.testing.SynchronousExecutor
+import androidx.work.testing.WorkManagerTestInitHelper
+import de.kleinabersmart.earloft.core.data.repository.ConnectionResult
+import de.kleinabersmart.earloft.core.data.sync.LongScanScheduler
+import de.kleinabersmart.earloft.core.data.sync.LongScans
+import de.kleinabersmart.earloft.core.database.EarLoftDatabase
+import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
+import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
+import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
+import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
+import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
+import okhttp3.Headers.Companion.headersOf
+import okhttp3.OkHttpClient
+import okio.Buffer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.shadows.ShadowSystemClock
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+
+/** The audiobooks of a WebDAV share in the library (`datasource_webdav_plex.md` 5.3), against a share on a mock server. */
+@RunWith(RobolectricTestRunner::class)
+class WebDavBooksTest {
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val mockServer = MockWebServer()
+    private val requests = CopyOnWriteArrayList<String>()
+
+    /** Path below `/share/` → content; folders follow from the paths. */
+    private val files = ConcurrentHashMap<String, ByteArray>()
+
+    /** Files that answer with this status instead of their content. */
+    private val failing = ConcurrentHashMap<String, Int>()
+    private val sample: ByteArray = javaClass.getResourceAsStream("/webdav/book.mp3")!!.readBytes()
+
+    private lateinit var db: EarLoftDatabase
+    private lateinit var servers: WebDavBookServers
+    private lateinit var books: WebDavBooks
+    private val scheduler = RecordingScheduler()
+
+    /** Lets Media3 see load errors under Robolectric (see `RemoteTagReaderTest`). */
+    private val ticker = Thread {
+        try {
+            while (true) {
+                ShadowSystemClock.advanceBy(Duration.ofMillis(TICK_MS))
+                Thread.sleep(TICK_MS / 10)
+            }
+        } catch (_: InterruptedException) {
+            // Test over.
+        }
+    }.apply { isDaemon = true }
+
+    @Before
+    fun setUp() {
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, Configuration.Builder().setExecutor(SynchronousExecutor()).build())
+        mockServer.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.url.pathSegments.drop(1).filter { it.isNotEmpty() }.joinToString("/")
+                requests += "${request.method} $path"
+                return when (request.method) {
+                    "PROPFIND" -> listing(path)
+                    "GET" -> failing[path]?.let { MockResponse.Builder().code(it).build() }
+                        ?: files[path]?.let { ranged(it, request.headers["Range"]) }
+                        ?: MockResponse.Builder().code(404).build()
+                    else -> MockResponse.Builder().code(405).build()
+                }
+            }
+        }
+        mockServer.start()
+        ticker.start()
+        db = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
+        val dao = db.bookDao()
+        val client = OkHttpClient()
+        servers = testWebDavBookServers(context, dao, client = client, longScans = LongScans(context))
+        val api = AbsApi(client)
+        val covers = BookCovers(
+            context, dao, db.podcastDao(), testAudiobookshelfServers(dao, MemorySecrets(), api), api, PodcastFeedApi(client),
+            LocalBookScanner(context), servers, RemoteTagReader(context, client),
+        )
+        books = testWebDavBooks(context, dao, covers, servers, client, scheduler)
+    }
+
+    @After
+    fun tearDown() {
+        ticker.interrupt()
+        mockServer.close()
+        db.close()
+    }
+
+    @Test
+    fun `the first sync stores the books with their file addresses and reports none as new`() = io {
+        put("books/Anna/Erstes/01.mp3", "books/Anna/Erstes/02.mp3", "books/Zweites.mp3")
+        val id = addShare("books")
+
+        val sync = books.syncSafely(id)
+
+        assertTrue(sync.complete)
+        assertTrue(sync.result.ok)
+        assertTrue(sync.result.newBooks.isEmpty())
+        val stored = db.bookDao().booksOf(id).associateBy { it.remoteId }
+        assertEquals(setOf("Anna/Erstes/", "Zweites.mp3"), stored.keys)
+        val tracks = db.bookDao().tracks(stored.getValue("Anna/Erstes/").bookId)
+        assertEquals(
+            listOf(url("books/Anna/Erstes/01.mp3"), url("books/Anna/Erstes/02.mp3")),
+            tracks.sortedBy { it.trackIndex }.map { it.remoteFileId },
+        )
+        assertTrue(db.bookDao().webDavServer(id)!!.lastFullSyncAt > 0)
+    }
+
+    @Test
+    fun `an unchanged share reads no file again and a new book is reported`() = io {
+        put("books/Anna/Erstes/01.mp3", "books/Zweites.mp3")
+        val id = addShare("books")
+        books.syncSafely(id)
+        requests.clear()
+
+        val again = books.syncSafely(id)
+        assertTrue(again.result.newBooks.isEmpty())
+        assertTrue(requests.toString(), requests.none { it.startsWith("GET") })
+
+        put("books/Drittes.mp3")
+        val added = books.syncSafely(id)
+        assertEquals(1, added.result.newBooks.size)
+        assertTrue(requests.filter { it.startsWith("GET") }.all { it == "GET books/Drittes.mp3" })
+    }
+
+    @Test
+    fun `a removed file takes its book along, the others keep their progress`() = io {
+        put("books/Eins.mp3", "books/Zwei.mp3", "books/Drei.mp3")
+        val id = addShare("books")
+        books.syncSafely(id)
+        val eins = db.bookDao().bookByRemote(id, "Eins.mp3")!!
+        db.bookDao().upsertProgress(BookProgressEntity(eins.bookId, positionMs = 1234, durationMs = 5000, updatedAt = 1))
+
+        files.remove("books/Drei.mp3")
+        books.syncSafely(id)
+
+        assertNull(db.bookDao().bookByRemote(id, "Drei.mp3"))
+        assertEquals(eins.bookId, db.bookDao().bookByRemote(id, "Eins.mp3")!!.bookId)
+        assertEquals(1234L, db.bookDao().progressOf(listOf(eins.bookId)).single().positionMs)
+    }
+
+    @Test
+    fun `an unreachable file postpones every removal`() = io {
+        put("books/Eins.mp3", "books/Zwei.mp3", "books/Drei.mp3")
+        val id = addShare("books")
+        books.syncSafely(id)
+        val syncedAt = db.bookDao().webDavServer(id)!!.lastFullSyncAt
+
+        files.remove("books/Drei.mp3")
+        put("books/Vier.mp3")
+        failing["books/Vier.mp3"] = 503
+        val sync = books.syncSafely(id)
+
+        assertFalse(sync.complete)
+        assertNotNull(db.bookDao().bookByRemote(id, "Drei.mp3"))
+        assertEquals(syncedAt, db.bookDao().webDavServer(id)!!.lastFullSyncAt)
+    }
+
+    @Test
+    fun `another folder with the same layout keeps the books and moves their addresses`() = io {
+        put("alt/Anna/Erstes/01.mp3", "neu/Anna/Erstes/01.mp3")
+        val id = addShare("alt")
+        books.syncSafely(id)
+        val before = db.bookDao().bookByRemote(id, "Anna/Erstes/")!!
+
+        val changed = servers.update(id, "Hörbücher", mockServer.url("/share/neu/").toString(), USER, newPassword = null)
+        assertTrue(changed.toString(), changed is ConnectionResult.Success)
+        assertEquals(url("neu/Anna/Erstes/01.mp3"), db.bookDao().tracks(before.bookId).single().remoteFileId)
+        books.syncSafely(id)
+
+        assertEquals(before.bookId, db.bookDao().bookByRemote(id, "Anna/Erstes/")!!.bookId)
+        assertEquals(url("neu/Anna/Erstes/01.mp3"), db.bookDao().tracks(before.bookId).single().remoteFileId)
+    }
+
+    @Test
+    fun `a large first scan goes to the scan worker without reading files`() = io {
+        repeat(201) { put("books/Buch $it.mp3") }
+        val id = addShare("books")
+        requests.clear()
+
+        val sync = books.syncSafely(id)
+
+        assertTrue(sync.result.ok)
+        assertFalse(sync.complete)
+        assertEquals(listOf(id), scheduler.scheduled)
+        assertTrue(requests.none { it.startsWith("GET") })
+        assertTrue(db.bookDao().booksOf(id).isEmpty())
+
+        scheduler.pending += id
+        requests.clear()
+        books.syncSafely(id)
+        assertTrue("skipped while the worker has it", requests.isEmpty())
+    }
+
+    @Test
+    fun `a disabled share is not synced and its books are hidden`() = io {
+        put("books/Eins.mp3")
+        val id = addShare("books")
+        books.syncSafely(id)
+        servers.setEnabled(id, false)
+        requests.clear()
+
+        assertFalse(books.syncSafely(id).result.ok)
+        assertTrue(requests.isEmpty())
+        assertTrue(books.syncAll().result().isEmpty())
+    }
+
+    private fun BookSyncResult.result() = newBooks
+
+    private suspend fun addShare(folder: String): String {
+        val result = servers.add("Hörbücher", mockServer.url("/share/$folder/").toString(), USER, "secret")
+        return (result as ConnectionResult.Success).sourceId!!
+    }
+
+    private fun io(block: suspend () -> Unit) = runBlocking { withContext(Dispatchers.IO) { block() } }
+
+    private fun put(vararg paths: String) = paths.forEach { files[it] = sample }
+
+    private fun url(path: String): String = mockServer.url("/share/").newBuilder().apply { path.split('/').forEach { addPathSegment(it) } }
+        .build().toString()
+
+    private fun listing(folder: String): MockResponse {
+        val prefix = if (folder.isEmpty()) "" else "$folder/"
+        if (files.keys.none { it.startsWith(prefix) }) return MockResponse.Builder().code(404).build()
+        val children = files.keys.filter { it.startsWith(prefix) }.map { it.removePrefix(prefix).substringBefore('/') }.toSortedSet()
+        val xml = buildString {
+            append("""<?xml version="1.0" encoding="UTF-8"?><D:multistatus xmlns:D="DAV:">""")
+            append(response(folder, isFolder = true, size = null))
+            children.forEach { name ->
+                val path = prefix + name
+                val content = files[path]
+                append(response(path, isFolder = content == null, size = content?.size?.toLong()))
+            }
+            append("</D:multistatus>")
+        }
+        return MockResponse.Builder().code(207).headers(headersOf("Content-Type", "text/xml; charset=UTF-8")).body(xml).build()
+    }
+
+    private fun response(path: String, isFolder: Boolean, size: Long?): String {
+        val url = mockServer.url("/share/").newBuilder().apply { if (path.isNotEmpty()) path.split('/').forEach { addPathSegment(it) } }
+            .apply { if (isFolder && path.isNotEmpty()) addPathSegment("") }.build()
+        val type = if (isFolder) "<D:resourcetype><D:collection/></D:resourcetype>" else "<D:resourcetype/>"
+        val length = size?.let { "<D:getcontentlength>$it</D:getcontentlength>" }.orEmpty()
+        return "<D:response><D:href>${url.encodedPath}</D:href><D:propstat><D:prop>$type$length" +
+            "<D:getlastmodified>$MODIFIED</D:getlastmodified></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response>"
+    }
+
+    private class RecordingScheduler : LongScanScheduler {
+        val scheduled = CopyOnWriteArrayList<String>()
+        val pending: MutableSet<String> = ConcurrentHashMap.newKeySet()
+        override fun schedule(sourceId: String) {
+            scheduled += sourceId
+        }
+
+        override suspend fun isPending(sourceId: String): Boolean = sourceId in pending
+    }
+
+    private companion object {
+        const val TICK_MS = 50L
+        const val USER = "claude"
+        val MODIFIED: String = DateTimeFormatter.RFC_1123_DATE_TIME.format(Instant.ofEpochSecond(1_765_000_000).atOffset(ZoneOffset.UTC))
+        val RANGE = Regex("""bytes=(\d*)-(\d*)""")
+
+        fun ranged(bytes: ByteArray, range: String?): MockResponse {
+            val match = range?.let(RANGE::matchEntire)
+                ?: return MockResponse.Builder().code(200).headers(headersOf("Accept-Ranges", "bytes")).body(Buffer().write(bytes)).build()
+            val (from, to) = match.destructured
+            val start = if (from.isEmpty()) bytes.size - to.toInt() else from.toInt()
+            val end = if (from.isEmpty() || to.isEmpty()) bytes.size - 1 else minOf(to.toInt(), bytes.size - 1)
+            if (start >= bytes.size) return MockResponse.Builder().code(416).build()
+            return MockResponse.Builder()
+                .code(206)
+                .headers(headersOf("Content-Range", "bytes $start-$end/${bytes.size}", "Accept-Ranges", "bytes"))
+                .body(Buffer().write(bytes.copyOfRange(start, end + 1)))
+                .build()
+        }
+    }
+}
