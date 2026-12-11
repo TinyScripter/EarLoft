@@ -7,8 +7,10 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.data.backup.UserDataBackup
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
+import de.kleinabersmart.earloft.core.data.spoken.MirroredBookShare
 import de.kleinabersmart.earloft.core.data.spoken.SeekSteps
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
 import de.kleinabersmart.earloft.core.data.wear.MirroredServer
 import de.kleinabersmart.earloft.core.data.wear.WatchSpoken
 import de.kleinabersmart.earloft.core.data.wear.WearSelectionRepository
@@ -35,6 +37,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.Flow
@@ -67,6 +70,8 @@ class WearPublisher internal constructor(
     private val holdsWatch: Flow<Boolean>,
     /** [UserDataBackup.databaseId]. */
     private val databaseId: suspend () -> String?,
+    /** [WebDavBookServers.mirrored]. */
+    private val bookShares: Flow<List<MirroredBookShare>> = flowOf(emptyList()),
 ) {
     @Inject constructor(
         @ApplicationContext context: Context,
@@ -80,11 +85,13 @@ class WearPublisher internal constructor(
         audiobookshelf: AudiobookshelfServers,
         spokenSettings: SpokenSettings,
         userDataBackup: UserDataBackup,
+        webDavBookServers: WebDavBookServers,
     ) : this(
         context, dataClient, selections, packets, servers, watchSettings, replayGainSettings, watchSpoken, audiobookshelf, spokenSettings,
         awaitRestore = userDataBackup::awaitRestore,
         holdsWatch = userDataBackup.holdsWatch,
         databaseId = userDataBackup::databaseId,
+        bookShares = webDavBookServers.mirrored,
     )
 
     /** Last written manifest; `null` = still check with the Data Layer. */
@@ -148,13 +155,14 @@ class WearPublisher internal constructor(
         scope.launch {
             // The time the database was created: a new one makes the watch hold back removals (review5 P1).
             val databaseId = databaseId()
-            combine(servers.servers(), audiobookshelf.mirrored) { music, spoken ->
+            combine(servers.servers(), audiobookshelf.mirrored, bookShares) { music, spoken, shares ->
                 val (subsonic, other) = music.partition { it.type == SourceType.SUBSONIC }
                 WearServersDto(
                     servers = subsonic.map { it.toDto() },
                     otherServers = other.map { it.toDto() },
                     spokenServers = spoken.map { WearSpokenServerDto(it.serverId, it.name, it.baseUrl, it.credentialsStamp) },
                     databaseId = databaseId,
+                    bookShares = shares.map { WearServerDto(it.serverId, SourceType.WEBDAV.name, it.name, it.baseUrl, it.username, credentialsStamp = it.credentialsStamp) },
                 )
             }
                 .distinctUntilChanged()

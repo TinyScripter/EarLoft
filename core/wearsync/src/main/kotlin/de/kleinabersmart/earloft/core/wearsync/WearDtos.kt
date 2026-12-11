@@ -115,6 +115,8 @@ data class WearPhoneWantedDto(val since: Long)
  * [servers]: the Subsonic servers. [otherServers]: all other music servers (Jellyfin, Emby, concept 14) – a separate list because
  * older watches mirror every entry in [servers] as Subsonic; they don't know this list.
  * [spokenServers]: the enabled Audiobookshelf servers (books on the watch, Wear concept 16.2).
+ * [bookShares]: the enabled WebDAV shares with audiobooks (type `WEBDAV`; `datasource_webdav_plex.md` 5.3, decision E5): the watch
+ * downloads their books itself. Older watches don't know the list and fetch those books via the phone.
  * [databaseId]: changes when the phone's database is created anew (new installation, data cleared, recreated after damage);
  * the watch then holds back removals until the user confirms them (review5 P1). `null` from older phones.
  */
@@ -124,6 +126,7 @@ data class WearServersDto(
     val otherServers: List<WearServerDto> = emptyList(),
     val spokenServers: List<WearSpokenServerDto> = emptyList(),
     val databaseId: String? = null,
+    val bookShares: List<WearServerDto> = emptyList(),
 )
 
 /** An Audiobookshelf server; [serverId] is the same on both devices. */

@@ -6,6 +6,8 @@ import androidx.room.withTransaction
 import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
 import de.kleinabersmart.earloft.core.data.spoken.MirroredAbsServer
+import de.kleinabersmart.earloft.core.data.spoken.MirroredBookShare
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
 import de.kleinabersmart.earloft.core.data.sync.LibrarySyncer
 import de.kleinabersmart.earloft.core.data.wear.MirroredServer
 import de.kleinabersmart.earloft.core.data.wear.WearServerMirror
@@ -21,6 +23,7 @@ import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.database.entity.WearSelectionEntity
 import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.SourceType
+import de.kleinabersmart.earloft.core.model.isWebDavBook
 import de.kleinabersmart.earloft.core.wearsync.WearCodec
 import de.kleinabersmart.earloft.core.wearsync.WearManifest
 import de.kleinabersmart.earloft.core.wearsync.WearPaths
@@ -50,6 +53,7 @@ class PhoneLibrarySync @Inject internal constructor(
     private val phone: PhoneLink,
     private val serverMirror: WearServerMirror,
     private val audiobookshelf: AudiobookshelfServers,
+    private val webDavBookServers: WebDavBookServers,
     private val manifestApplier: ManifestApplier,
     private val podcastMirror: PodcastMirror,
     private val episodeReporter: WatchEpisodeReporter,
@@ -124,7 +128,8 @@ class PhoneLibrarySync @Inject internal constructor(
         if (servers != null && serversDto != null) {
             val dto = serversDto
             val renewed = serverMirror.apply((dto.servers + dto.otherServers).mapNotNull { it.toMirrored() }) +
-                audiobookshelf.mirror(dto.spokenServers.map { MirroredAbsServer(it.serverId, it.name, it.baseUrl, it.credentialsStamp) })
+                audiobookshelf.mirror(dto.spokenServers.map { MirroredAbsServer(it.serverId, it.name, it.baseUrl, it.credentialsStamp) }) +
+                webDavBookServers.mirror(dto.bookShares.map { MirroredBookShare(it.sourceId, it.name, it.baseUrl, it.username, it.credentialsStamp) })
             // Fetch credentials changed on the phone right away, not only after the waiting time for missing ones.
             phone.requestCredentials(renewed, phoneNodeId = servers.key)
             requestMissingPasswords(phoneNodeId = servers.key)
@@ -152,8 +157,8 @@ class PhoneLibrarySync @Inject internal constructor(
      */
     private suspend fun drops(servers: WearServersDto?, manifest: WearManifest?, podcasts: WearPodcastManifest?, newPhone: Boolean): Boolean {
         if (servers != null) {
-            val incoming = (servers.servers + servers.otherServers).map { it.sourceId } + servers.spokenServers.map { it.serverId }
-            val known = sourceDao.getServers().map { it.sourceId } + bookDao.servers().map { it.serverId }
+            val incoming = (servers.servers + servers.otherServers + servers.bookShares).map { it.sourceId } + servers.spokenServers.map { it.serverId }
+            val known = sourceDao.getServers().map { it.sourceId } + bookDao.servers().map { it.serverId } + bookDao.webDavServers().map { it.serverId }
             // A server replaced by another one (A → B) is no drop (review5 8.16 W5): what it takes along shows in the selections,
             // songs and episodes below. From a new phone database every removed server counts.
             val kept = if (newPhone) known.count { it in incoming } else minOf(known.size, incoming.size)
@@ -184,11 +189,14 @@ class PhoneLibrarySync @Inject internal constructor(
             // Disc books ("Book/CD 1/", "Book/CD 2/") that the phone merged into "Book/" are replaced, not removed (review6 X49).
             // Like the phone (`adoptDiscBooks`), only a disc whose first file is one of the merged book: the watch knows the files of
             // books from the phone's storage by their lengths only (review6 XN15).
-            val mergedBooks = podcasts.books.filter { it.serverId == LOCAL_BOOK_SERVER_ID && it.remoteId.endsWith("/") }
-                .associate { book -> book.remoteId to book.tracks.mapTo(HashSet()) { it.durationMs } }
+            // The same for a WebDAV share's books, read with the same rules (`datasource_webdav_plex.md` 5.3).
+            val mergedBooks = podcasts.books.filter { (it.serverId == LOCAL_BOOK_SERVER_ID || isWebDavBook(it.serverId)) && it.remoteId.endsWith("/") }
+                .associate { book -> (book.serverId to book.remoteId) to book.tracks.mapTo(HashSet()) { it.durationMs } }
             suspend fun replaced(ref: BookRef): Boolean {
-                if (ref.serverId != LOCAL_BOOK_SERVER_ID) return false
-                val lengths = mergedBooks.entries.firstOrNull { (key, _) -> ref.remoteId.length > key.length && ref.remoteId.startsWith(key) }
+                if (ref.serverId != LOCAL_BOOK_SERVER_ID && !isWebDavBook(ref.serverId)) return false
+                val lengths = mergedBooks.entries.firstOrNull { (key, _) ->
+                    key.first == ref.serverId && ref.remoteId.length > key.second.length && ref.remoteId.startsWith(key.second)
+                }
                     ?.value ?: return false
                 val first = bookDao.tracks(ref.bookId).firstOrNull()?.durationMs ?: return false
                 return first <= 0 || first in lengths
@@ -233,7 +241,10 @@ class PhoneLibrarySync @Inject internal constructor(
      * of the watch would wake the phone again; hence at most every [CredentialsRequester.MISSING_RETRY_MS] per source.
      */
     private suspend fun requestMissingPasswords(phoneNodeId: String) {
-        phone.requestMissingCredentials(serverMirror.serversWithoutPassword() + audiobookshelf.withoutKey(), phoneNodeId)
+        phone.requestMissingCredentials(
+            serverMirror.serversWithoutPassword() + audiobookshelf.withoutKey() + webDavBookServers.withoutPassword(),
+            phoneNodeId,
+        )
     }
 
     private inline fun <reified T> decodeOrNull(bytes: ByteArray, what: String): T? = readOrNull(what) { WearCodec.decode<T>(bytes) }

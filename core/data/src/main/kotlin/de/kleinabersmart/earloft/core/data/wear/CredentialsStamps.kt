@@ -32,8 +32,11 @@ class CredentialsStamps @Inject constructor(private val secretStore: SecretStore
      * Watch: discards the credentials of the servers whose stamp has changed, and remembers the new ones. Without a remembered
      * stamp (first adoption) they stay. @return the servers with discarded credentials.
      */
-    suspend fun renewChanged(servers: List<MirroredServer>): Set<String> {
-        val renewed = changed(servers.associate { it.sourceId to it.credentialsStamp }, ::stampKey)
+    suspend fun renewChanged(servers: List<MirroredServer>): Set<String> = renewChanged(servers.associate { it.sourceId to it.credentialsStamp })
+
+    /** Watch: like [renewChanged] for [stamps] per server (WebDAV shares with audiobooks keep their password like a music server). */
+    suspend fun renewChanged(stamps: Map<String, String?>): Set<String> {
+        val renewed = changed(stamps, ::stampKey)
         renewed.forEach { sourceId ->
             secretStore.remove(DataSourceRegistry.passwordKey(sourceId))
             secretStore.remove(DataSourceRegistry.deviceIdKey(sourceId))

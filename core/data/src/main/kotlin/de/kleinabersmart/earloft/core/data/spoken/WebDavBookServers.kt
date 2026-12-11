@@ -9,6 +9,7 @@ import de.kleinabersmart.earloft.core.data.security.SecretStore
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.sync.LongScans
 import de.kleinabersmart.earloft.core.data.sync.SweepGuard
+import de.kleinabersmart.earloft.core.data.wear.CredentialsStamps
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.entity.WebDavBookServerEntity
 import de.kleinabersmart.earloft.core.model.WEBDAV_BOOK_PREFIX
@@ -16,7 +17,9 @@ import de.kleinabersmart.earloft.core.model.isWebDavBook
 import de.kleinabersmart.earloft.core.network.webdav.WebDavClient
 import de.kleinabersmart.earloft.core.network.webdav.WebDavServer
 import de.kleinabersmart.earloft.core.network.webdav.WebDavServerRegistry
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -38,6 +41,18 @@ data class WebDavBookShare(
     val lastFullSyncAt: Long,
 )
 
+/**
+ * A share as the phone hands it to the watch, without password (decision E5). [credentialsStamp] changes with the password
+ * ([CredentialsStamps]); `null` if the phone has none.
+ */
+data class MirroredBookShare(
+    val serverId: String,
+    val name: String,
+    val baseUrl: String,
+    val username: String,
+    val credentialsStamp: String? = null,
+)
+
 private fun WebDavBookServerEntity.toShare() = WebDavBookShare(serverId, name, baseUrl, username, enabled, lastFullSyncAt)
 
 /**
@@ -54,6 +69,7 @@ class WebDavBookServers @Inject constructor(
     private val registry: WebDavServerRegistry,
     private val longScans: LongScans,
     private val sweepGuard: SweepGuard,
+    private val stamps: CredentialsStamps,
 ) {
     private val mutex = Mutex()
 
@@ -61,6 +77,11 @@ class WebDavBookServers @Inject constructor(
     private var loaded: Map<String, WebDavServer>? = null
 
     val entries: Flow<List<WebDavBookShare>> = dao.observeWebDavServers().map { list -> list.map { it.toShare() } }
+
+    /** Phone: the enabled shares for the watch; disabled ones are missing there, as their books are hidden here. */
+    val mirrored: Flow<List<MirroredBookShare>> = dao.observeWebDavServers().map { list ->
+        list.filter { it.enabled }.map { MirroredBookShare(it.serverId, it.name, it.baseUrl, it.username, stamps.stamp(it.serverId)) }
+    }.flowOn(Dispatchers.IO) // Keystore, not on the collector's main thread (StrictMode).
 
     /** The enabled shares that have their password. */
     suspend fun all(): List<WebDavServer> {
@@ -146,10 +167,41 @@ class WebDavBookServers @Inject constructor(
         if (!enabled) longScans.cancel(serverId)
     }
 
-    /** After the password arrived from the phone (watch) or a restore: the share is usable again. */
-    suspend fun storePassword(serverId: String, password: String) {
+    /** Watch: the password arrived from the phone; the share is usable again. @return `false` if the share isn't mirrored (yet). */
+    suspend fun storePassword(serverId: String, password: String): Boolean {
+        if (!isWebDavBook(serverId) || dao.webDavServer(serverId) == null) return false
         secretStore.put(passwordKey(serverId), password)
         reload()
+        return true
+    }
+
+    /**
+     * Watch: adopts the phone's shares (decision E5). One missing there disappears with its books and password; the others keep their
+     * books (same `serverId`). The password stays with an address on the same host and the same user, otherwise it is dropped (it
+     * belongs to the old one) and requested again.
+     * @return the shares whose password was dropped: the watch requests it from the phone right away.
+     */
+    suspend fun mirror(shares: List<MirroredBookShare>): Set<String> {
+        val existing = dao.webDavServers().associateBy { it.serverId }
+        val renewed = stamps.renewChanged(shares.associate { it.serverId to it.credentialsStamp }).filterTo(HashSet()) { it in existing }
+        shares.forEach { share ->
+            val old = existing[share.serverId]
+            val entity = (old ?: WebDavBookServerEntity(share.serverId, share.name, share.baseUrl, share.username))
+                .copy(name = share.name, baseUrl = share.baseUrl, username = share.username, enabled = true)
+            if (entity != old) dao.upsertWebDavServer(entity)
+            val moved = old != null && old.baseUrl != share.baseUrl && share.baseUrl.toHttpUrlOrNull()?.keepsCredentialsOf(old.baseUrl) != true
+            if (old != null && (moved || old.username != share.username)) {
+                secretStore.remove(passwordKey(share.serverId))
+                renewed += share.serverId
+            }
+        }
+        (existing.keys - shares.mapTo(HashSet()) { it.serverId }).forEach { serverId ->
+            dao.deleteWebDavServer(serverId)
+            secretStore.remove(passwordKey(serverId))
+            stamps.forget(serverId)
+        }
+        reload()
+        return renewed
     }
 
     /** Call after shares entered the database without this class (restore, watch mirror). */

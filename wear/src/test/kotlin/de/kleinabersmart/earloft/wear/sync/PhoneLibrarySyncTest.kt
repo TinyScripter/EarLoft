@@ -12,9 +12,11 @@ import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.spoken.AbsTokenRenewal
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
 import de.kleinabersmart.earloft.core.data.spoken.BookProgressSync
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
 import de.kleinabersmart.earloft.core.data.sync.CollectionSourceResolver
 import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
 import de.kleinabersmart.earloft.core.data.sync.LibrarySyncer
+import de.kleinabersmart.earloft.core.data.sync.LongScans
 import de.kleinabersmart.earloft.core.data.sync.MergeResolver
 import de.kleinabersmart.earloft.core.data.sync.PlaylistSyncer
 import de.kleinabersmart.earloft.core.data.sync.SweepGuard
@@ -97,6 +99,7 @@ class PhoneLibrarySyncTest {
     private lateinit var db: EarLoftDatabase
     private lateinit var state: WatchState
     private lateinit var sync: PhoneLibrarySync
+    private lateinit var shares: WebDavBookServers
     private val phoneData = FakePhoneData()
     private val phone = FakePhoneLink()
     private val scheduler = RecordingScheduler()
@@ -127,6 +130,7 @@ class PhoneLibrarySyncTest {
         val absRegistry = AbsServerRegistry()
         val authApi = AbsAuthApi(client)
         val audiobookshelf = AudiobookshelfServers(db.bookDao(), secrets, absApi, authApi, AbsTokenRenewal(secrets, absRegistry, authApi), absRegistry, stamps)
+        shares = WebDavBookServers(db.bookDao(), secrets, WebDavClient(client), WebDavServerRegistry(), LongScans(context), SweepGuard(context), stamps)
         val librarySyncer = LibrarySyncer(
             database = db,
             sourceDao = db.sourceDao(),
@@ -159,6 +163,7 @@ class PhoneLibrarySyncTest {
             context, phoneData, phone,
             WearServerMirror(db, db.sourceDao(), db.libraryDao(), secrets, registry, stamps, emptySet()),
             audiobookshelf,
+            shares,
             ManifestApplier(db, db.sourceDao(), db.wearDao(), db.playlistDao(), librarySyncer),
             PodcastMirror(db, db.podcastDao(), db.bookDao(), reported, EpisodeStorage(context), BookStorage(context)),
             WatchEpisodeReporter(phoneData, db.bookDao(), db.podcastDao(), db.statsDao(), reported, BookProgressSync(context, db.bookDao(), audiobookshelf, absApi, PlaybackPolicy())),
@@ -324,6 +329,54 @@ class PhoneLibrarySyncTest {
         val reported = phoneData.reports.flatMap { it.progress }.single()
         assertEquals("b1", reported.guid)
         assertEquals(900_000L, reported.progress.positionMs)
+    }
+
+    @Test
+    fun `WebDAV book shares are mirrored without password, which is requested, stored, renewed and dropped with the share`() = runTest {
+        val share = WearServerDto(
+            sourceId = "dav:1", type = "WEBDAV", name = "NAS", baseUrl = "https://nas.example.org/books/", username = "me",
+            credentialsStamp = "s1",
+        )
+        val audiobook = WearBookDto(
+            "dav:1", "Anna/Book/", "Book", durationMs = 60_000,
+            tracks = listOf(WearBookTrackDto(0, "https://nas.example.org/books/Anna/Book/01.mp3", durationMs = 60_000)),
+        )
+        publish(servers = WearServersDto(servers = listOf(navidrome), bookShares = listOf(share)), podcasts = podcasts("e1").copy(books = listOf(audiobook)))
+        sync.sync()
+
+        val stored = db.bookDao().webDavServer("dav:1")!!
+        assertEquals("https://nas.example.org/books/", stored.baseUrl)
+        assertEquals("me", stored.username)
+        assertTrue("dav:1" in phone.missingRequested.last())
+        assertNull(shares.server("dav:1"))
+        assertEquals("https://nas.example.org/books/Anna/Book/01.mp3", db.bookDao().tracks(db.bookDao().booksOf("dav:1").single().bookId).single().remoteFileId)
+
+        assertTrue(shares.storePassword("dav:1", "secret"))
+        assertEquals("secret", shares.server("dav:1")!!.password)
+        assertFalse(shares.storePassword("dav:2", "other"))
+
+        // A new password on the phone: the watch drops its own and asks for the new one at once.
+        publish(servers = WearServersDto(servers = listOf(navidrome), bookShares = listOf(share.copy(credentialsStamp = "s2"))), podcasts = podcasts("e1").copy(books = listOf(audiobook)))
+        sync.sync()
+        assertTrue("dav:1" in phone.requested.last())
+        assertNull(shares.server("dav:1"))
+
+        // Another host: the password belongs to the old one.
+        shares.storePassword("dav:1", "secret")
+        publish(
+            servers = WearServersDto(servers = listOf(navidrome), bookShares = listOf(share.copy(baseUrl = "https://other.example.org/books/", credentialsStamp = "s2"))),
+            podcasts = podcasts("e1").copy(books = listOf(audiobook)),
+        )
+        sync.sync()
+        assertNull(shares.password("dav:1"))
+        assertTrue("dav:1" in phone.requested.last())
+        assertNull(shares.server("dav:1"))
+
+        // Removed on the phone: gone with its books.
+        publish(servers = WearServersDto(servers = listOf(navidrome)), podcasts = podcasts("e1"))
+        sync.sync()
+        assertNull(db.bookDao().webDavServer("dav:1"))
+        assertTrue(db.bookDao().booksOf("dav:1").isEmpty())
     }
 
     @Test

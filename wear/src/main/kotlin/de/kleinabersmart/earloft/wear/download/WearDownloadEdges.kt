@@ -12,6 +12,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import de.kleinabersmart.earloft.core.data.share.ShareLinks
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.dao.DownloadDao
 import de.kleinabersmart.earloft.core.database.dao.SourceDao
@@ -74,7 +75,7 @@ internal interface WearDownloadEdges {
 
     suspend fun downloadBookTrack(track: BookTrackEntity, network: Network, onProgress: TransferProgress): DownloadOutcome
 
-    /** Whether the watch has the key for Audiobookshelf server [serverId]. */
+    /** Whether the watch has the key of Audiobookshelf server [serverId], or the password of WebDAV share [serverId]. */
     suspend fun hasBookServer(serverId: String): Boolean
 
     /** Audiobookshelf servers whose access token expires within [withinSeconds]. */
@@ -123,6 +124,7 @@ internal class WearDownloadEdgesImpl @Inject constructor(
     private val episodeDownloader: EpisodeDownloader,
     private val bookDownloader: BookDownloader,
     private val audiobookshelf: AudiobookshelfServers,
+    private val webDavBookServers: WebDavBookServers,
     private val credentials: CredentialsRequester,
     private val phoneReturn: PhoneReturn,
     private val phone: PhoneFileFetcher,
@@ -161,7 +163,8 @@ internal class WearDownloadEdgesImpl @Inject constructor(
     override suspend fun downloadBookTrack(track: BookTrackEntity, network: Network, onProgress: TransferProgress) =
         bookDownloader.download(track, network, onProgress)
 
-    override suspend fun hasBookServer(serverId: String): Boolean = audiobookshelf.server(serverId) != null
+    override suspend fun hasBookServer(serverId: String): Boolean =
+        audiobookshelf.server(serverId) != null || webDavBookServers.server(serverId) != null
 
     override suspend fun expiringBookKeys(withinSeconds: Long): List<String> = audiobookshelf.withExpiringToken(withinSeconds)
 

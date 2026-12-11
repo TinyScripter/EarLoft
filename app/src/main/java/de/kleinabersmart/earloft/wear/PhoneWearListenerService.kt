@@ -11,6 +11,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import de.kleinabersmart.earloft.core.data.backup.UserDataBackup
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
 import de.kleinabersmart.earloft.core.data.wear.PhoneFile
 import de.kleinabersmart.earloft.core.data.wear.PhoneFileLocator
 import de.kleinabersmart.earloft.core.data.wear.WatchSpoken
@@ -54,6 +55,7 @@ class PhoneWearListenerService : WearableListenerService() {
 
     @Inject lateinit var serverMirror: WearServerMirror
     @Inject lateinit var audiobookshelf: AudiobookshelfServers
+    @Inject lateinit var webDavBookServers: WebDavBookServers
     @Inject lateinit var messageClient: MessageClient
     @Inject lateinit var channelClient: ChannelClient
     @Inject lateinit var fileLocator: PhoneFileLocator
@@ -189,11 +191,12 @@ class PhoneWearListenerService : WearableListenerService() {
     }
 
     /**
-     * The password (for Jellyfin user ID and token) or the API key of an Audiobookshelf server (16.2) is sent only
+     * The password (for Jellyfin user ID and token), the API key of an Audiobookshelf server (16.2) or the password of a WebDAV
+     * share with audiobooks (decision E5) is sent only
      * as a message to exactly the requesting watch, never as a DataItem (Wear concept 4).
      */
     private suspend fun sendPassword(nodeId: String, sourceId: String) {
-        val password = serverMirror.password(sourceId) ?: audiobookshelf.apiKey(sourceId)
+        val password = serverMirror.password(sourceId) ?: audiobookshelf.apiKey(sourceId) ?: webDavBookServers.password(sourceId)
         if (password == null) {
             Log.w(TAG, "No password for $sourceId")
             return

@@ -32,6 +32,11 @@ data class PreparedBook(
     val castUrls: List<String> = emptyList(),
     /** The Audiobookshelf server of the addresses; `null` for podcast episodes (public addresses). */
     val absServerId: String? = null,
+    /**
+     * A WebDAV share's book: the receiver can't sign in at the share, so the phone relays its files (a downloaded one it serves
+     * itself) and serves the cover (`datasource_webdav_plex.md` 5.3, decision E4).
+     */
+    val castViaPhone: Boolean = false,
     val castCoverUrl: String? = null,
     /**
      * Only with [BookPlaybackSource.restore]: since when playback has been paused (`book_progress.updatedAt`). The resume rule
@@ -104,8 +109,8 @@ class BookPlaybackSource @Inject constructor(
                 // For episodes the file identifier is the audio address from the feed.
                 ?: if (server == null) track.remoteFileId else api.fileUrl(server, book.remoteId, track.remoteFileId).toString()
         }
-        // The phone serves files from the device itself when casting (concept 7.5).
-        val castUrls = if (book.isLocal) urls else timeline.tracks.map { track ->
+        // The phone serves files from the device itself when casting (concept 7.5), and relays those of a share.
+        val castUrls = if (book.isLocal || book.isWebDav) urls else timeline.tracks.map { track ->
             if (server == null) track.remoteFileId else api.fileUrl(server, book.remoteId, track.remoteFileId).toString()
         }
         // A state that arrived during the network steps above (device sync, a pull of the library) is newer than the one pulled at the
@@ -155,6 +160,7 @@ class BookPlaybackSource @Inject constructor(
             speed = speed,
             castUrls = castUrls,
             absServerId = server?.serverId,
+            castViaPhone = book.isWebDav,
             // Episodes from a feed send their image address like their file's; it is as public as that (review6 9.24-1).
             castCoverUrl = server?.let { api.coverUrl(it, book.remoteId, CAST_COVER_PX).toString() }
                 ?: if (episode) covers.episodeImageUrl(bookId) else repository.coverUrlOf(bookId).takeIf { book.isArdSounds },

@@ -13,6 +13,7 @@ import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.BookmarkEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
+import de.kleinabersmart.earloft.core.database.entity.WebDavBookServerEntity
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.FeedQueueMode
 import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
@@ -460,6 +461,22 @@ class SyncApplierTest {
 
         assertEquals(1, applier.retryPending())
         assertEquals(50_000L, db.bookDao().progress(episode)!!.positionMs)
+    }
+
+    @Test
+    fun `progress of a WebDAV share's book arrives at the share with the same address, whatever its local id`() = runTest {
+        db.bookDao().upsertWebDavServer(WebDavBookServerEntity("dav:here", "NAS", "https://nas.example.org/books/", "me"))
+        val book = book("dav:here", "Anna/Book/", BookKind.BOOK)
+        val key = SyncKeys.item(SyncKeys.davScope("https://nas.example.org/books/"), "Anna/Book/")
+
+        applier.adopt(
+            listOf(
+                SyncRecord(SyncKind.PROGRESS, key, 5_000, false, "other", ProgressPayload.serializer().encode(ProgressPayload(positionMs = 42_000, durationMs = 60_000))),
+            ),
+            applyDeletions = true,
+        )
+
+        assertEquals(42_000L, db.bookDao().progress(book)!!.positionMs)
     }
 
     @Test

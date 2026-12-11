@@ -13,6 +13,7 @@ import de.kleinabersmart.earloft.core.database.entity.BookmarkEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
 import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
+import de.kleinabersmart.earloft.core.database.entity.WebDavBookServerEntity
 import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
@@ -193,6 +194,20 @@ class SyncLedgerTest {
         assertNotNull(record(SyncKind.PROGRESS, SyncKeys.item(SyncKeys.ardScope, "group:42")))
         assertNotNull(record(SyncKind.ARD_BOOK, "group:42"))
         assertEquals(0, dao.records().count { it.key.contains("/storage/book") })
+    }
+
+    @Test
+    fun `progress of a WebDAV share syncs under its address`() = runTest {
+        db.bookDao().upsertWebDavServer(WebDavBookServerEntity("dav:random", "NAS", "https://nas.example.org/books/", "me"))
+        val book = book("dav:random", "Anna/Book/", BookKind.BOOK)
+        db.bookDao().upsertProgress(BookProgressEntity(bookId = book, positionMs = 7_000, durationMs = 60_000, updatedAt = 600))
+
+        ledger.refreshLocked(now = 1_000)
+
+        val progress = record(SyncKind.PROGRESS, SyncKeys.item(SyncKeys.davScope("https://nas.example.org/books"), "Anna/Book/"))!!
+        assertEquals(600, progress.changedAt)
+        assertEquals(7_000L, ProgressPayload.serializer().decodeOrNull(progress.payload)!!.positionMs)
+        assertEquals(0, dao.records().count { it.key.contains("dav:random") })
     }
 
     @Test

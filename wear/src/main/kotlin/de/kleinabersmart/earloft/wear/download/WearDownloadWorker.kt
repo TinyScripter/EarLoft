@@ -320,7 +320,7 @@ class WearDownloadWorker internal constructor(
                     // The key is still on its way (request to the phone running) or missing there; counts as a failed attempt.
                     val failures = state.recordServerFailure(key)
                     state.setServerDenied(listOf(key), false)
-                    Log.w(TAG, "Book ${track.bookId}: Audiobookshelf without key (failed attempt $failures of ${WatchState.SERVER_ATTEMPTS})")
+                    Log.w(TAG, "Book ${track.bookId}: server or share without credentials (failed attempt $failures of ${WatchState.SERVER_ATTEMPTS})")
                     if (failures < WatchState.SERVER_ATTEMPTS) return retryLater()
                     if (!bookViaPhone(track)) return waitForPhone()
                     continue

@@ -122,7 +122,9 @@ class BookPlaybackListenerTest {
         val policy = PlaybackPolicy()
         progressSync = BookProgressSync(context, dao, servers, api, policy)
         val scanner = LocalBookScanner(context)
-        val webDavServers = WebDavBookServers(dao, secrets, WebDavClient(client), WebDavServerRegistry(), LongScans(context), SweepGuard(context))
+        val webDavServers = WebDavBookServers(
+            dao, secrets, WebDavClient(client), WebDavServerRegistry(), LongScans(context), SweepGuard(context), CredentialsStamps(secrets),
+        )
         val covers = BookCovers(context, dao, db.podcastDao(), servers, api, PodcastFeedApi(client), scanner, webDavServers, RemoteTagReader(context, client))
         val bookmarks = Bookmarks(context, dao, servers, api, policy)
         val sessions = AbsSessionReporter(context, db.absSessionDao(), dao, servers, api, policy)

@@ -7,6 +7,7 @@ import com.google.android.gms.wearable.WearableListenerService
 import dagger.hilt.android.AndroidEntryPoint
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
 import de.kleinabersmart.earloft.core.data.wear.WearServerMirror
 import de.kleinabersmart.earloft.core.wearsync.WearCodec
 import de.kleinabersmart.earloft.core.wearsync.WearCredentialsDto
@@ -25,6 +26,7 @@ class WatchListenerService : WearableListenerService() {
 
     @Inject lateinit var serverMirror: WearServerMirror
     @Inject lateinit var audiobookshelf: AudiobookshelfServers
+    @Inject lateinit var webDavBookServers: WebDavBookServers
     @Inject lateinit var phoneReturn: PhoneReturn
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
 
@@ -53,7 +55,8 @@ class WatchListenerService : WearableListenerService() {
         applicationScope.launch {
             // The password or API key (Audiobookshelf, 16.2) is then only stored in the watch's keystore (KeystoreSecretStore).
             if (!serverMirror.storePassword(credentials.sourceId, credentials.password, credentials.deviceId) &&
-                !audiobookshelf.storeKey(credentials.sourceId, credentials.password)
+                !audiobookshelf.storeKey(credentials.sourceId, credentials.password) &&
+                !webDavBookServers.storePassword(credentials.sourceId, credentials.password)
             ) {
                 Log.w(TAG, "Password for unknown server ${credentials.sourceId} discarded")
             }

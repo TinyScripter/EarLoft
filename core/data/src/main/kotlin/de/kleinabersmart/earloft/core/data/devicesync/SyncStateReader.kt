@@ -26,10 +26,13 @@ class LocalSyncState(
     val feedIds: Map<String, String>,
     /** Audiobookshelf servers by scope ([SyncKeys.absScope]) → `serverId`. */
     val absServerIds: Map<String, String>,
+    /** WebDAV shares with audiobooks by scope ([SyncKeys.davScope]) → `serverId`. */
+    val shareIds: Map<String, String> = emptyMap(),
 ) {
     private val scopeByServer: Map<String, String> =
         feedIds.entries.associate { (key, feedId) -> feedId to SyncKeys.feedScope(key) } +
             absServerIds.entries.associate { (scope, serverId) -> serverId to scope } +
+            shareIds.entries.associate { (scope, serverId) -> serverId to scope } +
             (ARD_BOOK_SERVER_ID to SyncKeys.ardScope)
 
     private val serverByScope: Map<String, String> = scopeByServer.entries.associate { (server, scope) -> scope to server }
@@ -69,7 +72,7 @@ class SyncStateReader @Inject constructor(
     private val moves: FeedMoves = FeedMoves.None,
 ) {
     /** Only the names of subscriptions and servers, without the states. */
-    suspend fun names(): LocalSyncState = LocalSyncState(emptyMap(), feedIds(syncedFeeds()), absServerIds())
+    suspend fun names(): LocalSyncState = LocalSyncState(emptyMap(), feedIds(syncedFeeds()), absServerIds(), shareIds())
 
     // Trials are not kept feeds; podcasts from the device's folders exist only here.
     private suspend fun syncedFeeds() = podcastDao.keptFeeds().filterNot { it.feedId.startsWith(LOCAL_PODCAST_PREFIX) }
@@ -78,11 +81,14 @@ class SyncStateReader @Inject constructor(
 
     private suspend fun absServerIds() = bookDao.servers().associate { SyncKeys.absScope(it.baseUrl) to it.serverId }
 
+    private suspend fun shareIds() = bookDao.webDavServers().associate { SyncKeys.davScope(it.baseUrl) to it.serverId }
+
     suspend fun read(): LocalSyncState {
         val feeds = syncedFeeds()
         val feedIds = feedIds(feeds)
         val absServerIds = absServerIds()
-        val names = LocalSyncState(emptyMap(), feedIds, absServerIds)
+        val shareIds = shareIds()
+        val names = LocalSyncState(emptyMap(), feedIds, absServerIds, shareIds)
         val absIds = absServerIds.values.toSet()
         val items = HashMap<SyncId, LocalItem>()
         fun put(kind: SyncKind, key: String, payload: String, changedAt: Long?) {
@@ -148,7 +154,7 @@ class SyncStateReader @Inject constructor(
         // O6). Without one it is older than any state of another device; the ledger still records it just after its last record.
         put(SyncKind.QUEUE, SyncKeys.QUEUE, QueuePayload.serializer().encode(queuePayload), lists.arrangedAt.takeIf { it > 0 } ?: SyncLedger.UNKNOWN_AGE)
 
-        return LocalSyncState(items, feedIds, absServerIds)
+        return LocalSyncState(items, feedIds, absServerIds, shareIds)
     }
 }
 

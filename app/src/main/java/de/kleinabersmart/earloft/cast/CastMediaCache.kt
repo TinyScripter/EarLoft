@@ -103,6 +103,7 @@ class CastMediaCache @Inject constructor(
         val url = source.url.toUri()
         if (url.scheme == "content" || url.scheme == "file") return fromPhone(url, source)
         if (url.scheme != "http" && url.scheme != "https") return null
+        if (source.viaPhone) return relayed(url, source)
         val apiKey = source.absServerId?.let { id -> serverKeys()[id] ?: return null }
         fun withKey(address: String): String =
             if (apiKey == null) address else address.toUri().buildUpon().appendQueryParameter("token", apiKey).build().toString()
@@ -137,6 +138,17 @@ class CastMediaCache @Inject constructor(
         val mimeType = CastFormats.playableMimeType(source.mimeType) ?: return null
         val url = phone.fileUrl(uri, mimeType) ?: return null
         return CastMedia(url, mimeType, source.coverUrl ?: source.bookId?.let(phone::bookCoverUrl), PhoneCastServer.SOURCE_ID)
+    }
+
+    /**
+     * A WebDAV share's book: the phone relays the file with the share's sign-in and serves the cover, as for songs of a share
+     * (Chromecast stage 2). Only formats the receiver knows; excluded with the phone.
+     */
+    private fun relayed(url: Uri, source: SpokenCastSource): CastMedia? {
+        if (PhoneCastServer.SOURCE_ID in excluded) return null
+        val mimeType = CastFormats.playableMimeType(source.mimeType ?: guessMimeType(url.lastPathSegment)) ?: return null
+        val streamUrl = phone.relayUrl(url, mimeType, length = null) ?: return null
+        return CastMedia(streamUrl, mimeType, source.bookId?.let(phone::bookCoverUrl), PhoneCastServer.SOURCE_ID)
     }
 
     /** Feeds often omit the type or get it wrong (`audio/x-m4b`); then the file extension decides. */

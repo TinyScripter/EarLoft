@@ -38,6 +38,8 @@ import de.kleinabersmart.earloft.core.data.share.HomeNetworkNames
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
 import de.kleinabersmart.earloft.core.data.spoken.BookSyncer
 import de.kleinabersmart.earloft.core.data.spoken.SpokenRefresher
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
+import de.kleinabersmart.earloft.core.data.spoken.WebDavBooks
 import de.kleinabersmart.earloft.core.data.sync.LibrarySyncer
 import de.kleinabersmart.earloft.core.data.sync.SyncFailure
 import de.kleinabersmart.earloft.core.model.FeedError
@@ -270,16 +272,22 @@ class HomeNetworkViewModel @Inject constructor(
     private val playbackConnection: PlaybackConnection,
     deviceSyncSettings: DeviceSyncSettings,
     private val deviceSync: DeviceSync,
+    private val bookShares: WebDavBookServers,
+    private val shareBooks: WebDavBooks,
 ) : ViewModel() {
 
-    /** A set up music or Audiobookshelf server, a podcast feed, or the gpodder or Nextcloud server of the device sync is on the home network. */
+    /**
+     * A set up music or Audiobookshelf server, a WebDAV share with audiobooks, a podcast feed, or the gpodder or Nextcloud server of the
+     * device sync is on the home network.
+     */
     val needed: StateFlow<Boolean> = combine(
         servers.servers(),
         spokenServers.servers,
+        bookShares.entries,
         podcasts.feeds,
         deviceSyncSettings.gpodder,
-    ) { music, spoken, feeds, sync ->
-        music.map { it.baseUrl } + spoken.map { it.baseUrl } + feeds.map { it.url } + listOfNotNull(sync?.baseUrl)
+    ) { music, spoken, shares, feeds, sync ->
+        music.map { it.baseUrl } + spoken.map { it.baseUrl } + shares.map { it.baseUrl } + feeds.map { it.url } + listOfNotNull(sync?.baseUrl)
     }
         // The names are looked up here, for every screen: their rows then show the home network hint as well. Only without the
         // permission: with it nothing is blocked, no hint shows, and every change of a feed looked them up for nothing (review6 9.13).
@@ -308,6 +316,8 @@ class HomeNetworkViewModel @Inject constructor(
             failedAtHome(music, musicSyncer.failures.value).forEach(servers::syncNow)
             val spoken = spokenServers.servers.first().filter { it.enabled }.map { it.serverId to it.baseUrl }
             failedAtHome(spoken, bookSyncer.failures.value).forEach(bookRefresher::refreshServer)
+            val shares = bookShares.entries.first().filter { it.enabled }.map { it.serverId to it.baseUrl }
+            failedAtHome(shares, shareBooks.failures.value).forEach(bookRefresher::refreshServer)
             // Paused subscriptions are only synced on their own page, unless they never got their first sync.
             val feeds = podcasts.feeds.first().filter { it.syncsWithOthers }
             val feedFailures = feeds

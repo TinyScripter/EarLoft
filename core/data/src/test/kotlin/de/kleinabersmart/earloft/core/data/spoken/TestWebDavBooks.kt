@@ -5,6 +5,7 @@ import de.kleinabersmart.earloft.core.data.security.SecretStore
 import de.kleinabersmart.earloft.core.data.sync.LongScanScheduler
 import de.kleinabersmart.earloft.core.data.sync.LongScans
 import de.kleinabersmart.earloft.core.data.sync.SweepGuard
+import de.kleinabersmart.earloft.core.data.wear.CredentialsStamps
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
 import de.kleinabersmart.earloft.core.datasource.webdav.WebDavBookScannerFactory
@@ -34,7 +35,7 @@ fun testWebDavBookServers(
     client: OkHttpClient = OkHttpClient(),
     registry: WebDavServerRegistry = WebDavServerRegistry(),
     longScans: LongScans = LongScans(context),
-): WebDavBookServers = WebDavBookServers(dao, secrets, WebDavClient(client), registry, longScans, SweepGuard(context))
+): WebDavBookServers = WebDavBookServers(dao, secrets, WebDavClient(client), registry, longScans, SweepGuard(context), CredentialsStamps(secrets))
 
 /** [WebDavBooks] for tests, reading the shares of [servers] through [client]. */
 fun testWebDavBooks(

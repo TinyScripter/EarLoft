@@ -19,6 +19,7 @@ object SyncKeys {
     private const val FEED = "feed:"
     private const val ARD = "ard"
     private const val ABS = "abs:"
+    private const val DAV = "dav:"
 
     /**
      * The cross-device key of a subscription: the normalized address without credentials and without the scheme (`//host/path?query`),
@@ -37,6 +38,12 @@ object SyncKeys {
     val ardScope: String get() = ARD
 
     fun absScope(baseUrl: String) = ABS + baseUrl.trim().trimEnd('/')
+
+    /**
+     * A WebDAV share with audiobooks, by its folder's address (decision E11): progress and bookmarks of its books stay on the devices,
+     * like those of the books on the device, and sync between them. Two devices reaching the share at different addresses don't match.
+     */
+    fun davScope(baseUrl: String) = DAV + baseUrl.trim().trimEnd('/')
 
     /** The subscription of a scope, `null` if it is not one. */
     fun feedKeyOf(scope: String): String? = scope.takeIf { it.startsWith(FEED) }?.removePrefix(FEED)
