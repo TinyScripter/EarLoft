@@ -128,6 +128,39 @@ class LyricsRepositoryTest {
     }
 
     @Test
+    fun `stale lyrics are asked for again and still shown while no source answers`() = runTest {
+        val id = songId("a")
+        nd.lyrics["a"] = Lyrics.Plain("Old")
+        lyrics.lyrics(id)
+        // The song changed (maybe only its cover) and the server is out of reach.
+        db.mergeDao().markLyricsStale(listOf(id))
+        nd.failure = IOException("offline")
+
+        assertEquals(Lyrics.Plain("Old"), lyrics.lyrics(id))
+        assertEquals(LyricsEntity.STALE, db.lyricsDao().get(id)!!.fetchedAt)
+
+        nd.failure = null
+        nd.lyrics["a"] = synced
+        assertEquals(synced, lyrics.lyrics(id))
+        assertEquals("stored again, no longer stale", synced, lyrics.lyrics(id))
+        assertEquals("the first lookup and the one after the change; the stored one counts again", 2, nd.calls.size)
+    }
+
+    @Test
+    fun `stale lyrics go once the sources answer that there are none`() = runTest {
+        val id = songId("a")
+        nd.lyrics["a"] = Lyrics.Plain("Old")
+        lyrics.lyrics(id)
+        db.mergeDao().markLyricsStale(listOf(id))
+
+        // Removed from the file.
+        nd.lyrics.remove("a")
+
+        assertEquals(Lyrics.None, lyrics.lyrics(id))
+        assertEquals(LyricsKind.NONE, db.lyricsDao().get(id)!!.kind)
+    }
+
+    @Test
     fun `song without server source has no lyrics and asks nobody`() = runTest {
         val id = songId("a")
         db.openHelper.writableDatabase.execSQL("DELETE FROM song_sources")

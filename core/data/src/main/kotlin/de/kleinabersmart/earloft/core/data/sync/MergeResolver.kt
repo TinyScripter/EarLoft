@@ -90,8 +90,9 @@ class MergeResolver @Inject constructor(
         // (e.g. album cover) don't count – what's displayed is whatever is in the database anyway.
         if (existing.sizeBytes != track.sizeBytes || existing.mimeType != track.mimeType) mergeDao.requeueDownload(uid)
         // The changed file may bring lyrics (or lose them): stored ones, also a stored "none", would hide that for a week or for
-        // good. Only changed songs are affected; they are looked up again once when shown.
-        mergeDao.forgetLyrics(listOf(existing.songId, songId).distinct())
+        // good. The change value also moves with a new cover or album data, so they are only marked stale: looked up again once
+        // when shown, and still shown offline.
+        mergeDao.markLyricsStale(listOf(existing.songId, songId).distinct())
         mergeDao.setAlbumCoverIfMissing(albumId, uid)
         if (syncsFavorites) {
             // Switched to a different song (split or retagged): for that song the source is new, its star comes along

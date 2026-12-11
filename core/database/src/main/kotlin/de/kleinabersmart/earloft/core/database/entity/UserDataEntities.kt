@@ -126,8 +126,17 @@ data class LyricsEntity(
     val content: String,
     /** Where the lyrics come from, e.g. "embedded" or a sourceId. */
     val origin: String,
+    /** When they were looked up; [STALE] once their song changed since. */
     val fetchedAt: Long,
-)
+) {
+    companion object {
+        /**
+         * [fetchedAt] of lyrics whose song changed since (retagged file, new cover): looked up again the next time they are shown,
+         * and still shown as long as no source answers.
+         */
+        const val STALE = 0L
+    }
+}
 
 /** Persisted queue; index/position/shuffle/repeat live in the DataStore. */
 @Entity(

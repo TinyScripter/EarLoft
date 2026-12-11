@@ -10,6 +10,7 @@ import de.kleinabersmart.earloft.core.database.entity.AlbumEntity
 import de.kleinabersmart.earloft.core.database.entity.AlbumSourceEntity
 import de.kleinabersmart.earloft.core.database.entity.ArtistEntity
 import de.kleinabersmart.earloft.core.database.entity.ArtistSourceEntity
+import de.kleinabersmart.earloft.core.database.entity.LyricsEntity
 import de.kleinabersmart.earloft.core.database.entity.SongArtistCrossRef
 import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongGenreEntity
@@ -114,9 +115,12 @@ interface MergeDao {
     @Query("UPDATE downloads SET state = 'QUEUED', bytesDone = 0 WHERE sourceUid = :uid AND state = 'DONE'")
     suspend fun requeueDownload(uid: String)
 
-    /** Forgets the stored lyrics (also "none") of [songIds]; they are looked up again the next time they are shown. */
-    @Query("DELETE FROM lyrics WHERE songId IN (:songIds)")
-    suspend fun forgetLyrics(songIds: List<Long>)
+    /**
+     * Marks the stored lyrics (also "none") of [songIds] as stale ([LyricsEntity.STALE]): they are looked up again the next time they
+     * are shown, and kept for when no source answers (offline).
+     */
+    @Query("UPDATE lyrics SET fetchedAt = ${LyricsEntity.STALE} WHERE songId IN (:songIds)")
+    suspend fun markLyricsStale(songIds: List<Long>)
 
     @Query("UPDATE song_sources SET seenInGeneration = :generation WHERE uid = :uid")
     suspend fun markSeen(uid: String, generation: Long)

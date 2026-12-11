@@ -282,17 +282,19 @@ class LibrarySyncTest {
     }
 
     @Test
-    fun `stored lyrics of a changed file are forgotten, those of unchanged files stay`() = runTest {
+    fun `stored lyrics of a changed file turn stale, those of unchanged files stay`() = runTest {
         syncer.syncAdding(db, FakeSource("dav", listOf(track("a", "Gong", lastModified = 1), track("b", "Hoppipolla", track = 3, lastModified = 1))))
         val songs = db.libraryDao().observeSongRows().first().associate { it.title to it.songId }
-        db.lyricsDao().upsert(LyricsEntity(songs.getValue("Gong"), LyricsKind.NONE, "", origin = "", fetchedAt = 1))
+        db.lyricsDao().upsert(LyricsEntity(songs.getValue("Gong"), LyricsKind.PLAIN, "Old", origin = "dav", fetchedAt = 1))
         db.lyricsDao().upsert(LyricsEntity(songs.getValue("Hoppipolla"), LyricsKind.PLAIN, "Text", origin = "dav", fetchedAt = 1))
 
-        // Lyrics added to the first file with a tagger: only its stored "none" goes.
+        // The first file retagged (or only a new cover): its lyrics are asked for again, but kept for offline.
         syncer.syncAdding(db, FakeSource("dav", listOf(track("a", "Gong", lastModified = 2), track("b", "Hoppipolla", track = 3, lastModified = 1))))
 
-        assertEquals(null, db.lyricsDao().get(songs.getValue("Gong")))
-        assertEquals("Text", db.lyricsDao().get(songs.getValue("Hoppipolla"))?.content)
+        val gong = db.lyricsDao().get(songs.getValue("Gong"))!!
+        assertEquals("Old", gong.content)
+        assertEquals(LyricsEntity.STALE, gong.fetchedAt)
+        assertEquals(1L, db.lyricsDao().get(songs.getValue("Hoppipolla"))!!.fetchedAt)
     }
 
     @Test

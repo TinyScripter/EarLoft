@@ -56,10 +56,27 @@ class LyricsRepository @Inject constructor(
      */
     suspend fun songLyrics(songId: Long, askOnline: Boolean = true): SongLyrics {
         val cached = lyricsDao.get(songId)
-        if (cached != null && (cached.kind != LyricsKind.NONE || System.currentTimeMillis() - cached.fetchedAt < NO_LYRICS_TTL_MS)) {
-            return SongLyrics(LyricsCodec.decode(cached.kind, cached.content), fromLrclib = cached.origin == LRCLIB)
+        val stale = cached?.takeIf { it.fetchedAt == LyricsEntity.STALE }
+        if (cached != null && stale == null &&
+            (cached.kind != LyricsKind.NONE || System.currentTimeMillis() - cached.fetchedAt < NO_LYRICS_TTL_MS)
+        ) {
+            return stored(cached)
         }
+        val found = lookUp(songId, askOnline)
+        // The song changed since its lyrics were stored (maybe only its cover): as long as nothing replaced them (no source
+        // answered, offline), they are still shown rather than none.
+        val missing = found.lyrics == Lyrics.None || found.lyrics == Lyrics.Unavailable
+        if (stale != null && stale.kind != LyricsKind.NONE && missing && lyricsDao.get(songId)?.fetchedAt == LyricsEntity.STALE) {
+            return stored(stale)
+        }
+        return found
+    }
 
+    private fun stored(entity: LyricsEntity) =
+        SongLyrics(LyricsCodec.decode(entity.kind, entity.content), fromLrclib = entity.origin == LRCLIB)
+
+    /** Asks the file, the servers and (if enabled) LRCLIB; stores what is certain. */
+    private suspend fun lookUp(songId: Long, askOnline: Boolean): SongLyrics {
         val song = mergeDao.getSong(songId) ?: return SongLyrics(Lyrics.None)
         val embedded = embeddedLyrics(songId)
         if (embedded != Lyrics.None) {
