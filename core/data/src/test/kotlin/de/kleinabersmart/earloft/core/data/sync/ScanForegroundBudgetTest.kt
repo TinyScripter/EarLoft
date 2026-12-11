@@ -55,6 +55,28 @@ class ScanForegroundBudgetTest {
         assertTrue(budget.allows())
     }
 
+    @Test
+    fun `a run in the foreground has to end once it used up the budget, the next one stays in the background`() {
+        val run = ScanForegroundTime(budget()) { now }
+        assertTrue(run.mayStart())
+        run.started()
+
+        now += ScanForegroundTime.COUNT_INTERVAL_MS - 1
+        assertFalse(run.due())
+        now += 1
+        assertTrue(run.due())
+        assertTrue(run.count())
+
+        // Long past the two hours in one go (a scan of a huge share): the next count ends it.
+        now += ScanForegroundBudget.BUDGET_MS
+        assertTrue(run.due())
+        assertFalse(run.count())
+
+        val next = ScanForegroundTime(budget()) { now }
+        assertFalse(next.mayStart())
+        assertTrue("not in the foreground: nothing to end", next.count())
+    }
+
     private companion object {
         const val HOUR = 60 * 60_000L
     }

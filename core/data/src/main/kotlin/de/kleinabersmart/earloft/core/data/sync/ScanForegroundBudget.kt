@@ -49,3 +49,39 @@ internal class ScanForegroundBudget(
         private const val KEY_USED = "used_ms"
     }
 }
+
+/**
+ * The foreground time of one run of [LibraryScanWorker], counted into [budget] along the way: a process that is ended takes the
+ * time along otherwise. A run that uses up the budget while in the foreground has to end (review8 I3): WorkManager offers no way
+ * back from the foreground, and the next run goes on as a normal job.
+ */
+internal class ScanForegroundTime(
+    private val budget: ScanForegroundBudget,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
+    /** Since when the time not yet counted runs; 0 = not in the foreground. */
+    private var since = 0L
+
+    /** Whether the run may go into the foreground: once there, it stays until [count] says otherwise. */
+    fun mayStart(): Boolean = since != 0L || budget.allows()
+
+    fun started() {
+        if (since == 0L) since = clock()
+    }
+
+    /** Whether [COUNT_INTERVAL_MS] passed since the last count. */
+    fun due(): Boolean = since != 0L && clock() - since >= COUNT_INTERVAL_MS
+
+    /** Adds the time since the last count to [budget]. @return `false` if the run is in the foreground and the budget is used up. */
+    fun count(): Boolean {
+        if (since == 0L) return true
+        val now = clock()
+        budget.add(now - since)
+        since = now
+        return budget.allows()
+    }
+
+    companion object {
+        const val COUNT_INTERVAL_MS = 60_000L
+    }
+}
