@@ -480,6 +480,38 @@ class SyncApplierTest {
     }
 
     @Test
+    fun `bookmarks of a scope taken over by another share at the same address move to it instead of being removed everywhere`() = runTest {
+        val url = "https://nas.example.org/books/"
+        db.bookDao().upsertWebDavServer(WebDavBookServerEntity("dav:otto", "NAS Otto", url, "otto"))
+        val ottos = book("dav:otto", "Anna/Book/", BookKind.BOOK)
+        db.bookDao().insertBookmark(BookmarkEntity(bookId = ottos, positionMs = 1_000, title = "Here", createdAt = 60, updatedAt = 60))
+        ledger.refreshLocked(now = 1_000)
+        val key = SyncKeys.bookmark(SyncKeys.davScope(url), "Anna/Book/", 1_000)
+
+        // A second account on the same folder, with an ID that sorts first: it takes the scope over.
+        db.bookDao().upsertWebDavServer(WebDavBookServerEntity("dav:anna", "NAS Anna", url, "anna"))
+        val annas = book("dav:anna", "Anna/Book/", BookKind.BOOK)
+        ledger.refreshLocked(now = 2_000)
+
+        assertFalse("no removal for the other devices", db.deviceSyncDao().record(SyncKind.BOOKMARK.name, key)!!.deleted)
+        assertEquals(1, applier.retryPending())
+        assertEquals(listOf("Here"), db.bookDao().bookmarksOf(listOf(annas)).map { it.title })
+
+        // Removed again: the scope goes back, and the bookmark is still there.
+        db.bookDao().deleteWebDavServer("dav:anna")
+        ledger.refreshLocked(now = 3_000)
+        applier.retryPending()
+        val record = db.deviceSyncDao().record(SyncKind.BOOKMARK.name, key)!!
+        assertFalse(record.deleted)
+        assertFalse(record.pending)
+
+        // A bookmark deleted by hand afterwards still goes out as a removal.
+        db.bookDao().bookmarksOf(listOf(ottos)).forEach { db.bookDao().deleteBookmark(it.bookmarkId) }
+        ledger.refreshLocked(now = 4_000)
+        assertTrue(db.deviceSyncDao().record(SyncKind.BOOKMARK.name, key)!!.deleted)
+    }
+
+    @Test
     fun `the effects of a book from another device don't reset its position`() = runTest {
         db.bookDao().upsertServer(SpokenServerEntity(serverId = "abs-random", name = "ABS", baseUrl = "https://abs.example.org/"))
         val book = book("abs-random", "li_1", BookKind.BOOK)

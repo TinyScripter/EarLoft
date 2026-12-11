@@ -18,7 +18,8 @@ import javax.inject.Singleton
  * - The first time (empty ledger), states without a time of their own (subscription settings, the queue) are of
  *   [UNKNOWN_AGE]: they were not just changed, so what other devices already synced wins over them. Otherwise a device joining
  *   with defaults (an empty queue) would overwrite the others.
- * - Gone → a tombstone, for kinds where absence means removal ([SyncKind.removedWhenAbsent]).
+ * - Gone → a tombstone, for kinds where absence means removal ([SyncKind.removedWhenAbsent]). Not for bookmarks of a WebDAV share
+ *   gone here, nor of a scope another share at the same address just took over ([DavScopeHolders]): those wait to be applied to it.
  * - Records adopted but not applied yet ([SyncRecordEntity.pending]) are left alone, otherwise the device would answer them with
  *   its old state; unless the state here has a time of its own that is newer (the user listened meanwhile): that replaces them.
  * - The queue only compares what this device can know; entries of subscriptions and servers missing here stay in the record. Its
@@ -33,6 +34,7 @@ class SyncLedger @Inject constructor(
     private val reader: SyncStateReader,
     private val identity: DeviceIdentity,
     private val clock: ClockOffset,
+    private val holders: DavScopeHolders = MemoryDavScopeHolders(),
 ) {
     val lock = Mutex()
 
@@ -69,19 +71,45 @@ class SyncLedger @Inject constructor(
         }
 
         val corrected = clock.correct(now)
+        val heldBefore = holders.read()
+        val handedOver = handedOverScopes(heldBefore, state)
+        val waiting = ArrayList<SyncRecordEntity>()
         for ((id, previous) in records) {
             if (previous.deleted || previous.pending || id in state.items || !id.kind.removedWhenAbsent) continue
             if (ofShareGoneHere(id, state)) continue
+            if (ofScopeHandedOver(id, handedOver)) {
+                waiting += previous
+                continue
+            }
             val changedAt = maxOf(corrected, previous.changedAt + 1)
             // The last state stays along: a channel may need it to name what was removed (a gpodder server needs the address).
             writes += SyncRecordEntity(id.kind.name, id.key, changedAt, deleted = true, origin = origin, payload = previous.payload, seq = 0)
         }
 
         dao.write(writes)
-        revived.forEach { dao.setPending(it.kind, it.key, pending = true, pendingSince = now) }
+        (revived + waiting).forEach { dao.setPending(it.kind, it.key, pending = true, pendingSince = now) }
+        // Only now: if the refresh broke off before, the next one still sees the handover.
+        if (heldBefore != state.shareIds) holders.write(state.shareIds)
         if (writes.isNotEmpty()) Log.d(TAG, "${writes.size} changes recorded")
         if (revived.isNotEmpty()) Log.i(TAG, "${revived.size} states given up on are tried again")
+        if (waiting.isNotEmpty()) Log.i(TAG, "${waiting.size} bookmarks wait for the share that took over their scope")
         return writes.size
+    }
+
+    /**
+     * WebDAV scopes held by another share than at the last refresh: a share at the same address was added or removed and the scope
+     * moved ([SyncStateReader]), or the address is held here again after a while without. The same folder, so the same books; the
+     * bookmarks recorded for the scope are applied to the new share ([SyncApplier.retryPending]) instead of being removed on every
+     * device. Nothing before the first refresh that knew the holders: no handover can be told from a bookmark deleted meanwhile.
+     */
+    private fun handedOverScopes(heldBefore: Map<String, String>?, state: LocalSyncState): Set<String> {
+        if (heldBefore == null) return emptySet()
+        return state.shareIds.filter { (scope, serverId) -> heldBefore[scope] != serverId }.keys
+    }
+
+    private fun ofScopeHandedOver(id: SyncId, handedOver: Set<String>): Boolean {
+        if (id.kind != SyncKind.BOOKMARK || handedOver.isEmpty()) return false
+        return SyncKeys.splitBookmark(id.key)?.first in handedOver
     }
 
     /**
