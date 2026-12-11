@@ -13,6 +13,8 @@ import de.kleinabersmart.earloft.core.data.sync.LongScans
 import de.kleinabersmart.earloft.core.data.sync.SweepGuard
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
+import de.kleinabersmart.earloft.core.database.entity.BookmarkEntity
+import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
 import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
@@ -317,6 +319,126 @@ class WebDavBooksTest {
     }
 
     @Test
+    fun `a renamed book folder keeps progress, bookmarks and downloads and is no new book`() = io {
+        put("books/Anna/Erstes/01.mp3", "books/Anna/Erstes/02.mp3", "books/Zweites.mp3")
+        val id = addShare("books")
+        books.syncSafely(id)
+        val before = db.bookDao().bookByRemote(id, "Anna/Erstes/")!!
+        startListening(before.bookId)
+        val tracks = db.bookDao().tracks(before.bookId)
+        db.bookDao().deleteTracks(before.bookId)
+        db.bookDao().insertTracks(tracks.map { it.copy(downloadState = TrackDownload.DONE, filePath = "/files/${it.trackIndex}", fileSize = 7) })
+
+        files.keys.filter { it.startsWith("books/Anna/Erstes/") }.forEach { files.remove(it) }
+        put("books/Anna/Reihe/Erstes Buch/01.mp3", "books/Anna/Reihe/Erstes Buch/02.mp3")
+        val sync = books.syncSafely(id)
+
+        assertTrue(sync.complete)
+        assertTrue("a moved book is no new one", sync.result.newBooks.isEmpty())
+        assertNull(db.bookDao().bookByRemote(id, "Anna/Erstes/"))
+        val after = db.bookDao().bookByRemote(id, "Anna/Reihe/Erstes Buch/")!!
+        assertEquals(before.bookId, after.bookId)
+        assertEquals(before.addedAt, after.addedAt)
+        assertEquals(1234L, db.bookDao().progressOf(listOf(before.bookId)).single().positionMs)
+        assertEquals("Kapitel", db.bookDao().bookmarksOf(listOf(before.bookId)).single().title)
+        val moved = db.bookDao().tracks(before.bookId).sortedBy { it.trackIndex }
+        assertEquals(listOf(url("books/Anna/Reihe/Erstes Buch/01.mp3"), url("books/Anna/Reihe/Erstes Buch/02.mp3")), moved.map { it.remoteFileId })
+        assertEquals(listOf("/files/0", "/files/1"), moved.map { it.filePath })
+        assertTrue(moved.all { it.downloadState == TrackDownload.DONE })
+        assertEquals(2, db.bookDao().booksOf(id).size)
+    }
+
+    @Test
+    fun `the share set to its parent folder leaves the file addresses and keeps the books with their progress`() = io {
+        put("medien/books/Anna/Erstes/01.mp3", "medien/books/Zweites/01.mp3", "medien/books/Zweites/02.mp3")
+        val id = addShare("medien/books")
+        books.syncSafely(id)
+        val before = db.bookDao().bookByRemote(id, "Anna/Erstes/")!!
+        startListening(before.bookId)
+
+        val changed = servers.update(id, "Hörbücher", mockServer.url("/share/medien/").toString(), USER, newPassword = null)
+        assertTrue(changed.toString(), changed is ConnectionResult.Success)
+        assertEquals("the file is where it was", url("medien/books/Anna/Erstes/01.mp3"), db.bookDao().tracks(before.bookId).single().remoteFileId)
+        books.syncSafely(id)
+
+        assertEquals(before.bookId, db.bookDao().bookByRemote(id, "books/Anna/Erstes/")!!.bookId)
+        assertEquals(1234L, db.bookDao().progressOf(listOf(before.bookId)).single().positionMs)
+        assertEquals(url("medien/books/Anna/Erstes/01.mp3"), db.bookDao().tracks(before.bookId).single().remoteFileId)
+        assertEquals(setOf("books/Anna/Erstes/", "books/Zweites/"), db.bookDao().booksOf(id).mapTo(HashSet()) { it.remoteId })
+
+        // And back to the child folder.
+        servers.update(id, "Hörbücher", mockServer.url("/share/medien/books/").toString(), USER, newPassword = null)
+        books.syncSafely(id)
+        assertEquals(before.bookId, db.bookDao().bookByRemote(id, "Anna/Erstes/")!!.bookId)
+        assertEquals(1234L, db.bookDao().progressOf(listOf(before.bookId)).single().positionMs)
+    }
+
+    @Test
+    fun `a move seen while removals were postponed is taken over once they go through`() = io {
+        put("books/Alt/01.mp3", "books/Zweites.mp3")
+        val id = addShare("books")
+        books.syncSafely(id)
+        val before = db.bookDao().bookByRemote(id, "Alt/")!!
+        startListening(before.bookId)
+
+        files.remove("books/Alt/01.mp3")
+        // A book with another number of files: no candidate for the move.
+        put("books/Neu/01.mp3", "books/Drittes/01.mp3", "books/Drittes/02.mp3")
+        failing["books/Drittes/02.mp3"] = 503
+        assertFalse(books.syncSafely(id).complete)
+        failing.clear()
+        books.syncSafely(id)
+
+        assertNull(db.bookDao().bookByRemote(id, "Alt/"))
+        assertEquals(before.bookId, db.bookDao().bookByRemote(id, "Neu/")!!.bookId)
+        assertEquals(1234L, db.bookDao().progressOf(listOf(before.bookId)).single().positionMs)
+    }
+
+    @Test
+    fun `a book already started under its new path keeps its own progress`() = io {
+        put("books/Alt/01.mp3", "books/Zweites.mp3")
+        val id = addShare("books")
+        books.syncSafely(id)
+        val old = db.bookDao().bookByRemote(id, "Alt/")!!
+        startListening(old.bookId)
+
+        files.remove("books/Alt/01.mp3")
+        // A book with another number of files: no candidate for the move.
+        put("books/Neu/01.mp3", "books/Drittes/01.mp3", "books/Drittes/02.mp3")
+        failing["books/Drittes/02.mp3"] = 503
+        books.syncSafely(id)
+        val started = db.bookDao().bookByRemote(id, "Neu/")!!
+        db.bookDao().upsertProgress(BookProgressEntity(started.bookId, positionMs = 99, durationMs = 5000, updatedAt = 2))
+        failing.clear()
+        books.syncSafely(id)
+
+        assertNull(db.bookDao().bookByRemote(id, "Alt/"))
+        assertEquals(started.bookId, db.bookDao().bookByRemote(id, "Neu/")!!.bookId)
+        assertEquals(99L, db.bookDao().progressOf(listOf(started.bookId)).single().positionMs)
+    }
+
+    @Test
+    fun `a new book that could be either of two removed ones takes over neither`() = io {
+        put("books/A/01.mp3", "books/B/01.mp3", "books/K1.mp3", "books/K2.mp3", "books/K3.mp3")
+        val id = addShare("books")
+        books.syncSafely(id)
+        val a = db.bookDao().bookByRemote(id, "A/")!!
+        startListening(a.bookId)
+
+        files.remove("books/A/01.mp3")
+        files.remove("books/B/01.mp3")
+        put("books/C/01.mp3")
+        val sync = books.syncSafely(id)
+
+        assertNull(db.bookDao().bookByRemote(id, "A/"))
+        assertNull(db.bookDao().bookByRemote(id, "B/"))
+        val c = db.bookDao().bookByRemote(id, "C/")!!
+        assertNotEquals(a.bookId, c.bookId)
+        assertEquals(listOf(c.bookId), sync.result.newBooks.map { it.bookId })
+        assertTrue(db.bookDao().progressOf(listOf(c.bookId)).isEmpty())
+    }
+
+    @Test
     fun `a large first scan goes to the scan worker without reading files`() = io {
         repeat(201) { put("books/Buch $it.mp3") }
         val id = addShare("books")
@@ -393,6 +515,12 @@ class WebDavBooksTest {
     }
 
     private fun BookSyncResult.result() = newBooks
+
+    /** Progress at 1234 ms and a bookmark "Kapitel" for [bookId]. */
+    private suspend fun startListening(bookId: Long) {
+        db.bookDao().upsertProgress(BookProgressEntity(bookId, positionMs = 1234, durationMs = 5000, updatedAt = 1))
+        db.bookDao().insertBookmark(BookmarkEntity(bookId = bookId, positionMs = 500, title = "Kapitel", createdAt = 1, updatedAt = 1))
+    }
 
     /** Moves the pending drop of the share [id] and the last scan that saw it [byMs] into the past. */
     private fun olderPendingDrop(id: String, byMs: Long) {

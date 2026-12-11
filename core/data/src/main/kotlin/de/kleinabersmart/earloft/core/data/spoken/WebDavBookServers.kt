@@ -169,8 +169,10 @@ class WebDavBookServers @Inject constructor(
 
     /**
      * Changes name, address, user or password, only if the folder answers with them. [newPassword] `null` = unchanged; another host
-     * needs it typed again (it would go to a server it was not meant for). The books keep their IDs where the paths below the new
-     * folder are the same; their stored file addresses move along.
+     * needs it typed again (it would go to a server it was not meant for). Another place of the same folder (host, port, path): the
+     * books keep their IDs and their stored file addresses move along. A parent or child folder of the old one: the files stay
+     * where they are, only their paths below the share change; the next sync gives the books their new paths and keeps their
+     * progress ([adoptMovedBooks], review8 I4/I5).
      */
     suspend fun update(serverId: String, name: String, url: String, username: String, newPassword: String?): ConnectionResult = storing {
         val entity = dao.webDavServer(serverId) ?: return@storing ConnectionResult.InvalidUrl
@@ -184,8 +186,10 @@ class WebDavBookServers @Inject constructor(
             if (newPassword != null) secretStore.put(passwordKey(serverId), newPassword)
             dao.upsertWebDavServer(entity.copy(name = name.trim().ifEmpty { defaultName(baseUrl) }, baseUrl = newBase, username = username))
             if (newBase != entity.baseUrl) {
-                dao.moveWebDavTracks(serverId, entity.baseUrl, newBase)
-                dao.moveWebDavCovers(serverId, entity.baseUrl, newBase)
+                if (!nested(entity.baseUrl, newBase)) {
+                    dao.moveWebDavTracks(serverId, entity.baseUrl, newBase)
+                    dao.moveWebDavCovers(serverId, entity.baseUrl, newBase)
+                }
                 // Another folder: what isn't below it is no longer part of the share (as with a music share).
                 sweepGuard.expectChange(SweepGuard.serverArea(serverId))
             }
@@ -292,6 +296,9 @@ class WebDavBookServers @Inject constructor(
         Log.e(TAG, "Password not stored", e)
         ConnectionResult.SecretNotStored
     }
+
+    /** Whether one of the two folders (both ending with `/`) holds the other on the same server: the files' addresses stay. */
+    private fun nested(oldBase: String, newBase: String): Boolean = oldBase.startsWith(newBase) || newBase.startsWith(oldBase)
 
     /** Without a name: the share's last folder ("Hörbücher"), or the host for the server's root. */
     private fun defaultName(baseUrl: HttpUrl): String = baseUrl.pathSegments.lastOrNull { it.isNotEmpty() } ?: baseUrl.host

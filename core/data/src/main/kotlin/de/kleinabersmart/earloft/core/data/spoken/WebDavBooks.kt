@@ -159,13 +159,17 @@ class WebDavBooks @Inject constructor(
         // a merged book took over are no drop (as on the device). As for a music server: the confirming scan has to follow within
         // the gap, and one in the background never confirms a drop to nothing (an empty mount point, a sleeping NAS).
         val area = SweepGuard.serverArea(serverId)
+        var moved = emptySet<Long>()
         if (result.complete && sweepGuard.allows(area, known - adopted, seen, maxGapMs = SweepGuard.SERVER_MAX_GAP_MS, background = background)) {
+            // A book that moved on the share keeps what the user did with it instead of going with the sweep (review8 I4).
+            moved = dao.adoptMovedBooks(serverId, generation)
+            if (moved.isNotEmpty()) Log.i(TAG, "${moved.size} books of $serverId moved on the share and keep their progress")
             dao.deleteUnseen(serverId, generation)
         } else {
             Log.w(TAG, "Removal of books of $serverId postponed (${if (result.complete) "$seen of $known seen" else "scan incomplete"})")
         }
         if (result.complete) dao.finishWebDavSync(serverId, System.currentTimeMillis())
-        return WebDavBookSync(BookSyncResult(ok = true, newBooks = fresh), result.complete)
+        return WebDavBookSync(BookSyncResult(ok = true, newBooks = fresh.filter { it.bookId !in moved }), result.complete)
     }
 
     private companion object {

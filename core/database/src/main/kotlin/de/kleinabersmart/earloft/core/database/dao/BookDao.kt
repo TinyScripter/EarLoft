@@ -308,6 +308,39 @@ abstract class BookDao {
     abstract suspend fun deleteUnseen(serverId: String, generation: Long)
 
     /**
+     * The book [oldId] moved on its WebDAV share and was stored again as [newId] (review8 I4): it takes over the new row's path,
+     * details, files and chapters and keeps its own ID, and with it progress, bookmarks, star, watch selection and the time it came
+     * into the library; the new row goes. The caller made sure the files are the same ones in the same order, so the downloads stay.
+     */
+    @Transaction
+    open suspend fun takeOverMovedBook(oldId: Long, newId: Long) {
+        val old = book(oldId) ?: return
+        val moved = book(newId) ?: return
+        val downloads = tracks(oldId).associateBy { it.trackIndex }
+        val tracks = tracks(newId)
+        val chapters = chapters(newId)
+        // First: the path is unique per share.
+        deleteBook(newId)
+        updateBook(moved.copy(bookId = oldId, starredAt = old.starredAt, addedAt = old.addedAt))
+        deleteTracks(oldId)
+        deleteChapters(oldId)
+        insertTracks(
+            tracks.map { track ->
+                val own = downloads[track.trackIndex]
+                track.copy(
+                    bookId = oldId,
+                    downloadState = own?.downloadState ?: track.downloadState,
+                    filePath = own?.filePath ?: track.filePath,
+                    fileSize = own?.fileSize ?: track.fileSize,
+                    autoDownload = own?.autoDownload ?: track.autoDownload,
+                    downloadFailure = own?.downloadFailure ?: track.downloadFailure,
+                )
+            },
+        )
+        insertChapters(chapters.map { it.copy(bookId = oldId) })
+    }
+
+    /**
      * Like [deleteUnseen], but the books of the libraries [keptLibraries] stay: deselected ones are not synced and
      * keep their books including downloads, progress and bookmarks (hidden as with a disabled server).
      */
