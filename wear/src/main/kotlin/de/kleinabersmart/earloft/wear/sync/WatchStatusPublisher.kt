@@ -100,6 +100,9 @@ class WatchStatusPublisher @Inject constructor(
     /** Last sent report; only a different one is sent (review G47). */
     private var last: WearStatusDto? = null
 
+    /** Whether [last] went out as urgent. */
+    private var lastUrgent = false
+
     /** Download budget to measure freed space from ([shouldReplanForRoom], [budgetReference]). */
     private var lastBudget: Long? = null
 
@@ -130,21 +133,28 @@ class WatchStatusPublisher @Inject constructor(
             lastErrorCode = state.lastError.value?.name,
             holdingRemovals = removalGuard.held.value,
         )
-        // While a file is being written, the free space and the progress of the running file (not in the report) change
-        // all the time: without a real change the phone isn't woken every 10 s.
-        val previous = last
-        if (previous != null && previous.copy(updatedAt = status.updatedAt, freeBytes = status.freeBytes) == status &&
-            kotlin.math.abs(previous.freeBytes - status.freeBytes) < FREE_BYTES_STEP
-        ) {
-            return
-        }
+        if (!shouldSendStatus(last, lastUrgent, status, urgent)) return
         dataClient.putPayload(WearPaths.WATCH_STATUS, WearCodec.encode(status), urgent = urgent)
         last = status
+        lastUrgent = urgent
     }
 
-    private companion object {
-        const val TAG = "WatchStatusPublisher"
-        const val THROTTLE_MS = 10_000L
+    internal companion object {
+        private const val TAG = "WatchStatusPublisher"
+        private const val THROTTLE_MS = 10_000L
         const val FREE_BYTES_STEP = 50L * 1024 * 1024
+
+        /**
+         * Whether [status] goes out after [previous] (sent as urgent if [previousUrgent]). While a file is being written, the free space
+         * and the progress of the running file (not in the report) change all the time: without a real change the phone isn't woken
+         * every 10 s. An [urgent] report at the end of a run still goes out when the throttled one already sent the same state, which
+         * the data layer may hold for minutes; only one that already went out as urgent is not repeated.
+         */
+        fun shouldSendStatus(previous: WearStatusDto?, previousUrgent: Boolean, status: WearStatusDto, urgent: Boolean): Boolean {
+            if (previous == null) return true
+            val unchanged = previous.copy(updatedAt = status.updatedAt, freeBytes = status.freeBytes) == status &&
+                kotlin.math.abs(previous.freeBytes - status.freeBytes) < FREE_BYTES_STEP
+            return !unchanged || (urgent && !previousUrgent)
+        }
     }
 }
