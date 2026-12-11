@@ -75,11 +75,13 @@ fun channelLevel(importance: Int): ChannelLevel = when {
 
 /**
  * The channels worth showing: those of hidden areas are left out like everything else of them (concept 6 "Areas"), the
- * transfer to the watch only where it ever shows a notification ([WatchTransferWorker.isUsed]).
+ * transfer to the watch only where it ever shows a notification ([WatchTransferWorker.isUsed]). Long scans read music servers and
+ * shares as well as audiobook shares, so their channel stays while either area is shown.
  */
 fun shownChannels(areas: Collection<SpokenMode>, watchTransferUsed: Boolean): List<AppChannel> = AppChannel.entries.filter { channel ->
     when (channel) {
-        AppChannel.NEW_MUSIC, AppChannel.LIBRARY_SCAN -> SpokenMode.MUSIC in areas
+        AppChannel.NEW_MUSIC -> SpokenMode.MUSIC in areas
+        AppChannel.LIBRARY_SCAN -> SpokenMode.MUSIC in areas || SpokenMode.BOOKS in areas
         AppChannel.NEW_EPISODES -> SpokenMode.PODCASTS in areas
         AppChannel.NEW_BOOKS -> SpokenMode.BOOKS in areas
         AppChannel.WATCH_TRANSFER -> watchTransferUsed
@@ -89,12 +91,18 @@ fun shownChannels(areas: Collection<SpokenMode>, watchTransferUsed: Boolean): Li
 
 /**
  * Creates every channel with the same name and importance its owner gives it before the first notification, so the settings
- * page can show and open each one. Creating an existing channel again only renews its name; what the user set stays.
+ * page can show and open each one. Creating an existing channel again only renews its name; what the user set stays. The transfer
+ * to the watch only where it is used; elsewhere one created by an earlier version goes, it would only sit unused in the Android
+ * settings.
  */
 fun createAllChannels(context: Context) {
     AppNewContentNotifier.createChannels(context)
     AppDeviceSyncNotifier.createChannel(context)
     DownloadChannel.create(context)
     LibraryScanWorker.createChannel(context)
-    WatchTransferWorker.createChannel(context)
+    if (WatchTransferWorker.isUsed) {
+        WatchTransferWorker.createChannel(context)
+    } else {
+        NotificationManagerCompat.from(context).deleteNotificationChannel(WatchTransferWorker.CHANNEL_ID)
+    }
 }

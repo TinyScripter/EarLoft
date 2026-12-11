@@ -2,6 +2,8 @@ package de.kleinabersmart.earloft.notification
 
 import android.app.NotificationManager
 import android.content.Context
+import android.os.Build
+import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.model.SpokenMode
@@ -9,11 +11,14 @@ import de.kleinabersmart.earloft.ui.settings.NotificationChannelState
 import de.kleinabersmart.earloft.ui.settings.readChannels
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class NotificationChannelsTest {
@@ -22,6 +27,7 @@ class NotificationChannelsTest {
     private val manager = NotificationManagerCompat.from(context)
 
     @Test
+    @Config(sdk = [Build.VERSION_CODES.R])
     fun `every channel of the settings page exists afterwards, the problems with sound and everything else silent`() {
         createAllChannels(context)
 
@@ -35,6 +41,19 @@ class NotificationChannelsTest {
             assertEquals(channel.id, expected, created.importance)
             assertEquals(channel.id, context.getString(channel.title), created.name)
         }
+    }
+
+    @Test
+    fun `from Android 12 the unused watch transfer channel is not created, and one from before goes`() {
+        NotificationManagerCompat.from(context).createNotificationChannel(
+            NotificationChannelCompat.Builder(AppChannel.WATCH_TRANSFER.id, NotificationManagerCompat.IMPORTANCE_LOW)
+                .setName("before").build(),
+        )
+
+        createAllChannels(context)
+
+        assertNull(manager.getNotificationChannelCompat(AppChannel.WATCH_TRANSFER.id))
+        (AppChannel.entries - AppChannel.WATCH_TRANSFER).forEach { assertNotNull(it.id, manager.getNotificationChannelCompat(it.id)) }
     }
 
     @Test
@@ -75,6 +94,16 @@ class NotificationChannelsTest {
 
         assertEquals(listOf(AppChannel.NEW_EPISODES, AppChannel.DEVICE_SYNC, AppChannel.DOWNLOADS), podcastsOnly)
         assertEquals(AppChannel.entries, shownChannels(SpokenMode.entries, watchTransferUsed = true))
+    }
+
+    @Test
+    fun `long scans stay on the page with only audiobooks shown, since audiobook shares are scanned too`() {
+        val booksOnly = shownChannels(listOf(SpokenMode.BOOKS), watchTransferUsed = false)
+
+        assertEquals(
+            listOf(AppChannel.NEW_BOOKS, AppChannel.DEVICE_SYNC, AppChannel.DOWNLOADS, AppChannel.LIBRARY_SCAN),
+            booksOnly,
+        )
     }
 
     @Test
