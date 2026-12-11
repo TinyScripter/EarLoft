@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.data.share
 
 import de.kleinabersmart.earloft.core.model.hasContributorRole
+import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -122,6 +123,12 @@ object ShareLinks {
             ('.' in ip || ':' in ip) && isLocalHost(ip) && !isLoopback(ip)
         }
     }
+
+    /**
+     * The address is on the home network or the device itself, by its host alone (private, link-local and carrier-grade NAT
+     * address, loopback, or a local name): where an unencrypted connection the user agreed to may go (review8 I2).
+     */
+    fun isLocalAddress(url: HttpUrl): Boolean = isLocalHost(url.host.lowercase())
 
     private fun isLoopback(host: String): Boolean =
         host == "localhost" || host.endsWith(".localhost") || host == "::1" || host.startsWith("127.")

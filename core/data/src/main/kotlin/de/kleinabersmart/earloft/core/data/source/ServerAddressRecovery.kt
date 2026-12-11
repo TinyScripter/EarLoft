@@ -61,7 +61,8 @@ class PlexAddresses @Inject constructor(
             if (sourceDao.get(server.sourceId)?.baseUrl != server.baseUrl.toString()) return@withLock null
             val accountToken = secretStore.get(DataSourceRegistry.plexAccountKey(server.sourceId)) ?: server.token
             val homeKey = DataSourceRegistry.plexHomeKey(server.sourceId)
-            // Unencrypted only if the user agreed to it for this server (its address, or the one at home, is `http://`).
+            // Unencrypted only if the user agreed to it for this server (its address, or the one at home, is `http://`), and then
+            // only on the home network (PlexSignIn.newAddress).
             val allowPlain = !server.baseUrl.isHttps || secretStore.get(homeKey)?.toHttpUrlOrNull()?.isHttps == false
             signIn.newAddress(server, accountToken, allowPlain)?.also {
                 // Moving on (e.g. from outside to the relay) keeps the first address; the relay itself is never worth returning to.

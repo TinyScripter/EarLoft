@@ -63,8 +63,10 @@ class PlexNewAddressTest {
         }
         // plex.tv is the mock server too.
         val client = OkHttpClient.Builder()
-            // `…plex.direct` names point here, like the real ones point to the IP they contain.
-            .dns { host -> if (host.endsWith(".plex.direct")) listOf(InetAddress.getLoopbackAddress()) else Dns.SYSTEM.lookup(host) }
+            // `…plex.direct` names point here, like the real ones point to the IP they contain; so does a name on the internet.
+            .dns { host ->
+                if (host.endsWith(".plex.direct") || host == OUTSIDE_NAME) listOf(InetAddress.getLoopbackAddress()) else Dns.SYSTEM.lookup(host)
+            }
             .addInterceptor { chain ->
                 val request = chain.request()
                 if (request.url.host != "clients.plex.tv") return@addInterceptor chain.proceed(request)
@@ -147,6 +149,21 @@ class PlexNewAddressTest {
     }
 
     @Test
+    fun `the consent to an unencrypted address only holds on the home network`() = runTest {
+        // The server answers from outside under a public name, unencrypted.
+        val outside = mockServer.url("/").newBuilder().host(OUTSIDE_NAME).build()
+        connections = listOf(connection(deadAddress, local = true), connection(outside, local = false)).joinToString(",")
+
+        assertNull(signIn.newAddress(server(deadAddress), allowPlain = true))
+
+        // At home (a private address) the consent holds.
+        val home = mockServer.url("/")
+        connections = listOf(connection(deadAddress, local = true), connection(home, local = true), connection(outside, local = false))
+            .joinToString(",")
+        assertEquals(PlexAddress(home), signIn.newAddress(server(deadAddress), allowPlain = true))
+    }
+
+    @Test
     fun `an address that answers after all stays`() = runTest {
         val home = mockServer.url("/")
         connections = listOf(connection(home, local = true), connection(mockServer.url("/outside/"), local = false)).joinToString(",")
@@ -176,5 +193,6 @@ class PlexNewAddressTest {
 
     private companion object {
         const val SLOW_MS = 1_500L
+        const val OUTSIDE_NAME = "plex.example.org"
     }
 }

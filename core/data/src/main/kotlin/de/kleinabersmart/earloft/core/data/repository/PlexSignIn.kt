@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.data.repository
 
 import android.util.Log
+import de.kleinabersmart.earloft.core.data.share.ShareLinks
 import de.kleinabersmart.earloft.core.network.HttpStatusException
 import de.kleinabersmart.earloft.core.network.plex.PlexApi
 import de.kleinabersmart.earloft.core.network.plex.PlexConnection
@@ -87,7 +88,8 @@ class PlexSignIn @Inject constructor(
      * asked with [accountToken] (for an own server its token, for a shared one the account's – the server's token isn't valid at
      * plex.tv). Only an address from plex.tv is replaced: one it lists for the server, or one Plex issued ([isPlexIssued]) that it
      * no longer lists (new public IP, other relay). One typed in by hand (e.g. behind a reverse proxy) stays. Unencrypted addresses
-     * only with [allowPlain] (the user agreed to one for this server).
+     * only with [allowPlain] (the user agreed to one for this server), and only on the home network ([ShareLinks.isLocalAddress]):
+     * the consent was given for the server at home, the token must not cross other networks in plain text (review8 I2).
      * `null` if the address answers, plex.tv doesn't know the server or no other address answers.
      *
      * The stored address is probed while plex.tv is asked, and the others along with it: the search takes about as long as the
@@ -111,7 +113,7 @@ class PlexSignIn @Inject constructor(
                 if (!fromPlex) return@coroutineScope null
                 // The stored address first: if it answers after all, it stays.
                 val probes = listOf(stored to storedAnswers) + others
-                    .filter { (allowPlain || it.url.isHttps) && it.url != server.baseUrl }
+                    .filter { (it.url.isHttps || (allowPlain && ShareLinks.isLocalAddress(it.url))) && it.url != server.baseUrl }
                     .map { it to probe(it, server.machineId) }
                 firstAnswering(probes)?.takeIf { it.url != server.baseUrl }
             } finally {
