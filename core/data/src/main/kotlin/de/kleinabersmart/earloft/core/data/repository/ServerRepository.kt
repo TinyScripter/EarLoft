@@ -218,19 +218,21 @@ class ServerRepository @Inject constructor(
         // Before storing anything: a connection that breaks off right here is a failed test, not a crash (review G43).
         val capabilities = capabilitiesOrFailure(server) ?: return ConnectionResult.Unreachable(null)
 
-        secretStore.put(DataSourceRegistry.passwordKey(sourceId), password)
-        sourceDao.upsert(
-            SourceEntity(
-                sourceId = sourceId,
-                type = SourceType.SUBSONIC,
-                name = name.trim().ifEmpty { baseUrl.host },
-                baseUrl = baseUrl.toString(),
-                username = username,
-                serverCapabilities = capabilities,
-            ),
-        )
-        registry.reload()
-        refresher.refreshSource(sourceId)
+        committing {
+            secretStore.put(DataSourceRegistry.passwordKey(sourceId), password)
+            sourceDao.upsert(
+                SourceEntity(
+                    sourceId = sourceId,
+                    type = SourceType.SUBSONIC,
+                    name = name.trim().ifEmpty { baseUrl.host },
+                    baseUrl = baseUrl.toString(),
+                    username = username,
+                    serverCapabilities = capabilities,
+                ),
+            )
+            registry.reload()
+            refresher.refreshSource(sourceId)
+        }
         return result.copy(sourceId = sourceId)
     }
 
@@ -250,18 +252,20 @@ class ServerRepository @Inject constructor(
 
         val server = SubsonicServer(sourceId, baseUrl, SubsonicCredentials.Password(username, password))
         val capabilities = capabilitiesOrFailure(server) ?: return ConnectionResult.Unreachable(null)
-        if (newPassword != null) secretStore.put(DataSourceRegistry.passwordKey(sourceId), newPassword)
-        // Sync generation and timestamp stay, otherwise the mark-and-sweep would consider everything new.
-        sourceDao.upsert(
-            existing.copy(
-                name = name.trim().ifEmpty { baseUrl.host },
-                baseUrl = baseUrl.toString(),
-                username = username,
-                serverCapabilities = capabilities,
-            ),
-        )
-        registry.reload()
-        refresher.refreshSource(sourceId)
+        committing {
+            if (newPassword != null) secretStore.put(DataSourceRegistry.passwordKey(sourceId), newPassword)
+            // Sync generation and timestamp stay, otherwise the mark-and-sweep would consider everything new.
+            sourceDao.upsert(
+                existing.copy(
+                    name = name.trim().ifEmpty { baseUrl.host },
+                    baseUrl = baseUrl.toString(),
+                    username = username,
+                    serverCapabilities = capabilities,
+                ),
+            )
+            registry.reload()
+            refresher.refreshSource(sourceId)
+        }
         return result
     }
 
@@ -292,18 +296,20 @@ class ServerRepository @Inject constructor(
         }
 
         val sourceId = UUID.randomUUID().toString()
-        secretStore.put(DataSourceRegistry.passwordKey(sourceId), password)
-        sourceDao.upsert(
-            SourceEntity(
-                sourceId = sourceId,
-                type = SourceType.WEBDAV,
-                name = name.trim().ifEmpty { webDavName(baseUrl) },
-                baseUrl = baseUrl.toString(),
-                username = username,
-            ),
-        )
-        registry.reload()
-        refresher.refreshSource(sourceId)
+        committing {
+            secretStore.put(DataSourceRegistry.passwordKey(sourceId), password)
+            sourceDao.upsert(
+                SourceEntity(
+                    sourceId = sourceId,
+                    type = SourceType.WEBDAV,
+                    name = name.trim().ifEmpty { webDavName(baseUrl) },
+                    baseUrl = baseUrl.toString(),
+                    username = username,
+                ),
+            )
+            registry.reload()
+            refresher.refreshSource(sourceId)
+        }
         return result.copy(sourceId = sourceId)
     }
 
@@ -321,21 +327,24 @@ class ServerRepository @Inject constructor(
         val (result, baseUrl) = testWebDav(typed, username, password)
         if (result !is ConnectionResult.Success) return result
 
-        if (newPassword != null) secretStore.put(DataSourceRegistry.passwordKey(sourceId), newPassword)
-        // Another folder is another library: the full sync that follows removes what isn't there anymore (songs keep their IDs
-        // where the paths below the new folder are the same).
-        sourceDao.upsert(
-            existing.copy(name = name.trim().ifEmpty { webDavName(baseUrl) }, baseUrl = baseUrl.toString(), username = username),
-        )
-        registry.reload()
-        // A long scan holds the share it started with: it would finish reading the old folder (or fail with the old password), and
-        // the sync below would be skipped as long as it runs. Stopped, the sync hands the new folder to a new scan.
-        val sameShare = baseUrl.toString() == existing.baseUrl && username == existing.username && newPassword == null
-        if (!sameShare) longScans.cancel(sourceId)
-        // Another folder: the songs of the old one are not "gone for now" but no longer part of the share. Without this the sweep
-        // would wait for a second scan half an hour later, and meanwhile the old songs would point to paths below the new address.
-        if (baseUrl.toString() != existing.baseUrl) sweepGuard.expectChange(SweepGuard.serverArea(sourceId))
-        refresher.refreshSource(sourceId)
+        committing {
+            if (newPassword != null) secretStore.put(DataSourceRegistry.passwordKey(sourceId), newPassword)
+            // Another folder is another library: the full sync that follows removes what isn't there anymore (songs keep their IDs
+            // where the paths below the new folder are the same).
+            sourceDao.upsert(
+                existing.copy(name = name.trim().ifEmpty { webDavName(baseUrl) }, baseUrl = baseUrl.toString(), username = username),
+            )
+            registry.reload()
+            // A long scan holds the share it started with: it would finish reading the old folder (or fail with the old password),
+            // and the sync below would be skipped as long as it runs. Stopped, the sync hands the new folder to a new scan.
+            val sameShare = baseUrl.toString() == existing.baseUrl && username == existing.username && newPassword == null
+            if (!sameShare) longScans.cancel(sourceId)
+            // Another folder: the songs of the old one are not "gone for now" but no longer part of the share. Without this the
+            // sweep would wait for a second scan half an hour later, and meanwhile the old songs would point to paths below the new
+            // address.
+            if (baseUrl.toString() != existing.baseUrl) sweepGuard.expectChange(SweepGuard.serverArea(sourceId))
+            refresher.refreshSource(sourceId)
+        }
         return result
     }
 
@@ -373,25 +382,31 @@ class ServerRepository @Inject constructor(
         username: String,
         password: String,
     ): ConnectionResult {
-        val baseUrl = jellyfinBaseUrl(url) ?: return ConnectionResult.InvalidUrl
+        val baseUrl = try {
+            jellyfinBaseUrl(url) ?: return ConnectionResult.InvalidUrl
+        } catch (e: IOException) {
+            return connectionFailure(e)
+        }
         // Entered as HTTP, the server may already be set up at its HTTPS address.
         existingServer(flavor.sourceType, baseUrl.toString(), username)?.let { return ConnectionResult.AlreadySetUp(it) }
         val sourceId = UUID.randomUUID().toString()
         val (result, secret) = loginJellyfin(flavor, sourceId, baseUrl, username, password)
         if (result !is ConnectionResult.Success || secret == null) return result
 
-        secretStore.put(DataSourceRegistry.passwordKey(sourceId), secret.encode())
-        sourceDao.upsert(
-            SourceEntity(
-                sourceId = sourceId,
-                type = flavor.sourceType,
-                name = name.trim().ifEmpty { baseUrl.host },
-                baseUrl = baseUrl.toString(),
-                username = username,
-            ),
-        )
-        registry.reload()
-        refresher.refreshSource(sourceId)
+        committing {
+            secretStore.put(DataSourceRegistry.passwordKey(sourceId), secret.encode())
+            sourceDao.upsert(
+                SourceEntity(
+                    sourceId = sourceId,
+                    type = flavor.sourceType,
+                    name = name.trim().ifEmpty { baseUrl.host },
+                    baseUrl = baseUrl.toString(),
+                    username = username,
+                ),
+            )
+            registry.reload()
+            refresher.refreshSource(sourceId)
+        }
         return result.copy(sourceId = sourceId)
     }
 
@@ -405,17 +420,17 @@ class ServerRepository @Inject constructor(
         newPassword: String?,
     ): ConnectionResult {
         val sourceId = existing.sourceId
-        val baseUrl = jellyfinBaseUrl(url) ?: return ConnectionResult.InvalidUrl
+        val baseUrl = try {
+            jellyfinBaseUrl(url) ?: return ConnectionResult.InvalidUrl
+        } catch (e: IOException) {
+            return connectionFailure(e)
+        }
+        var newLogin: Pair<JellyfinSecret, JellyfinServer?>? = null
         val result = if (newPassword != null) {
             val previous = jellyfinLogin(existing)
             val (result, secret) = loginJellyfin(flavor, sourceId, baseUrl, username, newPassword)
             if (result !is ConnectionResult.Success || secret == null) return result
-            secretStore.put(DataSourceRegistry.passwordKey(sourceId), secret.encode())
-            // Otherwise the old token would stay on the server: always with Emby, with Jellyfin if it comes from a login
-            // under the earlier device.
-            if (previous != null && previous.token != secret.token) {
-                applicationScope.launch { logoutJellyfin(previous) }
-            }
+            newLogin = secret to previous
             result
         } else {
             if (!baseUrl.keepsCredentialsOf(existing.baseUrl)) return ConnectionResult.CredentialsNeeded
@@ -429,29 +444,36 @@ class ServerRepository @Inject constructor(
                 return connectionFailure(e)
             }
         }
-        sourceDao.upsert(
-            existing.copy(
-                name = name.trim().ifEmpty { baseUrl.host },
-                baseUrl = baseUrl.toString(),
-                username = username,
-            ),
-        )
-        registry.reload()
-        refresher.refreshSource(sourceId)
+        committing {
+            newLogin?.let { (secret, previous) ->
+                secretStore.put(DataSourceRegistry.passwordKey(sourceId), secret.encode())
+                // Otherwise the old token would stay on the server: always with Emby, with Jellyfin if it comes from a login
+                // under the earlier device.
+                if (previous != null && previous.token != secret.token) {
+                    applicationScope.launch { logoutJellyfin(previous) }
+                }
+            }
+            sourceDao.upsert(
+                existing.copy(
+                    name = name.trim().ifEmpty { baseUrl.host },
+                    baseUrl = baseUrl.toString(),
+                    username = username,
+                ),
+            )
+            registry.reload()
+            refresher.refreshSource(sourceId)
+        }
         return result
     }
 
     /**
      * The normalized address, on HTTPS if the server redirects HTTP there on the same host (review G33): the login, which follows no
-     * redirects, goes there, and it is stored that way. Unreachable: the address as entered, the login then reports the error.
+     * redirects, goes there, and it is stored that way. `IOException` if the address doesn't answer at all: the test fails right
+     * away instead of waiting a second time for the login at the same address.
      */
     private suspend fun jellyfinBaseUrl(url: String): HttpUrl? {
         val baseUrl = JellyfinServer.normalizeBaseUrl(url) ?: return null
-        return try {
-            jellyfinApi.secureAddressOf(baseUrl)
-        } catch (e: IOException) {
-            baseUrl
-        }
+        return jellyfinApi.secureAddressOf(baseUrl)
     }
 
     /** The login that [logoutJellyfin] releases; `null` without a valid address or token. */
@@ -543,20 +565,22 @@ class ServerRepository @Inject constructor(
         val result = checkPlex(PlexServer(sourceId, address.url, choice.token, choice.machineId, clientId))
         if (result !is ConnectionResult.Success) return result
         val username = plexUsername(clientId, accountToken) ?: existing.username
-        secretStore.put(DataSourceRegistry.passwordKey(sourceId), PlexSecret(choice.machineId, choice.token).encode())
-        secretStore.put(DataSourceRegistry.deviceIdKey(sourceId), clientId)
-        storePlexAccountToken(sourceId, choice, accountToken)
-        secretStore.remove(DataSourceRegistry.plexHomeKey(sourceId))
-        sourceDao.upsert(
-            existing.copy(
-                name = name.trim().ifEmpty { choice.name },
-                baseUrl = address.url.toString(),
-                username = username,
-                serverCapabilities = PlexCapabilities.of(choice.machineId, address.relay),
-            ),
-        )
-        registry.reload()
-        refresher.refreshSource(sourceId)
+        committing {
+            secretStore.put(DataSourceRegistry.passwordKey(sourceId), PlexSecret(choice.machineId, choice.token).encode())
+            secretStore.put(DataSourceRegistry.deviceIdKey(sourceId), clientId)
+            storePlexAccountToken(sourceId, choice, accountToken)
+            secretStore.remove(DataSourceRegistry.plexHomeKey(sourceId))
+            sourceDao.upsert(
+                existing.copy(
+                    name = name.trim().ifEmpty { choice.name },
+                    baseUrl = address.url.toString(),
+                    username = username,
+                    serverCapabilities = PlexCapabilities.of(choice.machineId, address.relay),
+                ),
+            )
+            registry.reload()
+            refresher.refreshSource(sourceId)
+        }
         return result
     }
 
@@ -620,7 +644,7 @@ class ServerRepository @Inject constructor(
         address: PlexAddress,
         secret: PlexSecret,
         username: String?,
-    ) {
+    ) = committing {
         val baseUrl = address.url
         secretStore.put(DataSourceRegistry.passwordKey(sourceId), secret.encode())
         secretStore.put(DataSourceRegistry.deviceIdKey(sourceId), clientId)
@@ -658,21 +682,34 @@ class ServerRepository @Inject constructor(
         }
         val result = checkPlex(PlexServer(sourceId, baseUrl, token, machineId, registry.plexClientId(sourceId)))
         if (result !is ConnectionResult.Success) return result
-        secretStore.put(DataSourceRegistry.passwordKey(sourceId), PlexSecret(machineId, token).encode())
-        // An address the user chose replaces the one the app would return to; the same address stays what it was (e.g. the relay).
-        val sameAddress = baseUrl.toString() == existing.baseUrl
-        if (!sameAddress) secretStore.remove(DataSourceRegistry.plexHomeKey(sourceId))
-        sourceDao.upsert(
-            existing.copy(
-                name = name.trim().ifEmpty { baseUrl.host },
-                baseUrl = baseUrl.toString(),
-                serverCapabilities = PlexCapabilities.of(machineId, sameAddress && PlexCapabilities.relay(existing.serverCapabilities)),
-            ),
-        )
-        registry.reload()
-        refresher.refreshSource(sourceId)
+        committing {
+            secretStore.put(DataSourceRegistry.passwordKey(sourceId), PlexSecret(machineId, token).encode())
+            // An address the user chose replaces the one the app would return to; the same address stays what it was (e.g. the
+            // relay).
+            val sameAddress = baseUrl.toString() == existing.baseUrl
+            if (!sameAddress) secretStore.remove(DataSourceRegistry.plexHomeKey(sourceId))
+            sourceDao.upsert(
+                existing.copy(
+                    name = name.trim().ifEmpty { baseUrl.host },
+                    baseUrl = baseUrl.toString(),
+                    serverCapabilities = PlexCapabilities.of(
+                        machineId,
+                        sameAddress && PlexCapabilities.relay(existing.serverCapabilities),
+                    ),
+                ),
+            )
+            registry.reload()
+            refresher.refreshSource(sourceId)
+        }
         return result
     }
+
+    /**
+     * Once the test has passed, storing runs to the end even if the form is left meanwhile ("Discard" cancels the test): cancelled
+     * between the server entry and [DataSourceRegistry.reload], the server would be set up but unknown to playback and sync until the
+     * next start. A cancelled caller still ends with the cancellation afterwards.
+     */
+    private suspend fun <T> committing(block: suspend () -> T): T = withContext(NonCancellable) { block() }
 
     /**
      * [block] with a Keystore that refuses to encrypt as a result instead of an exception, which the form's coroutine would not survive.
@@ -692,7 +729,7 @@ class ServerRepository @Inject constructor(
      * Turns the server on or off. When off, everything is kept (songs, downloads, favorites,
      * playlists); only display, playback sources and sync are paused. Turning it on syncs immediately.
      */
-    suspend fun setEnabled(sourceId: String, enabled: Boolean) {
+    suspend fun setEnabled(sourceId: String, enabled: Boolean) = committing {
         sourceDao.setEnabled(sourceId, enabled)
         registry.reload()
         // A long scan of it stops; turned on again, the first sync hands what is left to the worker.
