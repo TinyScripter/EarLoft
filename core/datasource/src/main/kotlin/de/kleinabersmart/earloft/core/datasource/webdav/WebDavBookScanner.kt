@@ -45,9 +45,10 @@ import javax.inject.Singleton
 /**
  * Books of a share that are read together ([WebDavBookScanner.unitOf]): a book folder with its disc folders, or a file in the share's
  * folder itself. [books] is `null` if the caller knew the unit with this [fingerprint] already, and then nothing was read; empty if
- * none of its files could be played.
+ * none of its files could be played. [givenUp]: a file whose way kept failing was left out ([RemoteTagReader.settle]), not because
+ * it can't be played; [books] lack it, so the caller keeps what it knows of the unit and reads it again next time.
  */
-data class DavBookUnit(val key: String, val fingerprint: Long, val books: List<LocalBook>?)
+data class DavBookUnit(val key: String, val fingerprint: Long, val books: List<LocalBook>?, val givenUp: Boolean = false)
 
 /** How a scan went: [complete] `false` if units were left out because a file couldn't be reached ([TagRead.Failed]). */
 data class DavBookScanResult(val complete: Boolean, val units: Int)
@@ -113,9 +114,9 @@ class WebDavBookScanner internal constructor(private val share: DavBookShare) {
         plans.filter { !it.second }.map { (unit, _) ->
             async {
                 unitGate.withPermit {
-                    val books = read(unit, folders, reads, stats, longScan)
-                    if (books == null) failedUnits.incrementAndGet()
-                    else store.withLock { onUnit(DavBookUnit(unit.key, unit.fingerprint, books)) }
+                    val read = read(unit, folders, reads, stats, longScan)
+                    if (read == null) failedUnits.incrementAndGet()
+                    else store.withLock { onUnit(DavBookUnit(unit.key, unit.fingerprint, read.books, read.givenUp)) }
                 }
             }
         }.awaitAll()
@@ -144,6 +145,9 @@ class WebDavBookScanner internal constructor(private val share: DavBookShare) {
         }
     }
 
+    /** The books read from a unit; [givenUp] as in [DavBookUnit]. */
+    private class UnitRead(val books: List<LocalBook>, val givenUp: Boolean)
+
     /** `null` if a file couldn't be reached, or the companion files and chapters couldn't be read: the unit waits for the next scan. */
     private suspend fun read(
         unit: ScanUnit,
@@ -151,7 +155,7 @@ class WebDavBookScanner internal constructor(private val share: DavBookShare) {
         reads: Semaphore,
         stats: Stats,
         longScan: LongScan?,
-    ): List<LocalBook>? = coroutineScope {
+    ): UnitRead? = coroutineScope {
         val raw = unit.audio.map { entry ->
             async {
                 entry to reads.withPermit { share.read(entry.path) }.also { read ->
@@ -172,11 +176,12 @@ class WebDavBookScanner internal constructor(private val share: DavBookShare) {
         val settled = share.settle(raw.associate { (entry, read) -> entry.path to read }, stats.succeeded.get() + stats.unreadable.get() > 0)
         val results = raw.map { (entry, _) -> entry to settled.getValue(entry.path) }
         if (results.any { it.second == TagRead.Failed }) return@coroutineScope null
+        val givenUp = raw.any { (_, read) -> read == TagRead.Failed }
         // A file no extractor understands can't be played either: it is no part of the book.
         val tagged = results.mapNotNull { (entry, read) -> (read as? TagRead.Read)?.let { entry to it.result } }
         val tags = tagged.associate { (entry, read) -> entry.path to read }
         try {
-            LocalBookLayout.group(tagged.map { (entry, read) -> row(entry, read) }).map { book -> readBook(book, tags, folders) }
+            UnitRead(LocalBookLayout.group(tagged.map { (entry, read) -> row(entry, read) }).map { book -> readBook(book, tags, folders) }, givenUp)
         } catch (e: IOException) {
             Log.w(TAG, "Companion files or chapters of a book of $serverId not readable: ${e.javaClass.simpleName} ${e.message}")
             null

@@ -134,13 +134,19 @@ class WebDavBooks @Inject constructor(
             onUnit = { unit: DavBookUnit ->
                 servers.checkNotStopping(serverId)
                 val books = unit.books
-                if (books == null) {
-                    byUnit[unit.key].orEmpty().forEach { dao.markSeen(serverId, it.remoteId, generation) }
-                    seen += byUnit[unit.key].orEmpty().size
+                val before = byUnit[unit.key].orEmpty()
+                // A file given up on is missing from what was read: a book known before stays as it was (a single-file one would
+                // go, a longer one lose the file for good), and its old fingerprint has the unit read again next time.
+                if (books == null || (unit.givenUp && before.isNotEmpty())) {
+                    if (books != null) Log.w(TAG, "A book of $serverId kept as it was: one of its files keeps failing")
+                    before.forEach { dao.markSeen(serverId, it.remoteId, generation) }
+                    seen += before.size
                 } else {
+                    // New: stored without the file, but marked as not yet read in full, so the next sync tries it again.
+                    val fingerprint = if (unit.givenUp) UNREAD else unit.fingerprint
                     for (book in books) {
                         val details = book.details ?: continue
-                        adopted += dao.storeScannedBook(serverId, book.key, unit.fingerprint, book.addedAtMs, details, generation, covers, TAG)
+                        adopted += dao.storeScannedBook(serverId, book.key, fingerprint, book.addedAtMs, details, generation, covers, TAG)
                         seen++
                         if (!firstSync && book.key !in knownKeys) {
                             dao.bookByRemote(serverId, book.key)?.let { fresh += NewBook(it.bookId, it.title, it.author) }
@@ -164,5 +170,8 @@ class WebDavBooks @Inject constructor(
 
     private companion object {
         const val TAG = "WebDavBooks"
+
+        /** The fingerprint of a unit stored without a file given up on: matches none, so the unit is read again. */
+        const val UNREAD = 0L
     }
 }

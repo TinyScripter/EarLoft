@@ -175,6 +175,7 @@ class WebDavBookScannerTest {
         assertFalse(result.complete)
         assertEquals(listOf("A/Halb/"), units.map { it.key })
         assertEquals(1, units.single().books!!.single().details!!.tracks.size)
+        assertFalse("a file that can't be played is no file given up on", units.single().givenUp)
     }
 
     @Test
@@ -188,6 +189,7 @@ class WebDavBookScannerTest {
         val (result, units) = scanAll()
         assertTrue(result.complete)
         assertEquals(listOf(share.url("Otto/Buch/01.mp3")), units.single().books!!.single().details!!.tracks.map { it.uri })
+        assertTrue("the caller learns that the unit lacks a file", units.single().givenUp)
     }
 
     @Test

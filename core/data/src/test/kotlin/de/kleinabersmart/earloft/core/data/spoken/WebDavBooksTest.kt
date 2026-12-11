@@ -45,6 +45,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowSystemClock
+import java.security.MessageDigest
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
@@ -202,6 +203,58 @@ class WebDavBooksTest {
     }
 
     @Test
+    fun `a changed file given up on leaves its known book as it was until it comes through`() = io {
+        put("books/Anna/Buch/01.mp3", "books/Anna/Buch/02.mp3")
+        val id = addShare("books")
+        books.syncSafely(id)
+        val book = db.bookDao().bookByRemote(id, "Anna/Buch/")!!
+        db.bookDao().upsertProgress(BookProgressEntity(book.bookId, positionMs = 1234, durationMs = 5000, updatedAt = 1))
+
+        // Both files retagged; the second one keeps failing while the share answers.
+        files["books/Anna/Buch/01.mp3"] = sample + ByteArray(16)
+        files["books/Anna/Buch/02.mp3"] = sample + ByteArray(16)
+        failing["books/Anna/Buch/02.mp3"] = 503
+        givenUpOn("books/Anna/Buch/02.mp3")
+        val sync = books.syncSafely(id)
+
+        assertTrue("the file no longer holds the share back", sync.complete)
+        assertEquals(book.bookId, db.bookDao().bookByRemote(id, "Anna/Buch/")!!.bookId)
+        assertEquals("the book keeps both files", 2, db.bookDao().tracks(book.bookId).size)
+        assertEquals(1234L, db.bookDao().progressOf(listOf(book.bookId)).single().positionMs)
+
+        failing.clear()
+        requests.clear()
+        books.syncSafely(id)
+        assertTrue("the unit is read again", requests.any { it == "GET books/Anna/Buch/02.mp3" })
+        assertEquals(2, db.bookDao().tracks(book.bookId).size)
+        requests.clear()
+        books.syncSafely(id)
+        assertTrue("and then left alone", requests.none { it.startsWith("GET") })
+    }
+
+    @Test
+    fun `a new book is stored without a file given up on and read again until the file comes through`() = io {
+        put("books/Eins.mp3")
+        val id = addShare("books")
+        books.syncSafely(id)
+
+        put("books/Anna/Neu/01.mp3", "books/Anna/Neu/02.mp3")
+        failing["books/Anna/Neu/02.mp3"] = 503
+        givenUpOn("books/Anna/Neu/02.mp3")
+        books.syncSafely(id)
+        val book = db.bookDao().bookByRemote(id, "Anna/Neu/")!!
+        assertEquals(1, db.bookDao().tracks(book.bookId).size)
+
+        // Still failing: the book stays as it is.
+        books.syncSafely(id)
+        assertEquals(1, db.bookDao().tracks(book.bookId).size)
+
+        failing.clear()
+        books.syncSafely(id)
+        assertEquals("complete once the file comes through", 2, db.bookDao().tracks(book.bookId).size)
+    }
+
+    @Test
     fun `a share gone empty is only emptied by a sync while the app is used, never by the worker`() = io {
         put("books/Eins.mp3", "books/Zwei.mp3")
         val id = addShare("books")
@@ -349,6 +402,13 @@ class WebDavBooksTest {
         assertTrue("a drop is pending", since > 0)
         val lastSeen = prefs.getLong("$area.last_seen", since)
         prefs.edit().putLong(area, since - byMs).putLong("$area.last_seen", lastSeen - byMs).commit()
+    }
+
+    /** Lets the next failed read of [path] be the last one that counts ([RemoteTagReader.settle]): it is then read as unreadable. */
+    private fun givenUpOn(path: String) {
+        val digest = MessageDigest.getInstance("SHA-256").digest(url(path).toByteArray(Charsets.UTF_8))
+        val key = digest.take(12).joinToString("") { "%02x".format(it) }
+        context.getSharedPreferences("failed_tag_reads", Context.MODE_PRIVATE).edit().putString(key, "2,0").commit()
     }
 
     private suspend fun addShare(folder: String): String {
