@@ -334,6 +334,7 @@ class PlaybackService : MediaLibraryService() {
         sessionPlayer.chapterTitle = chapterTitle
         sessionPlayer.bookSeek = bookListener::seekBy
         sessionPlayer.bookStart = { bookListener.seekToTrack(0, 0) }
+        sessionPlayer.appendToEnd = shuffleArranger::appendingToEnd
         // Android Auto shows the session's queue: also the episodes after the current one, which the player doesn't hold yet.
         val queuedPlayer = UpcomingEpisodesPlayer(sessionPlayer) { bookId -> playQueuedEpisode(player, bookId) }
         bindUpcomingEpisodes(player, queuedPlayer)

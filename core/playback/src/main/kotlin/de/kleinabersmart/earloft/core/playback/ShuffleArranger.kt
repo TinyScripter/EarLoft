@@ -38,12 +38,30 @@ internal class ShuffleArranger(
     private var newQueue = false
     private var arrangedBeforeReady = false
 
+    /** Set while [appendingToEnd] runs; application thread only. */
+    private var appending = false
+
     // The current index is only read on the application thread; the playback thread may rebuild the order too.
     private val shuffleOrder = ForwardShuffleOrder(
         currentIndex = { if (onApplicationThread()) player.currentMediaItemIndex else C.INDEX_UNSET },
         random = random,
         onNewQueue = { if (onApplicationThread()) newQueue = true },
+        appendsToEnd = { onApplicationThread() && appending },
     )
+
+    /**
+     * Runs [add], which appends titles to the end of the list without an index ("add to queue" from the app, Android Auto or the
+     * watch): they join the end of the playback order even when the current title is the last of the list (review8 I1). The
+     * player rebuilds its shuffle order right away, on the application thread.
+     */
+    fun appendingToEnd(add: () -> Unit) {
+        appending = true
+        try {
+            add()
+        } finally {
+            appending = false
+        }
+    }
 
     fun attach() {
         player.setShuffleOrder(shuffleOrder)

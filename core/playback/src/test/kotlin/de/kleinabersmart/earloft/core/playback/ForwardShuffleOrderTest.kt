@@ -122,6 +122,30 @@ class ForwardShuffleOrderTest {
     }
 
     @Test
+    fun `add to queue goes to the end of the playback order also when the current title is the last of the list`() {
+        // As in the PlaybackService: the session talks to this player.
+        val session = SpokenAwarePlayer(player).apply { appendToEnd = arranger::appendingToEnd }
+        player.shuffleModeEnabled = true
+        player.setMediaItems(songs(0 until 6), 5, 0)
+        idle()
+        assertEquals(5, player.currentMediaItemIndex)
+
+        session.addMediaItems(songs(200..202))
+        session.addMediaItem(songs(300..300).single())
+        idle()
+        val order = playOrder()
+
+        assertEquals("song5", order.first())
+        assertEquals((0 until 5).map { "song$it" }.toSet(), order.subList(1, 6).toSet())
+        assertEquals(((200..202) + 300).map { "song$it" }.toSet(), order.takeLast(4).toSet())
+
+        // "Play next" at the same place still follows the current title.
+        session.addMediaItems(player.currentMediaItemIndex + 1, songs(100..100))
+        idle()
+        assertEquals(listOf("song5", "song100"), playOrder().take(2))
+    }
+
+    @Test
     fun `with shuffle the endless mix is added behind the last title of the playback order and all of it plays`() {
         val mix = (100L..103L).map { Song(it, "Song $it", "Artist", albumId = 1, albumTitle = "Album", durationMs = 1000, discNumber = 1, trackNumber = 1, isFavorite = false) }
         EndlessMix(player, isEnabled = { true }, mix = { mix }, factory = null, scope = CoroutineScope(Dispatchers.Unconfined))

@@ -49,6 +49,12 @@ internal class SpokenAwarePlayer(player: Player) : ForwardingPlayer(player) {
      */
     var bookStart: (() -> Boolean)? = null
 
+    /**
+     * Runs an append without an index ("add to queue" from the app, Android Auto or the watch), so the shuffle order puts the
+     * titles at its end ([ShuffleArranger.appendingToEnd], review8 I1). Main thread.
+     */
+    var appendToEnd: (add: () -> Unit) -> Unit = { it() }
+
     /** Chapter of the current book or episode; only set on the main thread. */
     var chapterTitle: String? = null
         set(value) {
@@ -112,6 +118,10 @@ internal class SpokenAwarePlayer(player: Player) : ForwardingPlayer(player) {
         val subtitle = listOfNotNull(chapter, metadata.artist?.toString()?.takeIf { it.isNotBlank() }).joinToString(" · ")
         return metadata.buildUpon().setArtist(subtitle).setSubtitle(subtitle).build()
     }
+
+    override fun addMediaItem(mediaItem: MediaItem) = appendToEnd { super.addMediaItem(mediaItem) }
+
+    override fun addMediaItems(mediaItems: List<MediaItem>) = appendToEnd { super.addMediaItems(mediaItems) }
 
     override fun getSeekBackIncrement(): Long = currentSteps?.backMs ?: super.getSeekBackIncrement()
 
