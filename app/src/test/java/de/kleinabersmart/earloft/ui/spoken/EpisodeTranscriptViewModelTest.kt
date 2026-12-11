@@ -6,6 +6,7 @@ import dagger.hilt.android.testing.HiltTestApplication
 import de.kleinabersmart.earloft.core.data.podcast.PodcastTranscripts
 import de.kleinabersmart.earloft.core.data.podcast.TranscriptResult
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
+import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
@@ -47,12 +48,15 @@ class EpisodeTranscriptViewModelTest {
     @Inject lateinit var books: BookRepository
     @Inject lateinit var transcripts: PodcastTranscripts
     @Inject lateinit var launcher: BookLauncher
+    @Inject lateinit var settings: SpokenSettings
 
     private var episodeId = 0L
 
     @Before
     fun setUp() = runTest {
         hilt.inject()
+        // The store outlives other tests in the same JVM: a start must not wait for the mobile data question.
+        settings.setAskBeforeMobileStreaming(false)
         episodeId = dao.upsertBook(
             BookEntity(
                 serverId = "feed", kind = BookKind.EPISODE, remoteId = "guid", title = "Episode", normTitle = "episode",
