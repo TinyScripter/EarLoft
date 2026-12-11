@@ -158,6 +158,31 @@ class WearDownloadPlannerTest {
         assertEquals(TrackDownload.QUEUED, db.bookDao().tracks(hidden).single().downloadState)
     }
 
+    @Test
+    fun `waiting files of a book hidden after it was queued go back and come again when it is visible`() = runTest {
+        state.updateSettings(WearSettingsDto(minFreeBytes = 0, storageLimitBytes = 1_000_000_000))
+        db.bookDao().upsertServer(SpokenServerEntity("abs", "Audiobookshelf", "https://books.example.org"))
+        val bookId = book("b1", files = 2)
+        episodeQueue.setOrder(listOf(bookId))
+        planner.plan()
+        assertEquals(listOf(TrackDownload.QUEUED, TrackDownload.QUEUED), db.bookDao().tracks(bookId).map { it.downloadState })
+
+        // The first file is through, then the library is deselected on the phone.
+        db.bookDao().markBookTrackRunning(bookId, 0)
+        db.bookDao().markBookTrackDone(bookId, 0, "/books/b1-0", 100)
+        db.bookDao().updateBook(db.bookDao().book(bookId)!!.copy(libraryId = "lib"))
+        db.bookDao().setHiddenLibraries("abs", "lib")
+        planner.plan()
+
+        assertEquals(listOf(TrackDownload.DONE, TrackDownload.NONE), db.bookDao().tracks(bookId).map { it.downloadState })
+        assertEquals(0, db.bookDao().countPendingBookDownloads())
+
+        db.bookDao().setHiddenLibraries("abs", "")
+        planner.plan()
+
+        assertEquals(listOf(TrackDownload.DONE, TrackDownload.QUEUED), db.bookDao().tracks(bookId).map { it.downloadState })
+    }
+
     private suspend fun book(remoteId: String, files: Int): Long {
         val bookId = db.bookDao().insertBook(
             BookEntity(serverId = "abs", kind = BookKind.BOOK, remoteId = remoteId, title = remoteId, normTitle = remoteId, author = "Author", durationMs = files * 3_600_000L),

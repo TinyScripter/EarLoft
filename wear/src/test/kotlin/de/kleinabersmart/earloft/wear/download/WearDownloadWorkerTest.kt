@@ -25,6 +25,7 @@ import de.kleinabersmart.earloft.core.database.entity.DownloadEntity
 import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
+import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
 import de.kleinabersmart.earloft.core.download.BookStorage
 import de.kleinabersmart.earloft.core.download.DownloadOutcome
 import de.kleinabersmart.earloft.core.download.DownloadProfile
@@ -36,6 +37,7 @@ import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.network.HttpStatusException
 import de.kleinabersmart.earloft.core.wearsync.WearDownloadError
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -323,6 +325,24 @@ class WearDownloadWorkerTest {
         assertEquals(listOf(TrackDownload.QUEUED), states(atHome))
         assertEquals(listOf(TrackDownload.DONE), states(elsewhere))
         assertEquals(WearDownloadError.LOCAL_NETWORK_DENIED, state.lastError.value)
+    }
+
+    @Test
+    fun `a book hidden during the run keeps the file it has and fetches no more`() = runTest {
+        bookDao.upsertServer(SpokenServerEntity("abs", "Audiobookshelf", "https://books.example.org"))
+        val bookId = book(files = 3)
+        // Switched off on the phone while the first file arrives.
+        edges.server = { track ->
+            if (track.trackIndex == 0) runBlocking { bookDao.setServerEnabled("abs", false) }
+            DownloadOutcome.Done
+        }
+
+        runWorker()
+
+        assertEquals(listOf(0), edges.serverCalls)
+        assertTrue(edges.phoneCalls.isEmpty())
+        assertEquals(listOf(TrackDownload.DONE, TrackDownload.NONE, TrackDownload.NONE), states(bookId))
+        assertEquals(0, bookDao.countPendingBookDownloads())
     }
 
     @Test

@@ -299,9 +299,12 @@ class WearDownloadWorker internal constructor(
                     DownloadOutcome.Cancelled -> Unit
                 }
             }
+            bookDao.unqueueHiddenBooks()
             if (bookDao.nextQueuedBookTrack(waitingAtHome) != null) renewExpiringBookKeys()
             while (true) {
                 if (stoppedForStorage) return finish()
+                // Hidden on the phone meanwhile (server off, library deselected): what is there stays, nothing more is fetched.
+                bookDao.unqueueHiddenBooks()
                 val track = bookDao.nextQueuedBookTrack(waitingAtHome) ?: break
                 val key = bookFailureKey(track.bookId)
                 if (track.isPhoneOnlyBook || state.hasServerFailedTooOften(key)) {

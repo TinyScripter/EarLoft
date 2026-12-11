@@ -75,6 +75,8 @@ class WearDownloadPlanner @Inject constructor(
                     ?: return@mapNotNull null
                 PlannedDownload(songId, best.uid, estimateBytes(best, settings.quality, state.songSize(best.uid)), pinnedBy = "wear:$key")
             }
+            // Waiting files of books hidden since (server off, library deselected) neither download nor take up the budget.
+            bookDao.unqueueHiddenBooks()
             val episodeTracks = podcastDao.downloadedTracks() + podcastDao.pendingTracks()
             val bookTracks = bookDao.downloadedBookTracks() + bookDao.pendingBookTracks()
             val reserved = wearDao.getPendingCandidates().sumOf { estimateBytes(it, settings.quality, state.songSize(it.uid)) } +

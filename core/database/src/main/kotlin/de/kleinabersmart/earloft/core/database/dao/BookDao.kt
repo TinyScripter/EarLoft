@@ -735,6 +735,16 @@ abstract class BookDao {
     )
     abstract suspend fun unqueueTrack(bookId: Long, trackIndex: Int)
 
+    /**
+     * Watch: waiting files of books hidden meanwhile (server or share switched off, library deselected on the phone) go back to
+     * "never downloaded"; the planner queues them again once the book is visible. A file already running finishes. @return count.
+     */
+    @Query(
+        "UPDATE book_tracks SET downloadState = 'NONE' WHERE downloadState = 'QUEUED' " +
+            "AND bookId IN (SELECT bookId FROM books WHERE kind = 'BOOK' AND NOT ($BOOK_VISIBLE))",
+    )
+    abstract suspend fun unqueueHiddenBooks(): Int
+
     /** Watch, "Retry": releases failed files of books and episodes for downloading again. @return count. */
     @Query("UPDATE book_tracks SET downloadState = 'NONE', downloadFailure = NULL WHERE downloadState = 'FAILED'")
     abstract suspend fun resetFailedDownloads(): Int
