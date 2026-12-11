@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.data.podcast.SubscribeResult
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.DayListeningRow
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
+import de.kleinabersmart.earloft.core.database.entity.ListeningDayEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedApi
@@ -264,6 +265,87 @@ class StatsRepositoryTest {
         assertTrue(db.statsDao().allDays().isEmpty())
         assertFalse(stats.podcastStats { today }.first().hasHistory)
         assertEquals(1_000, db.bookDao().progress(a)!!.positionMs)
+    }
+
+    private fun day(date: String, groupKey: String, ms: Long, source: String = ListeningStatEntity.SOURCE_APP, savedMs: Long = 0) =
+        ListeningDayEntity(LocalDate.parse(date).toEpochDay(), BookKind.EPISODE, groupKey, ms, savedMs, source)
+
+    private fun utcNoon(date: String) = Instant.parse("${date}T12:00:00Z").toEpochMilli()
+
+    @Test
+    fun `the year review ranks the podcasts of the year from every device and finds the new ones`() = runTest {
+        db.statsDao().upsertAll(
+            listOf(
+                ListeningStatEntity(source = ListeningStatEntity.SOURCE_IMPORTED, kind = BookKind.EPISODE, groupKey = OLD_URL, groupTitle = "Old subscription", itemKey = "x", itemTitle = "X", listenedMs = 1, lastListenedAt = 1),
+            ),
+        )
+        db.statsDao().mergeDays(
+            listOf(
+                // The year before: only the subscribed podcast.
+                day("2025-06-01", FEED_URL, 7_200_000),
+                day("2026-03-02", FEED_URL, 3_600_000, savedMs = 60_000),
+                day("2026-03-03", FEED_URL, 1_800_000),
+                // Another device's share counts too.
+                day("2026-03-03", FEED_URL, 1_800_000, source = ListeningStatEntity.deviceSource("tablet")),
+                day("2026-03-04", OLD_URL, 600_000),
+                day("2026-07-10", OLD_URL, 7_200_000),
+                // Next year: not in this review.
+                day("2027-01-01", OLD_URL, 9_999_000),
+            ),
+        )
+
+        val review = stats.podcastYearReview(2026, ZoneOffset.UTC, today)!!
+
+        assertEquals(2026, review.year)
+        assertFalse(review.complete)
+        assertEquals(15_000_000L, review.totalMs)
+        assertEquals(60_000L, review.silenceSavedMs)
+        assertEquals(7_200_000L, review.previousYearMs)
+        assertEquals(2, review.podcasts)
+        assertEquals(listOf("Old subscription", "Test-Podcast"), review.topPodcasts.map { it.title })
+        assertEquals(listOf(7_800_000L, 7_200_000L), review.topPodcasts.map { it.listenedMs })
+        assertEquals(listOf(2, 2), review.topPodcasts.map { it.days })
+        assertNull(review.topPodcasts[0].feedId)
+        assertEquals(feedId, review.topPodcasts[1].feedId)
+        assertTrue(review.historyBeforeYear)
+        assertEquals(1, review.newPodcasts)
+        assertEquals(OLD_URL, review.discovery?.key)
+        assertEquals(3, review.longestStreak)
+        assertEquals(LocalDate.of(2026, 7, 10).toEpochDay(), review.topDay)
+        assertEquals(7_200_000L, review.topDayMs)
+        assertEquals(3, review.topMonth.month)
+        assertEquals(12, review.months.size)
+        assertEquals(7_800_000L, review.months[2].listenedMs)
+        assertTrue(stats.podcastYearReview(2025, ZoneOffset.UTC, today)!!.complete)
+    }
+
+    @Test
+    fun `the year review names the first and the longest episode finished in the year`() = runTest {
+        stats.recordEpisodeListening(bookId("guid-A"), 60_000, now = utcNoon("2026-02-01"), zone = ZoneOffset.UTC)
+        val a = bookId("guid-A")
+        val b = bookId("guid-B")
+        db.bookDao().upsertProgress(BookProgressEntity(a, 600_000, 600_000, finished = true, updatedAt = utcNoon("2026-05-01"), finishedAt = utcNoon("2026-05-01")))
+        db.bookDao().upsertProgress(BookProgressEntity(b, 5_400_000, 5_400_000, finished = true, updatedAt = utcNoon("2026-09-01"), finishedAt = utcNoon("2026-09-01")))
+
+        val review = stats.podcastYearReview(2026, ZoneOffset.UTC, today)!!
+
+        assertEquals(2, review.finishedEpisodes)
+        assertEquals(a, review.firstFinished?.bookId)
+        assertEquals("Test-Podcast", review.firstFinished?.podcast)
+        assertEquals(b, review.longestFinished?.bookId)
+        assertEquals(5_400_000L, review.longestFinished?.durationMs)
+        // In the first year of the history everything is new: no discoveries.
+        assertFalse(review.historyBeforeYear)
+        assertNull(review.discovery)
+        assertNull(review.previousYearMs)
+        // The longest one is left out when it is the first: the page would name it twice.
+        db.bookDao().upsertProgress(BookProgressEntity(b, 5_400_000, 5_400_000, finished = true, updatedAt = utcNoon("2026-01-01"), finishedAt = utcNoon("2026-01-01")))
+        val again = stats.podcastYearReview(2026, ZoneOffset.UTC, today)!!
+        assertEquals(b, again.firstFinished?.bookId)
+        assertNull(again.longestFinished)
+        // A finished episode alone doesn't make a review.
+        db.bookDao().upsertProgress(BookProgressEntity(a, 600_000, 600_000, finished = true, updatedAt = utcNoon("2024-05-01"), finishedAt = utcNoon("2024-05-01")))
+        assertNull(stats.podcastYearReview(2024, ZoneOffset.UTC, today))
     }
 
     @Test

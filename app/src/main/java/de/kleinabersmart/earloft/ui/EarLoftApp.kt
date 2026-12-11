@@ -85,6 +85,8 @@ import de.kleinabersmart.earloft.navigation.BookQueueRoute
 import de.kleinabersmart.earloft.navigation.PodcastQueueRoute
 import de.kleinabersmart.earloft.navigation.PodcastQueueSearchRoute
 import de.kleinabersmart.earloft.navigation.PodcastHistoryRoute
+import de.kleinabersmart.earloft.navigation.PodcastYearReviewRoute
+import de.kleinabersmart.earloft.ui.spoken.PodcastYearReviewScreen
 import de.kleinabersmart.earloft.navigation.BookmarksRoute
 import de.kleinabersmart.earloft.ui.spoken.BookmarksScreen
 import de.kleinabersmart.earloft.core.model.BookKind
@@ -396,6 +398,7 @@ fun EarLoftApp(
                             onEpisodeClick = openBook,
                             onAddPodcast = openAddPodcast,
                             onOpenHistory = { navigator.navigate(PodcastHistoryRoute) },
+                            onYearReviewClick = { navigator.navigate(PodcastYearReviewRoute(it)) },
                             onOpenBookmarks = { navigator.navigate(BookmarksRoute(BookKind.EPISODE)) },
                         )
                     },
@@ -527,6 +530,14 @@ fun EarLoftApp(
         }
         entry<PodcastHistoryRoute>(metadata = detailPane()) { route ->
             PodcastHistoryScreen(onBack = { navigator.goBack(route) }, onEpisodeClick = openBook, onFeedClick = openPodcast)
+        }
+        entry<PodcastYearReviewRoute>(metadata = detailPane()) { route ->
+            PodcastYearReviewScreen(
+                year = route.year,
+                onBack = { navigator.goBack(route) },
+                onFeedClick = openPodcast,
+                onEpisodeClick = openBook,
+            )
         }
         entry<PlaylistRoute>(metadata = detailPane()) { route ->
             PlaylistScreen(playlistId = route.playlistId, onBack = { navigator.goBack(route) })

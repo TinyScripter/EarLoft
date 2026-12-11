@@ -331,7 +331,8 @@ private enum class PodcastTab(@StringRes val label: Int) {
 
 /**
  * Library in "Podcasts" mode: tabs New (the newest episodes of all subscriptions), Subscriptions (grid with floating "+"), Starred
- * and Statistics (with the way to the history in it, [onOpenHistory]); in the header the way to the collected bookmarks ([onOpenBookmarks]).
+ * and Statistics (with the way to the history in it, [onOpenHistory], and from a year to its review, [onYearReviewClick]); in the
+ * header the way to the collected bookmarks ([onOpenBookmarks]).
  */
 @Composable
 fun PodcastLibraryScreen(
@@ -340,6 +341,7 @@ fun PodcastLibraryScreen(
     onEpisodeClick: (Long) -> Unit,
     onAddPodcast: () -> Unit,
     onOpenHistory: () -> Unit,
+    onYearReviewClick: (Int) -> Unit,
     onOpenBookmarks: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PodcastViewModel = hiltViewModel(),
@@ -414,7 +416,7 @@ fun PodcastLibraryScreen(
                     sort = feedSort,
                 )
                 PodcastTab.STARRED -> if (feeds.valueOrNull?.isEmpty() == true) empty() else StarredEpisodes(onEpisodeClick, selection, starredViewModel)
-                PodcastTab.STATS -> PodcastStatsScreen(onFeedClick, onEpisodeClick, onOpenHistory)
+                PodcastTab.STATS -> PodcastStatsScreen(onFeedClick, onEpisodeClick, onOpenHistory, onYearReviewClick)
             }
         }
     }

@@ -29,6 +29,19 @@ data class DayListeningRow(val day: Long, val listenedMs: Long, val savedMs: Lon
 /** Listening time of a group in a period (from the daily values). */
 data class GroupDayRow(val groupKey: String, val listenedMs: Long)
 
+/**
+ * An episode listened to the end at [finishedAt] (podcast year review); [podcast] is empty if its subscription is gone,
+ * [durationMs] 0 if unknown.
+ */
+data class FinishedEpisodeRow(
+    val bookId: Long,
+    val title: String,
+    val podcast: String,
+    val imageUrl: String?,
+    val durationMs: Long,
+    val finishedAt: Long,
+)
+
 @Dao
 abstract class StatsDao {
 
@@ -117,6 +130,20 @@ abstract class StatsDao {
             "AND COALESCE(p.finishedAt, p.updatedAt) < :toMs",
     )
     abstract fun observeFinishedBetween(kind: BookKind, fromMs: Long, toMs: Long): Flow<Int>
+
+    /**
+     * The episodes [observeFinishedBetween] counts for [fromMs] to [toMs], the earliest finished first; the length from the feed,
+     * else from the player.
+     */
+    @Query(
+        "SELECT b.bookId AS bookId, b.title AS title, COALESCE(f.title, '') AS podcast, " +
+            "COALESCE(b.coverUrl, f.imageUrl) AS imageUrl, COALESCE(NULLIF(b.durationMs, 0), p.durationMs, 0) AS durationMs, " +
+            "COALESCE(p.finishedAt, p.updatedAt) AS finishedAt " +
+            "FROM book_progress p JOIN books b ON b.bookId = p.bookId LEFT JOIN podcast_feeds f ON f.feedId = b.serverId " +
+            "WHERE b.kind = 'EPISODE' AND p.finished = 1 AND COALESCE(p.finishedAt, p.updatedAt) >= :fromMs " +
+            "AND COALESCE(p.finishedAt, p.updatedAt) < :toMs ORDER BY finishedAt, b.bookId",
+    )
+    abstract suspend fun finishedEpisodesBetween(fromMs: Long, toMs: Long): List<FinishedEpisodeRow>
 
     /** The total per group for the days [fromDay] to [toDay] (both inclusive), most listened first. */
     @Query(

@@ -47,6 +47,7 @@ import de.kleinabersmart.earloft.ui.spoken.BarChart
 import de.kleinabersmart.earloft.ui.spoken.HOUR_MS
 import de.kleinabersmart.earloft.ui.spoken.StatBar
 import de.kleinabersmart.earloft.ui.spoken.StatCard
+import de.kleinabersmart.earloft.ui.spoken.YearReviewLink
 import de.kleinabersmart.earloft.ui.spoken.formatListened
 import java.time.DayOfWeek
 import java.time.Month
@@ -109,7 +110,11 @@ fun MusicStatsScreen(
                 return@LazyColumn
             }
         }
-        current.year?.let { year -> item(key = "review") { YearReviewLink(year, onClick = { onYearReviewClick(year) }) } }
+        current.year?.let { year ->
+            item(key = "review") {
+                YearReviewLink(year, stringResource(R.string.music_review_open_summary), onClick = { onYearReviewClick(year) })
+            }
+        }
         item(key = "summary") { StatCard { Summary(current) } }
         topList(TopKind.ARTISTS, current.topArtists, onClick)
         topList(TopKind.ALBUMS, current.topAlbums, onClick)
@@ -151,22 +156,6 @@ private fun LazyListScope.topList(kind: TopKind, entries: List<MusicTopEntry>, o
     // Genres have no ID; their name stays unchanged, because the query only merges ASCII spellings.
     groupedItems(entries, key = { "$kind-${it.id ?: it.title}" }) { entry ->
         TopRow(kind, entry, share = entry.plays.toFloat() / max, onClick = { onClick(kind, entry) })
-    }
-}
-
-/** The way from a year's numbers to its review. */
-@Composable
-private fun YearReviewLink(year: Int, onClick: () -> Unit) {
-    StatCard {
-        ListItem(
-            headlineContent = { Text(stringResource(R.string.music_review_open, year)) },
-            supportingContent = { Text(stringResource(R.string.music_review_open_summary)) },
-            leadingContent = {
-                Icon(painterResource(DesignR.drawable.ic_auto_awesome), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            },
-            trailingContent = { Icon(painterResource(DesignR.drawable.ic_chevron_right), contentDescription = null) },
-            modifier = Modifier.clickable(onClick = onClick),
-        )
     }
 }
 

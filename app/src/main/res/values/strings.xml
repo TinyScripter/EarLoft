@@ -443,23 +443,23 @@
     <string name="music_stats_top_songs">Top songs</string>
     <string name="music_stats_top_genres">Top genres</string>
     <string name="music_review_title">Your %1$d in music</string>
-    <string name="music_review_open">%1$d in review</string>
+    <string name="review_open">%1$d in review</string>
     <string name="music_review_open_summary">Artist and song of the year, discoveries and more</string>
-    <string name="music_review_so_far">So far, as of %1$s</string>
-    <string name="music_review_previous_total">%1$d in total: %2$s</string>
-    <string name="music_review_more_than">%1$s more than in %2$d</string>
-    <string name="music_review_less_than">%1$s less than in %2$d</string>
+    <string name="review_so_far">So far, as of %1$s</string>
+    <string name="review_previous_total">%1$d in total: %2$s</string>
+    <string name="review_more_than">%1$s more than in %2$d</string>
+    <string name="review_less_than">%1$s less than in %2$d</string>
     <string name="music_review_artist_of_year">Artist of the year</string>
     <string name="music_review_song_of_year">Song of the year</string>
     <string name="music_review_album_of_year">Album of the year</string>
     <string name="music_review_play_top_songs">Play top songs</string>
-    <string name="music_review_discoveries">Discoveries</string>
-    <string name="music_review_discovery">Discovery of the year</string>
-    <string name="music_review_moments">Moments</string>
+    <string name="review_discoveries">Discoveries</string>
+    <string name="review_discovery">Discovery of the year</string>
+    <string name="review_moments">Moments</string>
     <string name="music_review_first_song">First song of the year</string>
-    <string name="music_review_top_month">Busiest month</string>
-    <string name="music_review_top_day">Busiest day</string>
-    <string name="music_review_streak">Longest streak</string>
+    <string name="review_top_month">Busiest month</string>
+    <string name="review_top_day">Busiest day</string>
+    <string name="review_streak">Longest streak</string>
     <string name="music_review_day_part">Mostly listened</string>
     <string name="music_review_morning">In the morning</string>
     <string name="music_review_afternoon">In the afternoon</string>
@@ -469,9 +469,26 @@
         <item quantity="one">%1$d artist heard for the first time</item>
         <item quantity="other">%1$d artists heard for the first time</item>
     </plurals>
-    <plurals name="music_review_streak_days">
+    <plurals name="review_streak_days">
         <item quantity="one">%1$d day in a row</item>
         <item quantity="other">%1$d days in a row</item>
+    </plurals>
+    <string name="podcast_review_title">Your %1$d in podcasts</string>
+    <string name="podcast_review_open_summary">Podcast of the year, discoveries and more</string>
+    <string name="podcast_review_podcast_of_year">Podcast of the year</string>
+    <string name="podcast_review_first_finished">First episode finished</string>
+    <string name="podcast_review_longest_finished">Longest episode finished</string>
+    <plurals name="podcast_review_podcasts">
+        <item quantity="one">%1$d podcast</item>
+        <item quantity="other">%1$d podcasts</item>
+    </plurals>
+    <plurals name="podcast_review_days">
+        <item quantity="one">on %1$d day</item>
+        <item quantity="other">on %1$d days</item>
+    </plurals>
+    <plurals name="podcast_review_new_podcasts">
+        <item quantity="one">%1$d podcast heard for the first time</item>
+        <item quantity="other">%1$d podcasts heard for the first time</item>
     </plurals>
     <string name="favorites_title">Favorites</string>
     <string name="favorites_empty">No favorites yet. Tap the heart in the player or use the song menu.</string>

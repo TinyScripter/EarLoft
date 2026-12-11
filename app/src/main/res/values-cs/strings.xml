@@ -470,23 +470,23 @@
     <string name="music_stats_top_songs">Top skladby</string>
     <string name="music_stats_top_genres">Top žánry</string>
     <string name="music_review_title">Váš hudební rok %1$d</string>
-    <string name="music_review_open">Rok %1$d v kostce</string>
+    <string name="review_open">Rok %1$d v kostce</string>
     <string name="music_review_open_summary">Interpret a skladba roku, objevy a další</string>
-    <string name="music_review_so_far">Zatím, stav k %1$s</string>
-    <string name="music_review_previous_total">%1$d celkem: %2$s</string>
-    <string name="music_review_more_than">O %1$s více než v roce %2$d</string>
-    <string name="music_review_less_than">O %1$s méně než v roce %2$d</string>
+    <string name="review_so_far">Zatím, stav k %1$s</string>
+    <string name="review_previous_total">%1$d celkem: %2$s</string>
+    <string name="review_more_than">O %1$s více než v roce %2$d</string>
+    <string name="review_less_than">O %1$s méně než v roce %2$d</string>
     <string name="music_review_artist_of_year">Interpret roku</string>
     <string name="music_review_song_of_year">Skladba roku</string>
     <string name="music_review_album_of_year">Album roku</string>
     <string name="music_review_play_top_songs">Přehrát nejposlouchanější skladby</string>
-    <string name="music_review_discoveries">Objevy</string>
-    <string name="music_review_discovery">Objev roku</string>
-    <string name="music_review_moments">Okamžiky</string>
+    <string name="review_discoveries">Objevy</string>
+    <string name="review_discovery">Objev roku</string>
+    <string name="review_moments">Okamžiky</string>
     <string name="music_review_first_song">První skladba roku</string>
-    <string name="music_review_top_month">Nejaktivnější měsíc</string>
-    <string name="music_review_top_day">Nejaktivnější den</string>
-    <string name="music_review_streak">Nejdelší série</string>
+    <string name="review_top_month">Nejaktivnější měsíc</string>
+    <string name="review_top_day">Nejaktivnější den</string>
+    <string name="review_streak">Nejdelší série</string>
     <string name="music_review_day_part">Posloucháte hlavně</string>
     <string name="music_review_morning">Ráno</string>
     <string name="music_review_afternoon">Odpoledne</string>
@@ -498,11 +498,34 @@
         <item quantity="many">%1$d interpreta slyšeného poprvé</item>
         <item quantity="other">%1$d interpretů slyšených poprvé</item>
     </plurals>
-    <plurals name="music_review_streak_days">
+    <plurals name="review_streak_days">
         <item quantity="one">%1$d den v řadě</item>
         <item quantity="few">%1$d dny v řadě</item>
         <item quantity="many">%1$d dne v řadě</item>
         <item quantity="other">%1$d dní v řadě</item>
+    </plurals>
+    <string name="podcast_review_title">Váš podcastový rok %1$d</string>
+    <string name="podcast_review_open_summary">Podcast roku, objevy a další</string>
+    <string name="podcast_review_podcast_of_year">Podcast roku</string>
+    <string name="podcast_review_first_finished">První dokončená epizoda</string>
+    <string name="podcast_review_longest_finished">Nejdelší dokončená epizoda</string>
+    <plurals name="podcast_review_podcasts">
+        <item quantity="one">%1$d podcast</item>
+        <item quantity="few">%1$d podcasty</item>
+        <item quantity="many">%1$d podcastu</item>
+        <item quantity="other">%1$d podcastů</item>
+    </plurals>
+    <plurals name="podcast_review_days">
+        <item quantity="one">%1$d den</item>
+        <item quantity="few">%1$d dny</item>
+        <item quantity="many">%1$d dne</item>
+        <item quantity="other">%1$d dní</item>
+    </plurals>
+    <plurals name="podcast_review_new_podcasts">
+        <item quantity="one">%1$d podcast slyšený poprvé</item>
+        <item quantity="few">%1$d podcasty slyšené poprvé</item>
+        <item quantity="many">%1$d podcastu slyšeného poprvé</item>
+        <item quantity="other">%1$d podcastů slyšených poprvé</item>
     </plurals>
     <string name="favorites_title">Oblíbené</string>
     <string name="favorites_empty">Zatím žádné oblíbené. Klepněte na srdce v přehrávači nebo použijte nabídku skladby.</string>

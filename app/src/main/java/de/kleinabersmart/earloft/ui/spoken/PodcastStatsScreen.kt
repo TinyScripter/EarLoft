@@ -126,13 +126,15 @@ internal fun YearChips(
 
 /**
  * "Statistics" tab of the podcast library: listening time in total, per podcast and over the last months; under
- * "Total" below that the recently played episodes with the way to the full history ([onOpenHistory]).
+ * "Total" below that the recently played episodes with the way to the full history ([onOpenHistory]). A year leads to its
+ * review ([onYearReviewClick]).
  */
 @Composable
 fun PodcastStatsScreen(
     onFeedClick: (String) -> Unit,
     onEpisodeClick: (Long) -> Unit,
     onOpenHistory: () -> Unit,
+    onYearReviewClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PodcastStatsViewModel = hiltViewModel(),
     historyViewModel: PodcastStarredHistoryViewModel = hiltViewModel(),
@@ -164,6 +166,11 @@ fun PodcastStatsScreen(
                 EmptyHint(text, Modifier.padding(16.dp))
             }
             return@LazyColumn
+        }
+        current.year?.takeIf { current.totalMs > 0 }?.let { year ->
+            item(key = "review") {
+                YearReviewLink(year, stringResource(R.string.podcast_review_open_summary), onClick = { onYearReviewClick(year) })
+            }
         }
         item(key = "summary") { StatCard { Summary(current) } }
         if (current.isPeriod) {

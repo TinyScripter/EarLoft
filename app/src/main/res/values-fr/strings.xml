@@ -448,23 +448,23 @@
     <string name="music_stats_top_songs">Morceaux les plus écoutés</string>
     <string name="music_stats_top_genres">Genres les plus écoutés</string>
     <string name="music_review_title">Votre année musicale %1$d</string>
-    <string name="music_review_open">Bilan %1$d</string>
+    <string name="review_open">Bilan %1$d</string>
     <string name="music_review_open_summary">Artiste et morceau de l’année, découvertes et plus</string>
-    <string name="music_review_so_far">Jusqu’ici, au %1$s</string>
-    <string name="music_review_previous_total">%1$d au total : %2$s</string>
-    <string name="music_review_more_than">%1$s de plus qu’en %2$d</string>
-    <string name="music_review_less_than">%1$s de moins qu’en %2$d</string>
+    <string name="review_so_far">Jusqu’ici, au %1$s</string>
+    <string name="review_previous_total">%1$d au total : %2$s</string>
+    <string name="review_more_than">%1$s de plus qu’en %2$d</string>
+    <string name="review_less_than">%1$s de moins qu’en %2$d</string>
     <string name="music_review_artist_of_year">Artiste de l’année</string>
     <string name="music_review_song_of_year">Morceau de l’année</string>
     <string name="music_review_album_of_year">Album de l’année</string>
     <string name="music_review_play_top_songs">Écouter les meilleurs morceaux</string>
-    <string name="music_review_discoveries">Découvertes</string>
-    <string name="music_review_discovery">Découverte de l’année</string>
-    <string name="music_review_moments">Moments</string>
+    <string name="review_discoveries">Découvertes</string>
+    <string name="review_discovery">Découverte de l’année</string>
+    <string name="review_moments">Moments</string>
     <string name="music_review_first_song">Premier morceau de l’année</string>
-    <string name="music_review_top_month">Mois le plus actif</string>
-    <string name="music_review_top_day">Jour le plus actif</string>
-    <string name="music_review_streak">Plus longue série</string>
+    <string name="review_top_month">Mois le plus actif</string>
+    <string name="review_top_day">Jour le plus actif</string>
+    <string name="review_streak">Plus longue série</string>
     <string name="music_review_day_part">Écoute surtout</string>
     <string name="music_review_morning">Le matin</string>
     <string name="music_review_afternoon">L’après-midi</string>
@@ -475,10 +475,30 @@
         <item quantity="many">%1$d artistes écoutés pour la première fois</item>
         <item quantity="other">%1$d artistes écoutés pour la première fois</item>
     </plurals>
-    <plurals name="music_review_streak_days">
+    <plurals name="review_streak_days">
         <item quantity="one">%1$d jour d’affilée</item>
         <item quantity="many">%1$d jours d’affilée</item>
         <item quantity="other">%1$d jours d’affilée</item>
+    </plurals>
+    <string name="podcast_review_title">Votre année podcast %1$d</string>
+    <string name="podcast_review_open_summary">Podcast de l’année, découvertes et plus</string>
+    <string name="podcast_review_podcast_of_year">Podcast de l’année</string>
+    <string name="podcast_review_first_finished">Premier épisode terminé</string>
+    <string name="podcast_review_longest_finished">Plus long épisode terminé</string>
+    <plurals name="podcast_review_podcasts">
+        <item quantity="one">%1$d podcast</item>
+        <item quantity="many">%1$d podcasts</item>
+        <item quantity="other">%1$d podcasts</item>
+    </plurals>
+    <plurals name="podcast_review_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <plurals name="podcast_review_new_podcasts">
+        <item quantity="one">%1$d podcast écouté pour la première fois</item>
+        <item quantity="many">%1$d podcasts écoutés pour la première fois</item>
+        <item quantity="other">%1$d podcasts écoutés pour la première fois</item>
     </plurals>
     <string name="favorites_title">Favoris</string>
     <string name="favorites_empty">Aucun favori pour l’instant. Appuyez sur le cœur dans le lecteur ou utilisez le menu du morceau.</string>

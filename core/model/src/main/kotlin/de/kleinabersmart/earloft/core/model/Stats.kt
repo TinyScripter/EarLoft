@@ -45,6 +45,60 @@ data class PodcastStats(
     val isPeriod: Boolean get() = year != null || recentDays != null
 }
 
+/**
+ * A podcast in a year review: its listening time in the year on [days] different days. [feedId] and [imageUrl] are `null` if it is
+ * no longer subscribed (archived ones keep both).
+ */
+data class PodcastYearEntry(
+    val key: String,
+    val title: String,
+    val listenedMs: Long,
+    val days: Int,
+    val feedId: String?,
+    val imageUrl: String?,
+)
+
+/** An episode listened to the end at [finishedAt] (Unix ms); [durationMs] 0 if unknown, [podcast] empty if its subscription is gone. */
+data class FinishedEpisode(
+    val bookId: Long,
+    val title: String,
+    val podcast: String,
+    val imageUrl: String?,
+    val durationMs: Long,
+    val finishedAt: Long,
+)
+
+/**
+ * A year of podcasts in review (concept 12.2 "Statistics", year review), from the daily values like a year of [PodcastStats]: what
+ * this app and the other devices of the device sync counted, never imported time (it has no date). [complete] is `false` while
+ * the year is still running; [previousYearMs] the listening time of the year before, `null` without any. [podcasts] is the
+ * number of podcasts heard, [topPodcasts] the most heard of them. [newPodcasts] were heard for the very first time in [year],
+ * [discovery] is the most heard of those; both only mean something if the history began before [year] ([historyBeforeYear]).
+ * [finishedEpisodes] counts the episodes finished in the year, [firstFinished] and [longestFinished] are two of them ([longestFinished]
+ * `null` if it is the first, or no length is known). [topDay] is
+ * the epoch day with the most listening, [longestStreak] the most consecutive days with podcasts.
+ */
+data class PodcastYearReview(
+    val year: Int,
+    val complete: Boolean,
+    val totalMs: Long,
+    val silenceSavedMs: Long,
+    val previousYearMs: Long?,
+    val podcasts: Int,
+    val topPodcasts: List<PodcastYearEntry>,
+    val historyBeforeYear: Boolean,
+    val newPodcasts: Int,
+    val discovery: PodcastYearEntry?,
+    val finishedEpisodes: Int,
+    val firstFinished: FinishedEpisode?,
+    val longestFinished: FinishedEpisode?,
+    val topMonth: MonthListening,
+    val topDay: Long,
+    val topDayMs: Long,
+    val longestStreak: Int,
+    val months: List<MonthListening>,
+)
+
 /** Listening time of a book. [bookId] is `null` if the book no longer exists in the app. */
 data class BookListening(val key: String, val title: String, val listenedMs: Long, val bookId: Long?)
 

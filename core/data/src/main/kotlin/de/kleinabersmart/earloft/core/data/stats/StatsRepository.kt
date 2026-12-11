@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.core.data.stats
 
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.dao.DayListeningRow
+import de.kleinabersmart.earloft.core.database.dao.FinishedEpisodeRow
 import de.kleinabersmart.earloft.core.database.dao.PodcastDao
 import de.kleinabersmart.earloft.core.database.dao.StatsDao
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
@@ -12,10 +13,16 @@ import de.kleinabersmart.earloft.core.model.DeviceBookStats
 import de.kleinabersmart.earloft.core.model.isArdSoundsBook
 import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
 import de.kleinabersmart.earloft.core.model.MonthListening
+import de.kleinabersmart.earloft.core.model.FinishedEpisode
 import de.kleinabersmart.earloft.core.model.PodcastListening
 import de.kleinabersmart.earloft.core.model.PodcastStats
+import de.kleinabersmart.earloft.core.model.PodcastYearEntry
+import de.kleinabersmart.earloft.core.model.PodcastYearReview
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -201,9 +208,82 @@ class StatsRepository @Inject constructor(
     /** Deletes all podcast numbers: the counted and the imported ones. */
     suspend fun resetPodcastStats() = statsDao.clear(BookKind.EPISODE)
 
+    /**
+     * The review of [year] (concept 12.2 "Statistics", year review), from the same daily values and finished episodes as a year of
+     * [podcastStats]; `null` if nothing was counted in that year. Read once: the page shows a finished picture, not a live count.
+     */
+    suspend fun podcastYearReview(
+        year: Int,
+        zone: ZoneId = ZoneId.systemDefault(),
+        today: LocalDate = LocalDate.now(zone),
+    ): PodcastYearReview? {
+        val firstDay = LocalDate.of(year, 1, 1).toEpochDay()
+        val lastDay = LocalDate.of(year, 12, 31).toEpochDay()
+        // Every source: this app's own numbers and those of the other devices; imported ones have no days.
+        val allDays = statsDao.daysOf(BookKind.EPISODE).filter { it.listenedMs > 0 || it.savedMs > 0 }
+        val inYear = allDays.filter { it.day in firstDay..lastDay }
+        if (inYear.none { it.listenedMs > 0 }) return null
+        val (fromMs, toMs) = millisOf(year, zone)
+        val finished = statsDao.finishedEpisodesBetween(fromMs, toMs)
+        val titles = statsDao.observeByGroup(BookKind.EPISODE).first().associate { it.groupKey to it.groupTitle }
+        // Archived subscriptions keep their image and page, like in the statistics.
+        val feedByUrl = podcastDao.keptFeeds().associateBy { it.url }
+        return withContext(Dispatchers.Default) {
+            val heard = allDays.filter { it.listenedMs > 0 }
+            val firstDayOfGroup = heard.groupBy { it.groupKey }.mapValues { (_, rows) -> rows.minOf { it.day } }
+            val podcasts = inYear.filter { it.listenedMs > 0 }.groupBy { it.groupKey }.map { (key, rows) ->
+                val feed = feedByUrl[key]
+                PodcastYearEntry(
+                    key = key,
+                    title = feed?.title ?: titles[key] ?: key,
+                    listenedMs = rows.sumOf { it.listenedMs },
+                    days = rows.distinctBy { it.day }.size,
+                    feedId = feed?.feedId,
+                    imageUrl = feed?.imageUrl,
+                )
+            }.sortedWith(compareByDescending<PodcastYearEntry> { it.listenedMs }.thenBy { it.title.lowercase() })
+            val newKeys = podcasts.filter { (firstDayOfGroup[it.key] ?: firstDay) >= firstDay }.mapTo(HashSet()) { it.key }
+            val historyBeforeYear = heard.any { it.day < firstDay }
+            val days = inYear.groupBy { it.day }.map { (day, rows) -> DayListeningRow(day, rows.sumOf { it.listenedMs }, rows.sumOf { it.savedMs }) }
+                .filter { it.listenedMs > 0 }
+            // On a tie the earlier day or month: the one reached first.
+            val topDay = days.maxWith(compareBy<DayListeningRow> { it.listenedMs }.thenByDescending { it.day })
+            val months = monthsOfYear(days, year)
+            val previousYear = LocalDate.of(year - 1, 1, 1).toEpochDay() until firstDay
+            PodcastYearReview(
+                year = year,
+                complete = today.year > year,
+                totalMs = days.sumOf { it.listenedMs },
+                silenceSavedMs = inYear.sumOf { it.savedMs },
+                previousYearMs = heard.filter { it.day in previousYear }.sumOf { it.listenedMs }.takeIf { it > 0 },
+                podcasts = podcasts.size,
+                topPodcasts = podcasts.take(REVIEW_TOP),
+                historyBeforeYear = historyBeforeYear,
+                newPodcasts = newKeys.size,
+                discovery = podcasts.firstOrNull { it.key in newKeys }?.takeIf { historyBeforeYear },
+                finishedEpisodes = finished.size,
+                firstFinished = finished.firstOrNull()?.toModel(),
+                // Not the first one again: the page would name the same episode twice.
+                longestFinished = finished.filter { it.durationMs > 0 }
+                    .maxWithOrNull(compareBy<FinishedEpisodeRow> { it.durationMs }.thenByDescending { it.finishedAt })
+                    ?.takeIf { it.bookId != finished.first().bookId }?.toModel(),
+                topMonth = months.maxWith(compareBy<MonthListening> { it.listenedMs }.thenByDescending { it.month }),
+                topDay = topDay.day,
+                topDayMs = topDay.listenedMs,
+                longestStreak = MusicStatsRepository.longestStreak(days.map { it.day }),
+                months = months,
+            )
+        }
+    }
+
     internal companion object {
         const val MONTHS = 12
         const val TOP_BOOKS = 10
+
+        /** Podcasts of the year on the year review: the winner and its runners-up. */
+        const val REVIEW_TOP = 5
+
+        private fun FinishedEpisodeRow.toModel() = FinishedEpisode(bookId, title, podcast, imageUrl, durationMs, finishedAt)
 
         /** Unix ms bounds (from inclusive, to exclusive) of year [year]; without a year everything. */
         fun millisOf(year: Int?, zone: ZoneId): Pair<Long, Long> =

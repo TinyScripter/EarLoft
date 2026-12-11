@@ -448,23 +448,23 @@
     <string name="music_stats_top_songs">Canciones más escuchadas</string>
     <string name="music_stats_top_genres">Géneros más escuchados</string>
     <string name="music_review_title">Tu año musical %1$d</string>
-    <string name="music_review_open">Resumen de %1$d</string>
+    <string name="review_open">Resumen de %1$d</string>
     <string name="music_review_open_summary">Artista y canción del año, descubrimientos y más</string>
-    <string name="music_review_so_far">Hasta ahora, a %1$s</string>
-    <string name="music_review_previous_total">%1$d en total: %2$s</string>
-    <string name="music_review_more_than">%1$s más que en %2$d</string>
-    <string name="music_review_less_than">%1$s menos que en %2$d</string>
+    <string name="review_so_far">Hasta ahora, a %1$s</string>
+    <string name="review_previous_total">%1$d en total: %2$s</string>
+    <string name="review_more_than">%1$s más que en %2$d</string>
+    <string name="review_less_than">%1$s menos que en %2$d</string>
     <string name="music_review_artist_of_year">Artista del año</string>
     <string name="music_review_song_of_year">Canción del año</string>
     <string name="music_review_album_of_year">Álbum del año</string>
     <string name="music_review_play_top_songs">Reproducir las más escuchadas</string>
-    <string name="music_review_discoveries">Descubrimientos</string>
-    <string name="music_review_discovery">Descubrimiento del año</string>
-    <string name="music_review_moments">Momentos</string>
+    <string name="review_discoveries">Descubrimientos</string>
+    <string name="review_discovery">Descubrimiento del año</string>
+    <string name="review_moments">Momentos</string>
     <string name="music_review_first_song">Primera canción del año</string>
-    <string name="music_review_top_month">Mes con más escucha</string>
-    <string name="music_review_top_day">Día con más escucha</string>
-    <string name="music_review_streak">Racha más larga</string>
+    <string name="review_top_month">Mes con más escucha</string>
+    <string name="review_top_day">Día con más escucha</string>
+    <string name="review_streak">Racha más larga</string>
     <string name="music_review_day_part">Escuchas sobre todo</string>
     <string name="music_review_morning">Por la mañana</string>
     <string name="music_review_afternoon">Por la tarde</string>
@@ -475,10 +475,30 @@
         <item quantity="many">%1$d artistas escuchados por primera vez</item>
         <item quantity="other">%1$d artistas escuchados por primera vez</item>
     </plurals>
-    <plurals name="music_review_streak_days">
+    <plurals name="review_streak_days">
         <item quantity="one">%1$d día seguido</item>
         <item quantity="many">%1$d días seguidos</item>
         <item quantity="other">%1$d días seguidos</item>
+    </plurals>
+    <string name="podcast_review_title">Tu año de podcasts %1$d</string>
+    <string name="podcast_review_open_summary">Podcast del año, descubrimientos y más</string>
+    <string name="podcast_review_podcast_of_year">Podcast del año</string>
+    <string name="podcast_review_first_finished">Primer episodio terminado</string>
+    <string name="podcast_review_longest_finished">Episodio terminado más largo</string>
+    <plurals name="podcast_review_podcasts">
+        <item quantity="one">%1$d podcast</item>
+        <item quantity="many">%1$d podcasts</item>
+        <item quantity="other">%1$d podcasts</item>
+    </plurals>
+    <plurals name="podcast_review_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <plurals name="podcast_review_new_podcasts">
+        <item quantity="one">%1$d podcast escuchado por primera vez</item>
+        <item quantity="many">%1$d podcasts escuchados por primera vez</item>
+        <item quantity="other">%1$d podcasts escuchados por primera vez</item>
     </plurals>
     <string name="favorites_title">Favoritos</string>
     <string name="favorites_empty">Aún no hay favoritos. Toca el corazón en el reproductor o usa el menú de la canción.</string>

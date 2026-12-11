@@ -426,23 +426,23 @@
     <string name="music_stats_top_songs">Topplåtar</string>
     <string name="music_stats_top_genres">Toppgenrer</string>
     <string name="music_review_title">Ditt musikår %1$d</string>
-    <string name="music_review_open">Återblick %1$d</string>
+    <string name="review_open">Återblick %1$d</string>
     <string name="music_review_open_summary">Årets artist och låt, upptäckter med mera</string>
-    <string name="music_review_so_far">Hittills, per %1$s</string>
-    <string name="music_review_previous_total">%1$d totalt: %2$s</string>
-    <string name="music_review_more_than">%1$s mer än %2$d</string>
-    <string name="music_review_less_than">%1$s mindre än %2$d</string>
+    <string name="review_so_far">Hittills, per %1$s</string>
+    <string name="review_previous_total">%1$d totalt: %2$s</string>
+    <string name="review_more_than">%1$s mer än %2$d</string>
+    <string name="review_less_than">%1$s mindre än %2$d</string>
     <string name="music_review_artist_of_year">Årets artist</string>
     <string name="music_review_song_of_year">Årets låt</string>
     <string name="music_review_album_of_year">Årets album</string>
     <string name="music_review_play_top_songs">Spela topplåtarna</string>
-    <string name="music_review_discoveries">Upptäckter</string>
-    <string name="music_review_discovery">Årets upptäckt</string>
-    <string name="music_review_moments">Ögonblick</string>
+    <string name="review_discoveries">Upptäckter</string>
+    <string name="review_discovery">Årets upptäckt</string>
+    <string name="review_moments">Ögonblick</string>
     <string name="music_review_first_song">Årets första låt</string>
-    <string name="music_review_top_month">Mest aktiva månad</string>
-    <string name="music_review_top_day">Mest aktiva dag</string>
-    <string name="music_review_streak">Längsta svit</string>
+    <string name="review_top_month">Mest aktiva månad</string>
+    <string name="review_top_day">Mest aktiva dag</string>
+    <string name="review_streak">Längsta svit</string>
     <string name="music_review_day_part">Lyssnar mest</string>
     <string name="music_review_morning">På morgonen</string>
     <string name="music_review_afternoon">På eftermiddagen</string>
@@ -452,9 +452,26 @@
         <item quantity="one">%1$d artist hörd för första gången</item>
         <item quantity="other">%1$d artister hörda för första gången</item>
     </plurals>
-    <plurals name="music_review_streak_days">
+    <plurals name="review_streak_days">
         <item quantity="one">%1$d dag i rad</item>
         <item quantity="other">%1$d dagar i rad</item>
+    </plurals>
+    <string name="podcast_review_title">Ditt poddår %1$d</string>
+    <string name="podcast_review_open_summary">Årets podd, upptäckter med mera</string>
+    <string name="podcast_review_podcast_of_year">Årets podd</string>
+    <string name="podcast_review_first_finished">Första avslutade avsnitt</string>
+    <string name="podcast_review_longest_finished">Längsta avslutade avsnitt</string>
+    <plurals name="podcast_review_podcasts">
+        <item quantity="one">%1$d podd</item>
+        <item quantity="other">%1$d poddar</item>
+    </plurals>
+    <plurals name="podcast_review_days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dagar</item>
+    </plurals>
+    <plurals name="podcast_review_new_podcasts">
+        <item quantity="one">%1$d podd hörd för första gången</item>
+        <item quantity="other">%1$d poddar hörda för första gången</item>
     </plurals>
     <string name="favorites_title">Favoriter</string>
     <string name="favorites_empty">Inga favoriter än. Tryck på hjärtat i spelaren eller använd låtmenyn.</string>

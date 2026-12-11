@@ -470,23 +470,23 @@
     <string name="music_stats_top_songs">Top utwory</string>
     <string name="music_stats_top_genres">Top gatunki</string>
     <string name="music_review_title">Twój rok muzyczny %1$d</string>
-    <string name="music_review_open">Podsumowanie %1$d</string>
+    <string name="review_open">Podsumowanie %1$d</string>
     <string name="music_review_open_summary">Wykonawca i utwór roku, odkrycia i więcej</string>
-    <string name="music_review_so_far">Do tej pory, stan na %1$s</string>
-    <string name="music_review_previous_total">%1$d łącznie: %2$s</string>
-    <string name="music_review_more_than">O %1$s więcej niż w %2$d</string>
-    <string name="music_review_less_than">O %1$s mniej niż w %2$d</string>
+    <string name="review_so_far">Do tej pory, stan na %1$s</string>
+    <string name="review_previous_total">%1$d łącznie: %2$s</string>
+    <string name="review_more_than">O %1$s więcej niż w %2$d</string>
+    <string name="review_less_than">O %1$s mniej niż w %2$d</string>
     <string name="music_review_artist_of_year">Wykonawca roku</string>
     <string name="music_review_song_of_year">Utwór roku</string>
     <string name="music_review_album_of_year">Album roku</string>
     <string name="music_review_play_top_songs">Odtwórz najczęściej słuchane</string>
-    <string name="music_review_discoveries">Odkrycia</string>
-    <string name="music_review_discovery">Odkrycie roku</string>
-    <string name="music_review_moments">Momenty</string>
+    <string name="review_discoveries">Odkrycia</string>
+    <string name="review_discovery">Odkrycie roku</string>
+    <string name="review_moments">Momenty</string>
     <string name="music_review_first_song">Pierwszy utwór roku</string>
-    <string name="music_review_top_month">Najaktywniejszy miesiąc</string>
-    <string name="music_review_top_day">Najaktywniejszy dzień</string>
-    <string name="music_review_streak">Najdłuższa seria</string>
+    <string name="review_top_month">Najaktywniejszy miesiąc</string>
+    <string name="review_top_day">Najaktywniejszy dzień</string>
+    <string name="review_streak">Najdłuższa seria</string>
     <string name="music_review_day_part">Słuchasz najczęściej</string>
     <string name="music_review_morning">Rano</string>
     <string name="music_review_afternoon">Po południu</string>
@@ -498,11 +498,34 @@
         <item quantity="many">%1$d wykonawców usłyszanych po raz pierwszy</item>
         <item quantity="other">%1$d wykonawcy usłyszanego po raz pierwszy</item>
     </plurals>
-    <plurals name="music_review_streak_days">
+    <plurals name="review_streak_days">
         <item quantity="one">%1$d dzień z rzędu</item>
         <item quantity="few">%1$d dni z rzędu</item>
         <item quantity="many">%1$d dni z rzędu</item>
         <item quantity="other">%1$d dnia z rzędu</item>
+    </plurals>
+    <string name="podcast_review_title">Twój rok z podcastami %1$d</string>
+    <string name="podcast_review_open_summary">Podcast roku, odkrycia i więcej</string>
+    <string name="podcast_review_podcast_of_year">Podcast roku</string>
+    <string name="podcast_review_first_finished">Pierwszy ukończony odcinek</string>
+    <string name="podcast_review_longest_finished">Najdłuższy ukończony odcinek</string>
+    <plurals name="podcast_review_podcasts">
+        <item quantity="one">%1$d podcast</item>
+        <item quantity="few">%1$d podcasty</item>
+        <item quantity="many">%1$d podcastów</item>
+        <item quantity="other">%1$d podcastu</item>
+    </plurals>
+    <plurals name="podcast_review_days">
+        <item quantity="one">%1$d dzień</item>
+        <item quantity="few">%1$d dni</item>
+        <item quantity="many">%1$d dni</item>
+        <item quantity="other">%1$d dnia</item>
+    </plurals>
+    <plurals name="podcast_review_new_podcasts">
+        <item quantity="one">%1$d podcast usłyszany po raz pierwszy</item>
+        <item quantity="few">%1$d podcasty usłyszane po raz pierwszy</item>
+        <item quantity="many">%1$d podcastów usłyszanych po raz pierwszy</item>
+        <item quantity="other">%1$d podcastu usłyszanego po raz pierwszy</item>
     </plurals>
     <string name="favorites_title">Ulubione</string>
     <string name="favorites_empty">Brak ulubionych. Dotknij serca w odtwarzaczu lub użyj menu utworu.</string>

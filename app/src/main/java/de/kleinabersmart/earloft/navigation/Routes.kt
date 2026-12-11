@@ -201,6 +201,14 @@ data object PodcastQueueSearchRoute : NavKey
 @Serializable
 data object PodcastHistoryRoute : NavKey
 
+/** The year review of the podcast statistics for [year] (from a year in the podcasts' "Statistics" tab). */
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class PodcastYearReviewRoute(
+    val year: Int,
+    @EncodeDefault val instanceId: String = newInstanceId(),
+) : NavKey
+
 /** Collected bookmarks of books and episodes (from the library header). */
 @Serializable
 data class BookmarksRoute(val kind: BookKind) : NavKey
@@ -278,6 +286,7 @@ private fun NavKey.withoutInstance(): NavKey = when (this) {
     is ArtistRoute -> copy(instanceId = "")
     is GenreRoute -> copy(instanceId = "")
     is MusicYearReviewRoute -> copy(instanceId = "")
+    is PodcastYearReviewRoute -> copy(instanceId = "")
     is PlaylistRoute -> copy(instanceId = "")
     is SmartPlaylistRoute -> copy(instanceId = "")
     is BookRoute -> copy(instanceId = "")

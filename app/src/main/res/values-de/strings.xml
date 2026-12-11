@@ -428,23 +428,23 @@
     <string name="music_stats_top_songs">Meistgehörte Songs</string>
     <string name="music_stats_top_genres">Meistgehörte Genres</string>
     <string name="music_review_title">Dein Musikjahr %1$d</string>
-    <string name="music_review_open">Jahresrückblick %1$d</string>
+    <string name="review_open">Jahresrückblick %1$d</string>
     <string name="music_review_open_summary">Künstler und Song des Jahres, Entdeckungen und mehr</string>
-    <string name="music_review_so_far">Bisher, Stand %1$s</string>
-    <string name="music_review_previous_total">%1$d insgesamt: %2$s</string>
-    <string name="music_review_more_than">%1$s mehr als %2$d</string>
-    <string name="music_review_less_than">%1$s weniger als %2$d</string>
+    <string name="review_so_far">Bisher, Stand %1$s</string>
+    <string name="review_previous_total">%1$d insgesamt: %2$s</string>
+    <string name="review_more_than">%1$s mehr als %2$d</string>
+    <string name="review_less_than">%1$s weniger als %2$d</string>
     <string name="music_review_artist_of_year">Künstler des Jahres</string>
     <string name="music_review_song_of_year">Song des Jahres</string>
     <string name="music_review_album_of_year">Album des Jahres</string>
     <string name="music_review_play_top_songs">Top-Songs abspielen</string>
-    <string name="music_review_discoveries">Entdeckungen</string>
-    <string name="music_review_discovery">Entdeckung des Jahres</string>
-    <string name="music_review_moments">Momente</string>
+    <string name="review_discoveries">Entdeckungen</string>
+    <string name="review_discovery">Entdeckung des Jahres</string>
+    <string name="review_moments">Momente</string>
     <string name="music_review_first_song">Erster Song des Jahres</string>
-    <string name="music_review_top_month">Stärkster Monat</string>
-    <string name="music_review_top_day">Stärkster Tag</string>
-    <string name="music_review_streak">Längste Serie</string>
+    <string name="review_top_month">Stärkster Monat</string>
+    <string name="review_top_day">Stärkster Tag</string>
+    <string name="review_streak">Längste Serie</string>
     <string name="music_review_day_part">Am meisten gehört</string>
     <string name="music_review_morning">Morgens</string>
     <string name="music_review_afternoon">Nachmittags</string>
@@ -454,9 +454,26 @@
         <item quantity="one">%1$d Künstler zum ersten Mal gehört</item>
         <item quantity="other">%1$d Künstler zum ersten Mal gehört</item>
     </plurals>
-    <plurals name="music_review_streak_days">
+    <plurals name="review_streak_days">
         <item quantity="one">%1$d Tag am Stück</item>
         <item quantity="other">%1$d Tage am Stück</item>
+    </plurals>
+    <string name="podcast_review_title">Dein Podcastjahr %1$d</string>
+    <string name="podcast_review_open_summary">Podcast des Jahres, Entdeckungen und mehr</string>
+    <string name="podcast_review_podcast_of_year">Podcast des Jahres</string>
+    <string name="podcast_review_first_finished">Erste ganz gehörte Folge</string>
+    <string name="podcast_review_longest_finished">Längste ganz gehörte Folge</string>
+    <plurals name="podcast_review_podcasts">
+        <item quantity="one">%1$d Podcast</item>
+        <item quantity="other">%1$d Podcasts</item>
+    </plurals>
+    <plurals name="podcast_review_days">
+        <item quantity="one">an %1$d Tag</item>
+        <item quantity="other">an %1$d Tagen</item>
+    </plurals>
+    <plurals name="podcast_review_new_podcasts">
+        <item quantity="one">%1$d Podcast zum ersten Mal gehört</item>
+        <item quantity="other">%1$d Podcasts zum ersten Mal gehört</item>
     </plurals>
     <string name="favorites_title">Favoriten</string>
     <string name="favorites_empty">Noch keine Favoriten. Tippe im Player auf das Herz oder nutze das Song-Menü.</string>

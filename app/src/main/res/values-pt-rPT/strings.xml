@@ -448,23 +448,23 @@
     <string name="music_stats_top_songs">Músicas de topo</string>
     <string name="music_stats_top_genres">Géneros de topo</string>
     <string name="music_review_title">O seu ano musical %1$d</string>
-    <string name="music_review_open">Retrospetiva %1$d</string>
+    <string name="review_open">Retrospetiva %1$d</string>
     <string name="music_review_open_summary">Artista e música do ano, descobertas e mais</string>
-    <string name="music_review_so_far">Até agora, a %1$s</string>
-    <string name="music_review_previous_total">%1$d no total: %2$s</string>
-    <string name="music_review_more_than">%1$s mais do que em %2$d</string>
-    <string name="music_review_less_than">%1$s menos do que em %2$d</string>
+    <string name="review_so_far">Até agora, a %1$s</string>
+    <string name="review_previous_total">%1$d no total: %2$s</string>
+    <string name="review_more_than">%1$s mais do que em %2$d</string>
+    <string name="review_less_than">%1$s menos do que em %2$d</string>
     <string name="music_review_artist_of_year">Artista do ano</string>
     <string name="music_review_song_of_year">Música do ano</string>
     <string name="music_review_album_of_year">Álbum do ano</string>
     <string name="music_review_play_top_songs">Reproduzir as mais ouvidas</string>
-    <string name="music_review_discoveries">Descobertas</string>
-    <string name="music_review_discovery">Descoberta do ano</string>
-    <string name="music_review_moments">Momentos</string>
+    <string name="review_discoveries">Descobertas</string>
+    <string name="review_discovery">Descoberta do ano</string>
+    <string name="review_moments">Momentos</string>
     <string name="music_review_first_song">Primeira música do ano</string>
-    <string name="music_review_top_month">Mês mais ativo</string>
-    <string name="music_review_top_day">Dia mais ativo</string>
-    <string name="music_review_streak">Maior sequência</string>
+    <string name="review_top_month">Mês mais ativo</string>
+    <string name="review_top_day">Dia mais ativo</string>
+    <string name="review_streak">Maior sequência</string>
     <string name="music_review_day_part">Ouve mais</string>
     <string name="music_review_morning">De manhã</string>
     <string name="music_review_afternoon">À tarde</string>
@@ -475,10 +475,30 @@
         <item quantity="many">%1$d artistas ouvidos pela primeira vez</item>
         <item quantity="other">%1$d artistas ouvidos pela primeira vez</item>
     </plurals>
-    <plurals name="music_review_streak_days">
+    <plurals name="review_streak_days">
         <item quantity="one">%1$d dia seguido</item>
         <item quantity="many">%1$d dias seguidos</item>
         <item quantity="other">%1$d dias seguidos</item>
+    </plurals>
+    <string name="podcast_review_title">O seu ano em podcasts %1$d</string>
+    <string name="podcast_review_open_summary">Podcast do ano, descobertas e mais</string>
+    <string name="podcast_review_podcast_of_year">Podcast do ano</string>
+    <string name="podcast_review_first_finished">Primeiro episódio concluído</string>
+    <string name="podcast_review_longest_finished">Episódio concluído mais longo</string>
+    <plurals name="podcast_review_podcasts">
+        <item quantity="one">%1$d podcast</item>
+        <item quantity="many">%1$d podcasts</item>
+        <item quantity="other">%1$d podcasts</item>
+    </plurals>
+    <plurals name="podcast_review_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="many">%1$d dias</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
+    <plurals name="podcast_review_new_podcasts">
+        <item quantity="one">%1$d podcast ouvido pela primeira vez</item>
+        <item quantity="many">%1$d podcasts ouvidos pela primeira vez</item>
+        <item quantity="other">%1$d podcasts ouvidos pela primeira vez</item>
     </plurals>
     <string name="favorites_title">Favoritos</string>
     <string name="favorites_empty">Ainda não há favoritos. Toque no coração no leitor ou utilize o menu da música.</string>
