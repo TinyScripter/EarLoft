@@ -10,8 +10,8 @@
 
 **EarLoft** is an audio player for your *own* collection: **music**, **podcasts** and **audiobooks**. It plays the
 files on your phone together with your self-hosted music server ([Navidrome](https://www.navidrome.org),
-[Jellyfin](https://jellyfin.org), [Emby](https://emby.media) or [Plex](https://www.plex.tv)) and your
-[Audiobookshelf](https://www.audiobookshelf.org) server in **one app** – on your phone, on your Wear OS watch and in
+[Jellyfin](https://jellyfin.org), [Emby](https://emby.media) or [Plex](https://www.plex.tv)), your
+[Audiobookshelf](https://www.audiobookshelf.org) server and plain WebDAV shares in **one app** – on your phone, on your Wear OS watch and in
 Android Auto. Podcasts come straight from their public RSS feeds. No streaming subscription, no account with a third
 party.
 
@@ -132,10 +132,10 @@ library.
 
 ### Audiobooks
 
-- **From your Audiobookshelf server, from ARD Sounds and from your phone.** All libraries of your Audiobookshelf
-  server are synced. Audiobooks on your phone (folder **Audiobooks**, m4b with chapters or folders of MP3 files) show up
-  next to the ones from your server; like Audiobookshelf, the app reads folder names and, if you allow it, `cover.jpg`,
-  `desc.txt`, `reader.txt` and `metadata.opf`.
+- **From your Audiobookshelf server, a WebDAV share, ARD Sounds and your phone.** All libraries of your Audiobookshelf
+  server are synced. Audiobooks on your phone (folder **Audiobooks**, m4b with chapters or folders of MP3 files) and on
+  a WebDAV share laid out the same way show up next to the ones from your server; like Audiobookshelf, the app reads
+  folder names and, if you allow it, `cover.jpg`, `desc.txt`, `reader.txt` and `metadata.opf`.
 - **Audiobooks and radio plays from ARD Sounds** (off by default, **Settings → Audiobooks → ARD Sounds**): browse, search,
   play and download them, follow shows under **My series** to get their new audiobooks, download audiobooks shortly before ARD
   withdraws them, or upload an audiobook to your Audiobookshelf server to keep it.
@@ -175,6 +175,13 @@ library.
   plain local address and asks you before using an unencrypted connection.
 - **Audiobookshelf (audiobooks).** Add your [Audiobookshelf](https://www.audiobookshelf.org) server with an API key or sign
   in with OpenID, if your server offers it.
+- **WebDAV shares (music and audiobooks).** Any WebDAV folder on your NAS or file server (for example Nextcloud,
+  copyparty, rclone, Apache or nginx), with username and password. The app reads the tags, covers and chapters straight
+  from the files – only of new or changed ones – so the first scan of a large share takes a while: it runs in the
+  background, on Wi-Fi only, with a notification. Music and audiobooks are separate entries; an audiobook share can take
+  over the sign-in of a music share on the same server. Favorites, play counts and progress stay in the app; progress
+  and bookmarks of audiobooks sync between your devices if you switch on the sync. Casting goes through the phone, the
+  watch loads directly from the share.
 - **Podcast feeds.** Any public RSS or Atom feed, and feeds protected by username and password.
 - **ARD Sounds (podcasts and audiobooks).** Shows, audiobooks and radio plays of the German public broadcasters. ARD Sounds
   has no official interface for apps, so this may stop working at any time.

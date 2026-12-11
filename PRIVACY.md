@@ -1,14 +1,14 @@
 # Privacy Policy for EarLoft
 
-**Last updated:** December 8, 2026  
+**Last updated:** December 11, 2026  
 **Application ID:** de.kleinabersmart.earloft (phone and Wear OS watch)  
 **Developer:** kleinabersmart (Sebastian Walczyk)
 
 ## Overview
 
 EarLoft is an open-source player for your own collection: music from your Navidrome, Subsonic, Jellyfin, Emby or
-Plex server, podcasts from RSS and Atom feeds, audiobooks from your Audiobookshelf server or from ARD Sounds, and audio
-files on your device.
+Plex server or a WebDAV share, podcasts from RSS and Atom feeds, audiobooks from your Audiobookshelf server, a WebDAV
+share or ARD Sounds, and audio files on your device.
 It is built with privacy as a foundational principle. The developer does not track you, does not collect personal
 data and does not operate any server of their own. There is no account to create.
 
@@ -35,9 +35,12 @@ data and does not operate any server of their own. There is no account to create
 EarLoft connects to the internet only for the features you use. Each connection goes directly from your device (or
 watch) to the respective service:
 
-* **Your own servers:** Navidrome / Subsonic, Jellyfin, Emby, Plex and Audiobookshelf servers you add. The app syncs
-  your library, streams and downloads files, and sends back what you do in the app: favorites, playlists, play counts
-  and listening progress. If you leave scrobbling on (**Settings → Music**), played songs are reported to your music
+* **Your own servers:** Navidrome / Subsonic, Jellyfin, Emby, Plex and Audiobookshelf servers and WebDAV shares you
+  add. The app syncs your library, streams and downloads files, and sends back what you do in the app: favorites,
+  playlists, play counts and listening progress. A WebDAV share only gets read: EarLoft lists its folders and reads the
+  tags, covers and chapters of new or changed files (parts of each file); your user name and password go to the share
+  (only to exactly its address, scheme and port) with every request. Favorites, play counts and progress of a share
+  stay in the app. If you leave scrobbling on (**Settings → Music**), played songs are reported to your music
   server, which may forward them to services you configured there (for example Last.fm or ListenBrainz).
 * **Podcast feeds:** the feeds you subscribe to and the sites that host their episodes and images, operated by the
   respective publishers.
@@ -97,8 +100,9 @@ watch) to the respective service:
     (…)" and a device ID (`earloft-` and a random number). Your user name and password go to that server with every request; other apps signed in to the same account
     see this data. gpodder.net is a free service run by third parties; its own privacy policy applies.
 * **Chromecast (optional):** when you cast, the Cast device on your network receives the address of the song and
-  plays it directly from your server. Titles that are only on your phone (or whose server the Cast device can't reach)
-  it loads from the phone instead: while you cast, EarLoft runs a small web server on your Wi-Fi that serves only the
+  plays it directly from your server. Titles that are only on your phone (or whose server the Cast device can't reach,
+  or from a WebDAV share, which needs your password) it loads from the phone instead – for a share, the phone fetches
+  the file with your password and passes it on, the Cast device never gets the password: while you cast, EarLoft runs a small web server on your Wi-Fi that serves only the
   titles and covers of this cast session, over plain HTTP, at addresses with a secret that changes with every session.
   Other cast apps on your network can see these addresses. While the Cast device loads from the phone, the app keeps
   the phone and its Wi-Fi awake.
@@ -114,7 +118,8 @@ and feed, Open Library), never to your own servers; the app itself does not cont
   on your device (and on your watch, for what you load onto it).
 * **Credentials:** server passwords (including the one of a gpodder or Nextcloud account for the sync), API keys and
   sign-in tokens are stored encrypted with the Android Keystore. For Jellyfin and Emby only the sign-in token is kept,
-  not the password. For Plex EarLoft keeps the token and the server's ID, never your Plex password. For Google Drive
+  not the password. For Plex EarLoft keeps the token and the server's ID, never your Plex password. A WebDAV share
+  needs its password with every request, so it is kept (encrypted) like a server password. For Google Drive
   EarLoft keeps no password or token; Google Play services provide a short-lived access token for each sync.
 * **Unencrypted connections:** servers and feeds can be reached over plain HTTP (for example at home). The app warns
   you before using an unencrypted connection to a server.

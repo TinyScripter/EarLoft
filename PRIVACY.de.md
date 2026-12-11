@@ -1,6 +1,6 @@
 # Datenschutzerklärung für EarLoft
 
-**Stand:** 8. Dezember 2026  
+**Stand:** 11. Dezember 2026  
 **App-ID:** de.kleinabersmart.earloft (Handy und Wear-OS-Uhr)  
 **Entwickler:** kleinabersmart (Sebastian Walczyk)
 
@@ -9,8 +9,8 @@ Maßgeblich ist die englische Fassung (PRIVACY.md); dies ist eine Übersetzung.
 ## Überblick
 
 EarLoft ist ein quelloffener Player für deine eigene Sammlung: Musik von deinem Navidrome-, Subsonic-, Jellyfin-, Emby-
-oder Plex-Server, Podcasts aus RSS- und Atom-Feeds, Hörbücher von deinem Audiobookshelf-Server oder aus ARD Sounds und
-Audiodateien auf deinem Gerät.
+oder Plex-Server oder einer WebDAV-Freigabe, Podcasts aus RSS- und Atom-Feeds, Hörbücher von deinem
+Audiobookshelf-Server, einer WebDAV-Freigabe oder aus ARD Sounds und Audiodateien auf deinem Gerät.
 Datenschutz ist ein Grundprinzip der App. Der Entwickler verfolgt dich nicht, sammelt keine personenbezogenen Daten
 und betreibt keinen eigenen Server. Es gibt kein Konto, das du anlegen musst.
 
@@ -37,10 +37,13 @@ und betreibt keinen eigenen Server. Es gibt kein Konto, das du anlegen musst.
 EarLoft verbindet sich nur für die Funktionen mit dem Internet, die du nutzt. Jede Verbindung geht direkt von deinem
 Gerät (bzw. deiner Uhr) zum jeweiligen Dienst:
 
-* **Deine eigenen Server:** die Navidrome-/Subsonic-, Jellyfin-, Emby-, Plex- und Audiobookshelf-Server, die du
-  hinzufügst.
+* **Deine eigenen Server:** die Navidrome-/Subsonic-, Jellyfin-, Emby-, Plex- und Audiobookshelf-Server und
+  WebDAV-Freigaben, die du hinzufügst.
   Die App gleicht deine Bibliothek ab, streamt und lädt Dateien und meldet zurück, was du in der App tust: Favoriten,
-  Playlists, Wiedergabezähler und Hörfortschritt. Wenn **Einstellungen → Musik → Wiedergaben an den Server melden**
+  Playlists, Wiedergabezähler und Hörfortschritt. Eine WebDAV-Freigabe wird nur gelesen: EarLoft listet ihre Ordner
+  und liest Tags, Cover und Kapitel neuer oder geänderter Dateien (Teile jeder Datei); Benutzername und Passwort gehen
+  mit jeder Anfrage an die Freigabe (nur an genau ihre Adresse, ihr Schema und ihren Port). Favoriten,
+  Wiedergabezähler und Fortschritt einer Freigabe bleiben in der App. Wenn **Einstellungen → Musik → Wiedergaben an den Server melden**
   eingeschaltet bleibt, werden gespielte Titel an deinen Musikserver gemeldet; der kann sie an Dienste weitergeben,
   die du dort eingerichtet hast (zum Beispiel Last.fm oder ListenBrainz).
 * **Podcast-Feeds:** die Feeds, die du abonnierst, und die Seiten, auf denen deren Folgen und Bilder liegen; betrieben
@@ -107,7 +110,8 @@ Gerät (bzw. deiner Uhr) zum jeweiligen Dienst:
     gpodder.net ist ein kostenloser Dienst Dritter; dort gilt dessen eigene Datenschutzerklärung.
 * **Chromecast (optional):** Wenn du castest, bekommt das Cast-Gerät in deinem Netzwerk die Adresse des Titels und
   spielt ihn direkt von deinem Server ab. Titel, die nur auf deinem Handy liegen (oder deren Server das Cast-Gerät nicht
-  erreicht), lädt es stattdessen vom Handy: Während du castest, betreibt EarLoft in deinem WLAN einen kleinen Webserver,
+  erreicht, oder aus einer WebDAV-Freigabe, die dein Passwort braucht), lädt es stattdessen vom Handy – bei einer
+  Freigabe holt das Handy die Datei mit deinem Passwort und reicht sie weiter, das Cast-Gerät bekommt das Passwort nie: Während du castest, betreibt EarLoft in deinem WLAN einen kleinen Webserver,
   der nur die Titel und Cover dieser Cast-Sitzung ausliefert, über einfaches HTTP, unter Adressen mit einem Geheimnis,
   das mit jeder Sitzung wechselt. Andere Cast-Apps in deinem Netzwerk können diese Adressen sehen. Solange das Cast-Gerät
   vom Handy lädt, hält die App das Handy und sein WLAN wach.
@@ -125,7 +129,8 @@ nicht auf.
 * **Zugangsdaten:** Server-Passwörter (auch das eines gpodder- oder Nextcloud-Kontos für die Synchronisierung),
   API-Schlüssel und Anmelde-Tokens werden mit dem Android Keystore verschlüsselt gespeichert. Bei Jellyfin und Emby wird
   nur das Anmelde-Token behalten, nicht das Passwort. Bei Plex behält EarLoft das Token und die Kennung des Servers,
-  nie dein Plex-Passwort. Für Google Drive behält EarLoft weder Passwort noch Token; die
+  nie dein Plex-Passwort. Eine WebDAV-Freigabe braucht ihr Passwort bei jeder Anfrage; es wird deshalb wie ein
+  Server-Passwort (verschlüsselt) gespeichert. Für Google Drive behält EarLoft weder Passwort noch Token; die
   Google Play-Dienste stellen für jeden Abgleich ein kurzlebiges Zugriffs-Token bereit.
 * **Unverschlüsselte Verbindungen:** Server und Feeds sind auch über einfaches HTTP erreichbar (zum Beispiel zu Hause).
   Die App warnt dich, bevor sie eine unverschlüsselte Verbindung zu einem Server nutzt.
