@@ -2,6 +2,20 @@ package de.kleinabersmart.earloft.ui.spoken
 
 import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -30,6 +44,47 @@ import de.kleinabersmart.earloft.core.model.PodcastFeed
 import de.kleinabersmart.earloft.ui.components.ShareMenuItem
 import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+
+/**
+ * Own title of a subscription: the current title is selected for typing over; below the field the feed's own title, and with an own
+ * title a button that brings the feed's back. An empty field or the feed's title saves no own title.
+ */
+@Composable
+private fun FeedTitleDialog(feed: PodcastFeed, onConfirm: (String?) -> Unit, onDismiss: () -> Unit) {
+    var name by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(feed.title, TextRange(0, feed.title.length)))
+    }
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    val confirm = { onConfirm(name.text.trim().takeIf { it.isNotEmpty() && it != feed.ownTitle }) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.podcast_rename)) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.playlist_name)) },
+                    supportingText = { Text(stringResource(R.string.podcast_rename_feed_title, feed.ownTitle)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { confirm() }),
+                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+                )
+                // Below the field, so the three buttons don't wrap into two rows.
+                if (feed.customTitle != null) {
+                    TextButton(onClick = { onConfirm(null) }) {
+                        Icon(painterResource(DesignR.drawable.ic_restart), contentDescription = null)
+                        Text(stringResource(R.string.podcast_rename_reset), modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = confirm) { Text(stringResource(R.string.playlist_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
 
 /** Asks before deleting the downloads of all heard episodes of a subscription (menu and subscription settings). */
 @Composable
@@ -70,6 +125,7 @@ fun FeedMenu(
     var menuOpen by rememberSaveable { mutableStateOf(true) }
     var confirmAllPlayed by rememberSaveable { mutableStateOf(false) }
     var confirmRemoveHeard by rememberSaveable { mutableStateOf(false) }
+    var renaming by rememberSaveable { mutableStateOf(false) }
     val current = state
     val trial = !feed.subscribed
 
@@ -173,6 +229,17 @@ fun FeedMenu(
             )
         }
         if (!feed.isLocal) ShareMenuItem(ShareTarget.Feed(feed.id), onDismiss)
+        // An own title (concept 12.10): shown everywhere instead of the feed's, which stays one tap away in the dialog.
+        if (!trial) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.podcast_rename)) },
+                leadingIcon = { Icon(painterResource(DesignR.drawable.ic_edit), contentDescription = null) },
+                onClick = {
+                    menuOpen = false
+                    renaming = true
+                },
+            )
+        }
         if (!trial) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.podcast_settings)) },
@@ -185,6 +252,16 @@ fun FeedMenu(
         }
     }
 
+    if (renaming) {
+        FeedTitleDialog(
+            feed = feed,
+            onConfirm = { title ->
+                viewModel.setCustomTitle(feed.id, title)
+                onDismiss()
+            },
+            onDismiss = onDismiss,
+        )
+    }
     if (confirmRemoveHeard) {
         RemoveHeardDownloadsDialog(
             onConfirm = {

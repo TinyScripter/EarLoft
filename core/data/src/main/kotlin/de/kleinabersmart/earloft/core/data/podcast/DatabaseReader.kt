@@ -23,6 +23,8 @@ data class ImportFeed(
     val skipOutroS: Int = 0,
     /** "Keep up to date" (column `keep_updated`, missing = on). */
     val keepUpdated: Boolean = true,
+    /** The user's own title (column `custom_title`); [title] is then this one. */
+    val customTitle: String? = null,
 )
 
 /**
@@ -131,11 +133,13 @@ object DatabaseReader {
                 while (c.moveToNext()) {
                     val url = c.getString(0)?.trim().orEmpty()
                     if (url.isEmpty()) continue
-                    val title = c.getString(2)?.takeIf { it.isNotBlank() } ?: c.getString(1).orEmpty()
+                    val customTitle = c.getString(2)?.trim()?.takeIf { it.isNotEmpty() }
+                    val title = customTitle ?: c.getString(1).orEmpty()
                     add(
                         ImportFeed(
                             url,
                             title,
+                            customTitle = customTitle,
                             active = c.getInt(3) == STATE_ACTIVE,
                             speed = ExchangeEffects.speedOf(c.getDouble(4)),
                             skipSilence = ExchangeEffects.silenceOf(c.getInt(5)),

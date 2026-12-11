@@ -84,6 +84,8 @@ data class UserPodcastEntity(
     val autoDownloadCount: Int? = null,
     /** "Keep up to date" (since version 21), `false` = paused. */
     @ColumnInfo(defaultValue = "1") val keepUpdated: Boolean = true,
+    /** The user's own title (since version 27); [title] is then this one. `null` = the feed's title. */
+    val customTitle: String? = null,
 )
 
 /** Listening time per entry (`listening_stats`), via the natural key instead of the running `statId`. */

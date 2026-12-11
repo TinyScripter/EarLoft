@@ -1172,6 +1172,9 @@
     <string name="episode_delete_download">Smazat stažený soubor</string>
     <string name="podcast_info">Informace</string>
     <string name="podcast_settings">Nastavení</string>
+    <string name="podcast_rename">Přejmenovat</string>
+    <string name="podcast_rename_feed_title">V kanálu: %1$s</string>
+    <string name="podcast_rename_reset">Název z kanálu</string>
     <string name="podcast_support">Podpořit podcast</string>
     <string name="podcast_support_with">Podpořit: %1$s</string>
     <string name="podcast_season">%1$d. řada</string>

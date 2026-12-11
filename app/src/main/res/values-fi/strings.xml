@@ -1080,6 +1080,9 @@
     <string name="episode_delete_download">Poista lataus</string>
     <string name="podcast_info">Tiedot</string>
     <string name="podcast_settings">Asetukset</string>
+    <string name="podcast_rename">Nimeä uudelleen</string>
+    <string name="podcast_rename_feed_title">Syötteessä: %1$s</string>
+    <string name="podcast_rename_reset">Syötteen nimi</string>
     <string name="podcast_support">Tue podcastia</string>
     <string name="podcast_support_with">Tue: %1$s</string>
     <string name="podcast_season">Kausi %1$d</string>

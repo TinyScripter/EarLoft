@@ -43,7 +43,7 @@ import java.io.File
  * 18 books from ARD Sounds; 19 their parts; 20 album year in the keys of songs, albums and the watch selection; 21 "Keep up to date"
  * per subscription; 22 the watch's individually selected episodes and books; 23 the source of the listening time per day, and the
  * device in the source of own listening time (`app@<device>`, device sync); 24 download exclusions (songs whose download the user
- * removed); 25 dynamic playlists; 26 WebDAV shares with audiobooks.
+ * removed); 25 dynamic playlists; 26 WebDAV shares with audiobooks; 27 own title per subscription.
  */
 @Database(
     entities = [
@@ -96,6 +96,7 @@ import java.io.File
         AutoMigration(from = 23, to = 24),
         AutoMigration(from = 24, to = 25),
         AutoMigration(from = 25, to = 26),
+        AutoMigration(from = 26, to = 27),
     ],
 )
 abstract class UserDatabase : RoomDatabase() {
@@ -116,7 +117,7 @@ abstract class UserDatabase : RoomDatabase() {
         const val NAME = "user.db"
 
         /** Schema version; the full backup rejects files of a newer one. */
-        const val VERSION = 26
+        const val VERSION = 27
 
         /**
          * A copy outside the app databases (full backup, `FullBackup`): older versions are migrated when

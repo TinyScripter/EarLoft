@@ -86,6 +86,11 @@ class FeedMenuViewModel @Inject constructor(
     /** Pauses "Keep up to date" or resumes it (catching up if the last sync is older than the interval). */
     fun setKeepUpdated(feedId: String, keepUpdated: Boolean) = refresher.setKeepUpdated(feedId, keepUpdated)
 
+    /** Own title of the subscription; `null` brings back the feed's. */
+    fun setCustomTitle(feedId: String, title: String?) {
+        act { podcasts.setCustomTitle(feedId, title) }
+    }
+
     fun markAllPlayed(feedId: String) {
         act {
             // The loaded episode through the player, as from its own menu: otherwise its next save would set it back to unplayed

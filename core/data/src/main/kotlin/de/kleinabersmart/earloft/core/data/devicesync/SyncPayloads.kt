@@ -50,6 +50,8 @@ data class FeedPayload(
     val listOldestFirst: Boolean = false,
     val queueMode: String = "ALL_NEW",
     val keepEpisodes: Int = 0,
+    /** The user's own title of the subscription; `null` = the feed's (that one is no state: it comes with the feed). */
+    val customTitle: String? = null,
     val previousUrls: List<String> = emptyList(),
     val movedAt: Long? = null,
     val addressOnly: Boolean = false,

@@ -1080,6 +1080,9 @@
     <string name="episode_delete_download">Download verwijderen</string>
     <string name="podcast_info">Info</string>
     <string name="podcast_settings">Instellingen</string>
+    <string name="podcast_rename">Naam wijzigen</string>
+    <string name="podcast_rename_feed_title">In de feed: %1$s</string>
+    <string name="podcast_rename_reset">Titel van de feed</string>
     <string name="podcast_support">De podcast steunen</string>
     <string name="podcast_support_with">Steunen: %1$s</string>
     <string name="podcast_season">Seizoen %1$d</string>

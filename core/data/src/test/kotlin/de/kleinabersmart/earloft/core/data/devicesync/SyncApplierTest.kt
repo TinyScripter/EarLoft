@@ -188,6 +188,31 @@ class SyncApplierTest {
     }
 
     @Test
+    fun `an own title arrives with the settings, reaches the episodes and goes out again when changed here`() = runTest {
+        val url = "https://example.org/feed.xml"
+        actions.subscribe(url)
+        val feedId = db.podcastDao().feedByUrl(url)!!.feedId
+        val ownTitle = db.podcastDao().feed(feedId)!!.title
+        val episode = book(feedId, "guid-1")
+        ledger.refreshLocked(now = 1_000)
+
+        applier.adopt(listOf(feedRecord(url, 5_000, FeedPayload(url, customTitle = "Mine"))), applyDeletions = true)
+
+        val feed = db.podcastDao().feed(feedId)!!
+        assertEquals("Mine", feed.title)
+        assertEquals("Mine", feed.customTitle)
+        assertEquals(ownTitle, feed.ownTitle)
+        assertEquals("Mine", db.bookDao().book(episode)!!.author)
+        assertEquals(0, ledger.refreshLocked(now = 6_000))
+
+        db.podcastDao().setCustomTitle(feedId, null)
+        assertEquals(1, ledger.refreshLocked(now = 7_000))
+        val record = db.deviceSyncDao().record(SyncKind.FEED.name, SyncKeys.feedKey(url))!!
+        assertNull(FeedPayload.serializer().decodeOrNull(record.payload)!!.customTitle)
+        assertEquals(ownTitle, db.bookDao().book(episode)!!.author)
+    }
+
+    @Test
     fun `an older state loses, a removal only counts after the first exchange`() = runTest {
         val url = "https://example.org/feed.xml"
         // Synced before; the subscription is a change of its own (not a state of unknown age from before the first sync).

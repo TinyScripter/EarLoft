@@ -1126,6 +1126,9 @@
     <string name="episode_delete_download">Supprimer le téléchargement</string>
     <string name="podcast_info">Infos</string>
     <string name="podcast_settings">Paramètres</string>
+    <string name="podcast_rename">Renommer</string>
+    <string name="podcast_rename_feed_title">Dans le flux : %1$s</string>
+    <string name="podcast_rename_reset">Titre du flux</string>
     <string name="podcast_support">Soutenir le podcast</string>
     <string name="podcast_support_with">Soutenir : %1$s</string>
     <string name="podcast_season">Saison %1$d</string>

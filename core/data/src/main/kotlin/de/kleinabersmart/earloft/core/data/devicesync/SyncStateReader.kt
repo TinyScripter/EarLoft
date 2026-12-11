@@ -183,6 +183,7 @@ internal fun PodcastFeedEntity.toPayload() = FeedPayload(
     listOldestFirst = listOldestFirst,
     queueMode = queueMode.name,
     keepEpisodes = keepEpisodes,
+    customTitle = customTitle,
 )
 
 internal fun BookProgressEntity.toPayload() = ProgressPayload(

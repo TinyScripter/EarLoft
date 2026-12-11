@@ -355,6 +355,10 @@ data class PodcastFeed(
     val podcastGuid: String? = null,
     /** Marked as explicit in the feed (`itunes:explicit`); only shown, nothing is filtered. */
     val explicit: Boolean = false,
+    /** The user's own title, then also [title]; `null` = the feed's title. */
+    val customTitle: String? = null,
+    /** The feed's (or folder's) own title, also while [customTitle] is shown. */
+    val ownTitle: String = title,
 ) {
     /** From the "Podcasts" folder: no feed URL, no sync, no download, no subscription to end. */
     val isLocal: Boolean get() = id.startsWith(LOCAL_PODCAST_PREFIX)

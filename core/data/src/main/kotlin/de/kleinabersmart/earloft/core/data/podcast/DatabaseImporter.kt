@@ -80,10 +80,14 @@ class DatabaseImporter @Inject constructor(
                 // Paused in the file: synced once below (otherwise it stayed empty), then only on its own page. Only for one
                 // active in the file: an archived one is never kept up to date there, also an ARD Sounds show that comes back active.
                 if (source.active && !source.keepUpdated) podcastDao.setKeepUpdated(feed.feedId, false)
-                feed
+                feed to source.customTitle
             }
-        // Without episodes there is nothing progress could be matched to.
-        added.forEach { repository.refresh(it.feedId) }
+        // Without episodes there is nothing progress could be matched to. The own title only afterwards: it keeps the feed's
+        // title the sync brings beside it.
+        added.forEach { (feed, customTitle) ->
+            repository.refresh(feed.feedId)
+            if (customTitle != null) podcastDao.setCustomTitle(feed.feedId, customTitle)
+        }
 
         val subscriptions = HashMap<String, PodcastFeedEntity?>()
         suspend fun feedOf(url: String): PodcastFeedEntity? =

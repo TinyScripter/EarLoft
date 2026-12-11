@@ -106,8 +106,11 @@ class LocalPodcasts internal constructor(
 
     private suspend fun store(podcast: LocalPodcast, generation: Long, sweep: Boolean) {
         val feedId = feedIdOf(podcast.name)
+        val known = dao.feed(feedId)
         // The files of a podcast seen for the first time don't count as new, like the first sync of a feed.
-        val knownPodcast = dao.feed(feedId) != null
+        val knownPodcast = known != null
+        // The episodes name the podcast as shown: the user's own title if there is one, otherwise the folder's.
+        val shownName = known?.customTitle ?: podcast.name
         val arrived = mutableListOf<Long>()
         var newestWithCover: Pair<Long, Long>? = null
         for (episode in podcast.episodes) {
@@ -117,7 +120,7 @@ class LocalPodcasts internal constructor(
                 continue
             }
             val isNew = knownPodcast && bookDao.bookByRemote(feedId, episode.key) == null
-            val bookId = storeEpisode(feedId, podcast.name, episode, details, generation)
+            val bookId = storeEpisode(feedId, shownName, episode, details, generation)
             if (isNew) arrived += bookId
             if (details.hasCover && details.publishedAtMs >= (newestWithCover?.second ?: Long.MIN_VALUE)) {
                 newestWithCover = bookId to details.publishedAtMs
@@ -140,7 +143,7 @@ class LocalPodcasts internal constructor(
             else -> existing?.imageUrl
         }
         dao.upsertFeed(
-            existing?.copy(title = podcast.name, imageUrl = image, lastRefreshAt = generation, syncGeneration = generation)
+            existing?.withOwnTitle(podcast.name)?.copy(imageUrl = image, lastRefreshAt = generation, syncGeneration = generation)
                 ?: PodcastFeedEntity(feedId = feedId, url = feedId, title = podcast.name, imageUrl = image, lastRefreshAt = generation, syncGeneration = generation),
         )
         queueArrivals(feedId, arrived)

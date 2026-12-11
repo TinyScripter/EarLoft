@@ -1082,6 +1082,9 @@
     <string name="episode_delete_download">Download löschen</string>
     <string name="podcast_info">Info</string>
     <string name="podcast_settings">Einstellungen</string>
+    <string name="podcast_rename">Umbenennen</string>
+    <string name="podcast_rename_feed_title">Im Feed: %1$s</string>
+    <string name="podcast_rename_reset">Titel des Feeds</string>
     <string name="podcast_support">Podcast unterstützen</string>
     <string name="podcast_support_with">Unterstützen: %1$s</string>
     <string name="podcast_season">Staffel %1$d</string>

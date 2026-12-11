@@ -153,7 +153,21 @@ data class PodcastFeedEntity(
     @ColumnInfo(defaultValue = "1") val keepUpdated: Boolean = true,
     /** Marked as explicit in the feed (`itunes:explicit`, v58); only shown as a mark, nothing is filtered. */
     @ColumnInfo(defaultValue = "0") val explicit: Boolean = false,
-)
+    /**
+     * The user's own title (v59, `PodcastDao.setCustomTitle`): [title] is then this one everywhere (lists, player, episodes as their
+     * `author`, watch, Android Auto), and [feedTitle] keeps the feed's own until the title is reset. `null` = the feed's title.
+     */
+    val customTitle: String? = null,
+    /** The feed's own title while [customTitle] takes its place in [title]; `null` without a custom title. */
+    val feedTitle: String? = null,
+) {
+    /** The feed's own title, also while a custom one is shown. */
+    val ownTitle: String get() = feedTitle ?: title
+
+    /** With the feed's own title [own] (from a sync or scan): [title] stays the custom one if there is one. */
+    fun withOwnTitle(own: String): PodcastFeedEntity =
+        if (customTitle != null) copy(title = customTitle, feedTitle = own) else copy(title = own, feedTitle = null)
+}
 
 /**
  * A recommendation of the podcaster (`podcast:podroll`, v54, concept 12.10) at [position] in the feed: its [feedGuid] and/or

@@ -314,6 +314,7 @@ class UserDataBackupTest {
     @Test
     fun `a new device gets the saved data back with fresh sync state`() = runTest {
         fillMain()
+        main.podcastDao().setCustomTitle("feed-1", "My log")
         backupFor(main).mirror()
 
         val newDevice = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
@@ -338,6 +339,9 @@ class UserDataBackupTest {
             assertTrue(feed.autoDownload)
             assertNull(feed.etag)
             assertEquals(0L, feed.lastRefreshAt)
+            // The own title stays; the feed's comes with the first sync.
+            assertEquals("My log", feed.title)
+            assertEquals("My log", feed.customTitle)
             assertEquals(60_000L, newDevice.statsDao().all().single().listenedMs)
             assertEquals(60_000L, newDevice.statsDao().allDays().single().listenedMs)
         } finally {

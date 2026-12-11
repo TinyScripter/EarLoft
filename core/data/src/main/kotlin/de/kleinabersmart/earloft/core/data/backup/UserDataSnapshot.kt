@@ -382,7 +382,7 @@ fun UserWebDavBookServerEntity.toMain() = WebDavBookServerEntity(serverId, name,
 fun PodcastFeedEntity.toUser() = UserPodcastEntity(
     feedId, url, title, author, imageUrl, autoDownload, newestFirst, continuous, notifyNew, archived,
     speed, skipSilence, volumeBoostDb, skipIntroS, skipOutroS, episodeFilter, listOldestFirst, queueMode, keepEpisodes,
-    autoDownloadCount, keepUpdated,
+    autoDownloadCount, keepUpdated, customTitle,
 )
 
 fun ListeningStatEntity.toUser() =
@@ -450,6 +450,9 @@ fun UserPodcastEntity.toMain() = PodcastFeedEntity(
     keepEpisodes = keepEpisodes,
     autoDownloadCount = autoDownloadCount,
     keepUpdated = keepUpdated,
+    // The feed's own title comes with the first sync; until then the shown one stands in for it.
+    customTitle = customTitle,
+    feedTitle = title.takeIf { customTitle != null },
 )
 
 /**

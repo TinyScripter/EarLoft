@@ -152,6 +152,27 @@ abstract class PodcastDao {
     @Query("UPDATE podcast_feeds SET keepUpdated = :keepUpdated WHERE feedId = :feedId")
     abstract suspend fun setKeepUpdated(feedId: String, keepUpdated: Boolean)
 
+    /**
+     * The user's own title of a subscription ([PodcastFeedEntity.customTitle]); `null`, blank or the feed's own title bring the
+     * feed's back. The subscription and its episodes (their `author`) then show it everywhere. `false` if the subscription is gone.
+     */
+    @Transaction
+    open suspend fun setCustomTitle(feedId: String, customTitle: String?): Boolean {
+        val feed = feed(feedId) ?: return false
+        val own = feed.ownTitle
+        val custom = customTitle?.trim()?.takeIf { it.isNotEmpty() && it != own }
+        val shown = custom ?: own
+        setTitles(feedId, shown, custom, own.takeIf { custom != null })
+        setEpisodeAuthors(feedId, shown)
+        return true
+    }
+
+    @Query("UPDATE podcast_feeds SET title = :title, customTitle = :customTitle, feedTitle = :feedTitle WHERE feedId = :feedId")
+    protected abstract suspend fun setTitles(feedId: String, title: String, customTitle: String?, feedTitle: String?)
+
+    @Query("UPDATE books SET author = :author WHERE serverId = :feedId AND kind = 'EPISODE' AND author != :author")
+    protected abstract suspend fun setEpisodeAuthors(feedId: String, author: String)
+
     /** All settings of a subscription at once, as another device has them (device sync, `sync_konzept.md` 3). */
     @Query(
         "UPDATE podcast_feeds SET archived = :archived, autoDownload = :autoDownload, autoDownloadCount = :autoDownloadCount, " +

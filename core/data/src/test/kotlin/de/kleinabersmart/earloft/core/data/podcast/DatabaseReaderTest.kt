@@ -38,7 +38,10 @@ class DatabaseReaderTest {
         val backup = DatabaseReader.read(file)
 
         assertEquals(
-            listOf(ImportFeed("https://a.example/feed", "My title", true), ImportFeed("https://b.example/feed", "Old", false)),
+            listOf(
+                ImportFeed("https://a.example/feed", "My title", true, customTitle = "My title"),
+                ImportFeed("https://b.example/feed", "Old", false),
+            ),
             backup.feeds,
         )
         assertEquals(listOf("g1", "g2", "g4"), backup.episodes.map { it.guid })

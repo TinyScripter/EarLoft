@@ -1080,6 +1080,9 @@
     <string name="episode_delete_download">Slett nedlasting</string>
     <string name="podcast_info">Info</string>
     <string name="podcast_settings">Innstillinger</string>
+    <string name="podcast_rename">Gi nytt navn</string>
+    <string name="podcast_rename_feed_title">I feeden: %1$s</string>
+    <string name="podcast_rename_reset">Feedens tittel</string>
     <string name="podcast_support">Støtt podkasten</string>
     <string name="podcast_support_with">Støtt: %1$s</string>
     <string name="podcast_season">Sesong %1$d</string>

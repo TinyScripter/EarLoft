@@ -1022,6 +1022,9 @@ class PodcastRepository @Inject constructor(
     /** "Keep up to date"; `false` pauses the subscription (see [PodcastFeedEntity.keepUpdated]). */
     suspend fun setKeepUpdated(feedId: String, keepUpdated: Boolean) = dao.setKeepUpdated(feedId, keepUpdated)
 
+    /** Own title of the subscription; `null` or blank brings back the feed's (see [PodcastFeedEntity.customTitle]). */
+    suspend fun setCustomTitle(feedId: String, title: String?) = dao.setCustomTitle(feedId, title)
+
     suspend fun setEpisodeList(feedId: String, filter: EpisodeFilter, oldestFirst: Boolean) =
         dao.setEpisodeList(feedId, filter, oldestFirst)
 
@@ -1241,7 +1244,9 @@ class PodcastRepository @Inject constructor(
         val parsed = fetched.feed
         val generation = feed.syncGeneration + 1
         val known = bookDao.booksOf(feed.feedId).associateBy { it.remoteId }
-        val title = parsed.title.ifBlank { feed.title }
+        // The title shown (and named by the episodes): the user's own if there is one, otherwise the feed's.
+        val titled = feed.withOwnTitle(parsed.title.ifBlank { feed.ownTitle })
+        val title = titled.title
         // Some feeds name no image (or an empty one, e.g. those of the rbb stations): then the known one stays – including the one from
         // the directory –, otherwise that of the newest episode.
         val image = parsed.imageUrl ?: feed.imageUrl ?: parsed.episodes.firstNotNullOfOrNull { it.imageUrl }
@@ -1289,8 +1294,7 @@ class PodcastRepository @Inject constructor(
             Log.w(TAG, "${feed.title}: feed lists ${parsed.episodes.size} episodes, sweep postponed")
         }
         dao.upsertFeed(
-            feed.copy(
-                title = title,
+            titled.copy(
                 author = parsed.author,
                 description = parsed.description.toDescriptionHtml(),
                 imageUrl = image,
@@ -1530,6 +1534,8 @@ private fun PodcastFeedEntity.toModel() = PodcastFeed(
     keepUpdated = keepUpdated,
     podcastGuid = podcastGuid,
     explicit = explicit,
+    customTitle = customTitle,
+    ownTitle = ownTitle,
 )
 
 /** A successful sync ends the streak of failures. */

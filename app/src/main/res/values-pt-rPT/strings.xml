@@ -1126,6 +1126,9 @@
     <string name="episode_delete_download">Eliminar transferência</string>
     <string name="podcast_info">Informações</string>
     <string name="podcast_settings">Definições</string>
+    <string name="podcast_rename">Mudar o nome</string>
+    <string name="podcast_rename_feed_title">No feed: %1$s</string>
+    <string name="podcast_rename_reset">Título do feed</string>
     <string name="podcast_support">Apoiar o podcast</string>
     <string name="podcast_support_with">Apoiar: %1$s</string>
     <string name="podcast_season">Temporada %1$d</string>

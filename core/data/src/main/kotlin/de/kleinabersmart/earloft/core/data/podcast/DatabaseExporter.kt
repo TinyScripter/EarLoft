@@ -75,6 +75,8 @@ class DatabaseExporter @Inject constructor(
         val skipOutroS: Int = 0,
         /** "Keep up to date"; an archived subscription is never kept up to date. */
         val keepUpdated: Boolean = active,
+        /** The user's own title; [title] is the feed's. */
+        val customTitle: String? = null,
     )
 
     private class OutEpisode(
@@ -106,7 +108,7 @@ class DatabaseExporter @Inject constructor(
             val bridgeUrl = ardSoundsShowId(feed.url)?.let { show -> rssBridge?.let { ardSoundsBridgeUrl(it, show) } }
             val active = !feed.archived && (feed.hasRssFeed || bridgeUrl != null)
             val out = OutFeed(
-                bridgeUrl ?: feed.url, feed.title, feed.author, feed.description, feed.imageUrl, feed.autoDownload,
+                bridgeUrl ?: feed.url, feed.ownTitle, feed.author, feed.description, feed.imageUrl, feed.autoDownload,
                 active = active,
                 speed = feed.speed,
                 skipSilence = feed.skipSilence,
@@ -114,6 +116,7 @@ class DatabaseExporter @Inject constructor(
                 skipIntroS = feed.skipIntroS,
                 skipOutroS = feed.skipOutroS,
                 keepUpdated = active && feed.keepUpdated,
+                customTitle = feed.customTitle,
             )
             result[feed.url] = out
             for (book in bookDao.booksOf(feed.feedId).filter { it.kind == BookKind.EPISODE }.sortedBy { it.addedAt }) {
@@ -173,6 +176,7 @@ class DatabaseExporter @Inject constructor(
                 ContentValues().apply {
                     put("id", feedId)
                     put("title", feed.title)
+                    put("custom_title", feed.customTitle)
                     put("download_url", feed.url)
                     put("description", feed.description)
                     put("author", feed.author)

@@ -129,6 +129,25 @@ class DatabaseExporterTest {
     }
 
     @Test
+    fun `an own title goes out beside the feed's and comes back as the own title`() = runTest {
+        val feedId = db.podcastDao().feedByUrl(FEED_URL)!!.feedId
+        db.podcastDao().setCustomTitle(feedId, "Mine")
+        val file = folder.newFile("titled.db")
+        exporter.export(file, rssBridge = null)
+
+        val read = DatabaseReader.read(file)
+        assertEquals("Mine", read.feeds.single { it.url == FEED_URL }.customTitle)
+
+        db.clearAllTables()
+        importer.import(read)
+        val imported = db.podcastDao().feedByUrl(FEED_URL)!!
+        assertEquals("Mine", imported.title)
+        assertEquals("Mine", imported.customTitle)
+        assertEquals("Test-Podcast", imported.ownTitle)
+        assertTrue(db.bookDao().booksOf(imported.feedId).all { it.author == "Mine" })
+    }
+
+    @Test
     fun `starred episodes go out as favorites and come back starred`() = runTest {
         val feedId = db.podcastDao().feedByUrl(FEED_URL)!!.feedId
         val starred = db.bookDao().booksOf(feedId).first { it.remoteId == "guid-B" }

@@ -782,6 +782,27 @@ class MigrationTest {
     }
 
     @Test
+    fun `v58 to v59 keeps the subscriptions with the feed's title`() {
+        helper.createDatabase(DB_NAME, 58).use { db ->
+            db.execSQL(
+                "INSERT INTO podcast_feeds (feedId, url, title, author, description, lastRefreshAt, syncGeneration, autoDownload, " +
+                    "etag, lastModified) VALUES ('f', 'https://example.org/feed', 'Feed', '', '', 1, 3, 0, 'e1', 'yesterday')",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 59, true).use { db ->
+            db.query("SELECT title, customTitle, feedTitle, etag FROM podcast_feeds WHERE feedId = 'f'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Feed", cursor.getString(0))
+                assertTrue(cursor.isNull(1))
+                assertTrue(cursor.isNull(2))
+                // Nothing to read again: no own title exists yet.
+                assertEquals("e1", cursor.getString(3))
+            }
+        }
+    }
+
+    @Test
     fun `v44 to v45 keeps the one genre of each song and has the servers synced again`() {
         helper.createDatabase(DB_NAME, 44).use { db ->
             db.execSQL(
@@ -1333,6 +1354,25 @@ class UserMigrationTest {
             db.query("SELECT baseUrl FROM webdav_book_servers WHERE serverId = 'dav:1'").use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertEquals("https://nas.example/books/", cursor.getString(0))
+            }
+        }
+    }
+
+    @Test
+    fun `v26 to v27 keeps the podcasts with the feed's title`() {
+        helper.createDatabase(DB_NAME, 26).use { db ->
+            db.execSQL(
+                "INSERT INTO podcasts (feedId, url, title, author, imageUrl, autoDownload, newestFirst, continuous, notifyNew) " +
+                    "VALUES ('f', 'https://example.com/feed.xml', 'Lage', '', NULL, 1, 0, 1, 1)",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 27, true).use { db ->
+            db.query("SELECT title, customTitle, autoDownload FROM podcasts WHERE feedId = 'f'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Lage", cursor.getString(0))
+                assertTrue(cursor.isNull(1))
+                assertEquals(1, cursor.getInt(2))
             }
         }
     }

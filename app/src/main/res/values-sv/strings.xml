@@ -1080,6 +1080,9 @@
     <string name="episode_delete_download">Radera nedladdning</string>
     <string name="podcast_info">Info</string>
     <string name="podcast_settings">Inställningar</string>
+    <string name="podcast_rename">Byt namn</string>
+    <string name="podcast_rename_feed_title">I flödet: %1$s</string>
+    <string name="podcast_rename_reset">Flödets titel</string>
     <string name="podcast_support">Stöd podden</string>
     <string name="podcast_support_with">Stöd: %1$s</string>
     <string name="podcast_season">Säsong %1$d</string>

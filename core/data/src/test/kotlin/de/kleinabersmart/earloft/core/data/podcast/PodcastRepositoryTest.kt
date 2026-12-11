@@ -139,6 +139,38 @@ class PodcastRepositoryTest {
     }
 
     @Test
+    fun `an own title is shown by the subscription and its episodes, outlasts syncs and gives way to the feed's again`() = runTest {
+        val feedId = subscribe()
+        suspend fun shown() = repository.feed(feedId).first()!!
+        suspend fun authors() = repository.episodes(feedId).first().map { it.book.author }.toSet()
+
+        assertTrue(repository.setCustomTitle(feedId, "  Morning news "))
+        assertEquals("Morning news", shown().title)
+        assertEquals("Morning news", shown().customTitle)
+        assertEquals("Test-Podcast", shown().ownTitle)
+        assertEquals(setOf("Morning news"), authors())
+
+        // The feed renames itself: the own title stays, the feed's is kept beside it; new episodes name the own title too.
+        served = feed("D" to "Fri, 31 Oct 2025 06:00:00 GMT", "A" to "Thu, 30 Oct 2025 06:00:00 GMT")
+            .replace("<title>Test-Podcast</title>", "<title>Test-Podcast (new)</title>")
+        repository.refresh(feedId)
+        assertEquals("Morning news", shown().title)
+        assertEquals("Test-Podcast (new)", shown().ownTitle)
+        assertEquals(setOf("Morning news"), authors())
+
+        repository.setCustomTitle(feedId, null)
+        assertEquals("Test-Podcast (new)", shown().title)
+        assertNull(shown().customTitle)
+        assertEquals(setOf("Test-Podcast (new)"), authors())
+
+        // The feed's own title or a blank one is no own title.
+        repository.setCustomTitle(feedId, "Test-Podcast (new)")
+        repository.setCustomTitle(feedId, "   ")
+        assertNull(shown().customTitle)
+        assertFalse(repository.setCustomTitle("gone", "Title"))
+    }
+
+    @Test
     fun `podcasting 2 0 details are stored, persons follow the feed and trailers hide behind real episodes`() = runTest {
         fun podcasting20(guest: String) = """
             <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0">

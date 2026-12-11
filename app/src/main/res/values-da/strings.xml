@@ -1080,6 +1080,9 @@
     <string name="episode_delete_download">Slet download</string>
     <string name="podcast_info">Info</string>
     <string name="podcast_settings">Indstillinger</string>
+    <string name="podcast_rename">Omdøb</string>
+    <string name="podcast_rename_feed_title">I feedet: %1$s</string>
+    <string name="podcast_rename_reset">Feedets titel</string>
     <string name="podcast_support">Støt podcasten</string>
     <string name="podcast_support_with">Støt: %1$s</string>
     <string name="podcast_season">Sæson %1$d</string>

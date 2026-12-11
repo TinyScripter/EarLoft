@@ -114,7 +114,7 @@ import java.io.File
         SmartPlaylistEntity::class,
         WebDavBookServerEntity::class,
     ],
-    version = 58,
+    version = 59,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = EarLoftDatabase.AddSearchIndex::class),
@@ -174,6 +174,7 @@ import java.io.File
         AutoMigration(from = 55, to = 56),
         AutoMigration(from = 56, to = 57),
         AutoMigration(from = 57, to = 58, spec = EarLoftDatabase.ReadExplicit::class),
+        AutoMigration(from = 58, to = 59),
     ],
 )
 abstract class EarLoftDatabase : RoomDatabase() {
