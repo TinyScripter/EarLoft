@@ -254,7 +254,7 @@ internal fun ServerRow(
         supportingContent = {
             Column {
                 val account = server.username
-                val address = server.baseUrl
+                val address = readableAddress(server.baseUrl)
                 Text(
                     if (account != null) stringResource(R.string.server_account_at_address, account, address) else address,
                     maxLines = 1,
@@ -327,7 +327,7 @@ internal fun AbsServerRow(
             headlineContent = { Text(server.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             supportingContent = {
                 Column {
-                    Text(server.baseUrl, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(readableAddress(server.baseUrl), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val homeNetworkBlocked = server.enabled && !keyLost &&
                         blockedByHomeNetwork(failure is SyncFailure.Unreachable, server.baseUrl, rememberLocalNetworkGranted())
                     val status = when {
@@ -411,7 +411,7 @@ internal fun WebDavBookRow(
         supportingContent = {
             Column {
                 Text(
-                    stringResource(R.string.server_account_at_address, server.username, server.baseUrl),
+                    stringResource(R.string.server_account_at_address, server.username, readableAddress(server.baseUrl)),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

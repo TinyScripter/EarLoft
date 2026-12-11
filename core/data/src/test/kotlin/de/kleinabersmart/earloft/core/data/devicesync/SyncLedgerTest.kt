@@ -211,6 +211,43 @@ class SyncLedgerTest {
     }
 
     @Test
+    fun `bookmarks of a WebDAV share removed or moved here leave no tombstones, a deleted bookmark does`() = runTest {
+        val share = WebDavBookServerEntity("dav:random", "NAS", "https://nas.example.org/books/", "me")
+        db.bookDao().upsertWebDavServer(share)
+        val book = book("dav:random", "Anna/Book/", BookKind.BOOK)
+        val first = db.bookDao().insertBookmark(BookmarkEntity(bookId = book, positionMs = 1_000, title = "A", createdAt = 60, updatedAt = 60))
+        db.bookDao().insertBookmark(BookmarkEntity(bookId = book, positionMs = 2_000, title = "B", createdAt = 61, updatedAt = 61))
+        ledger.refreshLocked(now = 1_000)
+        val scope = SyncKeys.davScope("https://nas.example.org/books")
+
+        // A bookmark deleted by hand is a decision for every device.
+        db.bookDao().deleteBookmark(first)
+        ledger.refreshLocked(now = 2_000)
+        assertTrue(record(SyncKind.BOOKMARK, SyncKeys.bookmark(scope, "Anna/Book/", 1_000))!!.deleted)
+
+        // A new address here: the other devices still have the share at the old one and keep its bookmarks.
+        db.bookDao().upsertWebDavServer(share.copy(baseUrl = "https://nas.lan/books/"))
+        ledger.refreshLocked(now = 3_000)
+        assertFalse(record(SyncKind.BOOKMARK, SyncKeys.bookmark(scope, "Anna/Book/", 2_000))!!.deleted)
+        assertNotNull(record(SyncKind.BOOKMARK, SyncKeys.bookmark(SyncKeys.davScope("https://nas.lan/books"), "Anna/Book/", 2_000)))
+
+        // Likewise when the share is removed here.
+        db.bookDao().deleteWebDavServer("dav:random")
+        ledger.refreshLocked(now = 4_000)
+        assertEquals(0, dao.records().count { it.kind == SyncKind.BOOKMARK.name && it.deleted && !it.key.contains("1000") })
+    }
+
+    @Test
+    fun `two shares at the same address keep their scope in a fixed order, whatever their names`() = runTest {
+        db.bookDao().upsertWebDavServer(WebDavBookServerEntity("dav:b", "A first by name", "https://nas.example.org/books/", "anna"))
+        db.bookDao().upsertWebDavServer(WebDavBookServerEntity("dav:a", "Z last by name", "https://nas.example.org/books", "otto"))
+
+        val state = SyncStateReader(db.podcastDao(), db.bookDao(), queue, db.statsDao(), identity).read()
+
+        assertEquals("dav:a", state.serverIdOf(SyncKeys.davScope("https://nas.example.org/books")))
+    }
+
+    @Test
     fun `an unchanged state writes nothing, a change writes once`() = runTest {
         feed("f", "https://example.org/feed.xml")
         assertEquals(2, ledger.refreshLocked(now = 1_000))

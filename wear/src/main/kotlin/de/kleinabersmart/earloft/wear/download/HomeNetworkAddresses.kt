@@ -24,11 +24,12 @@ class HomeNetworkAddresses @Inject constructor(
         address != null && ShareLinks.leadsToHomeNetwork(address, ::resolve)
 
     /**
-     * Whether a music or Audiobookshelf server the phone handed over is on the home network: then the watch downloads from
-     * there and needs the permission before the first download (W3).
+     * Whether a music or Audiobookshelf server or a WebDAV share with books the phone handed over is on the home network: then
+     * the watch downloads from there and needs the permission before the first download (W3).
      */
     suspend fun anyServerAtHome(): Boolean =
-        (sourceDao.getServers().map { it.baseUrl } + bookDao.servers().map { it.baseUrl }).any { isHomeNetwork(it) }
+        (sourceDao.getServers().map { it.baseUrl } + bookDao.servers().map { it.baseUrl } + bookDao.webDavServers().map { it.baseUrl })
+            .any { isHomeNetwork(it) }
 
     /** The addresses of [host] as text; none if it does not resolve (no network, unknown name). */
     private suspend fun resolve(host: String): List<String> = withContext(Dispatchers.IO) {

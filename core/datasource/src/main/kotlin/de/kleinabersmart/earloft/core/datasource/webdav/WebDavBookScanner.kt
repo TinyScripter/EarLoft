@@ -314,8 +314,11 @@ class WebDavBookScanner internal constructor(private val share: DavBookShare) {
 
         private fun isSidecar(name: String): Boolean = SIDECAR.matches(name)
 
-        /** The path in the share of a row's path ([row]). */
-        private fun davPath(path: String): String = path.removePrefix("${LocalBookLayout.ROOT}/").removePrefix(LocalBookLayout.ROOT)
+        /**
+         * The path in the share of a row's path ([row]): without the made-up root, exactly once. A folder of the share that is
+         * itself named like the root ("Audiobooks", "Audiobooks-Kids") keeps its name.
+         */
+        private fun davPath(path: String): String = if (path == LocalBookLayout.ROOT) "" else path.removePrefix("${LocalBookLayout.ROOT}/")
 
         /** A book's key without the made-up root: "A/T/" for a folder, "x.m4b" for a file in the share's folder. */
         private fun remoteKey(key: String): String = davPath(key)

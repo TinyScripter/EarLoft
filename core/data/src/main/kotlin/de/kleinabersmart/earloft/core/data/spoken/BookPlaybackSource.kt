@@ -33,10 +33,10 @@ data class PreparedBook(
     /** The Audiobookshelf server of the addresses; `null` for podcast episodes (public addresses). */
     val absServerId: String? = null,
     /**
-     * A WebDAV share's book: the receiver can't sign in at the share, so the phone relays its files (a downloaded one it serves
-     * itself) and serves the cover (`datasource_webdav_plex.md` 5.3, decision E4).
+     * The WebDAV share of the book: the receiver can't sign in at the share, so the phone relays its files (a downloaded one it
+     * serves itself) and serves the cover (`datasource_webdav_plex.md` 5.3, decision E4). `null` for every other book.
      */
-    val castViaPhone: Boolean = false,
+    val castRelayedFrom: String? = null,
     val castCoverUrl: String? = null,
     /**
      * Only with [BookPlaybackSource.restore]: since when playback has been paused (`book_progress.updatedAt`). The resume rule
@@ -160,7 +160,7 @@ class BookPlaybackSource @Inject constructor(
             speed = speed,
             castUrls = castUrls,
             absServerId = server?.serverId,
-            castViaPhone = book.isWebDav,
+            castRelayedFrom = book.serverId.takeIf { book.isWebDav },
             // Episodes from a feed send their image address like their file's; it is as public as that (review6 9.24-1).
             castCoverUrl = server?.let { api.coverUrl(it, book.remoteId, CAST_COVER_PX).toString() }
                 ?: if (episode) covers.episodeImageUrl(bookId) else repository.coverUrlOf(bookId).takeIf { book.isArdSounds },

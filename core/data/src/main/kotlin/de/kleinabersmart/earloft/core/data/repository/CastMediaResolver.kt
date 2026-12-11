@@ -17,8 +17,8 @@ import javax.inject.Singleton
 
 /**
  * What a cast receiver needs to play a song. [streamUrl] and [coverUrl] contain
- * credentials – don't store, don't log. [sourceId]: the music server the receiver loads from
- * ([PhoneCastServer.SOURCE_ID] for files from the phone, `null` for books and episodes).
+ * credentials – don't store, don't log. [sourceId]: the server the receiver loads from ([PhoneCastServer.SOURCE_ID] for files
+ * from the phone, the share for a stream the phone relays, `null` for books and episodes from servers and feeds).
  */
 class CastMedia(val streamUrl: String, val mimeType: String, val coverUrl: String?, val sourceId: String? = null) {
     override fun toString() = "CastMedia(mimeType=$mimeType, sourceId=$sourceId)"
@@ -60,7 +60,7 @@ class CastMediaResolver @Inject constructor(
             val albums = forPhone.keys.chunked(SQLITE_MAX_VARIABLES)
                 .flatMap { libraryDao.getAlbumIdsOfSongs(it) }
                 .associate { it.songId to it.albumId }
-            forPhone.forEach { (songId, rows) -> fromPhone(songId, rows, albums[songId])?.let { result[songId] = it } }
+            forPhone.forEach { (songId, rows) -> fromPhone(songId, rows, albums[songId], excludedSources)?.let { result[songId] = it } }
         }
         return result
     }
@@ -77,16 +77,21 @@ class CastMediaResolver @Inject constructor(
         )
     }
 
-    private suspend fun fromPhone(songId: Long, rows: List<PlayableSourceRow>, albumId: Long?): CastMedia? {
-        val (url, mimeType) = phoneFile(songId, rows)?.let { (uri, mimeType) -> phone.fileUrl(uri, mimeType)?.let { it to mimeType } }
-            ?: relayed(rows)
-            ?: return null
-        return CastMedia(url, mimeType, albumId?.let(phone::albumCoverUrl), PhoneCastServer.SOURCE_ID)
+    /**
+     * A relayed stream carries its server as [CastMedia.sourceId], not the phone: if the phone can't reach the share, only that
+     * share is excluded, while the phone's own files keep playing.
+     */
+    private suspend fun fromPhone(songId: Long, rows: List<PlayableSourceRow>, albumId: Long?, excludedSources: Set<String>): CastMedia? {
+        val file = phoneFile(songId, rows)?.let { (uri, mimeType) ->
+            phone.fileUrl(uri, mimeType)?.let { Triple(it, mimeType, PhoneCastServer.SOURCE_ID) }
+        }
+        val (url, mimeType, sourceId) = file ?: relayed(rows, excludedSources) ?: return null
+        return CastMedia(url, mimeType, albumId?.let(phone::albumCoverUrl), sourceId)
     }
 
-    /** The stream of a server without [ExternalPlayback], relayed by the phone; only in a format for the receiver. */
-    private suspend fun relayed(rows: List<PlayableSourceRow>): Pair<String, String>? {
-        for (row in rows.filter { it.sourceType.isServer }.sortedWith(SourcePreference)) {
+    /** The stream of a server without [ExternalPlayback], relayed by the phone; only in a format for the receiver. With its server. */
+    private suspend fun relayed(rows: List<PlayableSourceRow>, excludedSources: Set<String>): Triple<String, String, String>? {
+        for (row in rows.filter { it.sourceType.isServer && it.sourceId !in excludedSources }.sortedWith(SourcePreference)) {
             val mimeType = CastFormats.playableMimeType(row.mimeType) ?: continue
             val source = registry[row.sourceId]?.takeIf { it !is ExternalPlayback } ?: continue
             val location = try {
@@ -99,7 +104,7 @@ class CastMediaResolver @Inject constructor(
             }
             if (location !is PlaybackLocation.Remote) continue
             // Without an address on the network the next source wouldn't get one either.
-            return phone.relayUrl(location.uri, mimeType, row.sizeBytes)?.let { it to mimeType }
+            return phone.relayUrl(location.uri, mimeType)?.let { Triple(it, mimeType, row.sourceId) }
         }
         return null
     }

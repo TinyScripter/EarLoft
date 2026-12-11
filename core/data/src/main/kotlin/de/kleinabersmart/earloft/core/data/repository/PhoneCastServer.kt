@@ -14,10 +14,10 @@ interface PhoneCastServer {
 
     /**
      * URL under which the phone relays [url] (a stream of a server the receiver can't load from itself, e.g. a WebDAV share:
-     * it needs credentials in a header). The phone fetches it with its own client and authentication. [length]: the size of
-     * the file if known, otherwise the server is asked. `null` as with [fileUrl].
+     * it needs credentials in a header). The phone fetches it with its own client and authentication; its size is asked from
+     * the server on the first request (a stored size may be stale after the file changed). `null` as with [fileUrl].
      */
-    fun relayUrl(url: Uri, mimeType: String, length: Long?): String?
+    fun relayUrl(url: Uri, mimeType: String): String?
 
     /** URL for the cover of an album, loaded only when requested; `null` as with [fileUrl]. */
     fun albumCoverUrl(albumId: Long): String?

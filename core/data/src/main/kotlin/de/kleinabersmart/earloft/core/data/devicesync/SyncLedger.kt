@@ -71,6 +71,7 @@ class SyncLedger @Inject constructor(
         val corrected = clock.correct(now)
         for ((id, previous) in records) {
             if (previous.deleted || previous.pending || id in state.items || !id.kind.removedWhenAbsent) continue
+            if (ofShareGoneHere(id, state)) continue
             val changedAt = maxOf(corrected, previous.changedAt + 1)
             // The last state stays along: a channel may need it to name what was removed (a gpodder server needs the address).
             writes += SyncRecordEntity(id.kind.name, id.key, changedAt, deleted = true, origin = origin, payload = previous.payload, seq = 0)
@@ -92,6 +93,17 @@ class SyncLedger @Inject constructor(
     suspend fun dropOwnTombstonesLocked(channelId: String) {
         val dropped = dao.deleteOwnTombstonesSentElsewhere(identity.deviceId, channelId)
         if (dropped > 0) Log.i(TAG, "$dropped own tombstones stay out of the first exchange with $channelId")
+    }
+
+    /**
+     * Whether [id] is a bookmark in a WebDAV share that doesn't exist here (any more, or at this address): shares don't sync,
+     * each device has its own. Removing one here, or changing its address, is no decision about the bookmarks on the other
+     * devices that still have it; they stay there.
+     */
+    private fun ofShareGoneHere(id: SyncId, state: LocalSyncState): Boolean {
+        if (id.kind != SyncKind.BOOKMARK) return false
+        val scope = SyncKeys.splitBookmark(id.key)?.first ?: return false
+        return SyncKeys.isDav(scope) && !state.isKnown(scope)
     }
 
     /** Whether [item] has a time of its own, after [waiting] was recorded. */

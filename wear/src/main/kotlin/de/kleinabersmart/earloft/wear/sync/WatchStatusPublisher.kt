@@ -75,10 +75,11 @@ class WatchStatusPublisher @Inject constructor(
      * a watch app in the background seconds after its job ends, before the throttled report goes out, and the phone kept showing
      * "0 of 2" until the app was opened again.
      *
-     * It never plans: a run that ends must not queue the next one; the throttled report does that.
+     * It never plans: a run that ends must not queue the next one; the throttled report does that. Sent as urgent, once per run:
+     * the data layer may otherwise hold a non-urgent item for many minutes.
      */
     suspend fun publishNow() {
-        publishSafely { publish(wearDao.observeSelectionProgress().first().toStatus(), mayReplan = false) }
+        publishSafely { publish(wearDao.observeSelectionProgress().first().toStatus(), mayReplan = false, urgent = true) }
     }
 
     /** One report at a time: both kinds share [last] and [lastBudget]. */
@@ -102,7 +103,7 @@ class WatchStatusPublisher @Inject constructor(
     /** Download budget to measure freed space from ([shouldReplanForRoom], [budgetReference]). */
     private var lastBudget: Long? = null
 
-    private suspend fun publish(selections: List<WearSelectionStatusDto>, mayReplan: Boolean) {
+    private suspend fun publish(selections: List<WearSelectionStatusDto>, mayReplan: Boolean, urgent: Boolean = false) {
         val settings = state.settings.value
         val used = wearDao.getDoneBytes() + bookDao.trackTotals().doneBytes
         val free = withContext(Dispatchers.IO) { storage.freeBytes() }
@@ -137,7 +138,7 @@ class WatchStatusPublisher @Inject constructor(
         ) {
             return
         }
-        dataClient.putPayload(WearPaths.WATCH_STATUS, WearCodec.encode(status), urgent = false)
+        dataClient.putPayload(WearPaths.WATCH_STATUS, WearCodec.encode(status), urgent = urgent)
         last = status
     }
 

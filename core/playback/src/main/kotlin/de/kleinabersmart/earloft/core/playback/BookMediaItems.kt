@@ -52,7 +52,7 @@ val MediaItem.isEpisode: Boolean get() = mediaMetadata.mediaType == MediaMetadat
 @OptIn(UnstableApi::class)
 internal fun PreparedBook.toMediaItems(): List<MediaItem> {
     SpokenCastSources.put(book.id, trackUrls.indices.map { index ->
-        castUrls.getOrNull(index)?.let { SpokenCastSource(it, timeline.tracks[index].mimeType, castCoverUrl, absServerId, book.id, castViaPhone) }
+        castUrls.getOrNull(index)?.let { SpokenCastSource(it, timeline.tracks[index].mimeType, castCoverUrl, absServerId, book.id, castRelayedFrom) }
     })
     return trackUrls.mapIndexed { index, url ->
         MediaItem.Builder()
@@ -126,8 +126,11 @@ class SpokenCastSource(
     val coverUrl: String?,
     val absServerId: String?,
     val bookId: Long? = null,
-    /** [url] is a WebDAV share's file: only the phone can fetch it, the receiver gets it relayed ([PreparedBook.castViaPhone]). */
-    val viaPhone: Boolean = false,
+    /**
+     * The WebDAV share [url] belongs to: only the phone can fetch it, the receiver gets it relayed
+     * ([PreparedBook.castRelayedFrom]). `null` for every other source.
+     */
+    val relayedFrom: String? = null,
 )
 
 val MediaItem.spokenCastSource: SpokenCastSource?

@@ -63,7 +63,7 @@ internal class PhoneMediaServer @Inject constructor(
     private val client: OkHttpClient,
 ) : PhoneCastServer {
 
-    /** [relayed]: [uri] is a server's stream; [length] its size, if known (otherwise asked once when first requested). */
+    /** [relayed]: [uri] is a server's stream; [length] its size, asked once when first requested. */
     private class PublishedFile(val uri: Uri, val mimeType: String, val relayed: Boolean = false, @Volatile var length: Long? = null)
 
     private val server = HttpFileServer(::resolve).apply { onActivity = ::keepAwake }
@@ -146,11 +146,11 @@ internal class PhoneMediaServer @Inject constructor(
         return "$base/f/$key"
     }
 
-    override fun relayUrl(url: Uri, mimeType: String, length: Long?): String? {
+    override fun relayUrl(url: Uri, mimeType: String): String? {
         if (url.scheme != "http" && url.scheme != "https") return null
         val base = baseUrl() ?: return null
         val key = keys.computeIfAbsent("relay $mimeType $url") {
-            nextKey.incrementAndGet().toString().also { files[it] = PublishedFile(url, mimeType, relayed = true, length = length) }
+            nextKey.incrementAndGet().toString().also { files[it] = PublishedFile(url, mimeType, relayed = true) }
         }
         return "$base/f/$key"
     }

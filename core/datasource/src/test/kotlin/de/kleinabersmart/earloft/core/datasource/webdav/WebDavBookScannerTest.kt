@@ -59,6 +59,23 @@ class WebDavBookScannerTest {
     }
 
     @Test
+    fun `folders named like the made-up root keep their names`() = runBlocking {
+        share.file("Audiobooks/Anna/Buch/01.mp3", tags = tags("Eins", album = "Buch"))
+        share.file("Audiobooks-Kids/Otto/Kinderbuch/01.mp3", tags = tags("Eins", album = "Kinderbuch"))
+        share.file("Audiobooks 2020.m4b", tags = tags("Ein Jahr", durationMs = 30_000))
+
+        val (result, units) = scanAll()
+
+        assertTrue(result.complete)
+        assertEquals(
+            listOf("Audiobooks 2020.m4b", "Audiobooks-Kids/Otto/Kinderbuch/", "Audiobooks/Anna/Buch/"),
+            units.map { it.key }.sorted(),
+        )
+        val kids = units.single { it.key.startsWith("Audiobooks-Kids") }.books!!.single().details!!
+        assertEquals(listOf(share.url("Audiobooks-Kids/Otto/Kinderbuch/01.mp3")), kids.tracks.map { it.uri })
+    }
+
+    @Test
     fun `metadata opf comes before tags, narrator file and folder names`() = runBlocking {
         share.file("Otto/Ordnername/01.mp3", tags = tags("Eins", album = "Tag-Album", composer = "Komponist"))
         share.file("Otto/Ordnername/02.mp3", tags = tags("Zwei", album = "Tag-Album", composer = "Komponist"))

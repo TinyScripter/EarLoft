@@ -45,6 +45,9 @@ object SyncKeys {
      */
     fun davScope(baseUrl: String) = DAV + baseUrl.trim().trimEnd('/')
 
+    /** Whether [scope] is a WebDAV share's ([davScope]). */
+    fun isDav(scope: String) = scope.startsWith(DAV)
+
     /** The subscription of a scope, `null` if it is not one. */
     fun feedKeyOf(scope: String): String? = scope.takeIf { it.startsWith(FEED) }?.removePrefix(FEED)
 

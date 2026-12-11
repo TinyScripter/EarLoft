@@ -27,6 +27,7 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -53,6 +54,9 @@ data class MirroredBookShare(
     val credentialsStamp: String? = null,
 )
 
+/** A sync of share [serverId] stopped because the share is being changed or removed. */
+internal class ShareChangedException(serverId: String) : Exception("Share $serverId changed during its sync")
+
 private fun WebDavBookServerEntity.toShare() = WebDavBookShare(serverId, name, baseUrl, username, enabled, lastFullSyncAt)
 
 /**
@@ -76,9 +80,43 @@ class WebDavBookServers @Inject constructor(
     @Volatile
     private var loaded: Map<String, WebDavServer>? = null
 
+    /** One lock per share (decision E7): its sync ([WebDavBooks]) and changing or removing it never overlap. */
+    private val shareLocks = ConcurrentHashMap<String, Mutex>()
+
+    /** Shares being changed or removed: a running sync stops at its next book ([checkNotStopping]). */
+    private val stopping: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    /** Runs [block] (a sync of the share) under the share's lock. */
+    internal suspend fun <T> withShare(serverId: String, block: suspend () -> T): T =
+        shareLocks.getOrPut(serverId) { Mutex() }.withLock { block() }
+
+    /** For a running sync: throws [ShareChangedException] once the share is being changed or removed. */
+    internal fun checkNotStopping(serverId: String) {
+        if (serverId in stopping) throw ShareChangedException(serverId)
+    }
+
+    /**
+     * Changes the share [serverId] with [block] once a running sync of it has stopped: otherwise it would store books of a removed
+     * share again, or file addresses below the old folder.
+     */
+    private suspend fun <T> exclusive(serverId: String, block: suspend () -> T): T {
+        stopping += serverId
+        try {
+            return withShare(serverId) {
+                stopping -= serverId
+                block()
+            }
+        } finally {
+            stopping -= serverId
+        }
+    }
+
     val entries: Flow<List<WebDavBookShare>> = dao.observeWebDavServers().map { list -> list.map { it.toShare() } }
 
-    /** Phone: the enabled shares for the watch; disabled ones are missing there, as their books are hidden here. */
+    /**
+     * Phone: the enabled shares for the watch, like the Audiobookshelf servers ([AudiobookshelfServers.mirrored]). Disabling one
+     * removes it from the watch with its downloads; its books chosen for the watch come back there via the phone.
+     */
     val mirrored: Flow<List<MirroredBookShare>> = dao.observeWebDavServers().map { list ->
         list.filter { it.enabled }.map { MirroredBookShare(it.serverId, it.name, it.baseUrl, it.username, stamps.stamp(it.serverId)) }
     }.flowOn(Dispatchers.IO) // Keystore, not on the collector's main thread (StrictMode).
@@ -114,7 +152,9 @@ class WebDavBookServers @Inject constructor(
      */
     suspend fun add(name: String, url: String, username: String, password: String, copyFrom: String? = null): ConnectionResult = storing {
         val typed = WebDavServer.normalizeBaseUrl(url) ?: return@storing ConnectionResult.InvalidUrl
-        val secret = password.ifEmpty { copyFrom?.let { secretStore.get(DataSourceRegistry.passwordKey(it)) }.orEmpty() }
+        // The music share's password only goes where its own may go (same scheme, host and port).
+        val copied = copyFrom?.takeIf { id -> registry[id]?.let { typed.keepsCredentialsOf(it.baseUrl.toString()) } == true }
+        val secret = password.ifEmpty { copied?.let { secretStore.get(DataSourceRegistry.passwordKey(it)) }.orEmpty() }
         existing(typed, username)?.let { return@storing ConnectionResult.AlreadySetUp(it) }
         val (result, baseUrl) = test(typed, username, secret)
         if (result !is ConnectionResult.Success) return@storing result
@@ -138,16 +178,18 @@ class WebDavBookServers @Inject constructor(
         val password = newPassword ?: secretStore.get(passwordKey(serverId)) ?: return@storing ConnectionResult.WrongCredentials
         val (result, baseUrl) = test(typed, username, password)
         if (result !is ConnectionResult.Success) return@storing result
-        if (newPassword != null) secretStore.put(passwordKey(serverId), newPassword)
         val newBase = baseUrl.toString()
-        dao.upsertWebDavServer(entity.copy(name = name.trim().ifEmpty { defaultName(baseUrl) }, baseUrl = newBase, username = username))
-        if (newBase != entity.baseUrl) {
-            dao.moveWebDavTracks(serverId, entity.baseUrl, newBase)
-            dao.moveWebDavCovers(serverId, entity.baseUrl, newBase)
-            // Another folder: what isn't below it is no longer part of the share (as with a music share).
-            sweepGuard.expectChange(SweepGuard.serverArea(serverId))
+        exclusive(serverId) {
+            if (newPassword != null) secretStore.put(passwordKey(serverId), newPassword)
+            dao.upsertWebDavServer(entity.copy(name = name.trim().ifEmpty { defaultName(baseUrl) }, baseUrl = newBase, username = username))
+            if (newBase != entity.baseUrl) {
+                dao.moveWebDavTracks(serverId, entity.baseUrl, newBase)
+                dao.moveWebDavCovers(serverId, entity.baseUrl, newBase)
+                // Another folder: what isn't below it is no longer part of the share (as with a music share).
+                sweepGuard.expectChange(SweepGuard.serverArea(serverId))
+            }
+            reload()
         }
-        reload()
         // A long scan holds the share it started with: stopped, the next sync hands the new folder to a new one.
         if (newBase != entity.baseUrl || username != entity.username || newPassword != null) longScans.cancel(serverId)
         result
@@ -156,9 +198,11 @@ class WebDavBookServers @Inject constructor(
     /** Removes the share with its books, their progress, bookmarks and downloads. */
     suspend fun remove(serverId: String) {
         longScans.cancel(serverId)
-        dao.deleteWebDavServer(serverId)
-        secretStore.remove(passwordKey(serverId))
-        reload()
+        exclusive(serverId) {
+            dao.deleteWebDavServer(serverId)
+            secretStore.remove(passwordKey(serverId))
+            reload()
+        }
     }
 
     /** Off: no sync, books hidden; everything is kept. */

@@ -7,6 +7,7 @@ import androidx.work.Configuration
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import de.kleinabersmart.earloft.core.data.repository.ConnectionResult
+import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.sync.LongScanScheduler
 import de.kleinabersmart.earloft.core.data.sync.LongScans
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
@@ -15,7 +16,12 @@ import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
 import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
 import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedApi
+import de.kleinabersmart.earloft.core.network.webdav.WebDavServer
+import de.kleinabersmart.earloft.core.network.webdav.WebDavServerRegistry
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import mockwebserver3.Dispatcher
@@ -28,6 +34,7 @@ import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -41,7 +48,9 @@ import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit
 
 /** The audiobooks of a WebDAV share in the library (`datasource_webdav_plex.md` 5.3), against a share on a mock server. */
 @RunWith(RobolectricTestRunner::class)
@@ -56,6 +65,10 @@ class WebDavBooksTest {
 
     /** Files that answer with this status instead of their content. */
     private val failing = ConcurrentHashMap<String, Int>()
+
+    /** Files whose answer waits until their latch opens; [reachedGate] opens when one is requested. */
+    private val gates = ConcurrentHashMap<String, CountDownLatch>()
+    private val reachedGate = CountDownLatch(1)
     private val sample: ByteArray = javaClass.getResourceAsStream("/webdav/book.mp3")!!.readBytes()
 
     private lateinit var db: EarLoftDatabase
@@ -84,7 +97,11 @@ class WebDavBooksTest {
                 requests += "${request.method} $path"
                 return when (request.method) {
                     "PROPFIND" -> listing(path)
-                    "GET" -> failing[path]?.let { MockResponse.Builder().code(it).build() }
+                    "GET" -> gates[path]?.let { gate ->
+                        reachedGate.countDown()
+                        gate.await(GATE_S, TimeUnit.SECONDS)
+                        null
+                    } ?: failing[path]?.let { MockResponse.Builder().code(it).build() }
                         ?: files[path]?.let { ranged(it, request.headers["Range"]) }
                         ?: MockResponse.Builder().code(404).build()
                     else -> MockResponse.Builder().code(405).build()
@@ -231,6 +248,47 @@ class WebDavBooksTest {
         assertTrue(books.syncAll().result().isEmpty())
     }
 
+    @Test
+    fun `removing a share while it syncs stores none of its books again`() = io {
+        put("books/Eins.mp3", "books/Zwei.mp3")
+        val id = addShare("books")
+        val gate = CountDownLatch(1)
+        gates["books/Eins.mp3"] = gate
+        gates["books/Zwei.mp3"] = gate
+
+        coroutineScope {
+            val sync = async { books.syncSafely(id) }
+            assertTrue(reachedGate.await(GATE_S, TimeUnit.SECONDS))
+            val removal = async { servers.remove(id) }
+            // The removal waits for the sync, which stops at its next book.
+            delay(200)
+            gate.countDown()
+            assertFalse(sync.await().complete)
+            removal.await()
+        }
+
+        assertNull(db.bookDao().webDavServer(id))
+        assertTrue(db.bookDao().booksOf(id).isEmpty())
+    }
+
+    @Test
+    fun `a music share's password is only taken over for its own host`() = io {
+        val secrets = MemorySecrets()
+        val registry = WebDavServerRegistry()
+        val own = testWebDavBookServers(context, db.bookDao(), secrets, OkHttpClient(), registry)
+        registry.replaceAll(listOf(WebDavServer("webdav:music", mockServer.url("/share/"), USER, "music-secret")))
+        secrets.put(DataSourceRegistry.passwordKey("webdav:music"), "music-secret")
+        put("books/Eins.mp3", "other/Eins.mp3")
+
+        val same = own.add("Hörbücher", mockServer.url("/share/books/").toString(), USER, "", copyFrom = "webdav:music")
+        assertEquals("music-secret", own.password((same as ConnectionResult.Success).sourceId!!))
+
+        // The same server under another name is another host for the password.
+        val otherHost = if (mockServer.hostName == "127.0.0.1") "localhost" else "127.0.0.1"
+        val elsewhere = own.add("Andere", "http://$otherHost:${mockServer.port}/share/other/", USER, "", copyFrom = "webdav:music")
+        assertNotEquals("music-secret", own.password((elsewhere as ConnectionResult.Success).sourceId!!))
+    }
+
     private fun BookSyncResult.result() = newBooks
 
     private suspend fun addShare(folder: String): String {
@@ -283,6 +341,7 @@ class WebDavBooksTest {
 
     private companion object {
         const val TICK_MS = 50L
+        const val GATE_S = 20L
         const val USER = "claude"
         val MODIFIED: String = DateTimeFormatter.RFC_1123_DATE_TIME.format(Instant.ofEpochSecond(1_765_000_000).atOffset(ZoneOffset.UTC))
         val RANGE = Regex("""bytes=(\d*)-(\d*)""")

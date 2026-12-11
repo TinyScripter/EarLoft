@@ -18,10 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import java.io.IOException
-import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -46,7 +43,6 @@ class WebDavBooks @Inject constructor(
     private val sweepGuard: SweepGuard,
     private val longScans: LongScanScheduler,
 ) {
-    private val locks = ConcurrentHashMap<String, Mutex>()
     private val failedSyncs = MutableStateFlow<Map<String, SyncFailure>>(emptyMap())
 
     /** Error of the last sync per share, for its row; a successful sync removes the entry. */
@@ -81,11 +77,23 @@ class WebDavBooks @Inject constructor(
             return WebDavBookSync(BookSyncResult(ok = true, newBooks = emptyList()), complete = false)
         }
         return try {
-            val synced = locks.getOrPut(serverId) { Mutex() }.withLock { sync(server, background) }
+            // Read again under the lock: a sync that waited for a change of the share syncs what it is now.
+            val synced = servers.withShare(serverId) {
+                val current = servers.server(serverId)?.takeIf { dao.webDavServer(serverId)?.enabled == true }
+                if (current == null) {
+                    WebDavBookSync(BookSyncResult(ok = false, newBooks = emptyList()), complete = false)
+                } else {
+                    sync(current, background)
+                }
+            }
             failedSyncs.update { it - serverId }
             synced
         } catch (e: CancellationException) {
             throw e
+        } catch (e: ShareChangedException) {
+            // Removed or changed meanwhile: the change goes first, the next sync reads the share as it is then.
+            Log.i(TAG, "Book sync of $serverId stopped, the share is being changed")
+            WebDavBookSync(BookSyncResult(ok = true, newBooks = emptyList()), complete = false)
         } catch (e: LongScanNeededException) {
             Log.i(TAG, "Book scan of $serverId would read ${e.files} files, handed to the scan worker")
             longScans.schedule(serverId)
@@ -112,9 +120,11 @@ class WebDavBooks @Inject constructor(
         val fresh = mutableListOf<NewBook>()
         val result = scanners.create(server).scan(
             isUnchanged = { unit, fingerprint ->
+                servers.checkNotStopping(serverId)
                 byUnit[unit].orEmpty().let { books -> books.isNotEmpty() && books.all { it.remoteUpdatedAt == fingerprint && it.detailsLoaded } }
             },
             onUnit = { unit: DavBookUnit ->
+                servers.checkNotStopping(serverId)
                 val books = unit.books
                 if (books == null) {
                     byUnit[unit.key].orEmpty().forEach { dao.markSeen(serverId, it.remoteId, generation) }

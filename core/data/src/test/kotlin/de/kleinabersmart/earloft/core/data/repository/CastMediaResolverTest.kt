@@ -132,15 +132,29 @@ class CastMediaResolverTest {
     }
 
     @Test
-    fun `a share's song is relayed by the phone with the size of its file`() = runTest {
-        val songId = song("dav" to "Album/1.flac", mimeType = "audio/flac", sizeBytes = 1234)
+    fun `a share's song is relayed by the phone under the share`() = runTest {
+        val songId = song("dav" to "Album/1.flac", mimeType = "audio/flac")
 
         val media = resolver.resolve(listOf(songId))[songId]
 
-        assertEquals("relay:http://dav/Album/1.flac audio/flac 1234", media?.streamUrl)
+        assertEquals("relay:http://dav/Album/1.flac audio/flac", media?.streamUrl)
         assertEquals("audio/flac", media?.mimeType)
         assertEquals("phone-cover:$albumId", media?.coverUrl)
-        assertEquals(PhoneCastServer.SOURCE_ID, media?.sourceId)
+        // A share the phone can't reach is excluded on its own, not with the phone's files.
+        assertEquals("dav", media?.sourceId)
+    }
+
+    @Test
+    fun `an excluded share is no longer relayed, while the phone's files still are`() = runTest {
+        val relayed = song("dav" to "1.mp3")
+        val downloaded = song("dav" to "2.mp3")
+        val file = File.createTempFile("download", ".mp3").apply { deleteOnExit() }
+        db.downloadDao().insertIfAbsent(listOf(DownloadEntity(sourceUid = "dav:2.mp3", songId = downloaded, state = DownloadState.DONE, filePath = file.path)))
+
+        val media = resolver.resolve(listOf(relayed, downloaded), excludedSources = setOf("dav"))
+
+        assertNull(media[relayed])
+        assertEquals(PhoneCastServer.SOURCE_ID, media[downloaded]?.sourceId)
     }
 
     @Test
@@ -167,7 +181,7 @@ class CastMediaResolverTest {
         assertNull(resolver.resolve(listOf(mp3))[mp3])
     }
 
-    private suspend fun song(vararg sources: Pair<String, String>, mimeType: String? = "audio/mpeg", sizeBytes: Long? = null): Long {
+    private suspend fun song(vararg sources: Pair<String, String>, mimeType: String? = "audio/mpeg"): Long {
         val songId = db.mergeDao().insertSong(
             SongEntity(albumId = albumId, title = "S", normTitle = "s", artistDisplay = "B", durationMs = 1, dateAdded = 0),
         )
@@ -175,7 +189,7 @@ class CastMediaResolverTest {
             db.mergeDao().insertSongSource(
                 SongSourceEntity(
                     uid = "$sourceId:$remoteId", songId = songId, sourceId = sourceId, remoteId = remoteId,
-                    mimeType = mimeType, sizeBytes = sizeBytes, seenInGeneration = 1,
+                    mimeType = mimeType, seenInGeneration = 1,
                 ),
             )
         }
@@ -185,7 +199,7 @@ class CastMediaResolverTest {
     private class FakePhone : PhoneCastServer {
         var online = true
         override fun fileUrl(uri: Uri, mimeType: String) = if (online) "phone:$uri $mimeType" else null
-        override fun relayUrl(url: Uri, mimeType: String, length: Long?) = if (online) "relay:$url $mimeType $length" else null
+        override fun relayUrl(url: Uri, mimeType: String) = if (online) "relay:$url $mimeType" else null
         override fun albumCoverUrl(albumId: Long) = if (online) "phone-cover:$albumId" else null
         override fun bookCoverUrl(bookId: Long) = null
     }

@@ -81,7 +81,14 @@ class SyncStateReader @Inject constructor(
 
     private suspend fun absServerIds() = bookDao.servers().associate { SyncKeys.absScope(it.baseUrl) to it.serverId }
 
-    private suspend fun shareIds() = bookDao.webDavServers().associate { SyncKeys.davScope(it.baseUrl) to it.serverId }
+    /**
+     * Two shares at the same address (different accounts) share a scope: the one with the smallest ID takes it, so renaming
+     * either doesn't swap them and remove the other's bookmarks on every device.
+     */
+    private suspend fun shareIds() = bookDao.webDavServers()
+        .sortedBy { it.serverId }
+        .distinctBy { SyncKeys.davScope(it.baseUrl) }
+        .associate { SyncKeys.davScope(it.baseUrl) to it.serverId }
 
     suspend fun read(): LocalSyncState {
         val feeds = syncedFeeds()
