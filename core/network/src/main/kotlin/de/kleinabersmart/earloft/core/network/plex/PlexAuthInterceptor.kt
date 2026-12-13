@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.network.plex
 
+import de.kleinabersmart.earloft.core.network.account
 import de.kleinabersmart.earloft.core.network.podcast.FeedAuth
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
@@ -25,7 +26,7 @@ class PlexAuthInterceptor @Inject constructor(
         if (original.header(AUTHORIZATION) != null) return chain.proceed(original)
         val tagged = original.tag(PlexServer::class.java)?.takeIf { it.owns(original.url) }
         if (tagged == null && original.tag(FeedAuth::class.java) != null) return chain.proceed(original)
-        val server = tagged ?: registry.forUrl(original.url) ?: return chain.proceed(original)
+        val server = tagged ?: registry.forUrl(original.url, original.account) ?: return chain.proceed(original)
         val authorized = clientInfo.applyTo(original.newBuilder(), server.clientId).header(TOKEN, server.token).build()
         return chain.proceed(authorized).newBuilder().request(original).build()
     }

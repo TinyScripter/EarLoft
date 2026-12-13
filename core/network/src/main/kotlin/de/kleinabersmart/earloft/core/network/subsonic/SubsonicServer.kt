@@ -28,13 +28,6 @@ data class SubsonicServer(
     fun endpoint(name: String): HttpUrl.Builder = baseUrl.newBuilder().addPathSegments("rest/$name")
 
     /**
-     * [endpoint] for requests that are loaded without the request tag (Media3 streams, downloads): the URL names this account
-     * ([ACCOUNT_PARAMETER]), so that with two accounts on one server each stream gets its own credentials. A song of one
-     * account's library is "not found" for the other. [SubsonicAuthInterceptor] removes the parameter before sending.
-     */
-    fun untaggedEndpoint(name: String): HttpUrl.Builder = endpoint(name).addQueryParameter(ACCOUNT_PARAMETER, sourceId)
-
-    /**
      * Does [url] belong to this server's REST API? Like Jellyfin (review G33) also after a proxy redirected http to https on the
      * same host ([acceptsCredentialsOf]); otherwise the credentials were missing there (review2 J39).
      */
@@ -42,9 +35,6 @@ data class SubsonicServer(
         url.acceptsCredentialsOf(baseUrl) && url.encodedPath.startsWith(baseUrl.encodedPath + "rest/")
 
     companion object {
-        /** Query parameter with the [sourceId] of the account a URL belongs to, see [untaggedEndpoint]. Never sent to a server. */
-        const val ACCOUNT_PARAMETER = "earloftSource"
-
         /**
          * Turns user input into a base URL: adds `https://`, strips a trailing
          * `/rest` or `/app` and ensures a closing `/`. `null` for invalid input.

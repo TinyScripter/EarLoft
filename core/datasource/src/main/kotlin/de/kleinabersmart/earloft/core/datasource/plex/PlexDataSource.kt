@@ -23,6 +23,7 @@ import de.kleinabersmart.earloft.core.model.FavoriteKind
 import de.kleinabersmart.earloft.core.model.LrcParser
 import de.kleinabersmart.earloft.core.model.Lyrics
 import de.kleinabersmart.earloft.core.model.SourceType
+import de.kleinabersmart.earloft.core.network.forAccount
 import de.kleinabersmart.earloft.core.network.plex.NotPlexException
 import de.kleinabersmart.earloft.core.network.plex.PlexApi
 import de.kleinabersmart.earloft.core.network.plex.PlexDirectory
@@ -156,14 +157,17 @@ class PlexDataSource internal constructor(
     }
 
     override suspend fun resolvePlayback(remoteId: String): PlaybackLocation =
-        PlaybackLocation.Remote(uri = api.streamUrl(server, partId(remoteId)).toString().toUri(), cacheKey = "$sourceId:$remoteId")
+        PlaybackLocation.Remote(
+            uri = api.streamUrl(server, partId(remoteId)).forAccount(sourceId).toString().toUri(),
+            cacheKey = "$sourceId:$remoteId",
+        )
 
     /** The relay answers the original file with 500 (measured 2026-12-07); transcoded streams pass. */
     override val onlyTranscoded: Boolean get() = server.relay
 
     override fun transcodedPlayback(remoteId: String, codec: String, maxKbps: Int): PlaybackLocation.Remote =
         PlaybackLocation.Remote(
-            uri = api.transcodeUrl(server, PlexIds.ratingKey(remoteId), codec, maxKbps).toString().toUri(),
+            uri = api.transcodeUrl(server, PlexIds.ratingKey(remoteId), codec, maxKbps).forAccount(sourceId).toString().toUri(),
             cacheKey = "$sourceId:$remoteId:$codec-$maxKbps",
         )
 

@@ -29,8 +29,10 @@ class SubsonicServerRegistry @Inject constructor() {
 
     operator fun get(sourceId: String): SubsonicServer? = servers[sourceId]
 
-    fun forUrl(url: HttpUrl): SubsonicServer? =
-        servers.values.filter { it.owns(url) }.bestFor(url, SubsonicServer::baseUrl) { it.baseUrl.encodedPath.length }
+    /** The [account] the request names ([de.kleinabersmart.earloft.core.network.AccountTag]) if it owns [url], otherwise by address. */
+    fun forUrl(url: HttpUrl, account: String? = null): SubsonicServer? =
+        account?.let(servers::get)?.takeIf { it.owns(url) }
+            ?: servers.values.filter { it.owns(url) }.bestFor(url, SubsonicServer::baseUrl) { it.baseUrl.encodedPath.length }
 
     /** The base addresses of all known servers, so another server's interceptor can leave their paths alone (review G35). */
     fun baseUrls(): List<HttpUrl> = servers.values.map { it.baseUrl }

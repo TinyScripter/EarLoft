@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.network.jellyfin
 
 import de.kleinabersmart.earloft.core.network.acceptsCredentialsOf
+import de.kleinabersmart.earloft.core.network.account
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
 import de.kleinabersmart.earloft.core.network.plex.PlexServerRegistry
 import de.kleinabersmart.earloft.core.network.podcast.FeedAuth
@@ -40,7 +41,7 @@ class JellyfinAuthInterceptor @Inject constructor(
         val tagged = original.tag(JellyfinServer::class.java)?.takeIf { original.url.acceptsCredentialsOf(it.baseUrl) }
         if (tagged == null && original.tag(FeedAuth::class.java) != null) return chain.proceed(original)
         val server = tagged
-            ?: registry.forUrl(original.url)?.takeUnless { inProtectedFeedFolder(original.url, it) || inOtherServer(original.url, it) }
+            ?: registry.forUrl(original.url, original.account)?.takeUnless { inProtectedFeedFolder(original.url, it) || inOtherServer(original.url, it) }
             ?: return chain.proceed(original)
         val authorized = original.newBuilder().header(AUTHORIZATION, clientInfo.authorization(server.deviceId, server.token)).build()
         return chain.proceed(authorized).newBuilder().request(original).build()

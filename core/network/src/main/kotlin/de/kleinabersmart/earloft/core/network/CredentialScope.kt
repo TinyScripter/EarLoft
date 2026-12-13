@@ -2,6 +2,22 @@ package de.kleinabersmart.earloft.core.network
 
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import okhttp3.Request
+
+/**
+ * The account a request belongs to that has no server tag of its own (Media3 streams, downloads): with two accounts on one server
+ * the address alone doesn't tell whose credentials go along, and a song of one account's library is "not found" for the other.
+ * The URL names it ([forAccount]); [AccountInterceptor] turns that into this tag before any server sees the URL. Not a secret.
+ */
+class AccountTag(val sourceId: String)
+
+/** [this] URL, loaded for the account [sourceId] ([AccountTag]). Only for our own client: the receiver of a cast gets plain URLs. */
+fun HttpUrl.forAccount(sourceId: String): HttpUrl = newBuilder().setQueryParameter(ACCOUNT_PARAMETER, sourceId).build()
+
+/** The account named by [forAccount], if any. */
+val Request.account: String? get() = tag(AccountTag::class.java)?.sourceId
+
+internal const val ACCOUNT_PARAMETER = "earloftSource"
 
 /**
  * May a request to this URL carry the credentials of the server at [baseUrl]? When OkHttp follows a redirect,

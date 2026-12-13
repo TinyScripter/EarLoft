@@ -1,6 +1,9 @@
 package de.kleinabersmart.earloft.core.network.plex
 
+import de.kleinabersmart.earloft.core.network.ACCOUNT_PARAMETER
+import de.kleinabersmart.earloft.core.network.AccountInterceptor
 import de.kleinabersmart.earloft.core.network.HttpStatusException
+import de.kleinabersmart.earloft.core.network.forAccount
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
@@ -54,6 +57,7 @@ class PlexApiTest {
             start()
         }
         client = OkHttpClient.Builder()
+            .addInterceptor(AccountInterceptor())
             .addInterceptor(PlexTranscodeInterceptor(registry))
             .addNetworkInterceptor(PlexAuthInterceptor(registry, clientInfo))
             .build()
@@ -94,6 +98,27 @@ class PlexApiTest {
         registry.replaceAll(emptyList())
         client.newCall(Request.Builder().url(api.streamUrl(server, "11")).build()).execute().close()
         assertNull(recorded.last().headers["X-Plex-Token"])
+    }
+
+    @Test
+    fun `two users of one server each stream with their own token, the decision of a conversion too`() {
+        // Plex Home or a shared server: another user sees other libraries.
+        val kids = server.copy(sourceId = "kids", token = "kidstok", clientId = "earloft-c2")
+        registry.replaceAll(listOf(server, kids))
+
+        for ([account, token] in listOf(server to "tok", kids to "kidstok")) {
+            recorded.clear()
+            client.newCall(Request.Builder().url(api.streamUrl(account, "11").forAccount(account.sourceId)).build()).execute().close()
+            client.newCall(Request.Builder().url(api.transcodeUrl(account, "1213", "opus", 128).forAccount(account.sourceId)).build())
+                .execute().close()
+
+            val [stream, decision, start] = recorded
+            for (request in listOf(stream, decision, start)) {
+                assertEquals(token, request.headers["X-Plex-Token"])
+                assertNull(request.url.queryParameter(ACCOUNT_PARAMETER))
+            }
+            assertTrue(decision.url.encodedPath.endsWith("/decision"))
+        }
     }
 
     @Test

@@ -26,6 +26,7 @@ import de.kleinabersmart.earloft.core.model.FavoriteKind
 import de.kleinabersmart.earloft.core.model.LrcParser
 import de.kleinabersmart.earloft.core.model.Lyrics
 import de.kleinabersmart.earloft.core.model.SourceType
+import de.kleinabersmart.earloft.core.network.forAccount
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinApi
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinFlavor
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinServer
@@ -135,11 +136,11 @@ class JellyfinDataSource internal constructor(
         api.instantMix(server, remoteId, count).filter { it != remoteId }
 
     override suspend fun resolvePlayback(remoteId: String): PlaybackLocation =
-        PlaybackLocation.Remote(uri = api.streamUrl(server, remoteId).toString().toUri(), cacheKey = "$sourceId:$remoteId")
+        PlaybackLocation.Remote(uri = api.streamUrl(server, remoteId).forAccount(sourceId).toString().toUri(), cacheKey = "$sourceId:$remoteId")
 
     override fun transcodedPlayback(remoteId: String, codec: String, maxKbps: Int): PlaybackLocation.Remote =
         PlaybackLocation.Remote(
-            uri = api.transcodedStreamUrl(server, remoteId, codec, maxKbps).toString().toUri(),
+            uri = api.transcodedStreamUrl(server, remoteId, codec, maxKbps).forAccount(sourceId).toString().toUri(),
             cacheKey = "$sourceId:$remoteId:$codec-$maxKbps",
         )
 

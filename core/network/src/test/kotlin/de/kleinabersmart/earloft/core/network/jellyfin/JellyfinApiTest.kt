@@ -1,6 +1,9 @@
 package de.kleinabersmart.earloft.core.network.jellyfin
 
+import de.kleinabersmart.earloft.core.network.ACCOUNT_PARAMETER
+import de.kleinabersmart.earloft.core.network.AccountInterceptor
 import de.kleinabersmart.earloft.core.network.HttpStatusException
+import de.kleinabersmart.earloft.core.network.forAccount
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServer
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
 import de.kleinabersmart.earloft.core.network.plex.PlexServerRegistry
@@ -41,7 +44,7 @@ class JellyfinApiTest {
     fun setUp() {
         mockServer = MockWebServer().apply { start() }
         registry = JellyfinServerRegistry()
-        client = OkHttpClient.Builder().addNetworkInterceptor(JellyfinAuthInterceptor(registry, clientInfo, feedAuth, subsonic, abs, PlexServerRegistry(), WebDavServerRegistry())).build()
+        client = OkHttpClient.Builder().addInterceptor(AccountInterceptor()).addNetworkInterceptor(JellyfinAuthInterceptor(registry, clientInfo, feedAuth, subsonic, abs, PlexServerRegistry(), WebDavServerRegistry())).build()
         api = JellyfinApi(client, clientInfo)
         server = JellyfinServer("jf", mockServer.url("/jellyfin/"), userId = "u1", token = "tok")
     }
@@ -89,6 +92,23 @@ class JellyfinApiTest {
         assertEquals("/jellyfin/Audio/s1/stream", stream.url.encodedPath)
         assertEquals("true", stream.url.queryParameter("static"))
         assertNull(stream.url.queryParameter("ApiKey"))
+    }
+
+    @Test
+    fun `two accounts on one server each stream with their own token`() {
+        // Another user with other libraries: an item of one is unknown to the other.
+        val kids = JellyfinServer("kids", server.baseUrl, userId = "u2", token = "kidstok")
+        registry.replaceAll(listOf(server, kids))
+        repeat(4) { mockServer.enqueue(MockResponse.Builder().body("audio").build()) }
+
+        for ([account, token] in listOf(server to "tok", kids to "kidstok")) {
+            for (url in listOf(api.streamUrl(account, "s1"), api.transcodedStreamUrl(account, "s1", "opus", 128))) {
+                client.newCall(Request.Builder().url(url.forAccount(account.sourceId)).build()).execute().close()
+                val sent = mockServer.takeRequest()
+                assertTrue("Token=\"$token\"" in sent.headers["Authorization"]!!)
+                assertNull(sent.url.queryParameter(ACCOUNT_PARAMETER))
+            }
+        }
     }
 
     @Test

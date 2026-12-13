@@ -1,6 +1,9 @@
 package de.kleinabersmart.earloft.core.network.subsonic
 
 import de.kleinabersmart.earloft.core.model.FavoriteKind
+import de.kleinabersmart.earloft.core.network.ACCOUNT_PARAMETER
+import de.kleinabersmart.earloft.core.network.AccountInterceptor
+import de.kleinabersmart.earloft.core.network.forAccount
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -36,6 +39,7 @@ class SubsonicApiTest {
         registry = SubsonicServerRegistry()
         client = OkHttpClient.Builder()
             .cache(Cache(tempFolder.newFolder("http"), 10L * 1024 * 1024))
+            .addInterceptor(AccountInterceptor())
             .addNetworkInterceptor(SubsonicAuthInterceptor(registry))
             .addNetworkInterceptor(CoverArtCacheInterceptor())
             .build()
@@ -150,35 +154,21 @@ class SubsonicApiTest {
         val kids = SubsonicServer("kids", server.baseUrl, SubsonicCredentials.Password("kinder", "other"))
         registry.register(server)
         registry.register(kids)
-        repeat(4) { mockServer.enqueue(MockResponse.Builder().body("x").build()) }
+        repeat(5) { mockServer.enqueue(MockResponse.Builder().body("x").build()) }
 
         for ([account, user] in listOf(server to "kal", kids to "kinder")) {
-            client.newCall(Request.Builder().url(api.streamUrl(account, "42")).build()).execute().close()
-            client.newCall(Request.Builder().url(api.transcodedStreamUrl(account, "42", "opus", 128)).build()).execute().close()
-            repeat(2) {
-                val url = mockServer.takeRequest().url
-                assertEquals(user, url.queryParameter("u"))
+            for (url in listOf(api.streamUrl(account, "42"), api.transcodedStreamUrl(account, "42", "opus", 128))) {
+                client.newCall(Request.Builder().url(url.forAccount(account.sourceId)).build()).execute().close()
+                val sent = mockServer.takeRequest().url
+                assertEquals(user, sent.queryParameter("u"))
                 // Only the app needs to know the account; the server never sees it.
-                assertNull(url.queryParameter(SubsonicServer.ACCOUNT_PARAMETER))
+                assertNull(sent.queryParameter(ACCOUNT_PARAMETER))
             }
         }
-    }
 
-    @Test
-    fun `a url for a receiver doesn't name the account`() {
-        val url = server.authenticatedUrl(api.streamUrl(server, "42"))
-
-        assertEquals("kal", url.queryParameter("u"))
-        assertNull(url.queryParameter(SubsonicServer.ACCOUNT_PARAMETER))
-    }
-
-    @Test
-    fun `an unregistered server's stream goes out without the account`() {
-        mockServer.enqueue(MockResponse.Builder().body("x").build())
-
-        client.newCall(Request.Builder().url(api.streamUrl(server, "42")).build()).execute().close()
-
-        assertNull(mockServer.takeRequest().url.queryParameter(SubsonicServer.ACCOUNT_PARAMETER))
+        // An account that is gone: by address, as before.
+        client.newCall(Request.Builder().url(api.streamUrl(kids, "42").forAccount("removed")).build()).execute().close()
+        assertEquals("kal", mockServer.takeRequest().url.queryParameter("u"))
     }
 
     @Test

@@ -118,9 +118,13 @@ class JellyfinServerRegistry @Inject constructor() {
 
     operator fun get(sourceId: String): JellyfinServer? = servers[sourceId]
 
-    /** Exactly this scheme and port first ([bestFor]); with nested base URLs the longest one wins. */
-    fun forUrl(url: HttpUrl): JellyfinServer? =
-        servers.values.filter { it.owns(url) }.bestFor(url, JellyfinServer::baseUrl) { it.baseUrl.encodedPath.length }
+    /**
+     * The [account] the request names ([de.kleinabersmart.earloft.core.network.AccountTag]) if it owns [url]; otherwise exactly this
+     * scheme and port first ([bestFor]), with nested base URLs the longest one.
+     */
+    fun forUrl(url: HttpUrl, account: String? = null): JellyfinServer? =
+        account?.let(servers::get)?.takeIf { it.owns(url) }
+            ?: servers.values.filter { it.owns(url) }.bestFor(url, JellyfinServer::baseUrl) { it.baseUrl.encodedPath.length }
 
     /** The base addresses of all known servers, so a file share's interceptor leaves their paths alone (review G35). */
     fun baseUrls(): List<HttpUrl> = servers.values.map { it.baseUrl }

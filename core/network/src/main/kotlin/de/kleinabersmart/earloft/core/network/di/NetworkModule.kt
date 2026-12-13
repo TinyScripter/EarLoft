@@ -7,6 +7,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import de.kleinabersmart.earloft.core.network.AccountInterceptor
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsAuthInterceptor
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsSentTokenInterceptor
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsTokenAuthenticator
@@ -34,6 +35,7 @@ internal object NetworkModule {
     @Singleton
     fun provideOkHttpClient(
         @ApplicationContext context: Context,
+        accountInterceptor: AccountInterceptor,
         authInterceptor: SubsonicAuthInterceptor,
         absAuthInterceptor: AbsAuthInterceptor,
         absSentTokenInterceptor: AbsSentTokenInterceptor,
@@ -47,6 +49,8 @@ internal object NetworkModule {
     ): OkHttpClient =
         OkHttpClient.Builder()
             .cache(Cache(File(context.cacheDir, "http"), HTTP_CACHE_BYTES))
+            // First: the account named in a stream URL becomes a tag before anyone else sees the URL.
+            .addInterceptor(accountInterceptor)
             // Before the network interceptors: lets the authenticator know which Audiobookshelf token a stream sent.
             .addInterceptor(absSentTokenInterceptor)
             // Plex converts only after a decision call for the same request; the decision gets its token from the network interceptor.

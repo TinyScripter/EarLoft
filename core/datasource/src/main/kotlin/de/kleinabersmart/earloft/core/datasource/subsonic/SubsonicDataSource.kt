@@ -24,6 +24,7 @@ import de.kleinabersmart.earloft.core.datasource.subsonic.SubsonicTrackMapper.to
 import de.kleinabersmart.earloft.core.model.FavoriteKind
 import de.kleinabersmart.earloft.core.model.Lyrics
 import de.kleinabersmart.earloft.core.model.SourceType
+import de.kleinabersmart.earloft.core.network.forAccount
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicApi
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicCredentials
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicException
@@ -139,13 +140,13 @@ class SubsonicDataSource internal constructor(
 
     override suspend fun resolvePlayback(remoteId: String): PlaybackLocation =
         PlaybackLocation.Remote(
-            uri = api.streamUrl(server, remoteId).toString().toUri(),
+            uri = api.streamUrl(server, remoteId).forAccount(sourceId).toString().toUri(),
             cacheKey = "$sourceId:$remoteId",
         )
 
     override fun transcodedPlayback(remoteId: String, codec: String, maxKbps: Int): PlaybackLocation.Remote =
         PlaybackLocation.Remote(
-            uri = api.transcodedStreamUrl(server, remoteId, codec, maxKbps).toString().toUri(),
+            uri = api.transcodedStreamUrl(server, remoteId, codec, maxKbps).forAccount(sourceId).toString().toUri(),
             cacheKey = "$sourceId:$remoteId:$codec-$maxKbps",
         )
 
