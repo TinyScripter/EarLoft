@@ -571,9 +571,10 @@ data class WearRemoteStateDto(
         return if (durationMs > 0) position.coerceAtMost(durationMs) else position
     }
 
-    private companion object {
+    // Not private: the serialization plugin puts serializer() into the companion.
+    companion object {
         /** The timer reports about every second; only a larger deviation means it has changed. */
-        const val SLEEP_TIMER_DRIFT_MS = 2_500L
+        private const val SLEEP_TIMER_DRIFT_MS = 2_500L
     }
 }
 

@@ -51,7 +51,7 @@ class PacketGateTest {
         val gate = PacketGate()
         var runs = 0
 
-        runCatching { gate.once("a", { true }) { error("import failed") } }
+        val _ = runCatching { gate.once("a", { true }) { error("import failed") } }
         gate.once("a", { true }) { runs++ }
         gate.once("b", { true }) { runs++ }
 

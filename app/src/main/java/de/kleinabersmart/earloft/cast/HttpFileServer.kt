@@ -77,10 +77,10 @@ internal class HttpFileServer(private val resolve: (path: String) -> Resource?) 
 
     @Synchronized
     fun stop() {
-        runCatching { socket?.close() }
+        val _ = runCatching { socket?.close() }
         executor?.shutdownNow()
         // shutdownNow doesn't interrupt blocking socket I/O; closing the sockets ends the transfers.
-        clients.forEach { runCatching { it.close() } }
+        clients.forEach { client -> val _ = runCatching { client.close() } }
         clients.clear()
         socket = null
         executor = null
@@ -99,7 +99,7 @@ internal class HttpFileServer(private val resolve: (path: String) -> Resource?) 
                 pool.execute { serve(client) }
             } catch (e: RejectedExecutionException) {
                 clients -= client
-                runCatching { client.close() }
+                val _ = runCatching { client.close() }
             }
         }
     }
@@ -124,7 +124,7 @@ internal class HttpFileServer(private val resolve: (path: String) -> Resource?) 
             Log.w(TAG, "Request failed", e)
         } finally {
             clients -= client
-            runCatching { client.close() }
+            val _ = runCatching { client.close() }
         }
     }
 

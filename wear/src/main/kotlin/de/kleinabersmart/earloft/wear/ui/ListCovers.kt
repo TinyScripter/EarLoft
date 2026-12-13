@@ -127,7 +127,7 @@ class ListCovers internal constructor(
         val missedAt = phoneMissing[thumbnail]
         if (missedAt != null && SystemClock.elapsedRealtime() - missedAt < PHONE_RETRY_MS) return
         // Without a phone, do not remember anything as "missing": the image should come after connecting.
-        phoneNodeId() ?: return
+        if (phoneNodeId() == null) return
         val bytes = phoneRequests.withPermit { fetchThumbnail(thumbnail) }
         if (bytes == null) {
             phoneMissing[thumbnail] = SystemClock.elapsedRealtime()

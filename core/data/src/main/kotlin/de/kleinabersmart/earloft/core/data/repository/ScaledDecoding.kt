@@ -20,7 +20,8 @@ internal fun decodeScaled(bytes: ByteArray, maxPx: Int): Bitmap? =
 
 private fun decodeScaled(maxPx: Int, decode: (BitmapFactory.Options) -> Bitmap?): Bitmap? {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    decode(bounds)
+    // Only fills in the size; with inJustDecodeBounds there is no bitmap.
+    val _ = decode(bounds)
     val longest = maxOf(bounds.outWidth, bounds.outHeight)
     if (longest <= 0) return null
     var sample = 1

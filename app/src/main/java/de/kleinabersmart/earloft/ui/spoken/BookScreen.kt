@@ -700,5 +700,5 @@ internal fun ChapterLinkButton(url: String) {
 @Composable
 internal fun rememberOpenLink(): (String) -> Unit {
     val uriHandler = LocalUriHandler.current
-    return remember(uriHandler) { { url -> runCatching { uriHandler.openUri(url) } } }
+    return remember(uriHandler) { { url -> val _ = runCatching { uriHandler.openUri(url) } } }
 }

@@ -123,7 +123,9 @@ class WebDavClient @Inject constructor(private val client: OkHttpClient) {
             val ranged = response.code == PARTIAL_CONTENT
             if (!ranged) source.skip(position)
             val out = okio.Buffer()
-            while (out.size < length && source.read(out, (length - out.size)) != -1L) Unit
+            while (out.size < length) {
+                if (source.read(out, length - out.size) == -1L) break
+            }
             return DavRange(out.readByteArray(), ranged)
         }
     }

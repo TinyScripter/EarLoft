@@ -104,7 +104,7 @@ internal class SongDataSource(
             return length
         } catch (e: IOException) {
             Log.w(TAG, "Song $songId: ${candidate.key} unreachable", e)
-            runCatching { upstream.close() }
+            val _ = runCatching { upstream.close() }
             health.failed(candidate.sourceId)
             throw e
         }

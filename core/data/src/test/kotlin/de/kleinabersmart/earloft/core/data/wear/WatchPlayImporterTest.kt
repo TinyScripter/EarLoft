@@ -122,7 +122,7 @@ class WatchPlayImporterTest {
     fun `a packet aborted halfway counts its first plays only once when it arrives again`() = runTest {
         val plays = listOf(WatchPlay("home:h", 1, 1), WatchPlay("home:h", 2, 2))
         reporter.failAt = 2
-        runCatching { importer.import("p1", plays) }
+        val _ = runCatching { importer.import("p1", plays) }
         reporter.failAt = null
 
         assertEquals(2, importer.import("p1", plays))

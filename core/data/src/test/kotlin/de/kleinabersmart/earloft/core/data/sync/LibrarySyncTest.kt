@@ -132,7 +132,7 @@ class LibrarySyncTest {
     fun `failed scan deletes nothing`() = runTest {
         syncer.syncAdding(db, FakeSource("local", listOf(track("1", "Glósóli"))))
 
-        runCatching { syncer.syncAdding(db, FakeSource("local", emptyList(), failAfterFirstBatch = true)) }
+        val _ = runCatching { syncer.syncAdding(db, FakeSource("local", emptyList(), failAfterFirstBatch = true)) }
 
         assertEquals(1, db.libraryDao().observeSongRows().first().size)
     }
