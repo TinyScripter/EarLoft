@@ -191,13 +191,15 @@ class PlaybackService : MediaLibraryService() {
             .setUpstreamDataSourceFactory(
                 OkHttpDataSource.Factory(okHttpClient)
                     .setUserAgent(PODCAST_USER_AGENT)
-                    .setCacheControl(CacheControl.Builder().noStore().build()),
+                    .setCacheControl(CacheControl.Builder().noStore().build())
+                    .setContentTypePredicate(::isPlayableContentType),
             )
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+        val sourceHealth = SourceHealth()
         val dataSourceFactory = SongDataSource.Factory(
             DefaultDataSource.Factory(this, streamFactory),
             sourceResolver,
-            SourceHealth(),
+            sourceHealth,
             getString(R.string.song_unavailable),
             replayGain::onSourceResolved,
             playingSources::record,
@@ -246,7 +248,11 @@ class PlaybackService : MediaLibraryService() {
             smartShuffler.awaitReady()
             shuffleArranger.onReady()
         }
-        localPlayer.addListener(SourceErrorRecovery(localPlayer))
+        localPlayer.addListener(
+            SourceErrorRecovery(localPlayer, mainScope) { songId ->
+                withContext(Dispatchers.IO) { streamCache.dropUnreadableStream(songId, sourceHealth) }
+            },
+        )
         audioEffectSession.attach(this, localPlayer)
         val audioEffects = SpokenAudioEffects(localPlayer).also { this.audioEffects = it }
         // Watch: no streams, so nothing to preload.
@@ -804,16 +810,38 @@ class PlaybackService : MediaLibraryService() {
      * retries. A new `prepare()` reloads the title from the current position, and
      * [SongDataSource] can fall back to another source. Once per title, so that there is no endless loop
      * when the network is completely gone.
+     *
+     * A song whose cached stream isn't audio ([dropUnreadableStream]) would fail the same way forever: without the cached
+     * copy it loads anew from the server.
      */
-    private class SourceErrorRecovery(private val player: Player) : Player.Listener {
+    private class SourceErrorRecovery(
+        private val player: Player,
+        private val scope: CoroutineScope,
+        /** Removes the unreadable cached stream of the song; whether there was one. */
+        private val dropUnreadableStream: suspend (songId: Long) -> Boolean,
+    ) : Player.Listener {
         private var retriedItem: Int? = null
 
         override fun onPlayerError(error: PlaybackException) {
-            val isSourceError = error.errorCode in IO_ERROR_CODES
-            if (!isSourceError || retriedItem == player.currentMediaItemIndex) return
-            retriedItem = player.currentMediaItemIndex
-            Log.w(TAG, "Source failed, retrying", error)
-            player.prepare()
+            val item = player.currentMediaItemIndex
+            if (retriedItem == item) return
+            when (error.errorCode) {
+                in IO_ERROR_CODES -> {
+                    retriedItem = item
+                    Log.w(TAG, "Source failed, retrying", error)
+                    player.prepare()
+                }
+                in PARSING_ERROR_CODES -> {
+                    val songId = player.currentMediaItem?.localConfiguration?.uri?.let { AppUris.parseSongId(it.toString()) } ?: return
+                    retriedItem = item
+                    scope.launch {
+                        if (!dropUnreadableStream(songId)) return@launch
+                        if (player.currentMediaItemIndex != item || player.playerError == null) return@launch
+                        Log.w(TAG, "Song $songId: cached stream is not audio, removed, retrying", error)
+                        player.prepare()
+                    }
+                }
+            }
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -823,6 +851,8 @@ class PlaybackService : MediaLibraryService() {
         private companion object {
             const val TAG = "PlaybackService"
             val IO_ERROR_CODES = PlaybackException.ERROR_CODE_IO_UNSPECIFIED..PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE
+            val PARSING_ERROR_CODES =
+                PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED..PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED
         }
     }
 

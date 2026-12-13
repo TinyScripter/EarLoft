@@ -145,6 +145,43 @@ class SubsonicApiTest {
     }
 
     @Test
+    fun `two accounts on one server each stream with their own credentials`() {
+        // A second user with a library of its own: its songs are "not found" for the first one, and the stream URLs differ only in the id.
+        val kids = SubsonicServer("kids", server.baseUrl, SubsonicCredentials.Password("kinder", "other"))
+        registry.register(server)
+        registry.register(kids)
+        repeat(4) { mockServer.enqueue(MockResponse.Builder().body("x").build()) }
+
+        for ([account, user] in listOf(server to "kal", kids to "kinder")) {
+            client.newCall(Request.Builder().url(api.streamUrl(account, "42")).build()).execute().close()
+            client.newCall(Request.Builder().url(api.transcodedStreamUrl(account, "42", "opus", 128)).build()).execute().close()
+            repeat(2) {
+                val url = mockServer.takeRequest().url
+                assertEquals(user, url.queryParameter("u"))
+                // Only the app needs to know the account; the server never sees it.
+                assertNull(url.queryParameter(SubsonicServer.ACCOUNT_PARAMETER))
+            }
+        }
+    }
+
+    @Test
+    fun `a url for a receiver doesn't name the account`() {
+        val url = server.authenticatedUrl(api.streamUrl(server, "42"))
+
+        assertEquals("kal", url.queryParameter("u"))
+        assertNull(url.queryParameter(SubsonicServer.ACCOUNT_PARAMETER))
+    }
+
+    @Test
+    fun `an unregistered server's stream goes out without the account`() {
+        mockServer.enqueue(MockResponse.Builder().body("x").build())
+
+        client.newCall(Request.Builder().url(api.streamUrl(server, "42")).build()).execute().close()
+
+        assertNull(mockServer.takeRequest().url.queryParameter(SubsonicServer.ACCOUNT_PARAMETER))
+    }
+
+    @Test
     fun `transcoded stream asks for format and highest bitrate`() {
         val url = api.transcodedStreamUrl(server, "42", "opus", 128)
 

@@ -159,14 +159,14 @@ class SubsonicApi @Inject constructor(
 
     /** Original file without transcoding (gapless, fidelity). */
     fun streamUrl(server: SubsonicServer, songId: String): HttpUrl =
-        server.endpoint("stream")
+        server.untaggedEndpoint("stream")
             .addQueryParameter("id", songId)
             .addQueryParameter("format", "raw")
             .build()
 
     /** Transcoded by the server, e.g. for receivers that don't know the original format. */
     fun transcodedStreamUrl(server: SubsonicServer, songId: String, format: String, maxBitRateKbps: Int): HttpUrl =
-        server.endpoint("stream")
+        server.untaggedEndpoint("stream")
             .addQueryParameter("id", songId)
             .addQueryParameter("format", format)
             .addQueryParameter("maxBitRate", maxBitRateKbps.toString())

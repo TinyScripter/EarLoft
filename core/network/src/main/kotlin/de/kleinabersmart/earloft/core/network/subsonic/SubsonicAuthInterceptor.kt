@@ -3,6 +3,7 @@ package de.kleinabersmart.earloft.core.network.subsonic
 import de.kleinabersmart.earloft.core.network.acceptsCredentialsOf
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
+import okhttp3.Request
 import okhttp3.Response
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -24,17 +25,23 @@ class SubsonicAuthInterceptor @Inject constructor(
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val original = chain.request()
+        val url = original.url.withoutAccount()
         // The request brings a login of its own (gpodder or Nextcloud on the same host as the music server): not for this server, and
         // the parameters would show up in the access logs (review6 X24). Like the interceptors of Jellyfin, Audiobookshelf and feeds.
-        if (original.header("Authorization") != null) return chain.proceed(original)
-        val credentials = original.tag(SubsonicServer::class.java)?.takeIf { original.url.acceptsCredentialsOf(it.baseUrl) }?.credentials
-            ?: registry.forUrl(original.url)?.credentials
-            ?: return chain.proceed(original)
-        if (original.url.queryParameter("u") != null || original.url.queryParameter("apiKey") != null) {
-            return chain.proceed(original)
-        }
+        if (original.header("Authorization") != null) return chain.proceed(original, url)
+        val credentials = original.tag(SubsonicServer::class.java)?.takeIf { url.acceptsCredentialsOf(it.baseUrl) }?.credentials
+            // Two accounts on one server: the URL names its own ([SubsonicServer.untaggedEndpoint]).
+            ?: original.url.queryParameter(SubsonicServer.ACCOUNT_PARAMETER)?.let(registry::get)?.takeIf { it.owns(url) }?.credentials
+            ?: registry.forUrl(url)?.credentials
+            ?: return chain.proceed(original, url)
+        if (url.queryParameter("u") != null || url.queryParameter("apiKey") != null) return chain.proceed(original, url)
+        return chain.proceed(original, url.withAuth(credentials))
+    }
 
-        val response = chain.proceed(original.newBuilder().url(original.url.withAuth(credentials)).build())
+    /** Sends [original] to [url]; the response names [original] again, so that cache keys and files contain no secrets. */
+    private fun Interceptor.Chain.proceed(original: Request, url: HttpUrl): Response {
+        if (url == original.url) return proceed(original)
+        val response = proceed(original.newBuilder().url(url).build())
         return response.newBuilder().request(original).build()
     }
 
@@ -47,7 +54,12 @@ class SubsonicAuthInterceptor @Inject constructor(
         fun md5Hex(input: String): String =
             MessageDigest.getInstance("MD5").digest(input.toByteArray(Charsets.UTF_8)).toHex()
 
-        fun HttpUrl.withAuth(credentials: SubsonicCredentials): HttpUrl = newBuilder().apply {
+        /** Without [SubsonicServer.ACCOUNT_PARAMETER]: it only matters inside the app. */
+        fun HttpUrl.withoutAccount(): HttpUrl =
+            if (queryParameter(SubsonicServer.ACCOUNT_PARAMETER) == null) this
+            else newBuilder().removeAllQueryParameters(SubsonicServer.ACCOUNT_PARAMETER).build()
+
+        fun HttpUrl.withAuth(credentials: SubsonicCredentials): HttpUrl = withoutAccount().newBuilder().apply {
             when (credentials) {
                 is SubsonicCredentials.ApiKey -> addQueryParameter("apiKey", credentials.key)
                 is SubsonicCredentials.Password -> {
