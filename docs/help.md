@@ -18,7 +18,7 @@ permalink: /help/
 - **Audiobooks:** Audiobookshelf (API key or OpenID), ARD Sounds, and audiobooks in the **Audiobooks** folder of your
   phone.
 
-You can use any combination; none of them is required.
+You can use any combination; none of them is required. Details: [Sources and servers](../sources/).
 
 ### The app is empty after the first start. What now?
 
@@ -97,6 +97,8 @@ Yes. Music, podcasts and audiobooks each get their own tab next to **Recent**. Y
   server's address (not `127.0.0.1`, no self-signed HTTPS certificate).
 - Files that exist only on your phone are sent by the phone itself: phone and Cast device must be in the same Wi-Fi.
 - If you use a VPN, the Cast device may not reach the phone. Exclude EarLoft or local networks in your VPN app.
+
+More about casting and other limits: [Known limitations](../limitations/).
 
 ## Backup and new phone
 

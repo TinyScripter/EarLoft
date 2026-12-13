@@ -40,6 +40,15 @@ First steps, servers, watch, car, Chromecast and moving to a new phone:
 - [Help and FAQ](help/)
 - [Hilfe und häufige Fragen (German)](help-de/)
 
+## In detail
+
+- [Features](features/): everything the app does, area by area
+- [Sources and servers](sources/): Navidrome, Jellyfin, Emby, Plex, Audiobookshelf, WebDAV, feeds and the optional
+  online lookups
+- [Getting started](getting-started/): installation and first steps
+- [Permissions](permissions/): what each one is needed for, and what happens without it
+- [Known limitations](limitations/)
+
 ## Privacy
 
 The developer does not track you, does not collect personal data and does not operate any server of their own.
