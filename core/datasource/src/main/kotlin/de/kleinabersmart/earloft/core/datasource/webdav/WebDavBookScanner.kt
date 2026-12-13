@@ -381,9 +381,9 @@ class WebDavBookScannerFactory @Inject constructor(
         object : DavBookShare {
             override val server = server
             override suspend fun list(path: String) = client.list(server, path)
-            override suspend fun read(path: String) = tagReader.readForScan(server.fileUrl(path))
+            override suspend fun read(path: String) = tagReader.readForScan(server.loadUrl(path))
             override suspend fun settle(results: Map<String, TagRead>, reachable: Boolean) =
-                tagReader.settle(results, reachable) { server.fileUrl(it) }
+                tagReader.settle(results, reachable) { server.loadUrl(it) }
             override suspend fun text(path: String) = client.bytes(server, path, MAX_TEXT_BYTES)
             override fun range(path: String, position: Long, length: Int) = client.range(server, path, position, length)
             override fun url(path: String) = server.fileUrl(path).toString()

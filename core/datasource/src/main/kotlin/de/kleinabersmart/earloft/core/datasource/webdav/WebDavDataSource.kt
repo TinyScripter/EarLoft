@@ -122,7 +122,7 @@ class WebDavDataSource internal constructor(
         val gate = Semaphore(PARALLEL_READS)
         val reads = plans.filter { !it.unchanged }.flatMap { it.folder.audio }.associate { entry ->
             entry.path to async {
-                gate.withPermit { tagReader.readForScan(server.fileUrl(entry.path)) }.also { read ->
+                gate.withPermit { tagReader.readForScan(server.loadUrl(entry.path)) }.also { read ->
                     stats.read.incrementAndGet()
                     if (read == TagRead.Unreadable) stats.unreadable.incrementAndGet()
                     if (read == TagRead.Failed) stats.failed.incrementAndGet()
@@ -135,7 +135,7 @@ class WebDavDataSource internal constructor(
             throw IOException("No file of $sourceId readable (${raw.size} tried), scan aborted")
         }
         // A file that keeps failing while the share answers is read as unreadable after a while ([RemoteTagReader.settle]).
-        val results = tagReader.settle(raw, reachable = stats.read.get() > stats.failed.get()) { server.fileUrl(it) }
+        val results = tagReader.settle(raw, reachable = stats.read.get() > stats.failed.get()) { server.loadUrl(it) }
         val (complete, failed) = plans.partition { plan -> plan.unchanged || plan.folder.audio.none { results[it.path] == TagRead.Failed } }
         stats.skippedFolders.addAndGet(failed.size)
         val tracks = complete.flatMap { plan ->
@@ -160,13 +160,13 @@ class WebDavDataSource internal constructor(
         WebDavTree.crawl({ client.list(server, it) }, server).map { Folder(it.path, it.entries) }
 
     override suspend fun resolvePlayback(remoteId: String): PlaybackLocation =
-        PlaybackLocation.Remote(uri = server.fileUrl(remoteId).toString().toUri(), cacheKey = "$sourceId:$remoteId")
+        PlaybackLocation.Remote(uri = server.loadUrl(remoteId).toString().toUri(), cacheKey = "$sourceId:$remoteId")
 
     /** A picture file of the album's folder, or the picture embedded in a song; nothing for a song's own path (no cover). */
     override suspend fun loadArtwork(remoteId: String, sizePx: Int): Bitmap? {
         val embedded = WebDavTrackMapper.embeddedPictureFile(remoteId)
         val bytes = when {
-            embedded != null -> tagReader.readPicture(server.fileUrl(embedded))
+            embedded != null -> tagReader.readPicture(server.loadUrl(embedded))
             WebDavTrackMapper.isImage(remoteId) -> client.bytes(server, remoteId)
             else -> null
         } ?: return null
@@ -178,7 +178,7 @@ class WebDavDataSource internal constructor(
      * as "no lyrics": a share that was briefly offline would otherwise hide them for a week.
      */
     override suspend fun lyrics(remoteId: String, artist: String, title: String): Lyrics {
-        val read = tagReader.read(server.fileUrl(remoteId)) ?: throw IOException("Tags of a file on $sourceId not readable")
+        val read = tagReader.read(server.loadUrl(remoteId)) ?: throw IOException("Tags of a file on $sourceId not readable")
         return read.tags.lyrics?.let(LrcParser::parse) ?: Lyrics.None
     }
 

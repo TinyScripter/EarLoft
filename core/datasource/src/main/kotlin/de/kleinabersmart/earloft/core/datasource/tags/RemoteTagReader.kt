@@ -23,6 +23,7 @@ import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import okhttp3.CacheControl
+import de.kleinabersmart.earloft.core.network.withoutAccount
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import java.io.IOException
@@ -173,9 +174,9 @@ class RemoteTagReader @Inject constructor(
         const val GIVE_UP_AFTER = 3
         const val FAILURE_SPACING_MS = 60 * 60 * 1000L
 
-        /** Not the address itself (paths name the user's files): a digest of it. */
+        /** Not the address itself (paths name the user's files): a digest of it, the same with or without the account it names. */
         fun failureKey(url: HttpUrl): String =
-            MessageDigest.getInstance("SHA-256").digest(url.toString().toByteArray(Charsets.UTF_8)).take(KEY_BYTES)
+            MessageDigest.getInstance("SHA-256").digest(url.withoutAccount().toString().toByteArray(Charsets.UTF_8)).take(KEY_BYTES)
                 .joinToString("") { "%02x".format(it) }
 
         const val KEY_BYTES = 12

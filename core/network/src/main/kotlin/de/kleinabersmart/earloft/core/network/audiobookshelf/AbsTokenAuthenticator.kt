@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.network.audiobookshelf
 
 import dagger.Lazy
+import de.kleinabersmart.earloft.core.network.account
 import okhttp3.Authenticator
 import okhttp3.Request
 import okhttp3.Response
@@ -32,7 +33,8 @@ class AbsTokenAuthenticator @Inject constructor(
     override fun authenticate(route: Route?, response: Response): Request? {
         if (generateSequence(response.priorResponse) { it.priorResponse }.any { it.code == 401 }) return null
         val request = response.request
-        val server = registry.forUrl(request.url) ?: return null
+        // The tag of the account survives up to here: the token of the account that was rejected is renewed.
+        val server = registry.forUrl(request.url, request.account) ?: return null
         val rejected = request.header("Authorization")?.removePrefix("Bearer ")
             // Streams, downloads and covers: the token [AbsAuthInterceptor] sent (review H3).
             ?: request.tag(AbsSentToken::class.java)?.token

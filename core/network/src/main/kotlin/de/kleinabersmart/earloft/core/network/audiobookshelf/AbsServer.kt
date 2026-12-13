@@ -72,8 +72,13 @@ class AbsServerRegistry @Inject constructor() {
 
     operator fun get(serverId: String): AbsServer? = servers[serverId]
 
-    fun forUrl(url: HttpUrl): AbsServer? =
-        servers.values.filter { it.owns(url) }.bestFor(url, AbsServer::baseUrl) { it.baseUrl.encodedPath.length }
+    /**
+     * The [account] the request names ([de.kleinabersmart.earloft.core.network.AccountTag]) if it owns [url], otherwise by address:
+     * two users of one server see different libraries.
+     */
+    fun forUrl(url: HttpUrl, account: String? = null): AbsServer? =
+        account?.let(servers::get)?.takeIf { it.owns(url) }
+            ?: servers.values.filter { it.owns(url) }.bestFor(url, AbsServer::baseUrl) { it.baseUrl.encodedPath.length }
 
     /** The base addresses of all known servers, so another server's interceptor can leave their paths alone (review G35). */
     fun baseUrls(): List<HttpUrl> = servers.values.map { it.baseUrl }

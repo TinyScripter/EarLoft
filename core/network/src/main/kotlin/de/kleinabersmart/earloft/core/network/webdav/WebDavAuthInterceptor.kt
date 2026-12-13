@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.network.webdav
 
 import de.kleinabersmart.earloft.core.network.acceptsCredentialsOf
+import de.kleinabersmart.earloft.core.network.account
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
 import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinServerRegistry
 import de.kleinabersmart.earloft.core.network.plex.PlexServerRegistry
@@ -38,7 +39,7 @@ class WebDavAuthInterceptor @Inject constructor(
         val tagged = original.tag(WebDavServer::class.java)?.takeIf { original.url.acceptsCredentialsOf(it.baseUrl) }
         if (tagged == null && original.tag(FeedAuth::class.java) != null) return chain.proceed(original)
         val server = tagged
-            ?: registry.forUrl(original.url)?.takeUnless { inProtectedFeedFolder(original.url, it) || inOtherServer(original.url, it) }
+            ?: registry.forUrl(original.url, original.account)?.takeUnless { inProtectedFeedFolder(original.url, it) || inOtherServer(original.url, it) }
             ?: return chain.proceed(original)
         val authorized = original.newBuilder().header(AUTHORIZATION, server.authorization).build()
         return chain.proceed(authorized).newBuilder().request(original).build()

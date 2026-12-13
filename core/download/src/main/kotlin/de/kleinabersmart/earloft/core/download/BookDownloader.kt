@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.model.isArdSoundsBook
 import de.kleinabersmart.earloft.core.model.isWebDavBook
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
+import de.kleinabersmart.earloft.core.network.forAccount
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -76,10 +77,13 @@ class BookDownloader @Inject constructor(
             if (isWebDavBook(book.serverId) && webDavServers.server(book.serverId) == null) {
                 return DownloadOutcome.Failed("Share not set up")
             }
-            track.remoteFileId.toHttpUrlOrNull() ?: return DownloadOutcome.Failed("No address", failure = DownloadFailure.INVALID_ADDRESS)
+            val address = track.remoteFileId.toHttpUrlOrNull()
+                ?: return DownloadOutcome.Failed("No address", failure = DownloadFailure.INVALID_ADDRESS)
+            // A share's own sign-in, also with two users of one share; ARD Sounds needs none.
+            if (isWebDavBook(book.serverId)) address.forAccount(book.serverId) else address
         } else {
             val server = servers.server(book.serverId) ?: return DownloadOutcome.Failed("Server not set up")
-            api.fileUrl(server, book.remoteId, track.remoteFileId)
+            api.fileUrl(server, book.remoteId, track.remoteFileId).forAccount(server.serverId)
         }
         val transfer = if (network == null) transfer else ResumableTransfer(clientFor(network), storage)
         // "Remove download" resets the state; without this check the transfer would keep running to the end.

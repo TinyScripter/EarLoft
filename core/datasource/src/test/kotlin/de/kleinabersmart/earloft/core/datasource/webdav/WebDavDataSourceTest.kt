@@ -298,7 +298,8 @@ class WebDavDataSourceTest {
     fun `playback URL with encoded names`() {
         val location = runBlocking { source.resolvePlayback("Testband/Nachtstücke/03 Mondlicht.mp3") } as PlaybackLocation.Remote
 
-        assertEquals(share.toString() + "Testband/Nachtst%C3%BCcke/03%20Mondlicht.mp3", location.uri.toString())
+        // The share's account goes along; our own client takes it out again before the request leaves (AccountInterceptor).
+        assertEquals(share.toString() + "Testband/Nachtst%C3%BCcke/03%20Mondlicht.mp3?earloftSource=webdav%3A1", location.uri.toString())
         assertEquals("webdav:1:Testband/Nachtstücke/03 Mondlicht.mp3", location.cacheKey)
     }
 

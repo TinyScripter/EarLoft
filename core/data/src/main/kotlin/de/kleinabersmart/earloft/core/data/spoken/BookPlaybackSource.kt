@@ -8,7 +8,9 @@ import de.kleinabersmart.earloft.core.model.Book
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.BookTimeline
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
+import de.kleinabersmart.earloft.core.network.forAccount
 import kotlinx.coroutines.flow.first
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -104,10 +106,15 @@ class BookPlaybackSource @Inject constructor(
         } else {
             servers.server(book.serverId) ?: if (policy.allowStreaming) return null else null
         }
+        // Streams name their account ([forAccount]): with two users of one server or share each signs in as itself.
         val urls = timeline.tracks.map { track ->
             track.localPath?.let(::File)?.takeIf { it.isFile }?.let { Uri.fromFile(it).toString() }
-                // For episodes the file identifier is the audio address from the feed.
-                ?: if (server == null) track.remoteFileId else api.fileUrl(server, book.remoteId, track.remoteFileId).toString()
+                ?: when {
+                    server != null -> api.fileUrl(server, book.remoteId, track.remoteFileId).forAccount(server.serverId).toString()
+                    book.isWebDav -> track.remoteFileId.toHttpUrlOrNull()?.forAccount(book.serverId)?.toString() ?: track.remoteFileId
+                    // For episodes the file identifier is the audio address from the feed.
+                    else -> track.remoteFileId
+                }
         }
         // The phone serves files from the device itself when casting (concept 7.5), and relays those of a share.
         val castUrls = if (book.isLocal || book.isWebDav) urls else timeline.tracks.map { track ->

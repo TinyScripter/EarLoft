@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.network.audiobookshelf
 
+import de.kleinabersmart.earloft.core.network.account
 import okhttp3.Interceptor
 import okhttp3.Response
 import javax.inject.Inject
@@ -17,7 +18,7 @@ class AbsAuthInterceptor @Inject constructor(
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val original = chain.request()
-        val server = registry.forUrl(original.url) ?: return chain.proceed(original)
+        val server = registry.forUrl(original.url, original.account) ?: return chain.proceed(original)
         if (original.header("Authorization") != null) return chain.proceed(original)
         original.tag(AbsSentToken::class.java)?.token = server.token
         return chain.proceed(original.newBuilder().header("Authorization", "Bearer ${server.token}").build())

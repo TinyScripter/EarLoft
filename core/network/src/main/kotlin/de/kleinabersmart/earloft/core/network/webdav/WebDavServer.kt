@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.network.webdav
 
+import de.kleinabersmart.earloft.core.network.forAccount
 import okhttp3.Credentials
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -34,6 +35,12 @@ data class WebDavServer(
     fun fileUrl(relativePath: String): HttpUrl =
         // The base ends with an empty segment; OkHttp puts the first added segment in its place.
         baseUrl.newBuilder().apply { relativePath.split('/').forEach { addPathSegment(it) } }.build()
+
+    /**
+     * [fileUrl] for loading without the request tag (Media3, tag reading, downloads): it names this share ([forAccount]), so that two
+     * users of one folder each sign in as themselves. Never stored, only loaded through our own client.
+     */
+    fun loadUrl(relativePath: String): HttpUrl = fileUrl(relativePath).forAccount(sourceId)
 
     companion object {
         /**
@@ -77,8 +84,13 @@ class WebDavServerRegistry @Inject constructor() {
 
     operator fun get(sourceId: String): WebDavServer? = servers[sourceId]
 
-    /** With nested folders the deepest one wins. */
-    fun forUrl(url: HttpUrl): WebDavServer? = servers.values.filter { it.owns(url) }.maxByOrNull { it.baseUrl.encodedPath.length }
+    /**
+     * The [account] the request names ([de.kleinabersmart.earloft.core.network.AccountTag]) if it owns [url] (two users of one folder
+     * may see different files); otherwise with nested folders the deepest one.
+     */
+    fun forUrl(url: HttpUrl, account: String? = null): WebDavServer? =
+        account?.let(servers::get)?.takeIf { it.owns(url) }
+            ?: servers.values.filter { it.owns(url) }.maxByOrNull { it.baseUrl.encodedPath.length }
 
     /** The folders of all shares, so another server's interceptor leaves them alone (review G35). */
     fun baseUrls(): List<HttpUrl> = servers.values.map { it.baseUrl }

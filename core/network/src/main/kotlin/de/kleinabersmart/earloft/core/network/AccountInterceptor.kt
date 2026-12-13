@@ -14,7 +14,6 @@ class AccountInterceptor @Inject constructor() : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val sourceId = request.url.queryParameter(ACCOUNT_PARAMETER) ?: return chain.proceed(request)
-        val url = request.url.newBuilder().removeAllQueryParameters(ACCOUNT_PARAMETER).build()
-        return chain.proceed(request.newBuilder().url(url).tag(AccountTag::class.java, AccountTag(sourceId)).build())
+        return chain.proceed(request.newBuilder().url(request.url.withoutAccount()).tag(AccountTag::class.java, AccountTag(sourceId)).build())
     }
 }

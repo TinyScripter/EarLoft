@@ -14,6 +14,10 @@ class AccountTag(val sourceId: String)
 /** [this] URL, loaded for the account [sourceId] ([AccountTag]). Only for our own client: the receiver of a cast gets plain URLs. */
 fun HttpUrl.forAccount(sourceId: String): HttpUrl = newBuilder().setQueryParameter(ACCOUNT_PARAMETER, sourceId).build()
 
+/** [this] URL without the account of [forAccount]: the address as the server knows it. */
+fun HttpUrl.withoutAccount(): HttpUrl =
+    if (queryParameter(ACCOUNT_PARAMETER) == null) this else newBuilder().removeAllQueryParameters(ACCOUNT_PARAMETER).build()
+
 /** The account named by [forAccount], if any. */
 val Request.account: String? get() = tag(AccountTag::class.java)?.sourceId
 
