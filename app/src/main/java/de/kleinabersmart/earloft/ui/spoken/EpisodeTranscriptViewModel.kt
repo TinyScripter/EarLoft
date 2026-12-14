@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
@@ -42,11 +43,14 @@ class EpisodeTranscriptViewModel @AssistedInject constructor(
 
     private val attempt = MutableStateFlow(0)
 
-    /** `null` while loading; afterwards from the device cache if it was loaded before (offline too). */
+    /**
+     * `null` while loading; afterwards from the device cache if it was loaded before (offline too), replaced if a check finds
+     * a corrected version on the server.
+     */
     val transcript: StateFlow<TranscriptResult?> = attempt
         .transformLatest {
             emit(null)
-            emit(transcripts.load(bookId))
+            emitAll(transcripts.transcript(bookId))
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -116,7 +117,7 @@ class BookPlayerViewModel @javax.inject.Inject constructor(
                 !wanted -> emit(null)
                 else -> {
                     emit(null)
-                    emit(transcripts.load(key.first))
+                    emitAll(transcripts.transcript(key.first))
                 }
             }
         }

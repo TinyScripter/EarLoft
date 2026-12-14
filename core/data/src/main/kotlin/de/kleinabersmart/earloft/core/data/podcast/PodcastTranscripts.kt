@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.database.dao.BookDao
+import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.model.Transcript
 import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedApi
 import de.kleinabersmart.earloft.core.network.podcast.TranscriptFormat
@@ -11,6 +12,8 @@ import de.kleinabersmart.earloft.core.network.podcast.parseTranscript
 import de.kleinabersmart.earloft.core.network.podcast.transcriptFormat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
@@ -18,7 +21,7 @@ import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Result of [PodcastTranscripts.load]. */
+/** Result of [PodcastTranscripts.transcript]. */
 sealed interface TranscriptResult {
     /** The episode has no (readable) transcript. */
     data object None : TranscriptResult
@@ -32,7 +35,8 @@ sealed interface TranscriptResult {
 /**
  * Episode transcripts (`podcast:transcript`, concept 12.5 "Transcripts"). They are loaded on first display and right
  * after an episode is downloaded; the text then lives in the device cache (one file per URL), so it is available offline
- * too. Nothing is generated (no speech recognition).
+ * too. Publishers correct transcripts after the release (speaker names instead of "Track 1"), and the URL stays the same,
+ * so the cached copy of a recent episode is checked again once it is a day old. Nothing is generated (no speech recognition).
  */
 @Singleton
 class PodcastTranscripts @Inject constructor(
@@ -40,16 +44,28 @@ class PodcastTranscripts @Inject constructor(
     private val bookDao: BookDao,
     private val api: PodcastFeedApi,
 ) {
-    suspend fun load(bookId: Long): TranscriptResult {
-        val book = bookDao.book(bookId) ?: return TranscriptResult.None
-        val url = book.transcriptUrl ?: return TranscriptResult.None
+    /**
+     * The transcript of an episode. A cached copy comes at once; if it is stale ([isStale]), it is fetched again afterwards
+     * and, if it changed, follows as a second result. Without a connection the cached copy stays.
+     */
+    fun transcript(bookId: Long): Flow<TranscriptResult> = flow {
+        val book = bookDao.book(bookId) ?: return@flow emit(TranscriptResult.None)
+        val url = book.transcriptUrl ?: return@flow emit(TranscriptResult.None)
         val declared = transcriptFormat(book.transcriptType, url)
-        cached(url)?.let { text ->
-            val result = parse(text, declared)
-            if (result is TranscriptResult.Ready) return result
+        cached(url)?.let { cached ->
+            val result = parse(cached.text, declared)
+            if (result is TranscriptResult.Ready) {
+                emit(result)
+                if (isStale(book, cached)) refresh(book, url, declared, cached.text)?.let { emit(it) }
+                return@flow
+            }
             // The cache only holds readable content; whatever can't be read (anymore) is dropped and loaded again.
             drop(url)
         }
+        emit(fetch(book, url, declared))
+    }
+
+    private suspend fun fetch(book: BookEntity, url: String, declared: TranscriptFormat?): TranscriptResult {
         val text = try {
             api.transcript(url).text
         } catch (e: CancellationException) {
@@ -62,19 +78,63 @@ class PodcastTranscripts @Inject constructor(
         return parse(text, declared).also { if (it is TranscriptResult.Ready) store(url, text) }
     }
 
-    /** After an episode is downloaded: fetch the transcript too, so it is available offline. Errors are non-critical. */
+    /**
+     * After an episode is downloaded: fetch the transcript too, so it is available offline; a stale cached copy
+     * ([isStale]) is checked again. Errors are non-critical.
+     */
     suspend fun prefetch(bookId: Long) {
         val book = bookDao.book(bookId) ?: return
         val url = book.transcriptUrl ?: return
-        if (cached(url) != null) return
+        val declared = transcriptFormat(book.transcriptType, url)
+        val cached = cached(url)
+        if (cached != null) {
+            if (isStale(book, cached)) refresh(book, url, declared, cached.text)
+            return
+        }
         try {
             val text = api.transcript(url).text
-            if (parse(text, transcriptFormat(book.transcriptType, url)) is TranscriptResult.Ready) store(url, text)
+            if (parse(text, declared) is TranscriptResult.Ready) store(url, text)
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {
             Log.i(TAG, "Transcript not prefetched: ${e.message}")
         }
+    }
+
+    /**
+     * A cached copy is checked again once it is [REFRESH_AFTER_MS] old, as long as the episode was published within the
+     * last [RECENT_EPISODE_MS]: corrections come in the days after the release. The server can't be asked whether the file
+     * changed (no `ETag` or `Last-Modified` at Podlove), so the whole file is loaded again.
+     */
+    private fun isStale(book: BookEntity, cached: Cached): Boolean {
+        val now = System.currentTimeMillis()
+        return now - cached.storedAt >= REFRESH_AFTER_MS && now - book.addedAt <= RECENT_EPISODE_MS
+    }
+
+    /**
+     * Loads a stale transcript again. Returns the new one if it changed and is readable; otherwise `null`, and the cached
+     * copy counts as checked for another [REFRESH_AFTER_MS] (also when the new one is unreadable, so it isn't loaded on
+     * every display). Without a connection the copy stays stale and is checked at the next display.
+     */
+    private suspend fun refresh(book: BookEntity, url: String, declared: TranscriptFormat?, old: String): TranscriptResult? {
+        val text = try {
+            api.transcript(url).text
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            Log.i(TAG, "Transcript of ${book.title} not checked: ${e.message}")
+            return null
+        }
+        if (text != old) {
+            val result = parse(text, declared)
+            if (result is TranscriptResult.Ready) {
+                Log.i(TAG, "Transcript of ${book.title} changed on the server")
+                store(url, text)
+                return result
+            }
+        }
+        touch(url)
+        return null
     }
 
     private suspend fun parse(text: String, declared: TranscriptFormat?): TranscriptResult = withContext(Dispatchers.Default) {
@@ -93,8 +153,15 @@ class PodcastTranscripts @Inject constructor(
         }
     }
 
-    private suspend fun cached(url: String): String? = withContext(Dispatchers.IO) {
-        fileFor(url).takeIf { it.isFile }?.readText()
+    /** Text of a cached transcript and when it was stored or last checked. */
+    private class Cached(val text: String, val storedAt: Long)
+
+    private suspend fun cached(url: String): Cached? = withContext(Dispatchers.IO) {
+        fileFor(url).takeIf { it.isFile }?.let { Cached(it.readText(), it.lastModified()) }
+    }
+
+    private suspend fun touch(url: String) = withContext(Dispatchers.IO) {
+        fileFor(url).setLastModified(System.currentTimeMillis())
     }
 
     /** A full storage only costs the offline copy: the transcript is shown anyway (review6 X11). */
@@ -122,5 +189,7 @@ class PodcastTranscripts @Inject constructor(
     private companion object {
         const val TAG = "PodcastTranscripts"
         const val DIR = "transcripts"
+        const val REFRESH_AFTER_MS = 24 * 60 * 60 * 1000L
+        const val RECENT_EPISODE_MS = 30 * 24 * 60 * 60 * 1000L
     }
 }
