@@ -1,0 +1,3 @@
+• Ein auf der WebDAV-Freigabe verschobenes Hörbuch behält auf der Uhr Downloads und Fortschritt
+• Podcasts zeigen den Titel, den du ihnen am Handy gegeben hast
+Bitte auch die Handy-App aktualisieren.

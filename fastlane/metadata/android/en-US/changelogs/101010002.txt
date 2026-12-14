@@ -1,0 +1,6 @@
+• New: podcast year in review, opened from a year in Statistics
+• New: rename a podcast subscription; your title shows everywhere, on your other devices too
+• New: explicit mark (E) for podcasts and episodes
+• Transcripts: own page from the episode, speaker with time, swipe to switch in the player, corrections load again
+• Fixes: two accounts on one server, moved WebDAV audiobooks keep progress, "Add to queue" while shuffling
+Please update the watch app too.

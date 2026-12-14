@@ -1,0 +1,6 @@
+• Neu: Jahresrückblick für Podcasts (in der Statistik)
+• Neu: Podcast-Abos umbenennen; der eigene Titel gilt überall, auch auf anderen Geräten
+• Neu: Kennzeichen „Explizit“ (E) für Podcasts und Folgen
+• Transkripte: eigene Seite ab der Folge, Sprecher mit Zeit, im Player per Wischen umschalten, Korrekturen werden nachgeladen
+• Behoben: zwei Konten auf einem Server, verschobene WebDAV-Hörbücher behalten den Fortschritt, „Zur Warteschlange“ bei Zufall
+Bitte auch die Uhr-App aktualisieren.

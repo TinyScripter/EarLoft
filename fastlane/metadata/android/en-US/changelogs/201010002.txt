@@ -1,0 +1,3 @@
+• An audiobook moved on its WebDAV share keeps its downloads and progress on the watch
+• Podcasts show the title you gave them on the phone
+Please update the phone app too.
