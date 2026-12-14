@@ -52,6 +52,7 @@ import de.kleinabersmart.earloft.core.model.AlbumView
 import de.kleinabersmart.earloft.core.model.ColorFamily
 import de.kleinabersmart.earloft.core.model.colorFamilyOf
 import de.kleinabersmart.earloft.ui.components.AlbumArt
+import de.kleinabersmart.earloft.navigation.albumTileCover
 import de.kleinabersmart.earloft.ui.components.AlbumListItem
 import de.kleinabersmart.earloft.ui.components.GroupMargin
 import de.kleinabersmart.earloft.ui.components.LazyGridFastScroller
@@ -344,19 +345,20 @@ private fun AlbumTileGrid(
 private fun AlbumCoverTile(album: Album, onClick: () -> Unit) {
     var menu by rememberSaveable { mutableStateOf(false) }
     val shape = MaterialTheme.shapes.small
+    val cover = albumTileCover(album.id, onClick)
     Box(
         Modifier
             .fillMaxWidth()
             .clip(shape)
             .combinedClickable(
-                onClick = onClick,
+                onClick = cover.onClick,
                 onLongClickLabel = stringResource(R.string.action_more),
                 onLongClick = { menu = true },
             )
             .semantics { contentDescription = "${album.title}, ${album.artist}" },
     ) {
         if (menu) AlbumMenu(album, onDismiss = { menu = false })
-        AlbumArt(albumId = album.id, modifier = Modifier.fillMaxWidth(), shape = shape)
+        AlbumArt(albumId = album.id, modifier = cover.modifier.fillMaxWidth(), shape = shape)
         OfflineBadge(LocalOfflineController.current?.albumMarkOf(album.id), Modifier.align(Alignment.BottomStart).padding(4.dp))
     }
 }

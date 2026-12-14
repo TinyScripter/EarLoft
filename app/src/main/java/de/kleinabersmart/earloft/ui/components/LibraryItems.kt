@@ -59,6 +59,7 @@ import de.kleinabersmart.earloft.core.model.OfflineMark
 import de.kleinabersmart.earloft.core.model.Song
 import de.kleinabersmart.earloft.core.model.SongOfflineState
 import de.kleinabersmart.earloft.core.model.SongOfflineStatus
+import de.kleinabersmart.earloft.navigation.albumTileCover
 import de.kleinabersmart.earloft.ui.library.AlbumMenu
 import de.kleinabersmart.earloft.ui.library.ArtistMenu
 import de.kleinabersmart.earloft.ui.playlists.AddToPlaylistDialog
@@ -360,12 +361,13 @@ fun AlbumListItem(
     var menu by rememberSaveable { mutableStateOf(false) }
     val mark = LocalOfflineController.current?.albumMarkOf(album.id)
     val supporting = album.year?.takeIf { withYear }?.let { "${album.artist} · $it" } ?: album.artist
+    val cover = albumTileCover(album.id, onClick)
     Box(modifier) {
         ListItem(
             headlineContent = { Text(album.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             supportingContent = { MarkedSupportingText(supporting, mark) },
             leadingContent = {
-                AlbumArt(albumId = album.id, modifier = Modifier.size(48.dp), shape = MaterialTheme.shapes.small)
+                AlbumArt(albumId = album.id, modifier = cover.modifier.size(48.dp), shape = MaterialTheme.shapes.small)
             },
             trailingContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -374,7 +376,7 @@ fun AlbumListItem(
                 }
             },
             modifier = Modifier.combinedClickable(
-                onClick = onClick,
+                onClick = cover.onClick,
                 onLongClickLabel = stringResource(R.string.action_more),
                 onLongClick = { menu = true },
             ),
@@ -399,12 +401,13 @@ fun AlbumCard(
 ) {
     var menu by rememberSaveable { mutableStateOf(false) }
     val mark = LocalOfflineController.current?.albumMarkOf(album.id)
+    val cover = albumTileCover(album.id, onClick)
     Column(
         modifier = modifier
             .then(if (width != null) Modifier.width(width) else Modifier.fillMaxWidth())
             .clip(MaterialTheme.shapes.medium)
             .combinedClickable(
-                onClick = onClick,
+                onClick = cover.onClick,
                 onLongClickLabel = stringResource(R.string.action_more),
                 onLongClick = { menu = true },
             )
@@ -412,7 +415,7 @@ fun AlbumCard(
     ) {
         if (menu) AlbumMenu(album, onDismiss = { menu = false })
         Box {
-            AlbumArt(albumId = album.id, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
+            AlbumArt(albumId = album.id, modifier = cover.modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium)
             OfflineBadge(mark, Modifier.align(Alignment.BottomStart).padding(6.dp))
             if (onPlay != null) {
                 PlayPauseButton(playing, onPlay, Modifier.align(Alignment.BottomEnd).padding(6.dp), title = album.title)

@@ -13,11 +13,13 @@ import java.util.UUID
  * and its own ViewModel for each.
  */
 
+/** [coverOrigin]: the row of the tile it was opened from ([AlbumCoverKey]), whose cover the page's cover flies back into. */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class AlbumRoute(
     val albumId: Long,
     @EncodeDefault val instanceId: String = newInstanceId(),
+    val coverOrigin: String? = null,
 ) : NavKey
 
 @OptIn(ExperimentalSerializationApi::class)
@@ -290,7 +292,7 @@ private fun newInstanceId(): String = UUID.randomUUID().toString()
 fun NavKey.isSamePage(other: NavKey): Boolean = withoutInstance() == other.withoutInstance()
 
 private fun NavKey.withoutInstance(): NavKey = when (this) {
-    is AlbumRoute -> copy(instanceId = "")
+    is AlbumRoute -> copy(instanceId = "", coverOrigin = null)
     is ArtistRoute -> copy(instanceId = "")
     is GenreRoute -> copy(instanceId = "")
     is MusicYearReviewRoute -> copy(instanceId = "")

@@ -107,7 +107,10 @@ import de.kleinabersmart.earloft.ui.spoken.ArdShowScreen
 import de.kleinabersmart.earloft.ui.spoken.ArdSoundsScreen
 import de.kleinabersmart.earloft.ui.spoken.PodcastPreviewScreen
 import de.kleinabersmart.earloft.navigation.AddServerRoute
+import de.kleinabersmart.earloft.navigation.AlbumCoverKey
+import de.kleinabersmart.earloft.navigation.AlbumCoverTaps
 import de.kleinabersmart.earloft.navigation.AlbumRoute
+import de.kleinabersmart.earloft.navigation.LocalAlbumCoverTaps
 import de.kleinabersmart.earloft.navigation.ArtistRoute
 import de.kleinabersmart.earloft.navigation.GenreRoute
 import de.kleinabersmart.earloft.navigation.MusicYearReviewRoute
@@ -320,7 +323,9 @@ fun EarLoftApp(
     val twoPane = windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
     val sceneStrategy = remember(twoPane) { ListDetailSceneStrategy(twoPane) }
 
-    val openAlbum: (Long) -> Unit = { navigator.navigate(AlbumRoute(it)) }
+    // Side by side the tile stays visible next to the album, so the cover only flies between full pages.
+    val coverTaps = remember { AlbumCoverTaps() }
+    val openAlbum: (Long) -> Unit = { navigator.navigate(AlbumRoute(it, coverOrigin = coverTaps.takeOrigin(it))) }
     val openArtist: (Long) -> Unit = { navigator.navigate(ArtistRoute(it)) }
     val openGenre: (String) -> Unit = { navigator.navigate(GenreRoute(it)) }
     val openBook: (Long) -> Unit = { navigator.navigate(BookRoute(it)) }
@@ -590,8 +595,15 @@ fun EarLoftApp(
                 onBookClick = openBook,
                 onPodcastClick = openPodcast,
             ) }
-        entry<AlbumRoute>(metadata = nestedDetailPane()) { route ->
-            AlbumScreen(albumId = route.albumId, onBack = { navigator.goBack(route) }, onArtistClick = openArtist)
+        entry<AlbumRoute>(
+            metadata = { route -> nestedDetailPane() + if (route.coverOrigin != null) coverFliesBackMetadata() else emptyMap() },
+        ) { route ->
+            AlbumScreen(
+                albumId = route.albumId,
+                onBack = { navigator.goBack(route) },
+                onArtistClick = openArtist,
+                coverKey = route.coverOrigin?.let { AlbumCoverKey(route.albumId, it) },
+            )
         }
         entry<GenreRoute>(metadata = detailPane()) { route ->
             GenreScreen(genre = route.name, onBack = { navigator.goBack(route) }, onAlbumClick = openAlbum)
@@ -859,7 +871,11 @@ fun EarLoftApp(
                         // navigation bar a second time (it's in `belowPages` and already consumed above, review V12).
                         .consumeWindowInsets(belowPages),
                 ) {
-                    CompositionLocalProvider(LocalSharedTransitionScope provides this, LocalSnackbarHeight provides snackbarHeight) {
+                    CompositionLocalProvider(
+                        LocalSharedTransitionScope provides this,
+                        LocalSnackbarHeight provides snackbarHeight,
+                        LocalAlbumCoverTaps provides coverTaps.takeUnless { twoPane },
+                    ) {
                         NavDisplay(
                             entries = navigationState.toDecoratedEntries(entryProvider),
                             sceneStrategies = listOf(sceneStrategy),
@@ -952,6 +968,20 @@ private fun predictiveBack() = ContentTransform(
         fadeOut(tween(100, delayMillis = 200)),
     targetContentZIndex = -1f,
 )
+
+/**
+ * Back from an album page whose cover flies back into its tile ([AlbumCoverKey]): the page shrinks a little and fades out in
+ * the first half, so in the second half only the cover is on its way.
+ */
+private fun coverFliesBack() = ContentTransform(
+    targetContentEnter = fadeIn(tween(300)) + scaleIn(tween(300), initialScale = 0.95f),
+    initialContentExit = scaleOut(tween(300), targetScale = 0.9f) + fadeOut(tween(150)),
+    targetContentZIndex = -1f,
+)
+
+/** Back transitions of an album page opened from a tile, see [coverFliesBack]. */
+private fun coverFliesBackMetadata(): Map<String, Any> =
+    NavDisplay.popTransitionSpec { coverFliesBack() } + NavDisplay.predictivePopTransitionSpec { coverFliesBack() }
 
 /** Fade through (Material): the old screen briefly fades out, the new one fades in with a delay and scales slightly from 0.92 to 1. */
 private fun fadeThrough() = ContentTransform(

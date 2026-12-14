@@ -85,6 +85,8 @@ import de.kleinabersmart.earloft.ui.components.WatchStatusText
 import de.kleinabersmart.earloft.ui.components.formatDuration
 import de.kleinabersmart.earloft.ui.components.CollectionFavoriteButton
 import de.kleinabersmart.earloft.core.model.FavoriteKind
+import de.kleinabersmart.earloft.navigation.AlbumCoverKey
+import de.kleinabersmart.earloft.navigation.sharedAlbumCover
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 
 @Composable
@@ -93,6 +95,8 @@ fun AlbumScreen(
     onBack: () -> Unit,
     onArtistClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    /** The tile this page was opened from: its cover flies there and back ([sharedAlbumCover]). */
+    coverKey: AlbumCoverKey? = null,
     viewModel: AlbumViewModel = hiltViewModel<AlbumViewModel, AlbumViewModel.Factory> { it.create(albumId) },
 ) {
     val album by viewModel.album.collectAsStateWithLifecycle()
@@ -110,6 +114,7 @@ fun AlbumScreen(
                 onRemoveDownload = viewModel::removeAlbumDownload,
                 actions = viewModel,
                 artistLink = ArtistLink(viewModel::artists, onArtistClick),
+                coverKey = coverKey,
             )
         }
     }
@@ -128,6 +133,7 @@ private fun AlbumContent(
     actions: SongActions,
     modifier: Modifier = Modifier,
     artistLink: ArtistLink = ArtistLink.None,
+    coverKey: AlbumCoverKey? = null,
 ) {
     val listState = rememberLazyListState()
     // Once the header with the title has scrolled away, the title moves into the bar (as on artist and playlist pages).
@@ -163,7 +169,9 @@ private fun AlbumContent(
             LoadState.Loading -> LoadingIndicator()
             LoadState.Missing -> EmptyHint(stringResource(R.string.item_missing))
             LoadState.Failed -> LoadFailedHint()
-            is LoadState.Ready -> AlbumSongs(state.value, offline, onPlay, onShuffle, onDownload, onRemoveDownload, actions, artistLink, listState)
+            is LoadState.Ready -> AlbumSongs(
+                state.value, offline, onPlay, onShuffle, onDownload, onRemoveDownload, actions, artistLink, listState, coverKey,
+            )
         }
     }
 }
@@ -179,6 +187,7 @@ private fun AlbumSongs(
     actions: SongActions,
     artistLink: ArtistLink,
     listState: LazyListState,
+    coverKey: AlbumCoverKey?,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Phone in landscape: too low for a header above the songs, hence side by side as on wide windows.
@@ -200,6 +209,7 @@ private fun AlbumSongs(
                 onDownload = onDownload,
                 onRemoveDownload = onRemoveDownload,
                 artistLink = artistLink,
+                coverKey = coverKey,
             )
         }
         if (maxWidth >= TwoColumnMinWidth || short) {
@@ -272,6 +282,7 @@ private fun AlbumHeader(
     onDownload: () -> Unit,
     onRemoveDownload: () -> Unit,
     artistLink: ArtistLink,
+    coverKey: AlbumCoverKey?,
 ) {
     val album = details.album
     val goToArtist = stringResource(R.string.action_go_to_artist)
@@ -290,7 +301,7 @@ private fun AlbumHeader(
         if (compact) {
             // Phone in landscape: cover next to the title so the buttons in the low column stay visible without scrolling.
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                AlbumArt(albumId = album.id, modifier = Modifier.size(coverMax), shape = MaterialTheme.shapes.medium)
+                AlbumArt(albumId = album.id, modifier = Modifier.sharedAlbumCover(coverKey).size(coverMax), shape = MaterialTheme.shapes.medium)
                 Column(Modifier.weight(1f)) {
                     Text(album.title, style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     ArtistPicker(artistLink.lookup, artistLink.onArtistClick) { openArtist ->
@@ -308,7 +319,11 @@ private fun AlbumHeader(
             }
             Spacer(Modifier.height(8.dp))
         } else {
-            AlbumArt(albumId = album.id, modifier = Modifier.widthIn(max = coverMax).fillMaxWidth(), shape = MaterialTheme.shapes.large)
+            AlbumArt(
+                albumId = album.id,
+                modifier = Modifier.sharedAlbumCover(coverKey).widthIn(max = coverMax).fillMaxWidth(),
+                shape = MaterialTheme.shapes.large,
+            )
             Spacer(Modifier.height(16.dp))
             Text(album.title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
             // In the link color: leads to the artist page (one artist directly, several to choose).
