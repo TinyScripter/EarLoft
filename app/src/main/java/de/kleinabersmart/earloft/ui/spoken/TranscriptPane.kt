@@ -137,10 +137,12 @@ private fun TranscriptText(transcript: Transcript, positionMs: () -> Long, onSee
                 items(shown, key = { it.index }) { (index, segment) ->
                     val start = segment.startMs
                     val isActive = index == active && needle.isEmpty()
-                    // The speaker is shown above the first paragraph when it changes; search results also name the time.
+                    // The speaker is shown above the first paragraph when it changes, with the time it starts; search results
+                    // name both for every paragraph.
+                    val speaker = segment.speaker?.takeIf { needle.isNotEmpty() || segments.getOrNull(index - 1)?.speaker != it }
                     val label = listOfNotNull(
-                        segment.speaker?.takeIf { needle.isNotEmpty() || segments.getOrNull(index - 1)?.speaker != it },
-                        start?.takeIf { needle.isNotEmpty() }?.let(::formatClock),
+                        speaker,
+                        start?.takeIf { needle.isNotEmpty() || speaker != null }?.let(::formatClock),
                     ).joinToString(" · ")
                     Column(
                         Modifier
