@@ -29,3 +29,6 @@ keystore.properties
 
 # Python
 __pycache__/
+
+# Working files of Android Studio agent skills (e.g. play-policy-insights)
+/.scratch/
