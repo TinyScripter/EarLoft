@@ -47,12 +47,22 @@ internal class SongDataSource(
     private val isFullyCached: (cacheKey: String) -> Boolean = { false },
     /** Whether the server [sourceId] now has another address (stored), see `ServerAddressRecovery`. */
     private val recoverAddress: suspend (sourceId: String) -> Boolean = { false },
+    /** Opens everything that isn't a song (books, episodes), e.g. without the checks only song streams need. */
+    private val passThrough: DataSource = upstream,
 ) : DataSource {
 
-    override fun addTransferListener(transferListener: TransferListener) = upstream.addTransferListener(transferListener)
+    /** The source of the current [open]: [upstream] for a song, otherwise [passThrough]. */
+    private var current: DataSource = upstream
+
+    override fun addTransferListener(transferListener: TransferListener) {
+        upstream.addTransferListener(transferListener)
+        if (passThrough !== upstream) passThrough.addTransferListener(transferListener)
+    }
 
     override fun open(dataSpec: DataSpec): Long {
-        val songId = AppUris.parseSongId(dataSpec.uri.toString()) ?: return upstream.open(dataSpec)
+        val songId = AppUris.parseSongId(dataSpec.uri.toString())
+        current = if (songId == null) passThrough else upstream
+        if (songId == null) return passThrough.open(dataSpec)
         val firstTries = tries(songId, dataSpec)
         if (firstTries.isEmpty()) throw IOException(unavailableMessage)
 
@@ -110,14 +120,15 @@ internal class SongDataSource(
         }
     }
 
-    override fun read(buffer: ByteArray, offset: Int, length: Int): Int = upstream.read(buffer, offset, length)
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int = current.read(buffer, offset, length)
 
-    override fun getUri(): Uri? = upstream.uri
+    override fun getUri(): Uri? = current.uri
 
-    override fun getResponseHeaders(): Map<String, List<String>> = upstream.responseHeaders
+    override fun getResponseHeaders(): Map<String, List<String>> = current.responseHeaders
 
-    override fun close() = upstream.close()
+    override fun close() = current.close()
 
+    /** [upstream] opens songs, [passThrough] everything else (`null`: [upstream] as well). */
     class Factory(
         private val upstream: DataSource.Factory,
         private val sourceResolver: PlaybackSourceResolver,
@@ -127,17 +138,22 @@ internal class SongDataSource(
         private val onOpened: (songId: Long, playback: ResolvedPlayback) -> Unit = { _, _ -> },
         private val isFullyCached: (cacheKey: String) -> Boolean = { false },
         private val recoverAddress: suspend (sourceId: String) -> Boolean = { false },
+        private val passThrough: DataSource.Factory? = null,
     ) : DataSource.Factory {
-        override fun createDataSource(): DataSource = SongDataSource(
-            upstream.createDataSource(),
-            sourceResolver::candidates,
-            health,
-            unavailableMessage,
-            onResolved,
-            onOpened,
-            isFullyCached,
-            recoverAddress,
-        )
+        override fun createDataSource(): DataSource {
+            val songs = upstream.createDataSource()
+            return SongDataSource(
+                songs,
+                sourceResolver::candidates,
+                health,
+                unavailableMessage,
+                onResolved,
+                onOpened,
+                isFullyCached,
+                recoverAddress,
+                passThrough?.createDataSource() ?: songs,
+            )
+        }
     }
 
     private companion object {

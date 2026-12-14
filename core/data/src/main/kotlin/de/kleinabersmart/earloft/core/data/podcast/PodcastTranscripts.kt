@@ -6,6 +6,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.model.Transcript
+import de.kleinabersmart.earloft.core.network.HttpStatusException
 import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedApi
 import de.kleinabersmart.earloft.core.network.podcast.TranscriptFormat
 import de.kleinabersmart.earloft.core.network.podcast.parseTranscript
@@ -114,13 +115,18 @@ class PodcastTranscripts @Inject constructor(
     /**
      * Loads a stale transcript again. Returns the new one if it changed and is readable; otherwise `null`, and the cached
      * copy counts as checked for another [REFRESH_AFTER_MS] (also when the new one is unreadable, so it isn't loaded on
-     * every display). Without a connection the copy stays stale and is checked at the next display.
+     * every display). Without a connection or with a server error (5xx) the copy stays stale and is checked at the next display;
+     * a client error (4xx: file removed, access denied) won't go away by itself, so it counts as checked as well.
      */
     private suspend fun refresh(book: BookEntity, url: String, declared: TranscriptFormat?, old: String): TranscriptResult? {
         val text = try {
             api.transcript(url).text
         } catch (e: CancellationException) {
             throw e
+        } catch (e: HttpStatusException) {
+            Log.i(TAG, "Transcript of ${book.title} not checked: ${e.message}")
+            if (e.status in 400..499) touch(url)
+            return null
         } catch (e: IOException) {
             Log.i(TAG, "Transcript of ${book.title} not checked: ${e.message}")
             return null

@@ -8,8 +8,18 @@ import androidx.navigation3.ui.LocalNavAnimatedContentScope
 /** The page a cover belongs to: album, book or episode (both [BookRoute]), podcast. */
 enum class CoverKind { ALBUM, BOOK, PODCAST }
 
-/** Key of a cover that flies between a tile and its page; [id] is that of the album, book or podcast, [origin] see [LocalCoverOrigin]. */
+/**
+ * Key of a cover that flies between a tile and its page; [id] is that of the album, book or podcast, [origin] the page and row of
+ * the tile ([LocalCoverPage], [LocalCoverOrigin]). Compose pairs equal keys in *every* page transition, so tiles on different
+ * pages must never share one: otherwise the covers of a search result would fly into the artist page opened from it.
+ */
 data class CoverKey(val kind: CoverKind, val id: String, val origin: String)
+
+/** The page (`NavDisplay` entry) tiles are on; provided per entry ([coverPageId]), empty outside of one. */
+val LocalCoverPage = staticCompositionLocalOf { "" }
+
+/** A short ID of the page with the [contentKey] (unique across tabs and instances), for [LocalCoverPage]. */
+internal fun coverPageId(contentKey: Any): String = contentKey.toString().hashCode().toUInt().toString(36)
 
 /**
  * The row on a page a tile belongs to: tells apart several tiles of the same item on one page (on *Start* an album can be in
@@ -46,7 +56,7 @@ class TileCover(val modifier: Modifier, val onClick: () -> Unit)
 @Composable
 fun tileCover(kind: CoverKind, id: Any, onClick: () -> Unit): TileCover {
     val taps = LocalCoverTaps.current ?: return TileCover(Modifier, onClick)
-    val key = CoverKey(kind, id.toString(), LocalCoverOrigin.current)
+    val key = CoverKey(kind, id.toString(), "${LocalCoverPage.current}/${LocalCoverOrigin.current}")
     return TileCover(Modifier.sharedCover(key)) {
         taps.tapped(key)
         onClick()

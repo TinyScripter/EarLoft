@@ -60,6 +60,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -328,6 +329,9 @@ fun EarLoftApp(
 
     // Side by side the tile stays visible next to the album, so the cover only flies between full pages.
     val coverTaps = remember { CoverTaps() }
+    // Read when going back: a page opened from a tile may be left after the window became wide enough for two panes.
+    val coversFly by rememberUpdatedState(!twoPane)
+    val coverBack: (CoverKey?) -> Map<String, Any> = { coverFliesBackMetadata(it) { coversFly } }
     val openAlbum: (Long) -> Unit = { navigator.navigate(AlbumRoute(it, coverOrigin = coverTaps.takeOrigin(CoverKind.ALBUM, "$it"))) }
     val openArtist: (Long) -> Unit = { navigator.navigate(ArtistRoute(it)) }
     val openGenre: (String) -> Unit = { navigator.navigate(GenreRoute(it)) }
@@ -427,7 +431,7 @@ fun EarLoftApp(
                 )
             }
         }
-        entry<BookRoute>(metadata = { route -> coverFliesBackMetadata(route.pageCover) }) { route ->
+        entry<BookRoute>(metadata = { route -> coverBack(route.pageCover) }) { route ->
             // "Play" starts or resumes the book and then opens the playback screen.
             CompositionLocalProvider(LocalPageCover provides route.pageCover) {
                 BookScreen(
@@ -474,7 +478,7 @@ fun EarLoftApp(
                 },
             )
         }
-        entry<PodcastRoute>(metadata = { route -> detailPane() + coverFliesBackMetadata(route.pageCover) }) { route ->
+        entry<PodcastRoute>(metadata = { route -> detailPane() + coverBack(route.pageCover) }) { route ->
             CompositionLocalProvider(LocalPageCover provides route.pageCover) {
                 PodcastScreen(
                     feedId = route.feedId,
@@ -602,7 +606,7 @@ fun EarLoftApp(
                 onBookClick = openBook,
                 onPodcastClick = openPodcast,
             ) }
-        entry<AlbumRoute>(metadata = { route -> nestedDetailPane() + coverFliesBackMetadata(route.pageCover) }) { route ->
+        entry<AlbumRoute>(metadata = { route -> nestedDetailPane() + coverBack(route.pageCover) }) { route ->
             CompositionLocalProvider(LocalPageCover provides route.pageCover) {
                 AlbumScreen(albumId = route.albumId, onBack = { navigator.goBack(route) }, onArtistClick = openArtist)
             }
@@ -981,11 +985,15 @@ private fun coverFliesBack() = ContentTransform(
     targetContentZIndex = -1f,
 )
 
-/** Back transitions of a page opened from a tile ([cover] not `null`), see [coverFliesBack]; otherwise the usual ones. */
-private fun coverFliesBackMetadata(cover: CoverKey?): Map<String, Any> = if (cover == null) {
+/**
+ * Back transitions of a page opened from a tile ([cover] not `null`), see [coverFliesBack]; otherwise, and when covers don't fly
+ * at the moment of going back ([coversFly]: two panes), the usual ones.
+ */
+private fun coverFliesBackMetadata(cover: CoverKey?, coversFly: () -> Boolean): Map<String, Any> = if (cover == null) {
     emptyMap()
 } else {
-    NavDisplay.popTransitionSpec { coverFliesBack() } + NavDisplay.predictivePopTransitionSpec { coverFliesBack() }
+    NavDisplay.popTransitionSpec { if (coversFly()) coverFliesBack() else fadeThrough() } +
+        NavDisplay.predictivePopTransitionSpec { if (coversFly()) coverFliesBack() else predictiveBack() }
 }
 
 /** Fade through (Material): the old screen briefly fades out, the new one fades in with a delay and scales slightly from 0.92 to 1. */

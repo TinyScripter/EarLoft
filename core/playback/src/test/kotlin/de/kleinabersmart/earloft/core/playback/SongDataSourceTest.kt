@@ -41,6 +41,19 @@ class SongDataSourceTest {
         )
 
     @Test
+    fun `songs open through the song source, everything else through the pass-through`() {
+        val others = FakeUpstream()
+        val source = SongDataSource(upstream, { listOf(home) }, health, onResolved = { _, _ -> }, passThrough = others)
+
+        source.open(spec(songId = 1))
+        source.close()
+        source.open(DataSpec(Uri.parse("https://feeds.example.com/episode.mp3")))
+
+        assertEquals(listOf("home"), upstream.opened)
+        assertEquals(listOf("feeds.example.com"), others.opened)
+    }
+
+    @Test
     fun `unreachable server falls back to the next source`() {
         upstream.unreachable += "home"
 

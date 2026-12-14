@@ -183,18 +183,19 @@ class PlaybackService : MediaLibraryService() {
         super.onCreate()
         // earloft://song/<id> → file, content:// or stream (concept 7.2). Streams go through the
         // shared OkHttpClient (auth) and an LRU cache keyed by the sourceUid.
-        val streamFactory = CacheDataSource.Factory()
+        // Own user agent: some podcast hosters reject OkHttp's with 403 (downloads already send it).
+        // no-store: the stream cache below already holds the audio; without it a stream starting at 0 (answered with
+        // 200) ran through the shared HTTP cache as well and pushed covers and images out of it (review2 J8).
+        fun cachedStreams(httpFactory: OkHttpDataSource.Factory) = CacheDataSource.Factory()
             .setCache(streamCache)
-            // Own user agent: some podcast hosters reject OkHttp's with 403 (downloads already send it).
-            // no-store: the stream cache above already holds the audio; without it a stream starting at 0 (answered with
-            // 200) ran through the shared HTTP cache as well and pushed covers and images out of it (review2 J8).
             .setUpstreamDataSourceFactory(
-                OkHttpDataSource.Factory(okHttpClient)
-                    .setUserAgent(PODCAST_USER_AGENT)
-                    .setCacheControl(CacheControl.Builder().noStore().build())
-                    .setContentTypePredicate(::isPlayableContentType),
+                httpFactory.setUserAgent(PODCAST_USER_AGENT).setCacheControl(CacheControl.Builder().noStore().build()),
             )
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+        // Only song streams reject API answers (Subsonic errors come as JSON/XML with 200); books and episodes are
+        // played whatever type their host declares.
+        val streamFactory = cachedStreams(OkHttpDataSource.Factory(okHttpClient).setContentTypePredicate(::isPlayableContentType))
+        val spokenStreamFactory = cachedStreams(OkHttpDataSource.Factory(okHttpClient))
         val sourceHealth = SourceHealth()
         val dataSourceFactory = SongDataSource.Factory(
             DefaultDataSource.Factory(this, streamFactory),
@@ -205,6 +206,7 @@ class PlaybackService : MediaLibraryService() {
             playingSources::record,
             streamCache::isFullyCached,
             recoverAddress = { sourceId -> dataSources[sourceId]?.let { addressRecovery.recover(it) } != null },
+            passThrough = DefaultDataSource.Factory(this, spokenStreamFactory),
         )
         // The processor chain itself counts the time saved by skipping silence (statistics, SkippedSilence).
         val skippedSilence = SkippedSilence()
@@ -833,10 +835,12 @@ class PlaybackService : MediaLibraryService() {
                 }
                 in PARSING_ERROR_CODES -> {
                     val songId = player.currentMediaItem?.localConfiguration?.uri?.let { AppUris.parseSongId(it.toString()) } ?: return
-                    retriedItem = item
                     scope.launch {
                         if (!dropUnreadableStream(songId)) return@launch
                         if (player.currentMediaItemIndex != item || player.playerError == null) return@launch
+                        // Only now: without a cached stream to drop nothing is retried, and a later network error of the
+                        // song still gets its retry.
+                        retriedItem = item
                         Log.w(TAG, "Song $songId: cached stream is not audio, removed, retrying", error)
                         player.prepare()
                     }

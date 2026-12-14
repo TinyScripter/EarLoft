@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -81,10 +82,15 @@ class NavigationState(
  * [this] entry with a content key unique across tabs. The Home stack and the selected tab are shown together, and a page
  * without an instance ID (player, queue, a settings page, a form) can lie in both. With the same content key, `NavDisplay`
  * would give both one slot, and the page in one tab would take over or lose the state of the other (review J69).
+ * The same key tells the cover tiles of different pages apart ([LocalCoverPage]).
  */
 internal fun NavEntry<NavKey>.inTab(key: NavKey, tab: NavKey): NavEntry<NavKey> {
     val entry = this
-    return NavEntry(key, contentKey = tabContentKey(tab, entry.contentKey), metadata = entry.metadata) { entry.Content() }
+    val contentKey = tabContentKey(tab, entry.contentKey)
+    val page = coverPageId(contentKey)
+    return NavEntry(key, contentKey = contentKey, metadata = entry.metadata) {
+        CompositionLocalProvider(LocalCoverPage provides page) { entry.Content() }
+    }
 }
 
 internal fun tabContentKey(tab: NavKey, contentKey: Any): String = "$tab/$contentKey"

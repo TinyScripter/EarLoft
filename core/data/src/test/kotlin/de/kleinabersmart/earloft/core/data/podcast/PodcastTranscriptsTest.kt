@@ -35,6 +35,9 @@ class PodcastTranscriptsTest {
 
     /** What the "server" is currently serving; `null` = unreachable. */
     private var served: String? = null
+
+    /** HTTP status of the "server"'s answers. */
+    private var status = 200
     private var requests = 0
 
     @Before
@@ -46,7 +49,7 @@ class PodcastTranscriptsTest {
                 requests++
                 val body = served ?: throw IOException("offline")
                 Response.Builder()
-                    .request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                    .request(chain.request()).protocol(Protocol.HTTP_1_1).code(status).message("Status $status")
                     .body(body.toResponseBody("application/json".toMediaType()))
                     .build()
             }
@@ -162,6 +165,35 @@ class PodcastTranscriptsTest {
 
         assertEquals(listOf(listOf("Track 1")), transcripts.transcript(recent).toList().map { speakers(it) })
 
+        served = NAMED
+        assertEquals(listOf("Anna"), speakers(load(recent)))
+    }
+
+    @Test
+    fun `a transcript that is gone from the server keeps the copy and counts as checked`() = runTest {
+        val recent = episode(addedAt = System.currentTimeMillis() - 5 * DAY)
+        served = TRACKS
+        load(recent)
+        ageCache(2 * DAY)
+        status = 404
+        requests = 0
+
+        assertEquals(listOf(listOf("Track 1")), transcripts.transcript(recent).toList().map { speakers(it) })
+        assertEquals(listOf(listOf("Track 1")), transcripts.transcript(recent).toList().map { speakers(it) })
+        assertEquals(1, requests)
+    }
+
+    @Test
+    fun `after a server error the stale copy is checked again at the next display`() = runTest {
+        val recent = episode(addedAt = System.currentTimeMillis() - 5 * DAY)
+        served = TRACKS
+        load(recent)
+        ageCache(2 * DAY)
+        status = 503
+
+        assertEquals(listOf(listOf("Track 1")), transcripts.transcript(recent).toList().map { speakers(it) })
+
+        status = 200
         served = NAMED
         assertEquals(listOf("Anna"), speakers(load(recent)))
     }
