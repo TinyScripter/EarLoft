@@ -63,6 +63,8 @@ import de.kleinabersmart.earloft.core.data.spoken.seriesProgress
 import de.kleinabersmart.earloft.core.data.spoken.narratorGroups
 import de.kleinabersmart.earloft.core.data.spoken.seriesGroups
 import de.kleinabersmart.earloft.navigation.BookGroupKind
+import de.kleinabersmart.earloft.navigation.CoverKind
+import de.kleinabersmart.earloft.navigation.tileCover
 import de.kleinabersmart.earloft.ui.components.LazyGridFastScroller
 import de.kleinabersmart.earloft.ui.components.PinnableHeaderBox
 import de.kleinabersmart.earloft.ui.components.gridContentPadding
@@ -1202,10 +1204,11 @@ fun BookCard(
     val episode = item.isEpisode
     val selecting = selection?.active == true
     val selected = selection != null && item.book.id in selection
+    val cover = tileCover(CoverKind.BOOK, item.book.id, onClick)
     Column(
         modifier
             .combinedClickable(
-                onClick = { if (selecting) selection.toggle(item.book.id) else onClick() },
+                onClick = { if (selecting) selection.toggle(item.book.id) else cover.onClick() },
                 onLongClickLabel = stringResource(R.string.action_more),
                 onLongClick = { if (selecting) selection.toggle(item.book.id) else menu = true },
             )
@@ -1219,7 +1222,7 @@ fun BookCard(
             inRecent = inRecent,
         )
         Box {
-            BookArt(item.book.id, Modifier.fillMaxWidth())
+            BookArt(item.book.id, cover.modifier.fillMaxWidth())
             SelectedMark(selected, RoundedCornerShape(8.dp), Modifier.matchParentSize())
             BookDownloadBadge(item.book.id, Modifier.align(Alignment.BottomStart).padding(6.dp))
             if (volume != null) {

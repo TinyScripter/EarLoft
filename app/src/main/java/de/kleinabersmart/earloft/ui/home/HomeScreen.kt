@@ -26,8 +26,6 @@ import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.QueueEntry
 import de.kleinabersmart.earloft.core.playback.SavedMusicQueue
 import de.kleinabersmart.earloft.ui.components.AlbumArt
-import de.kleinabersmart.earloft.navigation.LocalAlbumCoverOrigin
-import androidx.compose.runtime.CompositionLocalProvider
 import de.kleinabersmart.earloft.ui.components.PlayPauseButton
 import de.kleinabersmart.earloft.ui.player.PlayerViewModel
 import de.kleinabersmart.earloft.ui.spoken.AwayFromStart
@@ -316,18 +314,15 @@ private fun LazyListScope.albumSection(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 items(shown, key = { it.id }) { album ->
-                    // An album can be in several rows: its cover flies back into the row it was opened from.
-                    CompositionLocalProvider(LocalAlbumCoverOrigin provides key) {
-                        AlbumCard(
-                            album = album,
-                            onClick = { onAlbumClick(album.id) },
-                            modifier = if (frontRow) Modifier.rowItemAnimation(this) else Modifier,
-                            width = 144.dp,
-                            onPlay = onPlayAlbum?.let { play -> { play(album.id) } },
-                            playing = album.id == playingAlbumId,
-                            contentPadding = CardInset,
-                        )
-                    }
+                    AlbumCard(
+                        album = album,
+                        onClick = { onAlbumClick(album.id) },
+                        modifier = if (frontRow) Modifier.rowItemAnimation(this) else Modifier,
+                        width = 144.dp,
+                        onPlay = onPlayAlbum?.let { play -> { play(album.id) } },
+                        playing = album.id == playingAlbumId,
+                        contentPadding = CardInset,
+                    )
                 }
             }
         }

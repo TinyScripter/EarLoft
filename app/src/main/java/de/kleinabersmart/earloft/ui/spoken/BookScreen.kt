@@ -63,6 +63,7 @@ import de.kleinabersmart.earloft.core.model.parsePeople
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.text.TextStyle
 import de.kleinabersmart.earloft.navigation.BookGroupKind
+import de.kleinabersmart.earloft.navigation.sharedPageCover
 import androidx.compose.ui.text.style.TextAlign
 import de.kleinabersmart.earloft.ui.components.EmptyHint
 import java.text.NumberFormat
@@ -297,7 +298,7 @@ private fun BookHeader(
         // Low (small phone, landscape): smaller cover, so "Resume" stays visible without scrolling.
         val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
         val coverMax = if (windowHeight < 700.dp) (windowHeight * 0.2f).coerceIn(96.dp, 280.dp) else 280.dp
-        BookArt(book.id, Modifier.widthIn(max = coverMax).fillMaxWidth())
+        BookArt(book.id, Modifier.sharedPageCover().widthIn(max = coverMax).fillMaxWidth())
         Text(
             book.title,
             style = MaterialTheme.typography.titleLarge,

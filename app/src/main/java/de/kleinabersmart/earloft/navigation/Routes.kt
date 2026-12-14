@@ -13,7 +13,7 @@ import java.util.UUID
  * and its own ViewModel for each.
  */
 
-/** [coverOrigin]: the row of the tile it was opened from ([AlbumCoverKey]), whose cover the page's cover flies back into. */
+/** [coverOrigin]: the row of the tile it was opened from ([CoverKey]), whose cover the page's cover flies back into. */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class AlbumRoute(
@@ -64,19 +64,22 @@ data class SmartPlaylistRoute(
 @Serializable
 data class SmartPlaylistEditorRoute(val smartPlaylistId: Long? = null) : NavKey
 
+/** A book or an episode; [coverOrigin] as in [AlbumRoute]. */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class BookRoute(
     val bookId: Long,
     @EncodeDefault val instanceId: String = newInstanceId(),
+    val coverOrigin: String? = null,
 ) : NavKey
 
-/** Detail page of a subscribed podcast. */
+/** Detail page of a subscribed podcast; [coverOrigin] as in [AlbumRoute]. */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class PodcastRoute(
     val feedId: String,
     @EncodeDefault val instanceId: String = newInstanceId(),
+    val coverOrigin: String? = null,
 ) : NavKey
 
 /** Info page of a podcast (description, feed address). */
@@ -300,8 +303,8 @@ private fun NavKey.withoutInstance(): NavKey = when (this) {
     is EpisodeTranscriptRoute -> copy(instanceId = "")
     is PlaylistRoute -> copy(instanceId = "")
     is SmartPlaylistRoute -> copy(instanceId = "")
-    is BookRoute -> copy(instanceId = "")
-    is PodcastRoute -> copy(instanceId = "")
+    is BookRoute -> copy(instanceId = "", coverOrigin = null)
+    is PodcastRoute -> copy(instanceId = "", coverOrigin = null)
     is PodcastInfoRoute -> copy(instanceId = "")
     is SearchRoute -> copy(instanceId = "")
     is PodcastSearchRoute -> copy(instanceId = "")

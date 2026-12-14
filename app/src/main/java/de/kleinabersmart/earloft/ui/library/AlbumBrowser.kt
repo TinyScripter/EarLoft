@@ -52,7 +52,8 @@ import de.kleinabersmart.earloft.core.model.AlbumView
 import de.kleinabersmart.earloft.core.model.ColorFamily
 import de.kleinabersmart.earloft.core.model.colorFamilyOf
 import de.kleinabersmart.earloft.ui.components.AlbumArt
-import de.kleinabersmart.earloft.navigation.albumTileCover
+import de.kleinabersmart.earloft.navigation.CoverKind
+import de.kleinabersmart.earloft.navigation.tileCover
 import de.kleinabersmart.earloft.ui.components.AlbumListItem
 import de.kleinabersmart.earloft.ui.components.GroupMargin
 import de.kleinabersmart.earloft.ui.components.LazyGridFastScroller
@@ -345,7 +346,7 @@ private fun AlbumTileGrid(
 private fun AlbumCoverTile(album: Album, onClick: () -> Unit) {
     var menu by rememberSaveable { mutableStateOf(false) }
     val shape = MaterialTheme.shapes.small
-    val cover = albumTileCover(album.id, onClick)
+    val cover = tileCover(CoverKind.ALBUM, album.id, onClick)
     Box(
         Modifier
             .fillMaxWidth()

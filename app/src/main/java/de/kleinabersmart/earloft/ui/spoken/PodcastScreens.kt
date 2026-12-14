@@ -160,6 +160,9 @@ import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
 import kotlinx.coroutines.launch
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.network.podcast.directory.DirectoryPodcast
+import de.kleinabersmart.earloft.navigation.CoverKind
+import de.kleinabersmart.earloft.navigation.sharedPageCover
+import de.kleinabersmart.earloft.navigation.tileCover
 
 /**
  * Start in "Podcasts" mode: Continue listening (started episodes, the most recently played on the left, new ones at the end), recently
@@ -294,10 +297,11 @@ fun FeedCard(
 ) {
     // Saveable: "Mark all as played" asks inside the menu, and the question would vanish on a rotation (review4 T44).
     var menu by rememberSaveable { mutableStateOf(false) }
+    val cover = tileCover(CoverKind.PODCAST, feed.id, onClick)
     Column(
         modifier
             .combinedClickable(
-                onClick = onClick,
+                onClick = cover.onClick,
                 onLongClickLabel = stringResource(R.string.action_more),
                 onLongClick = { menu = true },
             )
@@ -305,7 +309,7 @@ fun FeedCard(
     ) {
         if (menu) FeedMenu(feed, onSettings = onSettings, onDismiss = { menu = false })
         Box {
-            PodcastArt(feed.imageUrl, Modifier.fillMaxWidth())
+            PodcastArt(feed.imageUrl, cover.modifier.fillMaxWidth())
             FeedDownloadBadge(feed.id, Modifier.align(Alignment.BottomStart).padding(6.dp))
             NewEpisodesBadge(newEpisodes, Modifier.align(Alignment.TopEnd).padding(6.dp))
             if (feed.isPaused) FeedPausedBadge(Modifier.align(Alignment.TopStart).padding(6.dp))
@@ -733,7 +737,7 @@ private const val HEADER_BUTTONS_GONE_AT = 0.25f
 private fun FeedHeaderRow(current: PodcastFeed, fraction: () -> Float, onInfo: () -> Unit, onSettings: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         Box(Modifier.collapsingSquare(HEADER_ART_SIZE, HEADER_ART_SIZE_COMPACT, fraction)) {
-            PodcastArt(current.imageUrl, Modifier.fillMaxSize())
+            PodcastArt(current.imageUrl, Modifier.sharedPageCover().fillMaxSize())
             if (current.isPaused) FeedPausedBadge(Modifier.align(Alignment.TopStart).padding(4.dp))
         }
         // Title and author centered relative to the image height, the buttons flush with the image's bottom edge.

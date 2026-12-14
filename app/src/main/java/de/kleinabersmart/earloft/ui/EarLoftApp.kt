@@ -107,10 +107,13 @@ import de.kleinabersmart.earloft.ui.spoken.ArdShowScreen
 import de.kleinabersmart.earloft.ui.spoken.ArdSoundsScreen
 import de.kleinabersmart.earloft.ui.spoken.PodcastPreviewScreen
 import de.kleinabersmart.earloft.navigation.AddServerRoute
-import de.kleinabersmart.earloft.navigation.AlbumCoverKey
-import de.kleinabersmart.earloft.navigation.AlbumCoverTaps
+import de.kleinabersmart.earloft.navigation.CoverKey
+import de.kleinabersmart.earloft.navigation.CoverKind
+import de.kleinabersmart.earloft.navigation.CoverTaps
+import de.kleinabersmart.earloft.navigation.LocalPageCover
+import de.kleinabersmart.earloft.navigation.pageCover
 import de.kleinabersmart.earloft.navigation.AlbumRoute
-import de.kleinabersmart.earloft.navigation.LocalAlbumCoverTaps
+import de.kleinabersmart.earloft.navigation.LocalCoverTaps
 import de.kleinabersmart.earloft.navigation.ArtistRoute
 import de.kleinabersmart.earloft.navigation.GenreRoute
 import de.kleinabersmart.earloft.navigation.MusicYearReviewRoute
@@ -324,12 +327,12 @@ fun EarLoftApp(
     val sceneStrategy = remember(twoPane) { ListDetailSceneStrategy(twoPane) }
 
     // Side by side the tile stays visible next to the album, so the cover only flies between full pages.
-    val coverTaps = remember { AlbumCoverTaps() }
-    val openAlbum: (Long) -> Unit = { navigator.navigate(AlbumRoute(it, coverOrigin = coverTaps.takeOrigin(it))) }
+    val coverTaps = remember { CoverTaps() }
+    val openAlbum: (Long) -> Unit = { navigator.navigate(AlbumRoute(it, coverOrigin = coverTaps.takeOrigin(CoverKind.ALBUM, "$it"))) }
     val openArtist: (Long) -> Unit = { navigator.navigate(ArtistRoute(it)) }
     val openGenre: (String) -> Unit = { navigator.navigate(GenreRoute(it)) }
-    val openBook: (Long) -> Unit = { navigator.navigate(BookRoute(it)) }
-    val openPodcast: (String) -> Unit = { navigator.navigate(PodcastRoute(it)) }
+    val openBook: (Long) -> Unit = { navigator.navigate(BookRoute(it, coverOrigin = coverTaps.takeOrigin(CoverKind.BOOK, "$it"))) }
+    val openPodcast: (String) -> Unit = { navigator.navigate(PodcastRoute(it, coverOrigin = coverTaps.takeOrigin(CoverKind.PODCAST, it))) }
     val openPodcastSettings: (String) -> Unit = { navigator.navigate(PodcastSettingsRoute(it)) }
     val openAddPodcast: () -> Unit = { navigator.navigate(AddPodcastRoute()) }
     val setupAudiobookshelf: () -> Unit = { navigator.navigate(AddAudiobookshelfRoute) }
@@ -424,18 +427,20 @@ fun EarLoftApp(
                 )
             }
         }
-        entry<BookRoute> { route ->
+        entry<BookRoute>(metadata = { route -> coverFliesBackMetadata(route.pageCover) }) { route ->
             // "Play" starts or resumes the book and then opens the playback screen.
-            BookScreen(
-                bookId = route.bookId,
-                onBack = { navigator.goBack(route) },
-                onOpenPlayer = navigator::showNowPlaying,
-                onOpenFeed = navigator::showFeed,
-                onOpenGroup = { kind, name -> navigator.navigate(BookGroupRoute(kind, name)) },
-                // After uploading, the book on the server takes the place of this page.
-                onReplaceBook = { navigator.replaceTop(BookRoute(it)) },
-                onOpenTranscript = { navigator.navigate(EpisodeTranscriptRoute(route.bookId)) },
-            )
+            CompositionLocalProvider(LocalPageCover provides route.pageCover) {
+                BookScreen(
+                    bookId = route.bookId,
+                    onBack = { navigator.goBack(route) },
+                    onOpenPlayer = navigator::showNowPlaying,
+                    onOpenFeed = navigator::showFeed,
+                    onOpenGroup = { kind, name -> navigator.navigate(BookGroupRoute(kind, name)) },
+                    // After uploading, the book on the server takes the place of this page.
+                    onReplaceBook = { navigator.replaceTop(BookRoute(it)) },
+                    onOpenTranscript = { navigator.navigate(EpisodeTranscriptRoute(route.bookId)) },
+                )
+            }
         }
         entry<EpisodeTranscriptRoute> { route ->
             EpisodeTranscriptScreen(bookId = route.bookId, onBack = { navigator.goBack(route) })
@@ -469,17 +474,19 @@ fun EarLoftApp(
                 },
             )
         }
-        entry<PodcastRoute>(metadata = detailPane()) { route ->
-            PodcastScreen(
-                feedId = route.feedId,
-                onBack = { navigator.goBack(route) },
-                onEpisodeClick = openBook,
-                onInfo = { navigator.navigate(PodcastInfoRoute(route.feedId)) },
-                onSettings = { navigator.navigate(PodcastSettingsRoute(route.feedId)) },
-                onSearch = { navigator.navigate(PodcastSearchRoute(route.feedId)) },
-                // Subscribed to a trial from the wizard: back to the wizard.
-                onSubscribed = { if (navigator.inSetup) navigator.returnToSetup() },
-            )
+        entry<PodcastRoute>(metadata = { route -> detailPane() + coverFliesBackMetadata(route.pageCover) }) { route ->
+            CompositionLocalProvider(LocalPageCover provides route.pageCover) {
+                PodcastScreen(
+                    feedId = route.feedId,
+                    onBack = { navigator.goBack(route) },
+                    onEpisodeClick = openBook,
+                    onInfo = { navigator.navigate(PodcastInfoRoute(route.feedId)) },
+                    onSettings = { navigator.navigate(PodcastSettingsRoute(route.feedId)) },
+                    onSearch = { navigator.navigate(PodcastSearchRoute(route.feedId)) },
+                    // Subscribed to a trial from the wizard: back to the wizard.
+                    onSubscribed = { if (navigator.inSetup) navigator.returnToSetup() },
+                )
+            }
         }
         entry<AddPodcastRoute>(metadata = detailPane()) { route ->
             AddPodcastScreen(
@@ -595,15 +602,10 @@ fun EarLoftApp(
                 onBookClick = openBook,
                 onPodcastClick = openPodcast,
             ) }
-        entry<AlbumRoute>(
-            metadata = { route -> nestedDetailPane() + if (route.coverOrigin != null) coverFliesBackMetadata() else emptyMap() },
-        ) { route ->
-            AlbumScreen(
-                albumId = route.albumId,
-                onBack = { navigator.goBack(route) },
-                onArtistClick = openArtist,
-                coverKey = route.coverOrigin?.let { AlbumCoverKey(route.albumId, it) },
-            )
+        entry<AlbumRoute>(metadata = { route -> nestedDetailPane() + coverFliesBackMetadata(route.pageCover) }) { route ->
+            CompositionLocalProvider(LocalPageCover provides route.pageCover) {
+                AlbumScreen(albumId = route.albumId, onBack = { navigator.goBack(route) }, onArtistClick = openArtist)
+            }
         }
         entry<GenreRoute>(metadata = detailPane()) { route ->
             GenreScreen(genre = route.name, onBack = { navigator.goBack(route) }, onAlbumClick = openAlbum)
@@ -874,7 +876,7 @@ fun EarLoftApp(
                     CompositionLocalProvider(
                         LocalSharedTransitionScope provides this,
                         LocalSnackbarHeight provides snackbarHeight,
-                        LocalAlbumCoverTaps provides coverTaps.takeUnless { twoPane },
+                        LocalCoverTaps provides coverTaps.takeUnless { twoPane },
                     ) {
                         NavDisplay(
                             entries = navigationState.toDecoratedEntries(entryProvider),
@@ -970,8 +972,8 @@ private fun predictiveBack() = ContentTransform(
 )
 
 /**
- * Back from an album page whose cover flies back into its tile ([AlbumCoverKey]): the page shrinks a little and fades out in
- * the first half, so in the second half only the cover is on its way.
+ * Back from a page whose cover flies back into its tile ([CoverKey]; album, book, episode, podcast): the page shrinks a little
+ * and fades out in the first half, so in the second half only the cover is on its way.
  */
 private fun coverFliesBack() = ContentTransform(
     targetContentEnter = fadeIn(tween(300)) + scaleIn(tween(300), initialScale = 0.95f),
@@ -979,9 +981,12 @@ private fun coverFliesBack() = ContentTransform(
     targetContentZIndex = -1f,
 )
 
-/** Back transitions of an album page opened from a tile, see [coverFliesBack]. */
-private fun coverFliesBackMetadata(): Map<String, Any> =
+/** Back transitions of a page opened from a tile ([cover] not `null`), see [coverFliesBack]; otherwise the usual ones. */
+private fun coverFliesBackMetadata(cover: CoverKey?): Map<String, Any> = if (cover == null) {
+    emptyMap()
+} else {
     NavDisplay.popTransitionSpec { coverFliesBack() } + NavDisplay.predictivePopTransitionSpec { coverFliesBack() }
+}
 
 /** Fade through (Material): the old screen briefly fades out, the new one fades in with a delay and scales slightly from 0.92 to 1. */
 private fun fadeThrough() = ContentTransform(

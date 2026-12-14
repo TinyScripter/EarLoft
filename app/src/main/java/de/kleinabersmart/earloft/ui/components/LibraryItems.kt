@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,7 +60,9 @@ import de.kleinabersmart.earloft.core.model.OfflineMark
 import de.kleinabersmart.earloft.core.model.Song
 import de.kleinabersmart.earloft.core.model.SongOfflineState
 import de.kleinabersmart.earloft.core.model.SongOfflineStatus
-import de.kleinabersmart.earloft.navigation.albumTileCover
+import de.kleinabersmart.earloft.navigation.CoverKind
+import de.kleinabersmart.earloft.navigation.LocalCoverOrigin
+import de.kleinabersmart.earloft.navigation.tileCover
 import de.kleinabersmart.earloft.ui.library.AlbumMenu
 import de.kleinabersmart.earloft.ui.library.ArtistMenu
 import de.kleinabersmart.earloft.ui.playlists.AddToPlaylistDialog
@@ -361,7 +364,7 @@ fun AlbumListItem(
     var menu by rememberSaveable { mutableStateOf(false) }
     val mark = LocalOfflineController.current?.albumMarkOf(album.id)
     val supporting = album.year?.takeIf { withYear }?.let { "${album.artist} · $it" } ?: album.artist
-    val cover = albumTileCover(album.id, onClick)
+    val cover = tileCover(CoverKind.ALBUM, album.id, onClick)
     Box(modifier) {
         ListItem(
             headlineContent = { Text(album.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -401,7 +404,7 @@ fun AlbumCard(
 ) {
     var menu by rememberSaveable { mutableStateOf(false) }
     val mark = LocalOfflineController.current?.albumMarkOf(album.id)
-    val cover = albumTileCover(album.id, onClick)
+    val cover = tileCover(CoverKind.ALBUM, album.id, onClick)
     Column(
         modifier = modifier
             .then(if (width != null) Modifier.width(width) else Modifier.fillMaxWidth())
@@ -494,7 +497,8 @@ private val ShelfShape = RoundedCornerShape(24.dp)
 
 /**
  * Section as a "shelf": raised surface with a header (optionally [action] to its right) and [content] below,
- * usually a horizontal row. With [onTitleClick] the header is tappable.
+ * usually a horizontal row. With [onTitleClick] the header is tappable. Its covers fly back into this shelf, even if the same
+ * album, book or podcast is in another one ([LocalCoverOrigin]).
  */
 @Composable
 fun Shelf(
@@ -525,7 +529,7 @@ fun Shelf(
             )
             if (action != null) Box(Modifier.padding(end = 4.dp)) { action() }
         }
-        content()
+        CompositionLocalProvider(LocalCoverOrigin provides title, content)
     }
 }
 

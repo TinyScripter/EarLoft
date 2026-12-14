@@ -35,6 +35,8 @@ import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import androidx.compose.ui.semantics.selected as selectedSemantics
+import de.kleinabersmart.earloft.navigation.CoverKind
+import de.kleinabersmart.earloft.navigation.tileCover
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 
 /**
@@ -67,6 +69,7 @@ internal fun EpisodeSummaryRow(
     var menu by remember { mutableStateOf(false) }
     val selecting = selection.active
     val selected = book.id in selection
+    val cover = tileCover(CoverKind.BOOK, book.id, onClick)
     val summary = remember(book.description, book.title) { descriptionSummary(book.description, book.title) }
     // Opaque, so the area behind doesn't show through while swiping (`surface` is its color on a group).
     EpisodeSwipeBox(item, enabled = swipe && !selecting) { Box {
@@ -75,7 +78,7 @@ internal fun EpisodeSummaryRow(
                 .fillMaxWidth()
                 .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface)
                 .combinedClickable(
-                    onClick = { if (selecting) selection.toggle(book.id) else onClick() },
+                    onClick = { if (selecting) selection.toggle(book.id) else cover.onClick() },
                     onLongClickLabel = stringResource(R.string.action_more),
                     onLongClick = { if (selecting) selection.toggle(book.id) else menu = true },
                 )
@@ -83,7 +86,7 @@ internal fun EpisodeSummaryRow(
                 .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SelectableArt(book.id, selected, Modifier.size(48.dp))
+                SelectableArt(book.id, selected, cover.modifier.size(48.dp))
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
                     Text(book.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Row(verticalAlignment = Alignment.CenterVertically) {

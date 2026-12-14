@@ -42,7 +42,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import de.kleinabersmart.earloft.navigation.LocalAlbumCoverOrigin
+import de.kleinabersmart.earloft.navigation.LocalCoverOrigin
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -609,7 +609,7 @@ fun LazyGridScope.albumTiles(
 ) {
     items(albums, key = { "$keyPrefix${it.id}" }) { album ->
         // The group also tells apart the covers that fly back from the album page.
-        CompositionLocalProvider(LocalAlbumCoverOrigin provides keyPrefix) {
+        CompositionLocalProvider(LocalCoverOrigin provides LocalCoverOrigin.current + keyPrefix) {
             AlbumCard(
                 album = album,
                 onClick = { onAlbumClick(album.id) },
