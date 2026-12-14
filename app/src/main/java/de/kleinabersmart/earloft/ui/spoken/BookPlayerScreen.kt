@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -50,6 +52,10 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import de.kleinabersmart.earloft.ui.components.Slider
@@ -656,6 +662,7 @@ private enum class SidePane { DESCRIPTION, CHAPTERS, BOOKMARKS, QUEUE }
 
 private const val NOTES_DESCRIPTION = 0
 private const val NOTES_TRANSCRIPT = 1
+private const val NOTES_TABS = 2
 
 /** Card over the cover of a finished book: next volume of the series with play. */
 @Composable
@@ -685,7 +692,8 @@ private fun NextVolumeCard(bookId: Long, title: String, volume: String?, onPlay:
 }
 
 /**
- * Description or show notes; if there is a transcript ([transcript]), as tabs "Description" and "Transcript" ([tab]).
+ * Description or show notes; if there is a transcript ([transcript]), as tabs "Description" and "Transcript" ([tab]), switched
+ * by tapping a tab or by swiping sideways anywhere in the text.
  */
 @Composable
 private fun NotesPane(
@@ -701,15 +709,30 @@ private fun NotesPane(
         DescriptionPane(description, modifier, durationMs, onTimestamp)
         return
     }
+    // The tab lives with the caller (narrow in the info sheet, wide in the right column); the pager follows it and reports swipes.
+    val pager = rememberPagerState(initialPage = tab) { NOTES_TABS }
+    val scope = rememberCoroutineScope()
+    val currentOnTab by rememberUpdatedState(onTab)
+    LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { currentOnTab(it) } }
     Column(modifier) {
-        PrimaryTabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
-            Tab(selected = tab == NOTES_DESCRIPTION, onClick = { onTab(NOTES_DESCRIPTION) }, text = { Text(stringResource(R.string.spoken_description)) })
-            Tab(selected = tab == NOTES_TRANSCRIPT, onClick = { onTab(NOTES_TRANSCRIPT) }, text = { Text(stringResource(R.string.spoken_transcript)) })
+        PrimaryTabRow(selectedTabIndex = pager.currentPage, containerColor = Color.Transparent) {
+            Tab(
+                selected = pager.currentPage == NOTES_DESCRIPTION,
+                onClick = { scope.launch { pager.animateScrollToPage(NOTES_DESCRIPTION) } },
+                text = { Text(stringResource(R.string.spoken_description)) },
+            )
+            Tab(
+                selected = pager.currentPage == NOTES_TRANSCRIPT,
+                onClick = { scope.launch { pager.animateScrollToPage(NOTES_TRANSCRIPT) } },
+                text = { Text(stringResource(R.string.spoken_transcript)) },
+            )
         }
-        if (tab == NOTES_TRANSCRIPT) {
-            transcript(Modifier.weight(1f).fillMaxWidth())
-        } else {
-            DescriptionPane(description, Modifier.weight(1f).fillMaxWidth(), durationMs, onTimestamp, title = false)
+        HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth(), key = { it }, verticalAlignment = Alignment.Top) { page ->
+            if (page == NOTES_TRANSCRIPT) {
+                transcript(Modifier.fillMaxSize())
+            } else {
+                DescriptionPane(description, Modifier.fillMaxSize(), durationMs, onTimestamp, title = false)
+            }
         }
     }
 }
