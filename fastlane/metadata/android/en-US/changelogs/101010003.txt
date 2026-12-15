@@ -1,0 +1,4 @@
+• New: the cover flies back into the tile you opened an album, podcast, episode or book from
+• Chromecast: books and episodes the speaker can't play are refused at once; long queues keep their waiting titles after the app restarts; shuffle started while casting comes back in list order
+• Fixes: links in show notes never crash the app; Plex sign-in is no longer sent to other servers behind the same address
+Please update the watch app too.

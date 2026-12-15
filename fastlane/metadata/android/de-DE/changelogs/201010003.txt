@@ -1,0 +1,2 @@
+• Ein Buch oder eine Folge, die sich nicht laden lässt, zeigt jetzt einen Fehler statt den Player zu öffnen
+Bitte auch die Handy-App aktualisieren.

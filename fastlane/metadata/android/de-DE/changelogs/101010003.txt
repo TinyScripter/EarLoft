@@ -1,0 +1,4 @@
+• Neu: Das Cover fliegt zurück in die Kachel, aus der du Album, Podcast, Folge oder Buch geöffnet hast
+• Chromecast: Nicht abspielbare Bücher und Folgen werden sofort abgelehnt; lange Warteschlangen behalten wartende Titel nach einem App-Neustart; Zufall vom Casten kommt in Listenreihenfolge zurück
+• Behoben: Links in Shownotes stürzen die App nicht mehr ab; Plex-Anmeldung geht nicht mehr an andere Server hinter derselben Adresse
+Bitte auch die Uhr-App aktualisieren.

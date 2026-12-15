@@ -1,0 +1,2 @@
+• A book or episode that can't be loaded now shows an error instead of opening the player
+Please update the phone app too.
