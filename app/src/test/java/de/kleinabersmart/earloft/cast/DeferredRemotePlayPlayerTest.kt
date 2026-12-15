@@ -243,6 +243,36 @@ class DeferredRemotePlayPlayerTest {
     }
 
     @Test
+    fun `a held seek counts as the last seek once it goes out`() {
+        val fake = PlaylistPlayer()
+        val player = DeferredRemotePlayPlayer(fake)
+        player.currentMediaItemIndex
+        player.holdSeeks()
+        player.seekTo(4, 0)
+        val heldAt = player.lastSeekAtMs
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
+        player.releaseSeeks()
+
+        assertEquals(heldAt + 3_000, player.lastSeekAtMs)
+    }
+
+    @Test
+    fun `releasing without held seeks leaves the last seek alone`() {
+        val fake = PlaylistPlayer()
+        val player = DeferredRemotePlayPlayer(fake)
+        player.currentMediaItemIndex
+        player.seekTo(4, 0)
+        val seekAt = player.lastSeekAtMs
+        player.holdSeeks()
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(3))
+        player.releaseSeeks()
+
+        assertEquals(seekAt, player.lastSeekAtMs)
+    }
+
+    @Test
     fun `removing everything before the current item while casting drops what lay before the window`() {
         val fake = PlaylistPlayer()
         var clearedBefore = 0

@@ -36,6 +36,45 @@ class QueueReserveTest {
     }
 
     @Test
+    fun `handedOver removes the peeked items once they arrived`() {
+        var changes = 0
+        val reserve = QueueReserve<Int>(onChanged = { changes++ }).apply { reset(after = listOf(1, 2, 3, 4)) }
+        val sent = reserve.peek(2)
+        changes = 0
+
+        reserve.handedOver(sent)
+
+        assertEquals(listOf(3, 4), reserve.peek(10))
+        assertEquals(1, changes)
+    }
+
+    @Test
+    fun `handedOver stops where the front no longer matches`() {
+        val reserve = QueueReserve<Int>().apply { reset(after = listOf(1, 2, 3, 4)) }
+        val sent = reserve.peek(3)
+        // Meanwhile 2 was dropped (a song that no longer exists).
+        reserve.removeIf(window = emptyList()) { it == 2 }
+
+        reserve.handedOver(sent)
+
+        assertEquals(listOf(3, 4), reserve.peek(10))
+    }
+
+    @Test
+    fun `handedOver leaves a reserve that was replaced meanwhile alone`() {
+        var changes = 0
+        val reserve = QueueReserve<Int>(onChanged = { changes++ }).apply { reset(after = listOf(1, 2)) }
+        val sent = reserve.peek(2)
+        reserve.reset(after = listOf(7, 8))
+        changes = 0
+
+        reserve.handedOver(sent)
+
+        assertEquals(listOf(7, 8), reserve.peek(10))
+        assertEquals(0, changes)
+    }
+
+    @Test
     fun `isEmpty also looks at what lay before the window`() {
         val reserve = QueueReserve<Int>().apply { reset(before = listOf(0)) }
 

@@ -32,7 +32,9 @@ import kotlin.math.abs
  * Seeks can be held back briefly ([holdSeeks]) while the factory removes played titles before the current one from the
  * receiver: `RemoteCastPlayer` works with a seek's index until it is confirmed, and if the receiver reports
  * the shorter queue during that time, Media3 (1.11.1) gets it wrong and the app crashes (seen on the device,
- * 2026-11-18). When the last seek happened is stored in [lastSeekAtMs].
+ * 2026-11-18). Likewise while it adds a chunk: a seek carries the queue's sequence number as last reported, and one sent before
+ * the receiver reported the chunk was rejected ("Invalid Request", seen on the device, 2026-12-15). When the last seek happened is
+ * stored in [lastSeekAtMs].
  */
 @OptIn(UnstableApi::class)
 internal class DeferredRemotePlayPlayer(
@@ -164,12 +166,17 @@ internal class DeferredRemotePlayPlayer(
         seeksHeld = true
     }
 
-    /** Main thread. Executes the collected seeks in order. */
+    /**
+     * Main thread. Executes the collected seeks in order. They go out only now, so they count as the last seek from now: a removal
+     * sent right after one of them (the factory trying again) was reported while the seek was unconfirmed, and Media3 crashed
+     * (seen on the device, 2026-12-15).
+     */
     fun releaseSeeks() {
         if (!seeksHeld) return
         seeksHeld = false
         val held = heldSeeks.toList()
         heldSeeks.clear()
+        if (held.isNotEmpty()) lastSeekAtMs = SystemClock.elapsedRealtime()
         held.forEach { it() }
     }
 

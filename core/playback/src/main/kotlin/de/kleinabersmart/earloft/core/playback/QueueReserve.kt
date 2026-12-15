@@ -197,6 +197,18 @@ class QueueReserve<T>(
         return taken
     }
 
+    /**
+     * [items], sent to the player from the front ([peek]), have arrived there: they leave the reserve. Only as far as the front still
+     * matches them (by [keyOf]); something removed in between (e.g. a song that no longer exists) ends the match.
+     */
+    fun handedOver(items: List<T>) {
+        var count = 0
+        while (count < items.size && count < after.size && keyOf(after[count]) == keyOf(items[count])) count++
+        if (count == 0) return
+        repeat(count) { after.removeFirst() }
+        onChanged()
+    }
+
     /** The complete list around [window] and the index of [windowIndex] in it. */
     fun complete(window: List<T>, windowIndex: Int): Pair<List<T>, Int> {
         val index = if (windowIndex < 0) windowIndex else windowIndex + before.size

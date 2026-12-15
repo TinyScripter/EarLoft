@@ -65,6 +65,12 @@ import javax.inject.Singleton
  * ([refillIfNeeded]); in exchange, the longest-played titles move from the receiver into the [reserve]
  * ([makeRoom]). When switching back to the phone, the whole queue is reassembled.
  *
+ * Every queue change carries the sequence number the receiver last reported, and the receiver rejects one that is out of date
+ * ("Invalid Request"). So there is only one change on its way at a time, seeks wait meanwhile, and a chunk or a removal counts only
+ * once the receiver has reported it ([confirmInsertion], [confirmRemoval]); an unreported one is tried again. Until 2026-12-15 a
+ * rejected chunk stopped the refills for good (the receiver ran out after its 50 titles), and a rejected removal put the same titles
+ * into the reserve twice.
+ *
  * If the receiver can't load the titles (for example because it can't reach the server or rejects its
  * certificate), its queue stays empty and the player shows nothing anymore ([RemoteQueueWatch], when
  * connecting as well as for every new queue during the session). If the songs also exist on another server,
@@ -114,11 +120,20 @@ internal class CastSessionPlayerFactory @Inject constructor(
      */
     private var awaitedQueue: Set<String>? = null
 
-    /** IDs (receiver item IDs) of the titles [makeRoom] is currently removing from the receiver, until it reports that. */
-    private var removing: List<Any>? = null
+    /**
+     * The titles [makeRoom] or [endRoundsIfNeeded] is currently removing from the receiver, until it reports that, and after
+     * [REMOVAL_TIMEOUT_MS] until the next removal replaces it. The receiver rejects a queue change whose sequence number is out of
+     * date ("Invalid Request": seen on the device, 2026-12-15, a skip sent while the refill's insert was unconfirmed), so a
+     * removal counts only once reported.
+     */
+    private var removing: Removal? = null
+
+    /** The chunk [refillIfNeeded] has sent to the receiver, until it reports it or [INSERTION_TIMEOUT_MS] passes. */
+    private var inserting: Insertion? = null
     private var sessionPlayer: DeferredRemotePlayPlayer? = null
     private var refillHandler: Handler? = null
-    private val removalTimeout = Runnable { finishRemoval() }
+    private val removalTimeout = Runnable { removalTimedOut() }
+    private val insertionTimeout = Runnable { insertionTimedOut() }
 
     /** `elapsedRealtime` of the last switch to a rejoined session ([justRejoined]); `null` if none since [create]. */
     @Volatile private var rejoinedAt: Long? = null
@@ -168,7 +183,10 @@ internal class CastSessionPlayerFactory @Inject constructor(
             player,
             onRemoteQueue = { state -> watchQueue(state) },
             onClearedToEnd = ::clearPending,
-            onClearedBefore = reserve::clearBefore,
+            onClearedBefore = {
+                dropTimedOutRemoval()
+                reserve.clearBefore()
+            },
         )
             .also { sessionPlayer = it }
     }
@@ -205,6 +223,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
         // The window before the removal: the rotation of the reserve counts the removed titles in it too.
         val window = castPlayer?.let { player -> List(player.mediaItemCount, player::getMediaItemAt) }.orEmpty()
         sessionPlayer?.withoutClearing(removeFromPlayer) ?: removeFromPlayer()
+        dropTimedOutRemoval()
         reserve.removeIf(window, isMissing)
         heldBackListener?.invoke()
     }
@@ -216,7 +235,8 @@ internal class CastSessionPlayerFactory @Inject constructor(
 
     override fun onQueueReplaced(before: List<MediaItem>, after: List<MediaItem>) {
         generation++
-        finishRemoval()
+        endRemoval()
+        endInsertion()
         reserve.reset(before, after)
     }
 
@@ -242,6 +262,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
         rejoinedAt = null
         awaitedQueue = null
         removing = null
+        inserting = null
         reserve.clear()
         // The session may go on without this player: what is stored stays for a rejoin.
         mainHandler.removeCallbacks(saveReserve)
@@ -350,6 +371,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
      */
     private fun clearPending() {
         generation++
+        endInsertion()
         reserve.clearAfter()
     }
 
@@ -369,15 +391,18 @@ internal class CastSessionPlayerFactory @Inject constructor(
             }
 
             override fun onTimelineChanged(timeline: Timeline, reason: Int) {
-                val removed = removing
-                if (removed != null && removed.all { timeline.getIndexOfPeriod(it) == C.INDEX_UNSET }) finishRemoval()
+                confirmRemoval(timeline)
+                confirmInsertion(timeline)
                 restoreRejoinedReserve(player)
                 endRoundsIfNeeded(player)
                 refillIfNeeded(player)
             }
 
             override fun onDeviceInfoChanged(deviceInfo: DeviceInfo) {
-                finishRemoval()
+                // Unreported changes count as not done: an unreported chunk is still in the reserve, unreported removed titles
+                // in the receiver's last state.
+                endRemoval()
+                endInsertion()
                 restoreRejoinedReserve(player)
                 endRoundsIfNeeded(player)
                 refillIfNeeded(player)
@@ -385,11 +410,82 @@ internal class CastSessionPlayerFactory @Inject constructor(
         })
     }
 
-    /** Main thread. The removal by [makeRoom] has been reported (or superseded): held-back seeks run now. */
-    private fun finishRemoval() {
-        if (removing == null) return
+    /** Main thread. Whether a removal or a chunk is on its way to the receiver; then no other queue change may follow yet. */
+    private fun changePending(): Boolean = removing?.timedOut == false || inserting != null
+
+    /**
+     * Main thread. Once the receiver reports the titles of [removing] gone, the played ones belong before the window in the reserve;
+     * held-back seeks run now. Also late, after [removalTimedOut], until the next removal replaces it.
+     */
+    private fun confirmRemoval(timeline: Timeline) {
+        val removal = removing ?: return
+        if (removal.uids.any { timeline.getIndexOfPeriod(it) != C.INDEX_UNSET }) return
+        reserve.keepBefore(removal.played)
+        endRemoval()
+    }
+
+    /**
+     * Main thread. The receiver hasn't reported the removal: it rejected it (sequence number out of date), or it is busy. Held-back
+     * seeks run and the next refill tries again ([makeRoom] waits for those seeks); until then a late report still counts.
+     */
+    private fun removalTimedOut() {
+        val removal = removing ?: return
+        Log.w(TAG, "Receiver didn't report the removal of ${removal.uids.size} titles, trying again")
+        removal.timedOut = true
+        sessionPlayer?.releaseSeeks()
+        castPlayer?.let(::refillIfNeeded)
+    }
+
+    /** Main thread. [removing] is over (reported, or superseded by a new queue, a device change or the user's own removal). */
+    private fun endRemoval() {
+        val removal = removing ?: return
         removing = null
         refillHandler?.removeCallbacks(removalTimeout)
+        if (!removal.timedOut) sessionPlayer?.releaseSeeks()
+    }
+
+    /**
+     * Main thread. Titles before the current one left the receiver otherwise ("clear queue", missing songs): a removal that timed out
+     * no longer waits for them, or it would put them before the window again.
+     */
+    private fun dropTimedOutRemoval() {
+        if (removing?.timedOut == true) endRemoval()
+    }
+
+    /**
+     * Main thread. Once the receiver reports the chunk of [inserting] (one of its titles under an item ID it didn't hold before), it
+     * leaves the reserve; held-back seeks run now.
+     */
+    private fun confirmInsertion(timeline: Timeline) {
+        val insertion = inserting ?: return
+        val mediaIds = insertion.items.mapTo(HashSet()) { it.mediaId }
+        val window = Timeline.Window()
+        val arrived = (0 until timeline.windowCount).any { index ->
+            timeline.getWindow(index, window)
+            window.uid !in insertion.known && window.mediaItem.mediaId in mediaIds
+        }
+        if (!arrived) return
+        reserve.handedOver(insertion.items)
+        heldBackListener?.invoke()
+        endInsertion()
+    }
+
+    /**
+     * Main thread. The receiver hasn't reported the chunk: it may have rejected it (sequence number out of date). It is still in the
+     * reserve; held-back seeks run and the refill tries again.
+     */
+    private fun insertionTimedOut() {
+        val insertion = inserting ?: return
+        Log.w(TAG, "Receiver didn't report ${insertion.items.size} added titles, sending them again")
+        endInsertion()
+        castPlayer?.let(::refillIfNeeded)
+    }
+
+    /** Main thread. [inserting] is over (reported, timed out, or superseded by a new queue, a mix or a device change). */
+    private fun endInsertion() {
+        if (inserting == null) return
+        inserting = null
+        refillHandler?.removeCallbacks(insertionTimeout)
         sessionPlayer?.releaseSeeks()
     }
 
@@ -441,7 +537,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
      * the next round follows the last title ([QueueReserve.nextRound]); otherwise the receiver would repeat only what it still holds.
      */
     private fun refillIfNeeded(player: Player) {
-        if (refilling || player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE) return
+        if (refilling || changePending() || player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE) return
         val repeatAll = player.repeatMode == Player.REPEAT_MODE_ALL
         if (reserve.remaining == 0 && !(repeatAll && reserve.hasBefore)) return
         if (!hasReportedQueue(player) || itemsAhead(player) >= REFILL_BELOW) return
@@ -456,15 +552,20 @@ internal class CastSessionPlayerFactory @Inject constructor(
                 withContext(Dispatchers.Main) {
                     refilling = false
                     val stillValid = expected == generation && player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE
-                    if (!stillValid || !hasReportedQueue(player)) return@withContext
+                    if (!stillValid || changePending() || !hasReportedQueue(player)) return@withContext
                     // Only once the receiver has reported the removal is there room; then it continues via [onTimelineChanged].
                     if (!makeRoom(player)) return@withContext
                     val room = MAX_REMOTE_QUEUE - player.mediaItemCount
-                    val next = reserve.take(minOf(REFILL_CHUNK, room))
+                    val next = reserve.peek(minOf(REFILL_CHUNK, room))
                     if (next.isEmpty()) return@withContext
+                    // The chunk stays in the reserve until the receiver reports it ([confirmInsertion]); until then [itemsAhead]
+                    // doesn't count it, and seeks wait: one sent meanwhile carried an outdated sequence number and was rejected.
+                    val timeline = player.currentTimeline
+                    val window = Timeline.Window()
+                    inserting = Insertion(next, (0 until timeline.windowCount).mapTo(HashSet()) { timeline.getWindow(it, window).uid })
+                    sessionPlayer?.holdSeeks()
+                    refillHandler?.postDelayed(insertionTimeout, INSERTION_TIMEOUT_MS)
                     player.addMediaItems(next)
-                    // Only refill further once the receiver has reported the chunk; until then [itemsAhead] doesn't count it.
-                    awaitQueue(next)
                 }
             } finally {
                 // Also after a failure: otherwise no cast session of this process would refill again (review2 J77).
@@ -477,10 +578,12 @@ internal class CastSessionPlayerFactory @Inject constructor(
      * Main thread. The receiver includes all titles of its queue in every status (about 820 bytes per title, measured
      * 2026-11-18); beyond roughly 75 titles the status no longer fits in one message and the app hears nothing from the receiver anymore.
      * That's why the queue there stays at most [MAX_REMOTE_QUEUE]: to make room for a chunk ([REFILL_CHUNK]), the
-     * longest-played titles move from the receiver into the [reserve] (before the window) and come back when switching to the phone.
+     * longest-played titles move from the receiver into the [reserve] (before the window) and come back when switching to the phone,
+     * once the receiver has reported them gone ([confirmRemoval]). One contiguous run per message and round: a second message before
+     * the first is reported carried an outdated sequence number.
      */
     private fun makeRoom(player: Player): Boolean {
-        if (removing != null) return false
+        if (changePending()) return false
         val excess = player.mediaItemCount + REFILL_CHUNK - MAX_REMOTE_QUEUE
         if (excess <= 0) return true
         val timeline = player.currentTimeline
@@ -495,14 +598,20 @@ internal class CastSessionPlayerFactory @Inject constructor(
             refillHandler?.postDelayed({ refillIfNeeded(player) }, SEEK_SETTLE_MS - sinceSeek)
             return false
         }
+        // The oldest run first, so the reserve keeps them in playing order; the next round removes what is still in excess.
+        val run = drop.ranges().first()
         val window = Timeline.Window()
-        removing = drop.map { timeline.getWindow(it, window).uid }
+        startRemoval(Removal(run.map { timeline.getWindow(it, window).uid }, run.map(player::getMediaItemAt)))
+        player.removeMediaItems(run.first, run.last + 1)
+        return false
+    }
+
+    /** Main thread. [removal] is about to go to the receiver; it replaces one that timed out. */
+    private fun startRemoval(removal: Removal) {
+        refillHandler?.removeCallbacks(removalTimeout)
+        removing = removal
         sessionPlayer?.holdSeeks()
         refillHandler?.postDelayed(removalTimeout, REMOVAL_TIMEOUT_MS)
-        reserve.keepBefore(drop.map(player::getMediaItemAt))
-        // From the back so the indices before stay correct; contiguous chunks in one message.
-        drop.ranges().asReversed().forEach { range -> player.removeMediaItems(range.first, range.last + 1) }
-        return false
     }
 
     /**
@@ -514,7 +623,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
     private fun endRoundsIfNeeded(player: Player) {
         if (player.repeatMode == Player.REPEAT_MODE_ALL || !reserve.isRotated) return
         if (player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE) return
-        if (removing != null || refilling || !hasReportedQueue(player)) return
+        if (changePending() || refilling || !hasReportedQueue(player)) return
         val sinceSeek = SystemClock.elapsedRealtime() - (sessionPlayer?.lastSeekAtMs ?: 0L)
         if (sinceSeek < SEEK_SETTLE_MS) {
             refillHandler?.postDelayed({ endRoundsIfNeeded(player) }, SEEK_SETTLE_MS - sinceSeek)
@@ -526,9 +635,8 @@ internal class CastSessionPlayerFactory @Inject constructor(
         heldBackListener?.invoke()
         if (leaving.isEmpty()) return
         val window = Timeline.Window()
-        removing = leaving.map { timeline.getWindow(it, window).uid }
-        sessionPlayer?.holdSeeks()
-        refillHandler?.postDelayed(removalTimeout, REMOVAL_TIMEOUT_MS)
+        // The reserve has already been arranged without them.
+        startRemoval(Removal(leaving.map { timeline.getWindow(it, window).uid }, played = emptyList()))
         player.removeMediaItems(leaving.first, leaving.last + 1)
     }
 
@@ -760,6 +868,9 @@ internal class CastSessionPlayerFactory @Inject constructor(
 
         /** At the latest then, held-back seeks run, even without a report from the receiver. */
         private const val REMOVAL_TIMEOUT_MS = 3_000L
+
+        /** Without a report of a chunk by then, it goes again (the receiver reports one within half a second, measured 2026-12-15). */
+        private const val INSERTION_TIMEOUT_MS = 5_000L
         private const val SNAPSHOT_MS = 5_000L
         private const val TAG = "CastSession"
     }
@@ -878,6 +989,17 @@ private class HandOver {
 private class RejoinedReserve(val saved: SavedReserve) {
     var items: Map<String, MediaItem>? = null
 }
+
+/**
+ * Titles leaving the receiver: [uids] are their receiver item IDs, [played] what goes before the window once they are reported gone.
+ * [timedOut]: unreported for too long; seeks run again and the next removal replaces it.
+ */
+private class Removal(val uids: List<Any>, val played: List<MediaItem>) {
+    var timedOut = false
+}
+
+/** A chunk sent to the receiver while it held the item IDs [known]; reported once one of [items] shows up under a new one. */
+private class Insertion(val items: List<MediaItem>, val known: Set<Any>)
 
 /**
  * What goes back from the receiver to the phone: [rebuild] rebuilds entries without an address on the phone (books and episodes after
