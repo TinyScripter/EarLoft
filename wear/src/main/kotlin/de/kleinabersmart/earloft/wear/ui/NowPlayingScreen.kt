@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -54,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.layout.ContentScale
@@ -463,7 +465,17 @@ private fun NowPlayingContent(
                         state.outputSuppressed || notice != null -> listOf(2, 1, 0)
                         else -> listOf(1, 0, 2)
                     },
-                    modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = TEXT_PADDING),
+                    // Without output the whole text area opens the Bluetooth settings, not just the one-line hint: the hint alone was
+                    // only 14 to 18 dp high, the area is at least 50 dp even on a 192 dp watch (WO-V2: 48 dp touch targets).
+                    modifier = Modifier.weight(1f).fillMaxWidth()
+                        .then(
+                            if (state.outputSuppressed && notice == null) {
+                                Modifier.clickable(onClickLabel = stringResource(R.string.player_output), onClick = onOutput)
+                            } else {
+                                Modifier
+                            },
+                        )
+                        .padding(horizontal = TEXT_PADDING),
                 ) {
                     if (chapterLine != null) {
                         Text(
@@ -487,11 +499,6 @@ private fun NowPlayingContent(
                             notice != null -> stringResource(notice)
                             state.outputSuppressed -> stringResource(R.string.player_no_output)
                             else -> current?.artist ?: spoken?.author.orEmpty()
-                        },
-                        modifier = if (state.outputSuppressed && notice == null) {
-                            Modifier.clickable(onClickLabel = stringResource(R.string.player_output), onClick = onOutput)
-                        } else {
-                            Modifier
                         },
                         textAlign = TextAlign.Center,
                         maxLines = 1,
@@ -903,13 +910,20 @@ private fun PositionIndicator(positionMs: () -> Long, durationMs: Long, modifier
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(horizontal = 20.dp, vertical = 12.dp),
     ) {
-        Text(
+        val style = MaterialTheme.typography.titleMedium
+        // One line: "10:23:45 / 17:45:12" with large font wrapped on a 192 dp watch; it shrinks down to 12 sp instead (WO-V14).
+        // With autoSize the text would take the full width; IntrinsicSize.Max keeps the box as wide as the text.
+        BasicText(
             "\u200E${formatPosition(positionMs())} / \u200E${formatPosition(durationMs)}",
-            style = MaterialTheme.typography.titleMedium,
+            style = style.copy(color = style.color.takeOrElse { LocalContentColor.current }),
+            modifier = Modifier.width(IntrinsicSize.Max),
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = POSITION_MIN_FONT, maxFontSize = style.fontSize),
         )
     }
 }
 
+private val POSITION_MIN_FONT = 12.sp
 private val VOLUME_BAR_WIDTH = 110.dp
 private val VOLUME_BAR_HEIGHT = 8.dp
 
