@@ -227,6 +227,41 @@ class QueueReserveTest {
     }
 
     @Test
+    fun `a restored snapshot goes on as the reserve it was taken from`() {
+        // Rejoining a cast session after a restart: list 1..8 with "repeat all", next round begun (as in rotatedAfterHandingOver).
+        val original = rotatedAfterHandingOver(take = 2)
+        val restored = QueueReserve<Int>().apply { restore(original.snapshot()) }
+
+        assertEquals(original.complete(listOf(6, 7, 8, 1, 2), windowIndex = 1), restored.complete(listOf(6, 7, 8, 1, 2), windowIndex = 1))
+        assertTrue(restored.isRotated)
+        assertEquals(listOf(3, 4, 5), restored.take(10))
+    }
+
+    @Test
+    fun `every change is reported`() {
+        var changes = 0
+        val reserve = QueueReserve<Int>(onChanged = { changes++ })
+
+        reserve.reset(before = listOf(1), after = listOf(5, 6, 7))
+        reserve.keepBefore(listOf(2))
+        reserve.take(1)
+        reserve.take(0)
+        reserve.append(listOf(8))
+        reserve.restore(reserve.snapshot())
+
+        assertEquals(5, changes)
+    }
+
+    @Test
+    fun `a snapshot maps its titles and leaves out the missing ones`() {
+        val snapshot = QueueReserve.Snapshot(before = listOf(1, 2), after = listOf(3, 4), listStart = 1, rotated = true, rotatedBy = 2)
+
+        val mapped = snapshot.mapNotNull { if (it == 3) null else "s$it" }
+
+        assertEquals(QueueReserve.Snapshot(listOf("s1", "s2"), listOf("s4"), listStart = 1, rotated = true, rotatedBy = 2), mapped)
+    }
+
+    @Test
     fun `reset replaces everything`() {
         val reserve = QueueReserve<Int>().apply { reset(before = listOf(0), after = listOf(9)) }
 

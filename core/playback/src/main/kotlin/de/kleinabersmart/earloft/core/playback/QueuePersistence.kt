@@ -281,6 +281,21 @@ class QueuePersistence internal constructor(
         }
     }
 
+    /**
+     * Queue items for the songs among [mediaIds] (e.g. titles held back from the cast receiver, saved for rejoining after a restart),
+     * each with its own media ID, by media ID; songs no longer there and anything else are missing.
+     */
+    suspend fun songItems(mediaIds: Collection<String>): Map<String, MediaItem> {
+        val songIds = mediaIds.associateWith { MediaIds.songId(it) }
+        val songs = libraryRepository.songs(songIds.values.filterNotNull().distinct()).associateBy { it.id }
+        return buildMap {
+            for ((mediaId, songId) in songIds) {
+                val item = songs[songId ?: continue]?.toMediaItem() ?: continue
+                put(mediaId, if (item.mediaId == mediaId) item else item.buildUpon().setMediaId(mediaId).build())
+            }
+        }
+    }
+
     /** The music's saved shuffle (e.g. after reattaching to a cast session, when the player doesn't know it). */
     suspend fun savedShuffle(): Boolean = dataStore.data.first()[KEY_SHUFFLE] ?: false
 

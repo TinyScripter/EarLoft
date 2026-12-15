@@ -11,6 +11,7 @@ import com.google.android.gms.cast.CastDevice
 import com.google.android.gms.cast.framework.CastContext
 import com.google.android.gms.cast.framework.CastSession
 import dagger.hilt.android.qualifiers.ApplicationContext
+import de.kleinabersmart.earloft.core.playback.QueueReserve
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -27,6 +28,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -42,6 +46,9 @@ import javax.inject.Singleton
  * another one that may be running there by now; detaching afterwards would end the receiver too. [CastSessionPlayerFactory] still
  * checks with [isOurs] after connecting whether it is the remembered session, and detaches otherwise (one it started itself
  * is ended in the process).
+ *
+ * The receiver only holds a window of a long queue; [keepReserve] stores the titles held back from it, so a rejoined session gets
+ * them back ([takeReserve]) instead of ending after the window (2026-12-15).
  */
 @Singleton
 internal class CastRejoin @Inject constructor(@param:ApplicationContext private val context: Context) {
@@ -53,6 +60,12 @@ internal class CastRejoin @Inject constructor(@param:ApplicationContext private 
     /** The session open when the process last ended, while [select] is looking for it or the app is rejoining. */
     var pending: Saved? = null
         private set
+
+    /** What [Saved.reserve] held once [isOurs] confirmed the rejoined session, until [takeReserve]. */
+    private var rejoinedReserve: SavedReserve? = null
+
+    /** Read before anything of this process can write it ([keepReserve]): a new queue on the phone would clear it. */
+    private val reserveAtStart: String? = prefs.getString(KEY_RESERVE, null)
 
     fun remember(session: CastSession, sessionId: String) {
         val deviceId = session.castDevice?.deviceId ?: return
@@ -75,12 +88,27 @@ internal class CastRejoin @Inject constructor(@param:ApplicationContext private 
 
     fun forget() = prefs.edit { clear() }
 
+    /**
+     * Main thread. The titles held back from the receiver right now (`null`: none). Written right away (the process may end any time);
+     * [forget] clears them with the session.
+     */
+    fun keepReserve(reserve: SavedReserve?) {
+        prefs.edit {
+            if (reserve == null) remove(KEY_RESERVE) else putString(KEY_RESERVE, reserve.encode())
+        }
+    }
+
     /** Main thread. Whether [sessionId] is the remembered session; ends the attempt. */
     fun isOurs(sessionId: String): Boolean {
         val saved = pending ?: return false
         pending = null
-        return saved.sessionId == sessionId
+        val ours = saved.sessionId == sessionId
+        rejoinedReserve = saved.reserve.takeIf { ours }
+        return ours
     }
+
+    /** Main thread. The titles held back from the receiver when the process ended, once the session is confirmed ([isOurs]); once. */
+    fun takeReserve(): SavedReserve? = rejoinedReserve.also { rejoinedReserve = null }
 
     /**
      * Main thread. Whether the [session] currently starting is the rejoin (between [select] and the result). If someone
@@ -102,6 +130,7 @@ internal class CastRejoin @Inject constructor(@param:ApplicationContext private 
         attempted = true
         val deviceId = prefs.getString(KEY_DEVICE, null) ?: return
         val sessionId = prefs.getString(KEY_SESSION, null) ?: return
+        val reserve = reserveAtStart?.let(SavedReserve::decode)
         if (System.currentTimeMillis() > prefs.getLong(KEY_UNTIL, 0)) {
             Log.i(TAG, "Last session is probably over, not rejoining")
             forget()
@@ -154,7 +183,7 @@ internal class CastRejoin @Inject constructor(@param:ApplicationContext private 
         }
         if (busy()) return
         Log.i(TAG, "Rejoining ${route.name}")
-        val selected = Saved(deviceId, sessionId)
+        val selected = Saved(deviceId, sessionId, reserve)
         pending = selected
         router.selectRoute(route)
         // If selecting doesn't result in a session (route rejected without feedback), the attempt ends here;
@@ -197,13 +226,15 @@ internal class CastRejoin @Inject constructor(@param:ApplicationContext private 
         return null
     }
 
-    data class Saved(val deviceId: String, val sessionId: String)
+    /** [reserve]: the titles held back from the receiver ([keepReserve]). */
+    data class Saved(val deviceId: String, val sessionId: String, val reserve: SavedReserve? = null)
 
     private companion object {
         const val PREFS = "cast_rejoin"
         const val KEY_DEVICE = "device"
         const val KEY_SESSION = "session"
         const val KEY_UNTIL = "until"
+        const val KEY_RESERVE = "reserve"
         const val DISCOVERY_MS = 15_000L
         const val JOIN_MS = 30_000L
 
@@ -274,4 +305,50 @@ internal suspend fun <T : Any> findNowOrInForeground(
     if (startedInForeground) return null
     awaitForeground()
     return find()
+}
+
+/**
+ * The titles held back from the cast receiver ([QueueReserve]) by media ID, and with shuffle the queue's list order ([listOrder]):
+ * the receiver got it shuffled, and the phone gets the list order back (`restoreOrder`).
+ */
+internal data class SavedReserve(val reserve: QueueReserve.Snapshot<String>, val listOrder: List<String>? = null) {
+
+    fun encode(): String = JSONObject().apply {
+        put(BEFORE, JSONArray(reserve.before))
+        put(AFTER, JSONArray(reserve.after))
+        if (reserve.rotated) {
+            put(LIST_START, reserve.listStart as? String ?: JSONObject.NULL)
+            put(ROTATED_BY, reserve.rotatedBy)
+        }
+        listOrder?.let { put(LIST_ORDER, JSONArray(it)) }
+    }.toString()
+
+    companion object {
+        private const val BEFORE = "before"
+        private const val AFTER = "after"
+        private const val LIST_START = "listStart"
+        private const val ROTATED_BY = "rotatedBy"
+        private const val LIST_ORDER = "listOrder"
+
+        /** `null` if [text] isn't one ([encode]). */
+        fun decode(text: String): SavedReserve? = try {
+            val json = JSONObject(text)
+            val rotated = json.has(ROTATED_BY)
+            SavedReserve(
+                QueueReserve.Snapshot(
+                    before = json.getJSONArray(BEFORE).strings(),
+                    after = json.getJSONArray(AFTER).strings(),
+                    listStart = if (rotated && !json.isNull(LIST_START)) json.getString(LIST_START) else null,
+                    rotated = rotated,
+                    rotatedBy = if (rotated) json.getInt(ROTATED_BY) else 0,
+                ),
+                listOrder = json.optJSONArray(LIST_ORDER)?.strings(),
+            )
+        } catch (e: JSONException) {
+            Log.w("CastRejoin", "Saved reserve unreadable", e)
+            null
+        }
+
+        private fun JSONArray.strings(): List<String> = List(length(), ::getString)
+    }
 }

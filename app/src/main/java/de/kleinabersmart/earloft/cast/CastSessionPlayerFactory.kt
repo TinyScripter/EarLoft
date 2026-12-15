@@ -3,6 +3,7 @@ package de.kleinabersmart.earloft.cast
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
@@ -72,7 +73,9 @@ import javax.inject.Singleton
  * ("Invalid Request"), and a book started afterwards would go nowhere.
  *
  * If a session was running when the process last ended, the player rejoins it on start ([CastRejoin]) and takes over
- * the receiver's state. Whatever was only in the [reserve] is lost then.
+ * the receiver's state. The [reserve] is stored with every change ([CastRejoin.keepReserve]) and comes back once the rejoined
+ * receiver has reported its window ([restoreRejoinedReserve]); until 2026-12-15 it was lost, and a queue of 450 titles ended
+ * after the receiver's 50.
  */
 @OptIn(UnstableApi::class)
 @Singleton
@@ -90,7 +93,14 @@ internal class CastSessionPlayerFactory @Inject constructor(
     private var sessionListener: SessionManagerListener<CastSession>? = null
     private var castPlayer: Player? = null
     private val handOver = HandOver()
-    private val reserve = QueueReserve<MediaItem> { it.mediaId }
+    private val reserve = QueueReserve<MediaItem>(keyOf = { it.mediaId }, onChanged = { scheduleReserveSave() })
+
+    /** Saves the [reserve] for a rejoin after a restart ([CastRejoin.keepReserve]); posted, so one burst of changes writes once. */
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val saveReserve = Runnable { rejoin.keepReserve(savedReserve()) }
+
+    /** The reserve from before the restart, until the rejoined receiver has reported its window ([restoreRejoinedReserve]). */
+    private var rejoinedReserve: RejoinedReserve? = null
 
     /** Counts every new queue; a refill that stems from an older one is discarded. */
     private var generation = 0
@@ -233,10 +243,75 @@ internal class CastSessionPlayerFactory @Inject constructor(
         awaitedQueue = null
         removing = null
         reserve.clear()
+        // The session may go on without this player: what is stored stays for a rejoin.
+        mainHandler.removeCallbacks(saveReserve)
+        rejoinedReserve = null
         handOver.state = null
         handOver.rescue = null
         handOver.lastRemote = null
         handOver.phoneShuffle = null
+        handOver.restoredOrder = null
+    }
+
+    /** Main thread. */
+    private fun scheduleReserveSave() {
+        mainHandler.removeCallbacks(saveReserve)
+        mainHandler.post(saveReserve)
+    }
+
+    /**
+     * Main thread. What [CastRejoin.keepReserve] stores: the [reserve] and with shuffle the list order, by media ID; `null` if there is
+     * nothing or it isn't music (a book's files come back from the book itself).
+     */
+    private fun savedReserve(): SavedReserve? {
+        val snapshot = reserve.snapshot()
+        val listOrder = handOver.listOrder().takeIf { handOver.phoneShuffle == true }
+        if (snapshot.before.isEmpty() && snapshot.after.isEmpty() && listOrder == null) return null
+        if (snapshot.before.any { it.songId == null } || snapshot.after.any { it.songId == null }) return null
+        return SavedReserve(
+            snapshot.mapNotNull { it.mediaId },
+            listOrder?.takeIf { items -> items.all { it.songId != null } }?.map { it.mediaId },
+        )
+    }
+
+    /** Main thread. The session is the one from before the restart ([CastRejoin.isOurs]); [saved] was held back then. */
+    private fun awaitRejoinedReserve(saved: SavedReserve) {
+        val pending = RejoinedReserve(saved)
+        rejoinedReserve = pending
+        scope.launch {
+            val items = queuePersistence.songItems((saved.reserve.before + saved.reserve.after).toSet())
+            withContext(Dispatchers.Main) {
+                pending.items = items
+                castPlayer?.let(::restoreRejoinedReserve)
+            }
+        }
+        mainHandler.postDelayed({
+            if (rejoinedReserve !== pending) return@postDelayed
+            Log.i(TAG, "Rejoined receiver didn't report its queue, dropping the held-back titles")
+            rejoinedReserve = null
+        }, REJOINED_RESERVE_MS)
+    }
+
+    /**
+     * Main thread. Once the rejoined receiver has reported its window and the held-back titles are loaded, they are the [reserve] again:
+     * the receiver gets them in chunks as before ([refillIfNeeded]), and the whole queue is saved again (held-back listener). Only for
+     * music: if the receiver plays something else by now, they are dropped.
+     */
+    private fun restoreRejoinedReserve(player: Player) {
+        val pending = rejoinedReserve ?: return
+        val items = pending.items ?: return
+        if (player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE || !hasReportedQueue(player)) return
+        rejoinedReserve = null
+        if ((0 until player.mediaItemCount).any { player.getMediaItemAt(it).songId == null }) {
+            Log.i(TAG, "Rejoined receiver plays no music queue, dropping the held-back titles")
+            return
+        }
+        val restored = pending.saved.reserve.mapNotNull(items::get)
+        reserve.restore(restored)
+        handOver.restoredOrder = pending.saved.listOrder?.map { MediaItem.Builder().setMediaId(it).build() }
+        Log.i(TAG, "Rejoined with ${restored.before.size} titles before and ${restored.after.size} after the receiver's window")
+        heldBackListener?.invoke()
+        refillIfNeeded(player)
     }
 
     override fun hasPendingItems(): Boolean = reserve.remaining > 0
@@ -251,8 +326,10 @@ internal class CastSessionPlayerFactory @Inject constructor(
     override fun remoteQueue(): Pair<List<MediaItem>, Int>? {
         val player = castPlayer ?: return null
         if (player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE || player.mediaItemCount == 0) return null
+        // Until the reserve is back, the receiver's window alone would replace the whole queue saved before the restart.
+        if (rejoinedReserve != null) return null
         val window = List(player.mediaItemCount, player::getMediaItemAt)
-        val shuffledFrom = handOver.state?.takeIf { handOver.phoneShuffle == true }?.mediaItems
+        val shuffledFrom = handOver.listOrder().takeIf { handOver.phoneShuffle == true }
         return queueAsOnPhone(window, player.currentMediaItemIndex, reserve, shuffledFrom) { it.mediaId }
     }
 
@@ -294,12 +371,14 @@ internal class CastSessionPlayerFactory @Inject constructor(
             override fun onTimelineChanged(timeline: Timeline, reason: Int) {
                 val removed = removing
                 if (removed != null && removed.all { timeline.getIndexOfPeriod(it) == C.INDEX_UNSET }) finishRemoval()
+                restoreRejoinedReserve(player)
                 endRoundsIfNeeded(player)
                 refillIfNeeded(player)
             }
 
             override fun onDeviceInfoChanged(deviceInfo: DeviceInfo) {
                 finishRemoval()
+                restoreRejoinedReserve(player)
                 endRoundsIfNeeded(player)
                 refillIfNeeded(player)
             }
@@ -507,6 +586,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
                     return
                 }
                 rejoin.remember(session, sessionId)
+                if (checkRejoin) rejoin.takeReserve()?.let(::awaitRejoinedReserve)
             }
 
             override fun onSessionStartFailed(session: CastSession, error: Int) {
@@ -624,6 +704,9 @@ internal class CastSessionPlayerFactory @Inject constructor(
                 val (all, index) = reserve.complete(state.mediaItems, state.currentMediaItemIndex)
                 state.buildUpon().setMediaItems(all).setCurrentMediaItemIndex(index).build()
             }
+            handOver.restoredOrder = null
+            // The list order for the rejoin is the new queue's now.
+            scheduleReserveSave()
             handOver.state?.let { watch(it) }
         }
         player.addListener(object : Player.Listener {
@@ -668,6 +751,9 @@ internal class CastSessionPlayerFactory @Inject constructor(
 
         /** For this long after switching to a rejoined session its receiver may still have to report its titles. */
         private const val REJOINED_QUEUE_MS = 10_000L
+
+        /** For this long after a rejoin the held-back titles wait for the receiver to report its window. */
+        private const val REJOINED_RESERVE_MS = 30_000L
 
         /** For this long after a seek it may still be unconfirmed by the receiver. */
         private const val SEEK_SETTLE_MS = 2_000L
@@ -730,8 +816,8 @@ private fun castableState(
 
 /** This state's queue in the list order of [original] ([restoreOrder]). */
 @OptIn(UnstableApi::class)
-private fun PlayerTransferState.inOrderOf(original: PlayerTransferState): PlayerTransferState {
-    val (items, index) = restoreOrder(mediaItems, currentMediaItemIndex, original.mediaItems) { it.mediaId }
+private fun PlayerTransferState.inOrderOf(original: List<MediaItem>): PlayerTransferState {
+    val (items, index) = restoreOrder(mediaItems, currentMediaItemIndex, original) { it.mediaId }
     return buildUpon().setMediaItems(items).setCurrentMediaItemIndex(index).build()
 }
 
@@ -770,7 +856,8 @@ private fun playingUntil(player: Player): Long? {
  * restart ([CastRejoin]) – the receiver then keeps its state. [checkRejoin]: when the session starts, check
  * whether it's the previous one; unlike [resuming] this doesn't reset `transferState`. [rejected]: that turned out to be a
  * different session; the phone keeps its state. [phoneShuffle]: shuffle on the phone at handover; the cast player
- * has none and returns "off", so this value applies again when switching back.
+ * has none and returns "off", so this value applies again when switching back. [restoredOrder]: after a rejoin the queue's list
+ * order from before the restart (only media IDs, see [SavedReserve]), as long as no new queue sets [state].
  */
 @OptIn(UnstableApi::class)
 private class HandOver {
@@ -781,6 +868,15 @@ private class HandOver {
     @Volatile var state: PlayerTransferState? = null
     @Volatile var rescue: PlayerTransferState? = null
     @Volatile var lastRemote: PlayerTransferState? = null
+    @Volatile var restoredOrder: List<MediaItem>? = null
+
+    /** The queue's list order: the one handed over, or after a rejoin the one from before the restart. */
+    fun listOrder(): List<MediaItem>? = state?.mediaItems ?: restoredOrder
+}
+
+/** [saved]: held back from the receiver before the restart; [items]: their queue items, once loaded. */
+private class RejoinedReserve(val saved: SavedReserve) {
+    var items: Map<String, MediaItem>? = null
 }
 
 /**
@@ -832,10 +928,11 @@ private class CastTransferCallback(
         if (targetPlayer !is RemoteCastPlayer) {
             val rescue = handOver.rescue
             val lastRemote = handOver.lastRemote
-            val handedOver = handOver.state
+            val listOrder = handOver.listOrder()
             handOver.state = null
             handOver.rescue = null
             handOver.lastRemote = null
+            handOver.restoredOrder = null
             val remaining = reserve.takeUnless { it.isEmpty() }
             val source = PlayerTransferState.fromPlayer(sourcePlayer)
             // Empty because another app has taken over the receiver: the last state returns to the phone paused.
@@ -854,7 +951,7 @@ private class CastTransferCallback(
             handOver.phoneShuffle = null
             val music = back.mediaItems.getOrNull(back.currentMediaItemIndex)?.songId != null
             // With shuffle the receiver got a shuffled list ([castableState]); the phone gets its list order back.
-            val ordered = if (shuffle == true && music && handedOver != null) back.inOrderOf(handedOver) else back
+            val ordered = if (shuffle == true && music && listOrder != null) back.inOrderOf(listOrder) else back
             val withShuffle = if (shuffle != null && music) ordered.buildUpon().setShuffleModeEnabled(shuffle).build() else ordered
             withShuffle.playableOnPhone(rebuild).setToPlayer(targetPlayer)
             reserve.clear()
@@ -863,6 +960,7 @@ private class CastTransferCallback(
         val state = PlayerTransferState.fromPlayer(sourcePlayer)
         handOver.rescue = null
         handOver.lastRemote = null
+        handOver.restoredOrder = null
         reserve.clear()
         // Rejoined: the receiver keeps playing what it has. The phone's queue (empty after the restart
         // or an older state) would otherwise replace or pause it.

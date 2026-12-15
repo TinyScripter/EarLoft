@@ -359,6 +359,20 @@ class QueuePersistenceTest {
     }
 
     @Test
+    fun `titles held back from the cast receiver come back as items with their own media ids`() = runBlocking {
+        // Rejoining after a restart: the held-back titles were saved by media ID, also ones browsed in a context (Android Auto).
+        val (a, b) = songs("A", "B")
+        val inContext = MediaIds.inContext("album:1", b, 3)
+
+        val items = persistence.songItems(listOf(MediaIds.song(a), inContext, MediaIds.song(999), "book:1/0"))
+
+        assertEquals(setOf(MediaIds.song(a), inContext), items.keys)
+        assertEquals(inContext, items.getValue(inContext).mediaId)
+        assertEquals(b, items.getValue(inContext).songId)
+        assertEquals("A", items.getValue(MediaIds.song(a)).mediaMetadata.title)
+    }
+
+    @Test
     fun `with shuffle the order comes back for the same queue at the same title`() = runBlocking {
         val ids = songs("A", "B", "C", "D")
         val player = ExoPlayer.Builder(context).build()

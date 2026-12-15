@@ -5,9 +5,13 @@ package de.kleinabersmart.earloft.core.playback
  * [after] is handed over piece by piece ([take]) as the player approaches the end; in return played titles move from the
  * player to [before] ([keepBefore]). [before] (what lay before the window) and the rest are added back when switching back
  * to the phone ([complete]). With "repeat all" the reserve is a ring ([nextRound]). Main thread only.
- * [keyOf] identifies a title across the player (the receiver reports its own copies of the items).
+ * [keyOf] identifies a title across the player (the receiver reports its own copies of the items). [onChanged] follows every change
+ * (the cast player keeps a [snapshot] for rejoining a session after a restart).
  */
-class QueueReserve<T>(private val keyOf: (T) -> Any? = { it }) {
+class QueueReserve<T>(
+    private val keyOf: (T) -> Any? = { it },
+    private val onChanged: () -> Unit = {},
+) {
 
     private var before: List<T> = emptyList()
     private val after = ArrayDeque<T>()
@@ -38,6 +42,33 @@ class QueueReserve<T>(private val keyOf: (T) -> Any? = { it }) {
         listStart = null
         rotated = false
         rotatedBy = 0
+        onChanged()
+    }
+
+    /** Everything [restore] needs to bring the reserve back. */
+    data class Snapshot<T>(
+        val before: List<T>,
+        val after: List<T>,
+        val listStart: Any? = null,
+        val rotated: Boolean = false,
+        val rotatedBy: Int = 0,
+    ) {
+        /** The same reserve with other items ([transform]); those it returns `null` for are left out. */
+        fun <R : Any> mapNotNull(transform: (T) -> R?): Snapshot<R> =
+            Snapshot(before.mapNotNull(transform), after.mapNotNull(transform), listStart, rotated, rotatedBy)
+    }
+
+    fun snapshot(): Snapshot<T> = Snapshot(before, after.toList(), listStart, rotated, rotatedBy)
+
+    /** Back to [snapshot] (rejoining a cast session after a restart). */
+    fun restore(snapshot: Snapshot<T>) {
+        before = snapshot.before
+        after.clear()
+        after.addAll(snapshot.after)
+        listStart = snapshot.listStart
+        rotated = snapshot.rotated
+        rotatedBy = snapshot.rotatedBy
+        onChanged()
     }
 
     /**
@@ -54,13 +85,17 @@ class QueueReserve<T>(private val keyOf: (T) -> Any? = { it }) {
         rotatedBy += before.size
         after.addAll(before)
         before = emptyList()
+        onChanged()
         return true
     }
 
     fun clear() = reset()
 
     /** Whatever still was to be handed over is dropped; what lay before the window stays. */
-    fun clearAfter() = after.clear()
+    fun clearAfter() {
+        after.clear()
+        onChanged()
+    }
 
     /**
      * "Repeat all" was switched off after [nextRound]: the list no longer goes round, so the reserve goes back to list order, as
@@ -77,7 +112,10 @@ class QueueReserve<T>(private val keyOf: (T) -> Any? = { it }) {
         listStart = null
         rotated = false
         rotatedBy = 0
-        if (all.isEmpty()) return IntRange.EMPTY
+        if (all.isEmpty()) {
+            onChanged()
+            return IntRange.EMPTY
+        }
         val list = all.subList(start, all.size) + all.subList(0, start)
         // Where the list's beginning lies in the window; at 0 or outside, the window is in one piece in list order.
         val split = start - before.size
@@ -95,6 +133,7 @@ class QueueReserve<T>(private val keyOf: (T) -> Any? = { it }) {
             setAround(list, 0, window.size - split)
             leaving = 0 until split
         }
+        onChanged()
         return leaving
     }
 
@@ -114,6 +153,7 @@ class QueueReserve<T>(private val keyOf: (T) -> Any? = { it }) {
         listStart = null
         rotated = false
         rotatedBy = 0
+        onChanged()
     }
 
     /**
@@ -131,16 +171,19 @@ class QueueReserve<T>(private val keyOf: (T) -> Any? = { it }) {
         }
         before = before.filterNot(matches)
         after.removeAll(matches)
+        onChanged()
     }
 
     /** Played titles removed from the player to make room: they belong after the existing [before]. */
     fun keepBefore(items: List<T>) {
         before = before + items
+        onChanged()
     }
 
     /** Appends [items] after everything still pending. */
     fun append(items: List<T>) {
         after.addAll(items)
+        onChanged()
     }
 
     /** The next at most [count] titles, without taking them. */
@@ -150,6 +193,7 @@ class QueueReserve<T>(private val keyOf: (T) -> Any? = { it }) {
     fun take(count: Int): List<T> {
         val taken = ArrayList<T>(minOf(count, after.size))
         while (taken.size < count && after.isNotEmpty()) taken.add(after.removeFirst())
+        if (taken.isNotEmpty()) onChanged()
         return taken
     }
 
