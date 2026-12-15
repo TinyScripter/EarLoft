@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -52,6 +53,7 @@ import de.kleinabersmart.earloft.notification.NewContentTarget
 import de.kleinabersmart.earloft.notification.NewEpisodeActionReceiver
 import de.kleinabersmart.earloft.ui.spoken.BookLauncher
 import de.kleinabersmart.earloft.ui.EarLoftApp
+import de.kleinabersmart.earloft.ui.components.SafeUriHandler
 import de.kleinabersmart.earloft.ui.permission.AudioPermissionGate
 import de.kleinabersmart.earloft.ui.snackbar.SnackbarViewModel
 import de.kleinabersmart.earloft.ui.theme.LocalPlayerCoverColors
@@ -85,6 +87,9 @@ class MainActivity : ComponentActivity() {
     private val snackbarModel: SnackbarViewModel by viewModels()
 
     private val handledLaunches by lazy { HandledLaunches(applicationContext) }
+
+    /** Opens the links of the app's texts; with the activity, so no new task is needed. */
+    private val uriHandler by lazy { SafeUriHandler(this) }
 
     /** Tapping the notification of the playing music should always show the playback screen. */
     private var openNowPlaying by mutableStateOf(false)
@@ -283,7 +288,8 @@ class MainActivity : ComponentActivity() {
                         },
                         onSkip = { lifecycleScope.launch { librarySettings.setUseLocalMedia(false) } },
                     ) {
-                        CompositionLocalProvider(LocalPlayerCoverColors provides playerCoverColors) {
+                        // Links from feeds and servers must never crash the app (review9 R9-2).
+                        CompositionLocalProvider(LocalPlayerCoverColors provides playerCoverColors, LocalUriHandler provides uriHandler) {
                             EarLoftApp(
                                 openNowPlaying = openNowPlaying,
                                 onNowPlayingOpened = { openNowPlaying = false },
