@@ -18,11 +18,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.ListHeaderDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.TextDefaults
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
@@ -75,7 +78,9 @@ private fun RemoteSpokenContent(item: WearRemoteBookDto, onWatch: OnWatchState, 
         ) {
             item {
                 ListHeader(
-                    modifier = Modifier.transformedHeight(this, transformationSpec),
+                    modifier = Modifier
+                        .minimumVerticalContentPadding(ListHeaderDefaults.minimumTopListContentPadding, ListHeaderDefaults.minimumBottomListContentPadding)
+                        .transformedHeight(this, transformationSpec),
                     transformation = SurfaceTransformation(transformationSpec),
                 ) {
                     Text(item.title, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
@@ -85,7 +90,10 @@ private fun RemoteSpokenContent(item: WearRemoteBookDto, onWatch: OnWatchState, 
                 item {
                     Text(
                         item.author,
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumVerticalContentPadding(TextDefaults.minimumTopListContentPadding, TextDefaults.minimumBottomListContentPadding)
+                            .transformedHeight(this, transformationSpec),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 2,
@@ -96,7 +104,10 @@ private fun RemoteSpokenContent(item: WearRemoteBookDto, onWatch: OnWatchState, 
             item {
                 Button(
                     onClick = onPlay,
-                    modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                        .transformedHeight(this, transformationSpec),
                     transformation = SurfaceTransformation(transformationSpec),
                     label = { Text(stringResource(R.string.remote_play_on_phone)) },
                 )

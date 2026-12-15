@@ -26,10 +26,12 @@ import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.ListHeaderDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.TextDefaults
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
@@ -147,7 +149,10 @@ private fun StorageContent(
                 item {
                     Button(
                         onClick = onRetry,
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                            .transformedHeight(this, transformationSpec),
                         transformation = SurfaceTransformation(transformationSpec),
                         label = { Text(stringResource(R.string.storage_retry)) },
                     )
@@ -161,7 +166,10 @@ private fun StorageContent(
                 item {
                     Button(
                         onClick = onAllowHomeNetwork,
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                            .transformedHeight(this, transformationSpec),
                         transformation = SurfaceTransformation(transformationSpec),
                         label = { Text(stringResource(R.string.storage_allow_network)) },
                     )
@@ -179,7 +187,10 @@ private fun StorageContent(
                         clearSection = null
                         confirmClear = true
                     },
-                    modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                        .transformedHeight(this, transformationSpec),
                     transformation = SurfaceTransformation(transformationSpec),
                     colors = ButtonDefaults.filledTonalButtonColors(),
                     label = { Text(stringResource(R.string.storage_clear_all)) },
@@ -198,7 +209,10 @@ private fun StorageContent(
                             confirmClear = true
                         },
                         enabled = inSection.any { !it.removing },
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                            .transformedHeight(this, transformationSpec),
                         transformation = SurfaceTransformation(transformationSpec),
                         colors = ButtonDefaults.outlinedButtonColors(),
                         border = ButtonDefaults.outlinedButtonBorder(enabled = inSection.any { !it.removing }),
@@ -214,7 +228,10 @@ private fun StorageContent(
                             confirmRemove = true
                         },
                         enabled = !entry.removing,
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                            .transformedHeight(this, transformationSpec),
                         transformation = SurfaceTransformation(transformationSpec),
                         colors = ButtonDefaults.filledTonalButtonColors(),
                         icon = if (cover != null) { { CoverThumbnail(cover) } } else null,
@@ -293,7 +310,9 @@ internal fun androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope.l
 ) = item {
     if (header) {
         ListHeader(
-            modifier = Modifier.transformedHeight(this, transformationSpec),
+            modifier = Modifier
+                .minimumVerticalContentPadding(ListHeaderDefaults.minimumTopListContentPadding, ListHeaderDefaults.minimumBottomListContentPadding)
+                .transformedHeight(this, transformationSpec),
             transformation = SurfaceTransformation(transformationSpec),
         ) {
             Text(text(), textAlign = TextAlign.Center)
@@ -301,7 +320,10 @@ internal fun androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope.l
     } else {
         Text(
             text(),
-            modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+            modifier = Modifier
+                .fillMaxWidth()
+                .minimumVerticalContentPadding(TextDefaults.minimumTopListContentPadding, TextDefaults.minimumBottomListContentPadding)
+                .transformedHeight(this, transformationSpec),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = maxLines,

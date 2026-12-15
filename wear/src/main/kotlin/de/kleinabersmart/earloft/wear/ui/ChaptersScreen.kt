@@ -72,6 +72,7 @@ fun ChaptersScreen(onDone: () -> Unit, viewModel: ChaptersModel = hiltViewModel<
                     },
                     modifier = Modifier
                         .fillMaxWidth()
+                        .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
                         .transformedHeight(this, transformationSpec)
                         .semantics { selected = active },
                     transformation = SurfaceTransformation(transformationSpec),

@@ -20,12 +20,15 @@ import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.ListHeader
+import androidx.wear.compose.material3.ListHeaderDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.TextDefaults
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import de.kleinabersmart.earloft.wear.R
@@ -99,7 +102,9 @@ fun TrackListContent(
             if (state.title.isNotEmpty()) {
                 item {
                     ListHeader(
-                        modifier = Modifier.transformedHeight(this, transformationSpec),
+                        modifier = Modifier
+                            .minimumVerticalContentPadding(ListHeaderDefaults.minimumTopListContentPadding, ListHeaderDefaults.minimumBottomListContentPadding)
+                            .transformedHeight(this, transformationSpec),
                         transformation = SurfaceTransformation(transformationSpec),
                     ) {
                         Text(state.title, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -114,7 +119,10 @@ fun TrackListContent(
                     } else {
                         stringResource(R.string.selection_progress, loaded, state.songCount)
                     },
-                    modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumVerticalContentPadding(TextDefaults.minimumTopListContentPadding, TextDefaults.minimumBottomListContentPadding)
+                        .transformedHeight(this, transformationSpec),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -123,7 +131,10 @@ fun TrackListContent(
                 item {
                     Button(
                         onClick = { onPlay(null, false) },
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                            .transformedHeight(this, transformationSpec),
                         transformation = SurfaceTransformation(transformationSpec),
                         label = { Text(stringResource(playLabel)) },
                     )
@@ -131,7 +142,10 @@ fun TrackListContent(
                 item {
                     Button(
                         onClick = { onPlay(null, true) },
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                            .transformedHeight(this, transformationSpec),
                         transformation = SurfaceTransformation(transformationSpec),
                         label = { Text(stringResource(R.string.selection_shuffle)) },
                     )
@@ -142,7 +156,10 @@ fun TrackListContent(
                 Button(
                     onClick = { onPlay(track.key, false) },
                     enabled = track.enabled,
-                    modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                        .transformedHeight(this, transformationSpec),
                     transformation = SurfaceTransformation(transformationSpec),
                     label = { Text(track.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     secondaryLabel = {
@@ -155,7 +172,10 @@ fun TrackListContent(
                 item {
                     Text(
                         stringResource(R.string.remote_truncated),
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumVerticalContentPadding(TextDefaults.minimumTopListContentPadding, TextDefaults.minimumBottomListContentPadding)
+                            .transformedHeight(this, transformationSpec),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodySmall,
                     )

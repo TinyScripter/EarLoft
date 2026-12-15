@@ -1,8 +1,6 @@
 package de.kleinabersmart.earloft.wear.ui
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.focusable
@@ -81,7 +79,10 @@ fun SleepTimerScreen(onCustom: () -> Unit, onDone: () -> Unit, viewModel: SleepT
                             viewModel.startSleepTimerToEnd()
                             onDone()
                         },
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                            .transformedHeight(this, transformationSpec),
                         transformation = SurfaceTransformation(transformationSpec),
                         label = { Text(stringResource(label)) },
                     )
@@ -94,7 +95,10 @@ fun SleepTimerScreen(onCustom: () -> Unit, onDone: () -> Unit, viewModel: SleepT
                             viewModel.startSleepTimer(minutes)
                             onDone()
                         },
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                            .transformedHeight(this, transformationSpec),
                         transformation = SurfaceTransformation(transformationSpec),
                         label = { Text(pluralStringResource(R.plurals.sleep_timer_minutes, minutes, minutes)) },
                     )
@@ -103,13 +107,15 @@ fun SleepTimerScreen(onCustom: () -> Unit, onDone: () -> Unit, viewModel: SleepT
             item {
                 Button(
                     onClick = onCustom,
-                    modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                        .transformedHeight(this, transformationSpec),
                     transformation = SurfaceTransformation(transformationSpec),
                     colors = ButtonDefaults.filledTonalButtonColors(),
                     label = { Text(stringResource(R.string.sleep_timer_custom)) },
                 )
             }
-            item { Spacer(Modifier.height(LIST_END_SPACE)) }
         }
     }
 }

@@ -1,9 +1,7 @@
 package de.kleinabersmart.earloft.wear.ui
 
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,7 +72,10 @@ internal fun PlayerExtrasPage(
                     SwitchButton(
                         checked = state.shuffle,
                         onCheckedChange = { onShuffle() },
-                        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                            .transformedHeight(this, transformationSpec),
                         transformation = SurfaceTransformation(transformationSpec),
                         icon = { Icon(painterResource(R.drawable.ic_shuffle), contentDescription = null) },
                         label = { Text(stringResource(R.string.player_more_shuffle), maxLines = 2, overflow = TextOverflow.Ellipsis) },
@@ -100,7 +101,6 @@ internal fun PlayerExtrasPage(
                     secondary = sleepTimerMinutes?.let { R.string.sleep_timer_badge to it },
                 )
             }
-            item { Spacer(Modifier.height(LIST_END_SPACE)) }
         }
     }
 }
@@ -121,7 +121,10 @@ private fun TransformingLazyColumnScope.extra(
 ) = item {
     Button(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+        modifier = Modifier
+            .fillMaxWidth()
+            .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+            .transformedHeight(this, transformationSpec),
         transformation = SurfaceTransformation(transformationSpec),
         colors = ButtonDefaults.filledTonalButtonColors(),
         icon = { Icon(painterResource(iconRes), contentDescription = null) },

@@ -2,10 +2,8 @@ package de.kleinabersmart.earloft.wear.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -28,6 +25,7 @@ import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.CircularProgressIndicator
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ListHeaderDefaults
@@ -35,6 +33,7 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.TextDefaults
 import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
@@ -151,8 +150,6 @@ private fun StartContent(
                     // The section stays so that the remote control does not disappear without explanation.
                     header(R.string.start_section_phone, transformationSpec)
                     message(R.string.remote_unreachable, transformationSpec)
-                    // As the last element the hint would sit at the round edge and be cut off; the spacing lets it scroll up further.
-                    item { Spacer(Modifier.height(LIST_END_SPACE)) }
                 }
             } else {
                 setup(state, transformationSpec, onOpenOnPhone, onRetry)
@@ -160,12 +157,6 @@ private fun StartContent(
         }
     }
 }
-
-/**
- * Space after the last element of a short list: without it the last element stays squeezed at the round bottom edge
- * (small watches, large font) because the list cannot scroll any further.
- */
-internal val LIST_END_SPACE = 48.dp
 
 private fun TransformingLazyColumnScope.setup(
     state: StartUiState,
@@ -216,6 +207,7 @@ internal fun TransformingLazyColumnScope.message(textRes: Int, transformationSpe
         text = stringResource(textRes),
         modifier = Modifier
             .fillMaxWidth()
+            .minimumVerticalContentPadding(TextDefaults.minimumTopListContentPadding, TextDefaults.minimumBottomListContentPadding)
             .transformedHeight(this, transformationSpec),
         textAlign = TextAlign.Center,
         style = MaterialTheme.typography.bodyMedium,
@@ -232,8 +224,10 @@ internal fun TransformingLazyColumnScope.action(
     Button(
         onClick = onClick,
         enabled = enabled,
+        // As first or last item the list keeps the Material distance to the round edge (otherwise the last button was cut off).
         modifier = Modifier
             .fillMaxWidth()
+            .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
             .transformedHeight(this, transformationSpec),
         transformation = SurfaceTransformation(transformationSpec),
         label = { Text(stringResource(textRes)) },

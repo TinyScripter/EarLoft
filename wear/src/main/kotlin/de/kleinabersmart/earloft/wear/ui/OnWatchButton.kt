@@ -72,7 +72,10 @@ internal fun TransformingLazyColumnScope.onWatchButton(
     Button(
         onClick = if (status == OnWatchStatus.NOT_ON_WATCH) onDownload else onRemove,
         enabled = status != OnWatchStatus.REMOVING,
-        modifier = Modifier.fillMaxWidth().transformedHeight(this, transformationSpec),
+        modifier = Modifier
+            .fillMaxWidth()
+            .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+            .transformedHeight(this, transformationSpec),
         transformation = SurfaceTransformation(transformationSpec),
         colors = if (status == OnWatchStatus.NOT_ON_WATCH) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
         label = { Text(state.label(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
