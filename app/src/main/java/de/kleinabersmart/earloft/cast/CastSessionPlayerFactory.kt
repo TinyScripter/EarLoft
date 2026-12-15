@@ -337,8 +337,17 @@ internal class CastSessionPlayerFactory @Inject constructor(
         val pending = rejoinedReserve ?: return
         val items = pending.items ?: return
         if (player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE || !hasReportedQueue(player)) return
+        val window = List(player.mediaItemCount, player::getMediaItemAt)
+        // A title the receiver has listed but not yet described is empty in Media3's timeline (`MediaItem.EMPTY`, it only takes titles
+        // from the status messages): not known yet rather than no music. Seen after a crash while another sender kept the receiver
+        // busy, 2026-12-15; the reserve was dropped then. [REJOINED_RESERVE_MS] still ends the wait.
+        if (window.any { it.mediaId.isEmpty() }) {
+            if (!pending.waitLogged) Log.i(TAG, "Rejoined receiver hasn't described all its titles yet, waiting")
+            pending.waitLogged = true
+            return
+        }
         rejoinedReserve = null
-        if ((0 until player.mediaItemCount).any { player.getMediaItemAt(it).songId == null }) {
+        if (window.any { it.songId == null }) {
             Log.i(TAG, "Rejoined receiver plays no music queue, dropping the held-back titles")
             return
         }
@@ -1025,9 +1034,13 @@ private class HandOver {
     fun listOrder(): List<MediaItem>? = state?.mediaItems ?: restoredOrder
 }
 
-/** [saved]: held back from the receiver before the restart; [items]: their queue items, once loaded. */
+/**
+ * [saved]: held back from the receiver before the restart; [items]: their queue items, once loaded; [waitLogged]: waiting for the
+ * receiver to describe all its titles has been logged.
+ */
 private class RejoinedReserve(val saved: SavedReserve) {
     var items: Map<String, MediaItem>? = null
+    var waitLogged = false
 }
 
 /**
