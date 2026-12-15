@@ -3,7 +3,15 @@ package de.kleinabersmart.earloft.core.network.plex
 import de.kleinabersmart.earloft.core.network.ACCOUNT_PARAMETER
 import de.kleinabersmart.earloft.core.network.AccountInterceptor
 import de.kleinabersmart.earloft.core.network.HttpStatusException
+import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServer
+import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
 import de.kleinabersmart.earloft.core.network.forAccount
+import de.kleinabersmart.earloft.core.network.jellyfin.JellyfinServerRegistry
+import de.kleinabersmart.earloft.core.network.subsonic.SubsonicCredentials
+import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServer
+import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServerRegistry
+import de.kleinabersmart.earloft.core.network.webdav.WebDavServer
+import de.kleinabersmart.earloft.core.network.webdav.WebDavServerRegistry
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
@@ -25,6 +33,9 @@ class PlexApiTest {
 
     private lateinit var mockServer: MockWebServer
     private val registry = PlexServerRegistry()
+    private val subsonic = SubsonicServerRegistry()
+    private val abs = AbsServerRegistry()
+    private val webDav = WebDavServerRegistry()
     private val clientInfo = PlexClientInfo("PixelÜ10", "1.0")
     private lateinit var client: OkHttpClient
     private lateinit var api: PlexApi
@@ -59,7 +70,7 @@ class PlexApiTest {
         client = OkHttpClient.Builder()
             .addInterceptor(AccountInterceptor())
             .addInterceptor(PlexTranscodeInterceptor(registry))
-            .addNetworkInterceptor(PlexAuthInterceptor(registry, clientInfo))
+            .addNetworkInterceptor(PlexAuthInterceptor(registry, clientInfo, subsonic, abs, JellyfinServerRegistry(), webDav))
             .build()
         api = PlexApi(client, clientInfo)
         server = PlexServer("px", mockServer.url("/plex/"), token = "tok", machineId = "m1", clientId = "earloft-c1")
@@ -72,6 +83,36 @@ class PlexApiTest {
     }
 
     private fun json(body: String) = MockResponse.Builder().addHeader("Content-Type", "application/json").body(body).build()
+
+    private fun get(path: String): RecordedRequest {
+        client.newCall(Request.Builder().url(mockServer.url(path)).build()).execute().close()
+        return synchronized(recorded) { recorded.last() }
+    }
+
+    @Test
+    fun `other servers below a plex at the root get no plex token`() = runTest {
+        // Plex at the root of a reverse proxy, Navidrome, Audiobookshelf and a file share in folders below it (review9 R9-1, as G35).
+        val root = PlexServer("root", mockServer.url("/"), token = "tok", machineId = "m1", clientId = "earloft-c1")
+        registry.replaceAll(listOf(root))
+        subsonic.register(SubsonicServer("nd", mockServer.url("/navidrome/"), SubsonicCredentials.Password("claude", "secret")))
+        abs.register(AbsServer("abs", mockServer.url("/audiobookshelf/"), "abs-token"))
+        webDav.replaceAll(listOf(WebDavServer("dav", mockServer.url("/dav/"), "a", "b")))
+
+        assertNull(get("/navidrome/rest/stream").headers[PlexAuthInterceptor.TOKEN])
+        assertNull(get("/navidrome/share/abc").headers[PlexAuthInterceptor.TOKEN])
+        assertNull(get("/audiobookshelf/public/session/1").headers[PlexAuthInterceptor.TOKEN])
+        assertNull(get("/dav/Musik/a.mp3").headers[PlexAuthInterceptor.TOKEN])
+        // Plex's own files keep their token.
+        assertEquals("tok", get("/library/parts/1/file.flac").headers[PlexAuthInterceptor.TOKEN])
+    }
+
+    @Test
+    fun `a plex below another server keeps its token`() = runTest {
+        // Navidrome at the root, Plex at `/plex/`: the deeper one is Plex, its paths are its own.
+        subsonic.register(SubsonicServer("nd", mockServer.url("/"), SubsonicCredentials.Password("claude", "secret")))
+
+        assertEquals("tok", get("/plex/library/parts/1/file.flac").headers[PlexAuthInterceptor.TOKEN])
+    }
 
     @Test
     fun `API calls carry token and client headers, the device name only in ASCII`() = runTest {
