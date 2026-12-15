@@ -10,14 +10,13 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
-/** "Resume music" with the saved queue: its modes, its title and position, and shuffle while casting (review5 P14). */
+/** "Resume music" with the saved queue: its modes, its title and position, and shuffle while casting (review5 P14, C3). */
 @RunWith(RobolectricTestRunner::class)
 class MusicQueueStartTest {
 
@@ -25,17 +24,18 @@ class MusicQueueStartTest {
     private val saved = RestoredQueue(songs, startIndex = 7, startPositionMs = 42_000, shuffle = true, repeatMode = Player.REPEAT_MODE_ALL)
 
     @Test
-    fun `resuming a shuffled queue while casting hands it over shuffled, the saved title first`() {
+    fun `resuming a shuffled queue while casting hands it over in list order and the shuffle to the session`() {
         val player = RecordingPlayer(casting = true)
+        val remoteShuffle = mutableListOf<Boolean>()
 
-        player.setSavedMusicQueue(saved, index = null)
+        player.setSavedMusicQueue(saved, index = null, remoteShuffle::add)
         shadowOf(Looper.getMainLooper()).idle()
 
-        assertEquals(songs[7], player.items.first())
-        assertEquals(songs.toSet(), player.items.toSet())
-        assertNotEquals("not in list order", songs - songs[7], player.items.drop(1))
-        assertEquals(0, player.startIndex)
+        // The session shuffles it for the receiver ([SessionQueues.windowed]) and keeps the list order for the phone (C3).
+        assertEquals(songs, player.items)
+        assertEquals(7, player.startIndex)
         assertEquals(42_000L, player.startPositionMs)
+        assertEquals(listOf(true), remoteShuffle)
         assertFalse("the receiver knows no shuffle", player.shuffle)
         assertEquals(Player.REPEAT_MODE_ALL, player.repeat)
     }
@@ -43,32 +43,34 @@ class MusicQueueStartTest {
     @Test
     fun `resuming on the phone keeps the list order and shuffles in the player`() {
         val player = RecordingPlayer(casting = false)
+        val remoteShuffle = mutableListOf<Boolean>()
 
-        player.setSavedMusicQueue(saved, index = null)
+        player.setSavedMusicQueue(saved, index = null, remoteShuffle::add)
         shadowOf(Looper.getMainLooper()).idle()
 
         assertEquals(songs, player.items)
         assertEquals(7, player.startIndex)
         assertEquals(42_000L, player.startPositionMs)
         assertTrue(player.shuffle)
+        assertEquals(emptyList<Boolean>(), remoteShuffle)
     }
 
     @Test
     fun `another title of the saved queue starts from its beginning, the saved one at its position`() {
         val other = RecordingPlayer(casting = false)
-        other.setSavedMusicQueue(saved.copy(shuffle = false), index = 3)
+        other.setSavedMusicQueue(saved.copy(shuffle = false), index = 3) {}
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(3, other.startIndex)
         assertEquals(0L, other.startPositionMs)
 
         val same = RecordingPlayer(casting = false)
-        same.setSavedMusicQueue(saved.copy(shuffle = false), index = 7)
+        same.setSavedMusicQueue(saved.copy(shuffle = false), index = 7) {}
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(7, same.startIndex)
         assertEquals(42_000L, same.startPositionMs)
 
         val outside = RecordingPlayer(casting = false)
-        outside.setSavedMusicQueue(saved.copy(shuffle = false), index = 99)
+        outside.setSavedMusicQueue(saved.copy(shuffle = false), index = 99) {}
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(7, outside.startIndex)
         assertEquals(42_000L, outside.startPositionMs)

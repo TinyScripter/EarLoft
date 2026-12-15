@@ -116,6 +116,22 @@ class SessionQueuesTest {
         // The receiver knows no shuffle: it gets the queue shuffled already, starting with the start title (review5 C3, P14).
         assertEquals(ids[2], handed.mediaItems.first().songId)
         assertEquals(ids.toSet(), handed.mediaItems.map { it.songId }.toSet())
+        // Back on the phone it comes in list order with shuffle on, also after a restart (C3).
+        assertEquals(true, restored.shuffle)
+        assertEquals(ids.map(::song) to true, factory.started)
+    }
+
+    @Test
+    fun `a music queue started without shuffle while casting turns the saved shuffle off`() = runBlocking {
+        val ids = songs(5)
+        queues.windowed(QueuePlayer(casting = true), ids.map(::song), startIndex = 0, startPositionMs = 0, shuffle = true)
+
+        val handed = queues.windowed(QueuePlayer(casting = true), ids.map(::song), startIndex = 1, startPositionMs = 0, shuffle = false)
+        settled()
+
+        assertEquals(false, persistence.restore()!!.shuffle)
+        assertEquals(ids.map(::song) to false, factory.started)
+        assertEquals(ids, handed.mediaItems.map { it.songId })
     }
 
     @Test
@@ -139,6 +155,8 @@ class SessionQueuesTest {
         settled()
 
         assertNull(savedSongIds())
+        // A book keeps the music's shuffle for when it comes back.
+        assertNull(factory.started)
     }
 
     @Test
@@ -318,6 +336,13 @@ class SessionQueuesTest {
             if (player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE) 50 else Int.MAX_VALUE
 
         override fun remoteQueue(): Pair<List<MediaItem>, Int>? = remote
+
+        /** What [onRemoteMusicQueue] got last: the list order and the shuffle. */
+        var started: Pair<List<MediaItem>, Boolean>? = null
+
+        override fun onRemoteMusicQueue(listOrder: List<MediaItem>, shuffle: Boolean) {
+            started = listOrder to shuffle
+        }
 
         override fun setHeldBackListener(listener: (() -> Unit)?) {
             heldBack = listener

@@ -42,6 +42,25 @@ interface SessionPlayerFactory {
      */
     fun onQueueReplaced(before: List<MediaItem>, after: List<MediaItem>) = Unit
 
+    /**
+     * Main thread. The shuffle a new music queue starts with on [player]: its own; while casting the phone's, since the cast player
+     * knows none ([setRemoteShuffle], [onRemoteMusicQueue]).
+     */
+    fun shuffleModeEnabled(player: Player): Boolean = player.shuffleModeEnabled
+
+    /**
+     * Main thread. While casting: the phone's shuffle for the music queue started next, as starting one with or without "Shuffle" sets
+     * it on the phone; otherwise nothing. The cast player would drop the command (it knows no shuffle).
+     */
+    fun setRemoteShuffle(shuffle: Boolean) = Unit
+
+    /**
+     * Main thread. A music queue starts while casting: [listOrder] is it in list order, [shuffle] whether it plays shuffled (the
+     * receiver then gets it shuffled, [sessionWindow]). Back on the phone it comes in this order and with this shuffle (concept 7.5,
+     * E11), also when it was only started while casting (C3, 2026-12-15).
+     */
+    fun onRemoteMusicQueue(listOrder: List<MediaItem>, shuffle: Boolean) = Unit
+
     /** Main thread. If titles are still held back, new titles belong at their end ([appendPending]) instead of directly in the player. */
     fun hasPendingItems(): Boolean = false
 

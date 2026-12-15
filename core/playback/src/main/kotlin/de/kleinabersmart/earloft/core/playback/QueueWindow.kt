@@ -73,15 +73,6 @@ fun <T> sessionWindow(
     return queueWindow(items, startIndex.takeIf { it != C.INDEX_UNSET } ?: 0, maxSize, shuffled, random, smartOrder)
 }
 
-/**
- * [items] for a player that knows no shuffle and only plays forward (the cast receiver): the start title first, then all others in
- * random order, or in the order of [smartOrder] (smart shuffle).
- */
-fun <T> castShuffleOrder(items: List<T>, startIndex: Int, random: Random = Random, smartOrder: SmartShuffleOrder<T>? = null): List<T> {
-    if (items.isEmpty()) return items
-    return shuffledOrder(items, startIndex.coerceIn(items.indices), random, smartOrder).map(items::get)
-}
-
 /** The playback order of a list with shuffle as indices, the start title first ([SmartShuffler.order]); `null` for plain random. */
 typealias SmartShuffleOrder<T> = (items: List<T>, startIndex: Int) -> IntArray?
 

@@ -426,7 +426,7 @@ internal class LibrarySessionCallback(
             spokenId != null -> return@future startSpoken(player, spokenId)
             voiceQuery != null -> return@future voiceItems(player, voiceQuery, startPositionMs)
             // Limited before resolving: a list of the whole library (Auto) would otherwise be looked up title by title.
-            else -> expandContext(mediaItems, startIndex).let { (items, start) -> limitedMusic(items, start, player.shuffleModeEnabled) }
+            else -> expandContext(mediaItems, startIndex).let { (items, start) -> limitedMusic(items, start, shuffleOf(player)) }
         }
         val resolved = resolve(player, requested)
         if (resolved.isEmpty() && requested.isNotEmpty()) {
@@ -435,7 +435,7 @@ internal class LibrarySessionCallback(
         }
         val items = resolved.map { it.second }
         val start = queueStart(resolved.map { it.first }, requestedStart, startPositionMs)
-        windowed(player, items, start.index, start.positionMs, player.shuffleModeEnabled)
+        windowed(player, items, start.index, start.positionMs, shuffleOf(player))
     }
 
     /**
@@ -451,18 +451,24 @@ internal class LibrarySessionCallback(
             is VoiceStart.Spoken -> return startSpoken(player, target.bookId)
             // Nothing found (unknown name, podcast without episodes, empty library).
             is VoiceStart.Songs -> target.songs.ifEmpty { throw UnsupportedOperationException("Nothing found for the voice request") }
-                .let { songs -> queues.limit(songs, 0, player.shuffleModeEnabled) { it.id } }
+                .let { songs -> queues.limit(songs, 0, shuffleOf(player)) { it.id } }
                 .let { queue -> queue.items.map { it.toMediaItem() } to queue.startIndex }
         }
         val resolved = resolve(player, requested)
         // Nothing playable: keep the queue instead of clearing it.
         if (resolved.isEmpty()) throw NotPlayableException("None of the tracks is playable")
         val start = queueStart(resolved.map { it.first }, requestedStart, startPositionMs)
-        return windowed(player, resolved.map { it.second }, start.index, start.positionMs, player.shuffleModeEnabled)
+        return windowed(player, resolved.map { it.second }, start.index, start.positionMs, shuffleOf(player))
     }
 
     private fun windowed(player: Player, items: List<MediaItem>, startIndex: Int, startPositionMs: Long, shuffle: Boolean) =
         queues.windowed(player, items, startIndex, startPositionMs, shuffle)
+
+    /**
+     * The shuffle a new music queue keeps, as on the phone: while casting the phone's, since the cast player knows none and reports
+     * "off" (a list from the car or a voice request went to the receiver in list order, and the app shuffled its own lists, C3).
+     */
+    private fun shuffleOf(player: Player): Boolean = playerFactory?.shuffleModeEnabled(player) ?: player.shuffleModeEnabled
 
     /**
      * While casting: the titles of the whole queue still to play, the current one included, held-back ones too; the phone gets them

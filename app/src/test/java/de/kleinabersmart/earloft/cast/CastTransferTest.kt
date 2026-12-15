@@ -4,11 +4,14 @@ import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlayerTransferState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** What goes back to the phone after "Stop casting" when the app reattached to the session after a restart. */
+/** What goes back to the phone after "Stop casting": after a rejoin, and for a queue started with shuffle while casting. */
 @RunWith(RobolectricTestRunner::class)
 class CastTransferTest {
 
@@ -47,5 +50,29 @@ class CastTransferTest {
 
         assertEquals(emptyList<MediaItem>(), back.mediaItems)
         assertEquals(C.INDEX_UNSET, back.currentMediaItemIndex)
+    }
+
+    @Test
+    fun `a queue started with shuffle while casting is kept in list order with shuffle on`() {
+        // C3: sent shuffled (window and held-back titles), the current title third in list order.
+        val listOrder = listOf("song:1", "song:2", "song:3", "song:4").map(::fromReceiver)
+        val sent = state(listOf("song:3", "song:1", "song:4", "song:2").map(::fromReceiver), index = 0)
+
+        val kept = sentWithOrder(sent, listOrder)
+
+        assertEquals(listOf("song:1", "song:2", "song:3", "song:4"), kept.mediaItems.map { it.mediaId })
+        assertEquals(2, kept.currentMediaItemIndex)
+        assertEquals(90_000L, kept.currentPosition)
+        assertTrue(kept.shuffleModeEnabled)
+    }
+
+    @Test
+    fun `a queue started without shuffle or by another start stays as it was sent`() {
+        val sent = state(listOf("song:3", "song:1").map(::fromReceiver), index = 1)
+
+        assertSame(sent, sentWithOrder(sent, startedOrder = null))
+        // A shuffled start that never went out (the same queue again only seeks) doesn't apply to the next queue.
+        assertSame(sent, sentWithOrder(sent, listOf("song:1", "song:2", "song:3").map(::fromReceiver)))
+        assertFalse(sent.shuffleModeEnabled)
     }
 }

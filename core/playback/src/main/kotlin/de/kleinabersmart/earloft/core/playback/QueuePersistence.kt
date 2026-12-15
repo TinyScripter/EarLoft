@@ -264,10 +264,11 @@ class QueuePersistence internal constructor(
      * saved one, when a queue is started and after changes to it (added, moved, removed titles; [SessionQueues] gathers them). The cast
      * player only holds a window of it, so it isn't saved from the player ([saveQueueDebounced]); without this, after the
      * process ended without a rejoin the queue from before casting came back, or one without the changes made while casting.
-     * [saveRemotePosition] follows the current song in it. Shuffle and repeat stay the phone's (the cast player knows none).
-     * Must be called on the player thread, like [saveQueueDebounced], which it supersedes.
+     * [saveRemotePosition] follows the current song in it. Shuffle and repeat stay the phone's (the cast player knows none); a queue
+     * started while casting brings its [shuffle], as starting one on the phone sets it (C3). Must be called on the player thread, like
+     * [saveQueueDebounced], which it supersedes.
      */
-    fun saveRemoteQueue(songIds: List<Long>, index: Int, position: Long, scope: CoroutineScope) {
+    fun saveRemoteQueue(songIds: List<Long>, index: Int, position: Long, scope: CoroutineScope, shuffle: Boolean? = null) {
         queueSaveJob?.cancel()
         pendingQueue.set(PendingQueue(songIds, index = null, writes = positionWrites.get()))
         queueSaveJob = scope.launch {
@@ -276,6 +277,7 @@ class QueuePersistence internal constructor(
                 dataStore.edit {
                     it[KEY_INDEX] = index
                     it[KEY_POSITION] = position
+                    if (shuffle != null) it[KEY_SHUFFLE] = shuffle
                 }
             }
         }

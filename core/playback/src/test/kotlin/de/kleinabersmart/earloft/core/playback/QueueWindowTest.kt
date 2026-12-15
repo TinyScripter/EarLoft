@@ -18,23 +18,12 @@ class QueueWindowTest {
     }
 
     @Test
-    fun `a queue resumed with shuffle while casting goes over shuffled with the saved title first`() {
-        // review5 P14: the receiver knows no shuffle; a resumed queue of up to 50 titles used to play in list order.
-        val queue = (0 until 20).toList()
-        val order = castShuffleOrder(queue, 7, Random(3))
-
-        assertEquals(7, order.first())
-        assertEquals(queue, order.sorted())
-        assertNotEquals(queue - 7, order.drop(1))
-        assertEquals(emptyList<Int>(), castShuffleOrder(emptyList<Int>(), 0))
-    }
-
-    @Test
     fun `with smart shuffle the cast receiver gets its order, a wrong answer falls back to random`() {
         val queue = (0 until 20).toList()
         val backwards: SmartShuffleOrder<Int> = { list, start -> (listOf(start) + (list.indices - start).reversed()).toIntArray() }
 
-        assertEquals(listOf(7) + (19 downTo 8) + (6 downTo 0), castShuffleOrder(queue, 7, smartOrder = backwards))
+        val whole = sessionWindow(queue, 7, maxSize = 50, shuffle = true, forwardOnly = true, smartOrder = backwards)!!
+        assertEquals(listOf(7) + (19 downTo 8) + (6 downTo 0), whole.items)
         val window = sessionWindow(queue, 7, maxSize = 5, shuffle = true, forwardOnly = true, smartOrder = backwards)!!
         assertEquals(listOf(7, 19, 18, 17, 16), window.items)
         assertEquals((15 downTo 8) + (6 downTo 0), window.after)
@@ -42,7 +31,7 @@ class QueueWindowTest {
         // Off (null) or not starting with the start title: plain random, still with the start title first.
         val wrongStart: SmartShuffleOrder<Int> = { list, _ -> list.indices.toList().toIntArray() }
         listOf<SmartShuffleOrder<Int>>({ _, _ -> null }, wrongStart).forEach { smart ->
-            val order = castShuffleOrder(queue, 7, Random(3), smart)
+            val order = sessionWindow(queue, 7, maxSize = 50, shuffle = true, forwardOnly = true, random = Random(3), smartOrder = smart)!!.items
             assertEquals(7, order.first())
             assertEquals(queue, order.sorted())
         }

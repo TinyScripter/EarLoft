@@ -240,9 +240,14 @@ class MediaPlaybackConnection @Inject constructor(
         val index = if (shuffle) smartShuffler.shuffleStart(songs) { it.id } else startIndex.coerceIn(songs.indices)
         // Limited here already: a whole library would otherwise cross to the session first (Spike S3).
         val queue = smartShuffler.limitedQueue(songs, index, shuffle) { it.id }
-        setQueue(queue.items.map { it.toMediaItem() }, queue.startIndex, 0, shuffle, smartShuffler::order)
+        setQueue(queue.items.map { it.toMediaItem() }, queue.startIndex, 0, shuffle, ::setRemoteShuffle)
         prepare()
         playSetItems()
+    }
+
+    /** While casting: the session runs in this process, and the cast player would drop the shuffle command ([setQueue]). */
+    private fun setRemoteShuffle(shuffle: Boolean) {
+        sessionPlayerFactory.orElse(null)?.setRemoteShuffle(shuffle)
     }
 
     override suspend fun playFromSearch(query: String): VoicePlay = withContext(Dispatchers.Main.immediate) {
@@ -279,7 +284,7 @@ class MediaPlaybackConnection @Inject constructor(
         scope.launch {
             val restored = queuePersistence.restore() ?: return@launch
             useController {
-                setSavedMusicQueue(restored, index, smartShuffler::order)
+                setSavedMusicQueue(restored, index, ::setRemoteShuffle)
                 prepare()
                 playSetItems()
             }

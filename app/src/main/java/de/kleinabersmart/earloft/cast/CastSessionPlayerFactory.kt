@@ -240,6 +240,18 @@ internal class CastSessionPlayerFactory @Inject constructor(
         reserve.reset(before, after)
     }
 
+    override fun shuffleModeEnabled(player: Player): Boolean =
+        if (player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE) handOver.phoneShuffle ?: false else player.shuffleModeEnabled
+
+    override fun setRemoteShuffle(shuffle: Boolean) {
+        if (castPlayer?.deviceInfo?.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE) handOver.phoneShuffle = shuffle
+    }
+
+    override fun onRemoteMusicQueue(listOrder: List<MediaItem>, shuffle: Boolean) {
+        handOver.phoneShuffle = shuffle
+        handOver.startedOrder = listOrder.takeIf { shuffle }
+    }
+
     /**
      * The service has ended and released the player: without this the singleton would keep the released cast and ExoPlayer (with the
      * service as context) and its session listener, and a session started from the system output switcher would run on the dead
@@ -272,6 +284,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
         handOver.lastRemote = null
         handOver.phoneShuffle = null
         handOver.restoredOrder = null
+        handOver.startedOrder = null
     }
 
     /** Main thread. */
@@ -806,12 +819,14 @@ internal class CastSessionPlayerFactory @Inject constructor(
         watchQueue = { state ->
             awaitQueue(state.mediaItems)
             // Whatever didn't fit into the message is in the reserve (just newly set); everything goes back to the phone.
-            handOver.state = if (reserve.isEmpty()) {
+            val whole = if (reserve.isEmpty()) {
                 state
             } else {
                 val (all, index) = reserve.complete(state.mediaItems, state.currentMediaItemIndex)
                 state.buildUpon().setMediaItems(all).setCurrentMediaItemIndex(index).build()
             }
+            handOver.state = sentWithOrder(whole, handOver.startedOrder)
+            handOver.startedOrder = null
             handOver.restoredOrder = null
             // The list order for the rejoin is the new queue's now.
             scheduleReserveSave()
@@ -932,6 +947,21 @@ private fun PlayerTransferState.inOrderOf(original: List<MediaItem>): PlayerTran
     return buildUpon().setMediaItems(items).setCurrentMediaItemIndex(index).build()
 }
 
+/**
+ * What [HandOver.state] keeps of a queue set while casting: [sent] (with the held-back titles) as it is, but if it was started with
+ * shuffle ([startedOrder], its list order) in that order with shuffle on, as at the handover, since the receiver got it shuffled (C3).
+ * A [startedOrder] with other titles belongs to a start that never went out.
+ */
+@OptIn(UnstableApi::class)
+internal fun sentWithOrder(sent: PlayerTransferState, startedOrder: List<MediaItem>?): PlayerTransferState {
+    val order = startedOrder?.takeIf { sameTitles(it, sent.mediaItems) } ?: return sent
+    return sent.inOrderOf(order).buildUpon().setShuffleModeEnabled(true).build()
+}
+
+/** Whether [a] and [b] hold the same titles (by media ID), in any order. */
+private fun sameTitles(a: List<MediaItem>, b: List<MediaItem>): Boolean =
+    a.size == b.size && a.map { it.mediaId }.sorted() == b.map { it.mediaId }.sorted()
+
 /** Ascending indices as contiguous ranges. */
 private fun List<Int>.ranges(): List<IntRange> {
     val ranges = mutableListOf<IntRange>()
@@ -967,12 +997,15 @@ private fun playingUntil(player: Player): Long? {
  * restart ([CastRejoin]) – the receiver then keeps its state. [checkRejoin]: when the session starts, check
  * whether it's the previous one; unlike [resuming] this doesn't reset `transferState`. [rejected]: that turned out to be a
  * different session; the phone keeps its state. [phoneShuffle]: shuffle on the phone at handover; the cast player
- * has none and returns "off", so this value applies again when switching back. [restoredOrder]: after a rejoin the queue's list
- * order from before the restart (only media IDs, see [SavedReserve]), as long as no new queue sets [state].
+ * has none and returns "off", so this value applies again when switching back; a music queue started while casting sets it
+ * ([SessionPlayerFactory.onRemoteMusicQueue]). [restoredOrder]: after a rejoin the queue's list order from before the restart (only
+ * media IDs, see [SavedReserve]), as long as no new queue sets [state]. [startedOrder]: the list order of a music queue just started
+ * with shuffle while casting, until the player reports it as sent and it becomes [state].
  */
 @OptIn(UnstableApi::class)
 private class HandOver {
     @Volatile var phoneShuffle: Boolean? = null
+    @Volatile var startedOrder: List<MediaItem>? = null
     @Volatile var resuming = false
     @Volatile var checkRejoin = false
     @Volatile var rejected = false
@@ -1055,6 +1088,7 @@ private class CastTransferCallback(
             handOver.rescue = null
             handOver.lastRemote = null
             handOver.restoredOrder = null
+            handOver.startedOrder = null
             val remaining = reserve.takeUnless { it.isEmpty() }
             val source = PlayerTransferState.fromPlayer(sourcePlayer)
             // Empty because another app has taken over the receiver: the last state returns to the phone paused.
@@ -1083,6 +1117,7 @@ private class CastTransferCallback(
         handOver.rescue = null
         handOver.lastRemote = null
         handOver.restoredOrder = null
+        handOver.startedOrder = null
         reserve.clear()
         // Rejoined: the receiver keeps playing what it has. The phone's queue (empty after the restart
         // or an older state) would otherwise replace or pause it.

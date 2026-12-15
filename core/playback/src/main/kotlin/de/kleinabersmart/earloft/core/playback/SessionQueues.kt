@@ -34,6 +34,8 @@ internal class SessionQueues(
      * Every new queue goes through here: a book with 120 files or a restored music queue in one message would be discarded by
      * the receiver (review4 T11). With [shuffle] the cast receiver gets the queue already shuffled, also a short one: it knows no
      * shuffle and played a resumed queue (headphones, car, voice) in list order (review5 C3); with smart shuffle in its order. A
+     * music queue started while casting goes to the factory in list order with its [shuffle] ([SessionPlayerFactory.onRemoteMusicQueue]):
+     * until 2026-12-15 the app shuffled it itself, and back on the phone the shuffled list stayed with shuffle off (C3). A
      * music queue holds at most [MAX_MUSIC_QUEUE] titles ([limit]); the callers limit long lists before, this catches the rest.
      */
     @OptIn(UnstableApi::class)
@@ -48,7 +50,10 @@ internal class SessionQueues(
         val queue = limited?.items ?: items
         val start = limited?.startIndex ?: startIndex
         val forwardOnly = player.isCasting
-        if (forwardOnly) saveNew(queue, start, startPositionMs)
+        if (forwardOnly && queue.isNotEmpty() && queue.all { it.songId != null }) {
+            saveNew(queue, start, startPositionMs, shuffle)
+            playerFactory?.onRemoteMusicQueue(queue, shuffle)
+        }
         val maxSize = playerFactory?.maxQueueSize(player) ?: Int.MAX_VALUE
         val smartOrder = smartShuffler?.takeIf { queue.none { it.isSpoken } }?.let { it::order }
         val window = sessionWindow(queue, start, maxSize, shuffle, forwardOnly, smartOrder = smartOrder)
@@ -112,12 +117,15 @@ internal class SessionQueues(
         return runs
     }
 
-    /** A music queue set while casting, saved in list order right away. */
-    private fun saveNew(items: List<MediaItem>, startIndex: Int, startPositionMs: Long) {
+    /**
+     * A music queue set while casting, saved in list order right away, with its [shuffle]: on the phone starting one sets it too,
+     * and after a restart (rejoined or not) it applies again (C3).
+     */
+    private fun saveNew(items: List<MediaItem>, startIndex: Int, startPositionMs: Long, shuffle: Boolean) {
         val songIds = items.map { it.songId ?: return }
         if (songIds.isEmpty()) return
         val position = if (startPositionMs == C.TIME_UNSET) 0L else startPositionMs
-        queuePersistence.saveRemoteQueue(songIds, startIndex.coerceIn(0, songIds.lastIndex), position, scope)
+        queuePersistence.saveRemoteQueue(songIds, startIndex.coerceIn(0, songIds.lastIndex), position, scope, shuffle)
     }
 
     /**
