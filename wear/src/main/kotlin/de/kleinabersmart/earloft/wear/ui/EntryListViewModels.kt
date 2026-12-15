@@ -19,6 +19,7 @@ import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.model.SongOfflineState
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
+import de.kleinabersmart.earloft.core.playback.BookStart
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteBookDto
 import de.kleinabersmart.earloft.core.wearsync.WearRemotePodcastDto
@@ -237,7 +238,7 @@ class LocalSpokenViewModel @AssistedInject constructor(
     }.orOnError(LoadFailed).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_SUBSCRIPTION_MS), EntryListState.Loading)
 
     /** @return `false` if the episode or book could not be loaded (e.g. file gone in the meantime). */
-    suspend fun play(bookId: Long): Boolean = playback.playBook(bookId) != null
+    suspend fun play(bookId: Long): Boolean = playback.playBook(bookId) is BookStart.Started
 
     @AssistedFactory
     interface Factory {
