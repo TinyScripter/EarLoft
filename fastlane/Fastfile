@@ -69,6 +69,31 @@ platform :android do
     UI.success("Sent for review. Check the publishing overview in the Play Console: the changes should be in review.")
   end
 
+  desc "List every track (phone and Wear OS) with its releases, version codes and status; changes nothing"
+  lane :tracks do
+    package_name = CredentialsManager::AppfileConfig.try_fetch_value(:package_name)
+    Supply.config = FastlaneCore::Configuration.create(
+      Supply::Options.available_options, { json_key: play_json_key, package_name: package_name }
+    )
+    client = Supply::Client.make_from_config(params: Supply.config)
+    client.begin_edit(package_name: package_name)
+    api = client.client
+    edit_id = client.current_edit.id
+    begin
+      api.list_edit_tracks(package_name, edit_id).tracks.to_a.each do |track|
+        releases = track.releases.to_a
+        UI.message("#{track.track}: #{releases.empty? ? 'no release' : ''}")
+        releases.each do |release|
+          fraction = release.user_fraction ? " #{(release.user_fraction * 100).round(1)} %" : ""
+          UI.message("    #{release.name.inspect} #{release.status}#{fraction} codes #{release.version_codes.to_a.join(', ')}")
+        end
+      end
+    ensure
+      # Read only: the edit is thrown away.
+      api.delete_edit(package_name, edit_id)
+    end
+  end
+
   desc "Upload texts, graphics and screenshots of the store listing (add publish:true to really apply them)"
   lane :listing do |options|
     upload_listing(texts: true, graphics: true, screenshots: true, publish: options[:publish])

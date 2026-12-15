@@ -31,6 +31,14 @@ Check that the service-account key can reach the Play Console
 
 Send the changes waiting in the Play Console for review (when the console's button does nothing)
 
+### android tracks
+
+```sh
+[bundle exec] fastlane android tracks
+```
+
+List every track (phone and Wear OS) with its releases, version codes and status; changes nothing
+
 ### android listing
 
 ```sh
