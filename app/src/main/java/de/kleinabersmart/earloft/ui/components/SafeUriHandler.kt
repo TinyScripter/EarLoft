@@ -24,7 +24,8 @@ class SafeUriHandler(
             start(Intent(Intent.ACTION_VIEW, uri.toUri()))
         } catch (e: RuntimeException) {
             // ActivityNotFoundException, FileUriExposedException, SecurityException: the link stays without effect.
-            Log.w(TAG, "Link not opened (${uri.substringBefore(':')}): ${e.javaClass.simpleName}")
+            // Only the scheme: the address may carry a token, and one without a scheme would otherwise be logged whole.
+            Log.w(TAG, "Link not opened (${uri.substringBefore(':', missingDelimiterValue = "no scheme")}): ${e.javaClass.simpleName}")
         }
     }
 

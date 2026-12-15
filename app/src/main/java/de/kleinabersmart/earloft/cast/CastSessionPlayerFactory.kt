@@ -237,6 +237,8 @@ internal class CastSessionPlayerFactory @Inject constructor(
         generation++
         endRemoval()
         endInsertion()
+        // Held back from the queue before the restart, which this one replaces: restored, they would follow the new titles.
+        rejoinedReserve = null
         reserve.reset(before, after)
     }
 
@@ -416,6 +418,8 @@ internal class CastSessionPlayerFactory @Inject constructor(
                 // in the receiver's last state.
                 endRemoval()
                 endInsertion()
+                // Off the receiver before it reported its window: the held-back titles belong to that session, not to the next one.
+                if (deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE) rejoinedReserve = null
                 restoreRejoinedReserve(player)
                 endRoundsIfNeeded(player)
                 refillIfNeeded(player)
@@ -594,9 +598,18 @@ internal class CastSessionPlayerFactory @Inject constructor(
      * longest-played titles move from the receiver into the [reserve] (before the window) and come back when switching to the phone,
      * once the receiver has reported them gone ([confirmRemoval]). One contiguous run per message and round: a second message before
      * the first is reported carried an outdated sequence number.
+     *
+     * Neither a removal nor the chunk goes out while a seek may still be unconfirmed (see [DeferredRemotePlayPlayer.holdSeeks]): it
+     * would carry an outdated sequence number too. Until 2026-12-15 only a removal waited, and a chunk sent again right after the
+     * seeks held for it went out was rejected once more (review_gemini G4).
      */
     private fun makeRoom(player: Player): Boolean {
         if (changePending()) return false
+        val sinceSeek = SystemClock.elapsedRealtime() - (sessionPlayer?.lastSeekAtMs ?: 0L)
+        if (sinceSeek < SEEK_SETTLE_MS) {
+            refillHandler?.postDelayed({ refillIfNeeded(player) }, SEEK_SETTLE_MS - sinceSeek)
+            return false
+        }
         val excess = player.mediaItemCount + REFILL_CHUNK - MAX_REMOTE_QUEUE
         if (excess <= 0) return true
         val timeline = player.currentTimeline
@@ -605,12 +618,6 @@ internal class CastSessionPlayerFactory @Inject constructor(
             timeline.getPreviousWindowIndex(index, Player.REPEAT_MODE_OFF, shuffle)
         }
         if (drop.isEmpty()) return true
-        // Not while a seek may still be unconfirmed (see [DeferredRemotePlayPlayer.holdSeeks]).
-        val sinceSeek = SystemClock.elapsedRealtime() - (sessionPlayer?.lastSeekAtMs ?: 0L)
-        if (sinceSeek < SEEK_SETTLE_MS) {
-            refillHandler?.postDelayed({ refillIfNeeded(player) }, SEEK_SETTLE_MS - sinceSeek)
-            return false
-        }
         // The oldest run first, so the reserve keeps them in playing order; the next round removes what is still in excess.
         val run = drop.ranges().first()
         val window = Timeline.Window()

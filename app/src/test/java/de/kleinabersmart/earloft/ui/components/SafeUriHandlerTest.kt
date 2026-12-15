@@ -5,10 +5,12 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.FileUriExposedException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLog
 
 /** Links from feeds and servers never crash the app (review9 R9-2). Robolectric for `Intent` and `Uri`. */
 @Config(application = Application::class)
@@ -34,5 +36,15 @@ class SafeUriHandlerTest {
     fun `a link without a matching app or with a protected target does not crash`() {
         SafeUriHandler { throw ActivityNotFoundException() }.openUri("unknown-scheme:thing")
         SafeUriHandler { throw SecurityException("Permission Denial") }.openUri("content://other.app/secret")
+    }
+
+    @Test
+    fun `the log names only the scheme, never the address`() {
+        ShadowLog.clear()
+        SafeUriHandler { throw ActivityNotFoundException() }.openUri("https://example.org/feed?token=secret")
+        SafeUriHandler { throw ActivityNotFoundException() }.openUri("example.org/private?token=secret")
+        val messages = ShadowLog.getLogsForTag("SafeUriHandler").map { it.msg }
+        assertEquals(listOf("Link not opened (https): ActivityNotFoundException", "Link not opened (no scheme): ActivityNotFoundException"), messages)
+        assertFalse(messages.any { "secret" in it })
     }
 }

@@ -551,10 +551,9 @@ class PlaybackService : MediaLibraryService() {
             }
             // Something else was started in the meantime: keep it.
             if (player.currentMediaItem?.bookId != currentId) return@launch
-            when {
-                prepared == null -> orElse()
-                canPlay(prepared) -> player.playBook(prepared, autoPlay = autoPlay)
-            }
+            // Not castable: the factory has said why, and the loaded episode stays as if there were no next one ("Mark as played"
+            // pauses it then).
+            if (prepared != null && canPlay(prepared)) player.playBook(prepared, autoPlay = autoPlay) else orElse()
         }
     }
 

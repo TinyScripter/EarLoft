@@ -616,6 +616,10 @@ internal class LibrarySessionCallback(
                         .build()
                     return@future MediaItemsWithStartPosition(listOf(withCover), 0, start.offsetMs)
                 }
+                // The cast receiver can't load it: the factory has said why, as when starting it ([startSpoken]).
+                if (!playerFactory.canPlay(prepared)) {
+                    throw NotPlayableException("Book $bookId not castable")
+                }
                 mediaSession.player.shuffleModeEnabled = false
                 mediaSession.player.repeatMode = Player.REPEAT_MODE_OFF
                 mediaSession.player.setPlaybackSpeed(prepared.speed)
