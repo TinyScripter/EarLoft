@@ -178,6 +178,16 @@ internal class CastSessionPlayerFactory @Inject constructor(
         return songIds.filterTo(HashSet(), cache::isCastable)
     }
 
+    override fun canPlaySpoken(items: List<MediaItem>, startIndex: Int): Boolean {
+        val player = castPlayer ?: return true
+        if (player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE) return true
+        val start = items.getOrNull(startIndex) ?: return true
+        if (cache.isCastable(start)) return true
+        Log.i(TAG, "${start.mediaId} can't be cast, keeping what is loaded")
+        showSkipped(skipped = 1, total = 1)
+        return false
+    }
+
     override fun maxQueueSize(player: Player): Int =
         if (player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE) MAX_REMOTE_QUEUE else Int.MAX_VALUE
 

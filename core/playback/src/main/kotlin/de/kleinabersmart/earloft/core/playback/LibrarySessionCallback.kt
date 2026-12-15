@@ -545,6 +545,8 @@ internal class LibrarySessionCallback(
             onSpokenNotPlayable(bookId)
             throw NotPlayableException("Book $bookId not playable")
         }
+        // The cast receiver can't load it: the factory has said why, the queue stays.
+        if (!playerFactory.canPlay(prepared)) throw NotPlayableException("Book $bookId not castable")
         val start = prepared.timeline.locate(prepared.startPositionMs)
         // Shuffle and repeat go off only once the book is in the player (PlaybackService): here the music is still loaded, and
         // switching them off now would be saved as the music's modes. The window is in book order regardless.

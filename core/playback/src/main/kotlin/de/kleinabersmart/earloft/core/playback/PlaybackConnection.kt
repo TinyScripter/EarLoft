@@ -7,6 +7,20 @@ import de.kleinabersmart.earloft.core.model.Song
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
+/** Outcome of [PlaybackConnection.playBook]. */
+sealed interface BookStart {
+    data class Started(val prepared: PreparedBook) : BookStart
+
+    /** The book can't be loaded (no network and never downloaded). */
+    data object NotLoadable : BookStart
+
+    /**
+     * Loaded, but the current player can't play it: a cast receiver can't load the file (book or episode from the device in a format
+     * it doesn't know, or the phone has no address on the Wi-Fi). The cast part has already told the user; what was loaded stays.
+     */
+    data object NotCastable : BookStart
+}
+
 /** Cycle repeat: off → all → one → off (`Player.REPEAT_MODE_*`). */
 fun nextRepeatMode(mode: Int): Int = when (mode) {
     Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
@@ -135,9 +149,8 @@ interface PlaybackConnection {
     /**
      * Starts an audiobook at the saved position (or at [startPositionMs], e.g. a chapter) after the
      * progress has been synced with the server.
-     * `null` if the book can't be loaded (no network and never downloaded).
      */
-    suspend fun playBook(bookId: Long, startPositionMs: Long? = null): PreparedBook?
+    suspend fun playBook(bookId: Long, startPositionMs: Long? = null): BookStart
 
     /**
      * Resumes the saved music queue at its position, thereby replacing a loaded book or episode

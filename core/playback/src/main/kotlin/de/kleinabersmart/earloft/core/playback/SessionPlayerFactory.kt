@@ -24,6 +24,13 @@ interface SessionPlayerFactory {
     suspend fun playableNow(songIds: Collection<Long>): Set<Long> = songIds.toSet()
 
     /**
+     * Main thread. Whether the current player can play the book or episode [items] from [startIndex] on (cast: the receiver can load
+     * that file; one from the device only in a format it knows and with the phone on the Wi-Fi). If not, the factory tells the user
+     * why, and the caller keeps what is loaded instead of sending something the receiver drops after 20 s (C1, 2026-12-15).
+     */
+    fun canPlaySpoken(items: List<MediaItem>, startIndex: Int): Boolean = true
+
+    /**
      * Maximum number of titles [player] holds in total (cast: size of one message, including the status); see [queueWindow] and
      * [roomIn]. Anything beyond that the factory holds back and hands over later ([onQueueReplaced], [appendPending]).
      */

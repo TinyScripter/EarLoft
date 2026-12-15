@@ -4,8 +4,8 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.components.SingletonComponent
 import dagger.hilt.testing.TestInstallIn
-import de.kleinabersmart.earloft.core.data.spoken.PreparedBook
 import de.kleinabersmart.earloft.core.model.Song
+import de.kleinabersmart.earloft.core.playback.BookStart
 import de.kleinabersmart.earloft.core.playback.MixStart
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.core.playback.PlaybackConnectionBindings
@@ -53,9 +53,9 @@ class FakePlaybackConnection @Inject constructor() : PlaybackConnection {
         return VoicePlay.PLAYING
     }
 
-    override suspend fun playBook(bookId: Long, startPositionMs: Long?): PreparedBook? {
+    override suspend fun playBook(bookId: Long, startPositionMs: Long?): BookStart {
         record(Command.PlayBook(bookId, startPositionMs))
-        return null
+        return BookStart.NotLoadable
     }
 
     override fun resumeMusic(index: Int?) = record(Command.Simple(if (index == null) "resumeMusic" else "resumeMusic $index"))

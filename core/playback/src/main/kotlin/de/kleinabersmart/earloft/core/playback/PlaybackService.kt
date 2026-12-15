@@ -50,6 +50,7 @@ import de.kleinabersmart.earloft.core.data.spoken.AbsSessionReporter
 import de.kleinabersmart.earloft.core.data.spoken.BookCovers
 import de.kleinabersmart.earloft.core.data.spoken.BookPlaybackSource
 import de.kleinabersmart.earloft.core.data.spoken.BookProgressSync
+import de.kleinabersmart.earloft.core.data.spoken.PreparedBook
 import de.kleinabersmart.earloft.core.data.spoken.SpokenEffectsRepository
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.data.stats.StatsRepository
@@ -488,9 +489,15 @@ class PlaybackService : MediaLibraryService() {
                     player.currentMediaItem?.bookId.let { it == null || it == endedId }
                 else -> false
             }
-            if (stillWaiting) player.playBook(prepared)
+            if (stillWaiting && canPlay(prepared)) player.playBook(prepared)
         }
     }
+
+    /**
+     * Whether the current player can play [prepared] ([SessionPlayerFactory.canPlaySpoken]): a cast receiver that can't load the
+     * episode would drop it after 20 s and end the session; this way the factory says why at once and what is loaded stays.
+     */
+    private fun canPlay(prepared: PreparedBook): Boolean = sessionPlayerFactory.orElse(null).canPlay(prepared)
 
     /**
      * The app's episode queue for the session's queue ([UpcomingEpisodesPlayer]), only while an episode is loaded: the row combines all
@@ -523,7 +530,10 @@ class PlaybackService : MediaLibraryService() {
                 continueListening.started(bookId)
                 bookPlaybackSource.prepare(bookId)
             }
-            if (prepared == null) phoneActions?.onSpokenNotPlayable(bookId) else player.playBook(prepared)
+            when {
+                prepared == null -> phoneActions?.onSpokenNotPlayable(bookId)
+                canPlay(prepared) -> player.playBook(prepared)
+            }
         }
     }
 
@@ -541,7 +551,10 @@ class PlaybackService : MediaLibraryService() {
             }
             // Something else was started in the meantime: keep it.
             if (player.currentMediaItem?.bookId != currentId) return@launch
-            if (prepared != null) player.playBook(prepared, autoPlay = autoPlay) else orElse()
+            when {
+                prepared == null -> orElse()
+                canPlay(prepared) -> player.playBook(prepared, autoPlay = autoPlay)
+            }
         }
     }
 

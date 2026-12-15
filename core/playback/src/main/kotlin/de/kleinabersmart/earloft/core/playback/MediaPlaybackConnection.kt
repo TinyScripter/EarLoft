@@ -21,7 +21,6 @@ import dagger.hilt.components.SingletonComponent
 import de.kleinabersmart.earloft.core.data.di.LoggingExceptionHandler
 import de.kleinabersmart.earloft.core.data.podcast.ContinueListening
 import de.kleinabersmart.earloft.core.data.spoken.BookPlaybackSource
-import de.kleinabersmart.earloft.core.data.spoken.PreparedBook
 import de.kleinabersmart.earloft.core.data.spoken.SeekSteps
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.model.Song
@@ -263,15 +262,17 @@ class MediaPlaybackConnection @Inject constructor(
         } ?: MixStart.Failed
     }
 
-    override suspend fun playBook(bookId: Long, startPositionMs: Long?): PreparedBook? {
+    override suspend fun playBook(bookId: Long, startPositionMs: Long?): BookStart {
         // A podcast episode goes to the very front of "Continue listening" immediately, even if it can't be loaded.
         continueListening.started(bookId)
-        val prepared = bookPlaybackSource.prepare(bookId) ?: return null
+        val prepared = bookPlaybackSource.prepare(bookId) ?: return BookStart.NotLoadable
         // The MediaController may only be accessed from the main thread.
-        withContext(Dispatchers.Main.immediate) {
+        return withContext(Dispatchers.Main.immediate) {
+            // The app shares the service's process: the factory knows whether the cast receiver could load the book.
+            if (!sessionPlayerFactory.orElse(null).canPlay(prepared, startPositionMs)) return@withContext BookStart.NotCastable
             useController { playBook(prepared, startPositionMs) }
+            BookStart.Started(prepared)
         }
-        return prepared
     }
 
     override fun resumeMusic(index: Int?) {

@@ -102,6 +102,16 @@ internal fun Player.playBook(prepared: PreparedBook, startPositionMs: Long? = nu
 }
 
 /**
+ * Main thread. Whether the current player can play [prepared] from [startPositionMs] (or its saved position) on
+ * ([SessionPlayerFactory.canPlaySpoken]); without a factory always. Builds the items, so their cast sources are known.
+ */
+internal fun SessionPlayerFactory?.canPlay(prepared: PreparedBook, startPositionMs: Long? = null): Boolean {
+    if (this == null) return true
+    val start = prepared.timeline.locate(startPositionMs ?: prepared.startPositionMs)
+    return canPlaySpoken(prepared.toMediaItems(), start.trackIndex)
+}
+
+/**
  * Starts playing what was just set with `setMediaItems`. Not with `play()` via a `MediaController`: the session then considers
  * a player without a current item empty and loads the last played via `onPlaybackResumption`. When casting,
  * the queue is still empty right after `setMediaItems` until the receiver reports it (e.g. after a book ended).

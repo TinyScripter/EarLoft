@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.model.isLocalSource
+import de.kleinabersmart.earloft.core.playback.BookStart
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
@@ -102,13 +103,21 @@ class BookLauncher @Inject constructor(
             _question.value = MobileStreamQuestion(bookId, title, startPositionMs, openPlayer)
             return false
         }
-        val prepared = playbackConnection.playBook(bookId, startPositionMs)
-        when {
-            prepared == null -> _events.emit(BookLaunchEvent.Failed)
-            prepared.resumedFromServer && startPositionMs == null ->
-                _events.emit(BookLaunchEvent.ResumedFromServer(prepared.startPositionMs))
+        return when (val started = playbackConnection.playBook(bookId, startPositionMs)) {
+            BookStart.NotLoadable -> {
+                _events.emit(BookLaunchEvent.Failed)
+                false
+            }
+            // The cast part has already said why.
+            BookStart.NotCastable -> false
+            is BookStart.Started -> {
+                val prepared = started.prepared
+                if (prepared.resumedFromServer && startPositionMs == null) {
+                    _events.emit(BookLaunchEvent.ResumedFromServer(prepared.startPositionMs))
+                }
+                true
+            }
         }
-        return prepared != null
     }
 
     /** Asking is enabled, the network is metered, and not all files are on the device. */
