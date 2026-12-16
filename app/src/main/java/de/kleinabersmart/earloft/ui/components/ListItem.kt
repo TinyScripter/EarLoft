@@ -4,16 +4,12 @@ import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.Dp
 
 /**
- * The app's list row: Material 3's classic list item (16 dp beside leading and trailing content, two-line rows at least 72 dp).
- *
- * Material3 1.5 deprecated this overload in favor of the expressive `ListItem(content = …)`, whose denser layout (12 dp gaps,
- * 56 dp two-line rows) would change every list in the app. All rows go through here, so the deprecation is suppressed in one
- * place and a later switch to the new list item happens here as well.
+ * The app's list row: Material 3's expressive list item (Material3 1.5, `ListItem(content = …)`), with 12 dp beside leading and
+ * trailing content (16 dp in the classic one); the row height still follows the content. All rows go through here, so the look
+ * of every list is decided in one place.
  */
-@Suppress("DEPRECATION")
 @Composable
 fun ListItem(
     headlineContent: @Composable () -> Unit,
@@ -23,18 +19,14 @@ fun ListItem(
     leadingContent: @Composable (() -> Unit)? = null,
     trailingContent: @Composable (() -> Unit)? = null,
     colors: ListItemColors = ListItemDefaults.colors(),
-    tonalElevation: Dp = ListItemDefaults.Elevation,
-    shadowElevation: Dp = ListItemDefaults.Elevation,
 ) {
     androidx.compose.material3.ListItem(
-        headlineContent = headlineContent,
         modifier = modifier,
-        overlineContent = overlineContent,
-        supportingContent = supportingContent,
         leadingContent = leadingContent,
         trailingContent = trailingContent,
+        overlineContent = overlineContent,
+        supportingContent = supportingContent,
         colors = colors,
-        tonalElevation = tonalElevation,
-        shadowElevation = shadowElevation,
+        content = headlineContent,
     )
 }
