@@ -36,7 +36,7 @@ serialization = "1.13.0"
 
 # Network & images
 okhttp = "5.5.1"
-coil = "3.6.3"
+coil = "3.7.0"
 materialKolor = "5.0.1"
 
 # Licenses

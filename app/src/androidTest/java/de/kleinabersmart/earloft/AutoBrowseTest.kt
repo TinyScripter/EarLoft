@@ -88,12 +88,11 @@ class AutoBrowseTest {
         var hasItem = false
         instrumentation.runOnMainSync {
             val controller = MediaController(context, browser!!.sessionToken)
-            val read = {
-                controller.metadata?.let {
-                    hasItem = true
-                    artUri = it.getString(MediaMetadata.METADATA_KEY_ART_URI)
-                    gotMetadata.countDown()
-                }
+            fun read() {
+                val metadata = controller.metadata ?: return
+                hasItem = true
+                artUri = metadata.getString(MediaMetadata.METADATA_KEY_ART_URI)
+                gotMetadata.countDown()
             }
             controller.registerCallback(
                 object : MediaController.Callback() {

@@ -88,6 +88,7 @@ class AbsTokenExpiryTest {
 
     private fun shell(command: String) {
         val output = instrumentation.uiAutomation.executeShellCommand(command)
-        ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }
+        // Reading the output to the end waits for the command to finish.
+        val _ = ParcelFileDescriptor.AutoCloseInputStream(output).use { it.readBytes() }
     }
 }
