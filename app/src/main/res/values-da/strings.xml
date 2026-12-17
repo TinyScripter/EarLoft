@@ -583,7 +583,14 @@
     <string name="podcast_widget_description">Åbner afsnittene i et abonnement og søger efter nye.</string>
     <string name="podcast_widget_config_title">Vælg podcast</string>
     <string name="podcast_widget_config_empty">Ingen podcasts endnu. Abonner først på en podcast i appen.</string>
-    <string name="podcast_widget_choose">Vælg podcast</string>
+    <string name="artist_widget_name">Kunstner</string>
+    <string name="artist_widget_description">Åbner siden for en kunstner.</string>
+    <string name="artist_widget_config_title">Vælg kunstner</string>
+    <string name="artist_widget_config_empty">Ingen kunstnere endnu. Tilføj først musik i appen.</string>
+    <string name="author_widget_name">Forfatter</string>
+    <string name="author_widget_description">Åbner en forfatters lydbøger.</string>
+    <string name="author_widget_config_title">Vælg forfatter</string>
+    <string name="author_widget_config_empty">Ingen forfattere endnu. Tilføj først lydbøger i appen.</string>
     <string name="player_nothing_playing">Intet afspilles</string>
 
     <!-- Playlists -->

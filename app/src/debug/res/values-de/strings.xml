@@ -3,4 +3,6 @@
     <!-- Overrides the texts from main so the debug app can be told apart from the release app. -->
     <string name="widget_name">Wiedergabe (Debug)</string>
     <string name="podcast_widget_name">Podcast (Debug)</string>
+    <string name="artist_widget_name">Künstler (Debug)</string>
+    <string name="author_widget_name">Autor (Debug)</string>
 </resources>

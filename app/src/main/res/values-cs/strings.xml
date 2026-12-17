@@ -645,7 +645,14 @@
     <string name="podcast_widget_description">Otevře díly odběru a zkontroluje nové.</string>
     <string name="podcast_widget_config_title">Vybrat podcast</string>
     <string name="podcast_widget_config_empty">Zatím žádné podcasty. Nejprve si v aplikaci odebírejte podcast.</string>
-    <string name="podcast_widget_choose">Vybrat podcast</string>
+    <string name="artist_widget_name">Interpret</string>
+    <string name="artist_widget_description">Otevře stránku interpreta.</string>
+    <string name="artist_widget_config_title">Vybrat interpreta</string>
+    <string name="artist_widget_config_empty">Zatím žádní interpreti. Nejprve v aplikaci přidejte hudbu.</string>
+    <string name="author_widget_name">Autor</string>
+    <string name="author_widget_description">Otevře audioknihy autora.</string>
+    <string name="author_widget_config_title">Vybrat autora</string>
+    <string name="author_widget_config_empty">Zatím žádní autoři. Nejprve v aplikaci přidejte audioknihy.</string>
     <string name="player_nothing_playing">Nic se nepřehrává</string>
 
     <!-- Playlists -->

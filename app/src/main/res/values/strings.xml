@@ -600,7 +600,14 @@
     <string name="podcast_widget_description">Opens the episodes of a subscription and checks it for new ones.</string>
     <string name="podcast_widget_config_title">Choose podcast</string>
     <string name="podcast_widget_config_empty">No podcasts yet. Subscribe to a podcast in the app first.</string>
-    <string name="podcast_widget_choose">Choose podcast</string>
+    <string name="artist_widget_name">Artist</string>
+    <string name="artist_widget_description">Opens the page of an artist.</string>
+    <string name="artist_widget_config_title">Choose artist</string>
+    <string name="artist_widget_config_empty">No artists yet. Add music in the app first.</string>
+    <string name="author_widget_name">Author</string>
+    <string name="author_widget_description">Opens the audiobooks of an author.</string>
+    <string name="author_widget_config_title">Choose author</string>
+    <string name="author_widget_config_empty">No authors yet. Add audiobooks in the app first.</string>
     <string name="player_nothing_playing">Nothing is playing</string>
 
     <!-- Playlists -->

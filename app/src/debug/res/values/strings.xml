@@ -4,4 +4,6 @@
     <string name="app_name" translatable="false">EarLoft Debug</string>
     <string name="widget_name">Playback (Debug)</string>
     <string name="podcast_widget_name">Podcast (Debug)</string>
+    <string name="artist_widget_name">Artist (Debug)</string>
+    <string name="author_widget_name">Author (Debug)</string>
 </resources>

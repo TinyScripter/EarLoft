@@ -583,7 +583,14 @@
     <string name="podcast_widget_description">Avaa tilauksen jaksot ja hakee uusia.</string>
     <string name="podcast_widget_config_title">Valitse podcast</string>
     <string name="podcast_widget_config_empty">Ei vielä podcasteja. Tilaa ensin podcast sovelluksessa.</string>
-    <string name="podcast_widget_choose">Valitse podcast</string>
+    <string name="artist_widget_name">Artisti</string>
+    <string name="artist_widget_description">Avaa artistin sivun.</string>
+    <string name="artist_widget_config_title">Valitse artisti</string>
+    <string name="artist_widget_config_empty">Ei vielä artisteja. Lisää ensin musiikkia sovelluksessa.</string>
+    <string name="author_widget_name">Kirjailija</string>
+    <string name="author_widget_description">Avaa kirjailijan äänikirjat.</string>
+    <string name="author_widget_config_title">Valitse kirjailija</string>
+    <string name="author_widget_config_empty">Ei vielä kirjailijoita. Lisää ensin äänikirjoja sovelluksessa.</string>
     <string name="player_nothing_playing">Mitään ei toisteta</string>
 
     <!-- Playlists -->

@@ -187,12 +187,12 @@
                 android:resource="@xml/now_playing_widget_info" />
         </receiver>
 
-        <!-- Choice of the subscription for the podcast widget when it is added and via "Customize widget". -->
+        <!-- Choice of the item (subscription, artist, author) for the widgets of one item when they are added and via "Customize
+             widget"; the title follows the widget's kind. -->
         <activity
-            android:name=".widget.PodcastWidgetConfigActivity"
+            android:name=".widget.ItemWidgetConfigActivity"
             android:excludeFromRecents="true"
             android:exported="true"
-            android:label="@string/podcast_widget_config_title"
             android:taskAffinity=""
             android:theme="@style/Theme.EarLoft">
             <intent-filter>
@@ -211,6 +211,32 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/podcast_widget_info" />
+        </receiver>
+
+        <!-- One artist of the music library: a tap opens their page. -->
+        <receiver
+            android:name=".widget.ArtistWidgetReceiver"
+            android:exported="true"
+            android:label="@string/artist_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/artist_widget_info" />
+        </receiver>
+
+        <!-- One author of the audiobooks: a tap opens their page. -->
+        <receiver
+            android:name=".widget.AuthorWidgetReceiver"
+            android:exported="true"
+            android:label="@string/author_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/author_widget_info" />
         </receiver>
 
         <!-- Share downloaded episodes as files; access only via the share intent's one-time grant. -->

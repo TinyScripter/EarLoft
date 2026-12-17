@@ -20,10 +20,12 @@ import de.kleinabersmart.earloft.core.model.BookTrack
 import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.model.bookAuthors
 import de.kleinabersmart.earloft.core.model.parsePeople
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -43,6 +45,15 @@ class BookRepository @Inject constructor(
             val byBook = progress.associateBy { it.bookId }
             books.map { BookWithProgress(it.toModel(), byBook[it.bookId]?.toModel()) }
         }
+
+    /**
+     * The authors as in the library ([authorGroups]), their books without progress: read again only when a book changes, not with
+     * every saved position (the author widget, which follows them for as long as one is placed).
+     */
+    fun authors(): Flow<List<BookGroup>> =
+        dao.observeBooks()
+            .map { books -> books.map { BookWithProgress(it.toModel(), null) }.authorGroups() }
+            .flowOn(Dispatchers.Default)
 
     /**
      * Started, not yet finished books: those in [startOrder] first, in that order, then by their last change; at most [limit].

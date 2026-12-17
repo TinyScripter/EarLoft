@@ -53,6 +53,18 @@ class NewContentTargetTest {
         assertFalse(roundTrip(NewContentTarget(SpokenMode.PODCASTS, feedId = "feed"))!!.refreshFeed)
     }
 
+    @Test
+    fun `the artist and author widgets' targets survive the intent, other targets have neither`() {
+        val artist = NewContentTarget(SpokenMode.MUSIC, artistId = 0)
+        val author = NewContentTarget(SpokenMode.BOOKS, authorName = "Ursula K. Le Guin")
+
+        assertEquals(artist, roundTrip(artist))
+        assertEquals(author, roundTrip(author))
+        val album = roundTrip(NewContentTarget(SpokenMode.MUSIC, albumId = 3))!!
+        assertNull(album.artistId)
+        assertNull(album.authorName)
+    }
+
     /** [bundle] as it arrives from another app: still packed, unpacked on first access. */
     private fun packed(bundle: Bundle): Bundle {
         val parcel = Parcel.obtain()

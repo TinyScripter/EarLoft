@@ -8,8 +8,8 @@ import de.kleinabersmart.earloft.safeBundleExtra
 /**
  * Where tapping a new-content notification leads: Home in area [mode]; if it concerns exactly one album,
  * podcast or book, its page on top right away; for several new books of a subscribed ARD Sounds show
- * ([ardShowId], [ardShowTitle]) that show's page. The podcast widget ([de.kleinabersmart.earloft.widget.PodcastWidget]) opens its
- * subscription's page the same way and has it synced as well ([refreshFeed]).
+ * ([ardShowId], [ardShowTitle]) that show's page. The widgets of one item ([de.kleinabersmart.earloft.widget.ItemWidget]) open its
+ * page the same way: a subscription, which is synced as well ([refreshFeed]), an artist ([artistId]) or an author ([authorName]).
  */
 data class NewContentTarget(
     val mode: SpokenMode,
@@ -20,6 +20,8 @@ data class NewContentTarget(
     val ardShowTitle: String? = null,
     /** Sync the subscription [feedId] right away, as with pull-to-refresh on its page. */
     val refreshFeed: Boolean = false,
+    val artistId: Long? = null,
+    val authorName: String? = null,
 ) {
     fun toBundle(): Bundle = Bundle().apply {
         putString(KEY_MODE, mode.name)
@@ -29,6 +31,8 @@ data class NewContentTarget(
         ardShowId?.let { putString(KEY_ARD_SHOW, it) }
         ardShowTitle?.let { putString(KEY_ARD_SHOW_TITLE, it) }
         if (refreshFeed) putBoolean(KEY_REFRESH_FEED, true)
+        artistId?.let { putLong(KEY_ARTIST, it) }
+        authorName?.let { putString(KEY_AUTHOR, it) }
     }
 
     companion object {
@@ -41,6 +45,8 @@ data class NewContentTarget(
         private const val KEY_ARD_SHOW = "ardShowId"
         private const val KEY_ARD_SHOW_TITLE = "ardShowTitle"
         private const val KEY_REFRESH_FEED = "refreshFeed"
+        private const val KEY_ARTIST = "artistId"
+        private const val KEY_AUTHOR = "authorName"
 
         fun Intent.putNewContentTarget(target: NewContentTarget): Intent = putExtra(EXTRA_TARGET, target.toBundle())
 
@@ -60,6 +66,8 @@ data class NewContentTarget(
                 ardShowId = bundle.getString(KEY_ARD_SHOW),
                 ardShowTitle = bundle.getString(KEY_ARD_SHOW_TITLE),
                 refreshFeed = bundle.getBoolean(KEY_REFRESH_FEED),
+                artistId = if (bundle.containsKey(KEY_ARTIST)) bundle.getLong(KEY_ARTIST) else null,
+                authorName = bundle.getString(KEY_AUTHOR),
             )
         }
     }

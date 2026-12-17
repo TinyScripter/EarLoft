@@ -279,8 +279,8 @@ fun EarLoftApp(
             onSharedFeedOpened()
         }
     }
-    // Tap on a new-content notification (the area is already selected): Home, for exactly one album, podcast or
-    // book its page on top.
+    // Tap on a new-content notification or a widget of one item (the area is already selected): Home, for exactly one album,
+    // podcast, book, artist or author its page on top.
     LaunchedEffect(newContentTarget) {
         val target = newContentTarget ?: return@LaunchedEffect
         navigator.navigate(HomeRoute)
@@ -288,6 +288,8 @@ fun EarLoftApp(
             target.albumId != null -> navigator.navigate(AlbumRoute(target.albumId))
             target.feedId != null -> navigator.navigate(PodcastRoute(target.feedId))
             target.bookId != null -> navigator.navigate(BookRoute(target.bookId))
+            target.artistId != null -> navigator.navigate(ArtistRoute(target.artistId))
+            target.authorName != null -> navigator.navigate(BookGroupRoute(BookGroupKind.AUTHOR, target.authorName))
             target.ardShowId != null -> {
                 navigator.navigate(ArdSoundsRoute())
                 navigator.navigate(ArdShowRoute(target.ardShowId, target.ardShowTitle.orEmpty()))

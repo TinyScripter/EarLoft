@@ -645,7 +645,14 @@
     <string name="podcast_widget_description">Otwiera odcinki subskrypcji i sprawdza, czy są nowe.</string>
     <string name="podcast_widget_config_title">Wybierz podcast</string>
     <string name="podcast_widget_config_empty">Brak podcastów. Najpierw zasubskrybuj podcast w aplikacji.</string>
-    <string name="podcast_widget_choose">Wybierz podcast</string>
+    <string name="artist_widget_name">Wykonawca</string>
+    <string name="artist_widget_description">Otwiera stronę wykonawcy.</string>
+    <string name="artist_widget_config_title">Wybierz wykonawcę</string>
+    <string name="artist_widget_config_empty">Brak wykonawców. Najpierw dodaj muzykę w aplikacji.</string>
+    <string name="author_widget_name">Autor</string>
+    <string name="author_widget_description">Otwiera audiobooki autora.</string>
+    <string name="author_widget_config_title">Wybierz autora</string>
+    <string name="author_widget_config_empty">Brak autorów. Najpierw dodaj audiobooki w aplikacji.</string>
     <string name="player_nothing_playing">Nic nie jest odtwarzane</string>
 
     <!-- Playlists -->

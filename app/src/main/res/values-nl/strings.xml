@@ -583,7 +583,14 @@
     <string name="podcast_widget_description">Opent de afleveringen van een abonnement en zoekt naar nieuwe.</string>
     <string name="podcast_widget_config_title">Podcast kiezen</string>
     <string name="podcast_widget_config_empty">Nog geen podcasts. Abonneer je eerst in de app op een podcast.</string>
-    <string name="podcast_widget_choose">Podcast kiezen</string>
+    <string name="artist_widget_name">Artiest</string>
+    <string name="artist_widget_description">Opent de pagina van een artiest.</string>
+    <string name="artist_widget_config_title">Artiest kiezen</string>
+    <string name="artist_widget_config_empty">Nog geen artiesten. Voeg eerst muziek toe in de app.</string>
+    <string name="author_widget_name">Auteur</string>
+    <string name="author_widget_description">Opent de luisterboeken van een auteur.</string>
+    <string name="author_widget_config_title">Auteur kiezen</string>
+    <string name="author_widget_config_empty">Nog geen auteurs. Voeg eerst luisterboeken toe in de app.</string>
     <string name="player_nothing_playing">Er wordt niets afgespeeld</string>
 
     <!-- Playlists -->

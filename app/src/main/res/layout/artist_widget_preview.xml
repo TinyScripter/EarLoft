@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Preview in the widget picker (1×1); mimics ArtistWidget without a chosen artist: the person icon on a rounded area.
+     UseAppTint: the launcher inflates the layout as RemoteViews without AppCompat, where only android:tint works. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UseAppTint"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/now_playing_widget_preview_cover"
+        android:importantForAccessibility="no"
+        android:padding="16dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_person"
+        android:tint="#EBE1D9" />
+</FrameLayout>

@@ -614,7 +614,14 @@
     <string name="podcast_widget_description">Ouvre les épisodes d’un abonnement et recherche les nouveaux.</string>
     <string name="podcast_widget_config_title">Choisir un podcast</string>
     <string name="podcast_widget_config_empty">Aucun podcast pour l’instant. Abonnez-vous d’abord à un podcast dans l’app.</string>
-    <string name="podcast_widget_choose">Choisir un podcast</string>
+    <string name="artist_widget_name">Artiste</string>
+    <string name="artist_widget_description">Ouvre la page d’un artiste.</string>
+    <string name="artist_widget_config_title">Choisir un artiste</string>
+    <string name="artist_widget_config_empty">Aucun artiste pour l’instant. Ajoutez d’abord de la musique dans l’app.</string>
+    <string name="author_widget_name">Auteur</string>
+    <string name="author_widget_description">Ouvre les livres audio d’un auteur.</string>
+    <string name="author_widget_config_title">Choisir un auteur</string>
+    <string name="author_widget_config_empty">Aucun auteur pour l’instant. Ajoutez d’abord des livres audio dans l’app.</string>
     <string name="player_nothing_playing">Aucune lecture en cours</string>
 
     <!-- Playlists -->

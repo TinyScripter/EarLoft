@@ -583,7 +583,14 @@
     <string name="podcast_widget_description">Öppnar avsnitten i en prenumeration och söker efter nya.</string>
     <string name="podcast_widget_config_title">Välj podd</string>
     <string name="podcast_widget_config_empty">Inga poddar än. Prenumerera först på en podd i appen.</string>
-    <string name="podcast_widget_choose">Välj podd</string>
+    <string name="artist_widget_name">Artist</string>
+    <string name="artist_widget_description">Öppnar sidan för en artist.</string>
+    <string name="artist_widget_config_title">Välj artist</string>
+    <string name="artist_widget_config_empty">Inga artister än. Lägg först till musik i appen.</string>
+    <string name="author_widget_name">Författare</string>
+    <string name="author_widget_description">Öppnar en författares ljudböcker.</string>
+    <string name="author_widget_config_title">Välj författare</string>
+    <string name="author_widget_config_empty">Inga författare än. Lägg först till ljudböcker i appen.</string>
     <string name="player_nothing_playing">Inget spelas</string>
 
     <!-- Playlists -->
