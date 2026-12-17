@@ -581,6 +581,11 @@
     <string name="widget_colors_app">App-Farben</string>
     <string name="widget_colors_system">Systemfarben</string>
     <string name="widget_config_done">Fertig</string>
+    <string name="podcast_widget_name">Podcast</string>
+    <string name="podcast_widget_description">Öffnet die Folgen eines Abos und sucht nach neuen.</string>
+    <string name="podcast_widget_config_title">Podcast wählen</string>
+    <string name="podcast_widget_config_empty">Noch keine Podcasts. Abonniere zuerst einen Podcast in der App.</string>
+    <string name="podcast_widget_choose">Podcast wählen</string>
     <string name="player_nothing_playing">Nichts wird gespielt</string>
 
     <!-- Playlists -->

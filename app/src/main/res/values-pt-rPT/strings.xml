@@ -610,6 +610,11 @@
     <string name="widget_colors_app">Cores da app</string>
     <string name="widget_colors_system">Cores do sistema</string>
     <string name="widget_config_done">Concluído</string>
+    <string name="podcast_widget_name">Podcast</string>
+    <string name="podcast_widget_description">Abre os episódios de uma subscrição e procura novos.</string>
+    <string name="podcast_widget_config_title">Escolher podcast</string>
+    <string name="podcast_widget_config_empty">Ainda não há podcasts. Subscreva primeiro um podcast na app.</string>
+    <string name="podcast_widget_choose">Escolher podcast</string>
     <string name="player_nothing_playing">Nada em reprodução</string>
 
     <!-- Playlists -->

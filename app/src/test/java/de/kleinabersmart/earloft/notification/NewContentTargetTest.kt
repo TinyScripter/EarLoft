@@ -7,6 +7,7 @@ import android.os.Parcelable
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.notification.NewContentTarget.Companion.putNewContentTarget
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,6 +43,14 @@ class NewContentTargetTest {
         assertEquals(7L, restored.bookId)
         assertNull(restored.ardShowId)
         assertNull(restored.ardShowTitle)
+    }
+
+    @Test
+    fun `the podcast widget's target keeps its sync request, a notification's has none`() {
+        val widget = NewContentTarget(SpokenMode.PODCASTS, feedId = "feed", refreshFeed = true)
+
+        assertEquals(widget, roundTrip(widget))
+        assertFalse(roundTrip(NewContentTarget(SpokenMode.PODCASTS, feedId = "feed"))!!.refreshFeed)
     }
 
     /** [bundle] as it arrives from another app: still packed, unpacked on first access. */

@@ -579,6 +579,11 @@
     <string name="widget_colors_app">Appfarger</string>
     <string name="widget_colors_system">Systemfarger</string>
     <string name="widget_config_done">Ferdig</string>
+    <string name="podcast_widget_name">Podkast</string>
+    <string name="podcast_widget_description">Åpner episodene i et abonnement og ser etter nye.</string>
+    <string name="podcast_widget_config_title">Velg podkast</string>
+    <string name="podcast_widget_config_empty">Ingen podkaster ennå. Abonner først på en podkast i appen.</string>
+    <string name="podcast_widget_choose">Velg podkast</string>
     <string name="player_nothing_playing">Ingenting spilles</string>
 
     <!-- Playlists -->

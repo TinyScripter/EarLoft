@@ -8,7 +8,8 @@ import de.kleinabersmart.earloft.safeBundleExtra
 /**
  * Where tapping a new-content notification leads: Home in area [mode]; if it concerns exactly one album,
  * podcast or book, its page on top right away; for several new books of a subscribed ARD Sounds show
- * ([ardShowId], [ardShowTitle]) that show's page.
+ * ([ardShowId], [ardShowTitle]) that show's page. The podcast widget ([de.kleinabersmart.earloft.widget.PodcastWidget]) opens its
+ * subscription's page the same way and has it synced as well ([refreshFeed]).
  */
 data class NewContentTarget(
     val mode: SpokenMode,
@@ -17,6 +18,8 @@ data class NewContentTarget(
     val bookId: Long? = null,
     val ardShowId: String? = null,
     val ardShowTitle: String? = null,
+    /** Sync the subscription [feedId] right away, as with pull-to-refresh on its page. */
+    val refreshFeed: Boolean = false,
 ) {
     fun toBundle(): Bundle = Bundle().apply {
         putString(KEY_MODE, mode.name)
@@ -25,6 +28,7 @@ data class NewContentTarget(
         bookId?.let { putLong(KEY_BOOK, it) }
         ardShowId?.let { putString(KEY_ARD_SHOW, it) }
         ardShowTitle?.let { putString(KEY_ARD_SHOW_TITLE, it) }
+        if (refreshFeed) putBoolean(KEY_REFRESH_FEED, true)
     }
 
     companion object {
@@ -36,6 +40,7 @@ data class NewContentTarget(
         private const val KEY_BOOK = "bookId"
         private const val KEY_ARD_SHOW = "ardShowId"
         private const val KEY_ARD_SHOW_TITLE = "ardShowTitle"
+        private const val KEY_REFRESH_FEED = "refreshFeed"
 
         fun Intent.putNewContentTarget(target: NewContentTarget): Intent = putExtra(EXTRA_TARGET, target.toBundle())
 
@@ -54,6 +59,7 @@ data class NewContentTarget(
                 bookId = if (bundle.containsKey(KEY_BOOK)) bundle.getLong(KEY_BOOK) else null,
                 ardShowId = bundle.getString(KEY_ARD_SHOW),
                 ardShowTitle = bundle.getString(KEY_ARD_SHOW_TITLE),
+                refreshFeed = bundle.getBoolean(KEY_REFRESH_FEED),
             )
         }
     }

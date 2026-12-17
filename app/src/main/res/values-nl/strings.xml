@@ -579,6 +579,11 @@
     <string name="widget_colors_app">App-kleuren</string>
     <string name="widget_colors_system">Systeemkleuren</string>
     <string name="widget_config_done">Klaar</string>
+    <string name="podcast_widget_name">Podcast</string>
+    <string name="podcast_widget_description">Opent de afleveringen van een abonnement en zoekt naar nieuwe.</string>
+    <string name="podcast_widget_config_title">Podcast kiezen</string>
+    <string name="podcast_widget_config_empty">Nog geen podcasts. Abonneer je eerst in de app op een podcast.</string>
+    <string name="podcast_widget_choose">Podcast kiezen</string>
     <string name="player_nothing_playing">Er wordt niets afgespeeld</string>
 
     <!-- Playlists -->

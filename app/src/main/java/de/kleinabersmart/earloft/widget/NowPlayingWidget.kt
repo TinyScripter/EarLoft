@@ -127,7 +127,7 @@ private fun widgetColors(entry: WidgetEntry?, colors: WidgetColors): ColorProvid
     }
 }
 
-private fun appColorProviders(): ColorProviders = material3ColorProviders(
+internal fun appColorProviders(): ColorProviders = material3ColorProviders(
     light = appColorScheme(isDark = false),
     dark = appColorScheme(isDark = true),
 )

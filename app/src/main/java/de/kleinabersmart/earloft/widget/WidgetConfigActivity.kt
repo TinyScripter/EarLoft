@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.widget
 
 import android.appwidget.AppWidgetManager
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -64,6 +65,29 @@ internal fun Intent.appWidgetIdOrInvalid(): Int {
 }
 
 /**
+ * Is [appWidgetId] a widget of [receiver]? The configuration activities are exported (the launcher starts them): a foreign or invalid
+ * ID made Glance throw, and the crash took playback in the same process down with it (review D29).
+ */
+internal fun Context.isWidgetOf(appWidgetId: Int, receiver: Class<*>): Boolean {
+    if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return false
+    val provider = AppWidgetManager.getInstance(this).getAppWidgetInfo(appWidgetId)?.provider ?: return false
+    return provider.packageName == packageName && provider.className == receiver.name
+}
+
+/** The theme of the app's own settings (light/dark, system colors); draws nothing until they are read (a few milliseconds). */
+@Composable
+internal fun WidgetConfigTheme(themeSettings: ThemeSettings, content: @Composable () -> Unit) {
+    val themeMode by themeSettings.mode.collectAsStateWithLifecycle(initialValue = null)
+    val systemColors by themeSettings.systemColors.collectAsStateWithLifecycle(initialValue = null)
+    val darkTheme = when (themeMode ?: return) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+    EarLoftTheme(darkTheme = darkTheme, systemColors = systemColors ?: return, content = content)
+}
+
+/**
  * Settings of a widget when it is added and later via the launcher's "Customize widget" (note 8.14): sections and
  * colors ([WidgetConfig]). Back or "Cancel" while adding removes the widget again (that is what Android expects).
  */
@@ -82,29 +106,18 @@ class WidgetConfigActivity : ComponentActivity() {
         intent?.dropUnreadableExtras()
         super.onCreate(savedInstanceState)
         setResult(RESULT_CANCELED, result())
-        // The activity is exported (the launcher starts it): a foreign or invalid ID made Glance throw, and the
-        // crash took playback in the same process down with it (review D29).
-        val provider = AppWidgetManager.getInstance(this).getAppWidgetInfo(appWidgetId)?.provider
-        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID || provider?.packageName != packageName) {
+        if (!isWidgetOf(appWidgetId, NowPlayingWidgetReceiver::class.java)) {
             finish()
             return
         }
         enableEdgeToEdge()
         setContent {
-            val themeMode by themeSettings.mode.collectAsStateWithLifecycle(initialValue = null)
-            val systemColors by themeSettings.systemColors.collectAsStateWithLifecycle(initialValue = null)
-            val areas by spokenSettings.areas.collectAsStateWithLifecycle(initialValue = null)
-            val saved by produceState<SavedConfig?>(null) { value = SavedConfig(savedConfig()) }
-            // Until everything is read (a few milliseconds): draw nothing rather than briefly something wrong.
-            val mode = themeMode ?: return@setContent
-            val enabledAreas = areas ?: return@setContent
-            val loaded = saved ?: return@setContent
-            val darkTheme = when (mode) {
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-            }
-            EarLoftTheme(darkTheme = darkTheme, systemColors = systemColors ?: false) {
+            WidgetConfigTheme(themeSettings) {
+                val areas by spokenSettings.areas.collectAsStateWithLifecycle(initialValue = null)
+                val saved by produceState<SavedConfig?>(null) { value = SavedConfig(savedConfig()) }
+                // Until everything is read (a few milliseconds): draw nothing rather than briefly something wrong.
+                val enabledAreas = areas ?: return@WidgetConfigTheme
+                val loaded = saved ?: return@WidgetConfigTheme
                 WidgetConfigScreen(
                     availableAreas = enabledAreas,
                     initial = loaded.config ?: WidgetConfig(areas = enabledAreas.toSet()),

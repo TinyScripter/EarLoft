@@ -579,6 +579,11 @@
     <string name="widget_colors_app">Sovelluksen värit</string>
     <string name="widget_colors_system">Järjestelmän värit</string>
     <string name="widget_config_done">Valmis</string>
+    <string name="podcast_widget_name">Podcast</string>
+    <string name="podcast_widget_description">Avaa tilauksen jaksot ja hakee uusia.</string>
+    <string name="podcast_widget_config_title">Valitse podcast</string>
+    <string name="podcast_widget_config_empty">Ei vielä podcasteja. Tilaa ensin podcast sovelluksessa.</string>
+    <string name="podcast_widget_choose">Valitse podcast</string>
     <string name="player_nothing_playing">Mitään ei toisteta</string>
 
     <!-- Playlists -->

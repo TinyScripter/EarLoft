@@ -187,6 +187,32 @@
                 android:resource="@xml/now_playing_widget_info" />
         </receiver>
 
+        <!-- Choice of the subscription for the podcast widget when it is added and via "Customize widget". -->
+        <activity
+            android:name=".widget.PodcastWidgetConfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/podcast_widget_config_title"
+            android:taskAffinity=""
+            android:theme="@style/Theme.EarLoft">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- One podcast subscription: a tap opens its episodes and syncs it. -->
+        <receiver
+            android:name=".widget.PodcastWidgetReceiver"
+            android:exported="true"
+            android:label="@string/podcast_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/podcast_widget_info" />
+        </receiver>
+
         <!-- Share downloaded episodes as files; access only via the share intent's one-time grant. -->
         <provider
             android:name="androidx.core.content.FileProvider"

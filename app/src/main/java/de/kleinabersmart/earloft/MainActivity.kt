@@ -162,6 +162,9 @@ class MainActivity : ComponentActivity() {
      */
     private fun openNewContent(target: NewContentTarget?) {
         if (target == null) return
+        // Tap on a podcast widget: its page shows the sync like pull-to-refresh. Only here, not when restoring the state: that
+        // would sync again after every rotation.
+        if (target.refreshFeed) target.feedId?.let(podcastRefresher::refreshFeed)
         lifecycleScope.launch {
             spokenSettings.setMode(target.mode)
             newContentTarget = target

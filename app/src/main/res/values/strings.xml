@@ -596,6 +596,11 @@
     <string name="widget_colors_app">App colors</string>
     <string name="widget_colors_system">System colors</string>
     <string name="widget_config_done">Done</string>
+    <string name="podcast_widget_name">Podcast</string>
+    <string name="podcast_widget_description">Opens the episodes of a subscription and checks it for new ones.</string>
+    <string name="podcast_widget_config_title">Choose podcast</string>
+    <string name="podcast_widget_config_empty">No podcasts yet. Subscribe to a podcast in the app first.</string>
+    <string name="podcast_widget_choose">Choose podcast</string>
     <string name="player_nothing_playing">Nothing is playing</string>
 
     <!-- Playlists -->

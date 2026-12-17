@@ -610,6 +610,11 @@
     <string name="widget_colors_app">Colores de la app</string>
     <string name="widget_colors_system">Colores del sistema</string>
     <string name="widget_config_done">Listo</string>
+    <string name="podcast_widget_name">Podcast</string>
+    <string name="podcast_widget_description">Abre los episodios de una suscripción y busca otros nuevos.</string>
+    <string name="podcast_widget_config_title">Elegir podcast</string>
+    <string name="podcast_widget_config_empty">Aún no hay podcasts. Suscríbete primero a un podcast en la app.</string>
+    <string name="podcast_widget_choose">Elegir podcast</string>
     <string name="player_nothing_playing">No se está reproduciendo nada</string>
 
     <!-- Playlists -->
