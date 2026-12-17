@@ -106,6 +106,7 @@ fun NowPlayingScreen(
     val position = rememberPlaybackPosition(state.isPlaying, viewModel.positionJumps, state.current) { viewModel.currentPositionMs }
     val lyricsVisible by viewModel.lyricsVisible.collectAsStateWithLifecycle()
     val lyrics by viewModel.lyrics.collectAsStateWithLifecycle()
+    val lyricsAvailable by viewModel.lyricsAvailable.collectAsStateWithLifecycle()
     val seedColor by viewModel.seedColor.collectAsStateWithLifecycle()
     val sleepTimerRemainingMs by viewModel.sleepTimerRemainingMs.collectAsStateWithLifecycle()
     val sleepTimerToEnd by viewModel.sleepTimerToEnd.collectAsStateWithLifecycle()
@@ -118,6 +119,7 @@ fun NowPlayingScreen(
                 positionMs = { position.value },
                 lyricsVisible = lyricsVisible,
                 lyrics = lyrics,
+                lyricsAvailable = lyricsAvailable,
                 onToggleLyrics = viewModel::toggleLyrics,
                 onRetryLyrics = viewModel::retryLyrics,
                 onClose = onClose,
@@ -182,6 +184,8 @@ private fun NowPlayingContent(
     castDeviceName: String? = null,
     castButton: @Composable () -> Unit = {},
     links: PlayerLinks = PlayerLinks.None,
+    /** `false` when the current song certainly has no lyrics: the lyrics button is then greyed out (unless they are shown). */
+    lyricsAvailable: Boolean = true,
     /** Queue to the right of playback on wide windows; when narrow, [onOpenQueue] opens a separate page. */
     queuePane: @Composable (Modifier) -> Unit = {},
 ) {
@@ -220,6 +224,8 @@ private fun NowPlayingContent(
                         active = lyricsVisible,
                         label = stringResource(if (lyricsVisible) R.string.player_hide_lyrics else R.string.player_show_lyrics),
                         onClick = onToggleLyrics,
+                        // Greyed out rather than hidden, so the other buttons don't move on every song change.
+                        enabled = lyricsVisible || lyricsAvailable,
                     )
                 }
                 if (wide) {
@@ -243,6 +249,23 @@ private fun NowPlayingContent(
                         onClick = { if (sleepActive) onCancelSleepTimer() else sleepSheetVisible = true },
                     )
                 }
+            }
+        }
+        // Lyrics take exactly the place of the cover, so nothing else moves when they are switched on or off.
+        val coverOrLyrics: @Composable (QueueEntry, Modifier) -> Unit = { current, square ->
+            if (lyricsVisible) {
+                Surface(modifier = square, shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    LyricsPane(
+                        lyrics = lyrics?.lyrics,
+                        fromLrclib = lyrics?.fromLrclib == true,
+                        positionMs = positionMs,
+                        onSeek = onSeek,
+                        onRetry = onRetryLyrics,
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    )
+                }
+            } else {
+                AlbumArt(albumId = current.albumId, modifier = square, shape = MaterialTheme.shapes.extraLarge)
             }
         }
         val trackInfoAndControls: @Composable (QueueEntry) -> Unit = { current ->
@@ -275,23 +298,7 @@ private fun NowPlayingContent(
                 // Cover (or lyrics) on the left with the buttons below, title and controls on the right.
                 Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                     Column(Modifier.weight(1f).fillMaxHeight().padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (lyricsVisible) {
-                            Surface(
-                                modifier = Modifier.weight(1f).fillMaxWidth(),
-                                shape = MaterialTheme.shapes.extraLarge,
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            ) {
-                                LyricsPane(lyrics = lyrics?.lyrics, fromLrclib = lyrics?.fromLrclib == true, positionMs = positionMs, onSeek = onSeek, onRetry = onRetryLyrics)
-                            }
-                        } else {
-                            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                                AlbumArt(
-                                    albumId = current.albumId,
-                                    modifier = Modifier.fillMaxHeight(),
-                                    shape = MaterialTheme.shapes.extraLarge,
-                                )
-                            }
-                        }
+                        FitSquare(Modifier.weight(1f).fillMaxWidth()) { square -> coverOrLyrics(current, square) }
                         actionRow()
                         SleepTimerLine(sleepTimerRemainingMs, toEnd = SleepTimerEnd.SONG.takeIf { sleepTimerToEnd })
                     }
@@ -336,38 +343,27 @@ private fun NowPlayingContent(
                     }
                 }
             } else {
-                // Cover at the top with the buttons below; everything from the title on sits centered in the remaining space (equal
-                // room above and below). With lyrics, they get all the space and the title block moves down.
-                // On tablets in portrait, don't stretch across the full width.
+                // Cover (or lyrics in its place) at the top with the buttons below; everything from the title on sits centered in the
+                // remaining space (equal room above and below). On tablets in portrait, don't stretch across the full width.
                 Column(
                     Modifier
                         .weight(1f)
                         .widthIn(max = 560.dp)
                         .fillMaxWidth()
                         .padding(bottom = if (tight) 16.dp else 0.dp),
-                    verticalArrangement = if (lyricsVisible) Arrangement.Top else CoverThenCentered,
+                    verticalArrangement = CoverThenCentered,
                 ) {
-                    Column(Modifier.weight(1f, fill = lyricsVisible).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (lyricsVisible) {
-                            Box(Modifier.weight(1f).fillMaxWidth()) {
-                                LyricsPane(lyrics = lyrics?.lyrics, fromLrclib = lyrics?.fromLrclib == true, positionMs = positionMs, onSeek = onSeek, onRetry = onRetryLyrics)
-                            }
-                        } else {
-                            // Square in the remaining space, with some room to the header and the button row.
-                            FitSquare(
-                                Modifier.weight(1f, fill = false).fillMaxWidth().padding(top = 4.dp, bottom = 8.dp),
-                                maxSide = 420.dp,
-                            ) { fit ->
-                                AlbumArt(albumId = current.albumId, modifier = fit, shape = MaterialTheme.shapes.extraLarge)
-                            }
-                        }
+                    Column(Modifier.weight(1f, fill = false).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        // Square in the remaining space, with some room to the header and the button row.
+                        FitSquare(
+                            Modifier.weight(1f, fill = false).fillMaxWidth().padding(top = 4.dp, bottom = 8.dp),
+                            maxSide = 420.dp,
+                        ) { square -> coverOrLyrics(current, square) }
                         actionRow()
                         SleepTimerLine(sleepTimerRemainingMs, toEnd = SleepTimerEnd.SONG.takeIf { sleepTimerToEnd })
                     }
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (lyricsVisible) Spacer(Modifier.height(24.dp))
                         trackInfoAndControls(current)
-                        if (lyricsVisible) Spacer(Modifier.height(24.dp))
                     }
                 }
             }
@@ -677,9 +673,10 @@ internal class PlayerLinks(
 }
 
 @Composable
-internal fun ToggleIconButton(icon: Int, active: Boolean, label: String, onClick: () -> Unit) {
+internal fun ToggleIconButton(icon: Int, active: Boolean, label: String, onClick: () -> Unit, enabled: Boolean = true) {
     IconButton(
         onClick = onClick,
+        enabled = enabled,
         colors = IconButtonDefaults.iconButtonColors(
             contentColor = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         ),

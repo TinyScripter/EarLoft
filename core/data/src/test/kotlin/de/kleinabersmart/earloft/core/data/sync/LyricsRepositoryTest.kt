@@ -22,6 +22,7 @@ import mockwebserver3.RecordedRequest
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -229,6 +230,39 @@ class LyricsRepositoryTest {
     fun `without asking online and LRCLIB off, everything is stored as usual`() = runTest {
         assertEquals(SongLyrics(Lyrics.None), lyrics.songLyrics(songId("b"), askOnline = false))
         assertEquals(LyricsKind.NONE, db.lyricsDao().get(songId("b"))!!.kind)
+    }
+
+    @Test
+    fun `certainly none only when every enabled source answered that there are none`() = runTest {
+        nd.lyrics["a"] = synced
+        assertFalse(lyrics.certainlyNone(songId("a")))
+        assertTrue(lyrics.certainlyNone(songId("b")))
+
+        // A server that doesn't answer proves nothing.
+        nd.failure = IOException("offline")
+        assertFalse(lyrics.certainlyNone(songId("c")))
+        nd.failure = null
+
+        // Expired "none" is looked up again (here with lyrics added meanwhile).
+        db.lyricsDao().upsert(LyricsEntity(songId("b"), LyricsKind.NONE, "", "", fetchedAt = 1))
+        nd.lyrics["b"] = Lyrics.Plain("Added")
+        assertFalse(lyrics.certainlyNone(songId("b")))
+        assertEquals(0, lrclibRequests.size)
+    }
+
+    @Test
+    fun `with LRCLIB enabled, certainly none only once the player asked it, and the check never asks it`() = runTest {
+        lyrics.setOnlineLyrics(true)
+        val id = songId("b")
+
+        assertFalse(lyrics.certainlyNone(id))
+        assertEquals(0, lrclibRequests.size)
+
+        // The player shows the lyrics: LRCLIB has none either.
+        assertEquals(Lyrics.None, lyrics.lyrics(id))
+        val asked = lrclibRequests.size
+        assertTrue(lyrics.certainlyNone(id))
+        assertEquals(asked, lrclibRequests.size)
     }
 
     @Test

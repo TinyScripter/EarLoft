@@ -72,6 +72,19 @@ class LyricsRepository @Inject constructor(
         return found
     }
 
+    /**
+     * Whether the song certainly has no lyrics: the file, the servers and, if enabled, LRCLIB answered that there are none, and that
+     * is stored (it is only stored once every enabled source was asked). Looks up file and servers like [songLyrics] without
+     * `askOnline`, so LRCLIB is never asked here: while it is enabled and wasn't asked yet, this stays `false`, as does a source
+     * that didn't answer.
+     */
+    suspend fun certainlyNone(songId: Long): Boolean {
+        songLyrics(songId, askOnline = false)
+        val stored = lyricsDao.get(songId) ?: return false
+        // A stale entry has fetchedAt = STALE (0) and thus counts as expired.
+        return stored.kind == LyricsKind.NONE && System.currentTimeMillis() - stored.fetchedAt < NO_LYRICS_TTL_MS
+    }
+
     private fun stored(entity: LyricsEntity) =
         SongLyrics(LyricsCodec.decode(entity.kind, entity.content), fromLrclib = entity.origin == LRCLIB)
 

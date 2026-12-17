@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -145,6 +146,37 @@ class PlayerViewModel @Inject constructor(
             }.catch { emit(SongLyrics(Lyrics.Unavailable)) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /**
+     * `false` only while the current song certainly has no lyrics ([LyricsRepository.certainlyNone]: file and servers, LRCLIB only
+     * if it already answered), so the player greys out its lyrics button; `true` while unknown, loading or failed. Checked again
+     * whenever the stored lyrics change (e.g. LRCLIB switched on or off). While the lyrics are shown, the button stays usable to
+     * hide them, and nothing is looked up besides [lyrics].
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val lyricsAvailable: StateFlow<Boolean> = combine(_lyricsVisible, state.map { it.current?.songId }.distinctUntilChanged()) { visible, songId ->
+        songId.takeUnless { visible }
+    }
+        .distinctUntilChanged()
+        .flatMapLatest { songId ->
+            if (songId == null) {
+                flowOf(true)
+            } else {
+                lyricsRepository.storedChanges(songId)
+                    .mapLatest {
+                        try {
+                            !lyricsRepository.certainlyNone(songId)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            true
+                        }
+                    }
+                    .onStart { emit(true) }
+                    .catch { emit(true) }
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     /**
      * Synced lyrics of the current song for the mini player, if switched on there (Settings → Music → Playback); `null` without (also

@@ -96,6 +96,24 @@ class PlayerViewModelTest {
     }
 
     @Test
+    fun `the lyrics button is greyed out for a song that certainly has none, but not while they are shown`() = runTest {
+        val albumId = mergeDao.insertAlbum(AlbumEntity(title = "Dusk", sortTitle = "Dusk", normTitle = "dusk", albumArtistDisplay = "B", normAlbumArtist = "b"))
+        // No source at all and LRCLIB off: nobody can have lyrics for it.
+        val songId = mergeDao.insertSong(
+            SongEntity(albumId = albumId, title = "Sunset", normTitle = "sunset", artistDisplay = "B", durationMs = 1, dateAdded = 0),
+        )
+        playback.state.value = PlayerState(current = QueueEntry(songId = songId, title = "Sunset", artist = "B", albumId = albumId))
+        val job = launch { viewModel.lyricsAvailable.collect {} }
+
+        // The lookup runs on Room's thread.
+        awaitReal { viewModel.lyricsAvailable.first { !it } }
+
+        viewModel.toggleLyrics()
+        awaitReal { viewModel.lyricsAvailable.first { it } }
+        job.cancel()
+    }
+
+    @Test
     fun `a created view model holds no observer of the playback state`() {
         viewModel
         // An observer would keep the playback service bound for as long as the activity lives.
