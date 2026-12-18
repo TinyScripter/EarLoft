@@ -30,10 +30,21 @@ BOOK = "Ashes of the Ninth Moon"
 WATCH_BOOK = "How to build the EarLoft app"
 
 # (fastlane locale, locale tag for the app, values-qualifier; None = default English)
-# The store listing exists in English and German only. Add a tuple, e.g. ("fr-FR", "fr-FR", "fr"), for more.
 LANGS = [
     ("en-US", "en-US", None),
     ("de-DE", "de-DE", "de"),
+    ("fr-FR", "fr-FR", "fr"),
+    ("es-ES", "es-ES", "es"),
+    ("it-IT", "it-IT", "it"),
+    ("pt-BR", "pt-BR", "pt"),
+    ("pt-PT", "pt-PT", "pt-rPT"),
+    ("nl-NL", "nl-NL", "nl"),
+    ("pl-PL", "pl-PL", "pl"),
+    ("sv-SE", "sv-SE", "sv"),
+    ("da-DK", "da-DK", "da"),
+    ("no-NO", "nb", "nb"),
+    ("fi-FI", "fi-FI", "fi"),
+    ("cs-CZ", "cs-CZ", "cs"),
 ]
 
 

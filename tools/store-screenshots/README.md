@@ -2,7 +2,7 @@
 
 Scripts that capture the Google Play screenshots of the phone and the watch app on the emulators and put them into the
 [fastlane](https://docs.fastlane.tools/actions/supply/) layout (`fastlane/metadata/android/<locale>/images/`).
-The store listing exists in English (`en-US`) and German (`de-DE`) only; see `LANGS` in `capture.py` to add a language.
+The store listing exists in the 14 languages of the app (`en-US`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `pt-BR`, `pt-PT`, `nl-NL`, `pl-PL`, `sv-SE`, `da-DK`, `no-NO`, `fi-FI`, `cs-CZ`); see `LANGS` in `capture.py` and `promo.py` to add a language. The slide texts of the languages besides English and German are in `slides_i18n.py`.
 
 | Screenshots | Folder | Size |
 |---|---|---|
@@ -29,7 +29,7 @@ or the lyrics next to the player.
 - **7"**: `adb shell wm size 1200x1920` and `wm density 320` (600×960 dp, 7.1"), portrait, then the same with
   `/tmp/tab7-1` and `PROFILE=tablet7` (slides 1440×2560, like the phone). `reset.sh` undoes size and density.
 - Switching the app language recreates the screen, and the side pane of the book player falls back to the description:
-  open *Chapters* again after each switch (the lyrics pane stays). `place.py /tmp/tab10-1` and `place.py /tmp/tab7-1`
+  open *Chapters* again after each switch (the lyrics pane stays) (observed 2026-12-18: it did stay open when the language was switched, so open it once and check the sheet). `place.py /tmp/tab10-1` and `place.py /tmp/tab7-1`
   put the slides into `fastlane/`; the review sheet works with `sheet.py <run> tenInch|sevenInch …`.
 - Set-up on a wiped tablet emulator: `tools/demo-library/install.sh --wipe`, then the setup wizard (music on this
   device, OPML import, books on this device, allow the `Audiobooks` folder, *Sync books now*), `prepare.sh native`.
@@ -82,7 +82,7 @@ The scripts switch the language per app with `cmd locale set-app-locales`, find 
 `place.py` also copies `media/icon.png` (512×512) and `media/featureGraphic.png` into every locale; the feature
 graphic is centre-cropped to the 1024×500 Google Play requires and saved as `featureGraphic.jpeg` (Play takes no alpha
 channel), replacing any other `featureGraphic.*` there. `media/featureGraphic.<locale>.png` takes precedence for its
-locale: `feature_text.py <inter-fonts-dir> de-DE` makes the German one from the English graphic (erases the headline
+locale: `feature_text.py <inter-fonts-dir> <locale>` makes the translated one (e.g. `de-DE`, `fr-FR`; one run takes about 40 s) from the English graphic (erases the headline
 and subline and sets the translation in Inter, the font of the original; texts in `TEXTS`). `feature_text.py <dir>
 check /tmp/x.png` sets the English text again, which should look like the original; if the graphic is redrawn, the
 measured positions in the script have to be updated.

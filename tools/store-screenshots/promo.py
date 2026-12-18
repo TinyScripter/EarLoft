@@ -23,11 +23,15 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ui  # noqa: E402
+from slides_i18n import SLIDE_TEXTS  # noqa: E402
 from PIL import Image, ImageDraw, ImageFilter, ImageFont  # noqa: E402
 
 PHONE = os.environ.get("PHONE_SERIAL", "emulator-5554")
 PKG = "de.kleinabersmart.earloft.debug"
-LANGS = {"en-US": "en-US", "de-DE": "de-DE"}
+# fastlane locale -> language tag of the app (Play's no-NO is the app's Norwegian Bokmål "nb")
+LANGS = {"en-US": "en-US", "de-DE": "de-DE", "fr-FR": "fr-FR", "es-ES": "es-ES", "it-IT": "it-IT", "pt-BR": "pt-BR",
+         "pt-PT": "pt-PT", "nl-NL": "nl-NL", "pl-PL": "pl-PL", "sv-SE": "sv-SE", "da-DK": "da-DK", "no-NO": "nb",
+         "fi-FI": "fi-FI", "cs-CZ": "cs-CZ"}
 
 # Per device class: canvas, output folder, text sizes, device frame, soft background shapes (cx, cy, radius, alpha).
 PROFILES = {
@@ -82,6 +86,10 @@ SLIDES = [
                   "Musik, Podcasts und Hörbücher offline auf der Uhr – oder das Handy steuern"),
     }),
 ]
+
+# The other languages' texts live in slides_i18n.py.
+for _name, _source, _texts in SLIDES:
+    _texts.update(SLIDE_TEXTS[_name])
 
 FONTS = {
     "head": ["/usr/share/fonts/truetype/lato/Lato-Black.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"],

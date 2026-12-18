@@ -2,7 +2,6 @@
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
     <locale android:name="en" />
     <locale android:name="de" />
-    <!-- Disabled, not built (BuildConfig.APP_LANGUAGES in build-logic); the translations stay in values-*.
     <locale android:name="fr" />
     <locale android:name="es" />
     <locale android:name="it" />
@@ -15,5 +14,4 @@
     <locale android:name="nb" />
     <locale android:name="fi" />
     <locale android:name="cs" />
-    -->
 </locale-config>
