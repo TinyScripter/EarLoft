@@ -25,6 +25,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowSystemClock
+import java.nio.ByteBuffer
 import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
@@ -42,6 +43,9 @@ class RemoteTagReaderTest {
 
     /** File name → status the server answers with instead of the file. */
     private val statuses = ConcurrentHashMap<String, Int>()
+
+    /** File name → content made by the test, offered next to the samples. */
+    private val generated = ConcurrentHashMap<String, ByteArray>()
     private lateinit var reader: RemoteTagReader
 
     @Before
@@ -50,7 +54,7 @@ class RemoteTagReaderTest {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val name = request.url.pathSegments.last()
                 statuses[name]?.let { return MockResponse.Builder().code(it).build() }
-                val bytes = javaClass.getResourceAsStream("/tags/$name")?.readBytes() ?: return MockResponse.Builder().code(404).build()
+                val bytes = generated[name] ?: sample(name) ?: return MockResponse.Builder().code(404).build()
                 val range = request.headers["Range"]
                 ranges += range
                 cacheControls += request.headers["Cache-Control"]
@@ -151,7 +155,15 @@ class RemoteTagReaderTest {
 
     @Test
     fun `m4a with the moov atom at the end is read with a range request near the end`() {
-        val result = read("moov_at_end.m4a")!!
+        // Media3 reads through a gap of less than 256 KiB instead of asking anew, and the sample's audio is only 8 KB: whether a
+        // range request came then depended on timing (seeking back to the audio after the tags were read, CI of v1.1.0-rc.2). A
+        // padding atom in front of moov makes it jump; the audio stays where it was, so its offsets in moov stay valid.
+        val sample = sample("moov_at_end.m4a")!!
+        val moovAt = atomOffset(sample, "moov")
+        val padding = ByteBuffer.allocate(PADDING_BYTES).putInt(PADDING_BYTES).put("free".toByteArray()).array()
+        generated["moov_far_at_end.m4a"] = sample.copyOfRange(0, moovAt) + padding + sample.copyOfRange(moovAt, sample.size)
+
+        val result = read("moov_far_at_end.m4a")!!
         val tags = result.tags
 
         assertEquals("Moov hinten", tags.title)
@@ -164,7 +176,8 @@ class RemoteTagReaderTest {
         assertEquals(listOf("Electronic"), tags.genres)
         assertTrue(tags.isCompilation)
         assertDuration(result)
-        assertTrue("seeks past the start: $ranges", ranges.any { it != null && it != "bytes=0-" })
+        val starts = ranges.mapNotNull { range -> range?.let(RANGE::matchEntire)?.groupValues?.get(1)?.toIntOrNull() }
+        assertTrue("jumps over the padding to moov: $ranges", (moovAt + PADDING_BYTES) in starts)
     }
 
     @Test
@@ -236,8 +249,25 @@ class RemoteTagReaderTest {
         assertTrue("about 2 s: $duration", duration!! in 1_900L..2_200L)
     }
 
+    private fun sample(name: String): ByteArray? = javaClass.getResourceAsStream("/tags/$name")?.use { it.readBytes() }
+
+    /** Offset of the top-level atom [type] in an MP4 file. */
+    private fun atomOffset(file: ByteArray, type: String): Int {
+        var offset = 0
+        while (offset + 8 <= file.size) {
+            val size = ByteBuffer.wrap(file, offset, 8).int
+            if (String(file, offset + 4, 4, Charsets.US_ASCII) == type) return offset
+            if (size < 8) break
+            offset += size
+        }
+        error("No $type atom")
+    }
+
     private companion object {
         const val TICK_MS = 50L
+
+        /** Well over the 256 KiB from which Media3's MP4 extractor jumps instead of reading through. */
+        const val PADDING_BYTES = 512 * 1024
         private val RANGE = Regex("""bytes=(\d*)-(\d*)""")
 
         /** Answers `Range` like a WebDAV server (206 with `Content-Range`), the whole file without it. */

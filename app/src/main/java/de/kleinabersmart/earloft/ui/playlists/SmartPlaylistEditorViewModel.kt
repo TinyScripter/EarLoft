@@ -197,16 +197,20 @@ class SmartPlaylistEditorViewModel @AssistedInject constructor(
 
     private fun editSpec(change: (SmartPlaylistSpec) -> SmartPlaylistSpec) = edit { it.copy(spec = change(it.spec)) }
 
+    /**
+     * Saved state first, the visible draft last: whoever sees the new draft and edits it at once can't have the saved state
+     * overwritten afterwards with the older one (in unit tests the first load resumes on Room's thread).
+     */
     private fun set(draft: SmartPlaylistDraft) {
-        _draft.update { draft }
         savedStateHandle[DRAFT_NAME] = draft.name
         savedStateHandle[DRAFT_SPEC] = SmartPlaylistSpecJson.encode(draft.spec)
+        _draft.update { draft }
     }
 
     private fun setOriginal(draft: SmartPlaylistDraft) {
-        _original.value = draft
         savedStateHandle[ORIGINAL_NAME] = draft.name
         savedStateHandle[ORIGINAL_SPEC] = SmartPlaylistSpecJson.encode(draft.spec)
+        _original.value = draft
     }
 
     @AssistedFactory
