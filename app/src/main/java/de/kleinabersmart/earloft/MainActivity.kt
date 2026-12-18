@@ -38,6 +38,7 @@ import de.kleinabersmart.earloft.cast.CastVolumeIndicator
 import de.kleinabersmart.earloft.notification.AppDeviceSyncNotifier
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRefresher
 import de.kleinabersmart.earloft.core.data.devicesync.DeviceSync
+import de.kleinabersmart.earloft.core.data.pairing.PairingCode
 import de.kleinabersmart.earloft.core.data.setup.SetupState
 import de.kleinabersmart.earloft.core.data.share.IncomingFeed
 import de.kleinabersmart.earloft.core.data.spoken.SpokenRefresher
@@ -100,6 +101,9 @@ class MainActivity : ComponentActivity() {
     /** Podcast address shared by another app (concept 13); the UI opens it as a preview. */
     private var sharedFeedUrl by mutableStateOf<String?>(null)
 
+    /** The car's pairing code opened as `earloft://pair?…` link (concept 18.4a); the UI asks before sending. */
+    private var pairingLink by mutableStateOf<String?>(null)
+
     /** Tap on the sync notification ([AppDeviceSyncNotifier]): Settings → General → Sync between devices. */
     private var openDeviceSync by mutableStateOf(false)
 
@@ -136,6 +140,7 @@ class MainActivity : ComponentActivity() {
         playFromSearch(intent)
         playNewEpisode(intent)
         openSharedFeed(intent)
+        openPairingLink(intent)
         openNewContent(NewContentTarget.from(intent))
     }
 
@@ -186,6 +191,11 @@ class MainActivity : ComponentActivity() {
             // The snackbar's view model collects from its creation on; at the first start the UI doesn't exist yet.
             snackbarModel.snackbars.show(getString(R.string.podcast_share_no_address), SnackbarDuration.Long)
         }
+    }
+
+    private fun openPairingLink(intent: Intent) {
+        if (intent.action != Intent.ACTION_VIEW) return
+        intent.dataString?.takeIf { PairingCode.parse(it) != null }?.let { pairingLink = it }
     }
 
     /**
@@ -243,12 +253,14 @@ class MainActivity : ComponentActivity() {
             playFromSearch(intent)
             playNewEpisode(intent)
             openSharedFeed(intent)
+            openPairingLink(intent)
             openNewContent(NewContentTarget.from(intent))
         } else if (savedInstanceState != null) {
             openNowPlaying = savedInstanceState.getBoolean(STATE_OPEN_NOW_PLAYING)
             requestHomeNetwork = savedInstanceState.getBoolean(STATE_REQUEST_HOME_NETWORK)
             openDeviceSync = savedInstanceState.getBoolean(STATE_OPEN_DEVICE_SYNC)
             sharedFeedUrl = savedInstanceState.getString(STATE_SHARED_FEED)
+            pairingLink = savedInstanceState.getString(STATE_PAIRING_LINK)
             newContentTarget = NewContentTarget.from(savedInstanceState.getBundle(STATE_NEW_CONTENT))
         }
         setContent {
@@ -302,6 +314,8 @@ class MainActivity : ComponentActivity() {
                                 onDeviceSyncOpened = { openDeviceSync = false },
                                 sharedFeedUrl = sharedFeedUrl,
                                 onSharedFeedOpened = { sharedFeedUrl = null },
+                                pairingLink = pairingLink,
+                                onPairingLinkOpened = { pairingLink = null },
                                 newContentTarget = newContentTarget,
                                 onNewContentOpened = { newContentTarget = null },
                                 alwaysShowNavigationBar = alwaysNavigationBar,
@@ -330,6 +344,7 @@ class MainActivity : ComponentActivity() {
         outState.putBoolean(STATE_REQUEST_HOME_NETWORK, requestHomeNetwork)
         outState.putBoolean(STATE_OPEN_DEVICE_SYNC, openDeviceSync)
         outState.putString(STATE_SHARED_FEED, sharedFeedUrl)
+        outState.putString(STATE_PAIRING_LINK, pairingLink)
         outState.putBundle(STATE_NEW_CONTENT, newContentTarget?.toBundle())
     }
 
@@ -338,6 +353,7 @@ class MainActivity : ComponentActivity() {
         const val STATE_REQUEST_HOME_NETWORK = "request_home_network"
         const val STATE_OPEN_DEVICE_SYNC = "open_device_sync"
         const val STATE_SHARED_FEED = "shared_feed"
+        const val STATE_PAIRING_LINK = "pairing_link"
         const val STATE_NEW_CONTENT = "new_content"
 
         // Like the default values of enableEdgeToEdge (not public there).

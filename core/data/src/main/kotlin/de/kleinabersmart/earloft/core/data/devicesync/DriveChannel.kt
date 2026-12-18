@@ -187,6 +187,28 @@ class DriveChannel(
         api.list(token, clock::sample).forEach { api.delete(token, it.id, clock::sample) }
     }
 
+    // --- Files of other features in the app folder (car pairing, concept 18.4a); the sync ignores them (not `device-…`). ---
+
+    internal suspend fun filesStartingWith(prefix: String): List<DriveFile> =
+        withToken { token -> api.list(token, clock::sample).filter { it.name.startsWith(prefix) } }
+
+    internal suspend fun createFile(name: String, contents: ByteArray): DriveFile =
+        withToken { token -> api.create(token, name, emptyMap(), contents, clock::sample) }
+
+    internal suspend fun downloadFile(fileId: String): ByteArray = withToken { token -> api.download(token, fileId, clock::sample) }
+
+    /** Deletes a file; one that is already gone counts as deleted. */
+    internal suspend fun deleteFile(fileId: String) = withToken { token ->
+        try {
+            api.delete(token, fileId, clock::sample)
+        } catch (e: HttpStatusException) {
+            if (e.status != 404) throw e
+        }
+    }
+
+    /** Server time estimate, for the age of files. */
+    internal fun now(): Long = clock.now()
+
     /** Runs [block] with a token; one rejected token is replaced once. */
     private suspend fun <T> withToken(block: suspend (String) -> T): T {
         val auth = auth ?: throw DriveAuthRequiredException()

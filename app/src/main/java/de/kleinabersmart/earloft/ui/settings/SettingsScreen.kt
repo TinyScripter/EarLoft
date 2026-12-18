@@ -86,7 +86,7 @@ private fun SettingsContent(
             group("sections") {
                 row("general") {
                     NavRow(
-                        title = stringResource(R.string.settings_general),
+                        title = stringResource(UiR.string.settings_general),
                         summary = stringResource(R.string.settings_general_summary),
                         icon = DesignR.drawable.ic_settings,
                         onClick = onOpenGeneral,

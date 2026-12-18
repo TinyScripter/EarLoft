@@ -209,4 +209,39 @@
         <item quantity="other">%1$d abonnementen van je andere apparaten vereisen inloggen en ontbreken daarom hier. Abonneer er zelf op met je inloggegevens; daarna volgen ze je andere apparaten.</item>
     </plurals>
     <string name="settings_device_sync_summary">Via Google Drive of een gpodder- of Nextcloud-server</string>
+    <string name="settings_general">Algemeen</string>
+
+    <!-- Car pairing (concept 18.4a) -->
+    <string name="pairing_car_title">Koppelen met telefoon</string>
+    <string name="pairing_car_summary">Servers en aanmeldingen overnemen van EarLoft op de telefoon</string>
+    <string name="pairing_car_drive_off">Koppelen gaat via Google Drive. Zet synchroniseren via Google Drive hier en op de telefoon aan, met hetzelfde Google-account.</string>
+    <string name="pairing_car_instructions">Open op de telefoon EarLoft → %1$s en scan deze code.</string>
+    <string name="pairing_car_account">Google-account: %1$s</string>
+    <string name="pairing_car_offline">Google Drive niet bereikbaar. Nieuwe poging…</string>
+    <string name="pairing_car_importing">Gegevens van de telefoon overnemen…</string>
+    <string name="pairing_car_failed">De gegevens van de telefoon konden niet worden gelezen. Werk EarLoft op beide apparaten bij en koppel opnieuw.</string>
+    <string name="pairing_car_again">Opnieuw koppelen</string>
+    <string name="pairing_done_title">Overgenomen van %1$s</string>
+    <string name="pairing_count_music">Muziekservers: %1$d</string>
+    <string name="pairing_count_books">Luisterboekservers: %1$d</string>
+    <string name="pairing_count_podcasts">Abonnementen: %1$d</string>
+    <string name="pairing_phone_title">Auto koppelen</string>
+    <string name="pairing_phone_summary">Servers en aanmeldingen doorgeven aan EarLoft in de auto</string>
+    <string name="pairing_phone_intro">Open in de auto de instellingen van EarLoft en kies ‘%1$s’; scan daarna de getoonde code. Synchroniseren via Google Drive moet op beide aan staan, met hetzelfde Google-account.</string>
+    <string name="pairing_phone_scan">Code scannen</string>
+    <string name="pairing_phone_sending">Voorbereiden en uploaden…</string>
+    <string name="pairing_phone_waiting">Wachten op %1$s… Laat de koppelpagina in de auto open.</string>
+    <string name="pairing_phone_done">Overgenomen door %1$s</string>
+    <string name="pairing_phone_not_a_code">Dit is geen koppelcode van EarLoft.</string>
+    <string name="pairing_phone_scanner_unavailable">De codescanner van Google Play-services is niet beschikbaar.</string>
+    <string name="pairing_phone_drive_off">Zet hier eerst synchroniseren via Google Drive aan.</string>
+    <string name="pairing_phone_other_account">De auto gebruikt een ander Google-account voor Google Drive.</string>
+    <string name="pairing_phone_unreachable">Google Drive niet bereikbaar. Probeer het later opnieuw.</string>
+    <string name="pairing_phone_timeout">De auto heeft de gegevens niet opgehaald. Is de koppelpagina in de auto nog open en staat Google Drive daar aan? Scan dan opnieuw.</string>
+    <string name="pairing_phone_confirm">Servers en aanmeldingen doorgeven aan %1$s?</string>
+    <string name="pairing_phone_send">Versturen</string>
+    <plurals name="pairing_logins_needed">
+        <item quantity="one">%d Audiobookshelf-server moet in de auto nog worden aangemeld.</item>
+        <item quantity="other">%d Audiobookshelf-servers moeten in de auto nog worden aangemeld.</item>
+    </plurals>
 </resources>

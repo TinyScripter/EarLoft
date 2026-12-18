@@ -221,4 +221,39 @@
         <item quantity="other">%1$d subscriptions of your other devices need a sign-in and are missing here. Subscribe to them yourself with the login; they then follow your other devices.</item>
     </plurals>
     <string name="settings_device_sync_summary">Via Google Drive or a gpodder or Nextcloud server</string>
+    <string name="settings_general">General</string>
+
+    <!-- Car pairing (concept 18.4a) -->
+    <string name="pairing_car_title">Pair with phone</string>
+    <string name="pairing_car_summary">Take over servers and sign-ins from EarLoft on the phone</string>
+    <string name="pairing_car_drive_off">Pairing goes through Google Drive. Turn on syncing via Google Drive here and on the phone, with the same Google account.</string>
+    <string name="pairing_car_instructions">On the phone, open EarLoft → %1$s and scan this code.</string>
+    <string name="pairing_car_account">Google account: %1$s</string>
+    <string name="pairing_car_offline">Google Drive not reachable. Trying again…</string>
+    <string name="pairing_car_importing">Taking over the data from the phone…</string>
+    <string name="pairing_car_failed">The data from the phone couldn\'t be read. Update EarLoft on both devices and pair again.</string>
+    <string name="pairing_car_again">Pair again</string>
+    <string name="pairing_done_title">Taken over from %1$s</string>
+    <string name="pairing_count_music">Music servers: %1$d</string>
+    <string name="pairing_count_books">Audiobook servers: %1$d</string>
+    <string name="pairing_count_podcasts">Subscriptions: %1$d</string>
+    <string name="pairing_phone_title">Pair car</string>
+    <string name="pairing_phone_summary">Hand servers and sign-ins to EarLoft in the car</string>
+    <string name="pairing_phone_intro">In the car, open EarLoft\'s settings and choose “%1$s”, then scan the code shown there. Syncing via Google Drive must be on in both, with the same Google account.</string>
+    <string name="pairing_phone_scan">Scan code</string>
+    <string name="pairing_phone_sending">Preparing and uploading…</string>
+    <string name="pairing_phone_waiting">Waiting for %1$s… Keep the pairing page open in the car.</string>
+    <string name="pairing_phone_done">Taken over by %1$s</string>
+    <string name="pairing_phone_not_a_code">That is not an EarLoft pairing code.</string>
+    <string name="pairing_phone_scanner_unavailable">The code scanner of Google Play services is not available.</string>
+    <string name="pairing_phone_drive_off">Turn on syncing via Google Drive here first.</string>
+    <string name="pairing_phone_other_account">The car uses a different Google account for Google Drive.</string>
+    <string name="pairing_phone_unreachable">Google Drive not reachable. Try again later.</string>
+    <string name="pairing_phone_timeout">The car didn\'t pick up the data. Is the pairing page still open in the car, with Google Drive on there? Then scan again.</string>
+    <string name="pairing_phone_confirm">Hand the servers and sign-ins to %1$s?</string>
+    <string name="pairing_phone_send">Send</string>
+    <plurals name="pairing_logins_needed">
+        <item quantity="one">%d Audiobookshelf server still needs its own sign-in here.</item>
+        <item quantity="other">%d Audiobookshelf servers still need their own sign-in here.</item>
+    </plurals>
 </resources>

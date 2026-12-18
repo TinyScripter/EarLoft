@@ -87,6 +87,8 @@ fun DeviceSyncScreen(
     onConnect: () -> Unit,
     onReconnect: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The phone: hands its servers to the car over Drive (concept 18.4a); the car itself passes nothing. */
+    onPairCar: (() -> Unit)? = null,
     viewModel: DeviceSyncViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -193,6 +195,16 @@ fun DeviceSyncScreen(
                                 }
                             }
                         },
+                    )
+                }
+            }
+            if (onPairCar != null) {
+                row("drive-pair-car") {
+                    ClickRow(
+                        title = stringResource(R.string.pairing_phone_title),
+                        value = stringResource(R.string.pairing_phone_summary),
+                        icon = DesignR.drawable.ic_car,
+                        onClick = onPairCar,
                     )
                 }
             }

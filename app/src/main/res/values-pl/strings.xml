@@ -184,7 +184,6 @@
 
     <!-- Settings & servers -->
     <string name="settings_refresh_all">Synchronizuj teraz wszystkie źródła</string>
-    <string name="settings_general">Ogólne</string>
     <string name="settings_music_sync_interval">Automatyczna synchronizacja serwerów</string>
     <string name="settings_sync_never">Nigdy</string>
     <string name="settings_sync_daily">Codziennie</string>

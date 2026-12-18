@@ -174,7 +174,6 @@
 
     <!-- Settings & servers -->
     <string name="settings_refresh_all">Sincronizza ora tutte le fonti</string>
-    <string name="settings_general">Generali</string>
     <string name="settings_music_sync_interval">Sincronizza i server automaticamente</string>
     <string name="settings_sync_never">Mai</string>
     <string name="settings_sync_daily">Ogni giorno</string>

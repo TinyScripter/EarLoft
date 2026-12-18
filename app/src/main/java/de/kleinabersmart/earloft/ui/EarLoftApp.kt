@@ -149,8 +149,10 @@ import de.kleinabersmart.earloft.navigation.SettingsRoute
 import de.kleinabersmart.earloft.navigation.SetupRoute
 import de.kleinabersmart.earloft.navigation.WatchSettingsRoute
 import de.kleinabersmart.earloft.navigation.DeviceSyncRoute
+import de.kleinabersmart.earloft.navigation.PairCarRoute
 import de.kleinabersmart.earloft.navigation.NotificationSettingsRoute
 import de.kleinabersmart.earloft.ui.settings.NotificationSettingsScreen
+import de.kleinabersmart.earloft.ui.settings.PairCarScreen
 import de.kleinabersmart.earloft.navigation.GpodderConnectRoute
 import de.kleinabersmart.earloft.core.ui.devicesync.DeviceSyncScreen
 import de.kleinabersmart.earloft.core.ui.devicesync.GpodderConnectScreen
@@ -241,6 +243,8 @@ fun EarLoftApp(
     onDeviceSyncOpened: () -> Unit = {},
     sharedFeedUrl: String? = null,
     onSharedFeedOpened: () -> Unit = {},
+    pairingLink: String? = null,
+    onPairingLinkOpened: () -> Unit = {},
     newContentTarget: NewContentTarget? = null,
     onNewContentOpened: () -> Unit = {},
     alwaysShowNavigationBar: Boolean = true,
@@ -272,6 +276,12 @@ fun EarLoftApp(
     }
     // A shared podcast address opens the preview like a directory hit; until the feed is loaded, the
     // address serves as the title.
+    LaunchedEffect(pairingLink) {
+        if (pairingLink != null) {
+            navigator.navigate(PairCarRoute(pairingLink))
+            onPairingLinkOpened()
+        }
+    }
     LaunchedEffect(sharedFeedUrl) {
         if (sharedFeedUrl != null) {
             navigator.navigate(PodcastPreviewRoute(sharedFeedUrl, title = sharedFeedUrl, author = "", imageUrl = null))
@@ -686,7 +696,11 @@ fun EarLoftApp(
                 onBack = { navigator.goBack(route) },
                 onConnect = { navigator.navigate(GpodderConnectRoute()) },
                 onReconnect = { navigator.navigate(GpodderConnectRoute(reconnect = true)) },
+                onPairCar = { navigator.navigate(PairCarRoute()) },
             )
+        }
+        entry<PairCarRoute>(metadata = detailPane()) { route ->
+            PairCarScreen(onBack = { navigator.goBack(route) }, link = route.link)
         }
         entry<GpodderConnectRoute>(metadata = detailPane()) { route ->
             GpodderConnectScreen(onBack = { navigator.goBack(route) }, onDone = { navigator.goBack(route) }, reconnect = route.reconnect)

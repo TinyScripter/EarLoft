@@ -47,6 +47,7 @@ fun CarSettingsScreen(
     onAddWebDavBooks: () -> Unit,
     onEditWebDavBooks: (serverId: String) -> Unit,
     onOpenDeviceSync: () -> Unit,
+    onPairWithPhone: () -> Unit,
     viewModel: CarSettingsViewModel = hiltViewModel(),
     absViewModel: AudiobookshelfViewModel = hiltViewModel(),
     webDavViewModel: WebDavBooksViewModel = hiltViewModel(),
@@ -69,6 +70,27 @@ fun CarSettingsScreen(
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+                )
+            }
+        }
+        // First: pairing brings the phone's servers at once (concept 18.4a); Google Drive or gpodder through the phone's page.
+        group("device-sync", UiR.string.settings_device_sync) {
+            if (!blocked) {
+                row("pair") {
+                    ClickRow(
+                        title = stringResource(UiR.string.pairing_car_title),
+                        value = stringResource(UiR.string.pairing_car_summary),
+                        icon = DesignR.drawable.ic_phone,
+                        onClick = onPairWithPhone,
+                    )
+                }
+            }
+            row("device-sync-open") {
+                ClickRow(
+                    title = stringResource(UiR.string.settings_device_sync),
+                    value = stringResource(UiR.string.settings_device_sync_summary),
+                    icon = DesignR.drawable.ic_sync,
+                    onClick = onOpenDeviceSync,
                 )
             }
         }
@@ -114,17 +136,6 @@ fun CarSettingsScreen(
                 }
             }
             if (!blocked) row("webdav-add") { AddRow(stringResource(UiR.string.webdav_books_add), onAddWebDavBooks) }
-        }
-        // Google Drive or gpodder, the phone's page (concept 18.4a).
-        group("device-sync", UiR.string.settings_device_sync) {
-            row("device-sync-open") {
-                ClickRow(
-                    title = stringResource(UiR.string.settings_device_sync),
-                    value = stringResource(UiR.string.settings_device_sync_summary),
-                    icon = DesignR.drawable.ic_sync,
-                    onClick = onOpenDeviceSync,
-                )
-            }
         }
         // As on the phone: the last enabled area can't be switched off.
         group("areas", UiR.string.settings_section_areas) {

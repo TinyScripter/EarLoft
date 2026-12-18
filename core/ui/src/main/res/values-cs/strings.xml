@@ -219,4 +219,41 @@
         <item quantity="other">Přihlášení vyžaduje %1$d odběrů z vašich ostatních zařízení, a proto tu chybí. Přihlaste se k nim a odebírejte je sami; pak budou sledovat ostatní zařízení.</item>
     </plurals>
     <string name="settings_device_sync_summary">Přes Disk Google nebo server gpodder či Nextcloud</string>
+    <string name="settings_general">Obecné</string>
+
+    <!-- Car pairing (concept 18.4a) -->
+    <string name="pairing_car_title">Spárovat s telefonem</string>
+    <string name="pairing_car_summary">Převzít servery a přihlášení z EarLoft v telefonu</string>
+    <string name="pairing_car_drive_off">Párování probíhá přes Disk Google. Zapněte synchronizaci přes Disk Google zde i v telefonu se stejným účtem Google.</string>
+    <string name="pairing_car_instructions">V telefonu otevřete EarLoft → %1$s a naskenujte tento kód.</string>
+    <string name="pairing_car_account">Účet Google: %1$s</string>
+    <string name="pairing_car_offline">Disk Google není dostupný. Zkouší se to znovu…</string>
+    <string name="pairing_car_importing">Přebírají se data z telefonu…</string>
+    <string name="pairing_car_failed">Data z telefonu nebylo možné přečíst. Aktualizujte EarLoft na obou zařízeních a spárujte je znovu.</string>
+    <string name="pairing_car_again">Spárovat znovu</string>
+    <string name="pairing_done_title">Převzato z %1$s</string>
+    <string name="pairing_count_music">Hudební servery: %1$d</string>
+    <string name="pairing_count_books">Servery audioknih: %1$d</string>
+    <string name="pairing_count_podcasts">Odběry: %1$d</string>
+    <string name="pairing_phone_title">Spárovat auto</string>
+    <string name="pairing_phone_summary">Předat servery a přihlášení do EarLoft v autě</string>
+    <string name="pairing_phone_intro">V autě otevřete nastavení EarLoft a zvolte „%1$s“, poté naskenujte zobrazený kód. Synchronizace přes Disk Google musí být zapnutá na obou zařízeních se stejným účtem Google.</string>
+    <string name="pairing_phone_scan">Naskenovat kód</string>
+    <string name="pairing_phone_sending">Příprava a nahrávání…</string>
+    <string name="pairing_phone_waiting">Čeká se na %1$s… Nechte v autě otevřenou stránku párování.</string>
+    <string name="pairing_phone_done">Převzato zařízením %1$s</string>
+    <string name="pairing_phone_not_a_code">Toto není párovací kód EarLoft.</string>
+    <string name="pairing_phone_scanner_unavailable">Čtečka kódů služeb Google Play není k dispozici.</string>
+    <string name="pairing_phone_drive_off">Nejprve zde zapněte synchronizaci přes Disk Google.</string>
+    <string name="pairing_phone_other_account">Auto používá pro Disk Google jiný účet Google.</string>
+    <string name="pairing_phone_unreachable">Disk Google není dostupný. Zkuste to později.</string>
+    <string name="pairing_phone_timeout">Auto data nevyzvedlo. Je v autě stále otevřená stránka párování a zapnutý Disk Google? Pak naskenujte kód znovu.</string>
+    <string name="pairing_phone_confirm">Předat servery a přihlášení do %1$s?</string>
+    <string name="pairing_phone_send">Odeslat</string>
+    <plurals name="pairing_logins_needed">
+        <item quantity="one">%d server Audiobookshelf ještě potřebuje přihlášení v autě.</item>
+        <item quantity="few">%d servery Audiobookshelf ještě potřebují přihlášení v autě.</item>
+        <item quantity="many">%d serveru Audiobookshelf ještě potřebuje přihlášení v autě.</item>
+        <item quantity="other">%d serverů Audiobookshelf ještě potřebuje přihlášení v autě.</item>
+    </plurals>
 </resources>

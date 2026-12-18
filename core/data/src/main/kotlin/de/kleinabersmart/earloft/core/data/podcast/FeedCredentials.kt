@@ -59,7 +59,7 @@ class FeedCredentials @Inject constructor(
     /** Stores ([auth]) or deletes (`null`) the subscription's credentials. */
     suspend fun set(feedId: String, auth: FeedAuth?) {
         mutex.withLock {
-            if (auth == null) secrets.remove(key(feedId)) else secrets.put(key(feedId), auth.encode())
+            if (auth == null) secrets.remove(key(feedId)) else secrets.put(key(feedId), encode(auth))
             known[feedId] = auth
             publish()
         }
@@ -81,7 +81,7 @@ class FeedCredentials @Inject constructor(
 
     private suspend fun lookup(feedId: String): FeedAuth? {
         if (feedId in known) return known[feedId]
-        return secrets.get(key(feedId))?.let(::decode).also { known[feedId] = it }
+        return secrets.get(key(feedId))?.let { decode(it) }.also { known[feedId] = it }
     }
 
     private fun publish() {
@@ -90,21 +90,22 @@ class FeedCredentials @Inject constructor(
 
     private fun key(feedId: String) = "feed:$feedId:auth"
 
-    private fun FeedAuth.encode(): String =
-        JSONObject().put(SCOPE, scope.toString()).put(USER, username).put(PASSWORD, password).toString()
+    internal companion object {
+        /** As stored, also in the car pairing package (concept 18.4a). */
+        fun encode(auth: FeedAuth): String =
+            JSONObject().put(SCOPE, auth.scope.toString()).put(USER, auth.username).put(PASSWORD, auth.password).toString()
 
-    private fun decode(stored: String): FeedAuth? = try {
-        val json = JSONObject(stored)
-        json.getString(SCOPE).toHttpUrlOrNull()?.let { FeedAuth(it, json.getString(USER), json.getString(PASSWORD)) }
-    } catch (e: JSONException) {
-        Log.w(TAG, "Credentials of a subscription are unreadable", e)
-        null
-    }
+        fun decode(stored: String): FeedAuth? = try {
+            val json = JSONObject(stored)
+            json.getString(SCOPE).toHttpUrlOrNull()?.let { FeedAuth(it, json.getString(USER), json.getString(PASSWORD)) }
+        } catch (e: JSONException) {
+            Log.w(TAG, "Credentials of a subscription are unreadable", e)
+            null
+        }
 
-    private companion object {
-        const val TAG = "FeedCredentials"
-        const val SCOPE = "scope"
-        const val USER = "user"
-        const val PASSWORD = "password"
+        private const val TAG = "FeedCredentials"
+        private const val SCOPE = "scope"
+        private const val USER = "user"
+        private const val PASSWORD = "password"
     }
 }

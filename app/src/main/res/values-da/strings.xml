@@ -164,7 +164,6 @@
 
     <!-- Settings & servers -->
     <string name="settings_refresh_all">Synkroniser alle kilder nu</string>
-    <string name="settings_general">Generelt</string>
     <string name="settings_music_sync_interval">Synkroniser servere automatisk</string>
     <string name="settings_sync_never">Aldrig</string>
     <string name="settings_sync_daily">Dagligt</string>

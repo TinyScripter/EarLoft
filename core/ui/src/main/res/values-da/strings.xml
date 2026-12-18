@@ -209,4 +209,39 @@
         <item quantity="other">%1$d abonnementer fra dine andre enheder kræver login og mangler derfor her. Abonner selv på dem med login; derefter følger de dine andre enheder.</item>
     </plurals>
     <string name="settings_device_sync_summary">Via Google Drev eller en gpodder- eller Nextcloud-server</string>
+    <string name="settings_general">Generelt</string>
+
+    <!-- Car pairing (concept 18.4a) -->
+    <string name="pairing_car_title">Par med telefonen</string>
+    <string name="pairing_car_summary">Hent servere og logins fra EarLoft på telefonen</string>
+    <string name="pairing_car_drive_off">Parringen går via Google Drev. Slå synkronisering via Google Drev til her og på telefonen med den samme Google-konto.</string>
+    <string name="pairing_car_instructions">Åbn EarLoft → %1$s på telefonen, og scan denne kode.</string>
+    <string name="pairing_car_account">Google-konto: %1$s</string>
+    <string name="pairing_car_offline">Google Drev kan ikke nås. Prøver igen…</string>
+    <string name="pairing_car_importing">Henter data fra telefonen…</string>
+    <string name="pairing_car_failed">Data fra telefonen kunne ikke læses. Opdater EarLoft på begge enheder, og par igen.</string>
+    <string name="pairing_car_again">Par igen</string>
+    <string name="pairing_done_title">Hentet fra %1$s</string>
+    <string name="pairing_count_music">Musikservere: %1$d</string>
+    <string name="pairing_count_books">Lydbogsservere: %1$d</string>
+    <string name="pairing_count_podcasts">Abonnementer: %1$d</string>
+    <string name="pairing_phone_title">Par bil</string>
+    <string name="pairing_phone_summary">Giv servere og logins videre til EarLoft i bilen</string>
+    <string name="pairing_phone_intro">Åbn indstillingerne for EarLoft i bilen, og vælg »%1$s«. Scan derefter den viste kode. Synkronisering via Google Drev skal være slået til på begge med den samme Google-konto.</string>
+    <string name="pairing_phone_scan">Scan kode</string>
+    <string name="pairing_phone_sending">Forbereder og uploader…</string>
+    <string name="pairing_phone_waiting">Venter på %1$s… Lad parringssiden være åben i bilen.</string>
+    <string name="pairing_phone_done">Modtaget af %1$s</string>
+    <string name="pairing_phone_not_a_code">Dette er ikke en parringskode fra EarLoft.</string>
+    <string name="pairing_phone_scanner_unavailable">Kodescanneren i Google Play-tjenester er ikke tilgængelig.</string>
+    <string name="pairing_phone_drive_off">Slå først synkronisering via Google Drev til her.</string>
+    <string name="pairing_phone_other_account">Bilen bruger en anden Google-konto til Google Drev.</string>
+    <string name="pairing_phone_unreachable">Google Drev kan ikke nås. Prøv igen senere.</string>
+    <string name="pairing_phone_timeout">Bilen hentede ikke data. Er parringssiden stadig åben i bilen, med Google Drev slået til? Så scan igen.</string>
+    <string name="pairing_phone_confirm">Giv servere og logins videre til %1$s?</string>
+    <string name="pairing_phone_send">Send</string>
+    <plurals name="pairing_logins_needed">
+        <item quantity="one">%d Audiobookshelf-server mangler stadig et login i bilen.</item>
+        <item quantity="other">%d Audiobookshelf-servere mangler stadig et login i bilen.</item>
+    </plurals>
 </resources>

@@ -165,7 +165,6 @@
 
     <!-- Settings & servers -->
     <string name="settings_refresh_all">Sync all sources now</string>
-    <string name="settings_general">General</string>
     <string name="settings_music_sync_interval">Sync servers automatically</string>
     <string name="settings_sync_never">Never</string>
     <string name="settings_sync_daily">Daily</string>

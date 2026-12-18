@@ -113,6 +113,17 @@
                 <data android:scheme="itpc" />
                 <data android:scheme="podcast" />
             </intent-filter>
+            <!-- The car's pairing code read by another scanner (concept 18.4a); the app asks before sending anything. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="pair"
+                    android:scheme="earloft" />
+            </intent-filter>
         </activity>
 
         <!--

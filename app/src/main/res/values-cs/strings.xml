@@ -184,7 +184,6 @@
 
     <!-- Settings & servers -->
     <string name="settings_refresh_all">Synchronizovat všechny zdroje</string>
-    <string name="settings_general">Obecné</string>
     <string name="settings_music_sync_interval">Automaticky synchronizovat servery</string>
     <string name="settings_sync_never">Nikdy</string>
     <string name="settings_sync_daily">Denně</string>

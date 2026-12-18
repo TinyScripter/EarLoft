@@ -255,6 +255,10 @@ data object WatchSettingsRoute : NavKey
 @Serializable
 data object DeviceSyncRoute : NavKey
 
+/** Sync between devices → Pair car (concept 18.4a); [link]: the car's code opened as `earloft://pair?…`, sent after asking. */
+@Serializable
+data class PairCarRoute(val link: String? = null) : NavKey
+
 /** Settings → General → Notifications. */
 @Serializable
 data object NotificationSettingsRoute : NavKey

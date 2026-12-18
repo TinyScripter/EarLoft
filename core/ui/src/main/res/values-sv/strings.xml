@@ -209,4 +209,39 @@
         <item quantity="other">%1$d prenumerationer från dina andra enheter kräver inloggning och saknas därför här. Prenumerera själv på dem med inloggningen; därefter följer de dina andra enheter.</item>
     </plurals>
     <string name="settings_device_sync_summary">Via Google Drive eller en gpodder- eller Nextcloud-server</string>
+    <string name="settings_general">Allmänt</string>
+
+    <!-- Car pairing (concept 18.4a) -->
+    <string name="pairing_car_title">Koppla till telefonen</string>
+    <string name="pairing_car_summary">Hämta servrar och inloggningar från EarLoft på telefonen</string>
+    <string name="pairing_car_drive_off">Kopplingen går via Google Drive. Slå på synkronisering via Google Drive här och på telefonen, med samma Google-konto.</string>
+    <string name="pairing_car_instructions">Öppna EarLoft → %1$s på telefonen och skanna den här koden.</string>
+    <string name="pairing_car_account">Google-konto: %1$s</string>
+    <string name="pairing_car_offline">Google Drive kan inte nås. Försöker igen…</string>
+    <string name="pairing_car_importing">Hämtar data från telefonen…</string>
+    <string name="pairing_car_failed">Det gick inte att läsa data från telefonen. Uppdatera EarLoft på båda enheterna och koppla igen.</string>
+    <string name="pairing_car_again">Koppla igen</string>
+    <string name="pairing_done_title">Hämtat från %1$s</string>
+    <string name="pairing_count_music">Musikservrar: %1$d</string>
+    <string name="pairing_count_books">Ljudboksservrar: %1$d</string>
+    <string name="pairing_count_podcasts">Prenumerationer: %1$d</string>
+    <string name="pairing_phone_title">Koppla bil</string>
+    <string name="pairing_phone_summary">Lämna över servrar och inloggningar till EarLoft i bilen</string>
+    <string name="pairing_phone_intro">Öppna inställningarna för EarLoft i bilen och välj ”%1$s”, skanna sedan koden som visas. Synkronisering via Google Drive måste vara på i båda, med samma Google-konto.</string>
+    <string name="pairing_phone_scan">Skanna kod</string>
+    <string name="pairing_phone_sending">Förbereder och laddar upp…</string>
+    <string name="pairing_phone_waiting">Väntar på %1$s… Låt kopplingssidan vara öppen i bilen.</string>
+    <string name="pairing_phone_done">Mottaget av %1$s</string>
+    <string name="pairing_phone_not_a_code">Det här är ingen kopplingskod från EarLoft.</string>
+    <string name="pairing_phone_scanner_unavailable">Kodläsaren i Google Play-tjänster är inte tillgänglig.</string>
+    <string name="pairing_phone_drive_off">Slå först på synkronisering via Google Drive här.</string>
+    <string name="pairing_phone_other_account">Bilen använder ett annat Google-konto för Google Drive.</string>
+    <string name="pairing_phone_unreachable">Google Drive kan inte nås. Försök igen senare.</string>
+    <string name="pairing_phone_timeout">Bilen hämtade inte data. Är kopplingssidan fortfarande öppen i bilen, med Google Drive på? Skanna då igen.</string>
+    <string name="pairing_phone_confirm">Lämna över servrar och inloggningar till %1$s?</string>
+    <string name="pairing_phone_send">Skicka</string>
+    <plurals name="pairing_logins_needed">
+        <item quantity="one">%d Audiobookshelf-server behöver fortfarande en inloggning i bilen.</item>
+        <item quantity="other">%d Audiobookshelf-servrar behöver fortfarande en inloggning i bilen.</item>
+    </plurals>
 </resources>

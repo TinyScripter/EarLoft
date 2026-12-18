@@ -174,7 +174,6 @@
 
     <!-- Settings & servers -->
     <string name="settings_refresh_all">Sincronizar todas las fuentes ahora</string>
-    <string name="settings_general">General</string>
     <string name="settings_music_sync_interval">Sincronizar servidores automáticamente</string>
     <string name="settings_sync_never">Nunca</string>
     <string name="settings_sync_daily">A diario</string>

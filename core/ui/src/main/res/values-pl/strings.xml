@@ -219,4 +219,41 @@
         <item quantity="other">%1$d subskrypcji z Twoich pozostałych urządzeń wymaga logowania, dlatego ich tu brakuje. Dodaj je ręcznie po zalogowaniu; potem będą podążać za pozostałymi urządzeniami.</item>
     </plurals>
     <string name="settings_device_sync_summary">Przez Dysk Google lub serwer gpodder albo Nextcloud</string>
+    <string name="settings_general">Ogólne</string>
+
+    <!-- Car pairing (concept 18.4a) -->
+    <string name="pairing_car_title">Sparuj z telefonem</string>
+    <string name="pairing_car_summary">Przejmij serwery i logowania z EarLoft na telefonie</string>
+    <string name="pairing_car_drive_off">Parowanie odbywa się przez Dysk Google. Włącz synchronizację przez Dysk Google tutaj i na telefonie, z tym samym kontem Google.</string>
+    <string name="pairing_car_instructions">Na telefonie otwórz EarLoft → %1$s i zeskanuj ten kod.</string>
+    <string name="pairing_car_account">Konto Google: %1$s</string>
+    <string name="pairing_car_offline">Dysk Google jest niedostępny. Ponawianie…</string>
+    <string name="pairing_car_importing">Przejmowanie danych z telefonu…</string>
+    <string name="pairing_car_failed">Nie udało się odczytać danych z telefonu. Zaktualizuj EarLoft na obu urządzeniach i sparuj ponownie.</string>
+    <string name="pairing_car_again">Sparuj ponownie</string>
+    <string name="pairing_done_title">Przejęto z %1$s</string>
+    <string name="pairing_count_music">Serwery muzyki: %1$d</string>
+    <string name="pairing_count_books">Serwery audiobooków: %1$d</string>
+    <string name="pairing_count_podcasts">Subskrypcje: %1$d</string>
+    <string name="pairing_phone_title">Sparuj samochód</string>
+    <string name="pairing_phone_summary">Przekaż serwery i logowania do EarLoft w samochodzie</string>
+    <string name="pairing_phone_intro">W samochodzie otwórz ustawienia EarLoft i wybierz „%1$s”, a następnie zeskanuj wyświetlony kod. Synchronizacja przez Dysk Google musi być włączona na obu urządzeniach, z tym samym kontem Google.</string>
+    <string name="pairing_phone_scan">Zeskanuj kod</string>
+    <string name="pairing_phone_sending">Przygotowywanie i przesyłanie…</string>
+    <string name="pairing_phone_waiting">Oczekiwanie na %1$s… Pozostaw stronę parowania otwartą w samochodzie.</string>
+    <string name="pairing_phone_done">Przejęte przez %1$s</string>
+    <string name="pairing_phone_not_a_code">To nie jest kod parowania EarLoft.</string>
+    <string name="pairing_phone_scanner_unavailable">Skaner kodów usług Google Play jest niedostępny.</string>
+    <string name="pairing_phone_drive_off">Najpierw włącz tutaj synchronizację przez Dysk Google.</string>
+    <string name="pairing_phone_other_account">Samochód używa innego konta Google dla Dysku Google.</string>
+    <string name="pairing_phone_unreachable">Dysk Google jest niedostępny. Spróbuj ponownie później.</string>
+    <string name="pairing_phone_timeout">Samochód nie odebrał danych. Czy strona parowania jest nadal otwarta w samochodzie, a Dysk Google włączony? Wtedy zeskanuj ponownie.</string>
+    <string name="pairing_phone_confirm">Przekazać serwery i logowania do %1$s?</string>
+    <string name="pairing_phone_send">Wyślij</string>
+    <plurals name="pairing_logins_needed">
+        <item quantity="one">%d serwer Audiobookshelf wymaga jeszcze zalogowania w samochodzie.</item>
+        <item quantity="few">%d serwery Audiobookshelf wymagają jeszcze zalogowania w samochodzie.</item>
+        <item quantity="many">%d serwerów Audiobookshelf wymaga jeszcze zalogowania w samochodzie.</item>
+        <item quantity="other">%d serwera Audiobookshelf wymaga jeszcze zalogowania w samochodzie.</item>
+    </plurals>
 </resources>

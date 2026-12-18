@@ -164,7 +164,6 @@
 
     <!-- Settings & servers -->
     <string name="settings_refresh_all">Alle Quellen jetzt abgleichen</string>
-    <string name="settings_general">Allgemein</string>
     <string name="settings_music_sync_interval">Server automatisch abgleichen</string>
     <string name="settings_sync_never">Nie</string>
     <string name="settings_sync_daily">Täglich</string>

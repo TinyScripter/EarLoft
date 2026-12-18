@@ -57,4 +57,6 @@ dependencies {
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.serialization.json)
+    // The QR code for pairing with the phone (concept 18.4a); only the encoder, no camera.
+    implementation(libs.zxing.core)
 }

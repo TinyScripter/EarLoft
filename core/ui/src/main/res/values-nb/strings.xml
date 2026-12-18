@@ -209,4 +209,39 @@
         <item quantity="other">%1$d abonnementer fra de andre enhetene dine krever pålogging og mangler derfor her. Abonner selv på dem med påloggingen; deretter følger de dine andre enheter.</item>
     </plurals>
     <string name="settings_device_sync_summary">Via Google Disk eller en gpodder- eller Nextcloud-server</string>
+    <string name="settings_general">Generelt</string>
+
+    <!-- Car pairing (concept 18.4a) -->
+    <string name="pairing_car_title">Koble til telefonen</string>
+    <string name="pairing_car_summary">Hent servere og pålogginger fra EarLoft på telefonen</string>
+    <string name="pairing_car_drive_off">Koblingen går via Google Disk. Slå på synkronisering via Google Disk her og på telefonen, med samme Google-konto.</string>
+    <string name="pairing_car_instructions">Åpne EarLoft → %1$s på telefonen, og skann denne koden.</string>
+    <string name="pairing_car_account">Google-konto: %1$s</string>
+    <string name="pairing_car_offline">Google Disk kan ikke nås. Prøver igjen…</string>
+    <string name="pairing_car_importing">Henter data fra telefonen…</string>
+    <string name="pairing_car_failed">Dataene fra telefonen kunne ikke leses. Oppdater EarLoft på begge enhetene, og koble på nytt.</string>
+    <string name="pairing_car_again">Koble på nytt</string>
+    <string name="pairing_done_title">Hentet fra %1$s</string>
+    <string name="pairing_count_music">Musikkservere: %1$d</string>
+    <string name="pairing_count_books">Lydbokservere: %1$d</string>
+    <string name="pairing_count_podcasts">Abonnementer: %1$d</string>
+    <string name="pairing_phone_title">Koble bil</string>
+    <string name="pairing_phone_summary">Gi servere og pålogginger videre til EarLoft i bilen</string>
+    <string name="pairing_phone_intro">Åpne innstillingene for EarLoft i bilen og velg «%1$s», og skann deretter koden som vises. Synkronisering via Google Disk må være på i begge, med samme Google-konto.</string>
+    <string name="pairing_phone_scan">Skann kode</string>
+    <string name="pairing_phone_sending">Forbereder og laster opp…</string>
+    <string name="pairing_phone_waiting">Venter på %1$s… La koblingssiden være åpen i bilen.</string>
+    <string name="pairing_phone_done">Mottatt av %1$s</string>
+    <string name="pairing_phone_not_a_code">Dette er ikke en koblingskode fra EarLoft.</string>
+    <string name="pairing_phone_scanner_unavailable">Kodeskanneren i Google Play-tjenester er ikke tilgjengelig.</string>
+    <string name="pairing_phone_drive_off">Slå først på synkronisering via Google Disk her.</string>
+    <string name="pairing_phone_other_account">Bilen bruker en annen Google-konto for Google Disk.</string>
+    <string name="pairing_phone_unreachable">Google Disk kan ikke nås. Prøv igjen senere.</string>
+    <string name="pairing_phone_timeout">Bilen hentet ikke dataene. Er koblingssiden fortsatt åpen i bilen, med Google Disk på? Skann i så fall på nytt.</string>
+    <string name="pairing_phone_confirm">Gi servere og pålogginger videre til %1$s?</string>
+    <string name="pairing_phone_send">Send</string>
+    <plurals name="pairing_logins_needed">
+        <item quantity="one">%d Audiobookshelf-server trenger fortsatt pålogging i bilen.</item>
+        <item quantity="other">%d Audiobookshelf-servere trenger fortsatt pålogging i bilen.</item>
+    </plurals>
 </resources>

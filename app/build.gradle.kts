@@ -138,6 +138,8 @@ dependencies {
     // Sync via Google Drive: access to the app's hidden folder (sync_konzept.md 4.1).
     implementation(libs.play.services.auth)
     implementation(libs.kotlinx.coroutines.play.services)
+    // Reads the car's pairing code (concept 18.4a) without the camera permission.
+    implementation(libs.play.services.code.scanner)
 
     // ViewModel tests (review A3): real Hilt graph under Robolectric, only playback is faked.
     testImplementation(libs.hilt.android.testing)

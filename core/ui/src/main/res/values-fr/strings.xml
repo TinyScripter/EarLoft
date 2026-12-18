@@ -214,4 +214,40 @@
         <item quantity="other">%1$d abonnements de vos autres appareils nécessitent une connexion et manquent donc ici. Abonnez-vous-y avec vos identifiants ; ils suivront ensuite vos autres appareils.</item>
     </plurals>
     <string name="settings_device_sync_summary">Via Google Drive ou un serveur gpodder ou Nextcloud</string>
+    <string name="settings_general">Général</string>
+
+    <!-- Car pairing (concept 18.4a) -->
+    <string name="pairing_car_title">Associer au téléphone</string>
+    <string name="pairing_car_summary">Reprendre les serveurs et connexions d\'EarLoft sur le téléphone</string>
+    <string name="pairing_car_drive_off">L\'association passe par Google Drive. Activez la synchronisation via Google Drive ici et sur le téléphone, avec le même compte Google.</string>
+    <string name="pairing_car_instructions">Sur le téléphone, ouvrez EarLoft → %1$s et scannez ce code.</string>
+    <string name="pairing_car_account">Compte Google : %1$s</string>
+    <string name="pairing_car_offline">Google Drive inaccessible. Nouvelle tentative…</string>
+    <string name="pairing_car_importing">Reprise des données du téléphone…</string>
+    <string name="pairing_car_failed">Impossible de lire les données du téléphone. Mettez à jour EarLoft sur les deux appareils et associez-les à nouveau.</string>
+    <string name="pairing_car_again">Associer à nouveau</string>
+    <string name="pairing_done_title">Repris de %1$s</string>
+    <string name="pairing_count_music">Serveurs de musique : %1$d</string>
+    <string name="pairing_count_books">Serveurs de livres audio : %1$d</string>
+    <string name="pairing_count_podcasts">Abonnements : %1$d</string>
+    <string name="pairing_phone_title">Associer la voiture</string>
+    <string name="pairing_phone_summary">Transmettre les serveurs et connexions à EarLoft dans la voiture</string>
+    <string name="pairing_phone_intro">Dans la voiture, ouvrez les paramètres d\'EarLoft et choisissez « %1$s », puis scannez le code affiché. La synchronisation via Google Drive doit être activée sur les deux, avec le même compte Google.</string>
+    <string name="pairing_phone_scan">Scanner le code</string>
+    <string name="pairing_phone_sending">Préparation et envoi…</string>
+    <string name="pairing_phone_waiting">En attente de %1$s… Laissez la page d\'association ouverte dans la voiture.</string>
+    <string name="pairing_phone_done">Repris par %1$s</string>
+    <string name="pairing_phone_not_a_code">Ce n\'est pas un code d\'association EarLoft.</string>
+    <string name="pairing_phone_scanner_unavailable">Le lecteur de codes des services Google Play n\'est pas disponible.</string>
+    <string name="pairing_phone_drive_off">Activez d\'abord ici la synchronisation via Google Drive.</string>
+    <string name="pairing_phone_other_account">La voiture utilise un autre compte Google pour Google Drive.</string>
+    <string name="pairing_phone_unreachable">Google Drive inaccessible. Réessayez plus tard.</string>
+    <string name="pairing_phone_timeout">La voiture n\'a pas récupéré les données. La page d\'association est-elle encore ouverte dans la voiture, avec Google Drive activé ? Scannez alors à nouveau.</string>
+    <string name="pairing_phone_confirm">Transmettre les serveurs et connexions à %1$s ?</string>
+    <string name="pairing_phone_send">Envoyer</string>
+    <plurals name="pairing_logins_needed">
+        <item quantity="one">%d serveur Audiobookshelf doit encore être connecté dans la voiture.</item>
+        <item quantity="many">%d serveurs Audiobookshelf doivent encore être connectés dans la voiture.</item>
+        <item quantity="other">%d serveurs Audiobookshelf doivent encore être connectés dans la voiture.</item>
+    </plurals>
 </resources>

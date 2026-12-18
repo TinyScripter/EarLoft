@@ -164,7 +164,6 @@
 
     <!-- Settings & servers -->
     <string name="settings_refresh_all">Synkronoi kaikki lähteet nyt</string>
-    <string name="settings_general">Yleiset</string>
     <string name="settings_music_sync_interval">Synkronoi palvelimet automaattisesti</string>
     <string name="settings_sync_never">Ei koskaan</string>
     <string name="settings_sync_daily">Päivittäin</string>

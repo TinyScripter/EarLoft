@@ -194,7 +194,7 @@ fun GeneralSettingsScreen(
     }
     val importBackup = rememberFullBackupImport(backupViewModel)
 
-    SettingsPage(stringResource(R.string.settings_general), onBack, modifier) {
+    SettingsPage(stringResource(UiR.string.settings_general), onBack, modifier) {
         group("downloads", R.string.nav_downloads) {
             row("downloads-open") {
                 ListItem(
