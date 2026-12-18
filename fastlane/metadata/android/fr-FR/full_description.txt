@@ -1,0 +1,32 @@
+EarLoft est un lecteur audio pour votre propre collection : musique, podcasts et livres audio. L'appli lit les fichiers de votre téléphone ainsi que ceux de votre serveur musical auto-hébergé (Navidrome, Jellyfin, Emby ou Plex) et de votre serveur Audiobookshelf, le tout au même endroit – sur votre téléphone, sur votre montre Wear OS et dans Android Auto. Les podcasts viennent directement de leurs flux RSS. Pas d'abonnement de streaming, pas de compte obligatoire chez un tiers.
+
+<b>Musique</b>
+• Une seule bibliothèque pour les fichiers locaux et vos serveurs, sans doublons
+• Lecture sans interruption, ReplayGain et paroles synchronisées
+• Mix de titres similaires et « Continuer la lecture » pour que la musique ne s'arrête jamais
+• Favoris, playlists et compteurs de lecture synchronisés avec votre serveur
+• Téléchargements automatiques de vos albums favoris, les plus récents et les plus écoutés
+• Connexion à Plex avec un court code – EarLoft ne voit jamais votre mot de passe Plex
+
+<b>Podcasts</b>
+• Recherche dans Apple Podcasts et Podcast Index, ou ajout de n'importe quel flux RSS ou Atom
+• Chapitres, notes d'épisode avec repères temporels, transcriptions
+• Vitesse, silences raccourcis, volume renforcé, saut de l'intro et de l'outro – par podcast
+• Téléchargements automatiques et une file « Reprendre l'écoute » modifiable
+• Import et export OPML
+
+<b>Livres audio</b>
+• Vos bibliothèques Audiobookshelf et les livres audio de votre téléphone
+• Progression et signets synchronisés dans les deux sens, même après une écoute hors ligne
+• Chapitres et sauts réglables
+• Téléchargement automatique du prochain livre d'une série
+
+<b>Partout</b>
+• Tout se télécharge pour une écoute hors ligne
+• Minuteur de mise en veille – pour les podcasts et les livres audio, secouer le téléphone prolonge le minuteur
+• Appli Wear OS : musique, podcasts et livres audio sur votre montre sans téléphone, avec des écouteurs Bluetooth
+• Android Auto, Chromecast et widgets pour l'écran d'accueil
+• Design Material You, clair et sombre, en 14 langues
+
+<b>Confidentialité</b>
+Aucune publicité, aucun suivi, aucune analyse. EarLoft est open source (GPLv3). Votre bibliothèque et votre historique d'écoute restent sur votre appareil, vos propres serveurs et les services de synchronisation que vous activez vous-même (Google Drive, gpodder.net, votre propre serveur gpodder ou Nextcloud).

@@ -1,0 +1,32 @@
+EarLoft er en lydspiller for din egen samling: musikk, podkaster og lydbøker. Appen spiller filene på mobilen sammen med din egen musikkserver (Navidrome, Jellyfin, Emby eller Plex) og Audiobookshelf-serveren din i én app – på mobilen, på Wear OS-klokken og i Android Auto. Podkaster kommer direkte fra RSS-strømmene sine. Ikke noe strømmeabonnement og ingen obligatorisk konto hos tredjeparter.
+
+<b>Musikk</b>
+• Ett bibliotek med lokale filer og serverne dine, uten duplikater
+• Sømløs avspilling, ReplayGain og synkroniserte sangtekster
+• Miks av lignende sanger og «Fortsett å spille», slik at musikken aldri stopper
+• Favoritter, spillelister og avspillingstellere synkroniseres med serveren din
+• Automatiske nedlastinger av favorittalbumene, de nyeste og de mest spilte
+• Logg inn på Plex med en kort kode – EarLoft ser aldri Plex-passordet ditt
+
+<b>Podkaster</b>
+• Søk i Apple Podcasts og Podcast Index, eller legg til en hvilken som helst RSS- eller Atom-strøm
+• Kapitler, episodenotater med tidsmarkører, transkripsjoner
+• Hastighet, kortere stillhet, høyere volum, hopp over intro og outro – per podkast
+• Automatiske nedlastinger og en redigerbar «Fortsett å lytte»-kø
+• OPML-import og -eksport
+
+<b>Lydbøker</b>
+• Audiobookshelf-bibliotekene dine og lydbøkene på mobilen
+• Fremdrift og bokmerker synkroniseres begge veier, også etter lytting uten nett
+• Kapitler og justerbare hopp
+• Automatisk nedlasting av neste lydbok i en serie
+
+<b>Overalt</b>
+• Last ned alt for å lytte uten nett
+• Søvntimer – for podkaster og lydbøker forlenger du timeren ved å riste mobilen
+• Wear OS-app: musikk, podkaster og lydbøker på klokken uten mobil, med Bluetooth-hodetelefoner
+• Android Auto, Chromecast og widgeter for startskjermen
+• Material You-design, lyst og mørkt, på 14 språk
+
+<b>Personvern</b>
+Ingen reklame, ingen sporing, ingen analyse. EarLoft er åpen kildekode (GPLv3). Biblioteket og lyttehistorikken din blir på enheten, dine egne servere og synkroniseringstjenestene du selv slår på (Google Drive, gpodder.net, din egen gpodder-server eller Nextcloud).

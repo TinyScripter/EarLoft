@@ -1,0 +1,6 @@
+Den första versionen av EarLoft på Google Play:
+• Musik från mobilen, Navidrome, Jellyfin, Emby, Plex och WebDAV-resurser i ett bibliotek
+• Poddar direkt från sina RSS-flöden, med sökning i Apple Podcasts och Podcast Index
+• Ljudböcker från mobilen, Audiobookshelf och WebDAV-resurser, med synkat förlopp
+• Nedladdningar för offlinelyssning, Android Auto, Chromecast och en app för Wear OS-klockor
+Buggar och önskemål är välkomna på GitHub eller till info@kleinabersmart.de.

@@ -1,0 +1,32 @@
+O EarLoft é um leitor de áudio para a sua própria coleção: música, podcasts e audiolivros. Reproduz os ficheiros do seu telemóvel em conjunto com o seu servidor de música próprio (Navidrome, Jellyfin, Emby ou Plex) e o seu servidor Audiobookshelf numa só app – no telemóvel, no seu relógio Wear OS e no Android Auto. Os podcasts chegam diretamente dos feeds RSS. Sem subscrição de streaming, sem conta obrigatória junto de terceiros.
+
+<b>Música</b>
+• Uma única biblioteca com ficheiros locais e os seus servidores, sem duplicados
+• Reprodução sem interrupções, ReplayGain e letras sincronizadas
+• Misturas de músicas semelhantes e «Continuar a reproduzir» para a música nunca parar
+• Favoritos, listas de reprodução e contagens de reproduções sincronizados com o seu servidor
+• Transferências automáticas dos seus álbuns favoritos, mais recentes e mais ouvidos
+• Início de sessão no Plex com um código curto – o EarLoft nunca vê a sua palavra-passe do Plex
+
+<b>Podcasts</b>
+• Pesquise no Apple Podcasts e no Podcast Index ou adicione qualquer feed RSS ou Atom
+• Capítulos, notas do episódio com marcas de tempo, transcrições
+• Velocidade, silêncios mais curtos, volume extra, saltar a introdução e o final – por podcast
+• Transferências automáticas e uma fila «Continuar a ouvir» editável
+• Importação e exportação OPML
+
+<b>Audiolivros</b>
+• As suas bibliotecas do Audiobookshelf e os audiolivros do telemóvel
+• Progresso e marcadores sincronizados nos dois sentidos, mesmo depois de ouvir offline
+• Capítulos e saltos ajustáveis
+• Transferência automática do audiolivro seguinte de uma série
+
+<b>Em todo o lado</b>
+• Transfira tudo para ouvir offline
+• Temporizador de suspensão – em podcasts e audiolivros, abanar o telemóvel prolonga o temporizador
+• App para Wear OS: música, podcasts e audiolivros no relógio sem o telemóvel, com auscultadores Bluetooth
+• Android Auto, Chromecast e widgets para o ecrã principal
+• Design Material You, claro e escuro, em 14 idiomas
+
+<b>Privacidade</b>
+Sem anúncios, sem rastreio, sem análises. O EarLoft é de código aberto (GPLv3). A sua biblioteca e o seu histórico de reprodução ficam no seu dispositivo, nos seus próprios servidores e nos serviços de sincronização que ativar por si (Google Drive, gpodder.net, o seu próprio servidor gpodder ou Nextcloud).

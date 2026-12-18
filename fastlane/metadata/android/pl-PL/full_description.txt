@@ -1,0 +1,32 @@
+EarLoft to odtwarzacz audio dla Twojej własnej kolekcji: muzyki, podcastów i audiobooków. Odtwarza pliki z telefonu razem z Twoim własnym serwerem muzycznym (Navidrome, Jellyfin, Emby lub Plex) i serwerem Audiobookshelf w jednej aplikacji – na telefonie, na zegarku z Wear OS i w Android Auto. Podcasty pochodzą bezpośrednio z kanałów RSS. Bez abonamentu streamingowego i bez wymaganego konta u osób trzecich.
+
+<b>Muzyka</b>
+• Jedna biblioteka z plików lokalnych i Twoich serwerów, bez duplikatów
+• Odtwarzanie bez przerw, ReplayGain i zsynchronizowane teksty piosenek
+• Miksy podobnych utworów i „Graj dalej”, żeby muzyka nigdy się nie kończyła
+• Ulubione, playlisty i liczniki odtworzeń synchronizowane z serwerem
+• Automatyczne pobieranie ulubionych, najnowszych i najczęściej słuchanych albumów
+• Logowanie do Plex krótkim kodem – EarLoft nigdy nie widzi Twojego hasła do Plex
+
+<b>Podcasty</b>
+• Szukaj w Apple Podcasts i Podcast Index albo dodaj dowolny kanał RSS lub Atom
+• Rozdziały, notatki do odcinków ze znacznikami czasu, transkrypcje
+• Prędkość, krótsze przerwy w nagraniu, podbicie głośności, pomijanie intro i outro – osobno dla każdego podcastu
+• Automatyczne pobieranie i edytowalna kolejka „Kontynuuj słuchanie”
+• Import i eksport OPML
+
+<b>Audiobooki</b>
+• Twoje biblioteki Audiobookshelf i audiobooki z telefonu
+• Postęp i zakładki synchronizowane w obie strony, także po słuchaniu offline
+• Rozdziały i regulowane przeskoki
+• Automatyczne pobieranie kolejnego audiobooka z serii
+
+<b>Wszędzie</b>
+• Pobieraj wszystko, by słuchać offline
+• Wyłącznik czasowy – przy podcastach i audiobookach potrząśnięcie telefonem przedłuża czas
+• Aplikacja na Wear OS: muzyka, podcasty i audiobooki na zegarku bez telefonu, ze słuchawkami Bluetooth
+• Android Auto, Chromecast i widżety na ekran główny
+• Wygląd Material You, jasny i ciemny, w 14 językach
+
+<b>Prywatność</b>
+Bez reklam, bez śledzenia, bez analityki. EarLoft jest open source (GPLv3). Twoja biblioteka i historia odtwarzania pozostają na Twoim urządzeniu, Twoich serwerach i w usługach synchronizacji, które sam włączysz (Google Drive, gpodder.net, własny serwer gpodder lub Nextcloud).

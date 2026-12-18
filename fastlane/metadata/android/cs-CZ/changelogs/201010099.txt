@@ -1,0 +1,5 @@
+První verze aplikace EarLoft pro hodinky na Google Play:
+• Hudba, podcasty a audioknihy přímo v hodinkách, i bez telefonu, s Bluetooth sluchátky
+• Co se stáhne do hodinek, vyberete v samotných hodinkách nebo v EarLoftu v telefonu
+• Ovládá také přehrávání v telefonu
+Chyby a přání vítáme na GitHubu nebo na info@kleinabersmart.de.

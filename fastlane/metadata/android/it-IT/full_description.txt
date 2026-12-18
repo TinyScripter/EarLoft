@@ -1,0 +1,32 @@
+EarLoft è un lettore audio per la tua collezione personale: musica, podcast e audiolibri. Riproduce i file del telefono insieme al tuo server musicale (Navidrome, Jellyfin, Emby o Plex) e al tuo server Audiobookshelf in un'unica app – sul telefono, sul tuo orologio Wear OS e in Android Auto. I podcast arrivano direttamente dai loro feed RSS. Nessun abbonamento di streaming, nessun account obbligatorio presso terzi.
+
+<b>Musica</b>
+• Un'unica libreria con file locali e i tuoi server, senza duplicati
+• Riproduzione senza interruzioni, ReplayGain e testi sincronizzati
+• Mix di brani simili e «Continua a riprodurre» perché la musica non si fermi mai
+• Preferiti, playlist e conteggi delle riproduzioni sincronizzati con il tuo server
+• Download automatico degli album preferiti, più recenti e più ascoltati
+• Accesso a Plex con un breve codice – EarLoft non vede mai la tua password di Plex
+
+<b>Podcast</b>
+• Cerca in Apple Podcasts e Podcast Index, oppure aggiungi qualsiasi feed RSS o Atom
+• Capitoli, note dell'episodio con indicazioni temporali, trascrizioni
+• Velocità, pause più brevi, volume potenziato, salto di intro e outro – per ogni podcast
+• Download automatici e una coda «Continua ad ascoltare» modificabile
+• Importazione ed esportazione OPML
+
+<b>Audiolibri</b>
+• Le tue librerie Audiobookshelf e gli audiolibri sul telefono
+• Avanzamento e segnalibri sincronizzati in entrambe le direzioni, anche dopo l'ascolto offline
+• Capitoli e salti regolabili
+• Download automatico dell'audiolibro successivo di una serie
+
+<b>Ovunque</b>
+• Scarica tutto per ascoltare offline
+• Timer di spegnimento – per podcast e audiolibri, scuotere il telefono lo prolunga
+• App Wear OS: musica, podcast e audiolibri sull'orologio senza telefono, con cuffie Bluetooth
+• Android Auto, Chromecast e widget per la schermata Home
+• Design Material You, chiaro e scuro, in 14 lingue
+
+<b>Privacy</b>
+Niente pubblicità, niente tracciamento, niente analisi. EarLoft è open source (GPLv3). La tua libreria e la cronologia di ascolto restano sul tuo dispositivo, sui tuoi server e sui servizi di sincronizzazione che attivi tu stesso (Google Drive, gpodder.net, un tuo server gpodder o Nextcloud).

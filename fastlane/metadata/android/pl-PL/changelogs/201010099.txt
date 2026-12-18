@@ -1,0 +1,5 @@
+Pierwsza wersja aplikacji EarLoft na zegarek w Google Play:
+• Muzyka, podcasty i audiobooki bezpośrednio na zegarku, także bez telefonu, ze słuchawkami Bluetooth
+• Co pobrać na zegarek, wybierasz na samym zegarku lub w EarLoft na telefonie
+• Steruje też odtwarzaniem na telefonie
+Błędy i życzenia mile widziane na GitHubie lub pod info@kleinabersmart.de.

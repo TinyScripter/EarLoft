@@ -1,0 +1,5 @@
+EarLoftin kellosovelluksen ensimmäinen versio Google Playssa:
+• Musiikki, podcastit ja äänikirjat suoraan kellossa, myös ilman puhelinta, Bluetooth-kuulokkeilla
+• Kellolle ladattavan sisällön valitset itse kellossa tai EarLoftissa puhelimella
+• Ohjaa myös puhelimen toistoa
+Viat ja toiveet GitHubissa tai osoitteessa info@kleinabersmart.de.

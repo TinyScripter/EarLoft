@@ -1,0 +1,6 @@
+EarLoftin ensimmäinen versio Google Playssa:
+• Musiikki puhelimesta, Navidromesta, Jellyfinistä, Embystä, Plexistä ja WebDAV-jaoista yhdessä kirjastossa
+• Podcastit suoraan RSS-syötteistä, haku Apple Podcastsista ja Podcast Indexistä
+• Äänikirjat puhelimesta, Audiobookshelfista ja WebDAV-jaoista, edistyminen synkronoituna
+• Lataukset offline-kuunteluun, Android Auto, Chromecast ja sovellus Wear OS -kelloille
+Viat ja toiveet GitHubissa tai osoitteessa info@kleinabersmart.de.

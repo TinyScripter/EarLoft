@@ -1,0 +1,32 @@
+EarLoft is een audiospeler voor je eigen collectie: muziek, podcasts en luisterboeken. De app speelt de bestanden op je telefoon samen met je eigen muziekserver (Navidrome, Jellyfin, Emby of Plex) en je Audiobookshelf-server af in één app – op je telefoon, op je Wear OS-horloge en in Android Auto. Podcasts komen rechtstreeks uit hun rss-feeds. Geen streamingabonnement, geen verplicht account bij een derde partij.
+
+<b>Muziek</b>
+• Eén bibliotheek met lokale bestanden en je servers, zonder dubbelen
+• Naadloos afspelen, ReplayGain en gesynchroniseerde songteksten
+• Mixen van vergelijkbare nummers en «Blijf afspelen», zodat de muziek nooit stopt
+• Favorieten, afspeellijsten en afspeeltellers worden gesynchroniseerd met je server
+• Automatische downloads van je favoriete, nieuwste en meest beluisterde albums
+• Inloggen bij Plex met een korte code – EarLoft ziet je Plex-wachtwoord nooit
+
+<b>Podcasts</b>
+• Zoek in Apple Podcasts en Podcast Index, of voeg een willekeurige rss- of Atom-feed toe
+• Hoofdstukken, shownotes met tijdstempels, transcripties
+• Snelheid, kortere stiltes, volumeverhoging, intro en outro overslaan – per podcast
+• Automatische downloads en een aanpasbare wachtrij «Verder luisteren»
+• OPML-import en -export
+
+<b>Luisterboeken</b>
+• Je Audiobookshelf-bibliotheken en de luisterboeken op je telefoon
+• Voortgang en bladwijzers synchroniseren in beide richtingen, ook na offline luisteren
+• Hoofdstukken en instelbare sprongen
+• Automatische download van het volgende luisterboek in een serie
+
+<b>Overal</b>
+• Download alles om offline te luisteren
+• Slaaptimer – bij podcasts en luisterboeken verlengt schudden met je telefoon de slaaptimer
+• Wear OS-app: muziek, podcasts en luisterboeken op je horloge zonder telefoon, met bluetooth-koptelefoon
+• Android Auto, Chromecast en widgets voor het startscherm
+• Material You-ontwerp, licht en donker, in 14 talen
+
+<b>Privacy</b>
+Geen advertenties, geen tracking, geen analyses. EarLoft is open source (GPLv3). Je bibliotheek en je luistergeschiedenis blijven op je apparaat, je eigen servers en de synchronisatiediensten die je zelf inschakelt (Google Drive, gpodder.net, je eigen gpodder-server of Nextcloud).

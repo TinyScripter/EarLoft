@@ -1,0 +1,5 @@
+A primeira versão do app de relógio do EarLoft no Google Play:
+• Música, podcasts e audiolivros direto no relógio, mesmo sem o celular, com fones Bluetooth
+• O que baixar para o relógio você escolhe no próprio relógio ou no EarLoft, no celular
+• Também controla a reprodução no celular
+Bugs e sugestões são bem-vindos no GitHub ou em info@kleinabersmart.de.

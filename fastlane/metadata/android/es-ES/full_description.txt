@@ -1,0 +1,32 @@
+EarLoft es un reproductor de audio para tu propia colección: música, podcasts y audiolibros. Reproduce los archivos de tu móvil junto con tu servidor de música propio (Navidrome, Jellyfin, Emby o Plex) y tu servidor Audiobookshelf en una sola app: en el móvil, en tu reloj Wear OS y en Android Auto. Los podcasts llegan directamente de sus feeds RSS. Sin suscripción de streaming y sin cuenta obligatoria con terceros.
+
+<b>Música</b>
+• Una sola biblioteca con archivos locales y tus servidores, sin duplicados
+• Reproducción sin pausas, ReplayGain y letras sincronizadas
+• Mezclas de canciones similares y «Seguir reproduciendo» para que la música nunca pare
+• Favoritos, listas de reproducción y contadores de reproducciones sincronizados con tu servidor
+• Descarga automática de tus álbumes favoritos, los más recientes y los más escuchados
+• Inicia sesión en Plex con un código corto: EarLoft nunca ve tu contraseña de Plex
+
+<b>Podcasts</b>
+• Busca en Apple Podcasts y Podcast Index, o añade cualquier feed RSS o Atom
+• Capítulos, notas del episodio con marcas de tiempo, transcripciones
+• Velocidad, silencios más cortos, más volumen, saltar intro y outro: por podcast
+• Descargas automáticas y una cola «Seguir escuchando» editable
+• Importación y exportación OPML
+
+<b>Audiolibros</b>
+• Tus bibliotecas de Audiobookshelf y los audiolibros de tu móvil
+• El progreso y los marcadores se sincronizan en ambos sentidos, también tras escuchar sin conexión
+• Capítulos y saltos ajustables
+• Descarga automática del siguiente audiolibro de una serie
+
+<b>En todas partes</b>
+• Descarga todo para escuchar sin conexión
+• Temporizador de apagado: en podcasts y audiolibros, agitar el móvil lo prolonga
+• App para Wear OS: música, podcasts y audiolibros en tu reloj sin el móvil, con auriculares Bluetooth
+• Android Auto, Chromecast y widgets para la pantalla de inicio
+• Diseño Material You, claro y oscuro, en 14 idiomas
+
+<b>Privacidad</b>
+Sin anuncios, sin seguimiento, sin análisis. EarLoft es de código abierto (GPLv3). Tu biblioteca y tu historial de escucha permanecen en tu dispositivo, en tus propios servidores y en los servicios de sincronización que actives tú mismo (Google Drive, gpodder.net, tu propio servidor gpodder o Nextcloud).

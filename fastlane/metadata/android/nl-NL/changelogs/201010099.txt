@@ -1,0 +1,5 @@
+De eerste versie van de horloge-app van EarLoft op Google Play:
+• Muziek, podcasts en luisterboeken rechtstreeks op je horloge, ook zonder telefoon, met bluetooth-koptelefoon
+• Wat er naar het horloge wordt gedownload kies je op het horloge zelf of in EarLoft op je telefoon
+• Bedient ook het afspelen op je telefoon
+Bugs en wensen zijn welkom via GitHub of info@kleinabersmart.de.

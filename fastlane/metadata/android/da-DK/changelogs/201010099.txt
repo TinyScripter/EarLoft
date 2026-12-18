@@ -1,0 +1,5 @@
+Den første version af EarLofts ur-app på Google Play:
+• Musik, podcasts og lydbøger direkte på uret, også uden mobil, med Bluetooth-hovedtelefoner
+• Hvad der downloades til uret, vælger du på selve uret eller i EarLoft på mobilen
+• Styrer også afspilningen på mobilen
+Fejl og ønsker er velkomne på GitHub eller på info@kleinabersmart.de.

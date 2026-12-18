@@ -1,0 +1,32 @@
+EarLoft är en ljudspelare för din egen samling: musik, poddar och ljudböcker. Appen spelar filerna på din mobil tillsammans med din egen musikserver (Navidrome, Jellyfin, Emby eller Plex) och din Audiobookshelf-server i en och samma app – på mobilen, på din Wear OS-klocka och i Android Auto. Poddar kommer direkt från sina RSS-flöden. Ingen streamingprenumeration och inget obligatoriskt konto hos tredje part.
+
+<b>Musik</b>
+• Ett bibliotek av lokala filer och dina servrar, utan dubbletter
+• Gapless-uppspelning, ReplayGain och synkade låttexter
+• Mixar av liknande låtar och ”Fortsätt spela” så att musiken aldrig tar slut
+• Favoriter, spellistor och antal spelningar synkas med din server
+• Automatiska nedladdningar av dina favoritalbum, de nyaste och de mest spelade
+• Logga in på Plex med en kort kod – EarLoft ser aldrig ditt Plex-lösenord
+
+<b>Poddar</b>
+• Sök i Apple Podcasts och Podcast Index, eller lägg till valfritt RSS- eller Atom-flöde
+• Kapitel, avsnittsbeskrivningar med tidsmarkeringar, transkriptioner
+• Hastighet, kortare tystnad, högre volym, hoppa över intro och outro – per podd
+• Automatiska nedladdningar och en redigerbar kö ”Fortsätt lyssna”
+• OPML-import och -export
+
+<b>Ljudböcker</b>
+• Dina Audiobookshelf-bibliotek och ljudböckerna på din mobil
+• Förlopp och bokmärken synkas åt båda hållen, även efter offlinelyssning
+• Kapitel och justerbara hopp
+• Automatisk nedladdning av nästa ljudbok i en serie
+
+<b>Överallt</b>
+• Ladda ned allt för att lyssna offline
+• Insomningstimer – för poddar och ljudböcker förlänger du timern genom att skaka mobilen
+• Wear OS-app: musik, poddar och ljudböcker på klockan utan mobilen, med Bluetooth-hörlurar
+• Android Auto, Chromecast och widgetar för startskärmen
+• Material You-design, ljust och mörkt, på 14 språk
+
+<b>Integritet</b>
+Inga annonser, ingen spårning, ingen analys. EarLoft är öppen källkod (GPLv3). Ditt bibliotek och din lyssningshistorik stannar på din enhet, dina egna servrar och de synkroniseringstjänster du själv slår på (Google Drive, gpodder.net, din egen gpodder-server eller Nextcloud).

@@ -1,0 +1,32 @@
+EarLoft je audio přehrávač pro vaši vlastní sbírku: hudbu, podcasty a audioknihy. Přehrává soubory v telefonu spolu s vaším vlastním hudebním serverem (Navidrome, Jellyfin, Emby nebo Plex) a serverem Audiobookshelf v jedné aplikaci – v telefonu, na hodinkách s Wear OS a v Android Auto. Podcasty přicházejí přímo z jejich RSS kanálů. Žádné streamovací předplatné a žádný povinný účet u třetí strany.
+
+<b>Hudba</b>
+• Jedna knihovna z místních souborů a vašich serverů, bez duplicit
+• Plynulé přehrávání bez mezer, ReplayGain a synchronizované texty písní
+• Mixy podobných písní a „Hrát dál“, aby hudba nikdy neutichla
+• Oblíbené, playlisty a počty přehrání se synchronizují s vaším serverem
+• Automatické stahování oblíbených, nejnovějších a nejposlouchanějších alb
+• Přihlášení k Plexu krátkým kódem – EarLoft nikdy nevidí vaše heslo k Plexu
+
+<b>Podcasty</b>
+• Vyhledávání v Apple Podcasts a Podcast Index nebo přidání libovolného RSS či Atom kanálu
+• Kapitoly, poznámky k epizodám s časovými značkami, přepisy
+• Rychlost, kratší ticho, zesílení hlasitosti, přeskočení úvodu a závěru – pro každý podcast zvlášť
+• Automatické stahování a upravitelná fronta „Pokračovat v poslechu“
+• Import a export OPML
+
+<b>Audioknihy</b>
+• Vaše knihovny Audiobookshelf a audioknihy v telefonu
+• Postup a záložky se synchronizují oběma směry, i po poslechu offline
+• Kapitoly a nastavitelné skoky
+• Automatické stažení další audioknihy v sérii
+
+<b>Všude</b>
+• Stahujte vše pro poslech offline
+• Časovač vypnutí – u podcastů a audioknih protřepání telefonu časovač prodlouží
+• Aplikace pro Wear OS: hudba, podcasty a audioknihy v hodinkách bez telefonu, s Bluetooth sluchátky
+• Android Auto, Chromecast a widgety na domovskou obrazovku
+• Vzhled Material You, světlý i tmavý, ve 14 jazycích
+
+<b>Soukromí</b>
+Žádné reklamy, žádné sledování, žádná analytika. EarLoft je open source (GPLv3). Vaše knihovna a historie poslechu zůstávají ve vašem zařízení, na vašich vlastních serverech a ve službách synchronizace, které si sami zapnete (Google Drive, gpodder.net, vlastní server gpodder nebo Nextcloud).

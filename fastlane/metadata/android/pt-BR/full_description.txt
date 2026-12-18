@@ -1,0 +1,32 @@
+O EarLoft é um player de áudio para a sua própria coleção: música, podcasts e audiolivros. Ele toca os arquivos do seu celular junto com o seu servidor de música próprio (Navidrome, Jellyfin, Emby ou Plex) e o seu servidor Audiobookshelf em um só app – no celular, no seu relógio Wear OS e no Android Auto. Os podcasts vêm direto dos feeds RSS. Sem assinatura de streaming, sem conta obrigatória em terceiros.
+
+<b>Música</b>
+• Uma única biblioteca com arquivos locais e seus servidores, sem duplicatas
+• Reprodução sem pausas, ReplayGain e letras sincronizadas
+• Mixes de músicas parecidas e «Continuar tocando» para a música nunca parar
+• Favoritos, playlists e contagens de reprodução sincronizados com o seu servidor
+• Downloads automáticos dos seus álbuns favoritos, mais recentes e mais ouvidos
+• Login no Plex com um código curto – o EarLoft nunca vê a sua senha do Plex
+
+<b>Podcasts</b>
+• Pesquise no Apple Podcasts e no Podcast Index ou adicione qualquer feed RSS ou Atom
+• Capítulos, notas do episódio com marcações de tempo, transcrições
+• Velocidade, silêncios mais curtos, volume extra, pular abertura e encerramento – por podcast
+• Downloads automáticos e uma fila «Continuar ouvindo» editável
+• Importação e exportação OPML
+
+<b>Audiolivros</b>
+• Suas bibliotecas do Audiobookshelf e os audiolivros do celular
+• Progresso e marcadores sincronizados nos dois sentidos, mesmo após ouvir offline
+• Capítulos e saltos ajustáveis
+• Download automático do próximo audiolivro de uma série
+
+<b>Em todo lugar</b>
+• Baixe tudo para ouvir offline
+• Timer de suspensão – em podcasts e audiolivros, chacoalhar o celular prolonga o timer
+• App para Wear OS: música, podcasts e audiolivros no relógio sem o celular, com fones Bluetooth
+• Android Auto, Chromecast e widgets para a tela inicial
+• Design Material You, claro e escuro, em 14 idiomas
+
+<b>Privacidade</b>
+Sem anúncios, sem rastreamento, sem análises. O EarLoft é de código aberto (GPLv3). Sua biblioteca e seu histórico de reprodução ficam no seu dispositivo, nos seus próprios servidores e nos serviços de sincronização que você mesmo ativar (Google Drive, gpodder.net, seu próprio servidor gpodder ou Nextcloud).

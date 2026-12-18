@@ -1,0 +1,32 @@
+EarLoft er en lydafspiller til din egen samling: musik, podcasts og lydbøger. Appen afspiller filerne på din mobil sammen med din egen musikserver (Navidrome, Jellyfin, Emby eller Plex) og din Audiobookshelf-server i én app – på mobilen, på dit Wear OS-ur og i Android Auto. Podcasts kommer direkte fra deres RSS-feeds. Intet streamingabonnement og ingen obligatorisk konto hos tredjepart.
+
+<b>Musik</b>
+• Ét bibliotek af lokale filer og dine servere, uden dubletter
+• Gapless-afspilning, ReplayGain og synkroniserede sangtekster
+• Mix af lignende sange og »Fortsæt afspilning«, så musikken aldrig stopper
+• Favoritter, playlister og afspilningstællere synkroniseres med din server
+• Automatiske downloads af dine yndlingsalbum, de nyeste og de mest afspillede
+• Log ind på Plex med en kort kode – EarLoft ser aldrig din Plex-adgangskode
+
+<b>Podcasts</b>
+• Søg i Apple Podcasts og Podcast Index, eller tilføj et vilkårligt RSS- eller Atom-feed
+• Kapitler, shownotes med tidsmarkører, transskriptioner
+• Hastighed, kortere pauser, højere lydstyrke, spring intro og outro over – pr. podcast
+• Automatiske downloads og en redigerbar »Fortsæt med at lytte«-kø
+• OPML-import og -eksport
+
+<b>Lydbøger</b>
+• Dine Audiobookshelf-biblioteker og lydbøgerne på din mobil
+• Fremgang og bogmærker synkroniseres begge veje, også efter offlinelytning
+• Kapitler og justerbare spring
+• Automatisk download af den næste lydbog i en serie
+
+<b>Overalt</b>
+• Download alt, så du kan lytte offline
+• Sleep-timer – til podcasts og lydbøger forlænger et ryst af mobilen timeren
+• Wear OS-app: musik, podcasts og lydbøger på dit ur uden mobil, med Bluetooth-hovedtelefoner
+• Android Auto, Chromecast og widgets til startskærmen
+• Material You-design, lyst og mørkt, på 14 sprog
+
+<b>Privatliv</b>
+Ingen reklamer, ingen sporing, ingen analyse. EarLoft er open source (GPLv3). Dit bibliotek og din lyttehistorik bliver på din enhed, dine egne servere og de synkroniseringstjenester, du selv slår til (Google Drive, gpodder.net, din egen gpodder-server eller Nextcloud).
