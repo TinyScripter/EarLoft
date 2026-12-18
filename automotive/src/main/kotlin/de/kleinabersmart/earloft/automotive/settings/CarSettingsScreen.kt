@@ -164,11 +164,6 @@ fun CarSettingsScreen(
                 row("stream-${quality.name}") {
                     ListItem(
                         headlineContent = { Text(stringResource(streamQualityLabel(quality))) },
-                        supportingContent = if (quality == MobileStreamQuality.ORIGINAL) {
-                            null
-                        } else {
-                            { Text(stringResource(UiR.string.stream_quality_transcoded_summary)) }
-                        },
                         leadingContent = { RadioButton(selected = selected == quality, onClick = null) },
                         modifier = Modifier
                             .heightIn(min = 56.dp)
@@ -180,6 +175,15 @@ fun CarSettingsScreen(
                     )
                 }
             }
+        }
+        // Once below the choice instead of under each converted quality: shorter to read in the car.
+        item(key = "stream-quality-hint") {
+            Text(
+                stringResource(UiR.string.stream_quality_transcoded_summary),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+            )
         }
         // As on the phone: the last enabled area can't be switched off.
         group("areas", UiR.string.settings_section_areas) {

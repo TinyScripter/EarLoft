@@ -28,7 +28,6 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
-import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
 import de.kleinabersmart.earloft.core.ui.devicesync.DeviceSyncScreen
 import de.kleinabersmart.earloft.core.ui.devicesync.GpodderConnectScreen
 import de.kleinabersmart.earloft.core.ui.settings.ServerFormScreen
@@ -51,7 +50,7 @@ class CarSettingsActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            EarLoftTheme {
+            CarTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     val snackbarModel = hiltViewModel<SnackbarViewModel>()
                     // Messages of the pages (device sync) as on the phone; queue and host live in the view model.
