@@ -2,16 +2,24 @@ package de.kleinabersmart.earloft.automotive.settings
 
 import android.content.Context
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
+import de.kleinabersmart.earloft.core.ui.components.LocalIconSize
+import de.kleinabersmart.earloft.core.ui.components.LocalPageMaxWidth
+import de.kleinabersmart.earloft.core.ui.components.LocalTouchTarget
+import de.kleinabersmart.earloft.core.ui.components.ProvideTouchTargets
 
 /** The car's text colors and surfaces, as its own settings and media app draw them (Android Automotive 14). */
 private val CarText = Color(0xFFF8F9FA)
@@ -21,10 +29,17 @@ private val CarDialog = Color(0xFF1F2124)
 private val CarDialogHigh = Color(0xFF2A2D31)
 private val CarAccentFallback = Color(0xFF66B5FF)
 
+/** Smallest touch target in the car (design guidelines for custom screens: at least 76 x 76 dp). */
+private val CarTouchTarget = 76.dp
+
+/** Icons in rows and Back, in proportion to the 32 sp text (the car's own settings draw theirs at about this size). */
+private val CarIconSize = 36.dp
+
 /**
  * The car settings in the car's look instead of the phone's (concept 18.4): black instead of the app's colored surfaces, groups
- * without cards, the car's accent color (the manufacturer's, read from the system theme), and text as large as in the car's own
- * settings. The pages and forms from `:core:ui` stay the phone's; only colors and type change.
+ * without cards, the car's accent color (the manufacturer's, read from the system theme), text and touch targets at the car's
+ * minimum sizes, and pages across the whole screen like the car's own settings. The pages and forms from `:core:ui` stay the
+ * phone's; they follow these values.
  */
 @Composable
 fun CarTheme(content: @Composable () -> Unit) {
@@ -33,7 +48,18 @@ fun CarTheme(content: @Composable () -> Unit) {
     EarLoftTheme(darkTheme = true) {
         val typography = MaterialTheme.typography
         val carTypography = remember(typography) { typography.forCar() }
-        MaterialTheme(colorScheme = colors, typography = carTypography, content = content)
+        MaterialTheme(colorScheme = colors, typography = carTypography) {
+            CompositionLocalProvider(
+                // Buttons, switches, radio buttons and Back reserve their space from this, rows and title bars from minTouchSize;
+                // ProvideTouchTargets makes taps in that space hit them.
+                LocalMinimumInteractiveComponentSize provides CarTouchTarget,
+                LocalTouchTarget provides CarTouchTarget,
+                LocalPageMaxWidth provides Dp.Infinity,
+                LocalIconSize provides CarIconSize,
+            ) {
+                ProvideTouchTargets(content)
+            }
+        }
     }
 }
 
@@ -85,21 +111,22 @@ private fun carColorScheme(accent: Color): ColorScheme = darkColorScheme(
 )
 
 /**
- * Sizes of the car's settings (measured on Automotive 14): list titles about 1.45 times the phone's, summaries and section
- * headers 1.2 times, page titles about the same.
+ * The car's text sizes (design guidelines for custom screens: primary text at least 32 dp, secondary at least 24 dp; the car's
+ * own settings use the same). List titles, fields and page titles are primary; summaries, hints, section headers and labels
+ * secondary. Without the phone's letter spacing: the car's text is set tight.
  */
 private fun Typography.forCar(): Typography = copy(
-    titleLarge = titleLarge.scaled(1.05f),
-    titleMedium = titleMedium.scaled(1.2f),
-    titleSmall = titleSmall.scaled(1.2f),
-    bodyLarge = bodyLarge.scaled(1.45f),
-    bodyMedium = bodyMedium.scaled(1.2f),
-    bodySmall = bodySmall.scaled(1.2f),
-    labelLarge = labelLarge.scaled(1.3f),
-    labelMedium = labelMedium.scaled(1.2f),
-    labelSmall = labelSmall.scaled(1.2f),
+    headlineSmall = headlineSmall.sized(36, 44),
+    titleLarge = titleLarge.sized(32, 40),
+    titleMedium = titleMedium.sized(24, 32),
+    titleSmall = titleSmall.sized(24, 32),
+    bodyLarge = bodyLarge.sized(32, 40),
+    bodyMedium = bodyMedium.sized(24, 32),
+    bodySmall = bodySmall.sized(24, 32),
+    labelLarge = labelLarge.sized(28, 36),
+    labelMedium = labelMedium.sized(24, 32),
+    labelSmall = labelSmall.sized(24, 32),
 )
 
-/** Larger, and without the phone's letter spacing: the car's text is set tight. */
-private fun TextStyle.scaled(factor: Float): TextStyle =
-    copy(fontSize = fontSize * factor, lineHeight = lineHeight * factor, letterSpacing = 0.sp)
+private fun TextStyle.sized(size: Int, lineHeight: Int): TextStyle =
+    copy(fontSize = size.sp, lineHeight = lineHeight.sp, letterSpacing = 0.sp)

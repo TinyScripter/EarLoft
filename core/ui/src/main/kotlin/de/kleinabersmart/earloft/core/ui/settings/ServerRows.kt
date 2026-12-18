@@ -1,5 +1,8 @@
 package de.kleinabersmart.earloft.core.ui.settings
 
+import de.kleinabersmart.earloft.core.ui.components.minTouchSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,7 +40,9 @@ import de.kleinabersmart.earloft.core.model.ServerInfo
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.model.SpokenServer
 import de.kleinabersmart.earloft.core.ui.R
+import de.kleinabersmart.earloft.core.ui.components.FullTouchTargets
 import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.LocalIconSize
 import de.kleinabersmart.earloft.core.ui.permission.HomeNetworkSettingsButton
 import de.kleinabersmart.earloft.core.ui.permission.blockedByHomeNetwork
 import de.kleinabersmart.earloft.core.ui.permission.rememberLocalNetworkGranted
@@ -64,18 +69,26 @@ data class ServerItem(
  */
 @Composable
 private fun ServerRowActions(name: String, enabled: Boolean, syncLabel: String, onSyncNow: () -> Unit, onEnabledChange: (Boolean) -> Unit) {
-    Row {
-        if (enabled) {
-            IconButton(onClick = onSyncNow) {
-                // With the server's name, like the switch: several rows otherwise all read "Sync now" (review2 J97).
-                Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = stringResource(R.string.action_for_item, syncLabel, name))
+    val iconSize = LocalIconSize.current
+    // Two controls side by side: in the car each gets its own full touch target.
+    FullTouchTargets {
+        Row {
+            if (enabled) {
+                IconButton(onClick = onSyncNow, modifier = Modifier.align(Alignment.CenterVertically)) {
+                    // With the server's name, like the switch: several rows otherwise all read "Sync now" (review2 J97).
+                    Icon(
+                        painterResource(DesignR.drawable.ic_sync),
+                        contentDescription = stringResource(R.string.action_for_item, syncLabel, name),
+                        modifier = if (iconSize.isSpecified) Modifier.size(iconSize) else Modifier,
+                    )
+                }
             }
+            Switch(
+                checked = enabled,
+                onCheckedChange = onEnabledChange,
+                modifier = Modifier.align(Alignment.CenterVertically).padding(start = 4.dp).semantics { contentDescription = name },
+            )
         }
-        Switch(
-            checked = enabled,
-            onCheckedChange = onEnabledChange,
-            modifier = Modifier.align(Alignment.CenterVertically).padding(start = 4.dp).semantics { contentDescription = name },
-        )
     }
 }
 
@@ -219,7 +232,7 @@ fun AbsServerRow(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp)
+                        .heightIn(min = minTouchSize())
                         .toggleable(
                             value = library.shown,
                             enabled = server.enabled && !locked,

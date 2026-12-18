@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.ui.settings
 
+import de.kleinabersmart.earloft.core.ui.components.minTouchSize
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -63,6 +64,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import de.kleinabersmart.earloft.core.ui.components.LocalPageMaxWidth
+import de.kleinabersmart.earloft.core.ui.components.pageBarHeight
 import de.kleinabersmart.earloft.core.ui.R
 import de.kleinabersmart.earloft.core.data.repository.ConnectionResult
 import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
@@ -144,12 +147,13 @@ private fun ServerFormContent(
     val close = rememberDiscardGuard(dirty = state.isDirty, onClose = if (backToTypes) onBackToTypes else onBack)
     // Without input the guard lets Back through; it still only goes back one step.
     BackHandler(enabled = backToTypes && !state.isDirty, onBack = onBackToTypes)
-    Column(modifier.fillMaxSize().readableWidth()) {
+    Column(modifier.fillMaxSize().readableWidth(LocalPageMaxWidth.current)) {
         TopAppBar(
             title = {
                 Text(stringResource(if (state.isEditing) R.string.edit_server_title else R.string.add_server_title))
             },
             navigationIcon = { BackButton(close) },
+            expandedHeight = pageBarHeight(),
         )
         if (state.isLoading) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -356,7 +360,7 @@ private fun HttpConfirmation(state: ServerFormUiState, onAllowHttpChange: (Boole
         // At least 48 dp tall, like every other row to tap.
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = minTouchSize())
             .toggleable(value = state.allowHttp, role = Role.Checkbox, onValueChange = onAllowHttpChange),
     ) {
         Checkbox(checked = state.allowHttp, onCheckedChange = null)
@@ -425,7 +429,7 @@ private fun PlexServerList(servers: List<PlexServerChoice>, selected: String?, o
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = minTouchSize())
                     .selectable(selected = server.machineId == selected, role = Role.RadioButton, onClick = { onSelect(server.machineId) }),
             ) {
                 RadioButton(selected = server.machineId == selected, onClick = null)

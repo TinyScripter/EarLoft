@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.ui.spoken
 
+import de.kleinabersmart.earloft.core.ui.components.minTouchSize
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,6 +46,8 @@ import de.kleinabersmart.earloft.core.ui.components.PasswordField
 import de.kleinabersmart.earloft.core.ui.components.RemoveServerButton
 import de.kleinabersmart.earloft.core.ui.settings.ResultText
 import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import de.kleinabersmart.earloft.core.ui.components.LocalPageMaxWidth
+import de.kleinabersmart.earloft.core.ui.components.pageBarHeight
 import de.kleinabersmart.earloft.core.ui.components.rememberDiscardGuard
 import de.kleinabersmart.earloft.core.ui.permission.rememberLocalNetworkRequester
 import androidx.compose.runtime.getValue
@@ -96,10 +99,11 @@ private fun WebDavBookFormContent(
     modifier: Modifier = Modifier,
 ) {
     val close = rememberDiscardGuard(dirty = state.isDirty, onClose = onBack)
-    Column(modifier.fillMaxSize().readableWidth()) {
+    Column(modifier.fillMaxSize().readableWidth(LocalPageMaxWidth.current)) {
         TopAppBar(
             title = { Text(stringResource(if (state.isEditing) R.string.webdav_books_edit_title else R.string.webdav_books_add_title)) },
             navigationIcon = { BackButton(close) },
+            expandedHeight = pageBarHeight(),
         )
         if (state.isLoading) {
             LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -186,7 +190,7 @@ private fun WebDavBookFormContent(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp)
+                        .heightIn(min = minTouchSize())
                         .toggleable(value = state.allowHttp, role = Role.Checkbox, onValueChange = onAllowHttpChange),
                 ) {
                     Checkbox(checked = state.allowHttp, onCheckedChange = null)

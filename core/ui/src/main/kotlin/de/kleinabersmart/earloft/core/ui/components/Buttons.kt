@@ -8,6 +8,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import de.kleinabersmart.earloft.core.ui.R
@@ -21,12 +24,15 @@ val LocalClosesDetailPane = staticCompositionLocalOf { false }
 
 @Composable
 fun BackButton(onBack: () -> Unit) {
+    // Larger in the car (LocalIconSize); its touch area comes from the minimum interactive size.
+    val iconSize = LocalIconSize.current
+    val iconModifier = if (iconSize.isSpecified) Modifier.size(iconSize) else Modifier
     IconButton(onClick = onBack) {
         // Next to the list, "Back" only closes the pane – then ✕ instead of an arrow.
         if (LocalClosesDetailPane.current) {
-            Icon(painterResource(DesignR.drawable.ic_close), contentDescription = stringResource(R.string.action_close_pane))
+            Icon(painterResource(DesignR.drawable.ic_close), contentDescription = stringResource(R.string.action_close_pane), iconModifier)
         } else {
-            Icon(painterResource(DesignR.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
+            Icon(painterResource(DesignR.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back), iconModifier)
         }
     }
 }

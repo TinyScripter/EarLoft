@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.ui.spoken
 
+import de.kleinabersmart.earloft.core.ui.components.minTouchSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.foundation.text.KeyboardActions
@@ -7,6 +8,8 @@ import de.kleinabersmart.earloft.core.ui.components.RemoveServerButton
 import de.kleinabersmart.earloft.core.ui.components.PasswordField
 import de.kleinabersmart.earloft.core.ui.components.rememberDiscardGuard
 import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import de.kleinabersmart.earloft.core.ui.components.LocalPageMaxWidth
+import de.kleinabersmart.earloft.core.ui.components.pageBarHeight
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -173,10 +176,11 @@ fun AudiobookshelfFormScreen(
     LaunchedEffect(url) { viewModel.onUrlChanged(url) }
 
     // As narrow as the music server form on wide windows.
-    Column(modifier.fillMaxSize().readableWidth().imePadding()) {
+    Column(modifier.fillMaxSize().readableWidth(LocalPageMaxWidth.current).imePadding()) {
         TopAppBar(
             title = { Text(stringResource(if (serverId == null) R.string.spoken_abs_add else R.string.spoken_abs_edit)) },
             navigationIcon = { BackButton(close) },
+            expandedHeight = pageBarHeight(),
         )
         // While removing, the form is gone: neither "Save" nor a second "Remove" may run against the half-removed server.
         if (!loaded || removing) {
@@ -243,7 +247,7 @@ fun AudiobookshelfFormScreen(
                     // At least 48 dp tall, like every other row to tap.
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp)
+                        .heightIn(min = minTouchSize())
                         .toggleable(value = allowHttp, role = Role.Checkbox, onValueChange = { allowHttp = it }),
                 ) {
                     Checkbox(checked = allowHttp, onCheckedChange = null)

@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.ui.devicesync
 
+import de.kleinabersmart.earloft.core.ui.components.minTouchSize
 import de.kleinabersmart.earloft.core.ui.settings.ClickRow
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
@@ -25,7 +26,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import de.kleinabersmart.earloft.core.ui.components.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -69,6 +70,8 @@ import de.kleinabersmart.earloft.core.ui.components.ListItem
 import de.kleinabersmart.earloft.core.ui.components.PasswordField
 import de.kleinabersmart.earloft.core.ui.permission.blockedByHomeNetwork
 import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import de.kleinabersmart.earloft.core.ui.components.LocalPageMaxWidth
+import de.kleinabersmart.earloft.core.ui.components.pageBarHeight
 import de.kleinabersmart.earloft.core.ui.components.rememberDiscardGuard
 import de.kleinabersmart.earloft.core.ui.permission.rememberHomeNetworkError
 import de.kleinabersmart.earloft.core.ui.permission.rememberHomeNetworkRequester
@@ -388,7 +391,7 @@ fun DeviceSyncScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .heightIn(min = 48.dp)
+                                    .heightIn(min = minTouchSize())
                                     .toggleable(value = url in chosen, role = Role.Checkbox) { on -> chosen = if (on) chosen + url else chosen - url },
                             ) {
                                 Checkbox(checked = url in chosen, onCheckedChange = null)
@@ -481,10 +484,11 @@ fun GpodderConnectScreen(
     val askAndConnect = rememberHomeNetworkRequester { viewModel.connect(kind, address, username, password, reconnect) }
     val connect = { if (canConnect) askAndConnect(homeAddress) }
 
-    Column(modifier.fillMaxSize().readableWidth().imePadding()) {
+    Column(modifier.fillMaxSize().readableWidth(LocalPageMaxWidth.current).imePadding()) {
         TopAppBar(
             title = { Text(stringResource(if (reconnect) R.string.device_sync_sign_in_again else R.string.device_sync_connect)) },
             navigationIcon = { BackButton(close) },
+            expandedHeight = pageBarHeight(),
         )
         if (connecting) LinearProgressIndicator(Modifier.fillMaxWidth())
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(16.dp)) {
@@ -494,7 +498,7 @@ fun GpodderConnectScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(min = 48.dp)
+                            .heightIn(min = minTouchSize())
                             .selectable(selected = kind == option, enabled = !reconnect, role = Role.RadioButton, onClick = { typedKind = option }),
                     ) {
                         RadioButton(selected = kind == option, onClick = null, enabled = !reconnect)
@@ -557,7 +561,7 @@ fun GpodderConnectScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp)
+                        .heightIn(min = minTouchSize())
                         .toggleable(value = allowHttp, role = Role.Checkbox, onValueChange = { allowHttp = it }),
                 ) {
                     Checkbox(checked = allowHttp, onCheckedChange = null)

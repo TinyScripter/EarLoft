@@ -2,10 +2,9 @@ package de.kleinabersmart.earloft.automotive.settings
 
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.AlertDialog
+import de.kleinabersmart.earloft.core.ui.components.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -88,7 +87,6 @@ fun CarDownloadsScreen(
                         headlineContent = { Text(stringResource(R.string.car_downloads_limit_gb, gb)) },
                         leadingContent = { RadioButton(selected = current.limitGb == gb, onClick = null) },
                         modifier = Modifier
-                            .heightIn(min = 56.dp)
                             .selectable(selected = current.limitGb == gb, role = Role.RadioButton, onClick = { viewModel.setLimitGb(gb) }),
                     )
                 }

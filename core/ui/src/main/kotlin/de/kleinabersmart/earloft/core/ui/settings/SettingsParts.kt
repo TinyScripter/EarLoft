@@ -29,6 +29,8 @@ import de.kleinabersmart.earloft.core.ui.R
 import de.kleinabersmart.earloft.core.ui.components.BackButton
 import de.kleinabersmart.earloft.core.ui.components.ListItem
 import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import de.kleinabersmart.earloft.core.ui.components.LocalPageMaxWidth
+import de.kleinabersmart.earloft.core.ui.components.pageBarHeight
 
 /** Frame of a settings subpage: title bar with Back, below it the scrollable list. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,10 +42,11 @@ fun SettingsPage(
     listState: LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit,
 ) {
-    Column(modifier.fillMaxSize().readableWidth()) {
+    Column(modifier.fillMaxSize().readableWidth(LocalPageMaxWidth.current)) {
         TopAppBar(
             title = { Text(title) },
             navigationIcon = { BackButton(onBack) },
+            expandedHeight = pageBarHeight(),
         )
         LazyColumn(Modifier.navigationBarsPadding(), state = listState, contentPadding = PaddingValues(bottom = 16.dp), content = content)
     }

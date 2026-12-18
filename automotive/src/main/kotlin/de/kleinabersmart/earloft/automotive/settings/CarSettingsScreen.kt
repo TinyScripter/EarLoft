@@ -1,6 +1,5 @@
 package de.kleinabersmart.earloft.automotive.settings
 
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
@@ -166,7 +165,6 @@ fun CarSettingsScreen(
                         headlineContent = { Text(stringResource(streamQualityLabel(quality))) },
                         leadingContent = { RadioButton(selected = selected == quality, onClick = null) },
                         modifier = Modifier
-                            .heightIn(min = 56.dp)
                             .selectable(
                                 selected = selected == quality,
                                 role = Role.RadioButton,
