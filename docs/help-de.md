@@ -85,7 +85,7 @@ Bei Podcasts und Hörbüchern verlängerst du ihn, indem du das Handy schüttels
 
 ### Wie kommen Musik, Podcasts oder Hörbücher auf meine Uhr?
 
-Installiere EarLoft auf der Uhr und tippe dann auf das **Uhr-Symbol** bei einem Album, einer Playlist, den Favoriten,
+Installiere EarLoft auf der Uhr (über den Play Store auf der Uhr) und tippe dann auf das **Uhr-Symbol** bei einem Album, einer Playlist, den Favoriten,
 einer Folge oder einem Hörbuch. Die Uhr lädt es selbst über WLAN oder bekommt es vom Handy. Zum Hören brauchst du
 Bluetooth-Kopfhörer; der Lautsprecher der Uhr wird nicht benutzt.
 

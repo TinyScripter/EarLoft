@@ -57,9 +57,16 @@ exists.
 
 ## Installation
 
-Download EarLoft from the [Releases page](https://github.com/TinyScripter/EarLoft/releases), or build it yourself (see
+<a href="https://play.google.com/store/apps/details?id=de.kleinabersmart.earloft"><img src="media/readme/google-play-badge.png" alt="Get it on Google Play" height="80"></a>
+
+Get EarLoft on [Google Play](https://play.google.com/store/apps/details?id=de.kleinabersmart.earloft). For the watch,
+install it from the Play Store on your watch. You can also download the APKs from the
+[Releases page](https://github.com/TinyScripter/EarLoft/releases) or build it yourself (see
 [CONTRIBUTING.md](CONTRIBUTING.md)). Requires Android 8.0 or newer; the watch app needs Wear OS 3 or newer and the phone
 app.
+
+The Play Store builds are signed differently from the APKs on GitHub, so one can't update the other. To switch, create a
+backup file under **Settings → General → Backup**, uninstall the app, install the other build and restore the backup.
 
 At the first start a short setup guides you through your sources. Step by step: [Getting started](https://earloft.kleinabersmart.de/getting-started/).
 

@@ -10,8 +10,13 @@ permalink: /getting-started/
 
 ## Installation
 
-EarLoft is not yet available in an app store. Build it yourself (see [Building from source](https://github.com/TinyScripter/EarLoft/blob/main/CONTRIBUTING.md#building-from-source));
-or download it from the [Releases page](https://github.com/TinyScripter/EarLoft/releases).
+Install EarLoft from [Google Play](https://play.google.com/store/apps/details?id=de.kleinabersmart.earloft); on the
+watch, install it from the Play Store on the watch. Alternatively, download it from the
+[Releases page](https://github.com/TinyScripter/EarLoft/releases) or build it yourself (see
+[Building from source](https://github.com/TinyScripter/EarLoft/blob/main/CONTRIBUTING.md#building-from-source)).
+
+The Play Store builds are signed differently from the APKs on GitHub, so one can't update the other. To switch, create a
+backup file under **Settings → General → Backup**, uninstall the app, install the other build and restore the backup.
 
 **Requirements:** Android 8.0 or newer (phone), Wear OS 3 or newer (watch). The phone and watch app share one
 application ID (`de.kleinabersmart.earloft`), so install both for the watch features. The watch app is set up from the

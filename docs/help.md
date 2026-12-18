@@ -82,7 +82,7 @@ For podcasts and audiobooks, shake the phone while the timer is running to exten
 
 ### How do I get music, podcasts or audiobooks onto my watch?
 
-Install EarLoft on the watch, then tap the **watch icon** on an album, a playlist, the favorites, an episode or an
+Install EarLoft on the watch (from the Play Store on the watch), then tap the **watch icon** on an album, a playlist, the favorites, an episode or an
 audiobook. The watch downloads it by itself over Wi-Fi, or receives it from the phone. Listening needs Bluetooth
 headphones; the watch speaker is not used.
 

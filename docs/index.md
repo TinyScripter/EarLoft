@@ -60,5 +60,6 @@ The developer does not track you, does not collect personal data and does not op
 
 EarLoft is free software under the GNU GPL v3.
 
+- [Google Play](https://play.google.com/store/apps/details?id=de.kleinabersmart.earloft)
 - [Source code on GitHub](https://github.com/TinyScripter/EarLoft)
 - [Releases](https://github.com/TinyScripter/EarLoft/releases)
