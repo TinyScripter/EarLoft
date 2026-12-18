@@ -33,6 +33,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.CacheBitmapLoader
 import androidx.media3.session.CommandButton
 import de.kleinabersmart.earloft.core.data.spoken.BookButtons
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceSync
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
 import androidx.media3.session.MediaLibraryService
@@ -146,6 +147,7 @@ class PlaybackService : MediaLibraryService() {
     @Inject lateinit var phoneActionResolutions: PhoneActionResolutions
     @Inject lateinit var dataSources: DataSourceRegistry
     @Inject lateinit var addressRecovery: ServerAddressRecovery
+    @Inject lateinit var deviceSync: DeviceSync
 
     /** For database work that may outlive the service (only suspending DataStore/Room calls). */
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
@@ -362,6 +364,11 @@ class PlaybackService : MediaLibraryService() {
             onQueueLimited = queueLimitNotices::post,
             refusedStarts = guardedPlayer,
             smartShuffler = smartShuffler,
+            onMediaConnected = deviceSync::onMediaConnected,
+            beforeResumption = {
+                deviceSync.pullForPlayback()
+                bookListener.adoptForeignState()
+            },
         ) {
             awaitResumable(player, RECEIVER_QUEUE_WAIT_MS, rejoined = { factory?.justRejoined() == true }) { restoreSettled.await() }
         }

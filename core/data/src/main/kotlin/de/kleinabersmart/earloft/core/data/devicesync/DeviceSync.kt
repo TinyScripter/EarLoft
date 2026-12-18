@@ -1,12 +1,14 @@
 package de.kleinabersmart.earloft.core.data.devicesync
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -28,7 +30,10 @@ import de.kleinabersmart.earloft.core.database.entity.SyncCursorEntity
 import de.kleinabersmart.earloft.core.data.devicesync.SyncEngine.Companion.needsLogin
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
@@ -54,7 +59,8 @@ import javax.inject.Singleton
 /**
  * When the device sync runs (`sync_konzept.md` 2.7): when the app is opened, shortly after an episode or book was paused or
  * stopped, a little later after other changes (subscriptions, stars, bookmarks, the queue, new episodes from a feed sync), and every
- * few hours. Only with a connected channel; the work needs a network and backs off on errors.
+ * few hours. Only with a connected channel; the work needs a network and backs off on errors. A device can add occasions of its own
+ * ([SyncTiming], the car).
  */
 @Singleton
 class DeviceSync @Inject constructor(
@@ -71,8 +77,10 @@ class DeviceSync @Inject constructor(
     private val identity: DeviceIdentity,
     private val clock: ClockOffset,
     private val notifier: Optional<DeviceSyncNotifier>,
+    timing: Optional<SyncTiming>,
     @param:ApplicationScope private val scope: CoroutineScope,
 ) {
+    private val timing = timing.orElse(SyncTiming.PHONE)
     private val started = AtomicBoolean(false)
     private val enqueueing = Mutex()
     private val runs = AtomicInteger()
@@ -120,7 +128,7 @@ class DeviceSync @Inject constructor(
                 .collect { connected -> schedulePeriodic(connected) }
         }
         // Paused or stopped: the other devices should know soon.
-        scope.launch { progressSync.held.collect { schedule(SOON_WORK, SOON_DELAY_S) } }
+        scope.launch { progressSync.held.collect { schedule(SOON_WORK, timing.pauseDelaySeconds) } }
         scope.launch {
             // Not book_progress: it changes every 15 s while playing; pausing covers it.
             merge(
@@ -147,6 +155,47 @@ class DeviceSync @Inject constructor(
 
     /** The app was opened. */
     fun onAppOpened() = schedule(SOON_WORK, 0)
+
+    private val pullLock = Mutex()
+    private var pull: Deferred<Boolean>? = null
+
+    /** [SystemClock.elapsedRealtime] when the last exchange of [startPull] succeeded; `null` before. */
+    @Volatile private var pulledAt: Long? = null
+
+    /**
+     * A media system connected to the playback service (the car's when it starts). With [SyncTiming.pullForPlayback] one exchange
+     * right away: a paused book or episode then jumps to where another device stopped before the driver presses play.
+     */
+    fun onMediaConnected() {
+        if (!timing.pullForPlayback) return
+        scope.launch { startPull()?.join() }
+    }
+
+    /**
+     * Before playback resumes. With [SyncTiming.pullForPlayback] waits at most [PULL_WAIT_MS] for an exchange; one that is running
+     * or succeeded less than [PULL_FRESH_MS] ago counts. After that the run goes on in the background.
+     */
+    suspend fun pullForPlayback() {
+        if (!timing.pullForPlayback) return
+        val run = startPull() ?: return
+        withTimeoutOrNull(PULL_WAIT_MS) { run.await() }
+    }
+
+    /** The running or a fresh exchange, otherwise a new one; `null` without a connected channel. */
+    private suspend fun startPull(): Deferred<Boolean>? = pullLock.withLock {
+        pull?.takeIf { it.isActive || isFresh(pulledAt, SystemClock.elapsedRealtime()) }?.let { return@withLock it }
+        if (channels.none { it.isConnected() }) return@withLock null
+        scope.async {
+            val ok = runAll()
+            if (ok) {
+                pulledAt = SystemClock.elapsedRealtime()
+            } else {
+                // Right after the car starts there is often no network yet: the work waits for it and backs off.
+                schedule(SOON_WORK, 0)
+            }
+            ok
+        }.also { pull = it }
+    }
 
     /**
      * Exchanges with every connected channel, one after the other. `true` if all succeeded; throws nothing but cancellation. Wrong
@@ -219,8 +268,18 @@ class DeviceSync @Inject constructor(
                     .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 60, TimeUnit.SECONDS)
                     .build()
                 manager.enqueueUniqueWork(name, policy, request).await()
+                if (timing.idleRun) enqueueIdleRun(manager)
             }
         }
+    }
+
+    /**
+     * One run once the device is idle ([SyncTiming.idleRun]); in a car that is its Garage Mode after it was switched off. One
+     * waiting run covers every change before it, a newer change keeps it. Without backoff criteria: Android allows none on a job
+     * that waits for an idle device.
+     */
+    private suspend fun enqueueIdleRun(manager: WorkManager) {
+        manager.enqueueUniqueWork(IDLE_WORK, ExistingWorkPolicy.KEEP, idleRunRequest()).await()
     }
 
     private suspend fun schedulePeriodic(connected: Boolean) {
@@ -248,16 +307,33 @@ class DeviceSync @Inject constructor(
             else -> ExistingWorkPolicy.KEEP
         }
 
+        /** The run of [enqueueIdleRun]. */
+        fun idleRunRequest(): OneTimeWorkRequest = OneTimeWorkRequestBuilder<DeviceSyncWorker>().setConstraints(IDLE_NETWORK).build()
+
+        /** Whether an exchange that succeeded at [pulledAt] still counts before playback at [now] ([SystemClock.elapsedRealtime]). */
+        fun isFresh(pulledAt: Long?, now: Long): Boolean = pulledAt != null && now - pulledAt in 0 until PULL_FRESH_MS
+
         private const val TAG = "DeviceSync"
         const val SOON_WORK = "device-sync-soon"
+        const val IDLE_WORK = "device-sync-idle"
         const val LATER_WORK = "device-sync-later"
         const val PERIODIC_WORK = "device-sync-periodic"
         const val SOON_DELAY_S = 30L
         const val LATER_DELAY_S = 120L
         const val PERIODIC_HOURS = 6L
         const val CHANGE_DEBOUNCE_MS = 2_000L
+
+        /** How long playback waits for the exchange before it resumes ([pullForPlayback]). */
+        const val PULL_WAIT_MS = 5_000L
+
+        /** An exchange this recent needs no new one before playback. */
+        const val PULL_FRESH_MS = 60_000L
         val CHANGE_TABLES = arrayOf("podcast_feeds", "books", "bookmarks")
         val NETWORK: Constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+        val IDLE_NETWORK: Constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .setRequiresDeviceIdle(true)
+            .build()
     }
 }
 

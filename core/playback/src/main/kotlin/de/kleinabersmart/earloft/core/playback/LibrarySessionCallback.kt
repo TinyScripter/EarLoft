@@ -154,6 +154,13 @@ internal class LibrarySessionCallback(
     private val refusedStarts: RefusedStartPlayer? = null,
     /** Smart shuffle for long lists and the cast receiver's order ([SessionQueues]); `null`: plain random. */
     smartShuffler: SmartShuffler? = null,
+    /** A trusted controller other than the app itself connected (the car's media system, Android Auto, the system UI). */
+    private val onMediaConnected: () -> Unit = {},
+    /**
+     * Before playback resumes ([onPlaybackResumption] for playback), after the restore: the car pulls the state of the other
+     * devices here (concept 18.5).
+     */
+    private val beforeResumption: suspend () -> Unit = {},
     /** Waits until the service has restored the last queue ([PlaybackService.restoreQueue]). */
     private val awaitRestore: suspend () -> Unit = {},
 ) : MediaLibrarySession.Callback {
@@ -276,6 +283,7 @@ internal class LibrarySessionCallback(
         val trusted = session.isTrustedController(controller, context.packageName)
         Log.d(TAG, "Controller ${controller.packageName}: ${if (trusted) "trusted" else "playback control only"}")
         if (trusted) grantCoverAccess(controller.packageName)
+        if (trusted && controller.packageName != context.packageName) onMediaConnected()
         val commands = controllerCommands(trusted)
         return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
             .setAvailableSessionCommands(commands.session)
@@ -610,6 +618,7 @@ internal class LibrarySessionCallback(
             // second load via prepare() would then rewind twice (prepare applies the rule, the playback
             // afterwards once more). In that case the loaded state stays.
             awaitRestore()
+            beforeResumption()
             val player = mediaSession.player
             if (player.mediaItemCount > 0) {
                 val items = (0 until player.mediaItemCount).map(player::getMediaItemAt)

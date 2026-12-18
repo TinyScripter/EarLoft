@@ -320,6 +320,15 @@ internal class BookPlaybackListener(
         if (stored.updatedAt != loadedAt) adoptStored(bookId, stored)
     }
 
+    /**
+     * Main thread. Adopts a newer state another device saved for the loaded, paused book right now ([adoptStateSinceLoad]) instead of
+     * when the database reports it: before playback resumes, after an exchange that may have brought one (concept 18.5).
+     */
+    suspend fun adoptForeignState() {
+        val bookId = player.currentMediaItem?.bookId ?: return
+        adoptStateSinceLoad(bookId)
+    }
+
     /** A state of the loaded book that is not this device's own ([stored]): the paused player jumps there. */
     private fun adoptStored(bookId: Long, stored: BookProgress) {
         val (item, timeline, position) = current() ?: return

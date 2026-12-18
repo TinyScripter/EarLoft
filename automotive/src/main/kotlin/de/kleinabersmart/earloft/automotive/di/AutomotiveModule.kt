@@ -7,6 +7,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import de.kleinabersmart.earloft.automotive.settings.CarSettingsActivity
+import de.kleinabersmart.earloft.core.data.devicesync.SyncTiming
 import de.kleinabersmart.earloft.core.data.refresh.NewContent
 import de.kleinabersmart.earloft.core.data.refresh.NewContentNotifier
 import de.kleinabersmart.earloft.core.data.repository.PlayReporter
@@ -36,6 +37,13 @@ internal interface AutomotiveModule {
         fun provideNewContentNotifier(): NewContentNotifier = object : NewContentNotifier {
             override suspend fun show(content: NewContent) = Unit
         }
+
+        /**
+         * The car only runs while it is driven (concept 18.5): it pulls when its media system connects and before playback resumes,
+         * sends right after a pause, and leaves a run for Garage Mode after it was switched off.
+         */
+        @Provides
+        fun provideSyncTiming(): SyncTiming = SyncTiming.CAR
 
         /** Hints in the car open the car's own settings instead of "Open on phone" (concept 18.3). */
         @Provides
