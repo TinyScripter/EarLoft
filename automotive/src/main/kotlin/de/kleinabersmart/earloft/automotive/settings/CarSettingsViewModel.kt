@@ -9,9 +9,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.data.repository.ServerRepository
 import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
+import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
 import de.kleinabersmart.earloft.core.data.sync.LibrarySyncer
 import de.kleinabersmart.earloft.core.data.sync.LongScans
 import de.kleinabersmart.earloft.core.download.DownloadSettings
+import de.kleinabersmart.earloft.core.model.MobileStreamQuality
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.ui.orOnError
 import de.kleinabersmart.earloft.core.ui.settings.ServerItem
@@ -23,7 +25,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * The car's settings page (concept 18.4): the music servers with their state, the areas, and whether this profile may set anything up.
+ * The car's settings page (concept 18.4): the music servers with their state, the quality of streams over the car's mobile data
+ * (concept 18.8), the areas, and whether this profile may set anything up.
  * Audiobookshelf servers and book shares come from the shared view models of their forms, as on the phone.
  */
 @HiltViewModel
@@ -31,6 +34,7 @@ class CarSettingsViewModel @Inject constructor(
     @param:ApplicationContext context: Context,
     private val serverRepository: ServerRepository,
     private val spokenSettings: SpokenSettings,
+    private val librarySettings: LibrarySettings,
     registry: DataSourceRegistry,
     syncer: LibrarySyncer,
     downloadSettings: DownloadSettings,
@@ -71,7 +75,15 @@ class CarSettingsViewModel @Inject constructor(
     val areas: StateFlow<List<SpokenMode>> =
         spokenSettings.areas.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SpokenMode.entries)
 
+    /** `null` until read, so no option flashes up as selected. */
+    val streamQuality: StateFlow<MobileStreamQuality?> =
+        librarySettings.mobileStreamQuality.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     fun syncNow(sourceId: String) = serverRepository.syncNow(sourceId)
+
+    fun setStreamQuality(quality: MobileStreamQuality) {
+        viewModelScope.launch { librarySettings.setMobileStreamQuality(quality) }
+    }
 
     fun setServerEnabled(sourceId: String, enabled: Boolean) {
         viewModelScope.launch { serverRepository.setEnabled(sourceId, enabled) }

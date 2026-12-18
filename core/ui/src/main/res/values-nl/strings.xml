@@ -248,4 +248,9 @@
         <item quantity="one">%d Audiobookshelf-server moet in de auto nog worden aangemeld.</item>
         <item quantity="other">%d Audiobookshelf-servers moeten in de auto nog worden aangemeld.</item>
     </plurals>
+    <string name="settings_mobile_stream_quality">Streamen via mobiele data</string>
+    <string name="stream_quality_original">Origineel</string>
+    <string name="stream_quality_opus_192">Opus 192 kbit/s</string>
+    <string name="stream_quality_opus_128">Opus 128 kbit/s</string>
+    <string name="stream_quality_transcoded_summary">Geconverteerd door de server; alleen voor nummers met een duidelijk hogere bitrate. Via wifi wordt altijd het origineel afgespeeld.</string>
 </resources>

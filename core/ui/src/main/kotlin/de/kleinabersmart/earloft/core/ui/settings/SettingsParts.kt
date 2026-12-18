@@ -23,6 +23,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.model.MobileStreamQuality
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.ui.R
 import de.kleinabersmart.earloft.core.ui.components.BackButton
@@ -97,6 +98,13 @@ fun areaIcon(area: SpokenMode): Int = when (area) {
     SpokenMode.MUSIC -> DesignR.drawable.ic_music_note
     SpokenMode.PODCASTS -> DesignR.drawable.ic_playlist_play
     SpokenMode.BOOKS -> DesignR.drawable.ic_book
+}
+
+/** Name of a quality for streams over mobile data (concept 7.4), on the phone's and the car's settings. */
+fun streamQualityLabel(quality: MobileStreamQuality): Int = when (quality) {
+    MobileStreamQuality.ORIGINAL -> R.string.stream_quality_original
+    MobileStreamQuality.OPUS_192 -> R.string.stream_quality_opus_192
+    MobileStreamQuality.OPUS_128 -> R.string.stream_quality_opus_128
 }
 
 /** Row that opens a selection dialog or similar; [value] is the current value. */

@@ -450,11 +450,6 @@
     <string name="replay_gain_album">Albumikohtainen</string>
     <string name="replay_gain_auto">Automaattinen</string>
     <string name="replay_gain_auto_summary">Albumikohtainen, kun albumi soi järjestyksessä, muuten raitakohtainen</string>
-    <string name="settings_mobile_stream_quality">Suoratoisto mobiilidatalla</string>
-    <string name="stream_quality_original">Alkuperäinen</string>
-    <string name="stream_quality_opus_192">Opus 192 kbit/s</string>
-    <string name="stream_quality_opus_128">Opus 128 kbit/s</string>
-    <string name="stream_quality_transcoded_summary">Palvelin muuntaa; vain kappaleille, joiden bittinopeus on selvästi suurempi. Wi-Fi-yhteydellä toistetaan aina alkuperäinen.</string>
     <string name="settings_pre_amp">Esivahvistus</string>
     <string name="settings_pre_amp_summary">Koskee raitoja, joilla on ReplayGain-arvot; ei aiheuta säröä.</string>
     <string name="settings_pre_amp_value">%1$+.0f dB</string>

@@ -80,6 +80,7 @@ import de.kleinabersmart.earloft.core.ui.permission.blockedByHomeNetwork
 import de.kleinabersmart.earloft.core.ui.settings.notServerText
 import de.kleinabersmart.earloft.core.ui.components.readableWidth
 import de.kleinabersmart.earloft.core.ui.permission.rememberLocalNetworkGranted
+import de.kleinabersmart.earloft.core.ui.settings.streamQualityLabel
 import de.kleinabersmart.earloft.core.ui.settings.unreachableText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -195,11 +196,7 @@ internal val ThemeMode.label: Int
     }
 
 internal val MobileStreamQuality.label: Int
-    get() = when (this) {
-        MobileStreamQuality.ORIGINAL -> R.string.stream_quality_original
-        MobileStreamQuality.OPUS_192 -> R.string.stream_quality_opus_192
-        MobileStreamQuality.OPUS_128 -> R.string.stream_quality_opus_128
-    }
+    get() = streamQualityLabel(this)
 
 internal val ReplayGainMode.label: Int
     get() = when (this) {

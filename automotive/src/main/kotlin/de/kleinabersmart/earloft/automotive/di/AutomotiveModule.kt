@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.data.devicesync.SyncTiming
 import de.kleinabersmart.earloft.core.data.refresh.NewContent
 import de.kleinabersmart.earloft.core.data.refresh.NewContentNotifier
 import de.kleinabersmart.earloft.core.data.repository.PlayReporter
+import de.kleinabersmart.earloft.core.data.repository.StreamingNetwork
 import de.kleinabersmart.earloft.core.data.repository.SyncQueuePlayReporter
 import de.kleinabersmart.earloft.core.download.DownloadScheduler
 import de.kleinabersmart.earloft.core.download.SharedDownloadLimit
@@ -52,6 +53,13 @@ internal interface AutomotiveModule {
          */
         @Provides
         fun provideSharedDownloadLimit(): SharedDownloadLimit = SharedDownloadLimit.CAR
+
+        /**
+         * The car's data connection counts as mobile data for streams, as Android reports it (concept 18.8, decision A5); background
+         * work keeps treating it as Wi-Fi, so syncs and refreshes run while driving.
+         */
+        @Provides
+        fun provideStreamingNetwork(): StreamingNetwork = StreamingNetwork.CAR
 
         /** Hints in the car open the car's own settings instead of "Open on phone" (concept 18.3). */
         @Provides

@@ -260,4 +260,9 @@
         <item quantity="one">%d Audiobookshelf server still needs its own sign-in here.</item>
         <item quantity="other">%d Audiobookshelf servers still need their own sign-in here.</item>
     </plurals>
+    <string name="settings_mobile_stream_quality">Streaming over mobile data</string>
+    <string name="stream_quality_original">Original</string>
+    <string name="stream_quality_opus_192">Opus 192 kbit/s</string>
+    <string name="stream_quality_opus_128">Opus 128 kbit/s</string>
+    <string name="stream_quality_transcoded_summary">Converted by the server; only for songs with a clearly higher bitrate. Wi-Fi always plays the original.</string>
 </resources>

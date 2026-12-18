@@ -450,11 +450,6 @@
     <string name="replay_gain_album">Per album</string>
     <string name="replay_gain_auto">Automatisk</string>
     <string name="replay_gain_auto_summary">Per album når et album spilles i rekkefølge, ellers per spor</string>
-    <string name="settings_mobile_stream_quality">Strømming via mobildata</string>
-    <string name="stream_quality_original">Original</string>
-    <string name="stream_quality_opus_192">Opus 192 kbit/s</string>
-    <string name="stream_quality_opus_128">Opus 128 kbit/s</string>
-    <string name="stream_quality_transcoded_summary">Konverteres av serveren; bare for sanger med en klart høyere bithastighet. Via Wi-Fi spilles alltid originalen.</string>
     <string name="settings_pre_amp">Forforsterker</string>
     <string name="settings_pre_amp_summary">Gjelder spor med ReplayGain-verdier; gir ikke klipping.</string>
     <string name="settings_pre_amp_value">%1$+.0f dB</string>

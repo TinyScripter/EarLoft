@@ -248,4 +248,9 @@
         <item quantity="one">%d Audiobookshelf-server behöver fortfarande en inloggning i bilen.</item>
         <item quantity="other">%d Audiobookshelf-servrar behöver fortfarande en inloggning i bilen.</item>
     </plurals>
+    <string name="settings_mobile_stream_quality">Streaming via mobildata</string>
+    <string name="stream_quality_original">Original</string>
+    <string name="stream_quality_opus_192">Opus 192 kbit/s</string>
+    <string name="stream_quality_opus_128">Opus 128 kbit/s</string>
+    <string name="stream_quality_transcoded_summary">Konverteras av servern, bara för låtar med klart högre bithastighet. Via wifi spelas alltid originalet.</string>
 </resources>

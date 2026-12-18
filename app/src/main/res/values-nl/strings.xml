@@ -450,11 +450,6 @@
     <string name="replay_gain_album">Per album</string>
     <string name="replay_gain_auto">Automatisch</string>
     <string name="replay_gain_auto_summary">Per album als een album op volgorde wordt afgespeeld, anders per track</string>
-    <string name="settings_mobile_stream_quality">Streamen via mobiele data</string>
-    <string name="stream_quality_original">Origineel</string>
-    <string name="stream_quality_opus_192">Opus 192 kbit/s</string>
-    <string name="stream_quality_opus_128">Opus 128 kbit/s</string>
-    <string name="stream_quality_transcoded_summary">Geconverteerd door de server; alleen voor nummers met een duidelijk hogere bitrate. Via wifi wordt altijd het origineel afgespeeld.</string>
     <string name="settings_pre_amp">Voorversterking</string>
     <string name="settings_pre_amp_summary">Geldt voor tracks met ReplayGain-waarden; zonder vervorming door clipping.</string>
     <string name="settings_pre_amp_value">%1$+.0f dB</string>

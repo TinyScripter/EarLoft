@@ -2,6 +2,8 @@ package de.kleinabersmart.earloft.core.data.repository
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.NetworkInfo
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.NetworkType
 import de.kleinabersmart.earloft.core.data.podcast.PodcastSettings
@@ -17,6 +19,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowNetworkInfo
+import java.util.Optional
 
 /** Without a modem metered networks count as Wi-Fi; the stored switches stay for a phone (user, 2026-12-04). */
 @RunWith(RobolectricTestRunner::class)
@@ -72,6 +76,26 @@ class MobileDataTest {
         assertFalse(spoken.bookMobileData.first())
         assertTrue(spoken.askBeforeMobileStreaming.first())
     }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun `in the car a metered network counts as mobile data for streams, but not for background work`() = runTest {
+        modem(false)
+        val connectivity = context.getSystemService(ConnectivityManager::class.java)
+        val car = MobileStreaming(context, LibrarySettings(context), Optional.of(StreamingNetwork.CAR))
+
+        shadowOf(connectivity).setDefaultNetworkActive(true)
+        shadowOf(connectivity).setActiveNetworkInfo(networkInfo(ConnectivityManager.TYPE_MOBILE))
+        assertTrue("metered connection of the car", car.isMetered())
+        assertEquals("background work keeps running over it", NetworkType.CONNECTED, context.wifiWorkNetwork())
+
+        shadowOf(connectivity).setActiveNetworkInfo(networkInfo(ConnectivityManager.TYPE_WIFI))
+        assertFalse("Wi-Fi in the car", car.isMetered())
+    }
+
+    @Suppress("DEPRECATION")
+    private fun networkInfo(type: Int) =
+        ShadowNetworkInfo.newInstance(NetworkInfo.DetailedState.CONNECTED, type, 0, true, NetworkInfo.State.CONNECTED)
 
     @Test
     fun `background work waiting for Wi-Fi runs on any connection without a modem`() {

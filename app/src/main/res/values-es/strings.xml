@@ -478,11 +478,6 @@
     <string name="replay_gain_album">Por álbum</string>
     <string name="replay_gain_auto">Automático</string>
     <string name="replay_gain_auto_summary">Por álbum cuando un álbum se reproduce en orden; si no, por pista</string>
-    <string name="settings_mobile_stream_quality">Streaming con datos móviles</string>
-    <string name="stream_quality_original">Original</string>
-    <string name="stream_quality_opus_192">Opus 192 kbit/s</string>
-    <string name="stream_quality_opus_128">Opus 128 kbit/s</string>
-    <string name="stream_quality_transcoded_summary">Convertido por el servidor; solo para canciones con una tasa de bits claramente mayor. Con Wi-Fi siempre se reproduce el original.</string>
     <string name="settings_pre_amp">Preamplificador</string>
     <string name="settings_pre_amp_summary">Se aplica a las pistas con valores de ReplayGain; no produce saturación.</string>
     <string name="settings_pre_amp_value">%1$+.0f dB</string>

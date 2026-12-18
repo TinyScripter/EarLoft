@@ -260,4 +260,9 @@
         <item quantity="many">%d serwerów Audiobookshelf wymaga jeszcze zalogowania w samochodzie.</item>
         <item quantity="other">%d serwera Audiobookshelf wymaga jeszcze zalogowania w samochodzie.</item>
     </plurals>
+    <string name="settings_mobile_stream_quality">Strumieniowanie przez mobilną transmisję danych</string>
+    <string name="stream_quality_original">Oryginał</string>
+    <string name="stream_quality_opus_192">Opus 192 kbit/s</string>
+    <string name="stream_quality_opus_128">Opus 128 kbit/s</string>
+    <string name="stream_quality_transcoded_summary">Konwertowane przez serwer; tylko dla utworów o wyraźnie wyższym bitrate. Przez Wi-Fi zawsze odtwarzany jest oryginał.</string>
 </resources>

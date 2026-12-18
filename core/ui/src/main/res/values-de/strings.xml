@@ -248,4 +248,9 @@
         <item quantity="one">%d Audiobookshelf-Server braucht im Auto noch eine Anmeldung.</item>
         <item quantity="other">%d Audiobookshelf-Server brauchen im Auto noch eine Anmeldung.</item>
     </plurals>
+    <string name="settings_mobile_stream_quality">Streamen über mobile Daten</string>
+    <string name="stream_quality_original">Original</string>
+    <string name="stream_quality_opus_192">Opus 192 kbit/s</string>
+    <string name="stream_quality_opus_128">Opus 128 kbit/s</string>
+    <string name="stream_quality_transcoded_summary">Vom Server umgewandelt, nur bei Songs mit deutlich höherer Bitrate. Im WLAN immer Original.</string>
 </resources>

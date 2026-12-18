@@ -254,4 +254,9 @@
         <item quantity="many">%d servidores Audiobookshelf ainda precisam de início de sessão no carro.</item>
         <item quantity="other">%d servidores Audiobookshelf ainda precisam de início de sessão no carro.</item>
     </plurals>
+    <string name="settings_mobile_stream_quality">Streaming com dados móveis</string>
+    <string name="stream_quality_original">Original</string>
+    <string name="stream_quality_opus_192">Opus 192 kbit/s</string>
+    <string name="stream_quality_opus_128">Opus 128 kbit/s</string>
+    <string name="stream_quality_transcoded_summary">Convertido pelo servidor; apenas para músicas com uma taxa de bits claramente superior. Por Wi-Fi é sempre reproduzido o original.</string>
 </resources>

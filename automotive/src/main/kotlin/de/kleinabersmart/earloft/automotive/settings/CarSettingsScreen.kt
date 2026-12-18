@@ -1,20 +1,26 @@
 package de.kleinabersmart.earloft.automotive.settings
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kleinabersmart.earloft.automotive.R
+import de.kleinabersmart.earloft.core.model.MobileStreamQuality
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.ui.LoadState
 import de.kleinabersmart.earloft.core.ui.components.AddRow
 import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.ListItem
 import de.kleinabersmart.earloft.core.ui.components.LoadFailedHint
 import de.kleinabersmart.earloft.core.ui.components.group
 import de.kleinabersmart.earloft.core.ui.settings.AbsServerRow
@@ -26,6 +32,7 @@ import de.kleinabersmart.earloft.core.ui.settings.WebDavBookRow
 import de.kleinabersmart.earloft.core.ui.settings.areaIcon
 import de.kleinabersmart.earloft.core.ui.settings.areaSummary
 import de.kleinabersmart.earloft.core.ui.settings.areaTitle
+import de.kleinabersmart.earloft.core.ui.settings.streamQualityLabel
 import de.kleinabersmart.earloft.core.ui.spoken.AudiobookshelfViewModel
 import de.kleinabersmart.earloft.core.ui.spoken.WebDavBooksViewModel
 import de.kleinabersmart.earloft.core.ui.valueOrNull
@@ -34,7 +41,7 @@ import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 
 /**
  * The car's one settings page (concept 18.4): music servers, Audiobookshelf servers and book shares with their state, each opening
- * the phone's form; then the areas. Only reachable while parked: the activity isn't distraction-optimized, the car blocks it while
+ * the phone's form; the car's downloads and the quality of streams over its mobile data (concept 18.8); then the areas. Only reachable while parked: the activity isn't distraction-optimized, the car blocks it while
  * driving. A profile that may not add accounts sees the hint instead of the "Add" rows and forms.
  */
 @Composable
@@ -55,6 +62,7 @@ fun CarSettingsScreen(
 ) {
     val servers by viewModel.servers.collectAsStateWithLifecycle()
     val areas by viewModel.areas.collectAsStateWithLifecycle()
+    val streamQuality by viewModel.streamQuality.collectAsStateWithLifecycle()
     val absServers by absViewModel.list.collectAsStateWithLifecycle()
     val absWithoutKey by absViewModel.withoutKey.collectAsStateWithLifecycle()
     val absFailures by absViewModel.failures.collectAsStateWithLifecycle()
@@ -147,6 +155,30 @@ fun CarSettingsScreen(
                     icon = DesignR.drawable.ic_download,
                     onClick = onOpenDownloads,
                 )
+            }
+        }
+        // The car's own data connection counts as mobile data for streams (decision A5); on Wi-Fi they stay original.
+        group("stream-quality", UiR.string.settings_mobile_stream_quality) {
+            val selected = streamQuality
+            MobileStreamQuality.entries.forEach { quality ->
+                row("stream-${quality.name}") {
+                    ListItem(
+                        headlineContent = { Text(stringResource(streamQualityLabel(quality))) },
+                        supportingContent = if (quality == MobileStreamQuality.ORIGINAL) {
+                            null
+                        } else {
+                            { Text(stringResource(UiR.string.stream_quality_transcoded_summary)) }
+                        },
+                        leadingContent = { RadioButton(selected = selected == quality, onClick = null) },
+                        modifier = Modifier
+                            .heightIn(min = 56.dp)
+                            .selectable(
+                                selected = selected == quality,
+                                role = Role.RadioButton,
+                                onClick = { viewModel.setStreamQuality(quality) },
+                            ),
+                    )
+                }
             }
         }
         // As on the phone: the last enabled area can't be switched off.

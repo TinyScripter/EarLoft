@@ -506,11 +506,6 @@
     <string name="replay_gain_album">Podle alba</string>
     <string name="replay_gain_auto">Automaticky</string>
     <string name="replay_gain_auto_summary">Podle alba, když se album přehrává popořadě, jinak podle skladby</string>
-    <string name="settings_mobile_stream_quality">Streamování přes mobilní data</string>
-    <string name="stream_quality_original">Originál</string>
-    <string name="stream_quality_opus_192">Opus 192 kbit/s</string>
-    <string name="stream_quality_opus_128">Opus 128 kbit/s</string>
-    <string name="stream_quality_transcoded_summary">Převádí server; jen u skladeb s výrazně vyšším datovým tokem. Přes Wi-Fi se vždy přehrává originál.</string>
     <string name="settings_pre_amp">Předzesílení</string>
     <string name="settings_pre_amp_summary">Platí pro skladby s hodnotami ReplayGain; nezpůsobí přebuzení.</string>
     <string name="settings_pre_amp_value">%1$+.0f dB</string>

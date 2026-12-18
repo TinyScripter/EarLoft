@@ -445,7 +445,7 @@ fun MusicSettingsScreen(
             }
             if (mobileData) row("mobile-quality") {
                 ClickRow(
-                    title = stringResource(R.string.settings_mobile_stream_quality),
+                    title = stringResource(UiR.string.settings_mobile_stream_quality),
                     value = stringResource(state.mobileStreamQuality.label),
                     icon = DesignR.drawable.ic_signal_cellular,
                     onClick = { choosingMobileQuality = true },
@@ -615,11 +615,11 @@ fun MusicSettingsScreen(
 
     if (choosingMobileQuality) {
         ChoiceDialog(
-            title = stringResource(R.string.settings_mobile_stream_quality),
+            title = stringResource(UiR.string.settings_mobile_stream_quality),
             options = MobileStreamQuality.entries,
             selected = state.mobileStreamQuality,
             label = { stringResource(it.label) },
-            summary = { if (it == MobileStreamQuality.ORIGINAL) null else stringResource(R.string.stream_quality_transcoded_summary) },
+            summary = { if (it == MobileStreamQuality.ORIGINAL) null else stringResource(UiR.string.stream_quality_transcoded_summary) },
             onSelect = {
                 viewModel.setMobileStreamQuality(it)
                 choosingMobileQuality = false

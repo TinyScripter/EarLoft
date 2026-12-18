@@ -248,4 +248,9 @@
         <item quantity="one">%d Audiobookshelf-server mangler stadig et login i bilen.</item>
         <item quantity="other">%d Audiobookshelf-servere mangler stadig et login i bilen.</item>
     </plurals>
+    <string name="settings_mobile_stream_quality">Streaming via mobildata</string>
+    <string name="stream_quality_original">Original</string>
+    <string name="stream_quality_opus_192">Opus 192 kbit/s</string>
+    <string name="stream_quality_opus_128">Opus 128 kbit/s</string>
+    <string name="stream_quality_transcoded_summary">Konverteres af serveren; kun for sange med en klart højere bitrate. Via Wi-Fi afspilles altid originalen.</string>
 </resources>
