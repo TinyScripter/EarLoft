@@ -1405,8 +1405,6 @@
     <string name="color_none">Nog zonder kleur</string>
 
     <!-- Device sync (sync_konzept.md) -->
-    <string name="settings_device_sync">Synchronisatie tussen apparaten</string>
-    <string name="settings_device_sync_summary">Via Google Drive of een gpodder- of Nextcloud-server</string>
     <string name="settings_notifications">Meldingen</string>
     <string name="settings_notifications_summary">Welke meldingen verschijnen en hoe</string>
     <string name="settings_notifications_section_new">Nieuwe inhoud</string>
@@ -1428,69 +1426,10 @@
     <string name="notification_level_silent">Stil</string>
     <string name="notification_level_sound">Met geluid</string>
     <string name="notification_level_pop_up">Geluid en pop-up</string>
-    <string name="device_sync_intro">Houdt je abonnementen en luistervoortgang gelijk op je apparaten. Er verlaat niets dit apparaat totdat je hieronder iets inschakelt. De wachtwoorden van je muziek- en luisterboekenservers komen nooit in Google Drive of op een gpodder-server terecht.</string>
-    <string name="device_sync_connect">Server verbinden</string>
-    <string name="device_sync_connect_summary">gpodder.net, je eigen gpodder-server of Nextcloud</string>
-    <string name="device_sync_kind_gpodder">Eigen gpodder-server (bijv. oPodSync)</string>
-    <string name="device_sync_gpodder_net_hint">gpodder.net is een gratis dienst die op elk moment beperkt of stopgezet kan worden. Een eigen server is betrouwbaarder.</string>
-    <string name="device_sync_address">Serveradres</string>
-    <string name="device_sync_username">Gebruikersnaam</string>
-    <string name="device_sync_password">Wachtwoord</string>
-    <string name="device_sync_app_password">App-wachtwoord</string>
-    <string name="device_sync_app_password_summary">Maak er een aan in Nextcloud onder Instellingen → Beveiliging</string>
-    <string name="device_sync_http_warning">Onversleutelde verbinding: gebruikersnaam, wachtwoord en je abonnementen worden leesbaar verzonden. Gebruik dit alleen in je eigen thuisnetwerk.</string>
-    <string name="device_sync_connect_action">Verbinden</string>
-    <string name="device_sync_error_credentials">De server heeft de gebruikersnaam of het wachtwoord geweigerd.</string>
-    <string name="device_sync_error_unreachable">De server is niet bereikbaar.</string>
-    <string name="device_sync_sign_in_again">Opnieuw aanmelden</string>
-    <string name="device_sync_error_not_server">Op dit adres is geen synchronisatieserver.</string>
-    <string name="device_sync_error_address">Het adres is ongeldig.</string>
-    <string name="device_sync_account">%1$s op %2$s</string>
-    <string name="device_sync_device">Daar zichtbaar als %1$s</string>
-    <string name="device_sync_now">Nu synchroniseren</string>
-    <string name="device_sync_running">Bezig met synchroniseren…</string>
-    <string name="device_sync_never">Nog niet gesynchroniseerd</string>
-    <string name="device_sync_failed">Laatste poging mislukt %1$s</string>
-    <string name="device_sync_done">Gesynchroniseerd</string>
-    <string name="device_sync_failed_short">Synchronisatie mislukt</string>
-    <string name="device_sync_adopt">Abonnementen van andere apparaten</string>
-    <string name="device_sync_adopt_action">Abonneren</string>
-    <string name="device_sync_disconnect">Ontkoppelen</string>
-    <string name="device_sync_disconnect_summary">Abonnementen en voortgang blijven hier en op de server</string>
-    <string name="device_sync_disconnect_confirm">Ontkoppelen van %1$s? Er wordt niets verwijderd.</string>
-    <string name="device_sync_gpodder_hint">gpodder draagt abonnementen en de luistervoortgang van afleveringen over, ook met andere podcastapps. Instellingen van abonnementen, sterren, bladwijzers en de wachtrij blijven hier.</string>
-    <string name="device_sync_drive_enable">Synchroniseren via Google Drive</string>
-    <string name="device_sync_drive_enable_summary">Tussen je eigen EarLoft-apparaten: abonnementen met hun instellingen, voortgang, sterren, bladwijzers, de wachtrij en de luisterstatistieken, in een verborgen map van je Google Drive</string>
-    <string name="device_sync_drive_auth_needed">Google heeft opnieuw je toestemming nodig. Tik om die te geven.</string>
-    <string name="device_sync_drive_unavailable">Google Drive is niet beschikbaar op dit apparaat.</string>
-    <string name="device_sync_drive_this_device">Dit apparaat</string>
-    <string name="device_sync_drive_not_registered">Deze versie van de app is niet ingeschakeld voor Google Drive.</string>
-    <string name="device_sync_drive_written">Gesynchroniseerd %1$s</string>
-    <string name="device_sync_drive_remove_device">Apparaat verwijderen</string>
-    <string name="device_sync_drive_remove_device_confirm">“%1$s” uit de synchronisatie verwijderen? Het bestand in Google Drive wordt verwijderd; synchroniseert het apparaat opnieuw, dan maakt het een nieuw aan.</string>
-    <string name="device_sync_drive_off">Uitschakelen</string>
-    <string name="device_sync_drive_off_summary">Dit apparaat synchroniseert niet meer via Google Drive</string>
-    <string name="device_sync_drive_off_confirm">Ook het bestand van dit apparaat in Google Drive verwijderen? De andere apparaten houden wat ze al hebben.</string>
-    <string name="device_sync_drive_off_delete">Bestand verwijderen</string>
-    <string name="device_sync_drive_off_keep">Bestand behouden</string>
-    <string name="device_sync_drive_delete_all">Gegevens in Google Drive verwijderen</string>
-    <string name="device_sync_drive_delete_all_summary">Verwijdert de bestanden van alle apparaten; op de apparaten zelf wordt niets verwijderd</string>
-    <string name="device_sync_drive_delete_all_confirm">De synchronisatiegegevens van alle apparaten in Google Drive verwijderen? Dit apparaat synchroniseert daarna niet meer via Google Drive. Een apparaat waarop synchronisatie nog aanstaat, schrijft zijn bestand bij de volgende run opnieuw; zet het daar eerst uit.</string>
-    <string name="device_sync_drive_delete_action">Verwijderen</string>
     <string name="device_sync_notify_title">Synchronisatie gepauzeerd</string>
     <string name="device_sync_notify_drive">Google heeft opnieuw je toestemming nodig voordat EarLoft via Google Drive kan synchroniseren. Tik om die te geven.</string>
     <string name="device_sync_notify_gpodder">De gpodder-server heeft de gebruikersnaam of het wachtwoord geweigerd. Tik om het account te controleren.</string>
-    <plurals name="device_sync_adopt_summary">
-        <item quantity="one">%1$d abonnement dat hier nog ontbreekt</item>
-        <item quantity="other">%1$d abonnementen die hier nog ontbreken</item>
-    </plurals>
-    <string name="device_sync_drive_file_kept">Het bestand in Google Drive is niet verwijderd; synchronisatie staat uit.</string>
-    <string name="device_sync_clock_off">De klok van dit apparaat loopt meer dan vijf minuten verkeerd. Controleer datum en tijd, anders kan een nieuwere wijziging verliezen van een oudere.</string>
     <string name="settings_stats_reset_synced">De podcaststatistieken worden ook verwijderd op je andere apparaten die via Google Drive synchroniseren.</string>
-    <plurals name="device_sync_login_needed">
-        <item quantity="one">%1$d abonnement van je andere apparaten vereist inloggen en ontbreekt daarom hier. Abonneer er zelf op met je inloggegevens; daarna volgt het je andere apparaten.</item>
-        <item quantity="other">%1$d abonnementen van je andere apparaten vereisen inloggen en ontbreken daarom hier. Abonneer er zelf op met je inloggegevens; daarna volgen ze je andere apparaten.</item>
-    </plurals>
 
     <!-- Dynamic playlists -->
     <string name="settings_smart_playlists_mobile">Dynamische playlists via mobiele data</string>

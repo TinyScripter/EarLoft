@@ -1,7 +1,7 @@
 package de.kleinabersmart.earloft.ui.settings
 
 import androidx.compose.material3.SnackbarDuration
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize

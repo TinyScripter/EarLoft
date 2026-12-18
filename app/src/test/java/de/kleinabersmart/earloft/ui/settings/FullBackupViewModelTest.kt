@@ -9,7 +9,7 @@ import de.kleinabersmart.earloft.core.data.backup.FullBackup
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRefresher
 import de.kleinabersmart.earloft.testing.MainDispatcherRule
-import de.kleinabersmart.earloft.ui.snackbar.Snackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.Snackbars
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Before

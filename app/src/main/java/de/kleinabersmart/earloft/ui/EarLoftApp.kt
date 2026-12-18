@@ -152,8 +152,8 @@ import de.kleinabersmart.earloft.navigation.DeviceSyncRoute
 import de.kleinabersmart.earloft.navigation.NotificationSettingsRoute
 import de.kleinabersmart.earloft.ui.settings.NotificationSettingsScreen
 import de.kleinabersmart.earloft.navigation.GpodderConnectRoute
-import de.kleinabersmart.earloft.ui.settings.DeviceSyncScreen
-import de.kleinabersmart.earloft.ui.settings.GpodderConnectScreen
+import de.kleinabersmart.earloft.core.ui.devicesync.DeviceSyncScreen
+import de.kleinabersmart.earloft.core.ui.devicesync.GpodderConnectScreen
 import de.kleinabersmart.earloft.navigation.TOP_LEVEL_ROUTES
 import de.kleinabersmart.earloft.navigation.TopLevelDestination
 import de.kleinabersmart.earloft.navigation.isFullScreenPlayer
@@ -193,9 +193,9 @@ import de.kleinabersmart.earloft.ui.settings.SettingsScreen
 import de.kleinabersmart.earloft.ui.settings.WatchSettingsScreen
 import de.kleinabersmart.earloft.ui.setup.SetupExitDialog
 import de.kleinabersmart.earloft.ui.setup.SetupScreen
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbarHeight
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
-import de.kleinabersmart.earloft.ui.snackbar.SnackbarViewModel
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbarHeight
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.SnackbarViewModel
 import de.kleinabersmart.earloft.ui.spoken.BookLaunchEffect
 import de.kleinabersmart.earloft.ui.spoken.BookPlayerScreen
 import de.kleinabersmart.earloft.ui.spoken.BookPlayerViewModel
@@ -777,7 +777,7 @@ fun EarLoftApp(
     val snackbars = snackbarModel.snackbars
     val snackbarHost = snackbarModel.host
     // Which message comes next, see [SnackbarQueue]; queue and host live in the view model and survive a new root.
-    LaunchedEffect(snackbarModel) { snackbarModel.queue.run() }
+    LaunchedEffect(snackbarModel) { snackbarModel.runQueue() }
 
     CompositionLocalProvider(
         LocalSnackbars provides snackbars,

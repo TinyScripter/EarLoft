@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.settings
 
+import de.kleinabersmart.earloft.core.ui.settings.ClickRow
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.heightIn
@@ -84,17 +85,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import de.kleinabersmart.earloft.core.ui.spoken.WebDavBookItem
 import de.kleinabersmart.earloft.core.ui.settings.SwitchRow
-
-/** Row that opens a selection dialog or similar; [value] is the current value. */
-@Composable
-internal fun ClickRow(title: String, value: String, icon: Int, onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(title) },
-        supportingContent = { Text(value) },
-        leadingContent = { Icon(painterResource(icon), contentDescription = null) },
-        modifier = Modifier.clickable(onClick = onClick),
-    )
-}
 
 /**
  * Selection of a value with radio rows; a tap selects and closes. [description] appears once above the rows, [footer]

@@ -38,8 +38,8 @@ import de.kleinabersmart.earloft.core.playback.oldestPlayed
 import de.kleinabersmart.earloft.core.playback.queueWindow
 import de.kleinabersmart.earloft.core.playback.restoreOrder
 import de.kleinabersmart.earloft.core.playback.songId
-import de.kleinabersmart.earloft.ui.snackbar.SnackbarMessage
-import de.kleinabersmart.earloft.ui.snackbar.Snackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.SnackbarMessage
+import de.kleinabersmart.earloft.core.ui.snackbar.Snackbars
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

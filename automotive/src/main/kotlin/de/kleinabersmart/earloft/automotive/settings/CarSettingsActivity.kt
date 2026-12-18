@@ -6,11 +6,17 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -20,9 +26,14 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
+import de.kleinabersmart.earloft.core.ui.devicesync.DeviceSyncScreen
+import de.kleinabersmart.earloft.core.ui.devicesync.GpodderConnectScreen
 import de.kleinabersmart.earloft.core.ui.settings.ServerFormScreen
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.SnackbarViewModel
 import de.kleinabersmart.earloft.core.ui.spoken.AudiobookshelfFormScreen
 import de.kleinabersmart.earloft.core.ui.spoken.WebDavBookFormScreen
 import de.kleinabersmart.earloft.core.ui.spoken.authTabBrowser
@@ -42,7 +53,15 @@ class CarSettingsActivity : ComponentActivity() {
         setContent {
             EarLoftTheme {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    CarSettingsNavigation(onClose = ::finish)
+                    val snackbarModel = hiltViewModel<SnackbarViewModel>()
+                    // Messages of the pages (device sync) as on the phone; queue and host live in the view model.
+                    LaunchedEffect(snackbarModel) { snackbarModel.runQueue() }
+                    CompositionLocalProvider(LocalSnackbars provides snackbarModel.snackbars) {
+                        Box(Modifier.fillMaxSize()) {
+                            CarSettingsNavigation(onClose = ::finish)
+                            SnackbarHost(snackbarModel.host, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
+                        }
+                    }
                 }
             }
         }
@@ -70,6 +89,12 @@ private data class AudiobookshelfRoute(val serverId: String?) : NavKey
 @Serializable
 private data class WebDavBooksRoute(val serverId: String?) : NavKey
 
+@Serializable
+private data object DeviceSyncRoute : NavKey
+
+@Serializable
+private data class GpodderConnectRoute(val reconnect: Boolean = false) : NavKey
+
 @Composable
 private fun CarSettingsNavigation(onClose: () -> Unit) {
     val backStack = rememberNavBackStack(CarHomeRoute)
@@ -90,7 +115,18 @@ private fun CarSettingsNavigation(onClose: () -> Unit) {
                     onEditAudiobookshelf = { backStack.add(AudiobookshelfRoute(it)) },
                     onAddWebDavBooks = { backStack.add(WebDavBooksRoute(null)) },
                     onEditWebDavBooks = { backStack.add(WebDavBooksRoute(it)) },
+                    onOpenDeviceSync = { backStack.add(DeviceSyncRoute) },
                 )
+            }
+            entry<DeviceSyncRoute> { route ->
+                DeviceSyncScreen(
+                    onBack = { backStack.pop(route) },
+                    onConnect = { backStack.add(GpodderConnectRoute()) },
+                    onReconnect = { backStack.add(GpodderConnectRoute(reconnect = true)) },
+                )
+            }
+            entry<GpodderConnectRoute> { route ->
+                GpodderConnectScreen(onBack = { backStack.pop(route) }, onDone = { backStack.pop(route) }, reconnect = route.reconnect)
             }
             entry<AddServerRoute> { route ->
                 ServerFormScreen(

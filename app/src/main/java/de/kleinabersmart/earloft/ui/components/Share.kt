@@ -30,8 +30,8 @@ import de.kleinabersmart.earloft.core.data.share.ShareContent
 import de.kleinabersmart.earloft.core.data.share.ShareRepository
 import de.kleinabersmart.earloft.core.data.share.ShareTarget
 import de.kleinabersmart.earloft.core.download.EpisodeDownloads
-import de.kleinabersmart.earloft.ui.snackbar.SnackbarMessage
-import de.kleinabersmart.earloft.ui.snackbar.Snackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.SnackbarMessage
+import de.kleinabersmart.earloft.core.ui.snackbar.Snackbars
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow

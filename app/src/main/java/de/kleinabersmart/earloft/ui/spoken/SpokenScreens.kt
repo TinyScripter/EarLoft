@@ -73,9 +73,9 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
-import de.kleinabersmart.earloft.ui.snackbar.SnackbarMessage
-import de.kleinabersmart.earloft.ui.snackbar.Snackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.SnackbarMessage
+import de.kleinabersmart.earloft.core.ui.snackbar.Snackbars
 import androidx.compose.runtime.DisposableEffect
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ensureActive

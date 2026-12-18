@@ -63,7 +63,7 @@ import de.kleinabersmart.earloft.navigation.tileCover
 import de.kleinabersmart.earloft.ui.library.AlbumMenu
 import de.kleinabersmart.earloft.ui.library.ArtistMenu
 import de.kleinabersmart.earloft.ui.playlists.AddToPlaylistDialog
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import coil3.compose.AsyncImage
 import de.kleinabersmart.earloft.core.model.AppUris

@@ -1407,8 +1407,6 @@
     <string name="color_none">Noch ohne Farbe</string>
 
     <!-- Device sync (sync_konzept.md) -->
-    <string name="settings_device_sync">Synchronisierung</string>
-    <string name="settings_device_sync_summary">Über Google Drive oder einen gpodder- oder Nextcloud-Server</string>
     <string name="settings_notifications">Benachrichtigungen</string>
     <string name="settings_notifications_summary">Welche Benachrichtigungen erscheinen und wie</string>
     <string name="settings_notifications_section_new">Neue Inhalte</string>
@@ -1430,69 +1428,10 @@
     <string name="notification_level_silent">Lautlos</string>
     <string name="notification_level_sound">Mit Ton</string>
     <string name="notification_level_pop_up">Ton und Pop-up</string>
-    <string name="device_sync_intro">Hält deine Abos und deinen Hörstand auf deinen Geräten gleich. Nichts verlässt dieses Gerät, bevor du unten etwas einschaltest. Die Passwörter deiner Musik- und Hörbuchserver landen nie in Google Drive oder beim gpodder-Server.</string>
-    <string name="device_sync_connect">Server verbinden</string>
-    <string name="device_sync_connect_summary">gpodder.net, eigener gpodder-Server oder Nextcloud</string>
-    <string name="device_sync_kind_gpodder">Eigener gpodder-Server (z. B. oPodSync)</string>
-    <string name="device_sync_gpodder_net_hint">gpodder.net ist ein kostenloser Dienst, der jederzeit eingeschränkt oder eingestellt werden kann. Ein eigener Server ist verlässlicher.</string>
-    <string name="device_sync_address">Adresse des Servers</string>
-    <string name="device_sync_username">Benutzername</string>
-    <string name="device_sync_password">Passwort</string>
-    <string name="device_sync_app_password">App-Passwort</string>
-    <string name="device_sync_app_password_summary">Lege eines in Nextcloud unter Einstellungen → Sicherheit an</string>
-    <string name="device_sync_http_warning">Unverschlüsselte Verbindung: Benutzername, Passwort und deine Abos gehen lesbar über das Netz. Nur im eigenen Heimnetz verwenden.</string>
-    <string name="device_sync_connect_action">Verbinden</string>
-    <string name="device_sync_error_credentials">Der Server hat Benutzername oder Passwort abgelehnt.</string>
-    <string name="device_sync_error_unreachable">Der Server war nicht erreichbar.</string>
-    <string name="device_sync_sign_in_again">Neu anmelden</string>
-    <string name="device_sync_error_not_server">Unter dieser Adresse ist kein Sync-Server.</string>
-    <string name="device_sync_error_address">Die Adresse ist ungültig.</string>
-    <string name="device_sync_account">%1$s auf %2$s</string>
-    <string name="device_sync_device">Dort als %1$s</string>
-    <string name="device_sync_now">Jetzt abgleichen</string>
-    <string name="device_sync_running">Wird abgeglichen …</string>
-    <string name="device_sync_never">Noch nicht abgeglichen</string>
-    <string name="device_sync_failed">Letzter Versuch fehlgeschlagen %1$s</string>
-    <string name="device_sync_done">Abgeglichen</string>
-    <string name="device_sync_failed_short">Abgleich fehlgeschlagen</string>
-    <string name="device_sync_adopt">Abos anderer Geräte</string>
-    <string name="device_sync_adopt_action">Abonnieren</string>
-    <string name="device_sync_disconnect">Trennen</string>
-    <string name="device_sync_disconnect_summary">Abos und Hörstand bleiben hier und auf dem Server</string>
-    <string name="device_sync_disconnect_confirm">Von %1$s trennen? Es wird nichts gelöscht.</string>
-    <string name="device_sync_gpodder_hint">gpodder überträgt Abos und den Hörstand der Folgen, auch mit anderen Podcast-Apps. Abo-Einstellungen, Sterne, Lesezeichen und die Warteschlange bleiben hier.</string>
-    <string name="device_sync_drive_enable">Über Google Drive abgleichen</string>
-    <string name="device_sync_drive_enable_summary">Zwischen deinen eigenen EarLoft-Geräten: Abos mit ihren Einstellungen, Hörstand, Sterne, Lesezeichen, Warteschlange und Hörstatistik, in einem versteckten Ordner deines Google Drive</string>
-    <string name="device_sync_drive_auth_needed">Google braucht deine Zustimmung erneut. Tippen, um sie zu geben.</string>
-    <string name="device_sync_drive_unavailable">Google Drive ist auf diesem Gerät nicht verfügbar.</string>
-    <string name="device_sync_drive_this_device">Dieses Gerät</string>
-    <string name="device_sync_drive_not_registered">Diese Version der App ist für Google Drive nicht freigeschaltet.</string>
-    <string name="device_sync_drive_written">Abgeglichen %1$s</string>
-    <string name="device_sync_drive_remove_device">Gerät entfernen</string>
-    <string name="device_sync_drive_remove_device_confirm">„%1$s“ aus dem Abgleich entfernen? Seine Datei in Google Drive wird gelöscht; gleicht das Gerät wieder ab, legt es eine neue an.</string>
-    <string name="device_sync_drive_off">Ausschalten</string>
-    <string name="device_sync_drive_off_summary">Dieses Gerät gleicht nicht mehr über Google Drive ab</string>
-    <string name="device_sync_drive_off_confirm">Die Datei dieses Geräts in Google Drive auch löschen? Die anderen Geräte behalten, was sie schon haben.</string>
-    <string name="device_sync_drive_off_delete">Datei löschen</string>
-    <string name="device_sync_drive_off_keep">Datei behalten</string>
-    <string name="device_sync_drive_delete_all">Daten in Google Drive löschen</string>
-    <string name="device_sync_drive_delete_all_summary">Entfernt die Dateien aller Geräte; auf den Geräten selbst wird nichts gelöscht</string>
-    <string name="device_sync_drive_delete_all_confirm">Die Abgleichsdaten aller Geräte in Google Drive löschen? Dieses Gerät gleicht danach nicht mehr über Google Drive ab. Ein Gerät, auf dem der Abgleich noch an ist, schreibt seine Datei beim nächsten Lauf neu; schalte ihn dort vorher aus.</string>
-    <string name="device_sync_drive_delete_action">Löschen</string>
     <string name="device_sync_notify_title">Synchronisierung unterbrochen</string>
     <string name="device_sync_notify_drive">Google braucht deine Zustimmung erneut, damit EarLoft über Google Drive synchronisieren kann. Tippen, um sie zu geben.</string>
     <string name="device_sync_notify_gpodder">Der gpodder-Server hat Benutzername oder Passwort abgelehnt. Tippen, um das Konto zu prüfen.</string>
-    <plurals name="device_sync_adopt_summary">
-        <item quantity="one">%1$d Abo, das hier noch fehlt</item>
-        <item quantity="other">%1$d Abos, die hier noch fehlen</item>
-    </plurals>
-    <string name="device_sync_drive_file_kept">Die Datei in Google Drive wurde nicht gelöscht; der Abgleich ist ausgeschaltet.</string>
-    <string name="device_sync_clock_off">Die Uhr dieses Geräts geht um mehr als fünf Minuten falsch. Prüfe Datum und Uhrzeit, sonst kann eine neuere Änderung gegen eine ältere verlieren.</string>
     <string name="settings_stats_reset_synced">Auch auf deinen anderen Geräten, die über Google Drive abgleichen, wird die Podcast-Statistik gelöscht.</string>
-    <plurals name="device_sync_login_needed">
-        <item quantity="one">%1$d Abo deiner anderen Geräte braucht eine Anmeldung und fehlt deshalb hier. Abonniere es selbst mit der Anmeldung; danach folgt es deinen anderen Geräten.</item>
-        <item quantity="other">%1$d Abos deiner anderen Geräte brauchen eine Anmeldung und fehlen deshalb hier. Abonniere sie selbst mit der Anmeldung; danach folgen sie deinen anderen Geräten.</item>
-    </plurals>
 
     <!-- Dynamic playlists -->
     <string name="settings_smart_playlists_mobile">Dynamische Playlists über Mobilfunk</string>

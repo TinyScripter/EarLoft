@@ -1,4 +1,4 @@
-package de.kleinabersmart.earloft.ui.snackbar
+package de.kleinabersmart.earloft.core.ui.snackbar
 
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState

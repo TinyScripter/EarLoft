@@ -62,7 +62,7 @@ import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdBookSummary
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdCategory
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdShow
 import de.kleinabersmart.earloft.ui.components.FastScrollLazyColumn
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import kotlinx.coroutines.launch
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.ui.R as UiR

@@ -10,7 +10,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.data.sync.SyncNotice
 import de.kleinabersmart.earloft.core.data.sync.SyncNotices
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import kotlinx.coroutines.flow.SharedFlow
 import javax.inject.Inject
 

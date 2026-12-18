@@ -29,7 +29,7 @@ import de.kleinabersmart.earloft.core.data.podcast.EpisodeHistoryEntry
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.ui.components.FastScrollLazyColumn
 import de.kleinabersmart.earloft.ui.components.LoadableList
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import kotlinx.coroutines.flow.map
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.ui.components.BackButton

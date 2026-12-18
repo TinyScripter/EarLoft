@@ -11,7 +11,7 @@ import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.core.playback.QueueLimitNotice
 import de.kleinabersmart.earloft.core.playback.QueueLimitNotices
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 

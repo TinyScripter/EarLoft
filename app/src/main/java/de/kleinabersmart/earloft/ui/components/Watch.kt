@@ -5,8 +5,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.SnackbarDuration
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
-import de.kleinabersmart.earloft.ui.snackbar.SnackbarMessage
-import de.kleinabersmart.earloft.ui.snackbar.Snackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.SnackbarMessage
+import de.kleinabersmart.earloft.core.ui.snackbar.Snackbars
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,7 +39,7 @@ import de.kleinabersmart.earloft.core.data.wear.WearSelectionRepository
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
 import de.kleinabersmart.earloft.core.wearsync.WearSelectionStatusDto
 import de.kleinabersmart.earloft.core.wearsync.WearStatusDto
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.wear.WatchConnection
 import de.kleinabersmart.earloft.wear.WatchStatusRepository
 import kotlinx.coroutines.flow.SharingStarted

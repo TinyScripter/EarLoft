@@ -2,7 +2,7 @@ package de.kleinabersmart.earloft.ui.playlists
 
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.ui.platform.LocalResources
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column

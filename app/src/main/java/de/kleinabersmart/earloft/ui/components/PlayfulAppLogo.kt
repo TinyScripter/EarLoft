@@ -39,7 +39,7 @@ import androidx.compose.ui.res.painterResource
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.designsystem.theme.LocalDarkTheme
 import de.kleinabersmart.earloft.ui.components.PremiumCountdown.Step
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.min

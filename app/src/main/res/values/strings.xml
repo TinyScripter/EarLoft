@@ -1415,10 +1415,6 @@
     <string name="color_none">No color yet</string>
 
     <!-- Device sync (sync_konzept.md) -->
-    <string name="device_sync_kind_gpodder_net" translatable="false">gpodder.net</string>
-    <string name="device_sync_kind_nextcloud" translatable="false">Nextcloud (GPodder Sync)</string>
-    <string name="settings_device_sync">Sync between devices</string>
-    <string name="settings_device_sync_summary">Via Google Drive or a gpodder or Nextcloud server</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notifications_summary">Which notifications appear and how</string>
     <string name="settings_notifications_section_new">New content</string>
@@ -1440,70 +1436,10 @@
     <string name="notification_level_silent">Silent</string>
     <string name="notification_level_sound">With sound</string>
     <string name="notification_level_pop_up">Sound and pop-up</string>
-    <string name="device_sync_intro">Keeps your subscriptions and listening progress the same on your devices. Nothing leaves this device until you turn something on below. The passwords of your music and audiobook servers never go to Google Drive or a gpodder server.</string>
-    <string name="device_sync_connect">Connect server</string>
-    <string name="device_sync_connect_summary">gpodder.net, your own gpodder server or Nextcloud</string>
-    <string name="device_sync_kind_gpodder">Your own gpodder server (e.g. oPodSync)</string>
-    <string name="device_sync_gpodder_net_hint">gpodder.net is a free service that may be limited or ended at any time. A server of your own is more reliable.</string>
-    <string name="device_sync_address">Server address</string>
-    <string name="device_sync_username">User name</string>
-    <string name="device_sync_password">Password</string>
-    <string name="device_sync_app_password">App password</string>
-    <string name="device_sync_app_password_summary">Create one in Nextcloud under Settings → Security</string>
-    <string name="device_sync_http_warning">Unencrypted connection: user name, password and your subscriptions are transmitted in readable form. Only use this on your own home network.</string>
-    <string name="device_sync_connect_action">Connect</string>
-    <string name="device_sync_error_credentials">The server rejected the user name or password.</string>
-    <string name="device_sync_error_unreachable">The server could not be reached.</string>
-    <string name="device_sync_sign_in_again">Sign in again</string>
-    <string name="device_sync_error_not_server">There is no sync server at this address.</string>
-    <string name="device_sync_error_address">The address is not valid.</string>
-    <string name="device_sync_account">%1$s on %2$s</string>
-    <string name="device_sync_device">Appears there as %1$s</string>
-    <string name="device_sync_now">Sync now</string>
-    <string name="device_sync_running">Syncing…</string>
-    <string name="device_sync_never">Not synced yet</string>
-    <string name="device_sync_failed">Last attempt failed %1$s</string>
-    <string name="device_sync_done">Synced</string>
-    <string name="device_sync_failed_short">Sync failed</string>
-    <string name="device_sync_adopt">Subscriptions of other devices</string>
-    <string name="device_sync_adopt_action">Subscribe</string>
-    <string name="device_sync_disconnect">Disconnect</string>
-    <string name="device_sync_disconnect_summary">Subscriptions and progress stay here and on the server</string>
-    <string name="device_sync_disconnect_confirm">Disconnect from %1$s? Nothing is deleted.</string>
-    <string name="device_sync_drive_title" translatable="false">Google Drive</string>
-    <string name="device_sync_gpodder_hint">gpodder transfers subscriptions and the listening progress of episodes, also with other podcast apps. Settings of subscriptions, stars, bookmarks and the queue stay here.</string>
-    <string name="device_sync_drive_enable">Sync via Google Drive</string>
-    <string name="device_sync_drive_enable_summary">Between your own EarLoft devices: subscriptions with their settings, progress, stars, bookmarks, the queue and the listening statistics, in a hidden folder of your Google Drive</string>
-    <string name="device_sync_drive_auth_needed">Google needs your permission again. Tap to grant it.</string>
-    <string name="device_sync_drive_unavailable">Google Drive is not available on this device.</string>
-    <string name="device_sync_drive_this_device">This device</string>
-    <string name="device_sync_drive_not_registered">This version of the app is not enabled for Google Drive.</string>
-    <string name="device_sync_drive_written">Synced %1$s</string>
-    <string name="device_sync_drive_remove_device">Remove device</string>
-    <string name="device_sync_drive_remove_device_confirm">Remove “%1$s” from the sync? Its file in Google Drive is deleted; if the device syncs again, it writes a new one.</string>
-    <string name="device_sync_drive_off">Turn off</string>
-    <string name="device_sync_drive_off_summary">This device stops syncing via Google Drive</string>
-    <string name="device_sync_drive_off_confirm">Also delete this device’s file in Google Drive? The other devices keep what they already have.</string>
-    <string name="device_sync_drive_off_delete">Delete file</string>
-    <string name="device_sync_drive_off_keep">Keep file</string>
-    <string name="device_sync_drive_delete_all">Delete data in Google Drive</string>
-    <string name="device_sync_drive_delete_all_summary">Removes the files of all devices; nothing is deleted on the devices themselves</string>
-    <string name="device_sync_drive_delete_all_confirm">Delete the sync data of all devices in Google Drive? This device stops syncing via Google Drive. A device on which syncing is still on writes its file again at its next run; turn it off there first.</string>
-    <string name="device_sync_drive_delete_action">Delete</string>
     <string name="device_sync_notify_title">Sync paused</string>
     <string name="device_sync_notify_drive">Google needs your permission again before EarLoft can sync via Google Drive. Tap to grant it.</string>
     <string name="device_sync_notify_gpodder">The gpodder server rejected the user name or password. Tap to check the account.</string>
-    <plurals name="device_sync_adopt_summary">
-        <item quantity="one">%1$d subscription not on this device yet</item>
-        <item quantity="other">%1$d subscriptions not on this device yet</item>
-    </plurals>
-    <string name="device_sync_drive_file_kept">The file in Google Drive was not deleted; syncing is turned off.</string>
-    <string name="device_sync_clock_off">This device’s clock is off by more than five minutes. Check the date and time, otherwise a newer change may lose against an older one.</string>
     <string name="settings_stats_reset_synced">The podcast statistics on your other devices that sync via Google Drive are deleted too.</string>
-    <plurals name="device_sync_login_needed">
-        <item quantity="one">%1$d subscription of your other devices needs a sign-in and is missing here. Subscribe to it yourself with the login; it then follows your other devices.</item>
-        <item quantity="other">%1$d subscriptions of your other devices need a sign-in and are missing here. Subscribe to them yourself with the login; they then follow your other devices.</item>
-    </plurals>
 
     <!-- Dynamic playlists -->
     <string name="settings_smart_playlists_mobile">Dynamic playlists on mobile data</string>

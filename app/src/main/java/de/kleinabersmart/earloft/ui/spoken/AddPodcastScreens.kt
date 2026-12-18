@@ -75,7 +75,7 @@ import androidx.compose.material3.FilterChip
 import de.kleinabersmart.earloft.ui.components.keepHorizontalScroll
 import de.kleinabersmart.earloft.core.network.podcast.directory.feedKey
 import de.kleinabersmart.earloft.core.network.podcast.normalizeFeedUrl
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.ui.R as UiR
 import de.kleinabersmart.earloft.core.ui.components.BackButton

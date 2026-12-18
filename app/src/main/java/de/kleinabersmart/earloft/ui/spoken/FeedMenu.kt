@@ -39,7 +39,7 @@ import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.data.share.ShareTarget
 import de.kleinabersmart.earloft.core.model.PodcastFeed
 import de.kleinabersmart.earloft.ui.components.ShareMenuItem
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.ui.R as UiR
 import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton

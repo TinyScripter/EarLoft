@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.settings
 
+import de.kleinabersmart.earloft.core.ui.settings.ClickRow
 import android.content.res.Resources
 import android.net.Uri
 import android.os.Build
@@ -55,7 +56,7 @@ import de.kleinabersmart.earloft.core.download.DownloadSettings
 import de.kleinabersmart.earloft.core.model.MobileStreamQuality
 import de.kleinabersmart.earloft.core.model.ReplayGainMode
 import de.kleinabersmart.earloft.ui.permission.rememberAudioPermissionRequester
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.network.podcast.directory.PodcastDirectory
 import de.kleinabersmart.earloft.ui.spoken.OpmlImportDialog
 import de.kleinabersmart.earloft.ui.spoken.PodcastArt
@@ -280,11 +281,11 @@ fun GeneralSettingsScreen(
             row("refresh-all") { RefreshRow(stringResource(R.string.settings_refresh_all), viewModel::refreshAll) }
         }
 
-        group("device-sync", R.string.settings_device_sync) {
+        group("device-sync", UiR.string.settings_device_sync) {
             row("device-sync-open") {
                 ClickRow(
-                    title = stringResource(R.string.settings_device_sync),
-                    value = stringResource(R.string.settings_device_sync_summary),
+                    title = stringResource(UiR.string.settings_device_sync),
+                    value = stringResource(UiR.string.settings_device_sync_summary),
                     icon = DesignR.drawable.ic_sync,
                     onClick = onOpenDeviceSync,
                 )

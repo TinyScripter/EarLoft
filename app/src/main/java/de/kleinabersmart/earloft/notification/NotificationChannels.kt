@@ -12,6 +12,7 @@ import de.kleinabersmart.earloft.wear.WatchTransferWorker
 import de.kleinabersmart.earloft.core.data.R as DataR
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.download.R as DownloadR
+import de.kleinabersmart.earloft.core.ui.R as UiR
 
 /** Section of the notification settings a channel appears in. */
 enum class ChannelGroup { NEW_CONTENT, PROBLEMS, PROGRESS }
@@ -43,7 +44,7 @@ enum class AppChannel(
     ),
     DEVICE_SYNC(
         AppDeviceSyncNotifier.CHANNEL_ID, ChannelGroup.PROBLEMS,
-        R.string.settings_device_sync, R.string.notification_channel_device_sync_summary, DesignR.drawable.ic_sync,
+        UiR.string.settings_device_sync, R.string.notification_channel_device_sync_summary, DesignR.drawable.ic_sync,
     ),
     DOWNLOADS(
         DownloadChannel.ID, ChannelGroup.PROGRESS,

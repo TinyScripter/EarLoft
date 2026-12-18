@@ -1,4 +1,4 @@
-package de.kleinabersmart.earloft.devicesync
+package de.kleinabersmart.earloft.core.ui.devicesync
 
 import android.content.Context
 import android.content.Intent

@@ -1,4 +1,4 @@
-package de.kleinabersmart.earloft.ui.settings
+package de.kleinabersmart.earloft.core.ui.devicesync
 
 import android.content.Context
 import android.content.Intent
@@ -12,7 +12,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import de.kleinabersmart.earloft.R
+import de.kleinabersmart.earloft.core.ui.R
 import de.kleinabersmart.earloft.core.data.devicesync.ChannelStatus
 import de.kleinabersmart.earloft.core.data.devicesync.ClockOffset
 import de.kleinabersmart.earloft.core.data.devicesync.DeviceSync
@@ -26,9 +26,7 @@ import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.network.HttpStatusException
 import de.kleinabersmart.earloft.core.network.UnexpectedResponseException
 import de.kleinabersmart.earloft.core.network.gpodder.GpodderDialect
-import de.kleinabersmart.earloft.devicesync.DriveUnavailableException
-import de.kleinabersmart.earloft.devicesync.GoogleDriveAuth
-import de.kleinabersmart.earloft.ui.snackbar.Snackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.Snackbars
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel

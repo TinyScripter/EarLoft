@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.spoken
 
+import de.kleinabersmart.earloft.core.ui.settings.ClickRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,7 +16,6 @@ import de.kleinabersmart.earloft.core.model.FeedQueueMode
 import de.kleinabersmart.earloft.core.model.PodcastFeed
 import de.kleinabersmart.earloft.core.model.SpokenEffects
 import de.kleinabersmart.earloft.ui.settings.ChoiceDialog
-import de.kleinabersmart.earloft.ui.settings.ClickRow
 import de.kleinabersmart.earloft.ui.settings.resumeSecondsLabel
 import de.kleinabersmart.earloft.ui.settings.speedLabel
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR

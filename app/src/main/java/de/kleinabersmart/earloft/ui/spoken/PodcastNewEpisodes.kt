@@ -21,7 +21,7 @@ import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.ui.components.FastScrollLazyColumn
 import de.kleinabersmart.earloft.ui.components.LoadableList
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.ui.components.EmptyHint
 import de.kleinabersmart.earloft.core.ui.components.TwoColumnMinWidth
 import de.kleinabersmart.earloft.core.ui.components.readableWidth

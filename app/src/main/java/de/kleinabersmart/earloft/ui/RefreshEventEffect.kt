@@ -10,7 +10,7 @@ import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.data.refresh.RefreshEvent
 import de.kleinabersmart.earloft.core.data.refresh.RefreshEvents
 import de.kleinabersmart.earloft.core.data.refresh.RefreshKind
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import kotlinx.coroutines.flow.SharedFlow
 import javax.inject.Inject
 

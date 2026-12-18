@@ -1,4 +1,4 @@
-package de.kleinabersmart.earloft.ui.snackbar
+package de.kleinabersmart.earloft.core.ui.snackbar
 
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -81,6 +81,9 @@ class SnackbarViewModel @Inject constructor(val snackbars: Snackbars) : ViewMode
         viewModelScope.launch { snackbars.withdrawn.collect(queue::withdraw) }
         viewModelScope.launch { snackbars.messages.collect(queue::offer) }
     }
+
+    /** Shows the messages one after the other while the UI root is there; see [SnackbarQueue]. */
+    suspend fun runQueue(): Nothing = queue.run()
 }
 
 /** From within the UI: `LocalSnackbars.current.show("…")`. Without a root (preview) the message goes nowhere. */

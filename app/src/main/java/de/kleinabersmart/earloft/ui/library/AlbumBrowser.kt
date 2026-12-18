@@ -69,7 +69,7 @@ import de.kleinabersmart.earloft.ui.player.ShowMiniPlayerOnPageChange
 import androidx.compose.ui.platform.LocalDensity
 import de.kleinabersmart.earloft.ui.spoken.LocalAppHeaderCollapsed
 import de.kleinabersmart.earloft.ui.spoken.ShowStartOnNewFront
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbarHeight
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbarHeight
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.ui.components.GroupMargin
 import de.kleinabersmart.earloft.core.ui.components.groupedItems

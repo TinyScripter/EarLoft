@@ -3,7 +3,7 @@ package de.kleinabersmart.earloft.ui.settings
 import android.content.Context
 import android.net.Uri
 import de.kleinabersmart.earloft.testing.awaitReal
-import de.kleinabersmart.earloft.ui.snackbar.Snackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.Snackbars
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

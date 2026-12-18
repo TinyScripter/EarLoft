@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.ui.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -96,4 +97,15 @@ fun areaIcon(area: SpokenMode): Int = when (area) {
     SpokenMode.MUSIC -> DesignR.drawable.ic_music_note
     SpokenMode.PODCASTS -> DesignR.drawable.ic_playlist_play
     SpokenMode.BOOKS -> DesignR.drawable.ic_book
+}
+
+/** Row that opens a selection dialog or similar; [value] is the current value. */
+@Composable
+fun ClickRow(title: String, value: String, icon: Int, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(title) },
+        supportingContent = { Text(value) },
+        leadingContent = { Icon(painterResource(icon), contentDescription = null) },
+        modifier = Modifier.clickable(onClick = onClick),
+    )
 }

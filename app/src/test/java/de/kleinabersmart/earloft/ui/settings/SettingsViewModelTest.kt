@@ -51,7 +51,7 @@ import de.kleinabersmart.earloft.core.playback.ReplayGainSettings
 import de.kleinabersmart.earloft.core.playback.SmartShuffleSettings
 import de.kleinabersmart.earloft.testing.MainDispatcherRule
 import de.kleinabersmart.earloft.testing.awaitReal
-import de.kleinabersmart.earloft.ui.snackbar.Snackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.Snackbars
 import de.kleinabersmart.earloft.ui.spoken.OpmlImporter
 import de.kleinabersmart.earloft.ui.theme.ThemeSettings
 import kotlinx.coroutines.CompletableDeferred

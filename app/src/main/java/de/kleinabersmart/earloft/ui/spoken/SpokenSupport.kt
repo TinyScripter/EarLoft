@@ -126,7 +126,7 @@ import de.kleinabersmart.earloft.ui.components.HeaderActions
 import de.kleinabersmart.earloft.ui.components.LocalHeaderActions
 import de.kleinabersmart.earloft.ui.components.LocalOpenAreaSettings
 import de.kleinabersmart.earloft.ui.components.PlayfulAppLogo
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.ui.R as UiR
 import androidx.compose.runtime.setValue

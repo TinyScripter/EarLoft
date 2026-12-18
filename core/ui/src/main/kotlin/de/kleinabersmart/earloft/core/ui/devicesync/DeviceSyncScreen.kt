@@ -1,5 +1,6 @@
-package de.kleinabersmart.earloft.ui.settings
+package de.kleinabersmart.earloft.core.ui.devicesync
 
+import de.kleinabersmart.earloft.core.ui.settings.ClickRow
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -53,14 +54,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import de.kleinabersmart.earloft.R
+import de.kleinabersmart.earloft.core.ui.R
 import de.kleinabersmart.earloft.core.data.devicesync.ChannelStatus
 import de.kleinabersmart.earloft.core.data.devicesync.GpodderAccount
 import de.kleinabersmart.earloft.core.data.devicesync.GpodderConnection
 import de.kleinabersmart.earloft.core.network.gpodder.GpodderDialect
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
-import de.kleinabersmart.earloft.core.ui.R as UiR
 import de.kleinabersmart.earloft.core.ui.components.BackButton
 import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
 import de.kleinabersmart.earloft.core.ui.permission.HomeNetworkBlockedHint
@@ -295,7 +295,7 @@ fun DeviceSyncScreen(
                 DestructiveTextButton(onClick = {
                     removingDevice = null
                     viewModel.removeDriveDevice(removing)
-                }) { Text(stringResource(UiR.string.action_remove)) }
+                }) { Text(stringResource(R.string.action_remove)) }
             },
             dismissButton = { TextButton(onClick = { removingDevice = null }) { Text(stringResource(android.R.string.cancel)) } },
         )
@@ -417,8 +417,8 @@ private fun statusText(status: ChannelStatus?, syncing: Boolean, rejectionShownE
         status == null || (status.lastSuccessAt == 0L && !status.failing) -> stringResource(R.string.device_sync_never)
         status.authRejected && !rejectionShownElsewhere -> stringResource(R.string.device_sync_error_credentials)
         status.failing -> stringResource(R.string.device_sync_failed, relativeAge(now - status.lastErrorAt))
-        now - status.lastSuccessAt < MINUTE_MS -> stringResource(UiR.string.server_synced_just_now)
-        else -> stringResource(UiR.string.server_last_sync, relativeAge(now - status.lastSuccessAt))
+        now - status.lastSuccessAt < MINUTE_MS -> stringResource(R.string.server_synced_just_now)
+        else -> stringResource(R.string.server_last_sync, relativeAge(now - status.lastSuccessAt))
     }
 }
 
@@ -549,7 +549,7 @@ fun GpodderConnectScreen(
                         .toggleable(value = allowHttp, role = Role.Checkbox, onValueChange = { allowHttp = it }),
                 ) {
                     Checkbox(checked = allowHttp, onCheckedChange = null)
-                    Text(stringResource(UiR.string.add_server_allow_http), modifier = Modifier.padding(start = 8.dp))
+                    Text(stringResource(R.string.add_server_allow_http), modifier = Modifier.padding(start = 8.dp))
                 }
             }
             (connectState as? GpodderConnectState.Failed)?.let {

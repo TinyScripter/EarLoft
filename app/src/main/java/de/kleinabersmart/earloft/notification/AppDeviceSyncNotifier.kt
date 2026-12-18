@@ -15,6 +15,7 @@ import de.kleinabersmart.earloft.core.data.devicesync.DriveChannel
 import de.kleinabersmart.earloft.withLaunchId
 import javax.inject.Inject
 import javax.inject.Singleton
+import de.kleinabersmart.earloft.core.ui.R as UiR
 
 /**
  * "Sign in again" for the sync between devices (`sync_konzept.md` 4.1, 6): one notification per channel; a tap opens Settings →
@@ -68,7 +69,7 @@ class AppDeviceSyncNotifier @Inject constructor(
         fun createChannel(context: Context) {
             NotificationManagerCompat.from(context).createNotificationChannel(
                 NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
-                    .setName(context.getString(R.string.settings_device_sync))
+                    .setName(context.getString(UiR.string.settings_device_sync))
                     .build(),
             )
         }

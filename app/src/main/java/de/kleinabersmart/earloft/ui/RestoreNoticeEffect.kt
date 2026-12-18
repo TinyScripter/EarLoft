@@ -15,8 +15,8 @@ import de.kleinabersmart.earloft.core.data.backup.MissingCredentials
 import de.kleinabersmart.earloft.core.data.backup.RestoreNotice
 import de.kleinabersmart.earloft.core.data.backup.RestoreReport
 import de.kleinabersmart.earloft.ui.settings.backupRestoredMessage
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
-import de.kleinabersmart.earloft.ui.snackbar.SnackbarMessage
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.snackbar.SnackbarMessage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow

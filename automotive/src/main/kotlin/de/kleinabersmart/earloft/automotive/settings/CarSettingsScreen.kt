@@ -18,6 +18,7 @@ import de.kleinabersmart.earloft.core.ui.components.EmptyHint
 import de.kleinabersmart.earloft.core.ui.components.LoadFailedHint
 import de.kleinabersmart.earloft.core.ui.components.group
 import de.kleinabersmart.earloft.core.ui.settings.AbsServerRow
+import de.kleinabersmart.earloft.core.ui.settings.ClickRow
 import de.kleinabersmart.earloft.core.ui.settings.ServerRow
 import de.kleinabersmart.earloft.core.ui.settings.SettingsPage
 import de.kleinabersmart.earloft.core.ui.settings.SwitchRow
@@ -29,6 +30,7 @@ import de.kleinabersmart.earloft.core.ui.spoken.AudiobookshelfViewModel
 import de.kleinabersmart.earloft.core.ui.spoken.WebDavBooksViewModel
 import de.kleinabersmart.earloft.core.ui.valueOrNull
 import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 
 /**
  * The car's one settings page (concept 18.4): music servers, Audiobookshelf servers and book shares with their state, each opening
@@ -44,6 +46,7 @@ fun CarSettingsScreen(
     onEditAudiobookshelf: (serverId: String) -> Unit,
     onAddWebDavBooks: () -> Unit,
     onEditWebDavBooks: (serverId: String) -> Unit,
+    onOpenDeviceSync: () -> Unit,
     viewModel: CarSettingsViewModel = hiltViewModel(),
     absViewModel: AudiobookshelfViewModel = hiltViewModel(),
     webDavViewModel: WebDavBooksViewModel = hiltViewModel(),
@@ -111,6 +114,17 @@ fun CarSettingsScreen(
                 }
             }
             if (!blocked) row("webdav-add") { AddRow(stringResource(UiR.string.webdav_books_add), onAddWebDavBooks) }
+        }
+        // Google Drive or gpodder, the phone's page (concept 18.4a).
+        group("device-sync", UiR.string.settings_device_sync) {
+            row("device-sync-open") {
+                ClickRow(
+                    title = stringResource(UiR.string.settings_device_sync),
+                    value = stringResource(UiR.string.settings_device_sync_summary),
+                    icon = DesignR.drawable.ic_sync,
+                    onClick = onOpenDeviceSync,
+                )
+            }
         }
         // As on the phone: the last enabled area can't be switched off.
         group("areas", UiR.string.settings_section_areas) {

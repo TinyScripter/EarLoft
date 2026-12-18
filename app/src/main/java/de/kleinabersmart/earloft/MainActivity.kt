@@ -55,7 +55,7 @@ import de.kleinabersmart.earloft.ui.spoken.BookLauncher
 import de.kleinabersmart.earloft.ui.EarLoftApp
 import de.kleinabersmart.earloft.ui.components.SafeUriHandler
 import de.kleinabersmart.earloft.ui.permission.AudioPermissionGate
-import de.kleinabersmart.earloft.ui.snackbar.SnackbarViewModel
+import de.kleinabersmart.earloft.core.ui.snackbar.SnackbarViewModel
 import de.kleinabersmart.earloft.ui.theme.LocalPlayerCoverColors
 import de.kleinabersmart.earloft.ui.theme.ThemeMode
 import de.kleinabersmart.earloft.ui.theme.ThemeSettings
