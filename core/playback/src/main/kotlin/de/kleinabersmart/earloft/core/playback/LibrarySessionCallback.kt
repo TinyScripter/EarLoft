@@ -341,7 +341,7 @@ internal class LibrarySessionCallback(
             ACTION_PLAY_FROM_SEARCH -> {
                 val player = session.player
                 val start = try {
-                    voiceItems(player, args.getString(EXTRA_VOICE_QUERY).orEmpty(), C.TIME_UNSET)
+                    voiceItems(player, args.getString(EXTRA_VOICE_QUERY).orEmpty(), C.TIME_UNSET, shuffleOf(player))
                 } catch (e: UnsupportedOperationException) {
                     Log.i(TAG, "Voice request from the app not started: ${e.message}")
                     // Found but not startable (offline, login expired) says so instead of "nothing found" (review5 8.12).
@@ -419,14 +419,16 @@ internal class LibrarySessionCallback(
         startPositionMs: Long,
     ): ListenableFuture<MediaItemsWithStartPosition> = scope.future {
         val player = mediaSession.player
+        // Taken right away: the app's request for this start must not outlive it when it is refused below.
+        val shuffle = shuffleOf(player)
         val single = mediaItems.singleOrNull()
         val voiceQuery = single?.takeIf { it.mediaId.isEmpty() }?.requestMetadata?.searchQuery
         val spokenId = single?.let { MediaIds.spokenId(it.mediaId) }
         val (requested, requestedStart) = when {
             spokenId != null -> return@future startSpoken(player, spokenId)
-            voiceQuery != null -> return@future voiceItems(player, voiceQuery, startPositionMs)
+            voiceQuery != null -> return@future voiceItems(player, voiceQuery, startPositionMs, shuffle)
             // Limited before resolving: a list of the whole library (Auto) would otherwise be looked up title by title.
-            else -> expandContext(mediaItems, startIndex).let { (items, start) -> limitedMusic(items, start, shuffleOf(player)) }
+            else -> expandContext(mediaItems, startIndex).let { (items, start) -> limitedMusic(items, start, shuffle) }
         }
         val resolved = resolve(player, requested)
         if (resolved.isEmpty() && requested.isNotEmpty()) {
@@ -435,14 +437,14 @@ internal class LibrarySessionCallback(
         }
         val items = resolved.map { it.second }
         val start = queueStart(resolved.map { it.first }, requestedStart, startPositionMs)
-        windowed(player, items, start.index, start.positionMs, shuffleOf(player))
+        windowed(player, items, start.index, start.positionMs, shuffle)
     }
 
     /**
      * What a voice request [query] sets: the queue and where it starts. Throws [UnsupportedOperationException] if nothing can be
      * started; callers then keep what is playing instead of replacing it with an empty queue (review G10).
      */
-    private suspend fun voiceItems(player: Player, query: String, startPositionMs: Long): MediaItemsWithStartPosition {
+    private suspend fun voiceItems(player: Player, query: String, startPositionMs: Long, shuffle: Boolean): MediaItemsWithStartPosition {
         val (requested, requestedStart) = when (val target = voiceTarget(player, query)) {
             is VoiceStart.Ready -> return target.items
             is VoiceStart.Restored -> return target.restored.let {
@@ -451,24 +453,25 @@ internal class LibrarySessionCallback(
             is VoiceStart.Spoken -> return startSpoken(player, target.bookId)
             // Nothing found (unknown name, podcast without episodes, empty library).
             is VoiceStart.Songs -> target.songs.ifEmpty { throw UnsupportedOperationException("Nothing found for the voice request") }
-                .let { songs -> queues.limit(songs, 0, shuffleOf(player)) { it.id } }
+                .let { songs -> queues.limit(songs, 0, shuffle) { it.id } }
                 .let { queue -> queue.items.map { it.toMediaItem() } to queue.startIndex }
         }
         val resolved = resolve(player, requested)
         // Nothing playable: keep the queue instead of clearing it.
         if (resolved.isEmpty()) throw NotPlayableException("None of the tracks is playable")
         val start = queueStart(resolved.map { it.first }, requestedStart, startPositionMs)
-        return windowed(player, resolved.map { it.second }, start.index, start.positionMs, shuffleOf(player))
+        return windowed(player, resolved.map { it.second }, start.index, start.positionMs, shuffle)
     }
 
     private fun windowed(player: Player, items: List<MediaItem>, startIndex: Int, startPositionMs: Long, shuffle: Boolean) =
         queues.windowed(player, items, startIndex, startPositionMs, shuffle)
 
     /**
-     * The shuffle a new music queue keeps, as on the phone: while casting the phone's, since the cast player knows none and reports
-     * "off" (a list from the car or a voice request went to the receiver in list order, and the app shuffled its own lists, C3).
+     * The shuffle a new music queue keeps, as on the phone: while casting the one the app's start asked for or the phone's, since the
+     * cast player knows none and reports "off" (a list from the car or a voice request went to the receiver in list order, and the app
+     * shuffled its own lists, C3). Once per start ([SessionPlayerFactory.takeStartShuffle]).
      */
-    private fun shuffleOf(player: Player): Boolean = playerFactory?.shuffleModeEnabled(player) ?: player.shuffleModeEnabled
+    private fun shuffleOf(player: Player): Boolean = playerFactory?.takeStartShuffle(player) ?: player.shuffleModeEnabled
 
     /**
      * While casting: the titles of the whole queue still to play, the current one included, held-back ones too; the phone gets them

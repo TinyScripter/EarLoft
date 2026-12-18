@@ -298,6 +298,11 @@ class QueuePersistence internal constructor(
         }
     }
 
+    /** While casting: the music queue's shuffle changed without a new queue (a mix ended it); the rest of the saved state stays. */
+    fun saveShuffle(shuffle: Boolean, scope: CoroutineScope) {
+        scope.launch { dataStore.edit { it[KEY_SHUFFLE] = shuffle } }
+    }
+
     /** The music's saved shuffle (e.g. after reattaching to a cast session, when the player doesn't know it). */
     suspend fun savedShuffle(): Boolean = dataStore.data.first()[KEY_SHUFFLE] ?: false
 

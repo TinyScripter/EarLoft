@@ -367,6 +367,8 @@ class MediaPlaybackConnection @Inject constructor(
         // The mix has its own order (e.g. never the same artist twice in a row). With shuffle, "after the
         // current title" would mean the shuffled order, and Media3 would shuffle the mix again: as with `play`, shuffle ends here.
         shuffleModeEnabled = false
+        // The cast player drops the command above; without this the mix came back on the phone shuffled ([SessionMix] alike).
+        sessionPlayerFactory.orElse(null)?.endRemoteShuffle()
         if (mediaItemCount == 0) {
             setMediaItems(songs.map { it.toMediaItem() })
             prepare()

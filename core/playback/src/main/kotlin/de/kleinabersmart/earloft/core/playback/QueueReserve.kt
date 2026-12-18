@@ -23,6 +23,10 @@ class QueueReserve<T>(
     /** By how many titles [nextRound] has rotated the list in total; tells apart several titles with the key [listStart]. */
     private var rotatedBy = 0
 
+    /** Whether [clearBefore] or [clearAfter] ran since the last [reset] or [restore]; [restoreUnder] then leaves that side cleared. */
+    private var beforeCleared = false
+    private var afterCleared = false
+
     /** How many titles can still be handed over. */
     val remaining: Int get() = after.size
 
@@ -42,6 +46,8 @@ class QueueReserve<T>(
         listStart = null
         rotated = false
         rotatedBy = 0
+        beforeCleared = false
+        afterCleared = false
         onChanged()
     }
 
@@ -68,6 +74,37 @@ class QueueReserve<T>(
         listStart = snapshot.listStart
         rotated = snapshot.rotated
         rotatedBy = snapshot.rotatedBy
+        beforeCleared = false
+        afterCleared = false
+        onChanged()
+    }
+
+    /**
+     * Back to [snapshot] like [restore], keeping what changed since the last [reset] (rejoining a cast session waits for the receiver to
+     * report its window; meanwhile titles can be added, a mix can start or the queue can be cleared): titles appended since follow the
+     * restored ones, and a side cleared since ([clearBefore], [clearAfter]) stays cleared. Until 2026-12-18 the snapshot replaced
+     * everything: added titles were lost, and the queue cleared or replaced by a mix came back.
+     */
+    fun restoreUnder(snapshot: Snapshot<T>) {
+        val restoredBefore = if (beforeCleared) emptyList() else snapshot.before
+        val restoredAfter = if (afterCleared) emptyList() else snapshot.after
+        before = restoredBefore + before
+        val added = after.toList()
+        after.clear()
+        after.addAll(restoredAfter)
+        after.addAll(added)
+        // Clearing what lay before the window ends the rounds as well ([clearBefore]).
+        if (beforeCleared) {
+            listStart = null
+            rotated = false
+            rotatedBy = 0
+        } else {
+            listStart = snapshot.listStart
+            rotated = snapshot.rotated
+            rotatedBy = snapshot.rotatedBy
+        }
+        beforeCleared = false
+        afterCleared = false
         onChanged()
     }
 
@@ -94,6 +131,7 @@ class QueueReserve<T>(
     /** Whatever still was to be handed over is dropped; what lay before the window stays. */
     fun clearAfter() {
         after.clear()
+        afterCleared = true
         onChanged()
     }
 
@@ -153,6 +191,7 @@ class QueueReserve<T>(
         listStart = null
         rotated = false
         rotatedBy = 0
+        beforeCleared = true
         onChanged()
     }
 

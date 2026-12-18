@@ -242,11 +242,26 @@ internal class CastSessionPlayerFactory @Inject constructor(
         reserve.reset(before, after)
     }
 
-    override fun shuffleModeEnabled(player: Player): Boolean =
-        if (player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE) handOver.phoneShuffle ?: false else player.shuffleModeEnabled
+    override fun takeStartShuffle(player: Player): Boolean {
+        val requested = handOver.requestedShuffle
+        handOver.requestedShuffle = null
+        if (player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE) return player.shuffleModeEnabled
+        return requested ?: handOver.phoneShuffle ?: false
+    }
 
+    /**
+     * Only asked for: until 2026-12-18 it was the phone's shuffle right away, and a start the receiver refused (a song only on the
+     * phone) left the queue that stayed with the wrong one; back on the phone it came shuffled with shuffle off (C3 again).
+     */
     override fun setRemoteShuffle(shuffle: Boolean) {
-        if (castPlayer?.deviceInfo?.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE) handOver.phoneShuffle = shuffle
+        if (castPlayer?.deviceInfo?.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE) handOver.requestedShuffle = shuffle
+    }
+
+    override fun endRemoteShuffle() {
+        if (castPlayer?.deviceInfo?.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE || handOver.phoneShuffle != true) return
+        handOver.phoneShuffle = false
+        // The queue is saved from the receiver as it changes, but without shuffle (the phone's stays): a restart would shuffle it.
+        queuePersistence.saveShuffle(false, scope)
     }
 
     override fun onRemoteMusicQueue(listOrder: List<MediaItem>, shuffle: Boolean) {
@@ -285,6 +300,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
         handOver.rescue = null
         handOver.lastRemote = null
         handOver.phoneShuffle = null
+        handOver.requestedShuffle = null
         handOver.restoredOrder = null
         handOver.startedOrder = null
     }
@@ -323,8 +339,10 @@ internal class CastSessionPlayerFactory @Inject constructor(
         }
         mainHandler.postDelayed({
             if (rejoinedReserve !== pending) return@postDelayed
-            Log.i(TAG, "Rejoined receiver didn't report its queue, dropping the held-back titles")
+            Log.i(TAG, "Rejoined receiver didn't report or describe its queue, dropping the held-back titles")
             rejoinedReserve = null
+            // Titles added while waiting go to the receiver now.
+            castPlayer?.let(::refillIfNeeded)
         }, REJOINED_RESERVE_MS)
     }
 
@@ -352,14 +370,16 @@ internal class CastSessionPlayerFactory @Inject constructor(
             return
         }
         val restored = pending.saved.reserve.mapNotNull(items::get)
-        reserve.restore(restored)
+        // Titles added, a mix or a cleared queue while waiting (up to [REJOINED_RESERVE_MS]) stay.
+        reserve.restoreUnder(restored)
         handOver.restoredOrder = pending.saved.listOrder?.map { MediaItem.Builder().setMediaId(it).build() }
         Log.i(TAG, "Rejoined with ${restored.before.size} titles before and ${restored.after.size} after the receiver's window")
         heldBackListener?.invoke()
         refillIfNeeded(player)
     }
 
-    override fun hasPendingItems(): Boolean = reserve.remaining > 0
+    /** Also while a rejoin waits for titles held back after the window: added ones belong behind them. */
+    override fun hasPendingItems(): Boolean = reserve.remaining > 0 || rejoinedReserve?.saved?.reserve?.after?.isNotEmpty() == true
 
     override fun fullQueue(): List<MediaItem>? {
         val player = castPlayer ?: return null
@@ -564,6 +584,8 @@ internal class CastSessionPlayerFactory @Inject constructor(
      */
     private fun refillIfNeeded(player: Player) {
         if (refilling || changePending() || player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE) return
+        // Titles added while a rejoin waits for the held-back ones follow those ([QueueReserve.restoreUnder]), not the receiver's window.
+        if (rejoinedReserve != null) return
         val repeatAll = player.repeatMode == Player.REPEAT_MODE_ALL
         if (reserve.remaining == 0 && !(repeatAll && reserve.hasBefore)) return
         if (!hasReportedQueue(player) || itemsAhead(player) >= REFILL_BELOW) return
@@ -1016,11 +1038,13 @@ private fun playingUntil(player: Player): Long? {
  * has none and returns "off", so this value applies again when switching back; a music queue started while casting sets it
  * ([SessionPlayerFactory.onRemoteMusicQueue]). [restoredOrder]: after a rejoin the queue's list order from before the restart (only
  * media IDs, see [SavedReserve]), as long as no new queue sets [state]. [startedOrder]: the list order of a music queue just started
- * with shuffle while casting, until the player reports it as sent and it becomes [state].
+ * with shuffle while casting, until the player reports it as sent and it becomes [state]. [requestedShuffle]: the shuffle the app's
+ * music start on its way asked for ([SessionPlayerFactory.setRemoteShuffle]), until the session takes it for that start.
  */
 @OptIn(UnstableApi::class)
 private class HandOver {
     @Volatile var phoneShuffle: Boolean? = null
+    @Volatile var requestedShuffle: Boolean? = null
     @Volatile var startedOrder: List<MediaItem>? = null
     @Volatile var resuming = false
     @Volatile var checkRejoin = false

@@ -73,6 +73,8 @@ internal class SessionMix(
 
     private fun replaceUpcoming(items: List<MediaItem>) {
         player.shuffleModeEnabled = false
+        // The cast player drops the command above; without this the mix came back on the phone shuffled.
+        factory?.endRemoteShuffle()
         player.clearAfterCurrent()
         val room = factory.roomIn(player)
         player.addMediaItems(items.take(room))

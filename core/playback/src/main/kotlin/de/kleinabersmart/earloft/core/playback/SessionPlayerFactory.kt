@@ -43,16 +43,25 @@ interface SessionPlayerFactory {
     fun onQueueReplaced(before: List<MediaItem>, after: List<MediaItem>) = Unit
 
     /**
-     * Main thread. The shuffle a new music queue starts with on [player]: its own; while casting the phone's, since the cast player
-     * knows none ([setRemoteShuffle], [onRemoteMusicQueue]).
+     * Main thread, once per start a controller asks for. The shuffle the new music queue starts with on [player]: its own; while
+     * casting the one the start asked for ([setRemoteShuffle]), otherwise the phone's, since the cast player knows none
+     * ([onRemoteMusicQueue]). The request is used up, also if the start is refused afterwards.
      */
-    fun shuffleModeEnabled(player: Player): Boolean = player.shuffleModeEnabled
+    fun takeStartShuffle(player: Player): Boolean = player.shuffleModeEnabled
 
     /**
-     * Main thread. While casting: the phone's shuffle for the music queue started next, as starting one with or without "Shuffle" sets
-     * it on the phone; otherwise nothing. The cast player would drop the command (it knows no shuffle).
+     * Main thread. While casting: the shuffle for the music queue the app starts next, as starting one with or without "Shuffle" sets
+     * it on the phone; otherwise nothing. The cast player would drop the command (it knows no shuffle). It becomes the phone's only
+     * once the start goes through ([onRemoteMusicQueue]): a start the receiver can't play keeps the shuffle of the queue that stays.
      */
     fun setRemoteShuffle(shuffle: Boolean) = Unit
+
+    /**
+     * Main thread. While casting: the music queue no longer plays shuffled (a mix replaced what follows the current title: the app's
+     * "Start mix", [SessionMix] for the car and the watch);
+     * back on the phone and after a restart it comes in the receiver's order with shuffle off. Otherwise nothing.
+     */
+    fun endRemoteShuffle() = Unit
 
     /**
      * Main thread. A music queue starts while casting: [listOrder] is it in list order, [shuffle] whether it plays shuffled (the

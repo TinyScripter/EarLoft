@@ -277,6 +277,40 @@ class QueueReserveTest {
     }
 
     @Test
+    fun `restored under the changes made while waiting, added titles follow the restored ones`() {
+        val saved = QueueReserve.Snapshot(before = listOf(1, 2), after = listOf(8, 9))
+        val reserve = QueueReserve<Int>().apply { reset() }
+        reserve.append(listOf(20, 21))
+
+        reserve.restoreUnder(saved)
+
+        assertEquals(listOf(1, 2, 5, 6, 8, 9, 20, 21) to 3, reserve.complete(listOf(5, 6), windowIndex = 1))
+    }
+
+    @Test
+    fun `a side cleared while waiting stays cleared when restored`() {
+        val saved = QueueReserve.Snapshot(before = listOf(1, 2), after = listOf(8, 9), listStart = 1, rotated = true, rotatedBy = 2)
+        // A mix replaced what follows the current title: its rest waits in the reserve.
+        val mixed = QueueReserve<Int>().apply {
+            reset()
+            clearAfter()
+            append(listOf(30, 31))
+            restoreUnder(saved)
+        }
+        assertEquals(listOf(1, 2, 5, 30, 31) to 2, mixed.complete(listOf(5), windowIndex = 0))
+        assertTrue("what lay before stays, and with it the rounds", mixed.isRotated)
+
+        // The queue was cleared up to the current title: nothing comes back before it, and the rounds are over.
+        val cleared = QueueReserve<Int>().apply {
+            reset()
+            clearBefore()
+            restoreUnder(saved)
+        }
+        assertEquals(listOf(5, 8, 9) to 0, cleared.complete(listOf(5), windowIndex = 0))
+        assertFalse(cleared.isRotated)
+    }
+
+    @Test
     fun `every change is reported`() {
         var changes = 0
         val reserve = QueueReserve<Int>(onChanged = { changes++ })
