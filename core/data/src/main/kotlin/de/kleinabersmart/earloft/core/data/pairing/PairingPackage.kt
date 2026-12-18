@@ -15,6 +15,7 @@ import de.kleinabersmart.earloft.core.data.spoken.AbsSecrets
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
 import de.kleinabersmart.earloft.core.data.spoken.WebDavBookServers
 import de.kleinabersmart.earloft.core.database.UserDatabase
+import de.kleinabersmart.earloft.core.database.entity.UserSpokenServerEntity
 import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
 import de.kleinabersmart.earloft.core.model.isLocalSource
 import kotlinx.coroutines.CancellationException
@@ -42,8 +43,13 @@ data class PairingImport(
     val loginsNeeded: Int,
 )
 
-/** Login of an Audiobookshelf server via OpenID made by the phone for the car (concept 18.4a, A2). */
-data class AbsLogin(val accessToken: String, val refreshToken: String, val loginId: String)
+/**
+ * Login of an Audiobookshelf server via OpenID made by the phone for the car (concept 18.4a, A2). [refreshToken] `null`: server
+ * before 2.26. [loginId] is random per login, like the phone's own (the stamp for a watch).
+ */
+data class AbsLogin(val accessToken: String, val refreshToken: String?, val loginId: String) {
+    override fun toString() = "AbsLogin(***)"
+}
 
 /**
  * The package the phone hands to the car (concept 18.4a): a ZIP like the full backup with `earloft-pairing.json` (format, version of
@@ -90,7 +96,7 @@ class PairingPackage @Inject constructor(
                 for (server in snapshot.spokenServers.values) {
                     val entry = if (server.openId) {
                         absLogins[server.serverId]?.let {
-                            JSONObject().put(TOKEN, it.accessToken).put(REFRESH, it.refreshToken).put(LOGIN, it.loginId)
+                            JSONObject().put(TOKEN, it.accessToken).put(LOGIN, it.loginId).apply { it.refreshToken?.let { refresh -> put(REFRESH, refresh) } }
                         }
                     } else {
                         secrets.get(AbsSecrets.token(server.serverId))?.let { JSONObject().put(TOKEN, it) }
@@ -177,18 +183,25 @@ class PairingPackage @Inject constructor(
 
         val abs = secretsJson.optJSONObject(ABS) ?: JSONObject()
         var loginsNeeded = 0
-        for (server in snapshot.spokenServers.values) {
-            val entry = abs.optJSONObject(server.serverId)
-            val token = entry?.optStringOrNull(TOKEN)
-            if (entry == null || token == null) {
-                if (server.openId) loginsNeeded++
+        // Audiobookshelf servers match by address: several of the phone's entries may be one server here. The enabled one decides
+        // (with credentials first among equals); a turned-off one's credentials don't replace a login made for the car.
+        for ((localId, servers) in snapshot.spokenServers.values.groupBy { local(it.serverId) }) {
+            fun entryOf(server: UserSpokenServerEntity) = abs.optJSONObject(server.serverId)?.takeIf { it.optStringOrNull(TOKEN) != null }
+            val server = servers.sortedByDescending { entryOf(it) != null }.maxBy { it.enabled }
+            val entry = entryOf(server)
+            if (entry == null) {
+                // Skipped on the phone: a login the car got with an earlier pairing stays.
+                if (server.openId && secrets.get(AbsSecrets.token(localId)) == null) loginsNeeded++
                 continue
             }
-            val localId = local(server.serverId)
-            val refresh = entry.optStringOrNull(REFRESH)
-            putOrRemove(AbsSecrets.refresh(localId), refresh)
-            putOrRemove(AbsSecrets.login(localId), entry.optStringOrNull(LOGIN).takeIf { refresh != null })
-            if (!absServers.storeKey(localId, token)) Log.w(TAG, "Audiobookshelf server of the package missing after the import")
+            val stored = absServers.storeHandedOver(
+                localId,
+                token = entry.optString(TOKEN),
+                refreshToken = entry.optStringOrNull(REFRESH),
+                loginId = entry.optStringOrNull(LOGIN),
+                openId = server.openId,
+            )
+            if (!stored) Log.w(TAG, "Audiobookshelf server of the package missing after the import")
         }
 
         val webDav = secretsJson.optJSONObject(WEBDAV) ?: JSONObject()

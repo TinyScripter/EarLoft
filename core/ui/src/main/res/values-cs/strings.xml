@@ -250,6 +250,10 @@
     <string name="pairing_phone_timeout">Auto data nevyzvedlo. Je v autě stále otevřená stránka párování a zapnutý Disk Google? Pak naskenujte kód znovu.</string>
     <string name="pairing_phone_confirm">Předat servery a přihlášení do %1$s?</string>
     <string name="pairing_phone_send">Odeslat</string>
+    <string name="pairing_phone_signin">„%1$s“ používá přihlášení přes OpenID. Přihlaste se zde ještě jednou, aby auto dostalo vlastní přihlášení.</string>
+    <string name="pairing_phone_signin_button">Přihlásit pro auto</string>
+    <string name="pairing_phone_signin_skip">Přeskočit</string>
+    <string name="pairing_phone_signin_failed">Přihlášení se nezdařilo. Zkuste to znovu, nebo jej přeskočte: auto pak bude pro tento server potřebovat vlastní přihlášení.</string>
     <plurals name="pairing_logins_needed">
         <item quantity="one">%d server Audiobookshelf ještě potřebuje přihlášení v autě.</item>
         <item quantity="few">%d servery Audiobookshelf ještě potřebují přihlášení v autě.</item>

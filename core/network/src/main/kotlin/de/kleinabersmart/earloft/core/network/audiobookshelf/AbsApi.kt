@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.network.audiobookshelf
 
+import de.kleinabersmart.earloft.core.network.AccountTag
 import de.kleinabersmart.earloft.core.network.await
 import de.kleinabersmart.earloft.core.network.notStored
 import kotlinx.coroutines.Dispatchers
@@ -222,8 +223,14 @@ class AbsApi @Inject constructor(
         }
     }
 
+    /**
+     * With the server's tag: with two entries for one address (two accounts, or API key and OpenID), [AbsTokenAuthenticator] would
+     * otherwise renew the token of whichever it finds first, and the rejected one stayed rejected.
+     */
     private fun authorized(server: AbsServer, url: HttpUrl, configure: Request.Builder.() -> Request.Builder = { this }): Request =
-        Request.Builder().url(url).header("Authorization", "Bearer ${server.token}").configure().build()
+        Request.Builder().url(url).header("Authorization", "Bearer ${server.token}")
+            .tag(AccountTag::class.java, AccountTag(server.serverId))
+            .configure().build()
 
     private suspend fun execute(request: Request): String = withContext(Dispatchers.IO) {
         client.newCall(request.notStored()).await().use { response ->

@@ -245,6 +245,10 @@
     <string name="pairing_phone_timeout">O carro não buscou os dados. A página de pareamento ainda está aberta no carro, com o Google Drive ativado? Então escaneie novamente.</string>
     <string name="pairing_phone_confirm">Passar os servidores e logins para %1$s?</string>
     <string name="pairing_phone_send">Enviar</string>
+    <string name="pairing_phone_signin">“%1$s” usa login via OpenID. Faça login mais uma vez aqui para que o carro tenha o próprio login.</string>
+    <string name="pairing_phone_signin_button">Fazer login para o carro</string>
+    <string name="pairing_phone_signin_skip">Pular</string>
+    <string name="pairing_phone_signin_failed">O login não funcionou. Tente de novo ou pule: o carro vai precisar então do próprio login para este servidor.</string>
     <plurals name="pairing_logins_needed">
         <item quantity="one">%d servidor do Audiobookshelf ainda precisa de login no carro.</item>
         <item quantity="many">%d servidores do Audiobookshelf ainda precisam de login no carro.</item>

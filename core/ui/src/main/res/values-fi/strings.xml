@@ -240,6 +240,10 @@
     <string name="pairing_phone_timeout">Auto ei hakenut tietoja. Onko yhdistämissivu yhä auki autossa ja Google Drive käytössä? Skannaa sitten uudelleen.</string>
     <string name="pairing_phone_confirm">Annetaanko palvelimet ja kirjautumiset laitteelle %1$s?</string>
     <string name="pairing_phone_send">Lähetä</string>
+    <string name="pairing_phone_signin">”%1$s” käyttää OpenID-kirjautumista. Kirjaudu täällä vielä kerran, jotta auto saa oman kirjautumisen.</string>
+    <string name="pairing_phone_signin_button">Kirjaudu autoa varten</string>
+    <string name="pairing_phone_signin_skip">Ohita</string>
+    <string name="pairing_phone_signin_failed">Kirjautuminen epäonnistui. Yritä uudelleen tai ohita: autossa tarvitaan silloin oma kirjautuminen tälle palvelimelle.</string>
     <plurals name="pairing_logins_needed">
         <item quantity="one">%d Audiobookshelf-palvelin tarvitsee vielä kirjautumisen autossa.</item>
         <item quantity="other">%d Audiobookshelf-palvelinta tarvitsee vielä kirjautumisen autossa.</item>

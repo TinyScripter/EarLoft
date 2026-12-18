@@ -14,6 +14,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,7 +30,10 @@ import com.google.mlkit.common.MlKitException
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import de.kleinabersmart.earloft.core.ui.permission.rememberLocalNetworkRequester
 import de.kleinabersmart.earloft.core.ui.settings.SettingsPage
+import de.kleinabersmart.earloft.core.ui.spoken.OpenIdRedirects
+import de.kleinabersmart.earloft.core.ui.spoken.rememberOpenIdBrowser
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.ui.R as UiR
 
@@ -43,7 +47,19 @@ fun PairCarScreen(
     viewModel: PairCarViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val browserUrl by viewModel.browser.collectAsStateWithLifecycle()
     LaunchedEffect(link) { link?.let(viewModel::offer) }
+    // The car's own Audiobookshelf login (OpenID): the browser returns the redirect itself (Auth Tab) or via OpenIdRedirects.
+    val browser = rememberOpenIdBrowser(viewModel::onBrowserResult)
+    LaunchedEffect(viewModel) {
+        OpenIdRedirects.received.collect { if (OpenIdRedirects.take(it)) viewModel.onBrowserResult(it) }
+    }
+    LaunchedEffect(browserUrl) {
+        val address = browserUrl ?: return@LaunchedEffect
+        viewModel.browserOpened()
+        browser.open(address)
+    }
+    val signIn = rememberLocalNetworkRequester { viewModel.signIn(browser.redirectUri) }
     val context = LocalContext.current
     // The scanner of Google Play services: its own activity, no camera permission for the app.
     val scan: () -> Unit = {
@@ -70,7 +86,7 @@ fun PairCarScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                val busy = state is PairCarState.Sending || state is PairCarState.Waiting
+                val busy = state is PairCarState.Sending || state is PairCarState.Waiting || state is PairCarState.SignIn
                 Button(onClick = scan, enabled = !busy) {
                     Icon(painterResource(DesignR.drawable.ic_qr_code_scanner), contentDescription = null, Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
@@ -83,6 +99,22 @@ fun PairCarScreen(
                         Button(onClick = viewModel::confirm) { Text(stringResource(UiR.string.pairing_phone_send)) }
                     }
                     PairCarState.Sending -> Progress(stringResource(UiR.string.pairing_phone_sending))
+                    is PairCarState.SignIn -> {
+                        Text(stringResource(UiR.string.pairing_phone_signin, current.serverName), style = MaterialTheme.typography.bodyLarge)
+                        if (current.failed) {
+                            Text(
+                                stringResource(UiR.string.pairing_phone_signin_failed),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Button(onClick = signIn, enabled = !current.busy) { Text(stringResource(UiR.string.pairing_phone_signin_button)) }
+                            TextButton(onClick = viewModel::skipSignIn, enabled = !current.busy) {
+                                Text(stringResource(UiR.string.pairing_phone_signin_skip))
+                            }
+                        }
+                    }
                     is PairCarState.Waiting -> Progress(stringResource(UiR.string.pairing_phone_waiting, current.carName))
                     is PairCarState.Done -> Text(
                         stringResource(UiR.string.pairing_phone_done, current.carName),

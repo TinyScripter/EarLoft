@@ -252,6 +252,10 @@
     <string name="pairing_phone_timeout">The car didn\'t pick up the data. Is the pairing page still open in the car, with Google Drive on there? Then scan again.</string>
     <string name="pairing_phone_confirm">Hand the servers and sign-ins to %1$s?</string>
     <string name="pairing_phone_send">Send</string>
+    <string name="pairing_phone_signin">“%1$s” uses sign-in via OpenID. Sign in once more here so that the car gets its own login.</string>
+    <string name="pairing_phone_signin_button">Sign in for the car</string>
+    <string name="pairing_phone_signin_skip">Skip</string>
+    <string name="pairing_phone_signin_failed">The sign-in didn\'t work. Try again, or skip: the car then needs its own sign-in for this server.</string>
     <plurals name="pairing_logins_needed">
         <item quantity="one">%d Audiobookshelf server still needs its own sign-in here.</item>
         <item quantity="other">%d Audiobookshelf servers still need their own sign-in here.</item>

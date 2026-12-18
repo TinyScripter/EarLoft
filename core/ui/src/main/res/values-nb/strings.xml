@@ -240,6 +240,10 @@
     <string name="pairing_phone_timeout">Bilen hentet ikke dataene. Er koblingssiden fortsatt åpen i bilen, med Google Disk på? Skann i så fall på nytt.</string>
     <string name="pairing_phone_confirm">Gi servere og pålogginger videre til %1$s?</string>
     <string name="pairing_phone_send">Send</string>
+    <string name="pairing_phone_signin">«%1$s» bruker pålogging via OpenID. Logg på én gang til her, slik at bilen får sin egen pålogging.</string>
+    <string name="pairing_phone_signin_button">Logg på for bilen</string>
+    <string name="pairing_phone_signin_skip">Hopp over</string>
+    <string name="pairing_phone_signin_failed">Påloggingen mislyktes. Prøv igjen, eller hopp over: Bilen trenger da sin egen pålogging for denne serveren.</string>
     <plurals name="pairing_logins_needed">
         <item quantity="one">%d Audiobookshelf-server trenger fortsatt pålogging i bilen.</item>
         <item quantity="other">%d Audiobookshelf-servere trenger fortsatt pålogging i bilen.</item>

@@ -240,6 +240,10 @@
     <string name="pairing_phone_timeout">Bilen hentede ikke data. Er parringssiden stadig åben i bilen, med Google Drev slået til? Så scan igen.</string>
     <string name="pairing_phone_confirm">Giv servere og logins videre til %1$s?</string>
     <string name="pairing_phone_send">Send</string>
+    <string name="pairing_phone_signin">»%1$s« bruger login via OpenID. Log ind én gang til her, så bilen får sit eget login.</string>
+    <string name="pairing_phone_signin_button">Log ind for bilen</string>
+    <string name="pairing_phone_signin_skip">Spring over</string>
+    <string name="pairing_phone_signin_failed">Login lykkedes ikke. Prøv igen, eller spring over: Bilen skal så have sit eget login til denne server.</string>
     <plurals name="pairing_logins_needed">
         <item quantity="one">%d Audiobookshelf-server mangler stadig et login i bilen.</item>
         <item quantity="other">%d Audiobookshelf-servere mangler stadig et login i bilen.</item>

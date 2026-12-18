@@ -66,6 +66,9 @@ abstract class BookDao {
     @Query("UPDATE spoken_servers SET enabled = :enabled WHERE serverId = :serverId")
     abstract suspend fun setServerEnabled(serverId: String, enabled: Boolean)
 
+    @Query("UPDATE spoken_servers SET openId = :openId WHERE serverId = :serverId")
+    abstract suspend fun setServerOpenId(serverId: String, openId: Boolean)
+
     @Query("UPDATE spoken_servers SET hiddenLibraries = :hidden WHERE serverId = :serverId")
     abstract suspend fun setHiddenLibraries(serverId: String, hidden: String)
 

@@ -7,10 +7,12 @@ import de.kleinabersmart.earloft.core.data.security.SecretNotStoredException
 import de.kleinabersmart.earloft.core.data.security.SecretStore
 import de.kleinabersmart.earloft.core.data.wear.CredentialsStamps
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
+import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsAuthApi
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsAuthInterceptor
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsSentTokenInterceptor
+import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServer
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsTokenAuthenticator
 import kotlinx.coroutines.Dispatchers
@@ -339,6 +341,65 @@ class AbsOpenIdTest {
 
         signIn(id)
         assertFalse(before == servers.mirrored.first().single().credentialsStamp)
+    }
+
+    @Test
+    fun `the rejected token is renewed even with a second entry for the same address`() = runTest {
+        // Registered first: looked up by address alone, it would be the one taken.
+        registry.register(AbsServer("api-key-entry", server.url("/"), "api-key"))
+        val id = signIn()
+        validAccess.clear()
+
+        api.me(registry[id]!!)
+
+        assertEquals(jwt("access-2"), registry[id]!!.token)
+        assertEquals("api-key", registry["api-key-entry"]!!.token)
+    }
+
+    @Test
+    fun `a sign-in for the car leaves this device's login alone`() = runTest {
+        val id = signIn()
+        validAccess.clear()
+        api.me(registry[id]!!)
+        assertEquals("refresh-2", secrets.values[AbsSecrets.refresh(id)])
+
+        val started = servers.beginOpenId(baseUrl, AbsAuthApi.DEFAULT_REDIRECT_URI) as BeginOpenIdResult.Started
+        val state = started.login.authorizationUrl.queryParameter("state")
+        val tokens = servers.finishOpenIdForOtherDevice(started.login, "audiobookshelf://oauth?code=the-code&state=$state")!!
+
+        assertEquals("refresh-1", tokens.refreshToken)
+        assertEquals("refresh-2", secrets.values[AbsSecrets.refresh(id)])
+        assertEquals(jwt("access-2"), registry[id]!!.token)
+        assertEquals(1, db.bookDao().servers().size)
+    }
+
+    @Test
+    fun `a rejected sign-in for the car gives no tokens`() = runTest {
+        val started = servers.beginOpenId(baseUrl, AbsAuthApi.DEFAULT_REDIRECT_URI) as BeginOpenIdResult.Started
+        val state = started.login.authorizationUrl.queryParameter("state")
+
+        assertNull(servers.finishOpenIdForOtherDevice(started.login, "audiobookshelf://oauth?code=wrong&state=$state"))
+    }
+
+    @Test
+    fun `credentials handed over by the phone replace the kind of sign-in`() = runTest {
+        db.bookDao().upsertServer(SpokenServerEntity("car", "Books", baseUrl))
+        secrets.values[AbsSecrets.token("car")] = "old-api-key"
+
+        assertTrue(servers.storeHandedOver("car", jwt("access-car"), "refresh-car", "login-car", openId = true))
+        assertTrue(db.bookDao().server("car")!!.openId)
+        assertEquals(jwt("access-car"), secrets.values[AbsSecrets.token("car")])
+        assertEquals("refresh-car", secrets.values[AbsSecrets.refresh("car")])
+        assertEquals("login-car", secrets.values[AbsSecrets.login("car")])
+        assertEquals(jwt("access-car"), registry["car"]!!.token)
+
+        assertTrue(servers.storeHandedOver("car", "new-api-key", refreshToken = null, loginId = null, openId = false))
+        assertFalse(db.bookDao().server("car")!!.openId)
+        assertNull(secrets.values[AbsSecrets.refresh("car")])
+        assertNull(secrets.values[AbsSecrets.login("car")])
+        assertEquals("new-api-key", registry["car"]!!.token)
+
+        assertFalse(servers.storeHandedOver("missing", "key", null, null, openId = false))
     }
 
     @Test

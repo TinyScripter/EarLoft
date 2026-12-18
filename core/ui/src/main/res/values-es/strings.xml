@@ -245,6 +245,10 @@
     <string name="pairing_phone_timeout">El coche no ha recogido los datos. ¿Sigue abierta la página de vinculación en el coche, con Google Drive activado? Entonces vuelve a escanear.</string>
     <string name="pairing_phone_confirm">¿Pasar los servidores e inicios de sesión a %1$s?</string>
     <string name="pairing_phone_send">Enviar</string>
+    <string name="pairing_phone_signin">«%1$s» usa el inicio de sesión mediante OpenID. Inicia sesión una vez más aquí para que el coche tenga su propio inicio de sesión.</string>
+    <string name="pairing_phone_signin_button">Iniciar sesión para el coche</string>
+    <string name="pairing_phone_signin_skip">Omitir</string>
+    <string name="pairing_phone_signin_failed">No se pudo iniciar sesión. Inténtalo de nuevo u omítelo: el coche necesitará entonces su propio inicio de sesión para este servidor.</string>
     <plurals name="pairing_logins_needed">
         <item quantity="one">%d servidor de Audiobookshelf aún necesita iniciar sesión en el coche.</item>
         <item quantity="many">%d servidores de Audiobookshelf aún necesitan iniciar sesión en el coche.</item>

@@ -245,6 +245,10 @@
     <string name="pairing_phone_timeout">La voiture n\'a pas récupéré les données. La page d\'association est-elle encore ouverte dans la voiture, avec Google Drive activé ? Scannez alors à nouveau.</string>
     <string name="pairing_phone_confirm">Transmettre les serveurs et connexions à %1$s ?</string>
     <string name="pairing_phone_send">Envoyer</string>
+    <string name="pairing_phone_signin">« %1$s » utilise la connexion via OpenID. Connectez-vous encore une fois ici pour que la voiture obtienne sa propre connexion.</string>
+    <string name="pairing_phone_signin_button">Se connecter pour la voiture</string>
+    <string name="pairing_phone_signin_skip">Ignorer</string>
+    <string name="pairing_phone_signin_failed">La connexion a échoué. Réessayez ou ignorez : la voiture aura alors besoin de sa propre connexion pour ce serveur.</string>
     <plurals name="pairing_logins_needed">
         <item quantity="one">%d serveur Audiobookshelf doit encore être connecté dans la voiture.</item>
         <item quantity="many">%d serveurs Audiobookshelf doivent encore être connectés dans la voiture.</item>

@@ -8,6 +8,7 @@ import de.kleinabersmart.earloft.core.ui.components.PasswordField
 import de.kleinabersmart.earloft.core.ui.components.rememberDiscardGuard
 import de.kleinabersmart.earloft.core.ui.components.readableWidth
 import android.content.Context
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.browser.auth.AuthTabIntent
 import androidx.browser.customtabs.CustomTabsClient
@@ -36,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,6 +72,39 @@ fun authTabBrowser(context: Context): String? =
     CustomTabsClient.getPackageName(context, null)?.takeIf { CustomTabsClient.isAuthTabSupported(context, it) }
 
 /**
+ * Opens the identity provider's page of an OpenID sign-in (concept 12.11). Start the sign-in with [redirectUri]: with Auth Tab
+ * ([authTab]) the browser returns the redirect itself (`onResult` of [rememberOpenIdBrowser], `null` if closed); otherwise it
+ * arrives via [OpenIdRedirects] and must be collected there.
+ */
+class OpenIdBrowser internal constructor(val authTab: String?, private val openPage: (Uri) -> Unit) {
+    val redirectUri: String get() = if (authTab != null) AbsAuthApi.DEFAULT_REDIRECT_URI else OWN_REDIRECT_URI
+
+    fun open(address: String) = openPage(address.toUri())
+}
+
+@Composable
+fun rememberOpenIdBrowser(onResult: (String?) -> Unit): OpenIdBrowser {
+    val context = LocalContext.current
+    val authTab = remember { authTabBrowser(context) }
+    val currentOnResult by rememberUpdatedState(onResult)
+    val launcher = rememberLauncherForActivityResult(AuthTabIntent.AuthenticateUserResultContract()) { result ->
+        currentOnResult(result.resultUri?.takeIf { result.resultCode == AuthTabIntent.RESULT_OK }?.toString())
+    }
+    return remember(authTab, launcher, context) {
+        OpenIdBrowser(authTab) { address ->
+            if (authTab != null) {
+                AuthTabIntent.Builder().build()
+                    .apply { intent.setPackage(authTab) }
+                    .launch(launcher, address, AbsAuthApi.DEFAULT_REDIRECT_URI.substringBefore(':'))
+            } else {
+                // The redirect arrives via OpenIdRedirectActivity. Without any browser a hint instead of a crash (review2 J57).
+                startOrHint(context) { CustomTabsIntent.Builder().build().launchUrl(context, address) }
+            }
+        }
+    }
+}
+
+/**
  * Form for connecting to an Audiobookshelf server via API key or OpenID ([serverId] `null`) or for editing
  * an existing one.
  */
@@ -87,27 +122,16 @@ fun AudiobookshelfFormScreen(
     val loginOptions by viewModel.loginOptions.collectAsStateWithLifecycle()
     val browserUrl by viewModel.browser.collectAsStateWithLifecycle()
     val removing by viewModel.removing.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val authTab = remember { authTabBrowser(context) }
-    val authTabLauncher = rememberLauncherForActivityResult(AuthTabIntent.AuthenticateUserResultContract()) { result ->
-        viewModel.onBrowserResult(result.resultUri?.takeIf { result.resultCode == AuthTabIntent.RESULT_OK }?.toString())
-    }
+    val browser = rememberOpenIdBrowser(viewModel::onBrowserResult)
     // This form opened the browser; survives the end of the process like the form itself (review3 Q28).
     var signInStarted by rememberSaveable { mutableStateOf(false) }
     // Redirects of a browser without Auth Tab: only this form takes them (review2 J9).
     LaunchedEffect(viewModel) { viewModel.collectRedirects { signInStarted } }
     LaunchedEffect(browserUrl) {
-        val address = browserUrl?.toUri() ?: return@LaunchedEffect
+        val address = browserUrl ?: return@LaunchedEffect
         viewModel.browserOpened()
         signInStarted = true
-        if (authTab != null) {
-            AuthTabIntent.Builder().build()
-                .apply { intent.setPackage(authTab) }
-                .launch(authTabLauncher, address, AbsAuthApi.DEFAULT_REDIRECT_URI.substringBefore(':'))
-        } else {
-            // The redirect arrives via OpenIdRedirectActivity. Without any browser a hint instead of a crash (review2 J57).
-            startOrHint(context) { CustomTabsIntent.Builder().build().launchUrl(context, address) }
-        }
+        browser.open(address)
     }
     var name by rememberSaveable { mutableStateOf("") }
     var url by rememberSaveable { mutableStateOf("") }
@@ -266,14 +290,14 @@ fun AudiobookshelfFormScreen(
             loginOptions?.takeIf { it.openId && openIdAvailable }?.let { options ->
                 OutlinedButton(
                     onClick = rememberLocalNetworkRequester {
-                        viewModel.startOpenId(serverId, name, url, if (authTab != null) AbsAuthApi.DEFAULT_REDIRECT_URI else OWN_REDIRECT_URI)
+                        viewModel.startOpenId(serverId, name, url, browser.redirectUri)
                     },
                     enabled = (!isHttp || allowHttp) && connectState != ConnectState.Connecting,
                     modifier = Modifier.padding(top = 8.dp),
                 ) {
                     Text(stringResource(R.string.spoken_abs_openid))
                 }
-                if (authTab == null) {
+                if (browser.authTab == null) {
                     Text(
                         stringResource(R.string.spoken_abs_openid_no_auth_tab, OWN_REDIRECT_URI),
                         style = MaterialTheme.typography.bodySmall,

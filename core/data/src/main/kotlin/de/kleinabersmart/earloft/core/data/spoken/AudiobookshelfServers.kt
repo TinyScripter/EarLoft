@@ -14,6 +14,7 @@ import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsLoginOptions
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsOpenIdLogin
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServer
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
+import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsTokens
 import de.kleinabersmart.earloft.core.network.acceptsCredentialsOf
 import de.kleinabersmart.earloft.core.network.keepsCredentialsOf
 import de.kleinabersmart.earloft.core.model.SpokenLibrary
@@ -213,6 +214,24 @@ class AudiobookshelfServers @Inject constructor(
         return connect(serverId, name, login.baseUrl.toString(), Credentials.OpenId(tokens.accessToken, tokens.refreshToken))
     }
 
+    /**
+     * Completes an OpenID sign-in made here for another device (the car, concept 18.4a): a session of its own on the server with its
+     * own refresh token, so neither locks the other out through rotation. Nothing here changes. `null` if the server rejected the
+     * sign-in or wasn't reachable.
+     */
+    suspend fun finishOpenIdForOtherDevice(login: AbsOpenIdLogin, redirect: String): AbsTokens? {
+        val redirectUrl = AbsAuthApi.redirectUrl(redirect) ?: return null
+        return try {
+            authApi.finishOpenId(login, redirectUrl)
+        } catch (e: AbsException) {
+            Log.w(TAG, "OpenID at ${login.baseUrl.host} for another device rejected", e)
+            null
+        } catch (e: IOException) {
+            Log.w(TAG, "Server ${login.baseUrl.host} unreachable", e)
+            null
+        }
+    }
+
     /** Enables or disables the server; while disabled, books and downloads are kept but hidden. */
     suspend fun setEnabled(serverId: String, enabled: Boolean) {
         bookDao.setServerEnabled(serverId, enabled)
@@ -403,6 +422,22 @@ class AudiobookshelfServers @Inject constructor(
         val entity = bookDao.server(serverId) ?: return false
         secretStore.put(tokenKey(serverId), key)
         register(serverId, entity.baseUrl, key)
+        return true
+    }
+
+    /**
+     * Car (concept 18.4a): the credentials the phone handed over for [serverId], an API key or a login via OpenID made for the car
+     * ([openId], with [refreshToken] from server 2.26 on and [loginId]). They replace what was here, including the kind of sign-in.
+     * @return `false` if the server doesn't exist here.
+     */
+    suspend fun storeHandedOver(serverId: String, token: String, refreshToken: String?, loginId: String?, openId: Boolean): Boolean {
+        val entity = bookDao.server(serverId) ?: return false
+        secretStore.put(tokenKey(serverId), token)
+        refreshToken?.let { secretStore.put(AbsSecrets.refresh(serverId), it) } ?: secretStore.remove(AbsSecrets.refresh(serverId))
+        loginId?.takeIf { openId }?.let { secretStore.put(AbsSecrets.login(serverId), it) } ?: secretStore.remove(AbsSecrets.login(serverId))
+        if (entity.openId != openId) bookDao.setServerOpenId(serverId, openId)
+        renewal.forget(serverId)
+        register(serverId, entity.baseUrl, token)
         return true
     }
 

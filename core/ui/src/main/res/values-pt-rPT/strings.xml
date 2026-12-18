@@ -245,6 +245,10 @@
     <string name="pairing_phone_timeout">O carro não obteve os dados. A página de emparelhamento ainda está aberta no carro, com o Google Drive ativado? Então leia o código novamente.</string>
     <string name="pairing_phone_confirm">Passar os servidores e inícios de sessão para %1$s?</string>
     <string name="pairing_phone_send">Enviar</string>
+    <string name="pairing_phone_signin">“%1$s” utiliza o início de sessão via OpenID. Inicie sessão mais uma vez aqui para que o carro tenha o seu próprio início de sessão.</string>
+    <string name="pairing_phone_signin_button">Iniciar sessão para o carro</string>
+    <string name="pairing_phone_signin_skip">Ignorar</string>
+    <string name="pairing_phone_signin_failed">Não foi possível iniciar sessão. Tente novamente ou ignore: o carro precisará então do seu próprio início de sessão para este servidor.</string>
     <plurals name="pairing_logins_needed">
         <item quantity="one">%d servidor Audiobookshelf ainda precisa de início de sessão no carro.</item>
         <item quantity="many">%d servidores Audiobookshelf ainda precisam de início de sessão no carro.</item>

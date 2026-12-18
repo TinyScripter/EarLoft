@@ -240,6 +240,10 @@
     <string name="pairing_phone_timeout">Bilen hämtade inte data. Är kopplingssidan fortfarande öppen i bilen, med Google Drive på? Skanna då igen.</string>
     <string name="pairing_phone_confirm">Lämna över servrar och inloggningar till %1$s?</string>
     <string name="pairing_phone_send">Skicka</string>
+    <string name="pairing_phone_signin">”%1$s” använder inloggning via OpenID. Logga in en gång till här så att bilen får en egen inloggning.</string>
+    <string name="pairing_phone_signin_button">Logga in för bilen</string>
+    <string name="pairing_phone_signin_skip">Hoppa över</string>
+    <string name="pairing_phone_signin_failed">Inloggningen misslyckades. Försök igen eller hoppa över: bilen behöver då en egen inloggning för den här servern.</string>
     <plurals name="pairing_logins_needed">
         <item quantity="one">%d Audiobookshelf-server behöver fortfarande en inloggning i bilen.</item>
         <item quantity="other">%d Audiobookshelf-servrar behöver fortfarande en inloggning i bilen.</item>

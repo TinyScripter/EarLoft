@@ -245,6 +245,10 @@
     <string name="pairing_phone_timeout">L\'auto non ha ritirato i dati. La pagina di associazione è ancora aperta in auto, con Google Drive attivo? Allora scansiona di nuovo.</string>
     <string name="pairing_phone_confirm">Passare server e accessi a %1$s?</string>
     <string name="pairing_phone_send">Invia</string>
+    <string name="pairing_phone_signin">«%1$s» usa l\'accesso tramite OpenID. Accedi ancora una volta qui affinché l\'auto abbia un proprio accesso.</string>
+    <string name="pairing_phone_signin_button">Accedi per l\'auto</string>
+    <string name="pairing_phone_signin_skip">Salta</string>
+    <string name="pairing_phone_signin_failed">L\'accesso non è riuscito. Riprova oppure salta: l\'auto avrà poi bisogno di un proprio accesso per questo server.</string>
     <plurals name="pairing_logins_needed">
         <item quantity="one">%d server Audiobookshelf richiede ancora un accesso in auto.</item>
         <item quantity="many">%d server Audiobookshelf richiedono ancora un accesso in auto.</item>

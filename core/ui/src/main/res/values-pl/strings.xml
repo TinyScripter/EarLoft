@@ -250,6 +250,10 @@
     <string name="pairing_phone_timeout">Samochód nie odebrał danych. Czy strona parowania jest nadal otwarta w samochodzie, a Dysk Google włączony? Wtedy zeskanuj ponownie.</string>
     <string name="pairing_phone_confirm">Przekazać serwery i logowania do %1$s?</string>
     <string name="pairing_phone_send">Wyślij</string>
+    <string name="pairing_phone_signin">„%1$s” używa logowania przez OpenID. Zaloguj się tutaj jeszcze raz, aby samochód otrzymał własne logowanie.</string>
+    <string name="pairing_phone_signin_button">Zaloguj dla samochodu</string>
+    <string name="pairing_phone_signin_skip">Pomiń</string>
+    <string name="pairing_phone_signin_failed">Logowanie się nie powiodło. Spróbuj ponownie lub pomiń: samochód będzie wtedy potrzebował własnego logowania do tego serwera.</string>
     <plurals name="pairing_logins_needed">
         <item quantity="one">%d serwer Audiobookshelf wymaga jeszcze zalogowania w samochodzie.</item>
         <item quantity="few">%d serwery Audiobookshelf wymagają jeszcze zalogowania w samochodzie.</item>

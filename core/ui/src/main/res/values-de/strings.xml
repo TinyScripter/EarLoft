@@ -240,6 +240,10 @@
     <string name="pairing_phone_timeout">Das Auto hat die Daten nicht abgeholt. Ist die Kopplungsseite im Auto noch offen und Google Drive dort an? Dann scanne erneut.</string>
     <string name="pairing_phone_confirm">Server und Anmeldungen an %1$s übergeben?</string>
     <string name="pairing_phone_send">Senden</string>
+    <string name="pairing_phone_signin">„%1$s“ nutzt die Anmeldung über OpenID. Melde dich hier noch einmal an, damit das Auto eine eigene Anmeldung bekommt.</string>
+    <string name="pairing_phone_signin_button">Für das Auto anmelden</string>
+    <string name="pairing_phone_signin_skip">Überspringen</string>
+    <string name="pairing_phone_signin_failed">Die Anmeldung hat nicht geklappt. Versuche es noch einmal oder überspringe sie: Das Auto braucht für diesen Server dann eine eigene Anmeldung.</string>
     <plurals name="pairing_logins_needed">
         <item quantity="one">%d Audiobookshelf-Server braucht im Auto noch eine Anmeldung.</item>
         <item quantity="other">%d Audiobookshelf-Server brauchen im Auto noch eine Anmeldung.</item>

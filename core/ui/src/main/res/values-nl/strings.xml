@@ -240,6 +240,10 @@
     <string name="pairing_phone_timeout">De auto heeft de gegevens niet opgehaald. Is de koppelpagina in de auto nog open en staat Google Drive daar aan? Scan dan opnieuw.</string>
     <string name="pairing_phone_confirm">Servers en aanmeldingen doorgeven aan %1$s?</string>
     <string name="pairing_phone_send">Versturen</string>
+    <string name="pairing_phone_signin">‘%1$s’ gebruikt inloggen via OpenID. Log hier nog een keer in, zodat de auto een eigen login krijgt.</string>
+    <string name="pairing_phone_signin_button">Inloggen voor de auto</string>
+    <string name="pairing_phone_signin_skip">Overslaan</string>
+    <string name="pairing_phone_signin_failed">Inloggen is niet gelukt. Probeer het opnieuw of sla het over: de auto heeft dan een eigen login nodig voor deze server.</string>
     <plurals name="pairing_logins_needed">
         <item quantity="one">%d Audiobookshelf-server moet in de auto nog worden aangemeld.</item>
         <item quantity="other">%d Audiobookshelf-servers moeten in de auto nog worden aangemeld.</item>
