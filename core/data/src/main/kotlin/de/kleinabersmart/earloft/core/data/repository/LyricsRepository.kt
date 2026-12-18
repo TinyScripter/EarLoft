@@ -45,9 +45,12 @@ class LyricsRepository @Inject constructor(
 
     suspend fun lyrics(songId: Long): Lyrics = songLyrics(songId).lyrics
 
-    /** Emits once at the start and whenever the stored lyrics of the song change (e.g. the player found some on LRCLIB). */
+    /**
+     * Emits once at the start and whenever the stored lyrics of the song change (e.g. the player found some on LRCLIB) or a sync marks
+     * them stale (the song changed on the server, maybe it has lyrics now).
+     */
     fun storedChanges(songId: Long): Flow<Unit> =
-        lyricsDao.observe(songId).map { it?.kind to it?.origin }.distinctUntilChanged().map { }
+        lyricsDao.observe(songId).map { Triple(it?.kind, it?.origin, it?.fetchedAt == LyricsEntity.STALE) }.distinctUntilChanged().map { }
 
     /**
      * Like [lyrics], plus whether the lyrics come from LRCLIB (the display then names the source). Without [askOnline] LRCLIB isn't
@@ -114,7 +117,16 @@ class LyricsRepository @Inject constructor(
         var origin = ""
         var failed = false
         for (source in serverSources) {
-            val provider = sources[source.sourceId] as? RemoteLyrics ?: continue
+            // A server that can't be loaded (password missing or undecryptable after a restore) didn't answer: its "none" must not
+            // be stored for a week. A server type without lyrics is a certain "none".
+            val provider = when (val loaded = sources[source.sourceId]) {
+                null -> {
+                    failed = true
+                    continue
+                }
+                is RemoteLyrics -> loaded
+                else -> continue
+            }
             val found = try {
                 provider.lyrics(source.remoteId, song.artistDisplay, song.title)
             } catch (e: IOException) {

@@ -13,7 +13,10 @@ import de.kleinabersmart.earloft.core.datasource.RawTrack
 import de.kleinabersmart.earloft.core.model.LyricLine
 import de.kleinabersmart.earloft.core.model.Lyrics
 import de.kleinabersmart.earloft.core.model.LyricsKind
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
@@ -31,6 +34,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.IOException
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.time.Duration.Companion.seconds
 
 @RunWith(RobolectricTestRunner::class)
 class LyricsRepositoryTest {
@@ -263,6 +267,37 @@ class LyricsRepositoryTest {
         val asked = lrclibRequests.size
         assertTrue(lyrics.certainlyNone(id))
         assertEquals(asked, lrclibRequests.size)
+    }
+
+    @Test
+    fun `a server that can't be loaded is no proof of none and nothing is stored`() = runTest {
+        // The song's server is in the database, but without its password (after a restore) the registry doesn't load it.
+        val withoutServer = LyricsRepository(db.lyricsDao(), db.mergeDao(), FixedSources(), settings, LrclibClient(OkHttpClient(), lrclib.url("/").toString().trimEnd('/')))
+        val id = songId("b")
+
+        assertEquals(Lyrics.Unavailable, withoutServer.lyrics(id))
+        assertFalse(withoutServer.certainlyNone(id))
+        assertNull(db.lyricsDao().get(id))
+
+        // Loaded again: its answer counts.
+        assertTrue(lyrics.certainlyNone(id))
+    }
+
+    @Test
+    fun `stored changes also report lyrics marked stale by a sync`() = runBlocking {
+        val id = songId("b")
+        assertTrue(lyrics.certainlyNone(id))
+        val emissions = Channel<Unit>(Channel.UNLIMITED)
+        val collecting = launch { lyrics.storedChanges(id).collect { emissions.send(it) } }
+        withTimeout(5.seconds) { emissions.receive() }
+
+        db.mergeDao().markLyricsStale(listOf(id))
+
+        withTimeout(5.seconds) { emissions.receive() }
+        collecting.cancel()
+        // Checked again: the stale "none" no longer counts, and the server now has lyrics.
+        nd.lyrics["b"] = Lyrics.Plain("Added")
+        assertFalse(lyrics.certainlyNone(id))
     }
 
     @Test
