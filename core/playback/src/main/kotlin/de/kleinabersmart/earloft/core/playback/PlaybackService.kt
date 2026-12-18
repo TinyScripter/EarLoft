@@ -347,6 +347,8 @@ class PlaybackService : MediaLibraryService() {
         // Android Auto shows the session's queue: also the episodes after the current one, which the player doesn't hold yet.
         val queuedPlayer = UpcomingEpisodesPlayer(sessionPlayer) { bookId -> playQueuedEpisode(player, bookId) }
         bindUpcomingEpisodes(player, queuedPlayer)
+        // A refused start keeps the queue; the `play` sent with it must not resume that.
+        val guardedPlayer = RefusedStartPlayer(queuedPlayer)
         val callback = LibrarySessionCallback(
             this, libraryRepository, favoritesRepository, queuePersistence, bookPlaybackSource, browseTree, continueListening, factory, mainScope,
             mediaButtons = mediaButtons,
@@ -357,16 +359,18 @@ class PlaybackService : MediaLibraryService() {
             onCarDisconnected = { phoneActions?.onCarDisconnected() },
             onSeekBookTrack = { trackIndex, positionMs -> bookListener.seekToTrack(trackIndex, positionMs) },
             onQueueLimited = queueLimitNotices::post,
+            refusedStarts = guardedPlayer,
             smartShuffler = smartShuffler,
         ) {
             awaitResumable(player, RECEIVER_QUEUE_WAIT_MS, rejoined = { factory?.justRejoined() == true }) { restoreSettled.await() }
         }
         // Before the first playback: the media card and lock screen load the cover via the CoverProvider.
         callback.grantSystemUiCoverAccess()
-        session = MediaLibrarySession.Builder(this, queuedPlayer, callback)
+        session = MediaLibrarySession.Builder(this, guardedPlayer, callback)
             .setBitmapLoader(CacheBitmapLoader(ArtworkBitmapLoader(this, artworkRepository, bookCovers, mainScope)))
             .apply { sessionActivity()?.let { setSessionActivity(it) } }
             .build()
+            .also { built -> guardedPlayer.currentRequester = { built.controllerForCurrentRequest } }
 
         session?.let { sessionMix = sessionMixOf(player, factory, it) }
         session?.let {

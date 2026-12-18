@@ -33,6 +33,7 @@ import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
 import de.kleinabersmart.earloft.core.data.spoken.BookPlaybackSource
 import de.kleinabersmart.earloft.core.model.Song
 import de.kleinabersmart.earloft.core.model.SpokenMode
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -149,6 +150,8 @@ internal class LibrarySessionCallback(
     private val onSeekBookTrack: (trackIndex: Int, positionMs: Long) -> Boolean = { _, _ -> false },
     /** Added titles didn't all fit into the music queue ([MAX_MUSIC_QUEUE]); on the main thread. */
     private val onQueueLimited: (QueueLimitNotice) -> Unit = {},
+    /** The session's player: told about a refused [onSetMediaItems], so the `prepare` and `play` sent with it don't resume the old queue. */
+    private val refusedStarts: RefusedStartPlayer? = null,
     /** Smart shuffle for long lists and the cast receiver's order ([SessionQueues]); `null`: plain random. */
     smartShuffler: SmartShuffler? = null,
     /** Waits until the service has restored the last queue ([PlaybackService.restoreQueue]). */
@@ -418,15 +421,30 @@ internal class LibrarySessionCallback(
         startIndex: Int,
         startPositionMs: Long,
     ): ListenableFuture<MediaItemsWithStartPosition> = scope.future {
-        val player = mediaSession.player
+        refusedStarts?.finished(controller)
+        try {
+            itemsToSet(mediaSession.player, mediaItems, startIndex, startPositionMs)
+        } catch (e: Exception) {
+            // Nothing was set: the old queue stays, and the `play` of the same batch must not continue it.
+            if (e !is CancellationException) refusedStarts?.refused(controller)
+            throw e
+        }
+    }
+
+    override fun onPlayerInteractionFinished(session: MediaSession, controllerInfo: MediaSession.ControllerInfo, playerCommands: Player.Commands) {
+        refusedStarts?.finished(controllerInfo)
+    }
+
+    /** What [onSetMediaItems] sets; throws if nothing can be started. */
+    private suspend fun itemsToSet(player: Player, mediaItems: List<MediaItem>, startIndex: Int, startPositionMs: Long): MediaItemsWithStartPosition {
         // Taken right away: the app's request for this start must not outlive it when it is refused below.
         val shuffle = shuffleOf(player)
         val single = mediaItems.singleOrNull()
         val voiceQuery = single?.takeIf { it.mediaId.isEmpty() }?.requestMetadata?.searchQuery
         val spokenId = single?.let { MediaIds.spokenId(it.mediaId) }
         val (requested, requestedStart) = when {
-            spokenId != null -> return@future startSpoken(player, spokenId)
-            voiceQuery != null -> return@future voiceItems(player, voiceQuery, startPositionMs, shuffle)
+            spokenId != null -> return startSpoken(player, spokenId)
+            voiceQuery != null -> return voiceItems(player, voiceQuery, startPositionMs, shuffle)
             // Limited before resolving: a list of the whole library (Auto) would otherwise be looked up title by title.
             else -> expandContext(mediaItems, startIndex).let { (items, start) -> limitedMusic(items, start, shuffle) }
         }
@@ -437,7 +455,7 @@ internal class LibrarySessionCallback(
         }
         val items = resolved.map { it.second }
         val start = queueStart(resolved.map { it.first }, requestedStart, startPositionMs)
-        windowed(player, items, start.index, start.positionMs, shuffle)
+        return windowed(player, items, start.index, start.positionMs, shuffle)
     }
 
     /**
