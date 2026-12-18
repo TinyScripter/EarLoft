@@ -1,3 +1,23 @@
 <resources>
     <string name="car_settings_guest_profile">In diesem Profil lassen sich keine Server einrichten. Wechsle in dein eigenes Fahrerprofil, um EarLoft einzurichten.</string>
+    <string name="car_downloads_title">Downloads</string>
+    <string name="car_downloads_summary">Aus „Weiterhören“ und deinen Favoriten, im WLAN</string>
+    <string name="car_downloads_automatic">Automatisch laden</string>
+    <plurals name="car_downloads_episodes_summary">
+        <item quantity="one">Die erste Folge aus „Weiterhören“</item>
+        <item quantity="other">Die ersten %1$d Folgen aus „Weiterhören“</item>
+    </plurals>
+    <plurals name="car_downloads_books_summary">
+        <item quantity="one">Das erste Hörbuch aus „Weiterhören“</item>
+        <item quantity="other">Die ersten %1$d Hörbücher aus „Weiterhören“</item>
+    </plurals>
+    <string name="car_downloads_music">Lieblingsmusik</string>
+    <string name="car_downloads_music_summary">Lieblingssongs und -alben, die neuesten zuerst, soweit Platz ist</string>
+    <string name="car_downloads_limit">Speichergrenze</string>
+    <string name="car_downloads_limit_gb">Bis %1$d GB</string>
+    <string name="car_downloads_used">%1$s von %2$s belegt</string>
+    <string name="car_downloads_delete_all">Alle Downloads löschen</string>
+    <string name="car_downloads_delete_all_confirm">Alle Downloads im Auto löschen? Was eingeschaltet ist, lädt im nächsten WLAN neu.</string>
+    <string name="car_downloads_delete">Löschen</string>
+    <string name="car_downloads_hint">Downloads laufen nur im WLAN, auch noch eine Weile nach dem Abstellen. „Weiterhören“ geht vor; die ältesten Favoriten machen dafür Platz. Was aus „Weiterhören“ fällt oder kein Favorit mehr ist, wird gelöscht.</string>
 </resources>

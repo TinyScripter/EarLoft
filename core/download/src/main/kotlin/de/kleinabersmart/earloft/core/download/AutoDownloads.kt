@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import java.util.Optional
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -33,19 +34,22 @@ import javax.inject.Singleton
  *
  * Before each reconcile what the backup knows applies ([UserDataBackup.applyWaiting]): after a device change the songs whose
  * download the user removed come back with the sync, and would be downloaded before their exclusion is restored otherwise.
+ *
+ * None of them runs under a [SharedDownloadLimit] (car): there [SharedLimitDownloads] picks the favorites within the limit.
  */
 @Singleton
 class AutoDownloads @Inject constructor(
     private val settings: DownloadSettings,
     private val repository: DownloadRepository,
     private val userData: UserDataBackup,
+    private val sharedLimit: Optional<SharedDownloadLimit>,
 ) : LibraryChangeListener {
     private val started = AtomicBoolean(false)
     private val syncsFinished = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun start(scope: CoroutineScope) {
-        if (!started.compareAndSet(false, true)) return
+        if (sharedLimit.isPresent || !started.compareAndSet(false, true)) return
         scope.launch {
             // Room reports every change to `songs` (every sync step); only reconcile when the wanted songs change.
             combine(settings.autoDownloadFavorites, settings.autoDownloadFavoriteArtists) { enabled, artists -> enabled to artists }

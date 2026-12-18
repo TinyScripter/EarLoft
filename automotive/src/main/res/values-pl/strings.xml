@@ -1,3 +1,27 @@
 <resources>
     <string name="car_settings_guest_profile">W tym profilu nie można konfigurować serwerów. Przełącz się na własny profil kierowcy, aby skonfigurować EarLoft.</string>
+    <string name="car_downloads_title">Pobrane</string>
+    <string name="car_downloads_summary">Z „Słuchaj dalej” i ulubionych, przez Wi-Fi</string>
+    <string name="car_downloads_automatic">Pobieraj automatycznie</string>
+    <plurals name="car_downloads_episodes_summary">
+        <item quantity="one">Pierwszy odcinek z „Słuchaj dalej”</item>
+        <item quantity="few">Pierwsze %1$d odcinki z „Słuchaj dalej”</item>
+        <item quantity="many">Pierwszych %1$d odcinków z „Słuchaj dalej”</item>
+        <item quantity="other">Pierwsze %1$d odcinka z „Słuchaj dalej”</item>
+    </plurals>
+    <plurals name="car_downloads_books_summary">
+        <item quantity="one">Pierwszy audiobook z „Słuchaj dalej”</item>
+        <item quantity="few">Pierwsze %1$d audiobooki z „Słuchaj dalej”</item>
+        <item quantity="many">Pierwszych %1$d audiobooków z „Słuchaj dalej”</item>
+        <item quantity="other">Pierwszego %1$d audiobooka z „Słuchaj dalej”</item>
+    </plurals>
+    <string name="car_downloads_music">Ulubiona muzyka</string>
+    <string name="car_downloads_music_summary">Ulubione utwory i albumy, najnowsze najpierw, dopóki jest miejsce</string>
+    <string name="car_downloads_limit">Limit pamięci</string>
+    <string name="car_downloads_limit_gb">Do %1$d GB</string>
+    <string name="car_downloads_used">Zajęte %1$s z %2$s</string>
+    <string name="car_downloads_delete_all">Usuń wszystkie pobrane</string>
+    <string name="car_downloads_delete_all_confirm">Usunąć wszystkie pobrane pliki w samochodzie? To, co jest włączone, pobierze się ponownie przy następnym Wi-Fi.</string>
+    <string name="car_downloads_delete">Usuń</string>
+    <string name="car_downloads_hint">Pobieranie działa tylko przez Wi-Fi, także przez chwilę po wyłączeniu samochodu. „Słuchaj dalej” ma pierwszeństwo; najstarsze ulubione robią mu miejsce. To, co wypadnie ze „Słuchaj dalej” lub przestanie być ulubione, zostaje usunięte.</string>
 </resources>

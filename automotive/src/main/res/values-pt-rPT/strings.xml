@@ -1,3 +1,25 @@
 <resources>
     <string name="car_settings_guest_profile">Não é possível configurar servidores neste perfil. Mude para o seu próprio perfil de condutor para configurar o EarLoft.</string>
+    <string name="car_downloads_title">Transferências</string>
+    <string name="car_downloads_summary">De «Continuar a ouvir» e dos seus favoritos, por Wi-Fi</string>
+    <string name="car_downloads_automatic">Transferir automaticamente</string>
+    <plurals name="car_downloads_episodes_summary">
+        <item quantity="one">%1$d episódio do início de «Continuar a ouvir»</item>
+        <item quantity="many">Os primeiros %1$d episódios de «Continuar a ouvir»</item>
+        <item quantity="other">Os primeiros %1$d episódios de «Continuar a ouvir»</item>
+    </plurals>
+    <plurals name="car_downloads_books_summary">
+        <item quantity="one">%1$d audiolivro do início de «Continuar a ouvir»</item>
+        <item quantity="many">Os primeiros %1$d audiolivros de «Continuar a ouvir»</item>
+        <item quantity="other">Os primeiros %1$d audiolivros de «Continuar a ouvir»</item>
+    </plurals>
+    <string name="car_downloads_music">Música favorita</string>
+    <string name="car_downloads_music_summary">Músicas e álbuns favoritos, os mais recentes primeiro, enquanto houver espaço</string>
+    <string name="car_downloads_limit">Limite de armazenamento</string>
+    <string name="car_downloads_limit_gb">Até %1$d GB</string>
+    <string name="car_downloads_used">%1$s de %2$s utilizados</string>
+    <string name="car_downloads_delete_all">Eliminar todas as transferências</string>
+    <string name="car_downloads_delete_all_confirm">Eliminar todas as transferências do carro? O que estiver ativado será transferido de novo no próximo Wi-Fi.</string>
+    <string name="car_downloads_delete">Eliminar</string>
+    <string name="car_downloads_hint">As transferências só acontecem por Wi-Fi, também durante algum tempo depois de o carro ser desligado. «Continuar a ouvir» tem prioridade; os favoritos mais antigos dão-lhe espaço. O que sai de «Continuar a ouvir» ou deixa de ser favorito é eliminado.</string>
 </resources>

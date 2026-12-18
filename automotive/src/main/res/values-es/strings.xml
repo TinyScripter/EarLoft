@@ -1,3 +1,25 @@
 <resources>
     <string name="car_settings_guest_profile">En este perfil no se pueden configurar servidores. Cambia a tu propio perfil de conductor para configurar EarLoft.</string>
+    <string name="car_downloads_title">Descargas</string>
+    <string name="car_downloads_summary">De «Seguir escuchando» y tus favoritos, por wifi</string>
+    <string name="car_downloads_automatic">Descargar automáticamente</string>
+    <plurals name="car_downloads_episodes_summary">
+        <item quantity="one">El primer episodio de «Seguir escuchando»</item>
+        <item quantity="many">Los primeros %1$d episodios de «Seguir escuchando»</item>
+        <item quantity="other">Los primeros %1$d episodios de «Seguir escuchando»</item>
+    </plurals>
+    <plurals name="car_downloads_books_summary">
+        <item quantity="one">El primer audiolibro de «Seguir escuchando»</item>
+        <item quantity="many">Los primeros %1$d audiolibros de «Seguir escuchando»</item>
+        <item quantity="other">Los primeros %1$d audiolibros de «Seguir escuchando»</item>
+    </plurals>
+    <string name="car_downloads_music">Música favorita</string>
+    <string name="car_downloads_music_summary">Canciones y álbumes favoritos, los más recientes primero, mientras haya espacio</string>
+    <string name="car_downloads_limit">Límite de almacenamiento</string>
+    <string name="car_downloads_limit_gb">Hasta %1$d GB</string>
+    <string name="car_downloads_used">%1$s de %2$s usados</string>
+    <string name="car_downloads_delete_all">Eliminar todas las descargas</string>
+    <string name="car_downloads_delete_all_confirm">¿Eliminar todas las descargas del coche? Lo que esté activado se volverá a descargar con el próximo wifi.</string>
+    <string name="car_downloads_delete">Eliminar</string>
+    <string name="car_downloads_hint">Las descargas solo se hacen por wifi, también durante un rato después de apagar el coche. «Seguir escuchando» va primero; los favoritos más antiguos le dejan sitio. Lo que sale de «Seguir escuchando» o deja de ser favorito se elimina.</string>
 </resources>

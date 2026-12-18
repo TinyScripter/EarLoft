@@ -48,6 +48,7 @@ fun CarSettingsScreen(
     onEditWebDavBooks: (serverId: String) -> Unit,
     onOpenDeviceSync: () -> Unit,
     onPairWithPhone: () -> Unit,
+    onOpenDownloads: () -> Unit,
     viewModel: CarSettingsViewModel = hiltViewModel(),
     absViewModel: AudiobookshelfViewModel = hiltViewModel(),
     webDavViewModel: WebDavBooksViewModel = hiltViewModel(),
@@ -136,6 +137,17 @@ fun CarSettingsScreen(
                 }
             }
             if (!blocked) row("webdav-add") { AddRow(stringResource(UiR.string.webdav_books_add), onAddWebDavBooks) }
+        }
+        // The car's own downloads under one limit (concept 18.8); the phone's download settings don't apply here.
+        group("downloads") {
+            row("downloads-open") {
+                ClickRow(
+                    title = stringResource(R.string.car_downloads_title),
+                    value = stringResource(R.string.car_downloads_summary),
+                    icon = DesignR.drawable.ic_download,
+                    onClick = onOpenDownloads,
+                )
+            }
         }
         // As on the phone: the last enabled area can't be switched off.
         group("areas", UiR.string.settings_section_areas) {

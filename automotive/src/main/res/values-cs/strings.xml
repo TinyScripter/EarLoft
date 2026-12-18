@@ -1,3 +1,27 @@
 <resources>
     <string name="car_settings_guest_profile">V tomto profilu nelze nastavit servery. Pro nastavení EarLoft přepněte na svůj vlastní profil řidiče.</string>
+    <string name="car_downloads_title">Stahování</string>
+    <string name="car_downloads_summary">Z „Pokračovat v poslechu“ a z oblíbených, přes Wi-Fi</string>
+    <string name="car_downloads_automatic">Stahovat automaticky</string>
+    <plurals name="car_downloads_episodes_summary">
+        <item quantity="one">První epizoda z „Pokračovat v poslechu“</item>
+        <item quantity="few">První %1$d epizody z „Pokračovat v poslechu“</item>
+        <item quantity="many">Prvních %1$d epizod z „Pokračovat v poslechu“</item>
+        <item quantity="other">Prvních %1$d epizod z „Pokračovat v poslechu“</item>
+    </plurals>
+    <plurals name="car_downloads_books_summary">
+        <item quantity="one">První audiokniha z „Pokračovat v poslechu“</item>
+        <item quantity="few">První %1$d audioknihy z „Pokračovat v poslechu“</item>
+        <item quantity="many">Prvních %1$d audioknih z „Pokračovat v poslechu“</item>
+        <item quantity="other">Prvních %1$d audioknih z „Pokračovat v poslechu“</item>
+    </plurals>
+    <string name="car_downloads_music">Oblíbená hudba</string>
+    <string name="car_downloads_music_summary">Oblíbené skladby a alba, nejnovější první, dokud je místo</string>
+    <string name="car_downloads_limit">Limit úložiště</string>
+    <string name="car_downloads_limit_gb">Až %1$d GB</string>
+    <string name="car_downloads_used">Využito %1$s z %2$s</string>
+    <string name="car_downloads_delete_all">Smazat všechna stažení</string>
+    <string name="car_downloads_delete_all_confirm">Smazat všechna stažení v autě? Co je zapnuté, se při příštím Wi-Fi stáhne znovu.</string>
+    <string name="car_downloads_delete">Smazat</string>
+    <string name="car_downloads_hint">Stahuje se jen přes Wi-Fi, i chvíli po vypnutí auta. „Pokračovat v poslechu“ má přednost; nejstarší oblíbené pro něj uvolní místo. Co z „Pokračovat v poslechu“ vypadne nebo už není oblíbené, se smaže.</string>
 </resources>

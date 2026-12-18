@@ -7,6 +7,7 @@ import de.kleinabersmart.earloft.core.data.repository.SourcePreference
 import de.kleinabersmart.earloft.core.data.smart.SmartPlaylistRepository
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.DownloadDao
+import de.kleinabersmart.earloft.core.database.dao.FavoriteSizeRow
 import de.kleinabersmart.earloft.core.database.dao.LibraryDao
 import de.kleinabersmart.earloft.core.database.dao.PlaylistDao
 import de.kleinabersmart.earloft.core.database.entity.DownloadEntity
@@ -288,6 +289,25 @@ class DownloadRepository @Inject constructor(
         // Don't retry failed ones on every change: otherwise a broken song slows down every reconcile.
         enqueue(downloadDao.getFavoriteSongIds(withArtists), PINNED_FAVORITES, retryFailed = false)
     }
+
+    /**
+     * Shared download limit (car, [SharedDownloadLimit]): exactly [songIds] are downloaded, under the favorites' pin; every other song
+     * download goes without being excluded (the car downloads nothing by hand). Failed ones aren't retried on every change.
+     */
+    suspend fun reconcileSelection(songIds: List<Long>) {
+        val wanted = songIds.toHashSet()
+        remove(downloadDao.getAll().filter { it.songId !in wanted })
+        enqueue(songIds, PINNED_FAVORITES, retryFailed = false)
+    }
+
+    /** Shared download limit: deletes every song download without excluding it; the planner fetches again what it still wants. */
+    suspend fun removeAllUnexcluded() = remove(downloadDao.getAll())
+
+    /** Shared download limit: favorites with their estimated size, the most recently favorited first. */
+    internal fun favoritesNewestFirst(): Flow<List<FavoriteSizeRow>> = downloadDao.observeFavoritesNewestFirst()
+
+    /** Whether songs wait for or are in their download. */
+    internal suspend fun hasPending(): Boolean = downloadDao.countPending() > 0
 
     /** What the favorites automation wants to download (see [reconcileFavoriteDownloads]). */
     fun favoriteSongIds(withArtists: Boolean): Flow<List<Long>> = downloadDao.observeFavoriteSongIds(withArtists)

@@ -37,6 +37,9 @@ private const val FAVORITE_WANTED = """(
     ))
 )"""
 
+/** A favorite for the shared download limit: [sizeBytes] and [bitRate] (kbit/s) of its largest source, if the server said. */
+data class FavoriteSizeRow(val songId: Long, val durationMs: Long, val sizeBytes: Long?, val bitRate: Int?)
+
 @Dao
 interface DownloadDao {
 
@@ -215,6 +218,24 @@ interface DownloadDao {
 
     @Query("SELECT s.songId FROM songs s WHERE $FAVORITE_WANTED")
     fun observeFavoriteSongIds(withArtists: Boolean): Flow<List<Long>>
+
+    /**
+     * Shared download limit (car): favorited songs and the songs of favorited albums with what their download will roughly take,
+     * the most recently favorited first; an album's songs in their order.
+     */
+    @Query(
+        """
+        SELECT s.songId AS songId, s.durationMs AS durationMs,
+            (SELECT MAX(ss.sizeBytes) FROM song_sources ss WHERE ss.songId = s.songId) AS sizeBytes,
+            (SELECT MAX(ss.bitRate) FROM song_sources ss WHERE ss.songId = s.songId) AS bitRate
+        FROM songs s JOIN albums a ON a.albumId = s.albumId
+        WHERE s.isFavorite = 1 OR a.isFavorite = 1
+        ORDER BY MAX(CASE WHEN s.isFavorite = 1 THEN s.favoriteChangedAt ELSE 0 END,
+                     CASE WHEN a.isFavorite = 1 THEN a.favoriteChangedAt ELSE 0 END) DESC,
+            s.albumId, s.discNumber, s.trackNumber, s.songId
+        """,
+    )
+    fun observeFavoritesNewestFirst(): Flow<List<FavoriteSizeRow>>
 
     /** Downloads made automatically (because of a favorite) whose song the automation no longer wants. */
     @Query(

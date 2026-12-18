@@ -1,3 +1,25 @@
 <resources>
     <string name="car_settings_guest_profile">Impossible de configurer des serveurs dans ce profil. Passez à votre propre profil de conducteur pour configurer EarLoft.</string>
+    <string name="car_downloads_title">Téléchargements</string>
+    <string name="car_downloads_summary">Depuis « Continuer l’écoute » et vos favoris, en Wi-Fi</string>
+    <string name="car_downloads_automatic">Télécharger automatiquement</string>
+    <plurals name="car_downloads_episodes_summary">
+        <item quantity="one">%1$d épisode en tête de « Continuer l’écoute »</item>
+        <item quantity="many">Les %1$d premiers épisodes de « Continuer l’écoute »</item>
+        <item quantity="other">Les %1$d premiers épisodes de « Continuer l’écoute »</item>
+    </plurals>
+    <plurals name="car_downloads_books_summary">
+        <item quantity="one">%1$d livre audio en tête de « Continuer l’écoute »</item>
+        <item quantity="many">Les %1$d premiers livres audio de « Continuer l’écoute »</item>
+        <item quantity="other">Les %1$d premiers livres audio de « Continuer l’écoute »</item>
+    </plurals>
+    <string name="car_downloads_music">Musique favorite</string>
+    <string name="car_downloads_music_summary">Titres et albums favoris, les plus récents d’abord, tant qu’il y a de la place</string>
+    <string name="car_downloads_limit">Limite de stockage</string>
+    <string name="car_downloads_limit_gb">Jusqu’à %1$d Go</string>
+    <string name="car_downloads_used">%1$s sur %2$s utilisés</string>
+    <string name="car_downloads_delete_all">Supprimer tous les téléchargements</string>
+    <string name="car_downloads_delete_all_confirm">Supprimer tous les téléchargements de la voiture ? Ce qui est activé sera retéléchargé au prochain Wi-Fi.</string>
+    <string name="car_downloads_delete">Supprimer</string>
+    <string name="car_downloads_hint">Les téléchargements se font uniquement en Wi-Fi, y compris un moment après l’arrêt de la voiture. « Continuer l’écoute » passe en premier ; les favoris les plus anciens lui font de la place. Ce qui quitte « Continuer l’écoute » ou n’est plus favori est supprimé.</string>
 </resources>

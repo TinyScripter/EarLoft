@@ -1,3 +1,25 @@
 <resources>
     <string name="car_settings_guest_profile">In questo profilo non è possibile configurare server. Passa al tuo profilo conducente per configurare EarLoft.</string>
+    <string name="car_downloads_title">Download</string>
+    <string name="car_downloads_summary">Da «Continua ad ascoltare» e dai tuoi preferiti, via Wi-Fi</string>
+    <string name="car_downloads_automatic">Scarica automaticamente</string>
+    <plurals name="car_downloads_episodes_summary">
+        <item quantity="one">Il primo episodio di «Continua ad ascoltare»</item>
+        <item quantity="many">I primi %1$d episodi di «Continua ad ascoltare»</item>
+        <item quantity="other">I primi %1$d episodi di «Continua ad ascoltare»</item>
+    </plurals>
+    <plurals name="car_downloads_books_summary">
+        <item quantity="one">Il primo audiolibro di «Continua ad ascoltare»</item>
+        <item quantity="many">I primi %1$d audiolibri di «Continua ad ascoltare»</item>
+        <item quantity="other">I primi %1$d audiolibri di «Continua ad ascoltare»</item>
+    </plurals>
+    <string name="car_downloads_music">Musica preferita</string>
+    <string name="car_downloads_music_summary">Brani e album preferiti, i più recenti prima, finché c’è spazio</string>
+    <string name="car_downloads_limit">Limite di archiviazione</string>
+    <string name="car_downloads_limit_gb">Fino a %1$d GB</string>
+    <string name="car_downloads_used">%1$s di %2$s usati</string>
+    <string name="car_downloads_delete_all">Elimina tutti i download</string>
+    <string name="car_downloads_delete_all_confirm">Eliminare tutti i download nell’auto? Ciò che è attivo verrà riscaricato con il prossimo Wi-Fi.</string>
+    <string name="car_downloads_delete">Elimina</string>
+    <string name="car_downloads_hint">I download avvengono solo via Wi-Fi, anche per un po’ dopo lo spegnimento dell’auto. «Continua ad ascoltare» ha la precedenza; i preferiti più vecchi gli fanno spazio. Ciò che esce da «Continua ad ascoltare» o non è più preferito viene eliminato.</string>
 </resources>

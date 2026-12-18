@@ -1,3 +1,23 @@
 <resources>
     <string name="car_settings_guest_profile">Tässä profiilissa ei voi määrittää palvelimia. Vaihda omaan kuljettajaprofiiliisi määrittääksesi EarLoftin.</string>
+    <string name="car_downloads_title">Lataukset</string>
+    <string name="car_downloads_summary">Kohdasta ”Jatka kuuntelua” ja suosikeista, Wi-Fin kautta</string>
+    <string name="car_downloads_automatic">Lataa automaattisesti</string>
+    <plurals name="car_downloads_episodes_summary">
+        <item quantity="one">Ensimmäinen jakso kohdasta ”Jatka kuuntelua”</item>
+        <item quantity="other">Ensimmäiset %1$d jaksoa kohdasta ”Jatka kuuntelua”</item>
+    </plurals>
+    <plurals name="car_downloads_books_summary">
+        <item quantity="one">Ensimmäinen äänikirja kohdasta ”Jatka kuuntelua”</item>
+        <item quantity="other">Ensimmäiset %1$d äänikirjaa kohdasta ”Jatka kuuntelua”</item>
+    </plurals>
+    <string name="car_downloads_music">Suosikkimusiikki</string>
+    <string name="car_downloads_music_summary">Suosikkikappaleet ja -albumit, uusimmat ensin, niin kauan kuin tilaa riittää</string>
+    <string name="car_downloads_limit">Tallennusraja</string>
+    <string name="car_downloads_limit_gb">Enintään %1$d Gt</string>
+    <string name="car_downloads_used">%1$s / %2$s käytössä</string>
+    <string name="car_downloads_delete_all">Poista kaikki lataukset</string>
+    <string name="car_downloads_delete_all_confirm">Poistetaanko kaikki auton lataukset? Päällä olevat ladataan uudelleen seuraavassa Wi-Fissä.</string>
+    <string name="car_downloads_delete">Poista</string>
+    <string name="car_downloads_hint">Lataukset tehdään vain Wi-Fin kautta, myös hetken aikaa auton sammuttamisen jälkeen. ”Jatka kuuntelua” menee edelle; vanhimmat suosikit tekevät sille tilaa. Mikä poistuu kohdasta ”Jatka kuuntelua” tai ei ole enää suosikki, poistetaan.</string>
 </resources>

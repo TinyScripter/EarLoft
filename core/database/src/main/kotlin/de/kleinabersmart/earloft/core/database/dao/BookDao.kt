@@ -806,6 +806,38 @@ abstract class BookDao {
     )
     abstract suspend fun markBookDownloadRemoved(bookId: Long)
 
+    /** Shared download limit (car): books and episodes with a download in any state other than "never" and "removed". */
+    @Query("SELECT DISTINCT bookId FROM book_tracks WHERE downloadState IN ('QUEUED', 'RUNNING', 'DONE', 'FAILED')")
+    abstract suspend fun bookIdsWithDownload(): List<Long>
+
+    /**
+     * Shared download limit: the book's or episode's files go back to "never downloaded" (not "removed"), so the planner queues them
+     * again once they are wanted. A running download notices it and stops.
+     */
+    @Query(
+        "UPDATE book_tracks SET downloadState = 'NONE', filePath = NULL, fileSize = 0, downloadFailure = NULL, autoDownload = 0 " +
+            "WHERE bookId = :bookId AND downloadState != 'NONE'",
+    )
+    abstract suspend fun resetDownload(bookId: Long)
+
+    /**
+     * Shared download limit: queues the files of a wanted book or episode as automatic (Wi-Fi only), also those an earlier cleanup
+     * removed. Failed ones stay failed, otherwise a broken file would be requested again on every change. @return count.
+     */
+    @Query(
+        "UPDATE book_tracks SET downloadState = 'QUEUED', autoDownload = 1, downloadFailure = NULL " +
+            "WHERE bookId = :bookId AND downloadState IN ('NONE', 'REMOVED') AND unavailableSince IS NULL",
+    )
+    abstract suspend fun queueWanted(bookId: Long): Int
+
+    /** Shared download limit: per book or episode its files, the finished ones and their bytes. */
+    @Query(
+        "SELECT bookId, COUNT(*) AS total, COALESCE(SUM(downloadState = 'DONE'), 0) AS done, " +
+            "COALESCE(SUM(CASE WHEN downloadState = 'DONE' THEN fileSize ELSE 0 END), 0) AS doneBytes FROM book_tracks " +
+            "WHERE bookId IN (:bookIds) AND (unavailableSince IS NULL OR downloadState = 'DONE') GROUP BY bookId",
+    )
+    abstract suspend fun fileTotals(bookIds: List<Long>): List<BookFileTotalsRow>
+
     /** Waiting and running files of all books (watch storage planning). */
     @Query(
         "SELECT t.* FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +
@@ -850,6 +882,9 @@ data class StoredBookRow(
     val done: Int,
     val doneBytes: Long,
 )
+
+/** Files of a book or episode: [total], [done] of them finished with [doneBytes]. */
+data class BookFileTotalsRow(val bookId: Long, val total: Int, val done: Int, val doneBytes: Long)
 
 /** [doneBytes]: fully downloaded; [pendingCount]: waiting and running files. */
 data class TrackTotalsRow(val doneBytes: Long, val pendingCount: Int, val failedCount: Int = 0)

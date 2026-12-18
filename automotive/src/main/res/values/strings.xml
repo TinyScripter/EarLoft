@@ -2,4 +2,24 @@
 <resources>
     <string name="app_name" translatable="false">EarLoft</string>
     <string name="car_settings_guest_profile">Servers cannot be set up in this profile. Switch to your own driver profile to set up EarLoft.</string>
+    <string name="car_downloads_title">Downloads</string>
+    <string name="car_downloads_summary">From Continue listening and your favorites, on Wi-Fi</string>
+    <string name="car_downloads_automatic">Download automatically</string>
+    <plurals name="car_downloads_episodes_summary">
+        <item quantity="one">The first episode of Continue listening</item>
+        <item quantity="other">The first %1$d episodes of Continue listening</item>
+    </plurals>
+    <plurals name="car_downloads_books_summary">
+        <item quantity="one">The first audiobook of Continue listening</item>
+        <item quantity="other">The first %1$d audiobooks of Continue listening</item>
+    </plurals>
+    <string name="car_downloads_music">Favorite music</string>
+    <string name="car_downloads_music_summary">Favorite songs and albums, newest first, as far as there is room</string>
+    <string name="car_downloads_limit">Storage limit</string>
+    <string name="car_downloads_limit_gb">Up to %1$d GB</string>
+    <string name="car_downloads_used">%1$s of %2$s used</string>
+    <string name="car_downloads_delete_all">Delete all downloads</string>
+    <string name="car_downloads_delete_all_confirm">Delete all downloads in the car? What is switched on downloads again on the next Wi-Fi.</string>
+    <string name="car_downloads_delete">Delete</string>
+    <string name="car_downloads_hint">Downloads run on Wi-Fi only, also for a while after the car is switched off. Continue listening comes first; the oldest favorites make room for it. What leaves Continue listening or is no longer a favorite is deleted.</string>
 </resources>

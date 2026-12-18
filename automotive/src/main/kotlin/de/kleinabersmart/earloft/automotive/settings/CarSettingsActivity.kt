@@ -98,6 +98,9 @@ private data class GpodderConnectRoute(val reconnect: Boolean = false) : NavKey
 @Serializable
 private data object PairingRoute : NavKey
 
+@Serializable
+private data object DownloadsRoute : NavKey
+
 @Composable
 private fun CarSettingsNavigation(onClose: () -> Unit) {
     val backStack = rememberNavBackStack(CarHomeRoute)
@@ -120,7 +123,11 @@ private fun CarSettingsNavigation(onClose: () -> Unit) {
                     onEditWebDavBooks = { backStack.add(WebDavBooksRoute(it)) },
                     onOpenDeviceSync = { backStack.add(DeviceSyncRoute) },
                     onPairWithPhone = { backStack.add(PairingRoute) },
+                    onOpenDownloads = { backStack.add(DownloadsRoute) },
                 )
+            }
+            entry<DownloadsRoute> { route ->
+                CarDownloadsScreen(onBack = { backStack.pop(route) })
             }
             entry<PairingRoute> { route ->
                 CarPairingScreen(onBack = { backStack.pop(route) }, onOpenDeviceSync = { backStack.add(DeviceSyncRoute) })

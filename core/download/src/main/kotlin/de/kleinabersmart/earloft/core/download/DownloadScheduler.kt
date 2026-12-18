@@ -9,6 +9,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
+import java.util.Optional
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -44,6 +45,7 @@ interface DownloadScheduler {
 class WorkManagerDownloadScheduler @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val settings: DownloadSettings,
+    private val sharedLimit: Optional<SharedDownloadLimit>,
 ) : DownloadScheduler {
 
     override suspend fun enqueue(replace: Boolean) =
@@ -52,7 +54,8 @@ class WorkManagerDownloadScheduler @Inject constructor(
     override suspend fun resume() = enqueue(ExistingWorkPolicy.KEEP)
 
     private suspend fun enqueue(policy: ExistingWorkPolicy) {
-        val wifiOnly = settings.wifiOnly.first()
+        // Under a shared limit only unmetered networks, whatever the device says about a modem ([SharedDownloadLimit]).
+        val wifiOnly = sharedLimit.isPresent || settings.wifiOnly.first()
         val request = OneTimeWorkRequestBuilder<DownloadWorker>()
             .setConstraints(
                 Constraints.Builder()

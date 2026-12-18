@@ -13,6 +13,7 @@ import de.kleinabersmart.earloft.core.data.refresh.NewContentNotifier
 import de.kleinabersmart.earloft.core.data.repository.PlayReporter
 import de.kleinabersmart.earloft.core.data.repository.SyncQueuePlayReporter
 import de.kleinabersmart.earloft.core.download.DownloadScheduler
+import de.kleinabersmart.earloft.core.download.SharedDownloadLimit
 import de.kleinabersmart.earloft.core.download.WorkManagerDownloadScheduler
 import de.kleinabersmart.earloft.core.playback.CarHintTarget
 
@@ -44,6 +45,13 @@ internal interface AutomotiveModule {
          */
         @Provides
         fun provideSyncTiming(): SyncTiming = SyncTiming.CAR
+
+        /**
+         * Downloads only from "Continue listening" and the favorites, under one small limit (concept 18.8, decision A3); the phone's
+         * automations (subscription switch, whole servers, albums, book switches) stay off.
+         */
+        @Provides
+        fun provideSharedDownloadLimit(): SharedDownloadLimit = SharedDownloadLimit.CAR
 
         /** Hints in the car open the car's own settings instead of "Open on phone" (concept 18.3). */
         @Provides

@@ -44,6 +44,7 @@ import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.Optional
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
@@ -73,8 +74,12 @@ class BookDownloads @Inject constructor(
     private val books: BookRepository,
     private val settings: SpokenSettings,
     private val storage: BookStorage,
+    sharedLimit: Optional<SharedDownloadLimit>,
 ) {
     private val started = AtomicBoolean(false)
+
+    /** The switches under Books → Downloads apply; not under a [SharedDownloadLimit] (car), where [SharedLimitDownloads] picks the books. */
+    private val ownAutomation = !sharedLimit.isPresent
 
     /** The book in the player (from [start]); its files are kept when cleaning up finished books. */
     private var loadedBookId: Flow<Long?> = flowOf(null)
@@ -161,7 +166,7 @@ class BookDownloads @Inject constructor(
         // Automation, only with one of its switches on: on every change of progress, books and Wi-Fi, at most every
         // [AUTOMATIC_SAMPLE_MS] (while listening the progress changes every few seconds). Without Wi-Fi nothing is
         // enqueued, it catches up on Wi-Fi; a book without a file list (server unreachable) next time.
-        scope.launch {
+        if (ownAutomation) scope.launch {
             combine(settings.bookAutoStarted, settings.bookAutoNextInSeries, settings.bookLoadExpiring, ::Triple)
                 .distinctUntilChanged()
                 .flatMapLatest { (started, next, expiring) ->
@@ -219,8 +224,17 @@ class BookDownloads @Inject constructor(
         awaitClose { manager.unregisterNetworkCallback(callback) }
     }.distinctUntilChanged()
 
+    /**
+     * [SharedLimitDownloads]: queues the files of [bookIds] as automatic ones, also those an earlier cleanup removed
+     * ([BookDao.queueWanted]). @return whether all books are done (otherwise one was missing its file list from the server).
+     */
+    internal suspend fun queueWanted(bookIds: List<Long>): Boolean = queueAutomatic(bookIds, dao::queueWanted)
+
     /** @return whether all books are done (otherwise one was missing its file list from the server). */
-    private suspend fun queueAutomatic(bookIds: List<Long>): Boolean {
+    private suspend fun queueAutomatic(
+        bookIds: List<Long>,
+        queue: suspend (bookId: Long) -> Int = dao::queueBookDownloadAutomatic,
+    ): Boolean {
         var queued = 0
         var complete = true
         val now = System.currentTimeMillis()
@@ -236,7 +250,7 @@ class BookDownloads @Inject constructor(
                 continue
             }
             detailsRetryAt.remove(bookId)
-            queued += dao.queueBookDownloadAutomatic(bookId)
+            queued += queue(bookId)
         }
         if (queued > 0) {
             Log.i(TAG, "Automatic: queued $queued files of ${bookIds.size} books")
@@ -256,12 +270,13 @@ class BookDownloads @Inject constructor(
      * the job comes from it, from a manual action, from the mobile data switch or from app start.
      */
     private suspend fun enqueueWorker(policy: ExistingWorkPolicy = ExistingWorkPolicy.APPEND_OR_REPLACE) {
-        // Without a modem a metered network is a hotspot and counts as Wi-Fi: one job for all files, on any connection.
+        // Without a modem a metered network is a hotspot and counts as Wi-Fi: one job for all files, on any connection. Under a
+        // shared limit only unmetered networks, whatever the device says about a modem ([SharedDownloadLimit]).
         val modem = context.hasMobileData()
-        val network = if (modem) {
-            bookDownloadNetwork(settings.bookMobileData.first(), dao.countPendingManualBookDownloads() > 0)
-        } else {
-            context.wifiWorkNetwork()
+        val network = when {
+            !ownAutomation -> NetworkType.UNMETERED
+            modem -> bookDownloadNetwork(settings.bookMobileData.first(), dao.countPendingManualBookDownloads() > 0)
+            else -> context.wifiWorkNetwork()
         }
         val mobile = modem && network == NetworkType.CONNECTED
         // An appended job waits for the previous one: otherwise a Wi-Fi job would hold up a manually started mobile one

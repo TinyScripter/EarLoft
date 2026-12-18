@@ -15,6 +15,7 @@ import de.kleinabersmart.earloft.core.download.AutoDownloads
 import de.kleinabersmart.earloft.core.download.BookDownloads
 import de.kleinabersmart.earloft.core.download.DownloadRepository
 import de.kleinabersmart.earloft.core.download.EpisodeDownloads
+import de.kleinabersmart.earloft.core.download.SharedLimitDownloads
 import de.kleinabersmart.earloft.core.network.ApiCachePurge
 import de.kleinabersmart.earloft.core.playback.QueuePersistence
 import de.kleinabersmart.earloft.core.playback.TrialPodcastCleaner
@@ -39,6 +40,7 @@ class AutomotiveApplication : Application() {
     @Inject lateinit var autoDownloads: AutoDownloads
     @Inject lateinit var episodeDownloads: EpisodeDownloads
     @Inject lateinit var bookDownloads: BookDownloads
+    @Inject lateinit var sharedLimitDownloads: SharedLimitDownloads
     @Inject lateinit var trialPodcastCleaner: TrialPodcastCleaner
     @Inject lateinit var queuePersistence: QueuePersistence
     @Inject lateinit var syncQueueStarter: SyncQueueStarter
@@ -59,6 +61,8 @@ class AutomotiveApplication : Application() {
         autoDownloads.start(applicationScope)
         episodeDownloads.start(applicationScope, queuePersistence.lastBookIds)
         bookDownloads.start(applicationScope, queuePersistence.lastBookIds)
+        // The car's own choice of downloads under one limit; the phone's automations above stay off here (concept 18.8).
+        sharedLimitDownloads.start(applicationScope, queuePersistence.lastBookIds)
         trialPodcastCleaner.start(applicationScope)
         applicationScope.launch { apiCachePurge.runOnce() }
         applicationScope.launch {

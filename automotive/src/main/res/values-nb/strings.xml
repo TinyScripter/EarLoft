@@ -1,3 +1,23 @@
 <resources>
     <string name="car_settings_guest_profile">Servere kan ikke konfigureres i denne profilen. Bytt til din egen førerprofil for å konfigurere EarLoft.</string>
+    <string name="car_downloads_title">Nedlastinger</string>
+    <string name="car_downloads_summary">Fra «Fortsett å lytte» og favorittene dine, via Wi-Fi</string>
+    <string name="car_downloads_automatic">Last ned automatisk</string>
+    <plurals name="car_downloads_episodes_summary">
+        <item quantity="one">Den første episoden i «Fortsett å lytte»</item>
+        <item quantity="other">De første %1$d episodene i «Fortsett å lytte»</item>
+    </plurals>
+    <plurals name="car_downloads_books_summary">
+        <item quantity="one">Den første lydboken i «Fortsett å lytte»</item>
+        <item quantity="other">De første %1$d lydbøkene i «Fortsett å lytte»</item>
+    </plurals>
+    <string name="car_downloads_music">Favorittmusikk</string>
+    <string name="car_downloads_music_summary">Favorittsanger og -album, nyeste først, så langt det er plass</string>
+    <string name="car_downloads_limit">Lagringsgrense</string>
+    <string name="car_downloads_limit_gb">Opptil %1$d GB</string>
+    <string name="car_downloads_used">%1$s av %2$s brukt</string>
+    <string name="car_downloads_delete_all">Slett alle nedlastinger</string>
+    <string name="car_downloads_delete_all_confirm">Slette alle nedlastinger i bilen? Det som er slått på, lastes ned igjen på neste Wi-Fi.</string>
+    <string name="car_downloads_delete">Slett</string>
+    <string name="car_downloads_hint">Nedlastinger skjer bare via Wi-Fi, også en stund etter at bilen er slått av. «Fortsett å lytte» går først; de eldste favorittene gir plass. Det som forsvinner fra «Fortsett å lytte» eller ikke lenger er favoritt, slettes.</string>
 </resources>

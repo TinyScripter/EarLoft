@@ -1,3 +1,23 @@
 <resources>
     <string name="car_settings_guest_profile">In dit profiel kunnen geen servers worden ingesteld. Schakel over naar je eigen bestuurdersprofiel om EarLoft in te stellen.</string>
+    <string name="car_downloads_title">Downloads</string>
+    <string name="car_downloads_summary">Uit ‘Verder luisteren’ en je favorieten, via wifi</string>
+    <string name="car_downloads_automatic">Automatisch downloaden</string>
+    <plurals name="car_downloads_episodes_summary">
+        <item quantity="one">De eerste aflevering uit ‘Verder luisteren’</item>
+        <item quantity="other">De eerste %1$d afleveringen uit ‘Verder luisteren’</item>
+    </plurals>
+    <plurals name="car_downloads_books_summary">
+        <item quantity="one">Het eerste luisterboek uit ‘Verder luisteren’</item>
+        <item quantity="other">De eerste %1$d luisterboeken uit ‘Verder luisteren’</item>
+    </plurals>
+    <string name="car_downloads_music">Favoriete muziek</string>
+    <string name="car_downloads_music_summary">Favoriete nummers en albums, nieuwste eerst, zolang er ruimte is</string>
+    <string name="car_downloads_limit">Opslaglimiet</string>
+    <string name="car_downloads_limit_gb">Tot %1$d GB</string>
+    <string name="car_downloads_used">%1$s van %2$s gebruikt</string>
+    <string name="car_downloads_delete_all">Alle downloads verwijderen</string>
+    <string name="car_downloads_delete_all_confirm">Alle downloads in de auto verwijderen? Wat aanstaat, wordt bij de volgende wifi opnieuw gedownload.</string>
+    <string name="car_downloads_delete">Verwijderen</string>
+    <string name="car_downloads_hint">Downloads lopen alleen via wifi, ook nog een tijdje nadat de auto is uitgezet. ‘Verder luisteren’ gaat voor; de oudste favorieten maken er ruimte voor. Wat uit ‘Verder luisteren’ verdwijnt of geen favoriet meer is, wordt verwijderd.</string>
 </resources>

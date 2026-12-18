@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.Optional
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
@@ -62,8 +63,18 @@ class EpisodeDownloads @Inject constructor(
     private val settings: PodcastSettings,
     private val storage: EpisodeStorage,
     private val userData: UserDataBackup,
+    sharedLimit: Optional<SharedDownloadLimit>,
 ) {
     private val started = AtomicBoolean(false)
+
+    /**
+     * The subscriptions' "Download new episodes automatically" applies; not under a [SharedDownloadLimit] (car), where
+     * [SharedLimitDownloads] picks the episodes from "Continue listening" instead and the synced switch stays without effect.
+     */
+    private val feedAutomation = !sharedLimit.isPresent
+
+    /** Under a [SharedDownloadLimit] episodes only download on unmetered networks ([SharedDownloadLimit] says why). */
+    private val unmeteredOnly = sharedLimit.isPresent
 
     /** The episode or book loaded in the player (from [start]); its file is kept when cleaning up played episodes. */
     private var loadedBookId: Flow<Long?> = flowOf(null)
@@ -159,7 +170,7 @@ class EpisodeDownloads @Inject constructor(
      * archived and trial subscriptions, and not while a database import runs (review G26).
      */
     suspend fun queueAutomatic(feedId: String) {
-        if (podcasts.automationPaused) return
+        if (!feedAutomation || podcasts.automationPaused) return
         val feed = dao.feed(feedId)?.takeIf { it.autoDownload && it.subscribed && !it.archived } ?: return
         userData.applyWaiting()
         // "Only the newest" in Continue listening: keep only the newest ready as well; otherwise the subscription's count or the default.
@@ -184,6 +195,7 @@ class EpisodeDownloads @Inject constructor(
 
     /** After a finished download: with "Only the newest", remove the older automatically downloaded ones ([removeSuperseded]). */
     suspend fun onDownloaded(bookId: Long) {
+        if (!feedAutomation) return
         val feedId = dao.feedIdOf(bookId) ?: return
         val feed = dao.feed(feedId) ?: return
         if (feed.autoDownload && feed.queueMode == FeedQueueMode.NEWEST_ONLY) removeSuperseded(feedId)
@@ -193,30 +205,10 @@ class EpisodeDownloads @Inject constructor(
      * Attaches the automation to the syncs and the switch; once at app start. [loadedBookId]: what is loaded in the
      * player – an episode already counts as played when paused shortly before the end, but can still be continued.
      */
-    @OptIn(ExperimentalCoroutinesApi::class)
     fun start(scope: CoroutineScope, loadedBookId: Flow<Long?> = flowOf(null)) {
         if (!started.compareAndSet(false, true)) return
         this.loadedBookId = loadedBookId
-        scope.launch {
-            merge(
-                podcasts.refreshed,
-                // Switched on, count changed or "Only the newest" chosen: only the changed subscriptions. The first list is
-                // compared against an empty map on purpose, so every process start checks all automatic subscriptions once and
-                // catches up on downloads a crash or a full disk left out (user's decision, review G38); without anything
-                // missing that's one query per subscription.
-                podcasts.feeds
-                    .map { feeds -> feeds.filter { it.autoDownload }.associate { it.id to (it.autoDownloadCount to it.queueMode) } }
-                    .distinctUntilChanged()
-                    .runningFold(emptyMap<String, Any?>() to emptyMap<String, Any?>()) { last, now -> last.second to now }
-                    .flatMapConcat { (before, now) -> now.filter { (id, value) -> before[id] != value }.keys.asFlow() },
-            ).collect { queueAutomatic(it) }
-        }
-        // A larger count immediately fetches missing episodes (a smaller one deletes nothing).
-        scope.launch {
-            settings.autoDownloadCount.distinctUntilChanged().drop(1).collect {
-                dao.feeds().filter { it.autoDownload }.forEach { queueAutomatic(it.feedId) }
-            }
-        }
+        if (feedAutomation) startFeedAutomation(scope)
         // Downloads re-enqueued from the backup.
         scope.launch { userData.downloadsQueued.collect { enqueueWorker() } }
         // The "mobile data" setting applies to waiting downloads immediately: replace the job with new constraints.
@@ -259,18 +251,43 @@ class EpisodeDownloads @Inject constructor(
                     enforceLimit()
                 }
         }
+        scope.launch { HeardCleanupWorker.schedule(context) }
+        scope.launch {
+            // After a process death entries may still be RUNNING/QUEUED. KEEP: if the worker itself started the process,
+            // a second one would otherwise attach to it and then find nothing.
+            if (dao.countPendingDownloads() > 0) enqueueWorker(ExistingWorkPolicy.KEEP)
+        }
+    }
+
+    /** The automation of the subscriptions' switch: after every sync, on changes of the switch, the count and the limit. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun startFeedAutomation(scope: CoroutineScope) {
+        scope.launch {
+            merge(
+                podcasts.refreshed,
+                // Switched on, count changed or "Only the newest" chosen: only the changed subscriptions. The first list is
+                // compared against an empty map on purpose, so every process start checks all automatic subscriptions once and
+                // catches up on downloads a crash or a full disk left out (user's decision, review G38); without anything
+                // missing that's one query per subscription.
+                podcasts.feeds
+                    .map { feeds -> feeds.filter { it.autoDownload }.associate { it.id to (it.autoDownloadCount to it.queueMode) } }
+                    .distinctUntilChanged()
+                    .runningFold(emptyMap<String, Any?>() to emptyMap<String, Any?>()) { last, now -> last.second to now }
+                    .flatMapConcat { (before, now) -> now.filter { (id, value) -> before[id] != value }.keys.asFlow() },
+            ).collect { queueAutomatic(it) }
+        }
+        // A larger count immediately fetches missing episodes (a smaller one deletes nothing).
+        scope.launch {
+            settings.autoDownloadCount.distinctUntilChanged().drop(1).collect {
+                dao.feeds().filter { it.autoDownload }.forEach { queueAutomatic(it.feedId) }
+            }
+        }
         // A different limit: a larger one (or none) fetches what had to wait for room. With a smaller one, what gets queued and
         // doesn't fit goes back to "never downloaded" in the worker, without a request.
         scope.launch {
             settings.episodeLimitGb.distinctUntilChanged().drop(1).collect {
                 dao.feeds().filter { it.autoDownload }.forEach { queueAutomatic(it.feedId) }
             }
-        }
-        scope.launch { HeardCleanupWorker.schedule(context) }
-        scope.launch {
-            // After a process death entries may still be RUNNING/QUEUED. KEEP: if the worker itself started the process,
-            // a second one would otherwise attach to it and then find nothing.
-            if (dao.countPendingDownloads() > 0) enqueueWorker(ExistingWorkPolicy.KEEP)
         }
     }
 
@@ -285,7 +302,7 @@ class EpisodeDownloads @Inject constructor(
     }
 
     private suspend fun enqueueWorker(policy: ExistingWorkPolicy = ExistingWorkPolicy.APPEND_OR_REPLACE) {
-        val mobile = settings.useMobileData.first()
+        val mobile = !unmeteredOnly && settings.useMobileData.first()
         val request = OneTimeWorkRequestBuilder<EpisodeDownloadWorker>()
             .setConstraints(
                 Constraints.Builder()
