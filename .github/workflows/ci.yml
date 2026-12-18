@@ -22,8 +22,10 @@ jobs:
           distribution: temurin
           java-version: 25
 
-      # v5, not v6: v6 moved the caching into a proprietary component with its own terms of use.
-      - uses: gradle/actions/setup-gradle@v5
+      # The open-source cache on top of actions/cache: the default ("enhanced") is a proprietary component with its own terms of use.
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
 
       - name: Build and unit tests
         run: ./gradlew assembleDebug testDebugUnitTest :core:model:test :core:common:test
