@@ -79,7 +79,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -129,6 +128,8 @@ import de.kleinabersmart.earloft.ui.components.LocalOpenAreaSettings
 import de.kleinabersmart.earloft.ui.components.PlayfulAppLogo
 import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import androidx.compose.runtime.setValue
 
 /**
  * At the very top the app's banner, below it the Music / Podcasts / Books switch above start and library
@@ -245,7 +246,7 @@ private fun SpokenModeScaffold(
                                 Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = stringResource(R.string.settings_refresh_music))
                             }
                             SpokenMode.BOOKS -> IconButton(onClick = viewModel::refreshBooks) {
-                                Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = stringResource(R.string.spoken_abs_sync))
+                                Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = stringResource(UiR.string.spoken_abs_sync))
                             }
                             SpokenMode.PODCASTS -> IconButton(onClick = viewModel::refreshPodcasts) {
                                 Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = stringResource(R.string.podcast_refresh))
@@ -543,7 +544,7 @@ fun BookLaunchEffect(viewModel: BookLaunchViewModel = hiltViewModel()) {
             },
             dismissButton = {
                 Row {
-                    TextButton(onClick = close) { Text(stringResource(R.string.action_cancel)) }
+                    TextButton(onClick = close) { Text(stringResource(UiR.string.action_cancel)) }
                     TextButton(onClick = {
                         viewModel.playOverMobile(request, always = true)
                         close()

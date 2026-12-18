@@ -47,4 +47,8 @@
     <string name="phone_action_home_network">Anna puhelimessa EarLoftille pääsy kotiverkkoon, kun olet pysähtynyt turvalliseen paikkaan.</string>
     <string name="phone_action_audio_access">Anna puhelimessa EarLoftille pääsy musiikkiin ja ääneen, kun olet pysähtynyt turvalliseen paikkaan.</string>
     <string name="phone_action_open">Avaa puhelimessa</string>
+    <string name="car_action_set_up">Määritä EarLoft asetuksissa, kun olet pysähtynyt turvalliseen paikkaan.</string>
+    <string name="car_action_sign_in">Kirjaudu asetuksissa uudelleen Audiobookshelfiin, kun olet pysähtynyt turvalliseen paikkaan.</string>
+    <string name="car_action_home_network">Anna asetuksissa EarLoftille pääsy kotiverkkoon, kun olet pysähtynyt turvalliseen paikkaan.</string>
+    <string name="car_action_open">Avaa asetukset</string>
 </resources>

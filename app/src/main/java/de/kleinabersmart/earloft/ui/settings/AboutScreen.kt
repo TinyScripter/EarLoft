@@ -47,12 +47,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import de.kleinabersmart.earloft.ui.components.PlayfulAppLogo
-import de.kleinabersmart.earloft.ui.components.readableWidth
 import de.kleinabersmart.earloft.ui.components.shareText
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
-import de.kleinabersmart.earloft.ui.library.BackButton
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import de.kleinabersmart.earloft.core.ui.components.readableWidth
 
 /**
  * Info page about the app with links to the help pages, the project and the issue tracker, plus "Rate app" (only for

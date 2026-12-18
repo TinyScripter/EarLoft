@@ -7,6 +7,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import de.kleinabersmart.earloft.core.ui.settings.SavedFields
+import de.kleinabersmart.earloft.core.ui.settings.ServerFormUiState
 
 class ServerFormSavedFieldsTest {
 

@@ -20,7 +20,6 @@ import de.kleinabersmart.earloft.core.network.podcast.directory.PodcastCategory
 import de.kleinabersmart.earloft.core.network.podcast.directory.PodcastDirectory
 import de.kleinabersmart.earloft.core.network.podcast.directory.feedKey
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
-import de.kleinabersmart.earloft.ui.orOnError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -33,6 +32,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import de.kleinabersmart.earloft.core.ui.orOnError
 
 /** State while subscribing (feed address or preview). */
 sealed interface AddPodcastState {

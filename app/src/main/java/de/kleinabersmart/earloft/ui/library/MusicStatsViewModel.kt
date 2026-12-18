@@ -7,8 +7,6 @@ import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
 import de.kleinabersmart.earloft.core.data.stats.MusicStatsRepository
 import de.kleinabersmart.earloft.core.model.MusicStats
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
-import de.kleinabersmart.earloft.ui.LoadState
-import de.kleinabersmart.earloft.ui.asLoadState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,6 +15,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import de.kleinabersmart.earloft.core.ui.LoadState
+import de.kleinabersmart.earloft.core.ui.asLoadState
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel

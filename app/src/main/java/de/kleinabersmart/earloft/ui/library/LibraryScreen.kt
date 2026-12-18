@@ -35,7 +35,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
@@ -43,8 +42,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import de.kleinabersmart.earloft.navigation.LocalCoverOrigin
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -72,10 +69,6 @@ import de.kleinabersmart.earloft.core.model.ServerInfo
 import de.kleinabersmart.earloft.core.model.Song
 import de.kleinabersmart.earloft.ui.components.AlbumCard
 import de.kleinabersmart.earloft.ui.components.GridTilePadding
-import de.kleinabersmart.earloft.ui.components.GroupMargin
-import de.kleinabersmart.earloft.ui.components.group
-import de.kleinabersmart.earloft.ui.components.groupedItemsIndexed
-import de.kleinabersmart.earloft.ui.components.EmptyHint
 import de.kleinabersmart.earloft.ui.components.gridTile
 import de.kleinabersmart.earloft.ui.components.ArtistAvatar
 import de.kleinabersmart.earloft.ui.components.LoadableList
@@ -97,12 +90,19 @@ import de.kleinabersmart.earloft.ui.playlists.SmartPlaylistRowMenu
 import de.kleinabersmart.earloft.ui.playlists.smartPlaylistSubtitle
 import de.kleinabersmart.earloft.ui.playlists.PlaylistNameDialog
 import de.kleinabersmart.earloft.ui.playlists.playlistLocation
-import de.kleinabersmart.earloft.ui.LoadState
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
-import de.kleinabersmart.earloft.ui.valueOrNull
 import kotlinx.coroutines.launch
 import de.kleinabersmart.earloft.ui.player.ShowMiniPlayerOnPageChange
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.LoadState
+import de.kleinabersmart.earloft.core.ui.valueOrNull
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import de.kleinabersmart.earloft.core.ui.components.group
+import de.kleinabersmart.earloft.core.ui.components.GroupMargin
+import de.kleinabersmart.earloft.core.ui.components.groupedItemsIndexed
 
 private enum class LibraryTab(val label: Int) {
     ALBUMS(R.string.library_albums),

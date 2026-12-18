@@ -6,9 +6,6 @@ import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.spoken.Bookmarks
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.Bookmark
-import de.kleinabersmart.earloft.ui.LoadState
-import de.kleinabersmart.earloft.ui.asLoadState
-import de.kleinabersmart.earloft.ui.orOnError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +14,9 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import de.kleinabersmart.earloft.core.ui.LoadState
+import de.kleinabersmart.earloft.core.ui.asLoadState
+import de.kleinabersmart.earloft.core.ui.orOnError
 
 /**
  * Bookmarks of a book or episode (concept 12.6); player, book page and the collected list share this.

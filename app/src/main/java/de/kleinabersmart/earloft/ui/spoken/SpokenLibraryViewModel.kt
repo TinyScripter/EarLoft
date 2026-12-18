@@ -1,6 +1,5 @@
 package de.kleinabersmart.earloft.ui.spoken
 
-import de.kleinabersmart.earloft.ui.orOnError
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -32,8 +31,6 @@ import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.model.SpokenServer
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.navigation.BookGroupKind
-import de.kleinabersmart.earloft.ui.LoadState
-import de.kleinabersmart.earloft.ui.asLoadState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.Flow
@@ -48,6 +45,9 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import de.kleinabersmart.earloft.core.ui.LoadState
+import de.kleinabersmart.earloft.core.ui.asLoadState
+import de.kleinabersmart.earloft.core.ui.orOnError
 
 @HiltViewModel
 class SpokenLibraryViewModel @Inject constructor(

@@ -1,8 +1,6 @@
 package de.kleinabersmart.earloft.ui.spoken
 
-import de.kleinabersmart.earloft.ui.valueOrNull
 import de.kleinabersmart.earloft.ui.components.ScrollToTopEffect
-import de.kleinabersmart.earloft.ui.components.EmptyHint
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
@@ -12,7 +10,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -22,13 +19,16 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.model.TrackDownload
-import de.kleinabersmart.earloft.ui.components.CardGap
 import de.kleinabersmart.earloft.ui.components.FastScrollLazyColumn
 import de.kleinabersmart.earloft.ui.components.LoadableList
-import de.kleinabersmart.earloft.ui.components.TwoColumnMinWidth
-import de.kleinabersmart.earloft.ui.components.cardItems
-import de.kleinabersmart.earloft.ui.components.readableWidth
 import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.TwoColumnMinWidth
+import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import de.kleinabersmart.earloft.core.ui.valueOrNull
+import androidx.compose.runtime.getValue
+import de.kleinabersmart.earloft.core.ui.components.CardGap
+import de.kleinabersmart.earloft.core.ui.components.cardItems
 
 /**
  * "New" tab of the podcast library: the newest episodes of all subscriptions in one list, newest at the top, including played ones

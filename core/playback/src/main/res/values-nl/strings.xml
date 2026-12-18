@@ -47,4 +47,8 @@
     <string name="phone_action_home_network">Geef EarLoft op je telefoon toegang tot het thuisnetwerk zodra je veilig stilstaat.</string>
     <string name="phone_action_audio_access">Geef EarLoft op je telefoon toegang tot muziek en audio zodra je veilig stilstaat.</string>
     <string name="phone_action_open">Openen op telefoon</string>
+    <string name="car_action_set_up">Stel EarLoft in via de instellingen zodra je veilig stilstaat.</string>
+    <string name="car_action_sign_in">Log via de instellingen opnieuw in bij Audiobookshelf zodra je veilig stilstaat.</string>
+    <string name="car_action_home_network">Geef EarLoft via de instellingen toegang tot het thuisnetwerk zodra je veilig stilstaat.</string>
+    <string name="car_action_open">Instellingen openen</string>
 </resources>

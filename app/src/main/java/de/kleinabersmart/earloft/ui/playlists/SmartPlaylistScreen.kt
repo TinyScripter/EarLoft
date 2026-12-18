@@ -30,11 +30,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -55,23 +53,26 @@ import de.kleinabersmart.earloft.core.model.SmartPlaylistRule
 import de.kleinabersmart.earloft.core.model.SmartPlaylistSort
 import de.kleinabersmart.earloft.core.model.SmartPlaylistSpec
 import de.kleinabersmart.earloft.core.model.SmartPlaylistSummary
-import de.kleinabersmart.earloft.ui.LoadState
-import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
-import de.kleinabersmart.earloft.ui.components.EmptyHint
-import de.kleinabersmart.earloft.ui.components.GroupMargin
 import de.kleinabersmart.earloft.ui.components.LazyListFastScroller
-import de.kleinabersmart.earloft.ui.components.LoadFailedHint
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
 import de.kleinabersmart.earloft.ui.components.NoSongActions
 import de.kleinabersmart.earloft.ui.components.PreviewSong
 import de.kleinabersmart.earloft.ui.components.SongActions
 import de.kleinabersmart.earloft.ui.components.SongListItem
-import de.kleinabersmart.earloft.ui.components.groupedItemsIndexed
-import de.kleinabersmart.earloft.ui.library.BackButton
 import de.kleinabersmart.earloft.ui.library.DownloadButton
 import de.kleinabersmart.earloft.ui.library.DownloadStatusLine
 import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.LoadFailedHint
+import de.kleinabersmart.earloft.core.ui.LoadState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.ui.components.GroupMargin
+import de.kleinabersmart.earloft.core.ui.components.groupedItemsIndexed
 
 /** Page of a dynamic playlist (concept `music_additions.md` 1.5): built like a playlist's, without editing the songs. */
 @Composable
@@ -374,7 +375,7 @@ internal fun SmartPlaylistDeleteDialog(playlist: SmartPlaylist, onConfirm: () ->
         confirmButton = {
             DestructiveTextButton(onClick = onConfirm) { Text(stringResource(R.string.playlist_delete)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
     )
 }
 

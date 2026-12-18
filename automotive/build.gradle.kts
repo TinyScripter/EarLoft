@@ -2,7 +2,7 @@ import de.kleinabersmart.earloft.buildlogic.Platform
 import de.kleinabersmart.earloft.buildlogic.appVersion
 
 // The app for cars with Android Automotive OS (concept 18). The car draws the media UI itself from the PlaybackService of
-// :core:playback; this module only adds the manifest, the bindings and (later) the settings and sign-in screens.
+// :core:playback; this module adds the manifest, the bindings and the settings and sign-in activity.
 plugins {
     alias(libs.plugins.earloft.android.application)
     alias(libs.plugins.earloft.android.compose)
@@ -44,8 +44,17 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.download)
     implementation(projects.core.playback)
+    implementation(projects.core.designsystem)
+    // The phone's server forms and settings rows.
+    implementation(projects.core.ui)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.serialization.json)
 }

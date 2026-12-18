@@ -27,8 +27,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import de.kleinabersmart.earloft.ui.orOnError
 import javax.inject.Inject
+import de.kleinabersmart.earloft.core.ui.orOnError
 
 @HiltViewModel
 class EpisodeMenuViewModel @Inject constructor(

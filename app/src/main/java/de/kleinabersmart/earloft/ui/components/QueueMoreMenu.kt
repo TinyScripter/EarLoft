@@ -11,16 +11,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /**
  * The ⋮ at the top right of every queue's header (music, podcasts, books). "Clear queue" is always in it, after
@@ -65,7 +67,7 @@ fun QueueMoreMenu(
                 }) { Text(stringResource(R.string.queue_clear)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = { confirmClear = false }) { Text(stringResource(UiR.string.action_cancel)) }
             },
         )
     }

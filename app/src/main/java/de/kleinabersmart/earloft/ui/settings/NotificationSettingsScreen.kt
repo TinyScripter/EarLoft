@@ -11,7 +11,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -24,12 +23,14 @@ import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.notification.AppChannel
 import de.kleinabersmart.earloft.notification.ChannelGroup
 import de.kleinabersmart.earloft.notification.ChannelLevel
-import de.kleinabersmart.earloft.ui.components.ListItem
-import de.kleinabersmart.earloft.ui.components.group
-import de.kleinabersmart.earloft.ui.components.startOrHint
 import de.kleinabersmart.earloft.ui.permission.NotificationPermission
 import de.kleinabersmart.earloft.ui.permission.rememberNotificationPermissionRequester
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.startOrHint
+import androidx.compose.runtime.getValue
+import de.kleinabersmart.earloft.core.ui.components.group
+import de.kleinabersmart.earloft.core.ui.settings.SettingsPage
 
 /**
  * Settings → General → Notifications: one row per notification channel with its current setting; a tap opens the channel in

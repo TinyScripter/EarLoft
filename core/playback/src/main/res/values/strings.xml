@@ -48,4 +48,8 @@
     <string name="phone_action_home_network">Allow EarLoft to access your home network on your phone once you have safely stopped.</string>
     <string name="phone_action_audio_access">Allow EarLoft to access music and audio on your phone once you have safely stopped.</string>
     <string name="phone_action_open">Open on phone</string>
+    <string name="car_action_set_up">Set up EarLoft in the settings once you have safely stopped.</string>
+    <string name="car_action_sign_in">Sign in to Audiobookshelf again in the settings once you have safely stopped.</string>
+    <string name="car_action_home_network">Allow EarLoft to access your home network in the settings once you have safely stopped.</string>
+    <string name="car_action_open">Open settings</string>
 </resources>

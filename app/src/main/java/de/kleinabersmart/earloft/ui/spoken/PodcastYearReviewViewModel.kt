@@ -8,12 +8,12 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kleinabersmart.earloft.core.data.stats.StatsRepository
 import de.kleinabersmart.earloft.core.model.PodcastYearReview
-import de.kleinabersmart.earloft.ui.LoadState
-import de.kleinabersmart.earloft.ui.asLoadStateOrMissing
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
+import de.kleinabersmart.earloft.core.ui.LoadState
+import de.kleinabersmart.earloft.core.ui.asLoadStateOrMissing
 
 /** The podcast year review of [year] (concept 12.2 "Statistics"); read once when the page opens. */
 @HiltViewModel(assistedFactory = PodcastYearReviewViewModel.Factory::class)

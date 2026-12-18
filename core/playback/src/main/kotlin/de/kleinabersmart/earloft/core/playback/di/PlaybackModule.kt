@@ -10,6 +10,7 @@ import dagger.Binds
 import dagger.BindsOptionalOf
 import dagger.multibindings.IntoSet
 import de.kleinabersmart.earloft.core.data.spoken.BookKeyRenamer
+import de.kleinabersmart.earloft.core.playback.CarHintTarget
 import de.kleinabersmart.earloft.core.playback.QueuePersistence
 import dagger.Module
 import dagger.Provides
@@ -44,6 +45,10 @@ internal object PlaybackModule {
 internal interface OptionalPlaybackModule {
     @BindsOptionalOf
     fun sessionPlayerFactory(): SessionPlayerFactory
+
+    /** Only the car app binds it: hints in the car open its own settings instead of the phone app (concept 18.3). */
+    @BindsOptionalOf
+    fun carHintTarget(): CarHintTarget
 
     /** "Recently played" stores the episode's key; it moves along when the source changes (concept 12.10). */
     @Binds

@@ -21,8 +21,6 @@ import de.kleinabersmart.earloft.navigation.BookGroupKind
 import de.kleinabersmart.earloft.testing.FakePlaybackConnection
 import de.kleinabersmart.earloft.testing.MainDispatcherRule
 import de.kleinabersmart.earloft.testing.awaitReal
-import de.kleinabersmart.earloft.ui.LoadState
-import de.kleinabersmart.earloft.ui.valueOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -39,6 +37,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.util.concurrent.CopyOnWriteArrayList
 import javax.inject.Inject
+import de.kleinabersmart.earloft.core.ui.LoadState
+import de.kleinabersmart.earloft.core.ui.valueOrNull
 
 /** Whether the books area has a source at all, or only offers to set one up. */
 @HiltAndroidTest

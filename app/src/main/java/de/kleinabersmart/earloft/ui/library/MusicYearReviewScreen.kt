@@ -17,12 +17,10 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -36,16 +34,9 @@ import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.model.DayPart
 import de.kleinabersmart.earloft.core.model.MusicTopEntry
 import de.kleinabersmart.earloft.core.model.MusicYearReview
-import de.kleinabersmart.earloft.ui.LoadState
 import de.kleinabersmart.earloft.ui.components.AlbumArt
 import de.kleinabersmart.earloft.ui.components.ArtistAvatar
-import de.kleinabersmart.earloft.ui.components.EmptyHint
-import de.kleinabersmart.earloft.ui.components.LoadFailedHint
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
-import de.kleinabersmart.earloft.ui.components.SectionHeader
-import de.kleinabersmart.earloft.ui.components.TwoColumnMinWidth
-import de.kleinabersmart.earloft.ui.components.groupedItemsIndexed
-import de.kleinabersmart.earloft.ui.components.readableWidth
 import de.kleinabersmart.earloft.ui.formatPercent
 import de.kleinabersmart.earloft.ui.spoken.ReviewHero
 import de.kleinabersmart.earloft.ui.spoken.ReviewMoment
@@ -58,6 +49,16 @@ import de.kleinabersmart.earloft.ui.spoken.reviewMoments
 import de.kleinabersmart.earloft.ui.spoken.reviewMonths
 import de.kleinabersmart.earloft.ui.spoken.reviewRanking
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.LoadFailedHint
+import de.kleinabersmart.earloft.core.ui.LoadState
+import de.kleinabersmart.earloft.core.ui.components.TwoColumnMinWidth
+import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import androidx.compose.runtime.getValue
+import de.kleinabersmart.earloft.core.ui.components.SectionHeader
+import de.kleinabersmart.earloft.core.ui.components.groupedItemsIndexed
 
 /**
  * The year review of the music statistics (concept 8 "Music statistics"): one year at a glance with the artist, song and album

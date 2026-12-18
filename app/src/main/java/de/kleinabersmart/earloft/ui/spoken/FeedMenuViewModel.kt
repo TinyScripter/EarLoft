@@ -1,6 +1,5 @@
 package de.kleinabersmart.earloft.ui.spoken
 
-import de.kleinabersmart.earloft.ui.orOnError
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
@@ -19,6 +18,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import de.kleinabersmart.earloft.core.ui.orOnError
 
 /** What a subscription's menu currently offers. */
 data class FeedMenuState(

@@ -29,7 +29,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,7 +53,6 @@ import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.model.AppUris
 import de.kleinabersmart.earloft.dropUnreadableExtras
 import de.kleinabersmart.earloft.ui.components.ArtistAvatar
-import de.kleinabersmart.earloft.ui.components.ListItem
 import de.kleinabersmart.earloft.ui.spoken.BookArt
 import de.kleinabersmart.earloft.ui.spoken.PodcastArt
 import de.kleinabersmart.earloft.ui.theme.ThemeSettings
@@ -62,6 +60,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import androidx.compose.runtime.getValue
 
 /**
  * Choice of the item of an [ItemWidget] (subscription, artist or author, by the widget's kind) when it is added, via the launcher's
@@ -176,7 +177,7 @@ private fun ItemWidgetConfigScreen(
                     Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) }
+                    TextButton(onClick = onCancel) { Text(stringResource(UiR.string.action_cancel)) }
                 }
             }
         },

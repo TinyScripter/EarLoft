@@ -11,7 +11,6 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -24,6 +23,8 @@ import de.kleinabersmart.earloft.ui.components.LoadableList
 import de.kleinabersmart.earloft.ui.components.WatchStatusText
 import de.kleinabersmart.earloft.ui.components.WatchToggleButton
 import kotlinx.coroutines.launch
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import androidx.compose.runtime.getValue
 
 /** In the order of the library's tabs. */
 private enum class FavoritesTab(val label: Int) {

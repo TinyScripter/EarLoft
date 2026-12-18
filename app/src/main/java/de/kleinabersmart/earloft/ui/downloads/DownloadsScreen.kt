@@ -1,6 +1,5 @@
 package de.kleinabersmart.earloft.ui.downloads
 
-import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
 import de.kleinabersmart.earloft.ui.library.AlbumMenu
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
@@ -22,18 +21,15 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -44,11 +40,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import de.kleinabersmart.earloft.ui.components.GroupMargin
 import de.kleinabersmart.earloft.ui.components.LazyListFastScroller
-import de.kleinabersmart.earloft.ui.components.group
-import de.kleinabersmart.earloft.ui.components.groupedItems
-import de.kleinabersmart.earloft.ui.components.readableWidth
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
 import de.kleinabersmart.earloft.core.model.authorLine
@@ -65,14 +57,23 @@ import de.kleinabersmart.earloft.ui.spoken.label
 import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.ui.spoken.PodcastArt
 import de.kleinabersmart.earloft.ui.spoken.transferText
-import de.kleinabersmart.earloft.ui.components.EmptyHint
-import de.kleinabersmart.earloft.ui.components.LoadFailedHint
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
 import de.kleinabersmart.earloft.ui.components.PreviewAlbum
 import de.kleinabersmart.earloft.ui.formatBytes
-import de.kleinabersmart.earloft.ui.library.BackButton
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import kotlinx.coroutines.delay
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.LoadFailedHint
+import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.ui.components.group
+import de.kleinabersmart.earloft.core.ui.components.GroupMargin
+import de.kleinabersmart.earloft.core.ui.components.groupedItems
 
 @Composable
 fun DownloadsScreen(
@@ -528,9 +529,9 @@ private fun ConfirmDialog(
             DestructiveTextButton(onClick = {
                 onConfirm()
                 onDismiss()
-            }) { Text(stringResource(R.string.action_remove)) }
+            }) { Text(stringResource(UiR.string.action_remove)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
     )
 }
 

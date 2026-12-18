@@ -1,11 +1,9 @@
 package de.kleinabersmart.earloft.ui.setup
 
-import de.kleinabersmart.earloft.ui.components.AddRow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Icon
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,19 +16,22 @@ import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.model.SpokenServer
 import de.kleinabersmart.earloft.core.data.sync.SyncFailure
 import de.kleinabersmart.earloft.core.network.podcast.directory.PodcastDirectory
-import de.kleinabersmart.earloft.ui.components.group
-import de.kleinabersmart.earloft.ui.permission.blockedByHomeNetwork
-import de.kleinabersmart.earloft.ui.permission.rememberLocalNetworkGranted
-import de.kleinabersmart.earloft.ui.settings.HomeNetworkSettingsButton
 import de.kleinabersmart.earloft.ui.settings.SettingsUiState
-import de.kleinabersmart.earloft.ui.settings.SwitchRow
-import de.kleinabersmart.earloft.ui.settings.areaIcon
-import de.kleinabersmart.earloft.ui.settings.areaSummary
-import de.kleinabersmart.earloft.ui.settings.areaTitle
-import de.kleinabersmart.earloft.ui.spoken.WebDavBookItem
 import de.kleinabersmart.earloft.ui.spoken.label
 import de.kleinabersmart.earloft.ui.spoken.summary
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.AddRow
+import de.kleinabersmart.earloft.core.ui.permission.HomeNetworkSettingsButton
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.permission.blockedByHomeNetwork
+import de.kleinabersmart.earloft.core.ui.permission.rememberLocalNetworkGranted
+import de.kleinabersmart.earloft.core.ui.spoken.WebDavBookItem
+import de.kleinabersmart.earloft.core.ui.components.group
+import de.kleinabersmart.earloft.core.ui.settings.areaTitle
+import de.kleinabersmart.earloft.core.ui.settings.areaSummary
+import de.kleinabersmart.earloft.core.ui.settings.areaIcon
+import de.kleinabersmart.earloft.core.ui.settings.SwitchRow
 
 /**
  * What the welcome, areas and sources pages trigger: importing a backup or podcast database (file picker as in
@@ -78,11 +79,11 @@ internal fun LazyListScope.areasPage(state: SettingsUiState, actions: SetupActio
             }
         }
     }
-    pageHint("areas-hint", R.string.settings_areas_hint)
+    pageHint("areas-hint", UiR.string.settings_areas_hint)
 }
 
 internal fun LazyListScope.musicPage(state: SettingsUiState, actions: SetupActions) {
-    pageHeader(R.string.settings_music, R.string.setup_music_text, icon = areaIcon(SpokenMode.MUSIC))
+    pageHeader(UiR.string.settings_music, R.string.setup_music_text, icon = areaIcon(SpokenMode.MUSIC))
     group("servers", R.string.setup_section_servers) {
         state.servers.forEach { item ->
             row(item.server.sourceId) {
@@ -95,15 +96,15 @@ internal fun LazyListScope.musicPage(state: SettingsUiState, actions: SetupActio
                     item.server.baseUrl,
                     DesignR.drawable.ic_cloud,
                     problem = when {
-                        item.passwordLost -> stringResource(R.string.server_password_lost)
-                        homeNetworkBlocked -> stringResource(R.string.home_network_blocked)
+                        item.passwordLost -> stringResource(UiR.string.server_password_lost)
+                        homeNetworkBlocked -> stringResource(UiR.string.home_network_blocked)
                         else -> null
                     },
                     homeNetworkBlocked = homeNetworkBlocked,
                 ) { actions.onEditMusicServer(item.server.sourceId) }
             }
         }
-        row("add-server") { AddRow(stringResource(R.string.settings_add_server), actions.onAddMusicServer) }
+        row("add-server") { AddRow(stringResource(UiR.string.settings_add_server), actions.onAddMusicServer) }
     }
     group("device", R.string.setup_section_device) {
         row("local-media") {
@@ -148,7 +149,7 @@ internal fun LazyListScope.musicPage(state: SettingsUiState, actions: SetupActio
 }
 
 internal fun LazyListScope.podcastsPage(state: SettingsUiState, actions: SetupActions) {
-    pageHeader(R.string.settings_podcasts, R.string.setup_podcasts_text, icon = areaIcon(SpokenMode.PODCASTS))
+    pageHeader(UiR.string.settings_podcasts, R.string.setup_podcasts_text, icon = areaIcon(SpokenMode.PODCASTS))
     group("subscriptions", R.string.setup_section_subscriptions) {
         if (state.podcastFeedCount > 0) {
             row("subscribed") {
@@ -208,7 +209,7 @@ internal fun LazyListScope.booksPage(
     shares: List<WebDavBookItem>,
     actions: SetupActions,
 ) {
-    pageHeader(R.string.settings_audiobooks, R.string.setup_books_text, icon = areaIcon(SpokenMode.BOOKS))
+    pageHeader(UiR.string.settings_audiobooks, R.string.setup_books_text, icon = areaIcon(SpokenMode.BOOKS))
     group("servers", R.string.setup_section_servers) {
         servers.forEach { (server, keyLost, failure) ->
             row(server.serverId) {
@@ -220,15 +221,15 @@ internal fun LazyListScope.booksPage(
                     server.baseUrl,
                     DesignR.drawable.ic_book,
                     problem = when {
-                        keyLost -> stringResource(if (server.openId) R.string.spoken_abs_login_lost else R.string.spoken_abs_key_lost)
-                        homeNetworkBlocked -> stringResource(R.string.home_network_blocked)
+                        keyLost -> stringResource(if (server.openId) UiR.string.spoken_abs_login_lost else UiR.string.spoken_abs_key_lost)
+                        homeNetworkBlocked -> stringResource(UiR.string.home_network_blocked)
                         else -> null
                     },
                     homeNetworkBlocked = homeNetworkBlocked,
                 ) { actions.onEditAudiobookshelf(server.serverId) }
             }
         }
-        row("add-server") { AddRow(stringResource(R.string.spoken_abs_add), actions.onAddAudiobookshelf) }
+        row("add-server") { AddRow(stringResource(UiR.string.spoken_abs_add), actions.onAddAudiobookshelf) }
         // WebDAV shares with audiobooks after the servers (`datasource_webdav_plex.md` 5.6).
         shares.forEach { item ->
             row(item.serverId) {
@@ -236,11 +237,11 @@ internal fun LazyListScope.booksPage(
                     item.name,
                     item.baseUrl,
                     DesignR.drawable.ic_folder,
-                    problem = if (item.passwordLost) stringResource(R.string.server_password_lost) else null,
+                    problem = if (item.passwordLost) stringResource(UiR.string.server_password_lost) else null,
                 ) { actions.onEditWebDavBooks(item.serverId) }
             }
         }
-        row("add-webdav") { AddRow(stringResource(R.string.webdav_books_add), actions.onAddWebDavBooks) }
+        row("add-webdav") { AddRow(stringResource(UiR.string.webdav_books_add), actions.onAddWebDavBooks) }
     }
     group("device", R.string.setup_section_device) {
         row("local-books") {
@@ -312,7 +313,7 @@ private fun SourceRow(
                 Icon(painterResource(DesignR.drawable.ic_check), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
         },
-        modifier = if (onClick != null) Modifier.clickable(onClickLabel = stringResource(R.string.server_edit), onClick = onClick) else Modifier,
+        modifier = if (onClick != null) Modifier.clickable(onClickLabel = stringResource(UiR.string.server_edit), onClick = onClick) else Modifier,
     )
 }
 

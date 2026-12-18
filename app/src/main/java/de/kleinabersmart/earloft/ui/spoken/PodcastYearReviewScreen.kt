@@ -17,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
@@ -30,18 +29,19 @@ import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.model.FinishedEpisode
 import de.kleinabersmart.earloft.core.model.PodcastYearEntry
 import de.kleinabersmart.earloft.core.model.PodcastYearReview
-import de.kleinabersmart.earloft.ui.LoadState
-import de.kleinabersmart.earloft.ui.components.EmptyHint
-import de.kleinabersmart.earloft.ui.components.GroupMargin
-import de.kleinabersmart.earloft.ui.components.ListItem
-import de.kleinabersmart.earloft.ui.components.LoadFailedHint
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
-import de.kleinabersmart.earloft.ui.components.SectionHeader
-import de.kleinabersmart.earloft.ui.components.TwoColumnMinWidth
-import de.kleinabersmart.earloft.ui.components.readableWidth
 import de.kleinabersmart.earloft.ui.formatPercent
-import de.kleinabersmart.earloft.ui.library.BackButton
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.LoadFailedHint
+import de.kleinabersmart.earloft.core.ui.LoadState
+import de.kleinabersmart.earloft.core.ui.components.TwoColumnMinWidth
+import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import androidx.compose.runtime.getValue
+import de.kleinabersmart.earloft.core.ui.components.GroupMargin
+import de.kleinabersmart.earloft.core.ui.components.SectionHeader
 
 /**
  * The year review of the podcast statistics (concept 12.2 "Statistics"): one year at a glance with the podcast of the year,

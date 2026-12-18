@@ -29,10 +29,8 @@ import de.kleinabersmart.earloft.ui.components.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -61,17 +59,19 @@ import de.kleinabersmart.earloft.ui.components.AlbumArt
 import de.kleinabersmart.earloft.ui.components.ArtistPicker
 import de.kleinabersmart.earloft.ui.components.linkClick
 import de.kleinabersmart.earloft.core.model.Artist
-import de.kleinabersmart.earloft.ui.components.EmptyHint
-import de.kleinabersmart.earloft.ui.components.FitSquare
 import de.kleinabersmart.earloft.ui.components.MixMenuItem
 import de.kleinabersmart.earloft.core.data.mix.MixSeed
 import de.kleinabersmart.earloft.ui.components.ShareButton
 import de.kleinabersmart.earloft.core.data.share.ShareTarget
 import de.kleinabersmart.earloft.ui.components.CollectionFavoritesController
 import de.kleinabersmart.earloft.ui.components.LocalCollectionFavorites
-import de.kleinabersmart.earloft.ui.components.TwoColumnMinWidth
 import de.kleinabersmart.earloft.ui.components.formatDuration
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.FitSquare
+import de.kleinabersmart.earloft.core.ui.components.TwoColumnMinWidth
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /**
  * A tap on the heart of the song playing. Like in the lists, removing it offers "Undo" and only takes effect (with the automatic

@@ -43,7 +43,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -57,14 +56,15 @@ import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
 import de.kleinabersmart.earloft.ui.components.AlbumCard
 import de.kleinabersmart.earloft.ui.components.ArtistCard
 import de.kleinabersmart.earloft.ui.components.EmptyAreaHint
-import de.kleinabersmart.earloft.ui.components.EmptyHint
 import de.kleinabersmart.earloft.core.model.SpokenMode
-import de.kleinabersmart.earloft.ui.components.LoadFailedHint
 import de.kleinabersmart.earloft.ui.components.PlayControlViewModel
 import de.kleinabersmart.earloft.ui.components.PreviewAlbum
 import de.kleinabersmart.earloft.ui.components.Shelf
 import de.kleinabersmart.earloft.ui.components.ShelfInset
 import de.kleinabersmart.earloft.ui.components.keepHorizontalScroll
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.LoadFailedHint
+import androidx.compose.runtime.getValue
 
 @Composable
 fun HomeScreen(

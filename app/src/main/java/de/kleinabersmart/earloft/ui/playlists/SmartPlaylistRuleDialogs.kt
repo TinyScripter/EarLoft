@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -27,11 +26,9 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -50,7 +47,6 @@ import de.kleinabersmart.earloft.core.model.Genre
 import de.kleinabersmart.earloft.core.model.InclusionOperator
 import de.kleinabersmart.earloft.core.model.SmartPlaylistRule
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
-import de.kleinabersmart.earloft.ui.components.readableWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.text.KeyboardActions
@@ -68,6 +64,11 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /** "Add rule": which kind. */
 @Composable
@@ -87,7 +88,7 @@ internal fun RuleTypeDialog(onPick: (SmartRuleType) -> Unit, onDismiss: () -> Un
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
     )
 }
 
@@ -167,7 +168,7 @@ internal fun RuleDialog(
                     }
                 },
                 confirmButton = { TextButton(onClick = { onConfirm(SmartPlaylistRule.Favorite(favorite)) }) { Text(stringResource(R.string.action_ok)) } },
-                dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+                dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
             )
         }
         SmartRuleType.LAST_PLAYED -> {
@@ -244,7 +245,7 @@ private fun ChoicesRuleDialog(
                     title = { Text(title) },
                     navigationIcon = {
                         IconButton(onClick = onDismiss) {
-                            Icon(painterResource(DesignR.drawable.ic_close), contentDescription = stringResource(R.string.action_cancel))
+                            Icon(painterResource(DesignR.drawable.ic_close), contentDescription = stringResource(UiR.string.action_cancel))
                         }
                     },
                     actions = {
@@ -334,7 +335,7 @@ private fun RangeRuleDialog(
         confirmButton = {
             TextButton(onClick = { onConfirm(fromValue, toValue) }, enabled = valid) { Text(stringResource(R.string.action_ok)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
     )
 }
 
@@ -370,7 +371,7 @@ private fun AgeRuleDialog(
         confirmButton = {
             TextButton(onClick = { value?.let { onConfirm(mode, it) } }, enabled = value != null) { Text(stringResource(R.string.action_ok)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
     )
 }
 
@@ -399,7 +400,7 @@ internal fun LimitDialog(initial: Int?, onConfirm: (Int?) -> Unit, onDismiss: ()
                 TextButton(onClick = { onConfirm(customValue) }, enabled = customValue != null) { Text(stringResource(R.string.action_ok)) }
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
     )
 }
 

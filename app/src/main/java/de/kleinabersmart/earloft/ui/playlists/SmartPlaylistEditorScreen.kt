@@ -19,7 +19,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -30,10 +29,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -54,15 +51,18 @@ import de.kleinabersmart.earloft.core.model.SmartPlaylistRule
 import de.kleinabersmart.earloft.core.model.SmartPlaylistSort
 import de.kleinabersmart.earloft.core.model.SmartPlaylistSpec
 import de.kleinabersmart.earloft.core.model.SmartPlaylistSummary
-import de.kleinabersmart.earloft.ui.components.AddRow
-import de.kleinabersmart.earloft.ui.components.EmptyHint
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
 import de.kleinabersmart.earloft.ui.components.formatDuration
-import de.kleinabersmart.earloft.ui.components.readableWidth
-import de.kleinabersmart.earloft.ui.components.rememberDiscardGuard
-import de.kleinabersmart.earloft.ui.library.BackButton
 import de.kleinabersmart.earloft.ui.settings.ChoiceDialog
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.components.AddRow
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import de.kleinabersmart.earloft.core.ui.components.rememberDiscardGuard
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /**
  * Creates ([smartPlaylistId] `null`) or edits a dynamic playlist (concept `music_additions.md` 1.5): name, how the rules combine,

@@ -42,7 +42,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -67,10 +66,8 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SnapshotMutationPolicy
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -102,7 +99,6 @@ import de.kleinabersmart.earloft.core.model.EffectLayers
 import de.kleinabersmart.earloft.core.model.SpokenEffects
 import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.ui.components.FastScrollLazyColumn
-import de.kleinabersmart.earloft.ui.components.FitSquare
 import de.kleinabersmart.earloft.ui.components.LocalShareController
 import de.kleinabersmart.earloft.core.data.share.SharePosition
 import androidx.compose.material3.DropdownMenu
@@ -112,7 +108,6 @@ import de.kleinabersmart.earloft.ui.components.WatchTarget
 import de.kleinabersmart.earloft.ui.components.WatchToggleButton
 import de.kleinabersmart.earloft.core.data.share.ShareTarget
 import de.kleinabersmart.earloft.core.data.spoken.SeekSteps
-import de.kleinabersmart.earloft.ui.components.TwoColumnMinWidth
 import de.kleinabersmart.earloft.ui.player.CoverThenCentered
 import de.kleinabersmart.earloft.ui.player.PlaybackLeftToRight
 import de.kleinabersmart.earloft.ui.player.PlayerTopBar
@@ -127,6 +122,11 @@ import de.kleinabersmart.earloft.ui.player.rememberPlaybackPosition
 import kotlinx.coroutines.flow.Flow
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.playback.R as PlaybackR
+import de.kleinabersmart.earloft.core.ui.components.FitSquare
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.TwoColumnMinWidth
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /** Now-playing view for audiobooks: chapters, remaining times, seeking (configurable), speed (concept 12.5). */
 @OptIn(ExperimentalMaterial3Api::class)

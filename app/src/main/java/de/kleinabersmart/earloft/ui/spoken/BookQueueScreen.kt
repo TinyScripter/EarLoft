@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -16,8 +15,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.ui.components.QueueMoreMenu
 import de.kleinabersmart.earloft.ui.components.QueueTitle
-import de.kleinabersmart.earloft.ui.library.BackButton
-import de.kleinabersmart.earloft.ui.valueOrNull
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import de.kleinabersmart.earloft.core.ui.valueOrNull
+import androidx.compose.runtime.getValue
 
 /** Edit the books queue ("Continue listening"): as with music and podcasts, with drag handle, ✕ and ⋮. */
 @OptIn(ExperimentalMaterial3Api::class)

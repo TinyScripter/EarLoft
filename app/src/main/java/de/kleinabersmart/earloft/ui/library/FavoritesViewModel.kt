@@ -8,15 +8,15 @@ import de.kleinabersmart.earloft.core.model.Album
 import de.kleinabersmart.earloft.core.model.Artist
 import de.kleinabersmart.earloft.core.model.Song
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
-import de.kleinabersmart.earloft.ui.LoadState
-import de.kleinabersmart.earloft.ui.asLoadState
 import de.kleinabersmart.earloft.ui.components.SongActions
-import de.kleinabersmart.earloft.ui.valueOrNull
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import de.kleinabersmart.earloft.core.ui.LoadState
+import de.kleinabersmart.earloft.core.ui.asLoadState
+import de.kleinabersmart.earloft.core.ui.valueOrNull
 
 @HiltViewModel
 class FavoritesViewModel @Inject constructor(

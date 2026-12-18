@@ -1,7 +1,5 @@
 package de.kleinabersmart.earloft.ui.spoken
 
-import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
-import de.kleinabersmart.earloft.ui.components.GroupMargin
 import de.kleinabersmart.earloft.ui.components.FastScrollLazyColumn
 import android.content.res.Resources
 import androidx.compose.foundation.background
@@ -20,7 +18,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -32,14 +29,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -53,8 +48,13 @@ import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.model.BookTimeline
 import de.kleinabersmart.earloft.core.model.Bookmark
 import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
-import javax.inject.Inject
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.ui.components.GroupMargin
 
 /** Title of a new bookmark: "Chapter name · 12:34", without a chapter just the time. */
 internal fun bookmarkTitle(resources: Resources, timeline: BookTimeline?, positionMs: Long): String {
@@ -293,7 +293,7 @@ private fun BookmarkEditDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) }
         },
     )
 }

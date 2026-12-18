@@ -12,14 +12,14 @@ import de.kleinabersmart.earloft.core.model.Album
 import de.kleinabersmart.earloft.core.model.ArtistDetails
 import de.kleinabersmart.earloft.core.model.Song
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
-import de.kleinabersmart.earloft.ui.LoadState
-import de.kleinabersmart.earloft.ui.asLoadStateOrMissing
 import de.kleinabersmart.earloft.ui.components.SongActions
-import de.kleinabersmart.earloft.ui.orOnError
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import de.kleinabersmart.earloft.core.ui.LoadState
+import de.kleinabersmart.earloft.core.ui.asLoadStateOrMissing
+import de.kleinabersmart.earloft.core.ui.orOnError
 
 @HiltViewModel(assistedFactory = ArtistViewModel.Factory::class)
 class ArtistViewModel @AssistedInject constructor(

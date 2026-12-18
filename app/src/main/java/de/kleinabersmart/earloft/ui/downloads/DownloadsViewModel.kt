@@ -21,7 +21,6 @@ import de.kleinabersmart.earloft.core.model.DownloadedAlbum
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
-import de.kleinabersmart.earloft.ui.orOnError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -31,6 +30,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import de.kleinabersmart.earloft.core.ui.orOnError
 
 /** A book that is downloaded, downloading or waiting (or whose download failed). */
 data class DownloadedBook(val book: Book, val download: BookDownload) {

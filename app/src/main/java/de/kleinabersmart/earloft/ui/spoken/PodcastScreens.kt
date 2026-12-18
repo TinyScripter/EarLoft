@@ -1,7 +1,6 @@
 package de.kleinabersmart.earloft.ui.spoken
 
 import de.kleinabersmart.earloft.ui.player.ShowMiniPlayerOnPageChange
-import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -78,7 +77,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -89,12 +87,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.graphics.graphicsLayer
@@ -113,7 +109,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -121,9 +116,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import de.kleinabersmart.earloft.R
-import de.kleinabersmart.earloft.ui.permission.openAppSettings
-import de.kleinabersmart.earloft.core.data.share.ShareTarget
-import de.kleinabersmart.earloft.ui.components.ShareButton
 import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.download.EpisodeDownloadProgress
 import de.kleinabersmart.earloft.core.model.PodcastFeed
@@ -131,31 +123,19 @@ import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ardSoundsPageUrl
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ardSoundsShowId
 import de.kleinabersmart.earloft.core.model.FeedError
-import de.kleinabersmart.earloft.ui.LoadState
 import de.kleinabersmart.earloft.ui.components.EmptyAreaHint
 import de.kleinabersmart.earloft.core.model.SpokenMode
-import de.kleinabersmart.earloft.ui.components.EmptyHint
-import de.kleinabersmart.earloft.ui.components.LoadFailedHint
 import de.kleinabersmart.earloft.ui.components.LoadableList
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
-import de.kleinabersmart.earloft.ui.components.SectionHeader
 import de.kleinabersmart.earloft.ui.components.CoverOutlineWidth
 import de.kleinabersmart.earloft.ui.components.GridTilePadding
-import de.kleinabersmart.earloft.ui.components.group
-import de.kleinabersmart.earloft.ui.components.CardGap
-import de.kleinabersmart.earloft.ui.components.cardItems
 import de.kleinabersmart.earloft.ui.components.Shelf
 import de.kleinabersmart.earloft.ui.components.coverOutlineColor
 import de.kleinabersmart.earloft.ui.components.gridTile
 import de.kleinabersmart.earloft.ui.components.ShelfInset
 import de.kleinabersmart.earloft.ui.components.keepHorizontalScroll
-import de.kleinabersmart.earloft.ui.components.readableWidth
-import de.kleinabersmart.earloft.ui.components.TwoColumnMinWidth
-import de.kleinabersmart.earloft.ui.valueOrNull
-import de.kleinabersmart.earloft.ui.library.BackButton
 import de.kleinabersmart.earloft.ui.player.LocalMiniPlayerScrollHide
 import de.kleinabersmart.earloft.ui.library.TabLabel
-import de.kleinabersmart.earloft.ui.settings.SwitchRow
 import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
 import kotlinx.coroutines.launch
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
@@ -163,6 +143,24 @@ import de.kleinabersmart.earloft.core.network.podcast.directory.DirectoryPodcast
 import de.kleinabersmart.earloft.navigation.CoverKind
 import de.kleinabersmart.earloft.navigation.sharedPageCover
 import de.kleinabersmart.earloft.navigation.tileCover
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.LoadFailedHint
+import de.kleinabersmart.earloft.core.ui.LoadState
+import de.kleinabersmart.earloft.core.ui.components.TwoColumnMinWidth
+import de.kleinabersmart.earloft.core.ui.permission.openAppSettings
+import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import de.kleinabersmart.earloft.core.ui.valueOrNull
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.ui.components.group
+import de.kleinabersmart.earloft.core.ui.settings.SwitchRow
+import de.kleinabersmart.earloft.core.ui.components.CardGap
+import de.kleinabersmart.earloft.core.ui.components.SectionHeader
+import de.kleinabersmart.earloft.core.ui.components.cardItems
 
 /**
  * Start in "Podcasts" mode: Continue listening (started episodes, the most recently played on the left, new ones at the end), recently
@@ -613,7 +611,7 @@ fun PodcastScreen(
                                 action = when {
                                     // Only the permission is missing: another source would not help (review4 T5).
                                     feedBlockedByHomeNetwork(current) -> {
-                                        { FilledTonalButton(onClick = { context.openAppSettings() }) { Text(stringResource(R.string.permission_open_settings)) } }
+                                        { FilledTonalButton(onClick = { context.openAppSettings() }) { Text(stringResource(UiR.string.permission_open_settings)) } }
                                     }
                                     !current.subscribed -> null
                                     current.refreshError == FeedError.DENIED && ardSoundsShowId(current.url) == null -> {
@@ -820,7 +818,7 @@ private fun ClearRecentButton(onClear: () -> Unit) {
                     onClear()
                 }) { Text(stringResource(R.string.recent_clear_confirm)) }
             },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(UiR.string.action_cancel)) } },
         )
     }
 }
@@ -1363,7 +1361,7 @@ fun PodcastSettingsScreen(
                         snackbars.show(archivedText, SnackbarDuration.Long)
                         onUnsubscribed()
                     }) { Text(stringResource(R.string.podcast_archive)) }
-                    TextButton(onClick = { confirmUnsubscribe = false }) { Text(stringResource(R.string.action_cancel)) }
+                    TextButton(onClick = { confirmUnsubscribe = false }) { Text(stringResource(UiR.string.action_cancel)) }
                 }
             },
         )

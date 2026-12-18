@@ -1,8 +1,8 @@
 package de.kleinabersmart.earloft.ui.spoken
 
-import de.kleinabersmart.earloft.ui.LoadState
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import de.kleinabersmart.earloft.core.ui.LoadState
 
 /** The hint "No books yet" on the books start page only appears for an empty library (review4 T41). */
 class NoBooksHintTest {

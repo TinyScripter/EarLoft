@@ -1,6 +1,5 @@
 package de.kleinabersmart.earloft.ui.spoken
 
-import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,11 +25,9 @@ import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -44,6 +41,10 @@ import de.kleinabersmart.earloft.core.model.PodcastFeed
 import de.kleinabersmart.earloft.ui.components.ShareMenuItem
 import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /**
  * Own title of a subscription: the current title is selected for typing over; below the field the feed's own title, and with an own
@@ -82,7 +83,7 @@ private fun FeedTitleDialog(feed: PodcastFeed, onConfirm: (String?) -> Unit, onD
             }
         },
         confirmButton = { TextButton(onClick = confirm) { Text(stringResource(R.string.playlist_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
     )
 }
 
@@ -94,7 +95,7 @@ internal fun RemoveHeardDownloadsDialog(onConfirm: () -> Unit, onDismiss: () -> 
         title = { Text(stringResource(R.string.podcast_remove_heard_downloads)) },
         text = { Text(stringResource(R.string.podcast_remove_heard_downloads_summary)) },
         confirmButton = { DestructiveTextButton(onClick = onConfirm) { Text(stringResource(R.string.book_download_delete_confirm)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
     )
 }
 
@@ -283,7 +284,7 @@ fun FeedMenu(
                     onDismiss()
                 }) { Text(stringResource(R.string.feed_menu_mark_all_confirm)) }
             },
-            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
         )
     }
 }

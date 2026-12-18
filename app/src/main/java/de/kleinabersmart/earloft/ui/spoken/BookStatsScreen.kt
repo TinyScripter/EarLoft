@@ -1,8 +1,6 @@
 package de.kleinabersmart.earloft.ui.spoken
 
 import androidx.compose.material3.TextButton
-import de.kleinabersmart.earloft.ui.components.TwoColumnMinWidth
-import de.kleinabersmart.earloft.ui.components.readableWidth
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -17,11 +15,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
@@ -34,10 +30,6 @@ import de.kleinabersmart.earloft.core.model.BookListening
 import de.kleinabersmart.earloft.core.model.DeviceBookStats
 import de.kleinabersmart.earloft.core.model.MonthListening
 import de.kleinabersmart.earloft.core.model.ServerBookStats
-import de.kleinabersmart.earloft.ui.components.EmptyHint
-import de.kleinabersmart.earloft.ui.components.GroupMargin
-import de.kleinabersmart.earloft.ui.components.SectionHeader
-import de.kleinabersmart.earloft.ui.components.groupedItems
 import de.kleinabersmart.earloft.ui.components.keepHorizontalScroll
 import java.text.DateFormat
 import java.time.DayOfWeek
@@ -45,6 +37,14 @@ import java.time.Month
 import java.time.format.TextStyle
 import java.util.Date
 import java.util.Locale
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.TwoColumnMinWidth
+import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import androidx.compose.runtime.getValue
+import de.kleinabersmart.earloft.core.ui.components.GroupMargin
+import de.kleinabersmart.earloft.core.ui.components.SectionHeader
+import de.kleinabersmart.earloft.core.ui.components.groupedItems
 
 /**
  * "Statistics" tab of the books library in two separate sections: what Audiobookshelf counts from the sessions of all

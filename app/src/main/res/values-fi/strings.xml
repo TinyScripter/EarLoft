@@ -10,12 +10,9 @@
     <string name="permission_text">EarLoft tarvitsee luvan lukea tämän laitteen musiikkia.</string>
     <string name="permission_denied_text">Pääsy estettiin. Voit sallia sen sovelluksen asetuksissa kohdassa ”Luvat”.</string>
     <string name="permission_grant">Salli pääsy</string>
-    <string name="permission_open_settings">Avaa asetukset</string>
     <string name="permission_skip">Jatka ilman laitteen musiikkia</string>
 
     <!-- General actions -->
-    <string name="action_back">Takaisin</string>
-    <string name="action_close_pane">Sulje</string>
     <string name="action_more">Lisää vaihtoehtoja</string>
     <string name="action_share">Jaa</string>
     <string name="action_share_media">Jaa mediatiedosto</string>
@@ -74,8 +71,6 @@
     <string name="spoken_no_authors">Ei vielä kirjailijoita.</string>
     <string name="library_syncing">Päivitetään kirjastoa…</string>
     <string name="item_missing">Ei enää kirjastossa.</string>
-    <string name="no_app_for_action">Laitteella ei ole sovellusta tähän toimintoon.</string>
-    <string name="load_failed">Lataaminen epäonnistui. Yritä myöhemmin uudelleen.</string>
     <string name="disc_number">Levy %1$d</string>
     <plurals name="artist_count">
         <item quantity="one">%1$d artisti</item>
@@ -119,7 +114,6 @@
     <string name="duration_seconds">%1$d\u00A0s</string>
     <string name="episode_number_short">#%1$d</string>
     <string name="count_more_than">%1$d+</string>
-    <string name="server_account_at_address">%1$s @ %2$s</string>
     <string name="settings_backup_counts">%1$s, %2$s, %3$s</string>
     <string name="player_open_queue">Avaa jono</string>
     <string name="player_close">Sulje soitin</string>
@@ -169,9 +163,6 @@
     </plurals>
 
     <!-- Settings & servers -->
-    <string name="settings_title">Asetukset</string>
-    <string name="settings_no_servers">Palvelinta ei ole vielä määritetty. Tuettuja ovat Navidrome ja muut Subsonic-palvelimet sekä Jellyfin, Emby ja Plex.</string>
-    <string name="settings_add_server">Lisää palvelin</string>
     <string name="settings_refresh_all">Synkronoi kaikki lähteet nyt</string>
     <string name="settings_general">Yleiset</string>
     <string name="settings_music_sync_interval">Synkronoi palvelimet automaattisesti</string>
@@ -184,13 +175,10 @@
         <item quantity="other">%d tilausta</item>
     </plurals>
     <string name="settings_general_summary">Lataukset, ulkoasu, varmuuskopio, osiot</string>
-    <string name="settings_music">Musiikki</string>
     <string name="settings_music_summary_local">%1$s · paikallinen musiikki</string>
     <string name="settings_books_on_device">äänikirjat laitteella</string>
     <string name="summary_joined">%1$s · %2$s</string>
     <string name="new_content_text">%1$s %2$s</string>
-    <string name="action_for_item">%1$s: %2$s</string>
-    <string name="settings_audiobooks">Äänikirjat</string>
     <string name="settings_about_summary">Versio, lisenssit, tietosuoja</string>
     <plurals name="settings_server_count">
         <item quantity="one">%d palvelin</item>
@@ -285,9 +273,6 @@
     <string name="settings_local_podcasts_summary">Kansiosta ”Podcasts”: jokainen alikansio on podcast; irralliset tiedostot ryhmitellään albumitunnisteen mukaan. Pois: jaksot katoavat edistymisineen.</string>
     <string name="settings_about">Tietoja</string>
     <string name="settings_licenses">Lisenssit</string>
-    <string name="server_auto_download">Kaikki ladataan automaattisesti</string>
-    <string name="server_form_auto_download">Lataa kaikki automaattisesti</string>
-    <string name="server_form_auto_download_summary">Jokainen tämän palvelimen raita ladataan laitteelle, myös uudet. Vie paljon tallennustilaa. Itse poistamasi lataukset pysyvät poistettuina, kunnes lataat ne uudelleen.</string>
     <string name="about_title">Tietoja sovelluksesta</string>
     <string name="about_version">Versio %1$s</string>
     <string name="about_text">EarLoft on soitin omalle kokoelmallesi: musiikkia, podcasteja ja äänikirjoja tältä laitteelta ja verkosta, kukin laji yhdessä yhteisessä kirjastossa. Musiikki tulee myös Navidrome-, Subsonic-, Jellyfin-, Emby- tai Plex-palvelimiltasi, podcastit mistä tahansa syötteestä ja äänikirjat Audiobookshelf-palvelimeltasi. Kaiken voi ladata offline-kuunteluun, äänikirjojen edistyminen synkronoidaan palvelimesi kanssa, ja musiikki, podcastit ja äänikirjat soivat myös Wear OS -kellossasi.</string>
@@ -308,103 +293,10 @@
     <string name="premium_unlocked_5">Psst… Premium-versiota ei ole olemassakaan. On vain EarLoft – täydellinen, avoin, kaikille.</string>
     <string name="licenses_title">Lisenssit</string>
     <string name="privacy_title">Tietosuojakäytäntö</string>
-    <string name="server_never_synced">Ei vielä synkronoitu</string>
-    <string name="server_last_sync">Synkronoitu %1$s</string>
-    <string name="server_synced_just_now">Synkronoitu juuri</string>
-    <string name="server_sync_failed">Synkronointi epäonnistui: %1$s</string>
-    <string name="server_sync_now">Synkronoi nyt</string>
-    <string name="server_password_lost">Tallennettua salasanaa ei voi enää lukea (esim. palautuksen jälkeen toisella laitteella). Napauta palvelinta ja anna salasana uudelleen.</string>
-    <plurals name="age_minutes">
-        <item quantity="one">%1$d minuutti sitten</item>
-        <item quantity="other">%1$d minuuttia sitten</item>
-    </plurals>
-    <plurals name="age_hours">
-        <item quantity="one">%1$d tunti sitten</item>
-        <item quantity="other">%1$d tuntia sitten</item>
-    </plurals>
-    <plurals name="age_days">
-        <item quantity="one">%1$d päivä sitten</item>
-        <item quantity="other">%1$d päivää sitten</item>
-    </plurals>
     <string name="sync_notice_playlist_replaced">Soittolistaa ”%1$s” muutettiin myös palvelimella. Sen versio on voimassa; muutoksesi menetettiin.</string>
     <string name="sync_notice_favorite_dropped">Suosikkia ei voitu lähettää palvelimelle.</string>
     <string name="sync_notice_playlist_dropped">Soittolistan muutosta ei voitu lähettää palvelimelle.</string>
-    <string name="server_remove">Poista palvelin</string>
-    <string name="server_edit">Muokkaa</string>
-    <string name="server_disabled">Pois käytöstä – sisältö piilotettu, lataukset säilytetty</string>
-    <string name="server_remove_title">Poistetaanko ”%1$s”?</string>
-    <string name="server_remove_text">Vain tällä palvelimella olevat kappaleet katoavat kirjastosta. Palvelimen suosikit ja soittolistat eivät muutu.</string>
-    <string name="action_cancel">Peruuta</string>
-    <string name="action_remove">Poista</string>
 
-    <string name="add_server_title">Lisää palvelin</string>
-    <string name="add_server_name">Nimi (valinnainen)</string>
-    <string name="add_server_username">Käyttäjänimi</string>
-    <string name="add_server_password">Salasana</string>
-    <string name="add_server_http_warning">Salaamaton yhteys: käyttäjänimi, musiikki ja kirjautumistunnus siirtyvät luettavassa muodossa – kuka tahansa liikennettä kuunteleva voi käyttää tunnusta päästäkseen palvelimellesi. Käytä tätä vain omassa kotiverkossasi.</string>
-    <string name="add_server_http_only">Palvelin vastaa vain salaamattomana (http). Käytä sitä vain kotiverkossasi.</string>
-    <string name="add_server_allow_http">Yhdistä silti salaamattomana</string>
-    <string name="add_server_save">Tallenna</string>
-    <string name="add_server_success">Yhdistetty: %1$s %2$s</string>
-    <string name="add_server_invalid_url">Osoite on virheellinen.</string>
-    <string name="add_server_wrong_credentials">Väärä käyttäjänimi tai salasana.</string>
-    <string name="add_server_credentials_needed">Tämä osoite kuuluu toiselle palvelimelle. Anna salasana uudelleen.</string>
-    <string name="add_server_not_subsonic">Tässä osoitteessa ei vastaa Subsonic-palvelin.</string>
-    <string name="add_server_not_jellyfin">Tässä osoitteessa ei vastaa Jellyfin-palvelin.</string>
-    <string name="add_server_not_emby">Tässä osoitteessa ei vastaa Emby-palvelin.</string>
-    <string name="add_server_not_plex">Tässä osoitteessa ei vastaa Plex-palvelin.</string>
-    <string name="add_server_not_webdav">Tässä osoitteessa ei vastaa WebDAV-kansio.</string>
-    <string name="add_server_choose_type">Millainen palvelin?</string>
-    <string name="add_server_type_subsonic_summary">Navidrome, Gonic, Airsonic ja muut Subsonic-palvelimet</string>
-    <string name="add_server_type_jellyfin_summary">Jellyfin-palvelimen musiikkikirjasto</string>
-    <string name="add_server_type_emby_summary">Emby-palvelimen musiikkikirjasto</string>
-    <string name="add_server_type_plex_summary">Kirjaudu Plex-tililläsi</string>
-    <string name="add_server_type_webdav_summary">Musiikkikansio NAS-laitteella, Nextcloudissa tai muulla tiedostopalvelimella</string>
-    <string name="webdav_url_help">Musiikkisi sisältävän kansion osoite, esim. Nextcloudin tiedostoasetuksista (WebDAV). Jos käytössä on kaksivaiheinen kirjautuminen, käytä sovellussalasanaa.</string>
-    <string name="webdav_http_warning">Salaamaton yhteys: käyttäjänimi ja salasana siirtyvät jokaisen pyynnön mukana luettavassa muodossa – kuka tahansa liikennettä kuunteleva voi käyttää niitä päästäkseen tiedostoihisi. Käytä tätä vain omassa kotiverkossasi.</string>
-    <string name="webdav_books_add">Lisää WebDAV-jako</string>
-    <string name="webdav_books_add_title">Uusi äänikirjajako</string>
-    <string name="webdav_books_edit_title">Äänikirjajako</string>
-    <string name="webdav_books_url_help">Äänikirjojesi kansion osoite, järjestettynä muotoon Kirjailija/Sarja/1 – Nimi. Kaksivaiheisessa kirjautumisessa käytä sovellussalasanaa.</string>
-    <string name="webdav_books_copy_title">Käytä musiikkijaon kirjautumistietoja:</string>
-    <string name="webdav_books_copied_password">Käytetään kohteen ”%1$s” salasanaa.</string>
-    <string name="webdav_books_remove_text">Sen äänikirjat poistuvat kirjastosta kuunteluedistymisineen, kirjanmerkkeineen ja latauksineen tällä laitteella. Jaon tiedostot säilyvät ennallaan.</string>
-    <string name="plex_sign_in_intro">Kirjaudu Plex-tililläsi. EarLoft ei koskaan näe salasanaasi.</string>
-    <string name="plex_sign_in">Kirjaudu Plexillä</string>
-    <string name="plex_sign_in_code">Vahvista tämä koodi juuri avautuneella Plex-sivulla. Tai avaa toisella laitteella plex.tv/link ja anna koodi siellä:</string>
-    <string name="plex_sign_in_open">Avaa Plex-sivu</string>
-    <string name="plex_sign_in_waiting">Odotetaan vahvistusta…</string>
-    <string name="plex_sign_in_expired">Koodi on vanhentunut.</string>
-    <string name="plex_sign_in_new_code">Hae uusi koodi</string>
-    <string name="plex_servers">Valitse palvelin</string>
-    <string name="plex_no_servers">Tähän Plex-tiliin ei kuulu palvelinta.</string>
-    <string name="plex_server_not_in_account">Tämä palvelin ei kuulu tähän Plex-tiliin.</string>
-    <string name="plex_replaces_tags">Plex korvaa tagit verkkotiedoilla, joten kappaleita ei yhdistetä muihin lähteisiin. Plexissä: Edit library → Advanced → ota käyttöön ”Prefer local metadata” ja päivitä sitten metatiedot.</string>
-    <string name="plex_http_only">Tämä Plex-palvelin vastaa täällä vain salaamattomana osoitteessa %1$s. Usein reitittimen DNS rebind -suojaus estää salatun osoitteen: salli plex.direct siellä tai yhdistä kotiverkossa salaamattomana.</string>
-    <string name="plex_server_shared">Jaettu sinulle</string>
-    <string name="plex_manual">Anna sen sijaan osoite ja tunnus</string>
-    <string name="plex_via_account">Kirjaudu sen sijaan Plexillä</string>
-    <string name="plex_token">Tunnus (token)</string>
-    <string name="plex_token_keep">Jätä tyhjäksi, niin tallennettu tunnus säilyy.</string>
-    <string name="plex_token_required">Tunnusta ei ole tallennettu. Kirjaudu uudelleen Plexillä tai anna tunnus.</string>
-    <string name="plex_wrong_token">Tunnus ei kelpaa tälle palvelimelle.</string>
-    <string name="plex_credentials_needed">Tämä osoite kuuluu toiselle palvelimelle. Anna tunnus uudelleen.</string>
-    <string name="edit_server_login_keep">Jätä tyhjäksi, niin pysyt kirjautuneena.</string>
-    <string name="edit_server_login_required">Et ole kirjautunut. Kirjaudu uudelleen antamalla salasana.</string>
-    <string name="add_server_unreachable">Palvelimeen ei saada yhteyttä (%1$s).</string>
-    <string name="add_server_unreachable_plain">Palvelimeen ei saada yhteyttä.</string>
-    <string name="add_server_server_error">Palvelin ilmoittaa virheen %1$d: %2$s</string>
-    <string name="add_server_already_set_up">Tämä palvelin on jo määritetty. Voit muuttaa sitä tässä.</string>
-    <string name="secret_not_stored">Yhteys toimii, mutta laite ei voinut tallentaa kirjautumistietoja turvallisesti. Palvelinta ei tallennettu.</string>
-    <string name="sync_failed_library_changed">Kirjasto ”%1$s” muuttui palvelimella synkronoinnin aikana. Mitään ei poistettu; seuraava synkronointi yrittää uudelleen.</string>
-    <string name="sync_failed_permission">EarLoft ei saa lukea tämän laitteen musiikkia. Salli pääsy sovelluksen asetuksissa kohdassa ”Luvat”.</string>
-    <string name="sync_failed_home_network">pääsyä kotiverkkoon ei ole sallittu</string>
-    <string name="home_network_blocked">Pääsyä kotiverkkoon ei ole sallittu. Salli sovelluksen asetuksissa ”Lähellä olevat laitteet”.</string>
-    <string name="sync_failed_local_unavailable">Tämän laitteen musiikkia ei voi lukea juuri nyt. Seuraava synkronointi yrittää uudelleen.</string>
-    <string name="sync_failed_other">Synkronointi epäonnistui sisäisen virheen vuoksi. Seuraava synkronointi yrittää uudelleen.</string>
-    <string name="edit_server_title">Muokkaa palvelinta</string>
-    <string name="edit_server_password_keep">Jätä tyhjäksi, niin tallennettu salasana säilyy.</string>
-    <string name="edit_server_password_required">Tallennettua salasanaa ei voi lukea. Anna se uudelleen.</string>
 
     <!-- Favorites & playlists -->
     <string name="action_add_favorite">Lisää suosikkeihin</string>
@@ -813,34 +705,6 @@
     <string name="settings_ask_mobile_stream">Kysy ennen suoratoistoa mobiilidatalla</string>
     <string name="settings_ask_mobile_stream_summary">Äänikirjat ja jaksot, joita ei ole ladattu, kun ne käynnistetään sovelluksessa. ”Toista” on voimassa, kunnes sovellus suljetaan. Ei kysytä: valmiiksi ladatun jatkaminen (soittimessa, ilmoituksesta, kuulokkeiden painikkeella tai widgetistä), käynnistys Android Autosta tai kellosta eikä seuraavan jakson alkaminen itsestään.</string>
     <string name="spoken_resumed_from_server">Jatketaan kohdasta, johon jäit toisella laitteella (%1$s)</string>
-    <string name="spoken_abs_add">Lisää Audiobookshelf-palvelin</string>
-    <string name="spoken_abs_none">Ei vielä Audiobookshelf-palvelinta.</string>
-    <string name="spoken_abs_key_lost">Tallennettua API-avainta ei voi enää lukea (esim. palautuksen jälkeen toisella laitteella). Napauta palvelinta ja anna API-avain uudelleen.</string>
-    <string name="spoken_abs_url">Palvelimen osoite</string>
-    <string name="spoken_abs_url_hint">https://audiobookshelf.example.org</string>
-    <string name="spoken_abs_key">API-avain</string>
-    <string name="spoken_abs_key_summary">Luo se Audiobookshelfissa kohdassa Asetukset → API-avaimet.</string>
-    <string name="spoken_abs_edit">Muokkaa Audiobookshelf-palvelinta</string>
-    <string name="spoken_abs_key_keep">Jätä tyhjäksi, niin tallennettu API-avain säilyy.</string>
-    <string name="spoken_abs_http_warning">Salaamaton yhteys: API-avain ja äänikirjasi siirtyvät luettavassa muodossa – kuka tahansa liikennettä kuunteleva voi käyttää avainta päästäkseen palvelimellesi. Käytä tätä vain omassa kotiverkossasi.</string>
-    <string name="spoken_abs_save">Tallenna</string>
-    <string name="spoken_abs_connect">Yhdistä</string>
-    <string name="spoken_abs_connecting">Yhdistetään…</string>
-    <string name="spoken_abs_error_url">Osoite ei kelpaa.</string>
-    <string name="spoken_abs_error_unreachable">Palvelimeen ei saatu yhteyttä.</string>
-    <string name="spoken_abs_error_auth">API-avain hylättiin.</string>
-    <string name="spoken_abs_error_credentials_needed">Tämä osoite kuuluu toiselle palvelimelle. Anna API-avain uudelleen tai kirjaudu sisään uudelleen.</string>
-    <string name="spoken_abs_error_library">Palvelimella ei ole äänikirjakirjastoa.</string>
-    <string name="spoken_abs_openid">Kirjaudu OpenID:llä</string>
-    <string name="spoken_abs_openid_keep">Kirjauduttu OpenID:llä. Jätä tyhjäksi, niin kirjautuminen säilyy; API-avain korvaa sen.</string>
-    <string name="spoken_abs_openid_no_auth_tab">Oletusselaimesi ei voi palauttaa kirjautumista suoraan EarLoftiin. Lisää Audiobookshelfissa kohtaan Asetukset → Todennus → ”Allowed Mobile Redirect URIs” tämä: %1$s</string>
-    <string name="spoken_abs_error_openid">Kirjautuminen OpenID:llä epäonnistui.</string>
-    <string name="spoken_abs_error_openid_lost">Kirjautuminen keskeytyi. Kirjaudu uudelleen.</string>
-    <string name="spoken_abs_error_redirect">Audiobookshelf ei salli uudelleenohjausta. Lisää Audiobookshelfissa kohtaan Asetukset → Todennus → ”Allowed Mobile Redirect URIs” tämä: %1$s</string>
-    <string name="spoken_abs_login_lost">OpenID-kirjautuminen on vanhentunut tai puuttuu (esim. palautuksen jälkeen toisella laitteella). Napauta palvelinta ja kirjaudu uudelleen.</string>
-    <string name="spoken_abs_sync">Synkronoi nyt</string>
-    <string name="spoken_abs_remove">Poista palvelin</string>
-    <string name="spoken_abs_remove_message">Palvelimen ”%1$s” äänikirjat poistetaan tältä laitteelta. Edistymisesi palvelimella säilyy.</string>
     <string name="spoken_search_books">Äänikirjat</string>
     <string name="spoken_search_episodes">Podcast-jaksot</string>
     <string name="spoken_search_feeds">Podcastit</string>
@@ -1088,7 +952,6 @@
     <string name="settings_book_buttons_summary">Android näyttää tiivistetyssä ilmoituksessa ja Android Autossa vain kolme painiketta. Äänikirjoissa, joissa ei ole lukuja, painikkeet hyppäävät aina.</string>
     <string name="settings_book_buttons_seek">Hyppäys (−%1$s / +%2$s)</string>
     <string name="settings_book_buttons_chapters">Edellinen ja seuraava luku</string>
-    <string name="spoken_abs_libraries">Kirjastot</string>
     <string name="episode_delete_download">Poista lataus</string>
     <string name="podcast_info">Tiedot</string>
     <string name="podcast_settings">Asetukset</string>
@@ -1204,7 +1067,6 @@
     <string name="podcast_delete_archived_title">Perutaanko arkistoidun podcastin tilaus?</string>
     <string name="podcast_delete_archived_message">”%1$s” poistetaan kaikkine jaksoineen ja kuuntelun edistymisineen. Vain kuunteluaika jää tilastoihin.</string>
     <string name="podcast_play_episode">Toista jakso</string>
-    <string name="settings_podcasts">Podcastit</string>
     <string name="settings_podcast_refresh">Päivitä podcastit automaattisesti</string>
     <string name="settings_podcast_refresh_off">Pois (vain käsin)</string>
     <plurals name="settings_podcast_refresh_every">
@@ -1377,15 +1239,10 @@
         <item quantity="other">%1$d uutta kappaletta</item>
     </plurals>
     <!-- Switching the areas music / podcasts / books on and off (General → Areas) -->
-    <string name="settings_section_areas">Osiot</string>
-    <string name="settings_areas_hint">Käytöstä poistetut osiot katoavat etusivulta, kirjastosta, hausta, asetuksista ja kellosta. Mitään ei poisteta. Yksi osio on aina käytössä.</string>
     <string name="area_hide_music">Piilota musiikki</string>
     <string name="area_hide_podcasts">Piilota podcastit</string>
     <string name="area_hide_books">Piilota äänikirjat</string>
     <string name="home_setup_server">Määritä musiikkipalvelin</string>
-    <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, Plex, tämän laitteen musiikki</string>
-    <string name="settings_area_podcasts_summary">RSS-syötteet, tämän laitteen podcastit</string>
-    <string name="settings_area_books_summary">Audiobookshelf, tämän laitteen äänikirjat</string>
 
     <!-- Setup wizard (concept 15) -->
     <string name="setup_step">Vaihe %1$d/%2$d</string>
@@ -1512,11 +1369,6 @@
     <string name="action_go_to_artist">Siirry esittäjään</string>
     <string name="episode_position_reset">”%1$s”: kohta palautettu alkuun</string>
     <string name="playlist_entry_removed">”%1$s” poistettu soittolistalta</string>
-    <string name="form_show_password">Näytä salasana</string>
-    <string name="form_hide_password">Piilota salasana</string>
-    <string name="form_discard_title">Hylätäänkö muutokset?</string>
-    <string name="form_discard">Hylkää</string>
-    <string name="form_keep_editing">Jatka muokkausta</string>
     <string name="sleep_timer_song_end">Kappaleen loppu</string>
     <string name="sleep_timer_until_song_end">Tauko kappaleen lopussa: %1$s</string>
     <string name="album_view_label">Näkymä</string>

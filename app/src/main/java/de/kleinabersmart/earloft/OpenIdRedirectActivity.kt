@@ -3,7 +3,7 @@ package de.kleinabersmart.earloft
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import de.kleinabersmart.earloft.ui.spoken.OpenIdRedirects
+import de.kleinabersmart.earloft.core.ui.spoken.OpenIdRedirects
 
 /**
  * Receives the redirect `earloft://oauth?code=…&state=…` from browsers without Auth Tab (concept 12.11) and returns to

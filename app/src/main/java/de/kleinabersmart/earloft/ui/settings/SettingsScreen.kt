@@ -12,11 +12,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -29,9 +27,12 @@ import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
 import de.kleinabersmart.earloft.ui.components.LocalWatchController
-import de.kleinabersmart.earloft.ui.components.group
-import de.kleinabersmart.earloft.ui.components.readableWidth
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import androidx.compose.runtime.getValue
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.group
 
 /**
  * Settings overview: General, Music, Podcasts, Books, Watch (only with a paired watch), About.
@@ -76,7 +77,7 @@ private fun SettingsContent(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize().readableWidth()) {
-        TopAppBar(title = { Text(stringResource(R.string.settings_title)) })
+        TopAppBar(title = { Text(stringResource(UiR.string.settings_title)) })
         if (state.isSyncing) LinearProgressIndicator(Modifier.fillMaxWidth())
 
         val listState = rememberLazyListState()
@@ -95,7 +96,7 @@ private fun SettingsContent(
                 if (SpokenMode.MUSIC in state.areas) row("music") {
                     val servers = pluralStringResource(R.plurals.settings_server_count, state.servers.size, state.servers.size)
                     NavRow(
-                        title = stringResource(R.string.settings_music),
+                        title = stringResource(UiR.string.settings_music),
                         summary = if (state.useLocalMedia) {
                             stringResource(R.string.settings_music_summary_local, servers)
                         } else {
@@ -107,7 +108,7 @@ private fun SettingsContent(
                 }
                 if (SpokenMode.PODCASTS in state.areas) row("podcasts") {
                     NavRow(
-                        title = stringResource(R.string.settings_podcasts),
+                        title = stringResource(UiR.string.settings_podcasts),
                         summary = pluralStringResource(
                             R.plurals.settings_podcast_count,
                             state.podcastFeedCount,
@@ -127,7 +128,7 @@ private fun SettingsContent(
                     )
                     val joined = stringResource(R.string.summary_joined)
                     NavRow(
-                        title = stringResource(R.string.settings_audiobooks),
+                        title = stringResource(UiR.string.settings_audiobooks),
                         // A part in the middle is lowercase ("1 server · books on this device"); alone it starts the line.
                         summary = parts.reduce { summary, part -> joined.format(summary, part) }.replaceFirstChar { it.titlecase() },
                         icon = DesignR.drawable.ic_book,

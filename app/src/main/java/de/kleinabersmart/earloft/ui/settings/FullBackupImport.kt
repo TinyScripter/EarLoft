@@ -4,21 +4,18 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import de.kleinabersmart.earloft.R
-import de.kleinabersmart.earloft.ui.components.launchOrHint
-import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.launchOrHint
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /**
  * "Restore backup" (Settings → General and setup wizard): pick a file, confirm (the
@@ -44,7 +41,7 @@ fun rememberFullBackupImport(viewModel: FullBackupViewModel): () -> Unit {
                 ) { Text(stringResource(R.string.settings_backup_import_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { toImport = null }) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = { toImport = null }) { Text(stringResource(UiR.string.action_cancel)) }
             },
         )
     }

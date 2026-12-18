@@ -1,16 +1,19 @@
 package de.kleinabersmart.earloft.automotive.di
 
+import android.content.Context
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import de.kleinabersmart.earloft.automotive.settings.CarSettingsActivity
 import de.kleinabersmart.earloft.core.data.refresh.NewContent
 import de.kleinabersmart.earloft.core.data.refresh.NewContentNotifier
 import de.kleinabersmart.earloft.core.data.repository.PlayReporter
 import de.kleinabersmart.earloft.core.data.repository.SyncQueuePlayReporter
 import de.kleinabersmart.earloft.core.download.DownloadScheduler
 import de.kleinabersmart.earloft.core.download.WorkManagerDownloadScheduler
+import de.kleinabersmart.earloft.core.playback.CarHintTarget
 
 /** The bindings the phone app makes in `:app/di`, for the car (concept 18.3). */
 @Module
@@ -25,10 +28,19 @@ internal interface AutomotiveModule {
     fun bindReporter(reporter: SyncQueuePlayReporter): PlayReporter
 
     companion object {
-        /** Notifications about new content are left out for now: whether the car shows them at all is open (concept 18.6, stage 2). */
+        /**
+         * No notifications about new episodes or books in the car: they would only distract while driving, and the media app shows
+         * what is new anyway (concept 18.3, stage 2). Downloads keep the system's notification of their foreground work.
+         */
         @Provides
         fun provideNewContentNotifier(): NewContentNotifier = object : NewContentNotifier {
             override suspend fun show(content: NewContent) = Unit
+        }
+
+        /** Hints in the car open the car's own settings instead of "Open on phone" (concept 18.3). */
+        @Provides
+        fun provideCarHintTarget(): CarHintTarget = object : CarHintTarget {
+            override fun intent(context: Context) = CarSettingsActivity.intent(context)
         }
     }
 }

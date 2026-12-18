@@ -1,7 +1,5 @@
 package de.kleinabersmart.earloft.ui.search
 
-import de.kleinabersmart.earloft.ui.components.TwoColumnMinWidth
-import de.kleinabersmart.earloft.ui.components.readableWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -25,11 +23,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -43,11 +39,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.style.TextOverflow
 import de.kleinabersmart.earloft.R
-import de.kleinabersmart.earloft.ui.library.BackButton
 import de.kleinabersmart.earloft.ui.spoken.BookArt
 import de.kleinabersmart.earloft.ui.spoken.SpokenModeViewModel
 import de.kleinabersmart.earloft.ui.spoken.searchLabel
@@ -57,16 +51,22 @@ import de.kleinabersmart.earloft.ui.components.FastScrollLazyColumn
 import de.kleinabersmart.earloft.ui.components.AlbumListItem
 import de.kleinabersmart.earloft.ui.components.ArtistListItem
 import de.kleinabersmart.earloft.ui.components.GenreListItem
-import de.kleinabersmart.earloft.ui.components.EmptyHint
 import de.kleinabersmart.earloft.ui.components.PlayControlViewModel
-import de.kleinabersmart.earloft.ui.components.SectionHeader
 import de.kleinabersmart.earloft.ui.components.Shelf
 import de.kleinabersmart.earloft.ui.components.ShelfInset
-import de.kleinabersmart.earloft.ui.components.groupedItems
-import de.kleinabersmart.earloft.ui.components.groupedItemsIndexed
 import de.kleinabersmart.earloft.ui.components.SongListItem
 import de.kleinabersmart.earloft.ui.spoken.BookCard
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.TwoColumnMinWidth
+import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.ui.components.SectionHeader
+import de.kleinabersmart.earloft.core.ui.components.groupedItemsIndexed
+import de.kleinabersmart.earloft.core.ui.components.groupedItems
 
 /** Section with a header and a tile row for books or podcast episodes; empty lists are omitted. */
 private fun LazyListScope.spokenSection(

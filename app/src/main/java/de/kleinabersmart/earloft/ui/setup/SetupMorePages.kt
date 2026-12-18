@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import android.os.Build
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.selection.selectable
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,14 +13,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.wearsync.WearQuality
-import de.kleinabersmart.earloft.ui.components.group
 import de.kleinabersmart.earloft.ui.settings.SettingsUiState
-import de.kleinabersmart.earloft.ui.settings.SwitchRow
 import de.kleinabersmart.earloft.ui.settings.label
 import de.kleinabersmart.earloft.ui.theme.ThemeMode
 import de.kleinabersmart.earloft.wear.WatchSettings
 import de.kleinabersmart.earloft.wear.WatchSetup
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.group
+import de.kleinabersmart.earloft.core.ui.settings.SwitchRow
 
 /** What the watch and appearance pages toggle. */
 internal class SetupMoreActions(

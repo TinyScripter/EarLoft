@@ -50,4 +50,8 @@
     <string name="phone_action_home_network">Consenti a EarLoft di accedere alla rete di casa sul telefono quando ti sei fermato in sicurezza.</string>
     <string name="phone_action_audio_access">Consenti a EarLoft di accedere a musica e audio sul telefono quando ti sei fermato in sicurezza.</string>
     <string name="phone_action_open">Apri sul telefono</string>
+    <string name="car_action_set_up">Configura EarLoft nelle impostazioni quando ti sei fermato in sicurezza.</string>
+    <string name="car_action_sign_in">Accedi di nuovo ad Audiobookshelf nelle impostazioni quando ti sei fermato in sicurezza.</string>
+    <string name="car_action_home_network">Consenti a EarLoft di accedere alla rete di casa nelle impostazioni quando ti sei fermato in sicurezza.</string>
+    <string name="car_action_open">Apri impostazioni</string>
 </resources>

@@ -22,7 +22,6 @@ import de.kleinabersmart.earloft.core.data.podcast.TrialPodcastPages
 import de.kleinabersmart.earloft.core.download.DownloadStart
 import de.kleinabersmart.earloft.core.download.EpisodeDownloadProgress
 import de.kleinabersmart.earloft.core.download.EpisodeDownloads
-import de.kleinabersmart.earloft.ui.orOnError
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -47,6 +46,7 @@ import kotlinx.coroutines.launch
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import de.kleinabersmart.earloft.core.ui.orOnError
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = BookViewModel.Factory::class)

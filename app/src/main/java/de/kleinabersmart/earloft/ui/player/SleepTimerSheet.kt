@@ -11,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -20,10 +19,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,6 +33,9 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.playback.SleepTimer
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /** Where the sleep timer stops "until the end": at the end of the chapter (books with chapters), at the end of the episode or book. */
 enum class SleepTimerEnd { CHAPTER, EPISODE, BOOK, SONG }

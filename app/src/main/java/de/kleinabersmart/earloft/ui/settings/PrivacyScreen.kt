@@ -14,7 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,10 +28,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
-import de.kleinabersmart.earloft.ui.components.readableWidth
-import de.kleinabersmart.earloft.ui.library.BackButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import androidx.compose.runtime.getValue
 
 /** Privacy policy from `PRIVACY.md` or `PRIVACY.de.md` in the project root; `privacy_asset` names the file per language. */
 @Composable

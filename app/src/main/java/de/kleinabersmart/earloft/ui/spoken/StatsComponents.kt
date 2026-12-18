@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import de.kleinabersmart.earloft.R
+import de.kleinabersmart.earloft.core.ui.R as UiR
 
 // Building blocks of the statistics pages (podcasts, books).
 
@@ -59,7 +60,7 @@ fun BarChart(
         Row(Modifier.fillMaxWidth()) {
             bars.forEach { bar ->
                 // One announcement per bar ("Mon: 2 h") instead of loose hour numbers and labels (review2 J97).
-                val spoken = stringResource(R.string.action_for_item, bar.spokenLabel, formatListened(bar.valueMs))
+                val spoken = stringResource(UiR.string.action_for_item, bar.spokenLabel, formatListened(bar.valueMs))
                 Column(
                     Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },
                     horizontalAlignment = Alignment.CenterHorizontally,

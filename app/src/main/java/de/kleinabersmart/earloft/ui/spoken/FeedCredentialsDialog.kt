@@ -11,20 +11,21 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import de.kleinabersmart.earloft.ui.components.PasswordField
 import androidx.compose.ui.unit.dp
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.network.podcast.normalizeFeedUrl
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.PasswordField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /**
  * User name and password of a protected feed (concept 12.10): when adding after a 401 and from the
@@ -63,7 +64,7 @@ fun FeedCredentialsDialog(
                 OutlinedTextField(
                     value = username,
                     onValueChange = { username = it },
-                    label = { Text(stringResource(R.string.add_server_username)) },
+                    label = { Text(stringResource(UiR.string.add_server_username)) },
                     singleLine = true,
                     isError = rejected,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
@@ -72,7 +73,7 @@ fun FeedCredentialsDialog(
                 PasswordField(
                     value = password,
                     onValueChange = { password = it },
-                    label = stringResource(R.string.add_server_password),
+                    label = stringResource(UiR.string.add_server_password),
                     imeAction = ImeAction.Done,
                     onDone = { confirm() },
                     showToggle = false,
@@ -92,9 +93,9 @@ fun FeedCredentialsDialog(
         dismissButton = {
             Row {
                 if (onRemove != null) {
-                    TextButton(onClick = onRemove) { Text(stringResource(R.string.action_remove), color = MaterialTheme.colorScheme.error) }
+                    TextButton(onClick = onRemove) { Text(stringResource(UiR.string.action_remove), color = MaterialTheme.colorScheme.error) }
                 }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) }
             }
         },
     )

@@ -22,9 +22,6 @@ import de.kleinabersmart.earloft.core.model.Playlist
 import de.kleinabersmart.earloft.core.model.ServerInfo
 import de.kleinabersmart.earloft.core.model.Song
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
-import de.kleinabersmart.earloft.ui.LoadState
-import de.kleinabersmart.earloft.ui.asLoadState
-import de.kleinabersmart.earloft.ui.valueOrNull
 import de.kleinabersmart.earloft.ui.components.SongActions
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -43,6 +40,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import de.kleinabersmart.earloft.core.ui.LoadState
+import de.kleinabersmart.earloft.core.ui.asLoadState
+import de.kleinabersmart.earloft.core.ui.valueOrNull
 
 /** Where the "Favorites" chip is; each tab remembers it for itself. */
 enum class FavoritesChip { ALBUMS, GENRES, ARTISTS, SONGS }

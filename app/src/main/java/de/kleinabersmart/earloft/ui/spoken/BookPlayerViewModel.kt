@@ -1,6 +1,5 @@
 package de.kleinabersmart.earloft.ui.spoken
 
-import de.kleinabersmart.earloft.ui.orOnError
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -34,6 +33,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import de.kleinabersmart.earloft.core.data.podcast.PodcastTranscripts
 import de.kleinabersmart.earloft.core.data.podcast.TranscriptResult
 import kotlin.math.abs
+import de.kleinabersmart.earloft.core.ui.orOnError
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel

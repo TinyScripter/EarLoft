@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,6 +19,8 @@ import androidx.compose.ui.unit.dp
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.data.spoken.UploadTarget
 import de.kleinabersmart.earloft.ui.formatBytes
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.ListItem
 
 /**
  * Dialogs for uploading a book from ARD Sounds to Audiobookshelf (`books_improvements.md` M9): choose or confirm the target,
@@ -34,7 +35,7 @@ fun ArdUploadDialogs(state: UploadState, title: String, onConfirm: (UploadTarget
             title = { Text(stringResource(R.string.ard_upload_title)) },
             text = { CircularProgressIndicator() },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
         )
         UploadState.NoTarget -> Notice(R.string.ard_upload_no_target, onDismiss)
         is UploadState.Choosing -> Choosing(state, title, onConfirm, onDismiss)
@@ -94,7 +95,7 @@ private fun Choosing(state: UploadState.Choosing, title: String, onConfirm: (Upl
             }
         },
         confirmButton = { if (single != null) TextButton(onClick = { onConfirm(single) }) { Text(stringResource(R.string.ard_upload_action)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
     )
 }
 
@@ -114,7 +115,7 @@ private fun Progress(text: String, fraction: Float?, onCancel: () -> Unit) {
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(UiR.string.action_cancel)) } },
     )
 }
 

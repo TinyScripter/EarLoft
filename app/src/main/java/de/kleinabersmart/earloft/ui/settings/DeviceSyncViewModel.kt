@@ -5,9 +5,7 @@ import android.content.Intent
 import android.content.IntentSender
 import android.util.Log
 import androidx.annotation.StringRes
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.CommonStatusCodes
 import androidx.lifecycle.ViewModel
@@ -49,6 +47,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.IOException
 import javax.inject.Inject
+import de.kleinabersmart.earloft.core.ui.settings.ServerFormViewModel
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /** The kinds of server in the connect form; gpodder.net is a gpodder server with a fixed address. */
 enum class GpodderKind(val dialect: GpodderDialect) {

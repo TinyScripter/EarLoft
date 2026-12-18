@@ -1,6 +1,5 @@
 package de.kleinabersmart.earloft.ui.spoken
 
-import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
@@ -19,11 +18,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -40,6 +37,10 @@ import de.kleinabersmart.earloft.ui.components.WatchMenuItem
 import de.kleinabersmart.earloft.ui.components.WatchTarget
 import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 val BookWithProgress.isEpisode: Boolean get() = book.kind == BookKind.EPISODE
 
@@ -272,7 +273,7 @@ fun EpisodeMenu(
                             viewModel.removeDownload(item)
                         }) { Text(stringResource(R.string.book_download_delete_confirm)) }
                     },
-                    dismissButton = { TextButton(onClick = { confirmDeleteDownload = false }) { Text(stringResource(R.string.action_cancel)) } },
+                    dismissButton = { TextButton(onClick = { confirmDeleteDownload = false }) { Text(stringResource(UiR.string.action_cancel)) } },
                 )
             }
         }
@@ -288,7 +289,7 @@ fun EpisodeMenu(
                     viewModel.removeFromLibrary(item)
                 }) { Text(stringResource(R.string.ard_books_remove)) }
             },
-            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(stringResource(UiR.string.action_cancel)) } },
         )
     }
 }

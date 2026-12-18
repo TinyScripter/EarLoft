@@ -10,12 +10,9 @@
     <string name="permission_text">EarLoft heeft toestemming nodig om de muziek op dit apparaat te lezen.</string>
     <string name="permission_denied_text">Toegang is geweigerd. Je kunt dit toestaan in de app-instellingen onder ‘Rechten’.</string>
     <string name="permission_grant">Toegang toestaan</string>
-    <string name="permission_open_settings">Instellingen openen</string>
     <string name="permission_skip">Doorgaan zonder muziek op dit apparaat</string>
 
     <!-- General actions -->
-    <string name="action_back">Terug</string>
-    <string name="action_close_pane">Sluiten</string>
     <string name="action_more">Meer opties</string>
     <string name="action_share">Delen</string>
     <string name="action_share_media">Mediabestand delen</string>
@@ -74,8 +71,6 @@
     <string name="spoken_no_authors">Nog geen auteurs.</string>
     <string name="library_syncing">Bibliotheek bijwerken…</string>
     <string name="item_missing">Niet meer in de bibliotheek.</string>
-    <string name="no_app_for_action">Er is geen app op dit apparaat die dit kan.</string>
-    <string name="load_failed">Kan niet worden geladen. Probeer het later opnieuw.</string>
     <string name="disc_number">Disc %1$d</string>
     <plurals name="artist_count">
         <item quantity="one">%1$d artiest</item>
@@ -119,7 +114,6 @@
     <string name="duration_seconds">%1$d\u00A0s</string>
     <string name="episode_number_short">#%1$d</string>
     <string name="count_more_than">%1$d+</string>
-    <string name="server_account_at_address">%1$s @ %2$s</string>
     <string name="settings_backup_counts">%1$s, %2$s, %3$s</string>
     <string name="player_open_queue">Wachtrij openen</string>
     <string name="player_close">Speler sluiten</string>
@@ -169,9 +163,6 @@
     </plurals>
 
     <!-- Settings & servers -->
-    <string name="settings_title">Instellingen</string>
-    <string name="settings_no_servers">Nog geen server ingesteld. Navidrome en andere Subsonic-servers worden ondersteund, net als Jellyfin, Emby en Plex.</string>
-    <string name="settings_add_server">Server toevoegen</string>
     <string name="settings_refresh_all">Alle bronnen nu synchroniseren</string>
     <string name="settings_general">Algemeen</string>
     <string name="settings_music_sync_interval">Servers automatisch synchroniseren</string>
@@ -184,13 +175,10 @@
         <item quantity="other">%d abonnementen</item>
     </plurals>
     <string name="settings_general_summary">Downloads, weergave, back-up, onderdelen</string>
-    <string name="settings_music">Muziek</string>
     <string name="settings_music_summary_local">%1$s · lokale muziek</string>
     <string name="settings_books_on_device">luisterboeken op het apparaat</string>
     <string name="summary_joined">%1$s · %2$s</string>
     <string name="new_content_text">%1$s %2$s</string>
-    <string name="action_for_item">%1$s: %2$s</string>
-    <string name="settings_audiobooks">Luisterboeken</string>
     <string name="settings_about_summary">Versie, licenties, privacy</string>
     <plurals name="settings_server_count">
         <item quantity="one">%d server</item>
@@ -285,9 +273,6 @@
     <string name="settings_local_podcasts_summary">Uit de map ‘Podcasts’: elke submap is een podcast; losse bestanden worden gegroepeerd op hun albumtag. Uit: de afleveringen verdwijnen, samen met hun voortgang.</string>
     <string name="settings_about">Over</string>
     <string name="settings_licenses">Licenties</string>
-    <string name="server_auto_download">Alles wordt automatisch gedownload</string>
-    <string name="server_form_auto_download">Alles automatisch downloaden</string>
-    <string name="server_form_auto_download_summary">Elke track op deze server wordt naar het apparaat gedownload, ook nieuw toegevoegde. Vraagt veel opslagruimte. Downloads die je zelf verwijdert, blijven verwijderd tot je ze opnieuw downloadt.</string>
     <string name="about_title">Over de app</string>
     <string name="about_version">Versie %1$s</string>
     <string name="about_text">EarLoft is een speler voor je eigen collectie: muziek, podcasts en luisterboeken, van dit apparaat en uit het netwerk, elk in één gezamenlijke bibliotheek. Muziek komt ook van je Navidrome-, Subsonic-, Jellyfin-, Emby- of Plex-servers, podcasts van elke willekeurige feed en luisterboeken van je Audiobookshelf-server. Alles kan worden gedownload om offline te luisteren, de voortgang van luisterboeken wordt gesynchroniseerd met je server, en muziek, podcasts en luisterboeken spelen ook af op je Wear OS-horloge.</string>
@@ -308,103 +293,10 @@
     <string name="premium_unlocked_5">Psst … er bestaat helemaal geen Premium-versie. Alleen EarLoft – compleet, open, voor iedereen.</string>
     <string name="licenses_title">Licenties</string>
     <string name="privacy_title">Privacybeleid</string>
-    <string name="server_never_synced">Nog niet gesynchroniseerd</string>
-    <string name="server_last_sync">Gesynchroniseerd: %1$s</string>
-    <string name="server_synced_just_now">Zojuist gesynchroniseerd</string>
-    <string name="server_sync_failed">Synchronisatie mislukt: %1$s</string>
-    <string name="server_sync_now">Nu synchroniseren</string>
-    <string name="server_password_lost">Het opgeslagen wachtwoord kan niet meer worden gelezen (bijv. na herstel op een ander apparaat). Tik op de server en voer het wachtwoord opnieuw in.</string>
-    <plurals name="age_minutes">
-        <item quantity="one">%1$d minuut geleden</item>
-        <item quantity="other">%1$d minuten geleden</item>
-    </plurals>
-    <plurals name="age_hours">
-        <item quantity="one">%1$d uur geleden</item>
-        <item quantity="other">%1$d uur geleden</item>
-    </plurals>
-    <plurals name="age_days">
-        <item quantity="one">%1$d dag geleden</item>
-        <item quantity="other">%1$d dagen geleden</item>
-    </plurals>
     <string name="sync_notice_playlist_replaced">‘%1$s’ is ook op de server gewijzigd. Die versie geldt; je wijziging is verloren gegaan.</string>
     <string name="sync_notice_favorite_dropped">Een favoriet kan niet naar de server worden gestuurd.</string>
     <string name="sync_notice_playlist_dropped">Een playlistwijziging kan niet naar de server worden gestuurd.</string>
-    <string name="server_remove">Server verwijderen</string>
-    <string name="server_edit">Bewerken</string>
-    <string name="server_disabled">Uitgezet – content verborgen, downloads behouden</string>
-    <string name="server_remove_title">‘%1$s’ verwijderen?</string>
-    <string name="server_remove_text">Nummers die alleen op deze server staan, verdwijnen uit de bibliotheek. Favorieten en playlists op de server blijven ongewijzigd.</string>
-    <string name="action_cancel">Annuleren</string>
-    <string name="action_remove">Verwijderen</string>
 
-    <string name="add_server_title">Server toevoegen</string>
-    <string name="add_server_name">Naam (optioneel)</string>
-    <string name="add_server_username">Gebruikersnaam</string>
-    <string name="add_server_password">Wachtwoord</string>
-    <string name="add_server_http_warning">Onversleutelde verbinding: gebruikersnaam, muziek en het inlogtoken worden leesbaar verstuurd – iedereen die meeluistert, kan het token hergebruiken om toegang te krijgen tot je server. Gebruik dit alleen in je eigen thuisnetwerk.</string>
-    <string name="add_server_http_only">De server antwoordt alleen onversleuteld (http). Gebruik hem alleen in je thuisnetwerk.</string>
-    <string name="add_server_allow_http">Toch onversleuteld verbinden</string>
-    <string name="add_server_save">Opslaan</string>
-    <string name="add_server_success">Verbonden met %1$s %2$s</string>
-    <string name="add_server_invalid_url">Het adres is ongeldig.</string>
-    <string name="add_server_wrong_credentials">Onjuiste gebruikersnaam of onjuist wachtwoord.</string>
-    <string name="add_server_credentials_needed">Dit adres hoort bij een andere server. Voer het wachtwoord opnieuw in.</string>
-    <string name="add_server_not_subsonic">Op dit adres reageert geen Subsonic-server.</string>
-    <string name="add_server_not_jellyfin">Op dit adres reageert geen Jellyfin-server.</string>
-    <string name="add_server_not_emby">Op dit adres reageert geen Emby-server.</string>
-    <string name="add_server_not_plex">Op dit adres reageert geen Plex-server.</string>
-    <string name="add_server_not_webdav">Op dit adres reageert geen WebDAV-map.</string>
-    <string name="add_server_choose_type">Wat voor server?</string>
-    <string name="add_server_type_subsonic_summary">Navidrome, Gonic, Airsonic en andere Subsonic-servers</string>
-    <string name="add_server_type_jellyfin_summary">Muziekbibliotheek van een Jellyfin-server</string>
-    <string name="add_server_type_emby_summary">Muziekbibliotheek van een Emby-server</string>
-    <string name="add_server_type_plex_summary">Inloggen met je Plex-account</string>
-    <string name="add_server_type_webdav_summary">Muziekmap op een NAS, in Nextcloud of op een andere bestandsserver</string>
-    <string name="webdav_url_help">Adres van de map met je muziek, bijv. uit de bestandsinstellingen van Nextcloud (WebDAV). Gebruik bij tweestapsverificatie een app-wachtwoord.</string>
-    <string name="webdav_http_warning">Onversleutelde verbinding: gebruikersnaam en wachtwoord worden bij elk verzoek leesbaar verstuurd – iedereen die meeluistert, kan ze gebruiken om toegang te krijgen tot je bestanden. Gebruik dit alleen in je eigen thuisnetwerk.</string>
-    <string name="webdav_books_add">WebDAV-share toevoegen</string>
-    <string name="webdav_books_add_title">Nieuwe luisterboekenshare</string>
-    <string name="webdav_books_edit_title">Luisterboekenshare</string>
-    <string name="webdav_books_url_help">Adres van de map met je luisterboeken, ingedeeld als Auteur/Serie/1 – Titel. Gebruik bij tweestapsverificatie een app-wachtwoord.</string>
-    <string name="webdav_books_copy_title">Aanmelding van een muziekshare overnemen:</string>
-    <string name="webdav_books_copied_password">Het wachtwoord van ‘%1$s’ wordt gebruikt.</string>
-    <string name="webdav_books_remove_text">De luisterboeken verdwijnen uit de bibliotheek, met hun voortgang, bladwijzers en downloads op dit apparaat. De bestanden op de share blijven onaangeroerd.</string>
-    <string name="plex_sign_in_intro">Log in met je Plex-account. EarLoft ziet je wachtwoord nooit.</string>
-    <string name="plex_sign_in">Inloggen met Plex</string>
-    <string name="plex_sign_in_code">Bevestig deze code op de Plex-pagina die net is geopend. Of open plex.tv/link op een ander apparaat en voer hem daar in:</string>
-    <string name="plex_sign_in_open">Plex-pagina openen</string>
-    <string name="plex_sign_in_waiting">Wachten op bevestiging…</string>
-    <string name="plex_sign_in_expired">De code is verlopen.</string>
-    <string name="plex_sign_in_new_code">Nieuwe code aanvragen</string>
-    <string name="plex_servers">Kies een server</string>
-    <string name="plex_no_servers">Bij dit Plex-account hoort geen server.</string>
-    <string name="plex_server_not_in_account">Deze server hoort niet bij dit Plex-account.</string>
-    <string name="plex_replaces_tags">Plex vervangt de tags door onlinegegevens, daardoor worden nummers niet samengevoegd met andere bronnen. In Plex: Edit library → Advanced → zet „Prefer local metadata” aan en vernieuw daarna de metadata.</string>
-    <string name="plex_http_only">Deze Plex-server antwoordt hier alleen onversleuteld, op %1$s. Vaak blokkeert de DNS-rebind-bescherming van de router het versleutelde adres: sta plex.direct daar toe, of maak in je thuisnetwerk een onversleutelde verbinding.</string>
-    <string name="plex_server_shared">Met je gedeeld</string>
-    <string name="plex_manual">In plaats daarvan adres en token invoeren</string>
-    <string name="plex_via_account">In plaats daarvan inloggen met Plex</string>
-    <string name="plex_token">Token</string>
-    <string name="plex_token_keep">Laat leeg om het opgeslagen token te houden.</string>
-    <string name="plex_token_required">Geen token opgeslagen. Log opnieuw in met Plex of voer een token in.</string>
-    <string name="plex_wrong_token">Het token is niet geldig voor deze server.</string>
-    <string name="plex_credentials_needed">Dit adres hoort bij een andere server. Voer het token opnieuw in.</string>
-    <string name="edit_server_login_keep">Laat leeg om ingelogd te blijven.</string>
-    <string name="edit_server_login_required">Niet ingelogd. Voer het wachtwoord in om opnieuw in te loggen.</string>
-    <string name="add_server_unreachable">Server onbereikbaar (%1$s).</string>
-    <string name="add_server_unreachable_plain">Server onbereikbaar.</string>
-    <string name="add_server_server_error">De server meldt fout %1$d: %2$s</string>
-    <string name="add_server_already_set_up">Deze server is al ingesteld. Hier kun je hem wijzigen.</string>
-    <string name="secret_not_stored">De verbinding werkt, maar het apparaat kon de inloggegevens niet veilig opslaan. De server is niet opgeslagen.</string>
-    <string name="sync_failed_library_changed">De bibliotheek ‘%1$s’ is tijdens de synchronisatie op de server gewijzigd. Er is niets verwijderd; de volgende synchronisatie probeert het opnieuw.</string>
-    <string name="sync_failed_permission">EarLoft mag de muziek op dit apparaat niet lezen. Sta toegang toe in de app-instellingen onder ‘Rechten’.</string>
-    <string name="sync_failed_home_network">toegang tot het thuisnetwerk niet toegestaan</string>
-    <string name="home_network_blocked">Toegang tot het thuisnetwerk niet toegestaan. Sta in de app-instellingen ‘Apparaten in de buurt’ toe.</string>
-    <string name="sync_failed_local_unavailable">De muziek op dit apparaat kan op dit moment niet worden gelezen. De volgende synchronisatie probeert het opnieuw.</string>
-    <string name="sync_failed_other">De synchronisatie is mislukt door een interne fout. De volgende synchronisatie probeert het opnieuw.</string>
-    <string name="edit_server_title">Server bewerken</string>
-    <string name="edit_server_password_keep">Laat leeg om het opgeslagen wachtwoord te houden.</string>
-    <string name="edit_server_password_required">Het opgeslagen wachtwoord kan niet worden gelezen. Voer het opnieuw in.</string>
 
     <!-- Favorites & playlists -->
     <string name="action_add_favorite">Toevoegen aan favorieten</string>
@@ -813,34 +705,6 @@
     <string name="settings_ask_mobile_stream">Vragen voor streamen via mobiele data</string>
     <string name="settings_ask_mobile_stream_summary">Luisterboeken en afleveringen die niet zijn gedownload, als je ze in de app start. ‘Afspelen’ geldt tot de app wordt gesloten. Niet gevraagd wordt bij: hervatten van wat al geladen is (in de speler, vanuit de melding, met een headsetknop of de widget), starten vanuit Android Auto of het horloge, en de volgende aflevering die vanzelf verder speelt.</string>
     <string name="spoken_resumed_from_server">Verder waar je op een ander apparaat bent gestopt (%1$s)</string>
-    <string name="spoken_abs_add">Audiobookshelf-server toevoegen</string>
-    <string name="spoken_abs_none">Nog geen Audiobookshelf-server.</string>
-    <string name="spoken_abs_key_lost">De opgeslagen API-sleutel kan niet meer worden gelezen (bijv. na herstel op een ander apparaat). Tik op de server en voer de API-sleutel opnieuw in.</string>
-    <string name="spoken_abs_url">Serveradres</string>
-    <string name="spoken_abs_url_hint">https://audiobookshelf.example.org</string>
-    <string name="spoken_abs_key">API-sleutel</string>
-    <string name="spoken_abs_key_summary">Maak deze aan in Audiobookshelf onder Settings → API Keys.</string>
-    <string name="spoken_abs_edit">Audiobookshelf-server bewerken</string>
-    <string name="spoken_abs_key_keep">Laat leeg om de opgeslagen API-sleutel te houden.</string>
-    <string name="spoken_abs_http_warning">Onversleutelde verbinding: de API-sleutel en je luisterboeken worden leesbaar verstuurd – iedereen die meeluistert, kan de sleutel gebruiken om toegang te krijgen tot je server. Gebruik dit alleen in je eigen thuisnetwerk.</string>
-    <string name="spoken_abs_save">Opslaan</string>
-    <string name="spoken_abs_connect">Verbinden</string>
-    <string name="spoken_abs_connecting">Verbinden…</string>
-    <string name="spoken_abs_error_url">Dat adres is niet geldig.</string>
-    <string name="spoken_abs_error_unreachable">De server kan niet worden bereikt.</string>
-    <string name="spoken_abs_error_auth">De API-sleutel is geweigerd.</string>
-    <string name="spoken_abs_error_credentials_needed">Dit adres hoort bij een andere server. Voer de API-sleutel opnieuw in of meld je opnieuw aan.</string>
-    <string name="spoken_abs_error_library">De server heeft geen bibliotheek met luisterboeken.</string>
-    <string name="spoken_abs_openid">Inloggen met OpenID</string>
-    <string name="spoken_abs_openid_keep">Ingelogd met OpenID. Laat leeg om ingelogd te blijven; een API-sleutel vervangt de aanmelding.</string>
-    <string name="spoken_abs_openid_no_auth_tab">Je standaardbrowser kan de aanmelding niet direct teruggeven aan EarLoft. Voeg in Audiobookshelf %1$s toe onder Settings → Authentication → ‘Allowed Mobile Redirect URIs’.</string>
-    <string name="spoken_abs_error_openid">Inloggen met OpenID is mislukt.</string>
-    <string name="spoken_abs_error_openid_lost">De aanmelding is onderbroken. Log opnieuw in.</string>
-    <string name="spoken_abs_error_redirect">Audiobookshelf staat de doorverwijzing niet toe. Voeg in Audiobookshelf %1$s toe onder Settings → Authentication → ‘Allowed Mobile Redirect URIs’.</string>
-    <string name="spoken_abs_login_lost">De OpenID-aanmelding is verlopen of ontbreekt (bijv. na herstel op een ander apparaat). Tik op de server en log opnieuw in.</string>
-    <string name="spoken_abs_sync">Nu synchroniseren</string>
-    <string name="spoken_abs_remove">Server verwijderen</string>
-    <string name="spoken_abs_remove_message">Luisterboeken van ‘%1$s’ worden van dit apparaat verwijderd. Je voortgang op de server blijft behouden.</string>
     <string name="spoken_search_books">Luisterboeken</string>
     <string name="spoken_search_episodes">Podcastafleveringen</string>
     <string name="spoken_search_feeds">Podcasts</string>
@@ -1088,7 +952,6 @@
     <string name="settings_book_buttons_summary">Android toont maar drie knoppen in de compacte melding en in Android Auto. Bij luisterboeken zonder hoofdstukken wordt altijd gespoeld.</string>
     <string name="settings_book_buttons_seek">Spoelen (−%1$s / +%2$s)</string>
     <string name="settings_book_buttons_chapters">Vorig en volgend hoofdstuk</string>
-    <string name="spoken_abs_libraries">Bibliotheken</string>
     <string name="episode_delete_download">Download verwijderen</string>
     <string name="podcast_info">Info</string>
     <string name="podcast_settings">Instellingen</string>
@@ -1204,7 +1067,6 @@
     <string name="podcast_delete_archived_title">Gearchiveerde podcast opzeggen?</string>
     <string name="podcast_delete_archived_message">‘%1$s’ wordt verwijderd met alle afleveringen en je luistervoortgang. Alleen de luistertijd blijft in de statistieken.</string>
     <string name="podcast_play_episode">Aflevering afspelen</string>
-    <string name="settings_podcasts">Podcasts</string>
     <string name="settings_podcast_refresh">Podcasts automatisch vernieuwen</string>
     <string name="settings_podcast_refresh_off">Uit (alleen handmatig)</string>
     <plurals name="settings_podcast_refresh_every">
@@ -1377,15 +1239,10 @@
         <item quantity="other">%1$d nieuwe nummers</item>
     </plurals>
     <!-- Switching the areas music / podcasts / books on and off (General → Areas) -->
-    <string name="settings_section_areas">Onderdelen</string>
-    <string name="settings_areas_hint">Uitgezette onderdelen verdwijnen uit Home, Bibliotheek, zoeken, instellingen en het horloge. Er wordt niets verwijderd. Eén onderdeel blijft altijd aan.</string>
     <string name="area_hide_music">Muziek verbergen</string>
     <string name="area_hide_podcasts">Podcasts verbergen</string>
     <string name="area_hide_books">Luisterboeken verbergen</string>
     <string name="home_setup_server">Muziekserver instellen</string>
-    <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, Plex, muziek op dit apparaat</string>
-    <string name="settings_area_podcasts_summary">RSS-feeds, podcasts op dit apparaat</string>
-    <string name="settings_area_books_summary">Audiobookshelf, luisterboeken op dit apparaat</string>
 
     <!-- Setup wizard (concept 15) -->
     <string name="setup_step">Stap %1$d van %2$d</string>
@@ -1512,11 +1369,6 @@
     <string name="action_go_to_artist">Ga naar artiest</string>
     <string name="episode_position_reset">‘%1$s’: positie teruggezet</string>
     <string name="playlist_entry_removed">‘%1$s’ uit de afspeellijst verwijderd</string>
-    <string name="form_show_password">Wachtwoord tonen</string>
-    <string name="form_hide_password">Wachtwoord verbergen</string>
-    <string name="form_discard_title">Wijzigingen verwerpen?</string>
-    <string name="form_discard">Verwerpen</string>
-    <string name="form_keep_editing">Verder bewerken</string>
     <string name="sleep_timer_song_end">Einde van het nummer</string>
     <string name="sleep_timer_until_song_end">Pauze aan het einde van het nummer: %1$s</string>
     <string name="album_view_label">Weergave</string>

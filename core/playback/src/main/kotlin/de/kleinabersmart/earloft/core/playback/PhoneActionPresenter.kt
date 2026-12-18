@@ -88,6 +88,8 @@ internal class PhoneActionPresenter(
     private val player: Player,
     private val hints: PhoneActionState,
     private val scope: CoroutineScope,
+    /** `true` in the car app (Android Automotive): the app fixes it itself, in its settings, not the phone ([CarHintTarget]). */
+    private val onThisDevice: Boolean = false,
     private val resolutionFor: (PhoneAction) -> PendingIntent?,
 ) : Player.Listener {
 
@@ -158,11 +160,12 @@ internal class PhoneActionPresenter(
         val resolution = resolutionFor(action)
         val extras = Bundle().apply {
             if (resolution != null) {
-                putString(MediaConstants.EXTRAS_KEY_ERROR_RESOLUTION_ACTION_LABEL_COMPAT, context.getString(R.string.phone_action_open))
+                val label = if (onThisDevice) R.string.car_action_open else R.string.phone_action_open
+                putString(MediaConstants.EXTRAS_KEY_ERROR_RESOLUTION_ACTION_LABEL_COMPAT, context.getString(label))
                 putParcelable(MediaConstants.EXTRAS_KEY_ERROR_RESOLUTION_ACTION_INTENT_COMPAT, resolution)
             }
         }
-        val message = context.getString(action.message)
+        val message = context.getString(if (onThisDevice) action.carMessage else action.message)
         if (!sink.carConnected || !hintAsErrorState(player.mediaItemCount, player.playerError)) {
             Log.d(TAG, "Hint for the car as a message: $action")
             sink.sendNonFatalError(message, extras)

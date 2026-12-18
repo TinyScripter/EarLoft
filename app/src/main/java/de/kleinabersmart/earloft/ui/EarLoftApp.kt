@@ -19,7 +19,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import de.kleinabersmart.earloft.ui.player.LocalMiniPlayerScrollHide
 import de.kleinabersmart.earloft.ui.player.MINI_PLAYER_SCROLL_BACK
 import de.kleinabersmart.earloft.ui.player.MiniPlayerScrollHide
-import de.kleinabersmart.earloft.ui.player.itemKey
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -62,7 +61,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.window.core.layout.WindowSizeClass
 import androidx.compose.ui.res.painterResource
@@ -121,7 +119,6 @@ import de.kleinabersmart.earloft.navigation.MusicYearReviewRoute
 import de.kleinabersmart.earloft.navigation.DownloadsRoute
 import de.kleinabersmart.earloft.navigation.EditAudiobookshelfRoute
 import de.kleinabersmart.earloft.navigation.WebDavBooksRoute
-import de.kleinabersmart.earloft.ui.spoken.WebDavBookFormScreen
 import de.kleinabersmart.earloft.navigation.EditServerRoute
 import de.kleinabersmart.earloft.navigation.FavoritesRoute
 import de.kleinabersmart.earloft.navigation.HomeRoute
@@ -192,16 +189,13 @@ import de.kleinabersmart.earloft.ui.settings.AudiobookSettingsScreen
 import de.kleinabersmart.earloft.ui.settings.GeneralSettingsScreen
 import de.kleinabersmart.earloft.ui.settings.MusicSettingsScreen
 import de.kleinabersmart.earloft.ui.settings.PodcastsSettingsScreen
-import de.kleinabersmart.earloft.ui.settings.ServerFormScreen
 import de.kleinabersmart.earloft.ui.settings.SettingsScreen
 import de.kleinabersmart.earloft.ui.settings.WatchSettingsScreen
 import de.kleinabersmart.earloft.ui.setup.SetupExitDialog
 import de.kleinabersmart.earloft.ui.setup.SetupScreen
-import de.kleinabersmart.earloft.ui.permission.HomeNetworkPermissionPrompt
 import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbarHeight
 import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.ui.snackbar.SnackbarViewModel
-import de.kleinabersmart.earloft.ui.spoken.AudiobookshelfFormScreen
 import de.kleinabersmart.earloft.ui.spoken.BookLaunchEffect
 import de.kleinabersmart.earloft.ui.spoken.BookPlayerScreen
 import de.kleinabersmart.earloft.ui.spoken.BookPlayerViewModel
@@ -226,11 +220,16 @@ import de.kleinabersmart.earloft.ui.spoken.bookFraction
 import de.kleinabersmart.earloft.ui.spoken.rememberBookDownloads
 import de.kleinabersmart.earloft.ui.spoken.rememberFeedDownloads
 import de.kleinabersmart.earloft.ui.components.LocalScrollToTop
-import de.kleinabersmart.earloft.ui.components.LocalTabResetGuard
-import de.kleinabersmart.earloft.ui.components.TabResetGuard
 import de.kleinabersmart.earloft.ui.components.ScrollToTopRequests
 import de.kleinabersmart.earloft.ui.components.LocalCollectionFavorites
 import de.kleinabersmart.earloft.ui.components.rememberCollectionFavorites
+import de.kleinabersmart.earloft.core.ui.spoken.AudiobookshelfFormScreen
+import de.kleinabersmart.earloft.core.ui.permission.HomeNetworkPermissionPrompt
+import de.kleinabersmart.earloft.core.ui.components.LocalTabResetGuard
+import de.kleinabersmart.earloft.core.ui.settings.ServerFormScreen
+import de.kleinabersmart.earloft.core.ui.components.TabResetGuard
+import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.ui.spoken.WebDavBookFormScreen
 
 @Composable
 fun EarLoftApp(

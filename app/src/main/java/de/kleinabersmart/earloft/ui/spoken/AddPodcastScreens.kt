@@ -23,7 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -40,16 +39,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
-import de.kleinabersmart.earloft.ui.components.GroupedItem
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import de.kleinabersmart.earloft.core.data.share.IncomingFeed
 import de.kleinabersmart.earloft.core.data.podcast.SubscribeResult
 import de.kleinabersmart.earloft.core.network.podcast.directory.guidKey
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -79,18 +75,23 @@ import androidx.compose.material3.FilterChip
 import de.kleinabersmart.earloft.ui.components.keepHorizontalScroll
 import de.kleinabersmart.earloft.core.network.podcast.directory.feedKey
 import de.kleinabersmart.earloft.core.network.podcast.normalizeFeedUrl
-import de.kleinabersmart.earloft.ui.components.EmptyHint
-import de.kleinabersmart.earloft.ui.components.GroupMargin
-import de.kleinabersmart.earloft.ui.components.SectionHeader
-import de.kleinabersmart.earloft.ui.components.CardGap
-import de.kleinabersmart.earloft.ui.components.cardItems
-import de.kleinabersmart.earloft.ui.library.BackButton
-import de.kleinabersmart.earloft.ui.permission.HomeNetworkBlockedHint
-import de.kleinabersmart.earloft.ui.permission.HomeNetworkError
-import de.kleinabersmart.earloft.ui.permission.rememberHomeNetworkError
-import de.kleinabersmart.earloft.ui.permission.rememberHomeNetworkRequester
 import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.permission.HomeNetworkBlockedHint
+import de.kleinabersmart.earloft.core.ui.permission.HomeNetworkError
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.permission.rememberHomeNetworkError
+import de.kleinabersmart.earloft.core.ui.permission.rememberHomeNetworkRequester
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.ui.components.GroupedItem
+import de.kleinabersmart.earloft.core.ui.components.GroupMargin
+import de.kleinabersmart.earloft.core.ui.components.CardGap
+import de.kleinabersmart.earloft.core.ui.components.SectionHeader
+import de.kleinabersmart.earloft.core.ui.components.cardItems
 
 /**
  * "Add podcast" page (concept 12.10): one field at the top, for a search in the enabled directories or a feed address
@@ -451,7 +452,7 @@ private fun ReactivateDialog(title: String, onReactivate: () -> Unit, onDismiss:
         title = { Text(stringResource(R.string.podcast_archived_title)) },
         text = { Text(stringResource(R.string.podcast_archived_message, title)) },
         confirmButton = { TextButton(onClick = onReactivate) { Text(stringResource(R.string.podcast_reactivate)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
     )
 }
 
@@ -568,7 +569,7 @@ private fun SourceDialog(hit: DirectoryPodcast, onChoose: (String) -> Unit, onDi
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
     )
 }
 

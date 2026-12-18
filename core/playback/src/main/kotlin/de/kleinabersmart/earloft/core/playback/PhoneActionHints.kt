@@ -30,19 +30,23 @@ import javax.inject.Inject
 /**
  * Something only the phone can fix before anything (more) plays in the car. Android Auto shows [message] instead of an empty list or
  * a bare playback error; the text tells the driver to do it only once stopped safely (car app quality VI-1, "Handle errors").
+ * In a car with Android Automotive the app itself fixes it in its settings ([CarHintTarget]): [carMessage] says so.
  */
-internal enum class PhoneAction(@param:StringRes val message: Int, val errorCode: Int) {
+internal enum class PhoneAction(@param:StringRes val message: Int, @param:StringRes val carMessage: Int, val errorCode: Int) {
     /** No enabled area has anything to play: no server, subscription or music on the device yet. */
-    SET_UP(R.string.phone_action_set_up, PlaybackException.ERROR_CODE_SETUP_REQUIRED),
+    SET_UP(R.string.phone_action_set_up, R.string.car_action_set_up, PlaybackException.ERROR_CODE_SETUP_REQUIRED),
 
     /** The Audiobookshelf sign-in of the book's server has expired (or its key is missing after a restore). */
-    SIGN_IN(R.string.phone_action_sign_in, PlaybackException.ERROR_CODE_AUTHENTICATION_EXPIRED),
+    SIGN_IN(R.string.phone_action_sign_in, R.string.car_action_sign_in, PlaybackException.ERROR_CODE_AUTHENTICATION_EXPIRED),
 
     /** Android 17: without the home network permission every connection to a server at home ends in a timeout. */
-    HOME_NETWORK(R.string.phone_action_home_network, PlaybackException.ERROR_CODE_PERMISSION_DENIED),
+    HOME_NETWORK(R.string.phone_action_home_network, R.string.car_action_home_network, PlaybackException.ERROR_CODE_PERMISSION_DENIED),
 
-    /** Music from the device without the permission to read audio files. */
-    AUDIO_ACCESS(R.string.phone_action_audio_access, PlaybackException.ERROR_CODE_PERMISSION_DENIED),
+    /**
+     * Music from the device without the permission to read audio files. The car app has no music on the device (concept 18.3), so
+     * this never comes up there; its text would be the phone's.
+     */
+    AUDIO_ACCESS(R.string.phone_action_audio_access, R.string.phone_action_audio_access, PlaybackException.ERROR_CODE_PERMISSION_DENIED),
 }
 
 /**

@@ -1,6 +1,5 @@
 package de.kleinabersmart.earloft.ui.library
 
-import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.derivedStateOf
@@ -38,10 +37,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -56,37 +53,41 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.designsystem.theme.AlbumColorTheme
-import de.kleinabersmart.earloft.navigation.LocalClosesDetailPane
 import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
 import de.kleinabersmart.earloft.core.model.AlbumDetails
 import de.kleinabersmart.earloft.core.model.AlbumOfflineStatus
 import de.kleinabersmart.earloft.core.model.SongOfflineState
 import de.kleinabersmart.earloft.core.model.SongOfflineStatus
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
-import de.kleinabersmart.earloft.ui.LoadState
 import de.kleinabersmart.earloft.ui.components.AlbumArt
 import de.kleinabersmart.earloft.ui.components.ArtistLink
 import de.kleinabersmart.earloft.ui.components.ArtistPicker
 import de.kleinabersmart.earloft.ui.components.linkClick
-import de.kleinabersmart.earloft.ui.components.EmptyHint
-import de.kleinabersmart.earloft.ui.components.LoadFailedHint
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
 import de.kleinabersmart.earloft.ui.components.NoSongActions
 import de.kleinabersmart.earloft.ui.components.PreviewAlbum
 import de.kleinabersmart.earloft.ui.components.PreviewSong
-import de.kleinabersmart.earloft.ui.components.GroupedItem
-import de.kleinabersmart.earloft.ui.components.SectionHeader
 import de.kleinabersmart.earloft.ui.components.ShareButton
 import de.kleinabersmart.earloft.core.data.share.ShareTarget
 import de.kleinabersmart.earloft.ui.components.SongActions
 import de.kleinabersmart.earloft.ui.components.SongListItem
-import de.kleinabersmart.earloft.ui.components.TwoColumnMinWidth
 import de.kleinabersmart.earloft.ui.components.WatchStatusText
 import de.kleinabersmart.earloft.ui.components.formatDuration
 import de.kleinabersmart.earloft.ui.components.CollectionFavoriteButton
 import de.kleinabersmart.earloft.core.model.FavoriteKind
 import de.kleinabersmart.earloft.navigation.sharedPageCover
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.LoadFailedHint
+import de.kleinabersmart.earloft.core.ui.LoadState
+import de.kleinabersmart.earloft.core.ui.components.TwoColumnMinWidth
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.ui.components.GroupedItem
+import de.kleinabersmart.earloft.core.ui.components.SectionHeader
 
 @Composable
 fun AlbumScreen(
@@ -406,10 +407,10 @@ fun DownloadButton(
                 DestructiveTextButton(onClick = {
                     confirmRemove = false
                     onRemoveDownload()
-                }) { Text(stringResource(R.string.action_remove)) }
+                }) { Text(stringResource(UiR.string.action_remove)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmRemove = false }) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = { confirmRemove = false }) { Text(stringResource(UiR.string.action_cancel)) }
             },
         )
     }
@@ -432,18 +433,6 @@ fun DownloadStatusLine(offline: AlbumOfflineStatus) {
         color = if (offline.pendingCount == 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 8.dp),
     )
-}
-
-@Composable
-fun BackButton(onBack: () -> Unit) {
-    IconButton(onClick = onBack) {
-        // Next to the list, "Back" only closes the pane – then ✕ instead of an arrow.
-        if (LocalClosesDetailPane.current) {
-            Icon(painterResource(DesignR.drawable.ic_close), contentDescription = stringResource(R.string.action_close_pane))
-        } else {
-            Icon(painterResource(DesignR.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
-        }
-    }
 }
 
 @Preview(showBackground = true)

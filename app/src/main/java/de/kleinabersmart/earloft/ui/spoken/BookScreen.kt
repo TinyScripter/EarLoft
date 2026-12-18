@@ -1,9 +1,7 @@
 package de.kleinabersmart.earloft.ui.spoken
 
-import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.FilledTonalIconButton
-import de.kleinabersmart.earloft.ui.library.BackButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -32,20 +30,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import de.kleinabersmart.earloft.core.model.BookKind
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -65,20 +60,16 @@ import androidx.compose.ui.text.TextStyle
 import de.kleinabersmart.earloft.navigation.BookGroupKind
 import de.kleinabersmart.earloft.navigation.sharedPageCover
 import androidx.compose.ui.text.style.TextAlign
-import de.kleinabersmart.earloft.ui.components.EmptyHint
 import java.text.NumberFormat
 import java.util.Locale
 import de.kleinabersmart.earloft.core.model.BookChapter
 import de.kleinabersmart.earloft.core.model.EpisodePerson
 import de.kleinabersmart.earloft.core.model.BookProgress
 import de.kleinabersmart.earloft.ui.components.FastScrollLazyColumn
-import de.kleinabersmart.earloft.ui.components.GroupMargin
-import de.kleinabersmart.earloft.ui.components.TwoColumnMinWidth
 import de.kleinabersmart.earloft.core.data.share.ShareTarget
 import de.kleinabersmart.earloft.ui.components.ShareButton
 import de.kleinabersmart.earloft.ui.components.WatchTarget
 import de.kleinabersmart.earloft.ui.components.WatchToggleButton
-import de.kleinabersmart.earloft.ui.components.groupedItems
 import de.kleinabersmart.earloft.core.data.spoken.BookDownload
 import de.kleinabersmart.earloft.core.download.BookTransfer
 import de.kleinabersmart.earloft.core.download.EpisodeDownloadProgress
@@ -95,6 +86,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import coil3.compose.AsyncImage
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.TwoColumnMinWidth
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import de.kleinabersmart.earloft.core.ui.components.GroupMargin
+import de.kleinabersmart.earloft.core.ui.components.groupedItems
 
 /**
  * Text of the confirmation to delete the download of `book`, `bytes` being freed. A book that ARD Sounds no longer offers can't be
@@ -173,7 +174,7 @@ fun BookScreen(
                     confirmDelete = false
                 }) { Text(stringResource(R.string.book_download_delete_confirm)) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(UiR.string.action_cancel)) } },
         )
     }
 
@@ -509,7 +510,7 @@ private fun DownloadButton(
     modifier: Modifier = Modifier,
 ) {
     val (icon, label, onClick) = when (state) {
-        TrackDownload.QUEUED, TrackDownload.RUNNING -> Triple(DesignR.drawable.ic_close, R.string.action_cancel, onCancel)
+        TrackDownload.QUEUED, TrackDownload.RUNNING -> Triple(DesignR.drawable.ic_close, UiR.string.action_cancel, onCancel)
         TrackDownload.DONE -> Triple(DesignR.drawable.ic_delete, R.string.book_download_delete, onDelete)
         TrackDownload.FAILED -> Triple(DesignR.drawable.ic_error, R.string.book_download_retry, onDownload)
         TrackDownload.NONE, TrackDownload.REMOVED -> Triple(DesignR.drawable.ic_download, R.string.book_download, onDownload)

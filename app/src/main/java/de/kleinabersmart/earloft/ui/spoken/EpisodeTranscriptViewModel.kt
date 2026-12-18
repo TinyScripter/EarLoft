@@ -10,7 +10,6 @@ import de.kleinabersmart.earloft.core.data.podcast.PodcastTranscripts
 import de.kleinabersmart.earloft.core.data.podcast.TranscriptResult
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
-import de.kleinabersmart.earloft.ui.orOnError
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +20,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
+import de.kleinabersmart.earloft.core.ui.orOnError
 
 /**
  * Transcript of an episode opened from its page (concept 12.5 "Transcripts"), also while another episode or nothing plays. Only

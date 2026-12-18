@@ -30,7 +30,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -40,11 +39,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -61,20 +58,27 @@ import de.kleinabersmart.earloft.core.data.devicesync.ChannelStatus
 import de.kleinabersmart.earloft.core.data.devicesync.GpodderAccount
 import de.kleinabersmart.earloft.core.data.devicesync.GpodderConnection
 import de.kleinabersmart.earloft.core.network.gpodder.GpodderDialect
-import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
-import de.kleinabersmart.earloft.ui.components.PasswordField
-import de.kleinabersmart.earloft.ui.components.group
-import de.kleinabersmart.earloft.ui.components.rememberDiscardGuard
-import de.kleinabersmart.earloft.ui.components.readableWidth
-import de.kleinabersmart.earloft.ui.library.BackButton
-import de.kleinabersmart.earloft.ui.permission.HomeNetworkBlockedHint
-import de.kleinabersmart.earloft.ui.permission.HomeNetworkError
-import de.kleinabersmart.earloft.ui.permission.blockedByHomeNetwork
-import de.kleinabersmart.earloft.ui.permission.rememberHomeNetworkError
-import de.kleinabersmart.earloft.ui.permission.rememberHomeNetworkRequester
-import de.kleinabersmart.earloft.ui.permission.rememberLocalNetworkGranted
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import de.kleinabersmart.earloft.core.ui.permission.HomeNetworkBlockedHint
+import de.kleinabersmart.earloft.core.ui.permission.HomeNetworkError
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.PasswordField
+import de.kleinabersmart.earloft.core.ui.permission.blockedByHomeNetwork
+import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import de.kleinabersmart.earloft.core.ui.components.rememberDiscardGuard
+import de.kleinabersmart.earloft.core.ui.permission.rememberHomeNetworkError
+import de.kleinabersmart.earloft.core.ui.permission.rememberHomeNetworkRequester
+import de.kleinabersmart.earloft.core.ui.permission.rememberLocalNetworkGranted
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.ui.settings.relativeAge
+import de.kleinabersmart.earloft.core.ui.settings.MINUTE_MS
+import de.kleinabersmart.earloft.core.ui.components.group
+import de.kleinabersmart.earloft.core.ui.settings.SettingsPage
 
 /** Settings → General → Sync between devices (`sync_konzept.md` 6). */
 @Composable
@@ -291,7 +295,7 @@ fun DeviceSyncScreen(
                 DestructiveTextButton(onClick = {
                     removingDevice = null
                     viewModel.removeDriveDevice(removing)
-                }) { Text(stringResource(R.string.action_remove)) }
+                }) { Text(stringResource(UiR.string.action_remove)) }
             },
             dismissButton = { TextButton(onClick = { removingDevice = null }) { Text(stringResource(android.R.string.cancel)) } },
         )
@@ -413,8 +417,8 @@ private fun statusText(status: ChannelStatus?, syncing: Boolean, rejectionShownE
         status == null || (status.lastSuccessAt == 0L && !status.failing) -> stringResource(R.string.device_sync_never)
         status.authRejected && !rejectionShownElsewhere -> stringResource(R.string.device_sync_error_credentials)
         status.failing -> stringResource(R.string.device_sync_failed, relativeAge(now - status.lastErrorAt))
-        now - status.lastSuccessAt < MINUTE_MS -> stringResource(R.string.server_synced_just_now)
-        else -> stringResource(R.string.server_last_sync, relativeAge(now - status.lastSuccessAt))
+        now - status.lastSuccessAt < MINUTE_MS -> stringResource(UiR.string.server_synced_just_now)
+        else -> stringResource(UiR.string.server_last_sync, relativeAge(now - status.lastSuccessAt))
     }
 }
 
@@ -545,7 +549,7 @@ fun GpodderConnectScreen(
                         .toggleable(value = allowHttp, role = Role.Checkbox, onValueChange = { allowHttp = it }),
                 ) {
                     Checkbox(checked = allowHttp, onCheckedChange = null)
-                    Text(stringResource(R.string.add_server_allow_http), modifier = Modifier.padding(start = 8.dp))
+                    Text(stringResource(UiR.string.add_server_allow_http), modifier = Modifier.padding(start = 8.dp))
                 }
             }
             (connectState as? GpodderConnectState.Failed)?.let {

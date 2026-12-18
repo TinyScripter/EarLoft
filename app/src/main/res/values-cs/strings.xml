@@ -10,12 +10,9 @@
     <string name="permission_text">EarLoft potřebuje oprávnění ke čtení hudby v tomto zařízení.</string>
     <string name="permission_denied_text">Přístup byl zamítnut. Můžete ho povolit v nastavení aplikace v části „Oprávnění“.</string>
     <string name="permission_grant">Povolit přístup</string>
-    <string name="permission_open_settings">Otevřít nastavení</string>
     <string name="permission_skip">Pokračovat bez hudby v tomto zařízení</string>
 
     <!-- General actions -->
-    <string name="action_back">Zpět</string>
-    <string name="action_close_pane">Zavřít</string>
     <string name="action_more">Další možnosti</string>
     <string name="action_share">Sdílet</string>
     <string name="action_share_media">Sdílet mediální soubor</string>
@@ -82,8 +79,6 @@
     <string name="spoken_no_authors">Zatím žádní autoři.</string>
     <string name="library_syncing">Aktualizace knihovny…</string>
     <string name="item_missing">Už není v knihovně.</string>
-    <string name="no_app_for_action">Žádná aplikace v tomto zařízení tuto akci neumí.</string>
-    <string name="load_failed">Nepodařilo se načíst. Zkuste to prosím později.</string>
     <string name="disc_number">Disk %1$d</string>
     <plurals name="artist_count">
         <item quantity="one">%1$d interpret</item>
@@ -133,7 +128,6 @@
     <string name="duration_seconds">%1$d\u00A0s</string>
     <string name="episode_number_short">#%1$d</string>
     <string name="count_more_than">%1$d+</string>
-    <string name="server_account_at_address">%1$s @ %2$s</string>
     <string name="settings_backup_counts">%1$s, %2$s, %3$s</string>
     <string name="player_open_queue">Otevřít frontu</string>
     <string name="player_close">Zavřít přehrávač</string>
@@ -189,9 +183,6 @@
     </plurals>
 
     <!-- Settings & servers -->
-    <string name="settings_title">Nastavení</string>
-    <string name="settings_no_servers">Zatím není nastaven žádný server. Podporovány jsou Navidrome a další servery Subsonic, Jellyfin, Emby a Plex.</string>
-    <string name="settings_add_server">Přidat server</string>
     <string name="settings_refresh_all">Synchronizovat všechny zdroje</string>
     <string name="settings_general">Obecné</string>
     <string name="settings_music_sync_interval">Automaticky synchronizovat servery</string>
@@ -206,13 +197,10 @@
         <item quantity="other">%d odběrů</item>
     </plurals>
     <string name="settings_general_summary">Stahování, vzhled, záloha, sekce</string>
-    <string name="settings_music">Hudba</string>
     <string name="settings_music_summary_local">%1$s · místní hudba</string>
     <string name="settings_books_on_device">audioknihy v zařízení</string>
     <string name="summary_joined">%1$s · %2$s</string>
     <string name="new_content_text">%1$s %2$s</string>
-    <string name="action_for_item">%1$s: %2$s</string>
-    <string name="settings_audiobooks">Audioknihy</string>
     <string name="settings_about_summary">Verze, licence, ochrana soukromí</string>
     <plurals name="settings_server_count">
         <item quantity="one">%d server</item>
@@ -317,9 +305,6 @@
     <string name="settings_local_podcasts_summary">Ze složky „Podcasts“: každá podsložka je jeden podcast; volné soubory se seskupí podle štítku alba. Vypnuto: epizody zmizí i s průběhem poslechu.</string>
     <string name="settings_about">O aplikaci</string>
     <string name="settings_licenses">Licence</string>
-    <string name="server_auto_download">Vše se stahuje automaticky</string>
-    <string name="server_form_auto_download">Automaticky stahovat vše</string>
-    <string name="server_form_auto_download_summary">Každá skladba na tomto serveru se stáhne do zařízení, včetně nově přidaných. Vyžaduje hodně úložiště. Stažené soubory, které sami odstraníte, zůstanou odstraněné, dokud je znovu nestáhnete.</string>
     <string name="about_title">O aplikaci</string>
     <string name="about_version">Verze %1$s</string>
     <string name="about_text">EarLoft je přehrávač pro vaši vlastní sbírku: hudba, podcasty a audioknihy z tohoto zařízení i ze sítě, vždy v jedné společné knihovně. Hudbu přehraje také z vašich serverů Navidrome, Subsonic, Jellyfin, Emby nebo Plex, podcasty z libovolného kanálu a audioknihy z vašeho serveru Audiobookshelf. Vše si můžete stáhnout k poslechu offline, průběh poslechu audioknih se synchronizuje s vaším serverem a hudba, podcasty i audioknihy hrají také na hodinkách s Wear OS.</string>
@@ -342,109 +327,10 @@
     <string name="premium_unlocked_5">Psst… žádná verze Premium neexistuje. Jen EarLoft – kompletní, otevřený, pro všechny.</string>
     <string name="licenses_title">Licence</string>
     <string name="privacy_title">Zásady ochrany soukromí</string>
-    <string name="server_never_synced">Zatím nesynchronizováno</string>
-    <string name="server_last_sync">Synchronizováno %1$s</string>
-    <string name="server_synced_just_now">Právě synchronizováno</string>
-    <string name="server_sync_failed">Synchronizace se nezdařila: %1$s</string>
-    <string name="server_sync_now">Synchronizovat</string>
-    <string name="server_password_lost">Uložené heslo už nelze přečíst (např. po obnovení v jiném zařízení). Klepněte na server a zadejte heslo znovu.</string>
-    <plurals name="age_minutes">
-        <item quantity="one">před %1$d minutou</item>
-        <item quantity="few">před %1$d minutami</item>
-        <item quantity="many">před %1$d minutami</item>
-        <item quantity="other">před %1$d minutami</item>
-    </plurals>
-    <plurals name="age_hours">
-        <item quantity="one">před %1$d hodinou</item>
-        <item quantity="few">před %1$d hodinami</item>
-        <item quantity="many">před %1$d hodinami</item>
-        <item quantity="other">před %1$d hodinami</item>
-    </plurals>
-    <plurals name="age_days">
-        <item quantity="one">před %1$d dnem</item>
-        <item quantity="few">před %1$d dny</item>
-        <item quantity="many">před %1$d dny</item>
-        <item quantity="other">před %1$d dny</item>
-    </plurals>
     <string name="sync_notice_playlist_replaced">Playlist „%1$s“ byl změněn i na serveru. Platí jeho verze; vaše změna se ztratila.</string>
     <string name="sync_notice_favorite_dropped">Oblíbenou položku se nepodařilo odeslat na server.</string>
     <string name="sync_notice_playlist_dropped">Změnu playlistu se nepodařilo odeslat na server.</string>
-    <string name="server_remove">Odstranit server</string>
-    <string name="server_edit">Upravit</string>
-    <string name="server_disabled">Vypnuto – obsah skrytý, stažené soubory zachovány</string>
-    <string name="server_remove_title">Odstranit „%1$s“?</string>
-    <string name="server_remove_text">Skladby, které existují jen na tomto serveru, z knihovny zmizí. Oblíbené položky a playlisty na serveru zůstanou beze změny.</string>
-    <string name="action_cancel">Zrušit</string>
-    <string name="action_remove">Odstranit</string>
 
-    <string name="add_server_title">Přidat server</string>
-    <string name="add_server_name">Název (volitelné)</string>
-    <string name="add_server_username">Uživatelské jméno</string>
-    <string name="add_server_password">Heslo</string>
-    <string name="add_server_http_warning">Nešifrované spojení: uživatelské jméno, hudba a přihlašovací token se přenášejí v čitelné podobě – kdokoli, kdo spojení odposlouchává, může token použít k přístupu k vašemu serveru. Používejte to jen ve vlastní domácí síti.</string>
-    <string name="add_server_http_only">Server odpovídá jen nešifrovaně (http). Používejte ho jen ve své domácí síti.</string>
-    <string name="add_server_allow_http">Přesto se připojit nešifrovaně</string>
-    <string name="add_server_save">Uložit</string>
-    <string name="add_server_success">Připojeno: %1$s %2$s</string>
-    <string name="add_server_invalid_url">Adresa je neplatná.</string>
-    <string name="add_server_wrong_credentials">Nesprávné uživatelské jméno nebo heslo.</string>
-    <string name="add_server_credentials_needed">Tato adresa patří jinému serveru. Zadejte heslo znovu.</string>
-    <string name="add_server_not_subsonic">Na této adrese neodpovídá žádný server Subsonic.</string>
-    <string name="add_server_not_jellyfin">Na této adrese neodpovídá žádný server Jellyfin.</string>
-    <string name="add_server_not_emby">Na této adrese neodpovídá žádný server Emby.</string>
-    <string name="add_server_not_plex">Na této adrese neodpovídá žádný server Plex.</string>
-    <string name="add_server_not_webdav">Na této adrese neodpovídá žádná složka WebDAV.</string>
-    <string name="add_server_choose_type">Jaký typ serveru?</string>
-    <string name="add_server_type_subsonic_summary">Navidrome, Gonic, Airsonic a další servery Subsonic</string>
-    <string name="add_server_type_jellyfin_summary">Hudební knihovna serveru Jellyfin</string>
-    <string name="add_server_type_emby_summary">Hudební knihovna serveru Emby</string>
-    <string name="add_server_type_plex_summary">Přihlášení účtem Plex</string>
-    <string name="add_server_type_webdav_summary">Hudební složka na NAS, v Nextcloudu nebo na jiném souborovém serveru</string>
-    <string name="webdav_url_help">Adresa složky s vaší hudbou, např. z nastavení souborů v Nextcloudu (WebDAV). Při dvoufázovém přihlášení použijte heslo aplikace.</string>
-    <string name="webdav_http_warning">Nešifrované spojení: uživatelské jméno a heslo se při každém požadavku přenášejí v čitelné podobě – kdokoli, kdo spojení odposlouchává, je může použít k přístupu k vašim souborům. Používejte to jen ve vlastní domácí síti.</string>
-    <string name="webdav_books_add">Přidat sdílenou složku WebDAV</string>
-    <string name="webdav_books_add_title">Nová sdílená složka audioknih</string>
-    <string name="webdav_books_edit_title">Sdílená složka audioknih</string>
-    <string name="webdav_books_url_help">Adresa složky s vašimi audioknihami uspořádanými jako Autor/Série/1 – Název. Při dvoufázovém přihlášení použijte heslo aplikace.</string>
-    <string name="webdav_books_copy_title">Převzít přihlášení hudební sdílené složky:</string>
-    <string name="webdav_books_copied_password">Použije se heslo z „%1$s“.</string>
-    <string name="webdav_books_remove_text">Její audioknihy zmizí z knihovny i s průběhem poslechu, záložkami a staženými soubory v tomto zařízení. Soubory ve sdílené složce zůstanou beze změny.</string>
-    <string name="plex_sign_in_intro">Přihlaste se svým účtem Plex. EarLoft vaše heslo nikdy neuvidí.</string>
-    <string name="plex_sign_in">Přihlásit se přes Plex</string>
-    <string name="plex_sign_in_code">Potvrďte tento kód na právě otevřené stránce Plex. Nebo na jiném zařízení otevřete plex.tv/link a zadejte ho tam:</string>
-    <string name="plex_sign_in_open">Otevřít stránku Plex</string>
-    <string name="plex_sign_in_waiting">Čeká se na potvrzení…</string>
-    <string name="plex_sign_in_expired">Platnost kódu vypršela.</string>
-    <string name="plex_sign_in_new_code">Získat nový kód</string>
-    <string name="plex_servers">Vyberte server</string>
-    <string name="plex_no_servers">K tomuto účtu Plex nepatří žádný server.</string>
-    <string name="plex_server_not_in_account">Tento server nepatří k tomuto účtu Plex.</string>
-    <string name="plex_replaces_tags">Plex nahrazuje tagy online daty, proto se skladby nespojí s jinými zdroji. V Plexu: Edit library → Advanced → zapněte „Prefer local metadata“ a pak aktualizujte metadata.</string>
-    <string name="plex_http_only">Tento server Plex tu odpovídá jen nešifrovaně, na adrese %1$s. Šifrovanou adresu často blokuje ochrana routeru proti DNS rebind: povolte tam plex.direct, nebo se v domácí síti připojte nešifrovaně.</string>
-    <string name="plex_server_shared">Sdíleno s vámi</string>
-    <string name="plex_manual">Místo toho zadat adresu a token</string>
-    <string name="plex_via_account">Místo toho se přihlásit přes Plex</string>
-    <string name="plex_token">Token</string>
-    <string name="plex_token_keep">Ponechte prázdné, chcete-li zachovat uložený token.</string>
-    <string name="plex_token_required">Není uložen žádný token. Přihlaste se znovu přes Plex nebo zadejte token.</string>
-    <string name="plex_wrong_token">Token pro tento server neplatí.</string>
-    <string name="plex_credentials_needed">Tato adresa patří jinému serveru. Zadejte token znovu.</string>
-    <string name="edit_server_login_keep">Ponechte prázdné, chcete-li zůstat přihlášeni.</string>
-    <string name="edit_server_login_required">Nepřihlášeno. Zadejte prosím heslo a přihlaste se znovu.</string>
-    <string name="add_server_unreachable">Server není dostupný (%1$s).</string>
-    <string name="add_server_unreachable_plain">Server není dostupný.</string>
-    <string name="add_server_server_error">Server hlásí chybu %1$d: %2$s</string>
-    <string name="add_server_already_set_up">Tento server je už nastavený. Tady ho můžete změnit.</string>
-    <string name="secret_not_stored">Připojení funguje, ale zařízení nemohlo bezpečně uložit přihlašovací údaje. Server nebyl uložen.</string>
-    <string name="sync_failed_library_changed">Knihovna „%1$s“ se během synchronizace na serveru změnila. Nic nebylo odstraněno; příští synchronizace to zkusí znovu.</string>
-    <string name="sync_failed_permission">EarLoft nemá oprávnění číst hudbu v tomto zařízení. Povolte přístup v nastavení aplikace v části „Oprávnění“.</string>
-    <string name="sync_failed_home_network">přístup k domácí síti není povolen</string>
-    <string name="home_network_blocked">Přístup k domácí síti není povolen. V nastavení aplikace povolte „Zařízení v okolí“.</string>
-    <string name="sync_failed_local_unavailable">Hudbu v tomto zařízení teď nelze přečíst. Příští synchronizace to zkusí znovu.</string>
-    <string name="sync_failed_other">Synchronizace se nezdařila kvůli interní chybě. Příští synchronizace to zkusí znovu.</string>
-    <string name="edit_server_title">Upravit server</string>
-    <string name="edit_server_password_keep">Ponechte prázdné, chcete-li zachovat uložené heslo.</string>
-    <string name="edit_server_password_required">Uložené heslo nelze přečíst. Zadejte ho prosím znovu.</string>
 
     <!-- Favorites & playlists -->
     <string name="action_add_favorite">Přidat do oblíbených</string>
@@ -889,34 +775,6 @@
     <string name="settings_ask_mobile_stream">Ptát se před streamováním přes mobilní data</string>
     <string name="settings_ask_mobile_stream_summary">Platí pro nestažené audioknihy a epizody spuštěné v aplikaci. „Přehrát“ platí, dokud aplikaci nezavřete. Bez dotazu: pokračování v načtené položce (v přehrávači, z oznámení, tlačítkem náhlavní soupravy nebo z widgetu), spuštění z Android Auto nebo z hodinek a automatické přehrání další epizody.</string>
     <string name="spoken_resumed_from_server">Pokračuje se tam, kde jste skončili v jiném zařízení (%1$s)</string>
-    <string name="spoken_abs_add">Přidat server Audiobookshelf</string>
-    <string name="spoken_abs_none">Zatím žádný server Audiobookshelf.</string>
-    <string name="spoken_abs_key_lost">Uložený klíč API už nelze přečíst (např. po obnovení v jiném zařízení). Klepněte na server a zadejte klíč API znovu.</string>
-    <string name="spoken_abs_url">Adresa serveru</string>
-    <string name="spoken_abs_url_hint">https://audiobookshelf.example.org</string>
-    <string name="spoken_abs_key">Klíč API</string>
-    <string name="spoken_abs_key_summary">Vytvořte ho v Audiobookshelf v části Settings → API Keys.</string>
-    <string name="spoken_abs_edit">Upravit server Audiobookshelf</string>
-    <string name="spoken_abs_key_keep">Ponechte prázdné, chcete-li zachovat uložený klíč API.</string>
-    <string name="spoken_abs_http_warning">Nešifrované spojení: klíč API a vaše audioknihy se přenášejí v čitelné podobě – kdokoli, kdo spojení odposlouchává, může klíč použít k přístupu k vašemu serveru. Používejte to jen ve vlastní domácí síti.</string>
-    <string name="spoken_abs_save">Uložit</string>
-    <string name="spoken_abs_connect">Připojit</string>
-    <string name="spoken_abs_connecting">Připojování…</string>
-    <string name="spoken_abs_error_url">Tato adresa není platná.</string>
-    <string name="spoken_abs_error_unreachable">Server se nepodařilo zastihnout.</string>
-    <string name="spoken_abs_error_auth">Klíč API byl odmítnut.</string>
-    <string name="spoken_abs_error_credentials_needed">Tato adresa patří jinému serveru. Zadejte znovu klíč API nebo se znovu přihlaste.</string>
-    <string name="spoken_abs_error_library">Server nemá žádnou knihovnu audioknih.</string>
-    <string name="spoken_abs_openid">Přihlásit se přes OpenID</string>
-    <string name="spoken_abs_openid_keep">Přihlášeno přes OpenID. Ponechte prázdné, chcete-li přihlášení zachovat; klíč API ho nahradí.</string>
-    <string name="spoken_abs_openid_no_auth_tab">Váš výchozí prohlížeč nedokáže předat přihlášení přímo zpět do EarLoft. V Audiobookshelf přidejte %1$s v části Settings → Authentication → „Allowed Mobile Redirect URIs“.</string>
-    <string name="spoken_abs_error_openid">Přihlášení přes OpenID se nezdařilo.</string>
-    <string name="spoken_abs_error_openid_lost">Přihlášení bylo přerušeno. Přihlaste se prosím znovu.</string>
-    <string name="spoken_abs_error_redirect">Audiobookshelf nepovoluje přesměrování. V Audiobookshelf přidejte %1$s v části Settings → Authentication → „Allowed Mobile Redirect URIs“.</string>
-    <string name="spoken_abs_login_lost">Přihlášení přes OpenID vypršelo nebo chybí (např. po obnovení v jiném zařízení). Klepněte na server a přihlaste se znovu.</string>
-    <string name="spoken_abs_sync">Synchronizovat</string>
-    <string name="spoken_abs_remove">Odstranit server</string>
-    <string name="spoken_abs_remove_message">Audioknihy ze serveru „%1$s“ budou z tohoto zařízení odstraněny. Váš průběh poslechu na serveru zůstane zachován.</string>
     <string name="spoken_search_books">Audioknihy</string>
     <string name="spoken_search_episodes">Epizody podcastů</string>
     <string name="spoken_search_feeds">Podcasty</string>
@@ -1180,7 +1038,6 @@
     <string name="settings_book_buttons_summary">Android v kompaktním oznámení a v Android Auto zobrazuje jen tři tlačítka. Audioknihy bez kapitol vždy přeskakují o čas.</string>
     <string name="settings_book_buttons_seek">Přeskočit (−%1$s / +%2$s)</string>
     <string name="settings_book_buttons_chapters">Předchozí a další kapitola</string>
-    <string name="spoken_abs_libraries">Knihovny</string>
     <string name="episode_delete_download">Smazat stažený soubor</string>
     <string name="podcast_info">Informace</string>
     <string name="podcast_settings">Nastavení</string>
@@ -1308,7 +1165,6 @@
     <string name="podcast_delete_archived_title">Zrušit odběr archivovaného podcastu?</string>
     <string name="podcast_delete_archived_message">Podcast „%1$s“ bude odstraněn i se všemi epizodami a vaším průběhem poslechu. Ve statistikách zůstane jen doba poslechu.</string>
     <string name="podcast_play_episode">Přehrát epizodu</string>
-    <string name="settings_podcasts">Podcasty</string>
     <string name="settings_podcast_refresh">Automaticky aktualizovat podcasty</string>
     <string name="settings_podcast_refresh_off">Vypnuto (jen ručně)</string>
     <plurals name="settings_podcast_refresh_every">
@@ -1523,15 +1379,10 @@
         <item quantity="other">%1$d nových skladeb</item>
     </plurals>
     <!-- Switching the areas music / podcasts / books on and off (General → Areas) -->
-    <string name="settings_section_areas">Sekce</string>
-    <string name="settings_areas_hint">Vypnuté sekce zmizí z karet Domů a Knihovna, z hledání, nastavení i z hodinek. Nic se nesmaže. Jedna sekce zůstane vždy zapnutá.</string>
     <string name="area_hide_music">Skrýt hudbu</string>
     <string name="area_hide_podcasts">Skrýt podcasty</string>
     <string name="area_hide_books">Skrýt audioknihy</string>
     <string name="home_setup_server">Nastavit hudební server</string>
-    <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, Plex, hudba v tomto zařízení</string>
-    <string name="settings_area_podcasts_summary">RSS kanály, podcasty v tomto zařízení</string>
-    <string name="settings_area_books_summary">Audiobookshelf, audioknihy v tomto zařízení</string>
 
     <!-- Setup wizard (concept 15) -->
     <string name="setup_step">Krok %1$d z %2$d</string>
@@ -1666,11 +1517,6 @@
     <string name="action_go_to_artist">Přejít na interpreta</string>
     <string name="episode_position_reset">„%1$s“: pozice vynulována</string>
     <string name="playlist_entry_removed">„%1$s“ odebráno ze seznamu skladeb</string>
-    <string name="form_show_password">Zobrazit heslo</string>
-    <string name="form_hide_password">Skrýt heslo</string>
-    <string name="form_discard_title">Zahodit změny?</string>
-    <string name="form_discard">Zahodit</string>
-    <string name="form_keep_editing">Pokračovat v úpravách</string>
     <string name="sleep_timer_song_end">Konec skladby</string>
     <string name="sleep_timer_until_song_end">Pauza na konci skladby: %1$s</string>
     <string name="album_view_label">Zobrazení</string>

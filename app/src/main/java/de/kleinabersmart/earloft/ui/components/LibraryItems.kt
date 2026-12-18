@@ -27,11 +27,9 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,7 +47,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.kleinabersmart.earloft.R
-import de.kleinabersmart.earloft.ui.LoadState
 import de.kleinabersmart.earloft.core.data.mix.MixSeed
 import de.kleinabersmart.earloft.core.data.share.ShareTarget
 import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
@@ -70,6 +67,14 @@ import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import coil3.compose.AsyncImage
 import de.kleinabersmart.earloft.core.model.AppUris
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.LoadFailedHint
+import de.kleinabersmart.earloft.core.ui.LoadState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.ui.components.GroupedItem
+import de.kleinabersmart.earloft.core.ui.components.GroupMargin
 
 /** Actions that can be applied to any song in a list. */
 interface SongActions {
@@ -480,16 +485,6 @@ fun ArtistCard(
     }
 }
 
-/** Section header in lists, aligned with the text of the group below ([GroupedItem]). */
-@Composable
-fun SectionHeader(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = modifier.padding(start = GroupMargin + 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
-    )
-}
-
 /** Distance of the shelf content from the edge of a [Shelf]; rows inside align their first cover with it. */
 val ShelfInset = 12.dp
 
@@ -544,30 +539,10 @@ val GridTilePadding = 8.dp
  */
 fun Modifier.gridTile(color: Color): Modifier = clip(GridTileShape).background(color)
 
-/** Hint for empty lists. */
-@Composable
-fun EmptyHint(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(32.dp),
-    )
-}
-
 /** Loading spinner centered in the available space. */
 @Composable
 fun LoadingIndicator(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-}
-
-/** Hint when content couldn't be read ([LoadState.Failed]). */
-@Composable
-fun LoadFailedHint(modifier: Modifier = Modifier) {
-    EmptyHint(stringResource(R.string.load_failed), modifier)
 }
 
 /** List with loading spinner, error and empty hint; [content] only receives non-empty lists. */
@@ -671,22 +646,4 @@ fun ArtistAvatar(
             modifier = Modifier.fillMaxSize(),
         )
     }
-}
-
-/**
- * Confirm button of a dialog whose action deletes, removes or resets something: in the error color, the same in every such
- * dialog of the app.
- */
-@Composable
-fun DestructiveTextButton(
-    onClick: () -> Unit,
-    enabled: Boolean = true,
-    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
-) {
-    androidx.compose.material3.TextButton(
-        onClick = onClick,
-        enabled = enabled,
-        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-        content = content,
-    )
 }

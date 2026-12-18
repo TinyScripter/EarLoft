@@ -27,11 +27,6 @@ import de.kleinabersmart.earloft.core.model.SpokenEffects
 import de.kleinabersmart.earloft.core.data.spoken.SpokenEffectsRepository
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.model.TrackDownload
-import de.kleinabersmart.earloft.ui.LoadState
-import de.kleinabersmart.earloft.ui.asLoadState
-import de.kleinabersmart.earloft.ui.asLoadStateOrMissing
-import de.kleinabersmart.earloft.ui.orOnError
-import de.kleinabersmart.earloft.ui.valueOrNull
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -48,6 +43,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import de.kleinabersmart.earloft.core.ui.LoadState
+import de.kleinabersmart.earloft.core.ui.asLoadState
+import de.kleinabersmart.earloft.core.ui.asLoadStateOrMissing
+import de.kleinabersmart.earloft.core.ui.orOnError
+import de.kleinabersmart.earloft.core.ui.valueOrNull
 
 @HiltViewModel(assistedFactory = PodcastFeedViewModel.Factory::class)
 class PodcastFeedViewModel @AssistedInject constructor(

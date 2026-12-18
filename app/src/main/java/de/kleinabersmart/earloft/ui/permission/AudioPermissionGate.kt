@@ -1,12 +1,6 @@
 package de.kleinabersmart.earloft.ui.permission
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
-import android.content.Intent
-import android.net.Uri
 import android.os.SystemClock
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -25,12 +19,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -44,7 +36,14 @@ import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.datasource.local.AudioPermission
 import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
-import de.kleinabersmart.earloft.ui.components.startOrHint
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.permission.HomeNetworkPermissionPrompt
+import de.kleinabersmart.earloft.core.ui.permission.LocalNetworkPermission
+import de.kleinabersmart.earloft.core.ui.permission.findActivity
+import de.kleinabersmart.earloft.core.ui.permission.openAppSettings
+import de.kleinabersmart.earloft.core.ui.permission.isPermanentlyDeniedAfterRequest
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /**
  * Shows [content] only once music may be read. [onGranted] is called on every change
@@ -168,16 +167,6 @@ private class RequestState {
     var launchedAt = 0L
 }
 
-internal fun isPermanentlyDeniedAfterRequest(
-    granted: Boolean,
-    rationaleBefore: Boolean,
-    rationaleAfter: Boolean?,
-    elapsedMs: Long,
-): Boolean = !granted && !rationaleBefore && rationaleAfter == false && elapsedMs < NO_DIALOG_MS
-
-/** Without a dialog the system answers within a few frames; a person needs longer. */
-internal const val NO_DIALOG_MS = 500L
-
 @Composable
 private fun PermissionRationale(
     permanentlyDenied: Boolean,
@@ -215,7 +204,7 @@ private fun PermissionRationale(
         )
         Spacer(Modifier.height(24.dp))
         if (permanentlyDenied) {
-            Button(onClick = onOpenSettings) { Text(stringResource(R.string.permission_open_settings)) }
+            Button(onClick = onOpenSettings) { Text(stringResource(UiR.string.permission_open_settings)) }
         } else {
             Button(onClick = onRequest) { Text(stringResource(R.string.permission_grant)) }
         }
@@ -223,19 +212,6 @@ private fun PermissionRationale(
             Text(stringResource(R.string.permission_skip))
         }
     }
-}
-
-internal fun Context.openAppSettings() = startOrHint(this) {
-    startActivity(
-        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-    )
-}
-
-internal tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }
 
 @Preview(showBackground = true)

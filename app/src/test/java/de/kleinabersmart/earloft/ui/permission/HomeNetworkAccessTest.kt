@@ -4,6 +4,9 @@ import de.kleinabersmart.earloft.core.data.share.HomeNetworkNames
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import de.kleinabersmart.earloft.core.ui.permission.blockedByHomeNetwork
+import de.kleinabersmart.earloft.core.ui.permission.isHomeNetworkInput
+import de.kleinabersmart.earloft.core.ui.permission.needsHomeNetworkAccess
 
 /** When the app has to ask for the home network permission on its own (review4 T5). */
 class HomeNetworkAccessTest {

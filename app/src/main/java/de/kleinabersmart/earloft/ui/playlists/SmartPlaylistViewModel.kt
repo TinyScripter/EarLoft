@@ -17,8 +17,6 @@ import de.kleinabersmart.earloft.core.model.SmartPlaylist
 import de.kleinabersmart.earloft.core.model.SmartPlaylistContents
 import de.kleinabersmart.earloft.core.model.Song
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
-import de.kleinabersmart.earloft.ui.LoadState
-import de.kleinabersmart.earloft.ui.asLoadStateOrMissing
 import de.kleinabersmart.earloft.ui.components.SongActions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,6 +30,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.random.Random
+import de.kleinabersmart.earloft.core.ui.LoadState
+import de.kleinabersmart.earloft.core.ui.asLoadStateOrMissing
 
 /** The page of a dynamic playlist: its songs right now, playing, downloading, saving as a fixed playlist. */
 @OptIn(ExperimentalCoroutinesApi::class)

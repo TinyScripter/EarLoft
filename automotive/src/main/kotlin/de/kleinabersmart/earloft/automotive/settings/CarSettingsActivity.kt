@@ -1,0 +1,122 @@
+package de.kleinabersmart.earloft.automotive.settings
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import dagger.hilt.android.AndroidEntryPoint
+import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
+import de.kleinabersmart.earloft.core.ui.settings.ServerFormScreen
+import de.kleinabersmart.earloft.core.ui.spoken.AudiobookshelfFormScreen
+import de.kleinabersmart.earloft.core.ui.spoken.WebDavBookFormScreen
+import de.kleinabersmart.earloft.core.ui.spoken.authTabBrowser
+import kotlinx.serialization.Serializable
+
+/**
+ * Settings and sign-in in the car (concept 18.4), opened by the car's media app (`APPLICATION_PREFERENCES`) and by the resolution of a
+ * playback hint ([CarHintTarget]). Not distraction-optimized: the car shows it only while parked (car app quality PE-1). The forms are
+ * the phone's, from `:core:ui`.
+ */
+@AndroidEntryPoint
+class CarSettingsActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        setContent {
+            EarLoftTheme {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    CarSettingsNavigation(onClose = ::finish)
+                }
+            }
+        }
+    }
+
+    companion object {
+        fun intent(context: Context): Intent = Intent(context, CarSettingsActivity::class.java)
+    }
+}
+
+@Serializable
+private data object CarHomeRoute : NavKey
+
+@Serializable
+private data object AddServerRoute : NavKey
+
+@Serializable
+private data class EditServerRoute(val sourceId: String, val alreadySetUp: Boolean = false) : NavKey
+
+/** [serverId] `null` = a new Audiobookshelf server. */
+@Serializable
+private data class AudiobookshelfRoute(val serverId: String?) : NavKey
+
+/** [serverId] `null` = a new share with audiobooks. */
+@Serializable
+private data class WebDavBooksRoute(val serverId: String?) : NavKey
+
+@Composable
+private fun CarSettingsNavigation(onClose: () -> Unit) {
+    val backStack = rememberNavBackStack(CarHomeRoute)
+    val context = LocalContext.current
+    // Without a browser that returns the sign-in itself (Auth Tab), OpenID can't finish in the car (decision A2).
+    val openIdAvailable = remember { authTabBrowser(context) != null }
+    NavDisplay(
+        backStack = backStack,
+        onBack = { if (backStack.size > 1) backStack.removeLastOrNull() else onClose() },
+        entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+        entryProvider = entryProvider {
+            entry<CarHomeRoute> {
+                CarSettingsScreen(
+                    onClose = onClose,
+                    onAddServer = { backStack.add(AddServerRoute) },
+                    onEditServer = { backStack.add(EditServerRoute(it)) },
+                    onAddAudiobookshelf = { backStack.add(AudiobookshelfRoute(null)) },
+                    onEditAudiobookshelf = { backStack.add(AudiobookshelfRoute(it)) },
+                    onAddWebDavBooks = { backStack.add(WebDavBooksRoute(null)) },
+                    onEditWebDavBooks = { backStack.add(WebDavBooksRoute(it)) },
+                )
+            }
+            entry<AddServerRoute> { route ->
+                ServerFormScreen(
+                    sourceId = null,
+                    onDone = { backStack.pop(route) },
+                    onAlreadySetUp = { backStack.replaceTop(route, EditServerRoute(it, alreadySetUp = true)) },
+                )
+            }
+            entry<EditServerRoute> { route ->
+                ServerFormScreen(sourceId = route.sourceId, onDone = { backStack.pop(route) }, alreadySetUp = route.alreadySetUp)
+            }
+            entry<AudiobookshelfRoute> { route ->
+                AudiobookshelfFormScreen(serverId = route.serverId, onDone = { backStack.pop(route) }, openIdAvailable = openIdAvailable)
+            }
+            entry<WebDavBooksRoute> { route ->
+                WebDavBookFormScreen(serverId = route.serverId, onDone = { backStack.pop(route) })
+            }
+        },
+    )
+}
+
+/** Leaves [route] if it is still on top; a second "done" of the same form (saved, then removed) changes nothing. */
+private fun NavBackStack<NavKey>.pop(route: NavKey) {
+    if (lastOrNull() == route && size > 1) removeAt(lastIndex)
+}
+
+private fun NavBackStack<NavKey>.replaceTop(route: NavKey, next: NavKey) {
+    if (lastOrNull() == route) set(lastIndex, next)
+}

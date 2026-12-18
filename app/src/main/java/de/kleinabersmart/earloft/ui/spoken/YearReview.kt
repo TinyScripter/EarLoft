@@ -34,10 +34,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.model.MonthListening
-import de.kleinabersmart.earloft.ui.components.GroupMargin
-import de.kleinabersmart.earloft.ui.components.ListItem
-import de.kleinabersmart.earloft.ui.components.SectionHeader
-import de.kleinabersmart.earloft.ui.components.groupedItemsIndexed
 import de.kleinabersmart.earloft.ui.formatPercent
 import java.time.LocalDate
 import java.time.Month
@@ -46,6 +42,10 @@ import java.time.format.TextStyle
 import java.util.Date
 import java.util.Locale
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.GroupMargin
+import de.kleinabersmart.earloft.core.ui.components.SectionHeader
+import de.kleinabersmart.earloft.core.ui.components.groupedItemsIndexed
 
 // Building blocks of the year reviews of music and podcasts (concept 8 "Music statistics", 12.2 "Statistics").
 

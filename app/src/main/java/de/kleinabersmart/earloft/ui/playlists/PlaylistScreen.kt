@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -32,12 +31,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,12 +53,7 @@ import de.kleinabersmart.earloft.core.model.Playlist
 import de.kleinabersmart.earloft.core.model.PlaylistDetails
 import de.kleinabersmart.earloft.core.model.PlaylistEntry
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
-import de.kleinabersmart.earloft.ui.LoadState
-import de.kleinabersmart.earloft.ui.components.EmptyHint
-import de.kleinabersmart.earloft.ui.components.GroupMargin
 import de.kleinabersmart.earloft.ui.components.LazyListFastScroller
-import de.kleinabersmart.earloft.ui.components.groupedItemsIndexed
-import de.kleinabersmart.earloft.ui.components.LoadFailedHint
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
 import de.kleinabersmart.earloft.ui.components.NoSongActions
 import de.kleinabersmart.earloft.ui.components.PreviewSong
@@ -70,10 +62,18 @@ import de.kleinabersmart.earloft.ui.components.SongListItem
 import de.kleinabersmart.earloft.ui.components.WatchStatusText
 import de.kleinabersmart.earloft.ui.components.WatchToggleButton
 import de.kleinabersmart.earloft.ui.components.formatDuration
-import de.kleinabersmart.earloft.ui.library.BackButton
 import de.kleinabersmart.earloft.ui.library.DownloadButton
 import de.kleinabersmart.earloft.ui.library.DownloadStatusLine
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.LoadFailedHint
+import de.kleinabersmart.earloft.core.ui.LoadState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.ui.components.GroupMargin
+import de.kleinabersmart.earloft.core.ui.components.groupedItemsIndexed
 
 @Composable
 fun PlaylistScreen(
@@ -156,7 +156,7 @@ private fun PlaylistContent(
                 title = { Text(stringResource(R.string.playlist_reorder)) },
                 navigationIcon = {
                     IconButton(onClick = { editing = false }) {
-                        Icon(painterResource(DesignR.drawable.ic_close), contentDescription = stringResource(R.string.action_cancel))
+                        Icon(painterResource(DesignR.drawable.ic_close), contentDescription = stringResource(UiR.string.action_cancel))
                     }
                 },
                 actions = {

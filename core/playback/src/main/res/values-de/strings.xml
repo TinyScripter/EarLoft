@@ -47,4 +47,8 @@
     <string name="phone_action_home_network">Erlaube EarLoft auf deinem Handy den Zugriff aufs Heimnetz, sobald du sicher angehalten hast.</string>
     <string name="phone_action_audio_access">Erlaube EarLoft auf deinem Handy den Zugriff auf Musik und Audio, sobald du sicher angehalten hast.</string>
     <string name="phone_action_open">Auf dem Handy öffnen</string>
+    <string name="car_action_set_up">Richte EarLoft in den Einstellungen ein, sobald du sicher angehalten hast.</string>
+    <string name="car_action_sign_in">Melde dich in den Einstellungen wieder bei Audiobookshelf an, sobald du sicher angehalten hast.</string>
+    <string name="car_action_home_network">Erlaube EarLoft in den Einstellungen den Zugriff aufs Heimnetz, sobald du sicher angehalten hast.</string>
+    <string name="car_action_open">Einstellungen öffnen</string>
 </resources>

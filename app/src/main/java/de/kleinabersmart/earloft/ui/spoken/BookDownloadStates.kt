@@ -3,7 +3,6 @@ package de.kleinabersmart.earloft.ui.spoken
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -16,12 +15,13 @@ import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.model.OfflineMark
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.ui.components.OfflineBadge
-import de.kleinabersmart.earloft.ui.orOnError
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
+import de.kleinabersmart.earloft.core.ui.orOnError
+import androidx.compose.runtime.getValue
 
 @HiltViewModel
 class BookDownloadStatesViewModel @Inject constructor(books: BookRepository, podcasts: PodcastRepository) : ViewModel() {

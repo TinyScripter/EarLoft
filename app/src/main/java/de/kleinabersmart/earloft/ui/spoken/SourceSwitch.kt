@@ -21,10 +21,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -40,9 +38,12 @@ import de.kleinabersmart.earloft.core.model.PodcastFeed
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ardSoundsPageUrl
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ardSoundsShowId
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.parseArdSoundsInput
-import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
 import de.kleinabersmart.earloft.ui.settings.databaseExportMessage
 import kotlinx.coroutines.launch
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /**
  * "Switch source" dialog: warning with database export, new address, check, confirm. If the subscription currently has the address
@@ -177,7 +178,7 @@ fun SourceSwitchDialog(
                     Text(stringResource(R.string.podcast_source_switch_check))
                 }
             },
-            dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(UiR.string.action_cancel)) } },
         )
     }
 }

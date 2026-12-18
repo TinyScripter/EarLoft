@@ -55,7 +55,6 @@ import de.kleinabersmart.earloft.ui.components.AlbumArt
 import de.kleinabersmart.earloft.navigation.CoverKind
 import de.kleinabersmart.earloft.navigation.tileCover
 import de.kleinabersmart.earloft.ui.components.AlbumListItem
-import de.kleinabersmart.earloft.ui.components.GroupMargin
 import de.kleinabersmart.earloft.ui.components.LazyGridFastScroller
 import de.kleinabersmart.earloft.ui.components.LazyListFastScroller
 import de.kleinabersmart.earloft.ui.components.LocalOfflineController
@@ -65,7 +64,6 @@ import de.kleinabersmart.earloft.ui.components.PlayControlViewModel
 import de.kleinabersmart.earloft.ui.components.ScrollToTopEffect
 import de.kleinabersmart.earloft.ui.components.foldedLetterOf
 import de.kleinabersmart.earloft.ui.components.gridContentPadding
-import de.kleinabersmart.earloft.ui.components.groupedItems
 import de.kleinabersmart.earloft.ui.player.LocalMiniPlayerScrollHide
 import de.kleinabersmart.earloft.ui.player.ShowMiniPlayerOnPageChange
 import androidx.compose.ui.platform.LocalDensity
@@ -73,6 +71,8 @@ import de.kleinabersmart.earloft.ui.spoken.LocalAppHeaderCollapsed
 import de.kleinabersmart.earloft.ui.spoken.ShowStartOnNewFront
 import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbarHeight
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.components.GroupMargin
+import de.kleinabersmart.earloft.core.ui.components.groupedItems
 
 /** Below this height the record crate and the carousel show the list instead: chips, cover and details wouldn't fit. */
 private val SINGLE_ALBUM_MIN_HEIGHT = 400.dp

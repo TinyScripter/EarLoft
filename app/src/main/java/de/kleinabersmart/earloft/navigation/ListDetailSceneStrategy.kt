@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
@@ -24,6 +22,8 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
+import de.kleinabersmart.earloft.core.ui.components.LocalClosesDetailPane
+import androidx.compose.runtime.getValue
 
 /**
  * On wide windows (tablet in landscape, unfolded foldable) a detail page sits to the right of its list,
@@ -80,12 +80,6 @@ class ListDetailSceneStrategy(private val twoPane: Boolean) : SceneStrategy<NavK
         fun nestedDetailPane(): Map<String, Any> = mapOf(PANE_KEY to PANE_NESTED_DETAIL)
     }
 }
-
-/**
- * `true` for a detail page that sits directly next to its list: "Back" closes the right pane there,
- * so [de.kleinabersmart.earloft.ui.library.BackButton] shows an ✕ instead of the arrow.
- */
-val LocalClosesDetailPane = staticCompositionLocalOf { false }
 
 private class ListDetailScene(
     val list: NavEntry<NavKey>,

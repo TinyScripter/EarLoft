@@ -10,12 +10,9 @@
     <string name="permission_text">EarLoft potrzebuje uprawnienia do odczytu muzyki na tym urządzeniu.</string>
     <string name="permission_denied_text">Odmówiono dostępu. Możesz go przyznać w ustawieniach aplikacji w sekcji „Uprawnienia”.</string>
     <string name="permission_grant">Zezwól na dostęp</string>
-    <string name="permission_open_settings">Otwórz ustawienia</string>
     <string name="permission_skip">Kontynuuj bez muzyki z tego urządzenia</string>
 
     <!-- General actions -->
-    <string name="action_back">Wstecz</string>
-    <string name="action_close_pane">Zamknij</string>
     <string name="action_more">Więcej opcji</string>
     <string name="action_share">Udostępnij</string>
     <string name="action_share_media">Udostępnij plik multimedialny</string>
@@ -82,8 +79,6 @@
     <string name="spoken_no_authors">Brak autorów.</string>
     <string name="library_syncing">Aktualizowanie biblioteki…</string>
     <string name="item_missing">Już nie ma tego w bibliotece.</string>
-    <string name="no_app_for_action">Żadna aplikacja na tym urządzeniu nie może tego zrobić.</string>
-    <string name="load_failed">Nie udało się wczytać. Spróbuj ponownie później.</string>
     <string name="disc_number">Płyta %1$d</string>
     <plurals name="artist_count">
         <item quantity="one">%1$d wykonawca</item>
@@ -133,7 +128,6 @@
     <string name="duration_seconds">%1$d\u00A0s</string>
     <string name="episode_number_short">#%1$d</string>
     <string name="count_more_than">%1$d+</string>
-    <string name="server_account_at_address">%1$s @ %2$s</string>
     <string name="settings_backup_counts">%1$s, %2$s, %3$s</string>
     <string name="player_open_queue">Otwórz kolejkę</string>
     <string name="player_close">Zamknij odtwarzacz</string>
@@ -189,9 +183,6 @@
     </plurals>
 
     <!-- Settings & servers -->
-    <string name="settings_title">Ustawienia</string>
-    <string name="settings_no_servers">Nie skonfigurowano jeszcze żadnego serwera. Obsługiwane są Navidrome i inne serwery Subsonic, a także Jellyfin, Emby i Plex.</string>
-    <string name="settings_add_server">Dodaj serwer</string>
     <string name="settings_refresh_all">Synchronizuj teraz wszystkie źródła</string>
     <string name="settings_general">Ogólne</string>
     <string name="settings_music_sync_interval">Automatyczna synchronizacja serwerów</string>
@@ -206,13 +197,10 @@
         <item quantity="other">%d subskrypcji</item>
     </plurals>
     <string name="settings_general_summary">Pobieranie, wygląd, kopia zapasowa, sekcje</string>
-    <string name="settings_music">Muzyka</string>
     <string name="settings_music_summary_local">%1$s · muzyka lokalna</string>
     <string name="settings_books_on_device">audiobooki na urządzeniu</string>
     <string name="summary_joined">%1$s · %2$s</string>
     <string name="new_content_text">%1$s %2$s</string>
-    <string name="action_for_item">%1$s: %2$s</string>
-    <string name="settings_audiobooks">Audiobooki</string>
     <string name="settings_about_summary">Wersja, licencje, prywatność</string>
     <plurals name="settings_server_count">
         <item quantity="one">%d serwer</item>
@@ -317,9 +305,6 @@
     <string name="settings_local_podcasts_summary">Z folderu „Podcasts”: każdy podfolder to jeden podcast; pojedyncze pliki są grupowane według tagu albumu. Wyłączone: odcinki znikają razem z postępem.</string>
     <string name="settings_about">Informacje</string>
     <string name="settings_licenses">Licencje</string>
-    <string name="server_auto_download">Wszystko jest pobierane automatycznie</string>
-    <string name="server_form_auto_download">Pobieraj wszystko automatycznie</string>
-    <string name="server_form_auto_download_summary">Każdy utwór z tego serwera jest pobierany na urządzenie, także nowo dodane. Wymaga dużo miejsca w pamięci. Pobrane pliki, które sam usuniesz, pozostaną usunięte, dopóki nie pobierzesz ich ponownie.</string>
     <string name="about_title">O aplikacji</string>
     <string name="about_version">Wersja %1$s</string>
     <string name="about_text">EarLoft to odtwarzacz Twojej własnej kolekcji: muzyki, podcastów i audiobooków – z tego urządzenia i z sieci, w jednej wspólnej bibliotece dla każdej kategorii. Muzyka pochodzi też z Twoich serwerów Navidrome, Subsonic, Jellyfin, Emby lub Plex, podcasty z dowolnego kanału, a audiobooki z Twojego serwera Audiobookshelf. Wszystko można pobrać, by słuchać offline, postęp audiobooków jest synchronizowany z serwerem, a muzyka, podcasty i audiobooki grają też na zegarku z Wear OS.</string>
@@ -342,109 +327,10 @@
     <string name="premium_unlocked_5">Psst… nie ma żadnej wersji Premium. Jest tylko EarLoft – kompletny, otwarty, dla wszystkich.</string>
     <string name="licenses_title">Licencje</string>
     <string name="privacy_title">Polityka prywatności</string>
-    <string name="server_never_synced">Jeszcze nie zsynchronizowano</string>
-    <string name="server_last_sync">Zsynchronizowano %1$s</string>
-    <string name="server_synced_just_now">Zsynchronizowano przed chwilą</string>
-    <string name="server_sync_failed">Synchronizacja nie powiodła się: %1$s</string>
-    <string name="server_sync_now">Synchronizuj teraz</string>
-    <string name="server_password_lost">Zapisanego hasła nie można już odczytać (np. po przywróceniu na innym urządzeniu). Dotknij serwera i wpisz hasło ponownie.</string>
-    <plurals name="age_minutes">
-        <item quantity="one">%1$d minutę temu</item>
-        <item quantity="few">%1$d minuty temu</item>
-        <item quantity="many">%1$d minut temu</item>
-        <item quantity="other">%1$d minut temu</item>
-    </plurals>
-    <plurals name="age_hours">
-        <item quantity="one">%1$d godzinę temu</item>
-        <item quantity="few">%1$d godziny temu</item>
-        <item quantity="many">%1$d godzin temu</item>
-        <item quantity="other">%1$d godzin temu</item>
-    </plurals>
-    <plurals name="age_days">
-        <item quantity="one">%1$d dzień temu</item>
-        <item quantity="few">%1$d dni temu</item>
-        <item quantity="many">%1$d dni temu</item>
-        <item quantity="other">%1$d dni temu</item>
-    </plurals>
     <string name="sync_notice_playlist_replaced">Playlista „%1$s” została zmieniona także na serwerze. Obowiązuje wersja z serwera; Twoja zmiana przepadła.</string>
     <string name="sync_notice_favorite_dropped">Nie udało się wysłać zmiany ulubionych na serwer.</string>
     <string name="sync_notice_playlist_dropped">Nie udało się wysłać zmiany playlisty na serwer.</string>
-    <string name="server_remove">Usuń serwer</string>
-    <string name="server_edit">Edytuj</string>
-    <string name="server_disabled">Wyłączony – treści ukryte, pobrane pliki zachowane</string>
-    <string name="server_remove_title">Usunąć „%1$s”?</string>
-    <string name="server_remove_text">Utwory dostępne tylko na tym serwerze znikną z biblioteki. Nie wpłynie to na ulubione ani playlisty na serwerze.</string>
-    <string name="action_cancel">Anuluj</string>
-    <string name="action_remove">Usuń</string>
 
-    <string name="add_server_title">Dodaj serwer</string>
-    <string name="add_server_name">Nazwa (opcjonalnie)</string>
-    <string name="add_server_username">Nazwa użytkownika</string>
-    <string name="add_server_password">Hasło</string>
-    <string name="add_server_http_warning">Połączenie nieszyfrowane: nazwa użytkownika, muzyka i token logowania są przesyłane w czytelnej postaci – każdy, kto podsłuchuje, może użyć tokena, by uzyskać dostęp do Twojego serwera. Używaj tego tylko we własnej sieci domowej.</string>
-    <string name="add_server_http_only">Serwer odpowiada tylko bez szyfrowania (http). Używaj go wyłącznie w sieci domowej.</string>
-    <string name="add_server_allow_http">Mimo to połącz bez szyfrowania</string>
-    <string name="add_server_save">Zapisz</string>
-    <string name="add_server_success">Połączono z: %1$s %2$s</string>
-    <string name="add_server_invalid_url">Adres jest nieprawidłowy.</string>
-    <string name="add_server_wrong_credentials">Nieprawidłowa nazwa użytkownika lub hasło.</string>
-    <string name="add_server_credentials_needed">Ten adres należy do innego serwera. Wprowadź hasło ponownie.</string>
-    <string name="add_server_not_subsonic">Pod tym adresem nie odpowiada żaden serwer Subsonic.</string>
-    <string name="add_server_not_jellyfin">Pod tym adresem nie odpowiada żaden serwer Jellyfin.</string>
-    <string name="add_server_not_emby">Pod tym adresem nie odpowiada żaden serwer Emby.</string>
-    <string name="add_server_not_plex">Pod tym adresem nie odpowiada żaden serwer Plex.</string>
-    <string name="add_server_not_webdav">Pod tym adresem nie odpowiada żaden folder WebDAV.</string>
-    <string name="add_server_choose_type">Jaki rodzaj serwera?</string>
-    <string name="add_server_type_subsonic_summary">Navidrome, Gonic, Airsonic i inne serwery Subsonic</string>
-    <string name="add_server_type_jellyfin_summary">Biblioteka muzyczna serwera Jellyfin</string>
-    <string name="add_server_type_emby_summary">Biblioteka muzyczna serwera Emby</string>
-    <string name="add_server_type_plex_summary">Logowanie kontem Plex</string>
-    <string name="add_server_type_webdav_summary">Folder z muzyką na serwerze NAS, w Nextcloud lub na innym serwerze plików</string>
-    <string name="webdav_url_help">Adres folderu z Twoją muzyką, np. z ustawień plików w Nextcloud (WebDAV). Przy logowaniu dwuetapowym użyj hasła aplikacji.</string>
-    <string name="webdav_http_warning">Połączenie nieszyfrowane: nazwa użytkownika i hasło są przesyłane w czytelnej postaci przy każdym żądaniu – każdy, kto podsłuchuje, może ich użyć, by uzyskać dostęp do Twoich plików. Używaj tego tylko we własnej sieci domowej.</string>
-    <string name="webdav_books_add">Dodaj udział WebDAV</string>
-    <string name="webdav_books_add_title">Nowy udział z audiobookami</string>
-    <string name="webdav_books_edit_title">Udział z audiobookami</string>
-    <string name="webdav_books_url_help">Adres folderu z twoimi audiobookami, uporządkowanego jak Autor/Seria/1 – Tytuł. Przy logowaniu dwuetapowym użyj hasła aplikacji.</string>
-    <string name="webdav_books_copy_title">Użyj logowania udziału z muzyką:</string>
-    <string name="webdav_books_copied_password">Używane jest hasło z „%1$s”.</string>
-    <string name="webdav_books_remove_text">Jego audiobooki znikną z biblioteki razem z postępem, zakładkami i pobranymi plikami na tym urządzeniu. Pliki w udziale pozostaną nienaruszone.</string>
-    <string name="plex_sign_in_intro">Zaloguj się kontem Plex. EarLoft nigdy nie widzi Twojego hasła.</string>
-    <string name="plex_sign_in">Zaloguj się przez Plex</string>
-    <string name="plex_sign_in_code">Potwierdź ten kod na właśnie otwartej stronie Plex. Albo otwórz plex.tv/link na innym urządzeniu i wpisz go tam:</string>
-    <string name="plex_sign_in_open">Otwórz stronę Plex</string>
-    <string name="plex_sign_in_waiting">Oczekiwanie na potwierdzenie…</string>
-    <string name="plex_sign_in_expired">Kod wygasł.</string>
-    <string name="plex_sign_in_new_code">Pobierz nowy kod</string>
-    <string name="plex_servers">Wybierz serwer</string>
-    <string name="plex_no_servers">To konto Plex nie ma żadnego serwera.</string>
-    <string name="plex_server_not_in_account">Ten serwer nie należy do tego konta Plex.</string>
-    <string name="plex_replaces_tags">Plex zastępuje tagi danymi z internetu, dlatego utwory nie łączą się z innymi źródłami. W Plex: Edit library → Advanced → włącz „Prefer local metadata”, a potem odśwież metadane.</string>
-    <string name="plex_http_only">Ten serwer Plex odpowiada tu tylko bez szyfrowania, pod adresem %1$s. Często ochrona routera przed DNS rebind blokuje szyfrowany adres: zezwól tam na plex.direct albo połącz się bez szyfrowania w sieci domowej.</string>
-    <string name="plex_server_shared">Udostępniony Tobie</string>
-    <string name="plex_manual">Zamiast tego wpisz adres i token</string>
-    <string name="plex_via_account">Zamiast tego zaloguj się przez Plex</string>
-    <string name="plex_token">Token</string>
-    <string name="plex_token_keep">Zostaw puste, aby zachować zapisany token.</string>
-    <string name="plex_token_required">Nie zapisano tokenu. Zaloguj się ponownie przez Plex albo wpisz token.</string>
-    <string name="plex_wrong_token">Token nie jest ważny dla tego serwera.</string>
-    <string name="plex_credentials_needed">Ten adres należy do innego serwera. Wprowadź token ponownie.</string>
-    <string name="edit_server_login_keep">Zostaw puste, aby pozostać zalogowanym.</string>
-    <string name="edit_server_login_required">Nie zalogowano. Wpisz hasło, aby zalogować się ponownie.</string>
-    <string name="add_server_unreachable">Serwer jest nieosiągalny (%1$s).</string>
-    <string name="add_server_unreachable_plain">Serwer jest nieosiągalny.</string>
-    <string name="add_server_server_error">Serwer zgłasza błąd %1$d: %2$s</string>
-    <string name="add_server_already_set_up">Ten serwer jest już skonfigurowany. Tutaj możesz go zmienić.</string>
-    <string name="secret_not_stored">Połączenie działa, ale urządzenie nie mogło bezpiecznie zapisać danych logowania. Serwer nie został zapisany.</string>
-    <string name="sync_failed_library_changed">Biblioteka „%1$s” zmieniła się na serwerze podczas synchronizacji. Niczego nie usunięto; następna synchronizacja spróbuje ponownie.</string>
-    <string name="sync_failed_permission">EarLoft nie ma uprawnień do odczytu muzyki na tym urządzeniu. Zezwól na dostęp w ustawieniach aplikacji w sekcji „Uprawnienia”.</string>
-    <string name="sync_failed_home_network">brak zgody na dostęp do sieci domowej</string>
-    <string name="home_network_blocked">Brak zgody na dostęp do sieci domowej. W ustawieniach aplikacji zezwól na „Urządzenia w pobliżu”.</string>
-    <string name="sync_failed_local_unavailable">Nie można teraz odczytać muzyki na tym urządzeniu. Następna synchronizacja spróbuje ponownie.</string>
-    <string name="sync_failed_other">Synchronizacja nie powiodła się z powodu błędu wewnętrznego. Następna synchronizacja spróbuje ponownie.</string>
-    <string name="edit_server_title">Edytuj serwer</string>
-    <string name="edit_server_password_keep">Zostaw puste, aby zachować zapisane hasło.</string>
-    <string name="edit_server_password_required">Nie można odczytać zapisanego hasła. Wpisz je ponownie.</string>
 
     <!-- Favorites & playlists -->
     <string name="action_add_favorite">Dodaj do ulubionych</string>
@@ -889,34 +775,6 @@
     <string name="settings_ask_mobile_stream">Pytaj przed odtwarzaniem przez mobilną transmisję danych</string>
     <string name="settings_ask_mobile_stream_summary">Dotyczy niepobranych audiobooków i odcinków uruchamianych w aplikacji. „Odtwórz” obowiązuje do zamknięcia aplikacji. Bez pytania: wznawianie tego, co jest wczytane (w odtwarzaczu, z powiadomienia, przyciskiem zestawu słuchawkowego lub z widżetu), uruchamianie z Android Auto lub zegarka oraz następny odcinek odtwarzany automatycznie.</string>
     <string name="spoken_resumed_from_server">Wznowiono od miejsca zatrzymania na innym urządzeniu (%1$s)</string>
-    <string name="spoken_abs_add">Dodaj serwer Audiobookshelf</string>
-    <string name="spoken_abs_none">Brak serwera Audiobookshelf.</string>
-    <string name="spoken_abs_key_lost">Zapisanego klucza API nie można już odczytać (np. po przywróceniu na innym urządzeniu). Dotknij serwera i wpisz klucz API ponownie.</string>
-    <string name="spoken_abs_url">Adres serwera</string>
-    <string name="spoken_abs_url_hint">https://audiobookshelf.example.org</string>
-    <string name="spoken_abs_key">Klucz API</string>
-    <string name="spoken_abs_key_summary">Utwórz go w Audiobookshelf w sekcji Settings → API Keys.</string>
-    <string name="spoken_abs_edit">Edytuj serwer Audiobookshelf</string>
-    <string name="spoken_abs_key_keep">Zostaw puste, aby zachować zapisany klucz API.</string>
-    <string name="spoken_abs_http_warning">Połączenie nieszyfrowane: klucz API i Twoje audiobooki są przesyłane w czytelnej postaci – każdy, kto podsłuchuje, może użyć klucza, by uzyskać dostęp do Twojego serwera. Używaj tego tylko we własnej sieci domowej.</string>
-    <string name="spoken_abs_save">Zapisz</string>
-    <string name="spoken_abs_connect">Połącz</string>
-    <string name="spoken_abs_connecting">Łączenie…</string>
-    <string name="spoken_abs_error_url">Ten adres jest nieprawidłowy.</string>
-    <string name="spoken_abs_error_unreachable">Nie udało się połączyć z serwerem.</string>
-    <string name="spoken_abs_error_auth">Klucz API został odrzucony.</string>
-    <string name="spoken_abs_error_credentials_needed">Ten adres należy do innego serwera. Wprowadź ponownie klucz API lub zaloguj się ponownie.</string>
-    <string name="spoken_abs_error_library">Serwer nie ma biblioteki audiobooków.</string>
-    <string name="spoken_abs_openid">Zaloguj się przez OpenID</string>
-    <string name="spoken_abs_openid_keep">Zalogowano przez OpenID. Zostaw puste, aby zachować logowanie; klucz API je zastąpi.</string>
-    <string name="spoken_abs_openid_no_auth_tab">Twoja domyślna przeglądarka nie może przekazać logowania bezpośrednio do EarLoft. W Audiobookshelf dodaj %1$s w sekcji Settings → Authentication → „Allowed Mobile Redirect URIs”.</string>
-    <string name="spoken_abs_error_openid">Logowanie przez OpenID nie powiodło się.</string>
-    <string name="spoken_abs_error_openid_lost">Logowanie zostało przerwane. Zaloguj się ponownie.</string>
-    <string name="spoken_abs_error_redirect">Audiobookshelf nie zezwala na przekierowanie. W Audiobookshelf dodaj %1$s w sekcji Settings → Authentication → „Allowed Mobile Redirect URIs”.</string>
-    <string name="spoken_abs_login_lost">Logowanie OpenID wygasło lub go brakuje (np. po przywróceniu na innym urządzeniu). Dotknij serwera i zaloguj się ponownie.</string>
-    <string name="spoken_abs_sync">Synchronizuj teraz</string>
-    <string name="spoken_abs_remove">Usuń serwer</string>
-    <string name="spoken_abs_remove_message">Audiobooki z „%1$s” zostaną usunięte z tego urządzenia. Twój postęp na serwerze zostanie zachowany.</string>
     <string name="spoken_search_books">Audiobooki</string>
     <string name="spoken_search_episodes">Odcinki podcastów</string>
     <string name="spoken_search_feeds">Podcasty</string>
@@ -1180,7 +1038,6 @@
     <string name="settings_book_buttons_summary">Android pokazuje tylko trzy przyciski w kompaktowym powiadomieniu i w Android Auto. W audiobookach bez rozdziałów przyciski zawsze przewijają.</string>
     <string name="settings_book_buttons_seek">Przewijanie (−%1$s / +%2$s)</string>
     <string name="settings_book_buttons_chapters">Poprzedni i następny rozdział</string>
-    <string name="spoken_abs_libraries">Biblioteki</string>
     <string name="episode_delete_download">Usuń pobrany plik</string>
     <string name="podcast_info">Informacje</string>
     <string name="podcast_settings">Ustawienia</string>
@@ -1308,7 +1165,6 @@
     <string name="podcast_delete_archived_title">Anulować subskrypcję zarchiwizowanego podcastu?</string>
     <string name="podcast_delete_archived_message">Podcast „%1$s” zostanie usunięty wraz ze wszystkimi odcinkami i Twoim postępem słuchania. W statystykach zostanie tylko czas słuchania.</string>
     <string name="podcast_play_episode">Odtwórz odcinek</string>
-    <string name="settings_podcasts">Podcasty</string>
     <string name="settings_podcast_refresh">Automatycznie odświeżaj podcasty</string>
     <string name="settings_podcast_refresh_off">Wyłączone (tylko ręcznie)</string>
     <plurals name="settings_podcast_refresh_every">
@@ -1523,15 +1379,10 @@
         <item quantity="other">%1$d nowych utworów</item>
     </plurals>
     <!-- Switching the areas music / podcasts / books on and off (General → Areas) -->
-    <string name="settings_section_areas">Sekcje</string>
-    <string name="settings_areas_hint">Wyłączone sekcje znikają z kart Główna i Biblioteka, z wyszukiwania, ustawień i zegarka. Nic nie jest usuwane. Jedna sekcja zawsze pozostaje włączona.</string>
     <string name="area_hide_music">Ukryj muzykę</string>
     <string name="area_hide_podcasts">Ukryj podcasty</string>
     <string name="area_hide_books">Ukryj audiobooki</string>
     <string name="home_setup_server">Skonfiguruj serwer muzyki</string>
-    <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, Plex, muzyka na tym urządzeniu</string>
-    <string name="settings_area_podcasts_summary">Kanały RSS, podcasty na tym urządzeniu</string>
-    <string name="settings_area_books_summary">Audiobookshelf, audiobooki na tym urządzeniu</string>
 
     <!-- Setup wizard (concept 15) -->
     <string name="setup_step">Krok %1$d z %2$d</string>
@@ -1666,11 +1517,6 @@
     <string name="action_go_to_artist">Przejdź do wykonawcy</string>
     <string name="episode_position_reset">„%1$s”: pozycja zresetowana</string>
     <string name="playlist_entry_removed">„%1$s” usunięto z playlisty</string>
-    <string name="form_show_password">Pokaż hasło</string>
-    <string name="form_hide_password">Ukryj hasło</string>
-    <string name="form_discard_title">Odrzucić zmiany?</string>
-    <string name="form_discard">Odrzuć</string>
-    <string name="form_keep_editing">Kontynuuj edycję</string>
     <string name="sleep_timer_song_end">Koniec utworu</string>
     <string name="sleep_timer_until_song_end">Pauza na końcu utworu: %1$s</string>
     <string name="album_view_label">Widok</string>

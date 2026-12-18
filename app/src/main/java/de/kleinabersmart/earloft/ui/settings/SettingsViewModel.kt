@@ -56,7 +56,6 @@ import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.playback.EndlessMixSettings
 import de.kleinabersmart.earloft.core.playback.SmartShuffleSettings
 import de.kleinabersmart.earloft.core.playback.ReplayGainSettings
-import de.kleinabersmart.earloft.ui.orOnError
 import de.kleinabersmart.earloft.ui.snackbar.SnackbarMessage
 import de.kleinabersmart.earloft.ui.snackbar.Snackbars
 import de.kleinabersmart.earloft.ui.theme.ThemeMode
@@ -64,7 +63,6 @@ import de.kleinabersmart.earloft.ui.theme.ThemeSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import de.kleinabersmart.earloft.core.data.devicesync.DeviceSyncSettings
@@ -88,20 +86,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
-
-data class ServerItem(
-    val server: ServerInfo,
-    /** Reason for the last failed sync. */
-    val error: SyncFailure?,
-    /** The stored password is no longer readable; the user has to re-enter it when editing. */
-    val passwordLost: Boolean = false,
-    /** Everything from this server is downloaded automatically. */
-    val autoDownload: Boolean = false,
-    /** Plex replaces the files' tags with online data ("Prefer local metadata" off); a hint how to change it. */
-    val replacesTags: Boolean = false,
-    /** The share is read by the scan worker, or waits for Wi-Fi to be. */
-    val longScan: LongScanState? = null,
-)
+import de.kleinabersmart.earloft.core.ui.orOnError
+import de.kleinabersmart.earloft.core.ui.settings.ServerItem
 
 data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,

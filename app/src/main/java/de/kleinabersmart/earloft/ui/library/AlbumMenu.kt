@@ -1,6 +1,5 @@
 package de.kleinabersmart.earloft.ui.library
 
-import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -12,12 +11,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,6 +35,10 @@ import kotlinx.coroutines.launch
 import de.kleinabersmart.earloft.ui.components.CollectionFavoriteMenuItem
 import de.kleinabersmart.earloft.core.model.FavoriteKind
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 /**
  * Context menu of an album (long press), structured like the episode menu: the title at the top, below it Play next,
@@ -136,9 +137,9 @@ fun AlbumMenu(
                 DestructiveTextButton(onClick = {
                     viewModel.removeDownload(album.id)
                     onDismiss()
-                }) { Text(stringResource(R.string.action_remove)) }
+                }) { Text(stringResource(UiR.string.action_remove)) }
             },
-            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
         )
     }
 }

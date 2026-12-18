@@ -6,11 +6,11 @@ import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
 import de.kleinabersmart.earloft.core.model.SongSourceInfo
 import de.kleinabersmart.earloft.core.playback.PlayedFrom
 import de.kleinabersmart.earloft.core.playback.PlayingSources
-import de.kleinabersmart.earloft.ui.orOnError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
+import de.kleinabersmart.earloft.core.ui.orOnError
 
 /** What is shown for a song: its sources and where playback is currently taking it from (`null`: not loaded yet). */
 data class TrackInfo(val sources: List<SongSourceInfo>, val playedFrom: PlayedFrom?)

@@ -20,7 +20,6 @@ import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.testing.FakePlaybackConnection
 import de.kleinabersmart.earloft.testing.MainDispatcherRule
 import de.kleinabersmart.earloft.testing.awaitReal
-import de.kleinabersmart.earloft.ui.LoadState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
@@ -36,6 +35,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.util.concurrent.CopyOnWriteArrayList
 import javax.inject.Inject
+import de.kleinabersmart.earloft.core.ui.LoadState
 
 /** The library tabs with their chips. */
 @HiltAndroidTest

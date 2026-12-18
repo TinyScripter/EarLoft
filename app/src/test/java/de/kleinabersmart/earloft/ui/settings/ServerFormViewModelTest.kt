@@ -38,6 +38,7 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import de.kleinabersmart.earloft.core.ui.settings.ServerFormViewModel
 
 /** The form for a new server: a connection test still running when the user discards the form, and a Keystore that refuses the password. */
 @HiltAndroidTest

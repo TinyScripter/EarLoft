@@ -9,7 +9,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -19,12 +18,14 @@ import de.kleinabersmart.earloft.core.data.podcast.OpmlImportResult
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRefresher
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.network.podcast.Opml
-import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import javax.inject.Inject
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import androidx.compose.runtime.getValue
 
 /** OPML import for the settings and the "Add podcast" page. */
 class OpmlImporter @Inject constructor(
@@ -94,7 +95,7 @@ fun OpmlImportDialog(countRemovals: suspend () -> Int?, onImport: (replace: Bool
         },
         dismissButton = {
             Row {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) }
                 DestructiveTextButton(onClick = { onImport(true) }) { Text(stringResource(R.string.settings_opml_replace)) }
             }
         },

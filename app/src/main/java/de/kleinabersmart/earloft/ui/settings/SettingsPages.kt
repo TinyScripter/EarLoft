@@ -1,12 +1,6 @@
 package de.kleinabersmart.earloft.ui.settings
 
 import android.content.res.Resources
-import de.kleinabersmart.earloft.ui.valueOrNull
-import de.kleinabersmart.earloft.ui.LoadState
-import de.kleinabersmart.earloft.ui.spoken.AudiobookshelfViewModel
-import de.kleinabersmart.earloft.ui.spoken.WebDavBooksViewModel
-import de.kleinabersmart.earloft.ui.components.AddRow
-import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
 import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -16,9 +10,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import de.kleinabersmart.earloft.core.data.repository.hasMobileData
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,10 +19,8 @@ import androidx.compose.material3.Button
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Alignment
-import de.kleinabersmart.earloft.ui.components.launchOrHint
 import kotlin.math.roundToInt
 import androidx.compose.runtime.mutableFloatStateOf
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Column
@@ -43,11 +33,9 @@ import de.kleinabersmart.earloft.core.network.podcast.ardsounds.DEFAULT_RSS_BRID
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -66,10 +54,6 @@ import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
 import de.kleinabersmart.earloft.core.download.DownloadSettings
 import de.kleinabersmart.earloft.core.model.MobileStreamQuality
 import de.kleinabersmart.earloft.core.model.ReplayGainMode
-import de.kleinabersmart.earloft.ui.components.EmptyHint
-import de.kleinabersmart.earloft.ui.components.LoadFailedHint
-import de.kleinabersmart.earloft.ui.components.GroupMargin
-import de.kleinabersmart.earloft.ui.components.group
 import de.kleinabersmart.earloft.ui.permission.rememberAudioPermissionRequester
 import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.network.podcast.directory.PodcastDirectory
@@ -83,6 +67,28 @@ import de.kleinabersmart.earloft.ui.spoken.summary
 import de.kleinabersmart.earloft.ui.theme.ThemeMode
 import java.time.LocalDate
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.AddRow
+import de.kleinabersmart.earloft.core.ui.spoken.AudiobookshelfViewModel
+import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.LoadFailedHint
+import de.kleinabersmart.earloft.core.ui.LoadState
+import de.kleinabersmart.earloft.core.ui.components.launchOrHint
+import de.kleinabersmart.earloft.core.ui.valueOrNull
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.ui.spoken.WebDavBooksViewModel
+import de.kleinabersmart.earloft.core.ui.settings.WebDavBookRow
+import de.kleinabersmart.earloft.core.ui.settings.ServerRow
+import de.kleinabersmart.earloft.core.ui.settings.AbsServerRow
+import de.kleinabersmart.earloft.core.ui.components.group
+import de.kleinabersmart.earloft.core.ui.settings.areaTitle
+import de.kleinabersmart.earloft.core.ui.settings.areaSummary
+import de.kleinabersmart.earloft.core.ui.settings.areaIcon
+import de.kleinabersmart.earloft.core.ui.settings.SwitchRow
+import de.kleinabersmart.earloft.core.ui.settings.SettingsPage
 
 // Music, podcasts and books are structured the same way: sources · refresh · images · playback · downloads.
 // Sections without content are omitted (concept 6).
@@ -305,7 +311,7 @@ fun GeneralSettingsScreen(
         }
 
         // Show and hide areas; the last enabled one can't be disabled.
-        group("areas", R.string.settings_section_areas) {
+        group("areas", UiR.string.settings_section_areas) {
             SpokenMode.entries.forEach { area ->
                 row("area-${area.name}") {
                     val enabled = area in state.areas
@@ -322,7 +328,7 @@ fun GeneralSettingsScreen(
         }
         item(key = "areas-hint") {
             Text(
-                stringResource(R.string.settings_areas_hint),
+                stringResource(UiR.string.settings_areas_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
@@ -375,12 +381,12 @@ fun MusicSettingsScreen(
         if (granted) viewModel.setUseLocalMedia(true)
     }
 
-    SettingsPage(stringResource(R.string.settings_music), onBack, modifier) {
+    SettingsPage(stringResource(UiR.string.settings_music), onBack, modifier) {
         group("sources", R.string.settings_section_sources) {
             if (state.isFailed) {
                 row("servers-failed") { LoadFailedHint() }
             } else if (!state.isLoading && state.servers.isEmpty()) {
-                row("no-servers") { EmptyHint(stringResource(R.string.settings_no_servers)) }
+                row("no-servers") { EmptyHint(stringResource(UiR.string.settings_no_servers)) }
             }
             state.servers.forEach { item ->
                 row(item.server.sourceId) {
@@ -393,7 +399,7 @@ fun MusicSettingsScreen(
                 }
             }
             // As in the setup wizard and for Audiobookshelf: a row of the list.
-            row("add") { AddRow(stringResource(R.string.settings_add_server), onAddServer) }
+            row("add") { AddRow(stringResource(UiR.string.settings_add_server), onAddServer) }
             // The music on this device after the servers, in the order of the setup wizard.
             row("local-media") {
                 SwitchRow(
@@ -687,7 +693,7 @@ fun PodcastsSettingsScreen(
     LaunchedEffect(hasProblems) {
         if (hasProblems && listState.firstVisibleItemScrollOffset == 0) listState.scrollToItem(0)
     }
-    SettingsPage(stringResource(R.string.settings_podcasts), onBack, modifier, listState) {
+    SettingsPage(stringResource(UiR.string.settings_podcasts), onBack, modifier, listState) {
         if (state.problemPodcasts.isNotEmpty()) {
             val count = state.problemPodcasts.size
             group("feed-problems", { stringResource(R.string.settings_section_feed_problems, count) }) {
@@ -951,7 +957,7 @@ fun PodcastsSettingsScreen(
                 }) { Text(stringResource(R.string.podcast_reactivate)) }
             },
             dismissButton = {
-                TextButton(onClick = { feedToReactivate = null }) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = { feedToReactivate = null }) { Text(stringResource(UiR.string.action_cancel)) }
             },
         )
     }
@@ -968,7 +974,7 @@ fun PodcastsSettingsScreen(
                 }) { Text(stringResource(R.string.podcast_unsubscribe)) }
             },
             dismissButton = {
-                TextButton(onClick = { feedToDelete = null }) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = { feedToDelete = null }) { Text(stringResource(UiR.string.action_cancel)) }
             },
         )
     }
@@ -991,7 +997,7 @@ fun PodcastsSettingsScreen(
                 }) { Text(stringResource(R.string.settings_stats_reset_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmingStatsReset = false }) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = { confirmingStatsReset = false }) { Text(stringResource(UiR.string.action_cancel)) }
             },
         )
     }
@@ -1114,7 +1120,7 @@ private fun RssBridgeDialog(current: String, onSave: (String) -> Unit, onDismiss
             }
         },
         confirmButton = { TextButton(onClick = { onSave(url) }) { Text(stringResource(R.string.settings_rss_bridge_save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
     )
 }
 
@@ -1157,12 +1163,12 @@ fun AudiobookSettingsScreen(
     LaunchedEffect(Unit) { viewModel.folderRejected.collect { snackbars.show(folderRejectedText, SnackbarDuration.Long) } }
     // "Statistics reset" after resetting the book statistics, as on the podcast page (review H35).
 
-    SettingsPage(stringResource(R.string.settings_audiobooks), onBack, modifier) {
+    SettingsPage(stringResource(UiR.string.settings_audiobooks), onBack, modifier) {
         group("sources", R.string.settings_section_sources) {
             // One row per server like the music servers, then "Add" as a row.
             if (absServers == LoadState.Failed) row("abs-failed") { LoadFailedHint() }
             if (absServers is LoadState.Ready && absServers.valueOrNull.isNullOrEmpty()) {
-                row("abs-none") { EmptyHint(stringResource(R.string.spoken_abs_none)) }
+                row("abs-none") { EmptyHint(stringResource(UiR.string.spoken_abs_none)) }
             }
             absServers.valueOrNull.orEmpty().forEach { server ->
                 row("abs-${server.serverId}") {
@@ -1177,7 +1183,7 @@ fun AudiobookSettingsScreen(
                     )
                 }
             }
-            row("abs-add") { AddRow(stringResource(R.string.spoken_abs_add), onAddServer) }
+            row("abs-add") { AddRow(stringResource(UiR.string.spoken_abs_add), onAddServer) }
             // WebDAV shares with audiobooks (`datasource_webdav_plex.md` 5.6), like the servers above.
             webDavShares.forEach { item ->
                 row("webdav-${item.serverId}") {
@@ -1189,7 +1195,7 @@ fun AudiobookSettingsScreen(
                     )
                 }
             }
-            row("webdav-add") { AddRow(stringResource(R.string.webdav_books_add), onAddWebDav) }
+            row("webdav-add") { AddRow(stringResource(UiR.string.webdav_books_add), onAddWebDav) }
             // Books on this device after the servers, in the order of the setup wizard.
             row("local-books") {
                 SwitchRow(
@@ -1395,7 +1401,7 @@ fun AudiobookSettingsScreen(
                 }) { Text(stringResource(R.string.settings_stats_reset_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmingBookStatsReset = false }) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = { confirmingBookStatsReset = false }) { Text(stringResource(UiR.string.action_cancel)) }
             },
         )
     }

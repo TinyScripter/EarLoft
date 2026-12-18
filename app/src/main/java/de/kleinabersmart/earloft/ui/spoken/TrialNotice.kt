@@ -19,9 +19,10 @@ import androidx.compose.ui.unit.dp
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.model.FeedError
 import de.kleinabersmart.earloft.core.model.PodcastFeed
-import de.kleinabersmart.earloft.ui.permission.blockedByHomeNetwork
-import de.kleinabersmart.earloft.ui.permission.rememberLocalNetworkGranted
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.permission.blockedByHomeNetwork
+import de.kleinabersmart.earloft.core.ui.permission.rememberLocalNetworkGranted
+import de.kleinabersmart.earloft.core.ui.R as UiR
 
 /**
  * Notice that a podcast is only there on trial (concept 12.10): on its page with "Subscribe" ([action]), on the
@@ -64,7 +65,7 @@ fun feedBlockedByHomeNetwork(feed: PodcastFeed): Boolean =
 @Composable
 fun feedProblemText(feed: PodcastFeed): String {
     val reason = when {
-        feedBlockedByHomeNetwork(feed) -> R.string.sync_failed_home_network
+        feedBlockedByHomeNetwork(feed) -> UiR.string.sync_failed_home_network
         else -> when (feed.refreshError) {
             FeedError.GONE -> R.string.feed_error_gone
             FeedError.DENIED -> R.string.feed_error_denied

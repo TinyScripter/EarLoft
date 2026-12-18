@@ -1,8 +1,5 @@
 package de.kleinabersmart.earloft.ui.spoken
 
-import de.kleinabersmart.earloft.ui.components.DestructiveTextButton
-import de.kleinabersmart.earloft.ui.components.TwoColumnMinWidth
-import de.kleinabersmart.earloft.ui.components.readableWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +26,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import de.kleinabersmart.earloft.ui.components.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -40,12 +36,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -68,14 +62,21 @@ import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdBookSummary
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdCategory
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdShow
 import de.kleinabersmart.earloft.ui.components.FastScrollLazyColumn
-import de.kleinabersmart.earloft.ui.components.EmptyHint
-import de.kleinabersmart.earloft.ui.components.GroupMargin
-import de.kleinabersmart.earloft.ui.components.SectionHeader
-import de.kleinabersmart.earloft.ui.components.groupedItems
-import de.kleinabersmart.earloft.ui.library.BackButton
 import de.kleinabersmart.earloft.ui.snackbar.LocalSnackbars
 import kotlinx.coroutines.launch
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.components.BackButton
+import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
+import de.kleinabersmart.earloft.core.ui.components.ListItem
+import de.kleinabersmart.earloft.core.ui.components.TwoColumnMinWidth
+import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.ui.components.GroupMargin
+import de.kleinabersmart.earloft.core.ui.components.SectionHeader
+import de.kleinabersmart.earloft.core.ui.components.groupedItems
 
 /**
  * "ARD Sounds" page in *Books* (`books_improvements.md` M9): the title search at the top (only on the magnifier), below that the
@@ -124,7 +125,7 @@ fun ArdSoundsScreen(
                     question.close()
                 }) { Text(stringResource(R.string.ard_books_unsubscribe)) }
             },
-            dismissButton = { TextButton(onClick = question::close) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { TextButton(onClick = question::close) { Text(stringResource(UiR.string.action_cancel)) } },
         )
     }
 
@@ -292,7 +293,7 @@ fun ArdShowScreen(
                     viewModel.toggleSubscription(title)
                 }) { Text(stringResource(R.string.ard_books_unsubscribe)) }
             },
-            dismissButton = { TextButton(onClick = { confirmUnsubscribe = false }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { TextButton(onClick = { confirmUnsubscribe = false }) { Text(stringResource(UiR.string.action_cancel)) } },
         )
     }
     val snackbars = LocalSnackbars.current

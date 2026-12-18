@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">EarLoft</string>
+    <string name="car_settings_guest_profile">Servers cannot be set up in this profile. Switch to your own driver profile to set up EarLoft.</string>
 </resources>

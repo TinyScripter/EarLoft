@@ -47,4 +47,8 @@
     <string name="phone_action_home_network">Gi EarLoft tilgang til hjemmenettet på telefonen når du har stoppet på et trygt sted.</string>
     <string name="phone_action_audio_access">Gi EarLoft tilgang til musikk og lyd på telefonen når du har stoppet på et trygt sted.</string>
     <string name="phone_action_open">Åpne på telefonen</string>
+    <string name="car_action_set_up">Konfigurer EarLoft i innstillingene når du har stoppet på et trygt sted.</string>
+    <string name="car_action_sign_in">Logg på Audiobookshelf igjen i innstillingene når du har stoppet på et trygt sted.</string>
+    <string name="car_action_home_network">Gi EarLoft tilgang til hjemmenettet i innstillingene når du har stoppet på et trygt sted.</string>
+    <string name="car_action_open">Åpne innstillinger</string>
 </resources>

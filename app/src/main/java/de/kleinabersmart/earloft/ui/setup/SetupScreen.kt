@@ -24,10 +24,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -48,10 +46,6 @@ import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.navigation.SetupPage
 import de.kleinabersmart.earloft.ui.components.AppLogo
-import de.kleinabersmart.earloft.ui.components.ListGroup
-import de.kleinabersmart.earloft.ui.components.group
-import de.kleinabersmart.earloft.ui.components.launchOrHint
-import de.kleinabersmart.earloft.ui.components.readableWidth
 import de.kleinabersmart.earloft.ui.permission.NotificationPermission
 import de.kleinabersmart.earloft.ui.permission.rememberAudioPermissionRequester
 import de.kleinabersmart.earloft.ui.permission.rememberNotificationPermissionRequester
@@ -59,13 +53,20 @@ import de.kleinabersmart.earloft.ui.settings.FullBackupViewModel
 import de.kleinabersmart.earloft.ui.settings.SettingsUiState
 import de.kleinabersmart.earloft.ui.settings.SettingsViewModel
 import de.kleinabersmart.earloft.ui.settings.rememberFullBackupImport
-import de.kleinabersmart.earloft.ui.spoken.AudiobookshelfViewModel
-import de.kleinabersmart.earloft.ui.spoken.WebDavBookItem
-import de.kleinabersmart.earloft.ui.spoken.WebDavBooksViewModel
-import de.kleinabersmart.earloft.ui.valueOrNull
 import de.kleinabersmart.earloft.wear.WatchSettings
 import de.kleinabersmart.earloft.wear.WatchSetup
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
+import de.kleinabersmart.earloft.core.ui.spoken.AudiobookshelfViewModel
+import de.kleinabersmart.earloft.core.ui.components.launchOrHint
+import de.kleinabersmart.earloft.core.ui.components.readableWidth
+import de.kleinabersmart.earloft.core.ui.valueOrNull
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.ui.spoken.WebDavBooksViewModel
+import de.kleinabersmart.earloft.core.ui.spoken.WebDavBookItem
+import de.kleinabersmart.earloft.core.ui.components.group
+import de.kleinabersmart.earloft.core.ui.components.ListGroup
 
 /**
  * The pages that apply on this device, for the enabled areas ([areas]) and with or without a watch ([watch]),
@@ -266,7 +267,7 @@ private fun SetupScaffold(
             Modifier.readableWidth().padding(horizontal = 16.dp, vertical = if (lowHeight) 4.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (onBack != null) TextButton(onClick = onBack) { Text(stringResource(R.string.action_back)) }
+            if (onBack != null) TextButton(onClick = onBack) { Text(stringResource(UiR.string.action_back)) }
             Spacer(Modifier.weight(1f))
             Button(onClick = onNext) { Text(stringResource(nextLabel)) }
         }

@@ -126,6 +126,7 @@ class PlaybackService : MediaLibraryService() {
     @Inject lateinit var mixRepository: MixRepository
     @Inject internal lateinit var libraryRemovals: LibraryRemovals
     @Inject lateinit var sessionPlayerFactory: Optional<SessionPlayerFactory>
+    @Inject lateinit var carHintTarget: Optional<CarHintTarget>
     @Inject lateinit var sleepTimer: SleepTimer
     @Inject lateinit var bookRepository: BookRepository
     @Inject lateinit var bookProgressSync: BookProgressSync
@@ -376,7 +377,8 @@ class PlaybackService : MediaLibraryService() {
         session?.let {
             val defaultResolution = appLaunch()
             val homeNetworkResolution = appLaunch(APP_LAUNCH_HOME_NETWORK_REQUEST, EXTRA_REQUEST_HOME_NETWORK)
-            phoneActions = PhoneActionPresenter(this, SessionPhoneActionSink(it), player, phoneActionHints, mainScope) { action ->
+            val onThisDevice = carHintTarget.isPresent
+            phoneActions = PhoneActionPresenter(this, SessionPhoneActionSink(it), player, phoneActionHints, mainScope, onThisDevice) { action ->
                 if (action == PhoneAction.HOME_NETWORK) homeNetworkResolution else defaultResolution
             }.also(player::addListener)
             // Clear a stuck car hint from onSpokenNotPlayable once a permission is granted or an ABS sign-in completes (review5 P12).
@@ -811,9 +813,14 @@ class PlaybackService : MediaLibraryService() {
         )
     }
 
-    /** Opens the app as it is (resolution of a hint in the car, [PhoneActionPresenter]): the start page or what was open. */
+    /**
+     * Opens the app as it is (resolution of a hint in the car, [PhoneActionPresenter]): the start page or what was open. In the car app,
+     * which has no launcher activity, its settings ([CarHintTarget]).
+     */
     private fun appLaunch(requestCode: Int = APP_LAUNCH_REQUEST, extra: String? = null): PendingIntent? {
-        val launchIntent = packageManager.getLaunchIntentForPackage(packageName) ?: return null
+        val launchIntent = carHintTarget.orElse(null)?.intent(this)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            ?: packageManager.getLaunchIntentForPackage(packageName)
+            ?: return null
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         if (extra != null) launchIntent.putExtra(extra, true)
         return PendingIntent.getActivity(this, requestCode, launchIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

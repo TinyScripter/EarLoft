@@ -10,12 +10,9 @@
     <string name="permission_text">EarLoft trenger tillatelse til å lese musikken på denne enheten.</string>
     <string name="permission_denied_text">Tilgangen ble avslått. Du kan tillate den i appinnstillingene under «Tillatelser».</string>
     <string name="permission_grant">Gi tilgang</string>
-    <string name="permission_open_settings">Åpne innstillinger</string>
     <string name="permission_skip">Fortsett uten musikk på denne enheten</string>
 
     <!-- General actions -->
-    <string name="action_back">Tilbake</string>
-    <string name="action_close_pane">Lukk</string>
     <string name="action_more">Flere alternativer</string>
     <string name="action_share">Del</string>
     <string name="action_share_media">Del mediefil</string>
@@ -74,8 +71,6 @@
     <string name="spoken_no_authors">Ingen forfattere ennå.</string>
     <string name="library_syncing">Oppdaterer biblioteket …</string>
     <string name="item_missing">Ikke lenger i biblioteket.</string>
-    <string name="no_app_for_action">Ingen app på denne enheten kan gjøre dette.</string>
-    <string name="load_failed">Kunne ikke lastes inn. Prøv igjen senere.</string>
     <string name="disc_number">Plate %1$d</string>
     <plurals name="artist_count">
         <item quantity="one">%1$d artist</item>
@@ -119,7 +114,6 @@
     <string name="duration_seconds">%1$d\u00A0s</string>
     <string name="episode_number_short">#%1$d</string>
     <string name="count_more_than">%1$d+</string>
-    <string name="server_account_at_address">%1$s @ %2$s</string>
     <string name="settings_backup_counts">%1$s, %2$s, %3$s</string>
     <string name="player_open_queue">Åpne køen</string>
     <string name="player_close">Lukk spilleren</string>
@@ -169,9 +163,6 @@
     </plurals>
 
     <!-- Settings & servers -->
-    <string name="settings_title">Innstillinger</string>
-    <string name="settings_no_servers">Ingen server er konfigurert ennå. Navidrome og andre Subsonic-servere samt Jellyfin, Emby og Plex støttes.</string>
-    <string name="settings_add_server">Legg til server</string>
     <string name="settings_refresh_all">Synkroniser alle kilder nå</string>
     <string name="settings_general">Generelt</string>
     <string name="settings_music_sync_interval">Synkroniser servere automatisk</string>
@@ -184,13 +175,10 @@
         <item quantity="other">%d abonnementer</item>
     </plurals>
     <string name="settings_general_summary">Nedlastinger, utseende, sikkerhetskopi, områder</string>
-    <string name="settings_music">Musikk</string>
     <string name="settings_music_summary_local">%1$s · lokal musikk</string>
     <string name="settings_books_on_device">lydbøker på enheten</string>
     <string name="summary_joined">%1$s · %2$s</string>
     <string name="new_content_text">%1$s %2$s</string>
-    <string name="action_for_item">%1$s: %2$s</string>
-    <string name="settings_audiobooks">Lydbøker</string>
     <string name="settings_about_summary">Versjon, lisenser, personvern</string>
     <plurals name="settings_server_count">
         <item quantity="one">%d server</item>
@@ -285,9 +273,6 @@
     <string name="settings_local_podcasts_summary">Fra mappen «Podcasts»: Hver undermappe er en podkast; løse filer grupperes etter albumtaggen. Av: Episodene forsvinner sammen med fremdriften.</string>
     <string name="settings_about">Om</string>
     <string name="settings_licenses">Lisenser</string>
-    <string name="server_auto_download">Alt lastes ned automatisk</string>
-    <string name="server_form_auto_download">Last ned alt automatisk</string>
-    <string name="server_form_auto_download_summary">Hvert spor på denne serveren lastes ned til enheten, også nye spor som legges til. Krever mye lagringsplass. Nedlastinger du fjerner selv, forblir fjernet til du laster dem ned igjen.</string>
     <string name="about_title">Om appen</string>
     <string name="about_version">Versjon %1$s</string>
     <string name="about_text">EarLoft er en spiller for din egen samling: musikk, podkaster og lydbøker, fra denne enheten og fra nettverket, hver samlet i ett felles bibliotek. Musikk kommer også fra Navidrome-, Subsonic-, Jellyfin-, Emby- eller Plex-serverne dine, podkaster fra hvilken som helst feed og lydbøker fra Audiobookshelf-serveren din. Alt kan lastes ned for lytting uten nett, fremdriften i lydbøker synkroniseres med serveren din, og musikk, podkaster og lydbøker kan også spilles av på Wear OS-klokken din.</string>
@@ -308,103 +293,10 @@
     <string name="premium_unlocked_5">Psst … det finnes ingen Premium-versjon. Bare EarLoft – komplett, åpen, for alle.</string>
     <string name="licenses_title">Lisenser</string>
     <string name="privacy_title">Personvernerklæring</string>
-    <string name="server_never_synced">Ikke synkronisert ennå</string>
-    <string name="server_last_sync">Synkronisert %1$s</string>
-    <string name="server_synced_just_now">Akkurat synkronisert</string>
-    <string name="server_sync_failed">Synkroniseringen mislyktes: %1$s</string>
-    <string name="server_sync_now">Synkroniser nå</string>
-    <string name="server_password_lost">Det lagrede passordet kan ikke leses lenger (f.eks. etter en gjenoppretting på en annen enhet). Trykk på serveren og skriv inn passordet på nytt.</string>
-    <plurals name="age_minutes">
-        <item quantity="one">for %1$d minutt siden</item>
-        <item quantity="other">for %1$d minutter siden</item>
-    </plurals>
-    <plurals name="age_hours">
-        <item quantity="one">for %1$d time siden</item>
-        <item quantity="other">for %1$d timer siden</item>
-    </plurals>
-    <plurals name="age_days">
-        <item quantity="one">for %1$d dag siden</item>
-        <item quantity="other">for %1$d dager siden</item>
-    </plurals>
     <string name="sync_notice_playlist_replaced">«%1$s» ble også endret på serveren. Serverens versjon gjelder; endringen din gikk tapt.</string>
     <string name="sync_notice_favorite_dropped">En favoritt kunne ikke sendes til serveren.</string>
     <string name="sync_notice_playlist_dropped">En endring i en spilleliste kunne ikke sendes til serveren.</string>
-    <string name="server_remove">Fjern server</string>
-    <string name="server_edit">Rediger</string>
-    <string name="server_disabled">Slått av – innholdet er skjult, nedlastinger beholdes</string>
-    <string name="server_remove_title">Vil du fjerne «%1$s»?</string>
-    <string name="server_remove_text">Sanger som bare finnes på denne serveren, forsvinner fra biblioteket. Favoritter og spillelister på serveren påvirkes ikke.</string>
-    <string name="action_cancel">Avbryt</string>
-    <string name="action_remove">Fjern</string>
 
-    <string name="add_server_title">Legg til server</string>
-    <string name="add_server_name">Navn (valgfritt)</string>
-    <string name="add_server_username">Brukernavn</string>
-    <string name="add_server_password">Passord</string>
-    <string name="add_server_http_warning">Ukryptert tilkobling: Brukernavn, musikk og påloggingstokenet overføres i lesbar form – alle som lytter, kan bruke tokenet på nytt for å få tilgang til serveren din. Bruk dette bare på ditt eget hjemmenettverk.</string>
-    <string name="add_server_http_only">Serveren svarer bare ukryptert (http). Bruk den bare på hjemmenettverket ditt.</string>
-    <string name="add_server_allow_http">Koble til ukryptert likevel</string>
-    <string name="add_server_save">Lagre</string>
-    <string name="add_server_success">Koblet til %1$s %2$s</string>
-    <string name="add_server_invalid_url">Adressen er ugyldig.</string>
-    <string name="add_server_wrong_credentials">Feil brukernavn eller passord.</string>
-    <string name="add_server_credentials_needed">Denne adressen tilhører en annen server. Skriv inn passordet på nytt.</string>
-    <string name="add_server_not_subsonic">Ingen Subsonic-server svarer på denne adressen.</string>
-    <string name="add_server_not_jellyfin">Ingen Jellyfin-server svarer på denne adressen.</string>
-    <string name="add_server_not_emby">Ingen Emby-server svarer på denne adressen.</string>
-    <string name="add_server_not_plex">Ingen Plex-server svarer på denne adressen.</string>
-    <string name="add_server_not_webdav">Ingen WebDAV-mappe svarer på denne adressen.</string>
-    <string name="add_server_choose_type">Hva slags server?</string>
-    <string name="add_server_type_subsonic_summary">Navidrome, Gonic, Airsonic og andre Subsonic-servere</string>
-    <string name="add_server_type_jellyfin_summary">Musikkbibliotek på en Jellyfin-server</string>
-    <string name="add_server_type_emby_summary">Musikkbibliotek på en Emby-server</string>
-    <string name="add_server_type_plex_summary">Logg inn med Plex-kontoen din</string>
-    <string name="add_server_type_webdav_summary">Musikkmappe på en NAS, i Nextcloud eller på en annen filserver</string>
-    <string name="webdav_url_help">Adressen til mappen med musikken din, f.eks. fra filinnstillingene i Nextcloud (WebDAV). Med totrinnsbekreftelse må du bruke et app-passord.</string>
-    <string name="webdav_http_warning">Ukryptert tilkobling: Brukernavn og passord overføres i lesbar form ved hver forespørsel – alle som lytter, kan bruke dem for å få tilgang til filene dine. Bruk dette bare på ditt eget hjemmenettverk.</string>
-    <string name="webdav_books_add">Legg til WebDAV-deling</string>
-    <string name="webdav_books_add_title">Ny lydbokdeling</string>
-    <string name="webdav_books_edit_title">Lydbokdeling</string>
-    <string name="webdav_books_url_help">Adressen til mappen med lydbøkene dine, ordnet som Forfatter/Serie/1 – Tittel. Ved tofaktorpålogging bruker du et app-passord.</string>
-    <string name="webdav_books_copy_title">Bruk påloggingen fra en musikkdeling:</string>
-    <string name="webdav_books_copied_password">Passordet fra «%1$s» brukes.</string>
-    <string name="webdav_books_remove_text">Lydbøkene forsvinner fra biblioteket, sammen med fremdrift, bokmerker og nedlastinger på denne enheten. Filene på delingen forblir urørt.</string>
-    <string name="plex_sign_in_intro">Logg på med Plex-kontoen din. EarLoft ser aldri passordet ditt.</string>
-    <string name="plex_sign_in">Logg på med Plex</string>
-    <string name="plex_sign_in_code">Bekreft denne koden på Plex-siden som nettopp ble åpnet. Eller åpne plex.tv/link på en annen enhet og skriv den inn der:</string>
-    <string name="plex_sign_in_open">Åpne Plex-siden</string>
-    <string name="plex_sign_in_waiting">Venter på bekreftelse …</string>
-    <string name="plex_sign_in_expired">Koden er utløpt.</string>
-    <string name="plex_sign_in_new_code">Hent en ny kode</string>
-    <string name="plex_servers">Velg en server</string>
-    <string name="plex_no_servers">Denne Plex-kontoen har ingen server.</string>
-    <string name="plex_server_not_in_account">Denne serveren hører ikke til denne Plex-kontoen.</string>
-    <string name="plex_replaces_tags">Plex erstatter taggene med nettdata, så spor slås ikke sammen med andre kilder. I Plex: Edit library → Advanced → slå på «Prefer local metadata», og oppdater deretter metadataene.</string>
-    <string name="plex_http_only">Denne Plex-serveren svarer her bare ukryptert, på %1$s. Ofte blokkerer ruterens DNS rebind-beskyttelse den krypterte adressen: tillat plex.direct der, eller koble til ukryptert på hjemmenettet.</string>
-    <string name="plex_server_shared">Delt med deg</string>
-    <string name="plex_manual">Skriv inn adresse og token i stedet</string>
-    <string name="plex_via_account">Logg på med Plex i stedet</string>
-    <string name="plex_token">Token</string>
-    <string name="plex_token_keep">La feltet stå tomt for å beholde det lagrede tokenet.</string>
-    <string name="plex_token_required">Ingen token lagret. Logg på med Plex igjen, eller skriv inn et token.</string>
-    <string name="plex_wrong_token">Tokenet gjelder ikke for denne serveren.</string>
-    <string name="plex_credentials_needed">Denne adressen tilhører en annen server. Skriv inn tokenet på nytt.</string>
-    <string name="edit_server_login_keep">La feltet stå tomt for å forbli pålogget.</string>
-    <string name="edit_server_login_required">Ikke pålogget. Skriv inn passordet for å logge på igjen.</string>
-    <string name="add_server_unreachable">Serveren kan ikke nås (%1$s).</string>
-    <string name="add_server_unreachable_plain">Serveren kan ikke nås.</string>
-    <string name="add_server_server_error">Serveren melder feil %1$d: %2$s</string>
-    <string name="add_server_already_set_up">Denne serveren er allerede satt opp. Her kan du endre den.</string>
-    <string name="secret_not_stored">Tilkoblingen fungerer, men enheten kunne ikke lagre påloggingsopplysningene sikkert. Serveren ble ikke lagret.</string>
-    <string name="sync_failed_library_changed">Biblioteket «%1$s» ble endret på serveren under synkroniseringen. Ingenting ble fjernet; neste synkronisering prøver igjen.</string>
-    <string name="sync_failed_permission">EarLoft har ikke tillatelse til å lese musikken på denne enheten. Gi tilgang i appinnstillingene under «Tillatelser».</string>
-    <string name="sync_failed_home_network">tilgang til hjemmenettet er ikke tillatt</string>
-    <string name="home_network_blocked">Tilgang til hjemmenettet er ikke tillatt. Tillat «Enheter i nærheten» i appinnstillingene.</string>
-    <string name="sync_failed_local_unavailable">Musikken på denne enheten kan ikke leses akkurat nå. Neste synkronisering prøver igjen.</string>
-    <string name="sync_failed_other">Synkroniseringen mislyktes på grunn av en intern feil. Neste synkronisering prøver igjen.</string>
-    <string name="edit_server_title">Rediger server</string>
-    <string name="edit_server_password_keep">La feltet stå tomt for å beholde det lagrede passordet.</string>
-    <string name="edit_server_password_required">Det lagrede passordet kan ikke leses. Skriv det inn på nytt.</string>
 
     <!-- Favorites & playlists -->
     <string name="action_add_favorite">Legg til i favoritter</string>
@@ -813,34 +705,6 @@
     <string name="settings_ask_mobile_stream">Spør før strømming via mobildata</string>
     <string name="settings_ask_mobile_stream_summary">Lydbøker og episoder som ikke er lastet ned, når de startes i appen. «Spill av» gjelder til appen lukkes. Det spørres ikke når det som er lastet inn, fortsetter (i spilleren, fra varselet, med en hodetelefonknapp eller fra modulen), ved start fra Android Auto eller klokken, eller når neste episode spilles av automatisk.</string>
     <string name="spoken_resumed_from_server">Fortsetter der du stoppet på en annen enhet (%1$s)</string>
-    <string name="spoken_abs_add">Legg til Audiobookshelf-server</string>
-    <string name="spoken_abs_none">Ingen Audiobookshelf-server ennå.</string>
-    <string name="spoken_abs_key_lost">Den lagrede API-nøkkelen kan ikke leses lenger (f.eks. etter en gjenoppretting på en annen enhet). Trykk på serveren og skriv inn API-nøkkelen på nytt.</string>
-    <string name="spoken_abs_url">Serveradresse</string>
-    <string name="spoken_abs_url_hint">https://audiobookshelf.example.org</string>
-    <string name="spoken_abs_key">API-nøkkel</string>
-    <string name="spoken_abs_key_summary">Opprett den i Audiobookshelf under Settings → API Keys.</string>
-    <string name="spoken_abs_edit">Rediger Audiobookshelf-server</string>
-    <string name="spoken_abs_key_keep">La feltet stå tomt for å beholde den lagrede API-nøkkelen.</string>
-    <string name="spoken_abs_http_warning">Ukryptert tilkobling: API-nøkkelen og lydbøkene dine overføres i lesbar form – alle som lytter, kan bruke nøkkelen til å få tilgang til serveren din. Bruk dette bare på ditt eget hjemmenettverk.</string>
-    <string name="spoken_abs_save">Lagre</string>
-    <string name="spoken_abs_connect">Koble til</string>
-    <string name="spoken_abs_connecting">Kobler til …</string>
-    <string name="spoken_abs_error_url">Adressen er ikke gyldig.</string>
-    <string name="spoken_abs_error_unreachable">Serveren kunne ikke nås.</string>
-    <string name="spoken_abs_error_auth">API-nøkkelen ble avvist.</string>
-    <string name="spoken_abs_error_credentials_needed">Denne adressen tilhører en annen server. Skriv inn API-nøkkelen på nytt, eller logg inn på nytt.</string>
-    <string name="spoken_abs_error_library">Serveren har ikke noe lydbokbibliotek.</string>
-    <string name="spoken_abs_openid">Logg på med OpenID</string>
-    <string name="spoken_abs_openid_keep">Pålogget med OpenID. La feltet stå tomt for å beholde påloggingen; en API-nøkkel erstatter den.</string>
-    <string name="spoken_abs_openid_no_auth_tab">Standardnettleseren din kan ikke gi påloggingen direkte tilbake til EarLoft. Legg til %1$s i Audiobookshelf under Settings → Authentication → «Allowed Mobile Redirect URIs».</string>
-    <string name="spoken_abs_error_openid">Pålogging med OpenID mislyktes.</string>
-    <string name="spoken_abs_error_openid_lost">Påloggingen ble avbrutt. Logg på igjen.</string>
-    <string name="spoken_abs_error_redirect">Audiobookshelf tillater ikke viderekoblingen. Legg til %1$s i Audiobookshelf under Settings → Authentication → «Allowed Mobile Redirect URIs».</string>
-    <string name="spoken_abs_login_lost">OpenID-påloggingen er utløpt eller mangler (f.eks. etter en gjenoppretting på en annen enhet). Trykk på serveren og logg på igjen.</string>
-    <string name="spoken_abs_sync">Synkroniser nå</string>
-    <string name="spoken_abs_remove">Fjern server</string>
-    <string name="spoken_abs_remove_message">Lydbøker fra «%1$s» fjernes fra denne enheten. Fremdriften din på serveren beholdes.</string>
     <string name="spoken_search_books">Lydbøker</string>
     <string name="spoken_search_episodes">Podkastepisoder</string>
     <string name="spoken_search_feeds">Podkaster</string>
@@ -1088,7 +952,6 @@
     <string name="settings_book_buttons_summary">Android viser bare tre knapper i det kompakte varselet og i Android Auto. Lydbøker uten kapitler hopper alltid.</string>
     <string name="settings_book_buttons_seek">Hopp (−%1$s / +%2$s)</string>
     <string name="settings_book_buttons_chapters">Forrige og neste kapittel</string>
-    <string name="spoken_abs_libraries">Biblioteker</string>
     <string name="episode_delete_download">Slett nedlasting</string>
     <string name="podcast_info">Info</string>
     <string name="podcast_settings">Innstillinger</string>
@@ -1204,7 +1067,6 @@
     <string name="podcast_delete_archived_title">Vil du avslutte abonnementet på den arkiverte podkasten?</string>
     <string name="podcast_delete_archived_message">«%1$s» fjernes med alle episoder og lyttefremdriften din. Bare lyttetiden blir værende i statistikken.</string>
     <string name="podcast_play_episode">Spill av episoden</string>
-    <string name="settings_podcasts">Podkaster</string>
     <string name="settings_podcast_refresh">Oppdater podkaster automatisk</string>
     <string name="settings_podcast_refresh_off">Av (bare manuelt)</string>
     <plurals name="settings_podcast_refresh_every">
@@ -1377,15 +1239,10 @@
         <item quantity="other">%1$d nye sanger</item>
     </plurals>
     <!-- Switching the areas music / podcasts / books on and off (General → Areas) -->
-    <string name="settings_section_areas">Områder</string>
-    <string name="settings_areas_hint">Områder som er slått av, forsvinner fra Hjem, Bibliotek, søk, innstillinger og klokken. Ingenting slettes. Ett område er alltid slått på.</string>
     <string name="area_hide_music">Skjul musikk</string>
     <string name="area_hide_podcasts">Skjul podkaster</string>
     <string name="area_hide_books">Skjul lydbøker</string>
     <string name="home_setup_server">Konfigurer en musikkserver</string>
-    <string name="settings_area_music_summary">Navidrome, Jellyfin, Emby, Plex, musikk på denne enheten</string>
-    <string name="settings_area_podcasts_summary">RSS-feeder, podkaster på denne enheten</string>
-    <string name="settings_area_books_summary">Audiobookshelf, lydbøker på denne enheten</string>
 
     <!-- Setup wizard (concept 15) -->
     <string name="setup_step">Trinn %1$d av %2$d</string>
@@ -1512,11 +1369,6 @@
     <string name="action_go_to_artist">Gå til artist</string>
     <string name="episode_position_reset">«%1$s»: posisjonen er tilbakestilt</string>
     <string name="playlist_entry_removed">«%1$s» fjernet fra spillelisten</string>
-    <string name="form_show_password">Vis passord</string>
-    <string name="form_hide_password">Skjul passord</string>
-    <string name="form_discard_title">Forkaste endringene?</string>
-    <string name="form_discard">Forkast</string>
-    <string name="form_keep_editing">Fortsett å redigere</string>
     <string name="sleep_timer_song_end">Slutten av sangen</string>
     <string name="sleep_timer_until_song_end">Pause ved slutten av sangen: %1$s</string>
     <string name="album_view_label">Visning</string>
