@@ -28,6 +28,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 rootProject.name = "EarLoft"
 include(":app")
 include(":wear")
+include(":automotive")
 include(":core:model")
 include(":core:common")
 include(":core:database")

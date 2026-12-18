@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Only for cars with Android Automotive OS (concept 18.1): Play requires this, and media apps may only use the
+         dedicated Automotive OS track. -->
+    <uses-feature
+        android:name="android.hardware.type.automotive"
+        android:required="true" />
+
+    <!-- Must not keep the app off cars without them (Play feature requirements for Android Automotive OS). -->
+    <uses-feature
+        android:name="android.hardware.wifi"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.screen.portrait"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.screen.landscape"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Servers on the home network: from Android 17 on reachable only with this permission. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
+    <!-- No activity with MAIN/LAUNCHER: the car opens the media UI it draws from the PlaybackService (core:playback).
+         MissingMediaBrowserServiceIntentFilter: the service and its filter are in the manifest of core:playback.
+         largeHeap: long MP4/M4B books, as on the phone. -->
+    <application
+        android:name=".AutomotiveApplication"
+        android:allowBackup="true"
+        android:appCategory="audio"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:largeHeap="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        tools:ignore="MissingMediaBrowserServiceIntentFilter"
+        tools:targetApi="33">
+
+        <!-- Media app for Android Automotive OS (not com.google.android.gms.car.application, that is Android Auto). -->
+        <meta-data
+            android:name="com.android.automotive"
+            android:resource="@xml/automotive_app_desc" />
+    </application>
+
+</manifest>

@@ -2,10 +2,11 @@ package de.kleinabersmart.earloft.buildlogic
 
 import org.gradle.api.Project
 
-/** First digit of the versionCode, so phone and watch APKs in the same Play listing have different codes. */
+/** First digit of the versionCode, so the phone, watch and car APKs in the same Play listing have different codes. */
 enum class Platform(val prefix: Int) {
     MOBILE(1),
     WEAR_OS(2),
+    AUTOMOTIVE(3),
 }
 
 /**
