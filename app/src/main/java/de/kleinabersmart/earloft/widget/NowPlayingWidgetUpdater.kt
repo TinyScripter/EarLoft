@@ -6,14 +6,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
 import android.net.Uri
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import androidx.core.content.ContextCompat
-import androidx.core.graphics.scale
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
@@ -485,7 +483,8 @@ class NowPlayingWidgetUpdater internal constructor(
         // The image itself is only loaded for aspect ratio and color; the launcher loads it for display.
         val cover = when {
             sameCover -> null
-            bookId != null -> bookCovers.cover(bookId)?.scaledToWidget()
+            // Book covers come at 800 px; COVER_SIZE_PX is enough for aspect ratio and color.
+            bookId != null -> bookCovers.cover(bookId)?.scaledDown(COVER_SIZE_PX)
             albumId != null -> artworkRepository.albumCover(albumId, COVER_SIZE_PX)
             else -> null
         }
@@ -546,14 +545,6 @@ class NowPlayingWidgetUpdater internal constructor(
      * cover would then stay empty.
      */
     private fun Uri.versioned(): Uri = buildUpon().appendQueryParameter("v", coverVersion).build()
-
-    /** Book covers come at 800 px; [COVER_SIZE_PX] is enough for aspect ratio and color. */
-    private fun Bitmap.scaledToWidget(): Bitmap {
-        val longest = maxOf(width, height)
-        if (longest <= COVER_SIZE_PX) return this
-        val factor = COVER_SIZE_PX.toFloat() / longest
-        return scale((width * factor).toInt().coerceAtLeast(1), (height * factor).toInt().coerceAtLeast(1))
-    }
 
     private companion object {
         const val TAG = "WidgetUpdater"

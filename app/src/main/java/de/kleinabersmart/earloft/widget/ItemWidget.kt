@@ -14,6 +14,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.scale
 import androidx.core.net.toUri
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -174,14 +175,26 @@ abstract class ItemWidget internal constructor(internal val kind: ItemWidgetKind
     /** What the widget shows for the chosen [itemId]; [item] is `null` if it is gone. */
     private class Shown(val itemId: String, val item: WidgetItem?, val image: Bitmap?)
 
-    /** Downloaded once if it isn't on the device yet; a slow server must not keep the widget from being drawn. */
+    /**
+     * Downloaded once if it isn't on the device yet; a slow server must not keep the widget from being drawn. At most
+     * [IMAGE_SIZE_PX]: stored covers and artist or author photos come larger (up to 1024 px), and with [SizeMode.Exact] one
+     * update can carry one bitmap per size, which would exceed the launcher's bitmap memory limit for a widget on smaller screens.
+     */
     private suspend fun loadImage(entry: ItemWidgetEntryPoint, id: String, item: WidgetItem): Bitmap? =
-        withTimeoutOrNull(IMAGE_TIMEOUT) { image(entry, id, item) }
+        withTimeoutOrNull(IMAGE_TIMEOUT) { image(entry, id, item) }?.scaledDown(IMAGE_SIZE_PX)
 
     internal companion object {
         const val IMAGE_SIZE_PX = 400
         val IMAGE_TIMEOUT = 10.seconds
     }
+}
+
+/** This bitmap with its longest side at most [maxSide] px. */
+internal fun Bitmap.scaledDown(maxSide: Int): Bitmap {
+    val longest = maxOf(width, height)
+    if (longest <= maxSide) return this
+    val factor = maxSide.toFloat() / longest
+    return scale((width * factor).toInt().coerceAtLeast(1), (height * factor).toInt().coerceAtLeast(1))
 }
 
 /** Receiver of an [ItemWidget]; reports widgets being placed and removed to the [ItemWidgetUpdater]. */
