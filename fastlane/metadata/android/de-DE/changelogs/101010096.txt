@@ -1,4 +1,3 @@
-Die erste Version von EarLoft im Play Store:
 • Musik vom Handy, von Navidrome, Jellyfin, Emby, Plex und aus WebDAV-Freigaben in einer Bibliothek
 • Podcasts direkt aus ihren RSS-Feeds, mit Suche in Apple Podcasts und Podcast Index
 • Hörbücher vom Handy, von Audiobookshelf und aus WebDAV-Freigaben, Fortschritt abgeglichen

@@ -1,4 +1,3 @@
-Den første versjonen av EarLofts klokkeapp på Google Play:
 • Musikk, podkaster og lydbøker direkte på klokken, også uten mobil, med Bluetooth-hodetelefoner
 • Hva som lastes ned til klokken, velger du på selve klokken eller i EarLoft på mobilen
 • Styrer også avspillingen på mobilen

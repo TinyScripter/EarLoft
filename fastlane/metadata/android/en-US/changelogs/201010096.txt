@@ -1,4 +1,3 @@
-The first version of the EarLoft watch app on Google Play:
 • Music, podcasts and audiobooks right on your watch, even without your phone, with Bluetooth headphones
 • Choose what to download to the watch on the watch itself or in EarLoft on your phone
 • Also controls playback on your phone

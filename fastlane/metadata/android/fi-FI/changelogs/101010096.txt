@@ -1,4 +1,3 @@
-EarLoftin ensimmäinen versio Google Playssa:
 • Musiikki puhelimesta, Navidromesta, Jellyfinistä, Embystä, Plexistä ja WebDAV-jaoista yhdessä kirjastossa
 • Podcastit suoraan RSS-syötteistä, haku Apple Podcastsista ja Podcast Indexistä
 • Äänikirjat puhelimesta, Audiobookshelfista ja WebDAV-jaoista, edistyminen synkronoituna

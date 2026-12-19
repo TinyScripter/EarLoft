@@ -1,4 +1,3 @@
-De eerste versie van EarLoft op Google Play:
 • Muziek van je telefoon, Navidrome, Jellyfin, Emby, Plex en WebDAV-shares in één bibliotheek
 • Podcasts rechtstreeks uit hun rss-feeds, met zoeken in Apple Podcasts en Podcast Index
 • Luisterboeken van je telefoon, Audiobookshelf en WebDAV-shares, met gesynchroniseerde voortgang

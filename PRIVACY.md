@@ -1,6 +1,6 @@
 # Privacy Policy for EarLoft
 
-**Last updated:** December 11, 2026  
+**Last updated:** December 19, 2026  
 **Application ID:** de.kleinabersmart.earloft (phone and Wear OS watch)  
 **Developer:** kleinabersmart (Sebastian Walczyk)
 
@@ -27,6 +27,11 @@ data and does not operate any server of their own. There is no account to create
   example finding Cast devices, cast sessions and information about the phone and the app, to monitor and improve
   casting; Google keeps it only briefly, does not share it with third parties and does not use it to build a profile
   of you. The developer receives none of this data.
+* **Google code scanner:** to read a pairing code shown by EarLoft in a car, EarLoft uses Google's code scanner (ML Kit,
+  part of Google Play services). The scanner opens the camera itself, recognizes the code on the device and hands EarLoft
+  only the text of the code; EarLoft gets no camera access and no images. According to Google, ML Kit sends information
+  about the device and the app as well as error codes and usage metrics to Google for diagnostics and analytics; Google
+  does not share this data with third parties. The developer receives none of this data.
 
 ---
 
@@ -173,7 +178,8 @@ The sleep timer of books and episodes can be extended by shaking the phone; for 
 read only during the timer's last minute and up to two minutes after it ran out. Its values never leave the device. You can
 switch this off in the settings.
 
-EarLoft does not ask for location, microphone, camera, contacts, phone or Bluetooth access.
+EarLoft does not ask for location, microphone, camera, contacts, phone or Bluetooth access. The code scanner (section 1) uses the
+camera within Google Play services, not through EarLoft.
 
 ---
 
