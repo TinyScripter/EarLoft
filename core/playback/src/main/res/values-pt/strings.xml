@@ -56,4 +56,11 @@
     <string name="car_action_open">Abrir configurações</string>
     <string name="browse_play">Tocar</string>
     <string name="browse_shuffle">Aleatório</string>
+    <string name="music_sources">Fontes de música</string>
+    <string name="source_on">Ativada</string>
+    <string name="source_off">Desativada</string>
+    <string name="source_turned_on">%1$s ativada</string>
+    <string name="source_turned_off">%1$s desativada</string>
+    <string name="source_turn_on">Ativar</string>
+    <string name="source_turn_off">Desativar</string>
 </resources>

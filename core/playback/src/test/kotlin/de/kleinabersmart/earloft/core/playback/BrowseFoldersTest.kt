@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.playback
 
+import androidx.media3.common.MediaItem
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.model.SpokenMode.BOOKS
 import de.kleinabersmart.earloft.core.model.SpokenMode.MUSIC
@@ -34,7 +35,24 @@ class BrowseFoldersTest {
             listOf(MediaIds.EPISODES_CONTINUE, MediaIds.EPISODES_NEW, MediaIds.FEEDS, MediaIds.EPISODES_DOWNLOADED),
             tabs(PODCASTS),
         )
-        assertEquals(listOf(MediaIds.BOOKS_CONTINUE, MediaIds.BOOKS_ALL, MediaIds.AUTHORS, MediaIds.SERIES), tabs(BOOKS))
+        assertEquals(listOf(MediaIds.BOOKS_CONTINUE, MediaIds.BOOKS_LIBRARY, MediaIds.AUTHORS, MediaIds.SERIES), tabs(BOOKS))
+    }
+
+    @Test
+    fun `downloads and music sources sit in the area or, alone, in library`() {
+        assertEquals(listOf(MediaIds.BOOKS_ALL, MediaIds.BOOKS_DOWNLOADED), bookLibraryFolders().map { it.mediaId })
+        assertTrue(areaChildren(BOOKS).map { it.mediaId }.containsAll(listOf(MediaIds.BOOKS_ALL, MediaIds.BOOKS_DOWNLOADED)))
+        val music = listOf(MediaIds.DOWNLOADED, MediaIds.SOURCES)
+        assertEquals(music, musicExtraFolders().map { it.mediaId })
+        assertTrue(areaChildren(MUSIC).map { it.mediaId }.containsAll(music))
+        assertTrue((bookLibraryFolders() + musicExtraFolders()).all { it.icon != null })
+    }
+
+    @Test
+    fun `music sources only show where entries get switches`() {
+        val items = listOf(MediaIds.DOWNLOADED, MediaIds.SOURCES).map { MediaItem.Builder().setMediaId(it).build() }
+        assertEquals(listOf(MediaIds.DOWNLOADED), items.withoutSourcesUnless(browseActions = false).map { it.mediaId })
+        assertEquals(listOf(MediaIds.DOWNLOADED, MediaIds.SOURCES), items.withoutSourcesUnless(browseActions = true).map { it.mediaId })
     }
 
     @Test

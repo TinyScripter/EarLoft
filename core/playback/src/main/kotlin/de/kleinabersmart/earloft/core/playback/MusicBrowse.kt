@@ -8,8 +8,13 @@ import de.kleinabersmart.earloft.core.data.repository.FavoritesRepository
 import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
 import de.kleinabersmart.earloft.core.common.foldedSortKey
 import de.kleinabersmart.earloft.core.data.repository.PlaylistRepository
+import de.kleinabersmart.earloft.core.data.repository.ServerRepository
 import de.kleinabersmart.earloft.core.data.smart.SmartPlaylistRepository
+import de.kleinabersmart.earloft.core.download.DownloadRepository
+import de.kleinabersmart.earloft.core.model.Album
+import de.kleinabersmart.earloft.core.model.ServerInfo
 import de.kleinabersmart.earloft.core.model.Song
+import de.kleinabersmart.earloft.core.model.SongOfflineState
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,6 +27,8 @@ internal class MusicBrowse @Inject constructor(
     private val playlistRepository: PlaylistRepository,
     private val smartPlaylistRepository: SmartPlaylistRepository,
     private val favoritesRepository: FavoritesRepository,
+    private val downloadRepository: DownloadRepository,
+    private val serverRepository: ServerRepository,
 ) {
     /** The random order a dynamic playlist was last listed in. */
     private val smartSeeds = SmartPlaylistSeeds()
@@ -36,7 +43,10 @@ internal class MusicBrowse @Inject constructor(
             folderMediaItem(MediaIds.ALBUMS, context.getString(R.string.albums), MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS, gridChildren = true),
             folderMediaItem(MediaIds.ARTISTS, context.getString(R.string.artists), MediaMetadata.MEDIA_TYPE_FOLDER_ARTISTS),
             folderMediaItem(MediaIds.GENRES, context.getString(R.string.genres), MediaMetadata.MEDIA_TYPE_FOLDER_GENRES),
-        )
+            // Without symbols like the folders above.
+        ) + musicExtraFolders().map { it.copy(icon = null).toMediaItem(context) }
+        parentId == MediaIds.DOWNLOADED -> downloadedAlbums().map { it.toBrowsableMediaItem(context, MediaIds.downloadedAlbum(it.id)) }
+        parentId == MediaIds.SOURCES -> musicSources().map { it.toSourceItem() }
         parentId == MediaIds.ALBUMS -> libraryRepository.albums().first().map { it.toBrowsableMediaItem(context) }
         parentId == MediaIds.ARTISTS -> libraryRepository.artists().first().map { it.toBrowsableMediaItem() }
         parentId == MediaIds.GENRES -> libraryRepository.genres().first().map { it.toBrowsableMediaItem() }
@@ -95,6 +105,10 @@ internal class MusicBrowse @Inject constructor(
         folderId == MediaIds.FAVORITES -> favoritesRepository.favorites().first()
         MediaIds.searchQuery(folderId) != null -> libraryRepository.search(MediaIds.searchQuery(folderId)!!).songs
         MediaIds.albumId(folderId) != null -> libraryRepository.album(MediaIds.albumId(folderId)!!).first()?.songs.orEmpty()
+        MediaIds.downloadedAlbumId(folderId) != null -> {
+            val statuses = downloadRepository.songStatuses().first()
+            albumSongs(MediaIds.downloadedAlbumId(folderId)!!).filter { statuses[it.id].state == SongOfflineState.DOWNLOADED }
+        }
         MediaIds.playlistId(folderId) != null ->
             playlistRepository.playlist(MediaIds.playlistId(folderId)!!).first()?.entries.orEmpty().map { it.song }
         // Only what can play right now.
@@ -103,6 +117,52 @@ internal class MusicBrowse @Inject constructor(
         }
         else -> null
     }
+
+    /**
+     * Albums with at least one downloaded song, in the order of the library. Only those the library shows: the download list
+     * also holds albums of disabled servers.
+     */
+    private suspend fun downloadedAlbums(): List<Album> {
+        val downloaded = downloadRepository.downloadedAlbums().first().filter { it.downloadedSongs > 0 }.map { it.album.id }.toHashSet()
+        if (downloaded.isEmpty()) return emptyList()
+        return libraryRepository.albums().first().filter { it.id in downloaded }
+    }
+
+    /** The music servers; music on the device is a setting of its own and not switched here. */
+    private suspend fun musicSources(): List<ServerInfo> = serverRepository.servers().first().filter { it.type.isServer }
+
+    /**
+     * A source as an entry with a switch next to it (a custom browse action in Android Auto): the entry itself neither plays nor
+     * opens, since Android Auto would switch to the player on a playable one (DHU, Auto 18.2). The switch offers the opposite of the
+     * current state ([ACTION_SOURCE_ON], [ACTION_SOURCE_OFF]), its symbol shows the state; the subtitle says it in words.
+     */
+    private fun ServerInfo.toSourceItem(): MediaItem = MediaItem.Builder()
+        .setMediaId(MediaIds.source(sourceId))
+        .setMediaMetadata(
+            MediaMetadata.Builder()
+                .setTitle(name)
+                .setArtist(context.getString(if (enabled) R.string.source_on else R.string.source_off))
+                .setArtworkUri(drawableUri(context, R.drawable.ic_browse_sources))
+                .setIsBrowsable(false)
+                .setIsPlayable(false)
+                .setMediaType(MediaMetadata.MEDIA_TYPE_MIXED)
+                .setSupportedCommands(listOf(if (enabled) ACTION_SOURCE_OFF else ACTION_SOURCE_ON))
+                .build(),
+        )
+        .build()
+
+    /** The entry of the music source [sourceId]; `null` if it doesn't exist. */
+    suspend fun sourceItem(sourceId: String): MediaItem? = musicSources().firstOrNull { it.sourceId == sourceId }?.toSourceItem()
+
+    /** Switches the music source [sourceId] on or off; the source after the switch, `null` if it doesn't exist. */
+    suspend fun setSource(sourceId: String, enabled: Boolean): ServerInfo? {
+        val source = musicSources().firstOrNull { it.sourceId == sourceId } ?: return null
+        if (source.enabled != enabled) serverRepository.setEnabled(sourceId, enabled)
+        return source.copy(enabled = enabled)
+    }
+
+    /** The number of entries in [MediaIds.SOURCES], for notifying the change. */
+    suspend fun sourceCount(): Int = musicSources().size
 
     /** All songs of an artist (their albums and their songs on others), album by album by year – as on the artist page. */
     suspend fun artistSongs(artistId: Long): List<Song> = libraryRepository.songsOfArtist(artistId)

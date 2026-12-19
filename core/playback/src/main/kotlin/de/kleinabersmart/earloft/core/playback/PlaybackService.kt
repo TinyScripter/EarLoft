@@ -375,6 +375,7 @@ class PlaybackService : MediaLibraryService() {
         // Before the first playback: the media card and lock screen load the cover via the CoverProvider.
         callback.grantSystemUiCoverAccess()
         session = MediaLibrarySession.Builder(this, guardedPlayer, callback)
+            .setCommandButtonsForMediaItems(sourceCommandButtons(this))
             .setBitmapLoader(CacheBitmapLoader(ArtworkBitmapLoader(this, artworkRepository, bookCovers, mainScope)))
             .apply { sessionActivity()?.let { setSessionActivity(it) } }
             .build()

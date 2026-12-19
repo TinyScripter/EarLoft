@@ -53,4 +53,11 @@
     <string name="car_action_open">Avaa asetukset</string>
     <string name="browse_play">Toista</string>
     <string name="browse_shuffle">Sekoita</string>
+    <string name="music_sources">Musiikkilähteet</string>
+    <string name="source_on">Päällä</string>
+    <string name="source_off">Pois</string>
+    <string name="source_turned_on">%1$s otettu käyttöön</string>
+    <string name="source_turned_off">%1$s poistettu käytöstä</string>
+    <string name="source_turn_on">Ota käyttöön</string>
+    <string name="source_turn_off">Poista käytöstä</string>
 </resources>

@@ -58,17 +58,21 @@ internal fun rootFolders(areas: List<SpokenMode>): List<BrowseFolder> {
             MUSIC_FAVORITES,
         )
         SpokenMode.PODCASTS -> podcastFolders()
+        // "Library" holds all books and the downloaded ones: a fifth tab isn't possible.
         SpokenMode.BOOKS -> listOf(
             BOOKS_CONTINUE,
-            BrowseFolder(
-                MediaIds.BOOKS_ALL, R.string.library, MediaMetadata.MEDIA_TYPE_FOLDER_AUDIO_BOOKS, gridChildren = true,
-                icon = R.drawable.ic_browse_library,
-            ),
+            BrowseFolder(MediaIds.BOOKS_LIBRARY, R.string.library, MediaMetadata.MEDIA_TYPE_FOLDER_AUDIO_BOOKS, icon = R.drawable.ic_browse_library),
             BOOK_AUTHORS,
             BOOK_SERIES,
         )
     }
 }
+
+/** The books-only "Library" tab ([MediaIds.BOOKS_LIBRARY]). */
+internal fun bookLibraryFolders(): List<BrowseFolder> = listOf(BOOKS_ALL, BOOKS_DOWNLOADED)
+
+/** Music's "Downloaded" and "Music sources", in the area's tab or, with music alone, in "Library". */
+internal fun musicExtraFolders(): List<BrowseFolder> = listOf(MUSIC_DOWNLOADED, MUSIC_SOURCES)
 
 /** An area's tab when several are enabled. */
 internal fun areaFolder(area: SpokenMode): BrowseFolder = when (area) {
@@ -86,7 +90,7 @@ internal fun areaChildren(area: SpokenMode): List<BrowseFolder> = when (area) {
         MUSIC_PLAYLISTS,
         BrowseFolder(MediaIds.ALBUMS, R.string.albums, MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS, gridChildren = true, icon = R.drawable.ic_browse_library),
         BrowseFolder(MediaIds.ARTISTS, R.string.artists, MediaMetadata.MEDIA_TYPE_FOLDER_ARTISTS, icon = R.drawable.ic_browse_authors),
-    )
+    ) + musicExtraFolders()
     SpokenMode.PODCASTS -> podcastFolders()
     SpokenMode.BOOKS -> listOf(
         BOOKS_CONTINUE,
@@ -94,10 +98,8 @@ internal fun areaChildren(area: SpokenMode): List<BrowseFolder> = when (area) {
             MediaIds.BOOKS_RECENT, R.string.recently_added, MediaMetadata.MEDIA_TYPE_FOLDER_AUDIO_BOOKS, gridChildren = true,
             icon = R.drawable.ic_browse_new,
         ),
-        BrowseFolder(
-            MediaIds.BOOKS_ALL, R.string.all_books, MediaMetadata.MEDIA_TYPE_FOLDER_AUDIO_BOOKS, gridChildren = true,
-            icon = R.drawable.ic_browse_library,
-        ),
+        BOOKS_ALL,
+        BOOKS_DOWNLOADED,
         BOOK_AUTHORS,
         BOOK_SERIES,
     )
@@ -131,6 +133,19 @@ private val MUSIC_FAVORITES =
 private val BOOKS_CONTINUE = BrowseFolder(
     MediaIds.BOOKS_CONTINUE, R.string.continue_listening, MediaMetadata.MEDIA_TYPE_FOLDER_AUDIO_BOOKS, gridChildren = true,
     icon = R.drawable.ic_browse_continue,
+)
+private val MUSIC_DOWNLOADED = BrowseFolder(
+    MediaIds.DOWNLOADED, R.string.downloaded, MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS, gridChildren = true, icon = R.drawable.ic_browse_downloaded,
+)
+private val MUSIC_SOURCES =
+    BrowseFolder(MediaIds.SOURCES, R.string.music_sources, MediaMetadata.MEDIA_TYPE_FOLDER_MIXED, icon = R.drawable.ic_browse_sources)
+
+private val BOOKS_ALL = BrowseFolder(
+    MediaIds.BOOKS_ALL, R.string.all_books, MediaMetadata.MEDIA_TYPE_FOLDER_AUDIO_BOOKS, gridChildren = true, icon = R.drawable.ic_browse_library,
+)
+private val BOOKS_DOWNLOADED = BrowseFolder(
+    MediaIds.BOOKS_DOWNLOADED, R.string.downloaded, MediaMetadata.MEDIA_TYPE_FOLDER_AUDIO_BOOKS, gridChildren = true,
+    icon = R.drawable.ic_browse_downloaded,
 )
 private val BOOK_AUTHORS =
     BrowseFolder(MediaIds.AUTHORS, R.string.authors, MediaMetadata.MEDIA_TYPE_FOLDER_AUDIO_BOOKS, icon = R.drawable.ic_browse_authors)

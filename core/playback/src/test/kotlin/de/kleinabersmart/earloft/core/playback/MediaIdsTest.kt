@@ -119,6 +119,26 @@ class MediaIdsTest {
     }
 
     @Test
+    fun `downloaded albums and music sources round trip and belong to music`() {
+        val downloaded = MediaIds.downloadedAlbum(3)
+        assertEquals(3L, MediaIds.downloadedAlbumId(downloaded))
+        assertNull(MediaIds.albumId(downloaded))
+        assertNull(MediaIds.downloadedAlbumId(MediaIds.album(3)))
+        assertEquals(FolderPlay(downloaded, shuffle = true), MediaIds.folderPlayOf(MediaIds.folderPlay(downloaded, shuffle = true)))
+        assertEquals(42L, MediaIds.songId(MediaIds.inContext(downloaded, 42, 0)))
+
+        val source = MediaIds.source("navidrome:1")
+        assertEquals("navidrome:1", MediaIds.sourceId(source))
+        assertNull(MediaIds.sourceId(MediaIds.SOURCES))
+        assertNull(MediaIds.songId(source))
+        assertNull(MediaIds.folderPlayOf(source + "/play"))
+
+        for (id in listOf(MediaIds.DOWNLOADED, MediaIds.SOURCES, downloaded, source)) assertEquals(SpokenMode.MUSIC, MediaIds.areaOf(id))
+        assertEquals(SpokenMode.BOOKS, MediaIds.areaOf(MediaIds.BOOKS_DOWNLOADED))
+        assertEquals(SpokenMode.BOOKS, MediaIds.areaOf(MediaIds.BOOKS_LIBRARY))
+    }
+
+    @Test
     fun `every id knows its area`() {
         assertEquals(SpokenMode.MUSIC, MediaIds.areaOf(MediaIds.inContext(MediaIds.album(3), 42)))
         assertEquals(SpokenMode.MUSIC, MediaIds.areaOf(MediaIds.inContext(MediaIds.search("x"), 1)))

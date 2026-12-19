@@ -53,4 +53,11 @@
     <string name="car_action_open">Öppna inställningar</string>
     <string name="browse_play">Spela</string>
     <string name="browse_shuffle">Blanda</string>
+    <string name="music_sources">Musikkällor</string>
+    <string name="source_on">På</string>
+    <string name="source_off">Av</string>
+    <string name="source_turned_on">%1$s aktiverad</string>
+    <string name="source_turned_off">%1$s avaktiverad</string>
+    <string name="source_turn_on">Aktivera</string>
+    <string name="source_turn_off">Avaktivera</string>
 </resources>

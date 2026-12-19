@@ -9,6 +9,7 @@ import de.kleinabersmart.earloft.core.data.search.LibrarySearch
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.model.BookKind
+import de.kleinabersmart.earloft.core.model.ServerInfo
 import de.kleinabersmart.earloft.core.model.Song
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import kotlinx.coroutines.flow.first
@@ -45,8 +46,12 @@ internal class BrowseTree @Inject constructor(
         return kind.area in (areas ?: areas())
     }
 
-    /** Content of the folder [parentId]; `null` if it doesn't exist. [firstPage]: opened, not paged through ([MusicBrowse.children]). */
-    suspend fun children(parentId: String, firstPage: Boolean = true): List<MediaItem>? {
+    /**
+     * Content of the folder [parentId]; `null` if it doesn't exist. [firstPage]: opened, not paged through ([MusicBrowse.children]).
+     * [browseActions]: the browser shows switches next to entries ([withoutSourcesUnless]).
+     */
+    suspend fun children(parentId: String, firstPage: Boolean = true, browseActions: Boolean = false): List<MediaItem>? {
+        if (parentId == MediaIds.SOURCES && !browseActions) return null
         val areas = areas()
         val tabArea = areaOfTab(parentId)
         return when {
@@ -54,7 +59,7 @@ internal class BrowseTree @Inject constructor(
             parentId == MediaIds.HOME -> home(areas)
             tabArea != null -> areaChildren(tabArea).map { it.toMediaItem(context) }
             else -> music.children(parentId, firstPage) ?: podcasts.children(parentId) ?: books.children(parentId)
-        }
+        }?.withoutSourcesUnless(browseActions)
     }
 
     /** "Recent": for each enabled area its newest items, under the area's name as heading. */
@@ -86,6 +91,14 @@ internal class BrowseTree @Inject constructor(
     /** The songs of a music folder; `null` if it isn't one or music is disabled. */
     suspend fun songsOf(folderId: String): List<Song>? =
         if (SpokenMode.MUSIC in areas()) music.songsOf(folderId) else null
+
+    /** Switches a music source on or off ([MusicBrowse.setSource]); `null` if music is disabled or the source doesn't exist. */
+    suspend fun setSource(sourceId: String, enabled: Boolean): ServerInfo? =
+        if (SpokenMode.MUSIC in areas()) music.setSource(sourceId, enabled) else null
+
+    suspend fun sourceItem(sourceId: String): MediaItem? = music.sourceItem(sourceId)
+
+    suspend fun sourceCount(): Int = music.sourceCount()
 
     /** The entry of a book or episode (`spoken:<id>`). */
     suspend fun spokenItem(bookId: Long): MediaItem? {
@@ -162,3 +175,11 @@ internal val MediaItem.area: SpokenMode?
         songId != null -> SpokenMode.MUSIC
         else -> null
     }
+
+/**
+ * Without the "Music sources" folder unless the browser shows switches next to entries (custom browse actions, [browseActions]): a
+ * source is switched only by its switch. Android Auto on the phone has none (limit 0, DHU with Auto 18.2); there a tap would either
+ * open an empty folder or, on a playable entry, jump to the player. Android Automotive OS has them.
+ */
+internal fun List<MediaItem>.withoutSourcesUnless(browseActions: Boolean): List<MediaItem> =
+    if (browseActions) this else filterNot { it.mediaId == MediaIds.SOURCES }

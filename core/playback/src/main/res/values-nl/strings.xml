@@ -53,4 +53,11 @@
     <string name="car_action_open">Instellingen openen</string>
     <string name="browse_play">Afspelen</string>
     <string name="browse_shuffle">Shuffle</string>
+    <string name="music_sources">Muziekbronnen</string>
+    <string name="source_on">Aan</string>
+    <string name="source_off">Uit</string>
+    <string name="source_turned_on">%1$s ingeschakeld</string>
+    <string name="source_turned_off">%1$s uitgeschakeld</string>
+    <string name="source_turn_on">Inschakelen</string>
+    <string name="source_turn_off">Uitschakelen</string>
 </resources>

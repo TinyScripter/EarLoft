@@ -42,6 +42,12 @@ internal object MediaIds {
     /** Favorite albums or artists, as folders at the top of [FAVORITES]. */
     const val FAVORITE_ALBUMS = "favorites:albums"
     const val FAVORITE_ARTISTS = "favorites:artists"
+
+    /** Albums with downloaded songs; each opens as [downloadedAlbum]. */
+    const val DOWNLOADED = "downloaded"
+
+    /** The configured music servers, each to turn on or off with a tap ([source]). */
+    const val SOURCES = "sources"
     const val RECENT = "recent"
     const val LIBRARY = "library"
 
@@ -53,6 +59,10 @@ internal object MediaIds {
     const val BOOKS_CONTINUE = "books:continue"
     const val BOOKS_RECENT = "books:recent"
     const val BOOKS_ALL = "books:all"
+    const val BOOKS_DOWNLOADED = "books:downloaded"
+
+    /** "Library" tab when only books are enabled: all books and the downloaded ones. */
+    const val BOOKS_LIBRARY = "books:library"
     const val AUTHORS = "books:authors"
     const val SERIES = "books:series"
 
@@ -63,6 +73,8 @@ internal object MediaIds {
     private const val PLAYLIST_PREFIX = "playlist:"
     private const val SMART_PLAYLIST_PREFIX = "smart-playlist:"
     private const val SEARCH_PREFIX = "search:"
+    private const val DOWNLOADED_ALBUM_PREFIX = "downloaded-album:"
+    private const val SOURCE_PREFIX = "source:"
     private const val FEED_PREFIX = "feed:"
     private const val AUTHOR_PREFIX = "author:"
     private const val SERIES_PREFIX = "series:"
@@ -74,9 +86,12 @@ internal object MediaIds {
     private const val PLAY_SUFFIX = "/play"
     private const val SHUFFLE_SUFFIX = "/shuffle"
 
-    private val MUSIC_FOLDERS = setOf(MUSIC, ALBUMS, ARTISTS, GENRES, PLAYLISTS, FAVORITES, FAVORITE_ALBUMS, FAVORITE_ARTISTS, RECENT, LIBRARY)
-    private val MUSIC_PREFIXES =
-        listOf(SONG_PREFIX, ALBUM_PREFIX, ARTIST_PREFIX, GENRE_PREFIX, PLAYLIST_PREFIX, SMART_PLAYLIST_PREFIX, SEARCH_PREFIX)
+    private val MUSIC_FOLDERS =
+        setOf(MUSIC, ALBUMS, ARTISTS, GENRES, PLAYLISTS, FAVORITES, FAVORITE_ALBUMS, FAVORITE_ARTISTS, RECENT, LIBRARY, DOWNLOADED, SOURCES)
+    private val MUSIC_PREFIXES = listOf(
+        SONG_PREFIX, ALBUM_PREFIX, ARTIST_PREFIX, GENRE_PREFIX, PLAYLIST_PREFIX, SMART_PLAYLIST_PREFIX, SEARCH_PREFIX,
+        DOWNLOADED_ALBUM_PREFIX, SOURCE_PREFIX,
+    )
 
     fun song(songId: Long) = "$SONG_PREFIX$songId"
     fun album(albumId: Long) = "$ALBUM_PREFIX$albumId"
@@ -154,7 +169,15 @@ internal object MediaIds {
 
     /** Whether [folderId]'s folder starts with [folderPlay] entries: an album or a fixed or dynamic playlist. */
     fun hasPlayEntries(folderId: String): Boolean =
-        albumId(folderId) != null || playlistId(folderId) != null || smartPlaylistId(folderId) != null
+        albumId(folderId) != null || playlistId(folderId) != null || smartPlaylistId(folderId) != null || downloadedAlbumId(folderId) != null
+
+    /** An album in [DOWNLOADED]: only its downloaded songs. */
+    fun downloadedAlbum(albumId: Long) = "$DOWNLOADED_ALBUM_PREFIX$albumId"
+    fun downloadedAlbumId(mediaId: String): Long? = idAfter(DOWNLOADED_ALBUM_PREFIX, mediaId)
+
+    /** A music server in [SOURCES]; a tap turns it on or off. The ID may contain any character (UUIDs, "local"). */
+    fun source(sourceId: String) = "$SOURCE_PREFIX$sourceId"
+    fun sourceId(mediaId: String): String? = mediaId.removePrefix(SOURCE_PREFIX).takeIf { mediaId.startsWith(SOURCE_PREFIX) && it.isNotEmpty() }
 
     fun songId(mediaId: String): Long? =
         idAfter(SONG_PREFIX, mediaId.substringAfterLast(CONTEXT_SEPARATOR).substringBefore(POSITION_SEPARATOR))
@@ -213,9 +236,9 @@ private fun Song.toMediaItem(mediaId: String, artworkUri: Uri): MediaItem {
         .build()
 }
 
-internal fun Album.toBrowsableMediaItem(context: Context): MediaItem =
+internal fun Album.toBrowsableMediaItem(context: Context, mediaId: String = MediaIds.album(id)): MediaItem =
     MediaItem.Builder()
-        .setMediaId(MediaIds.album(id))
+        .setMediaId(mediaId)
         .setMediaMetadata(
             MediaMetadata.Builder()
                 .setTitle(title)

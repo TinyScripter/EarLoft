@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.data.spoken.authorGroups
 import de.kleinabersmart.earloft.core.data.spoken.seriesGroups
 import de.kleinabersmart.earloft.core.model.authorLine
 import de.kleinabersmart.earloft.core.model.BookWithProgress
+import de.kleinabersmart.earloft.core.model.TrackDownload
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
@@ -83,6 +84,8 @@ internal class BookBrowse @Inject constructor(
         parentId == MediaIds.BOOKS_CONTINUE -> continueBooks(LIST_LIMIT)
         parentId == MediaIds.BOOKS_RECENT -> bookItems(bookRepository.recentlyAdded(LIST_LIMIT).first())
         parentId == MediaIds.BOOKS_ALL -> bookItems(allBooks())
+        parentId == MediaIds.BOOKS_LIBRARY -> bookLibraryFolders().map { it.toMediaItem(context) }
+        parentId == MediaIds.BOOKS_DOWNLOADED -> downloadedBooks()
         parentId == MediaIds.AUTHORS -> allBooks().authorGroups().map { it.toBrowsableMediaItem(context, MediaIds.author(it.name)) }
         parentId == MediaIds.SERIES -> allBooks().seriesGroups().map { it.toBrowsableMediaItem(context, MediaIds.series(it.name)) }
         MediaIds.authorName(parentId) != null -> {
@@ -94,6 +97,14 @@ internal class BookBrowse @Inject constructor(
             bookItems(allBooks().seriesGroups().firstOrNull { it.name == name }?.books.orEmpty())
         }
         else -> null
+    }
+
+    /** Books whose files are all on the device, and partly downloaded ones whose rest failed: they play from the device as far as they can. */
+    private suspend fun downloadedBooks(): List<MediaItem> {
+        val downloads = bookRepository.downloads().first()
+        val downloaded = downloads.filterValues { it.state == TrackDownload.DONE || it.partial }.keys
+        if (downloaded.isEmpty()) return emptyList()
+        return bookItems(allBooks().filter { it.book.id in downloaded })
     }
 
     /** "Continue listening" in the app's order, at most [limit] books. */

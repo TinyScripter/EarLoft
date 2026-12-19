@@ -59,4 +59,11 @@
     <string name="car_action_open">Otevřít nastavení</string>
     <string name="browse_play">Přehrát</string>
     <string name="browse_shuffle">Náhodně</string>
+    <string name="music_sources">Zdroje hudby</string>
+    <string name="source_on">Zapnuto</string>
+    <string name="source_off">Vypnuto</string>
+    <string name="source_turned_on">%1$s zapnuto</string>
+    <string name="source_turned_off">%1$s vypnuto</string>
+    <string name="source_turn_on">Zapnout</string>
+    <string name="source_turn_off">Vypnout</string>
 </resources>

@@ -54,4 +54,11 @@
     <string name="car_action_open">Open settings</string>
     <string name="browse_play">Play</string>
     <string name="browse_shuffle">Shuffle</string>
+    <string name="music_sources">Music sources</string>
+    <string name="source_on">On</string>
+    <string name="source_off">Off</string>
+    <string name="source_turned_on">%1$s turned on</string>
+    <string name="source_turned_off">%1$s turned off</string>
+    <string name="source_turn_on">Turn on</string>
+    <string name="source_turn_off">Turn off</string>
 </resources>

@@ -15,7 +15,9 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.CommandButton
 import androidx.media3.session.LibraryResult
+import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService.LibraryParams
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaSession
@@ -46,6 +48,35 @@ internal const val ACTION_TOGGLE_FAVORITE = "de.kleinabersmart.earloft.TOGGLE_FA
 /** Chapter back or forward as a button in the notification and Auto (`books_improvements.md` M4). */
 internal const val ACTION_CHAPTER_PREVIOUS = "de.kleinabersmart.earloft.CHAPTER_PREVIOUS"
 internal const val ACTION_CHAPTER_NEXT = "de.kleinabersmart.earloft.CHAPTER_NEXT"
+
+/**
+ * Switch next to a music source in "Music sources" (a custom browse action in Android Auto, [sourceCommandButtons]): turns it on or
+ * off. The media ID of the source comes in [MediaConstants.EXTRA_KEY_MEDIA_ID].
+ */
+internal const val ACTION_SOURCE_ON = "de.kleinabersmart.earloft.SOURCE_ON"
+internal const val ACTION_SOURCE_OFF = "de.kleinabersmart.earloft.SOURCE_OFF"
+
+/** Result keys of a custom browse action, read by Android Auto (`androidx.media.utils.MediaConstants`, not in Media3). */
+private const val BROWSER_ACTION_RESULT_REFRESH_ITEM = "androidx.media.utils.extras.KEY_CUSTOM_BROWSER_ACTION_RESULT_REFRESH_ITEM"
+private const val BROWSER_ACTION_RESULT_MESSAGE = "androidx.media.utils.extras.KEY_CUSTOM_BROWSER_ACTION_RESULT_MESSAGE"
+
+/**
+ * The switches of [ACTION_SOURCE_ON] and [ACTION_SOURCE_OFF] for the session ([MediaLibrarySession.Builder.setCommandButtonsForMediaItems]).
+ * The symbol shows the current state like a switch: "turn off" sits next to a source that is on.
+ */
+@OptIn(UnstableApi::class)
+internal fun sourceCommandButtons(context: Context): List<CommandButton> = listOf(
+    CommandButton.Builder(CommandButton.ICON_UNDEFINED)
+        .setDisplayName(context.getString(R.string.source_turn_on))
+        .setIconUri(drawableUri(context, R.drawable.ic_browse_source_off))
+        .setSessionCommand(SessionCommand(ACTION_SOURCE_ON, Bundle.EMPTY))
+        .build(),
+    CommandButton.Builder(CommandButton.ICON_UNDEFINED)
+        .setDisplayName(context.getString(R.string.source_turn_off))
+        .setIconUri(drawableUri(context, R.drawable.ic_browse_source_on))
+        .setSessionCommand(SessionCommand(ACTION_SOURCE_OFF, Bundle.EMPTY))
+        .build(),
+)
 
 /**
  * "Start mix" from the current song as a button next to the heart (Android Auto, system media controls; [SessionMix]) and from the
@@ -194,7 +225,8 @@ internal class LibrarySessionCallback(
     ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = scope.future {
         // Android Auto remembers lists: folders of an area disabled in the meantime no longer exist.
         if (browseTree.isHidden(parentId)) return@future LibraryResult.ofError(areaDisabled())
-        val children = browseTree.children(parentId, firstPage = page == 0) ?: return@future LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
+        val children = browseTree.children(parentId, firstPage = page == 0, browseActions = browser.maxCommandsForMediaItems > 0)
+            ?: return@future LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
         if (parentId == MediaIds.ROOT) onRootBrowsed()
         val paged = children.drop(page * pageSize).take(pageSize)
         LibraryResult.ofItemList(paged, params)
@@ -281,7 +313,11 @@ internal class LibrarySessionCallback(
      */
     override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
         val trusted = session.isTrustedController(controller, context.packageName)
-        Log.d(TAG, "Controller ${controller.packageName}: ${if (trusted) "trusted" else "playback control only"}")
+        Log.d(
+            TAG,
+            "Controller ${controller.packageName}: ${if (trusted) "trusted" else "playback control only"}, " +
+                "${controller.maxCommandsForMediaItems} commands per item",
+        )
         if (trusted) grantCoverAccess(controller.packageName)
         if (trusted && controller.packageName != context.packageName) onMediaConnected()
         val commands = controllerCommands(trusted)
@@ -339,6 +375,13 @@ internal class LibrarySessionCallback(
             ACTION_TOGGLE_FAVORITE -> session.player.currentMediaItem?.songId?.let { favoritesRepository.toggleFavorite(it) }
             ACTION_CHAPTER_PREVIOUS -> onChapterButton(false)
             ACTION_CHAPTER_NEXT -> onChapterButton(true)
+            ACTION_SOURCE_ON, ACTION_SOURCE_OFF -> {
+                val sourceId = args.getString(MediaConstants.EXTRA_KEY_MEDIA_ID)?.let { MediaIds.sourceId(it) }
+                    ?: return@future SessionResult(SessionError.ERROR_BAD_VALUE)
+                val result = setSource(session, sourceId, enabled = customCommand.customAction == ACTION_SOURCE_ON)
+                    ?: return@future SessionResult(SessionError.ERROR_BAD_VALUE)
+                return@future SessionResult(SessionResult.RESULT_SUCCESS, result)
+            }
             ACTION_START_MIX -> {
                 val start = onStartMix() ?: return@future SessionResult(SessionError.ERROR_INVALID_STATE)
                 return@future SessionResult(SessionResult.RESULT_SUCCESS, mixStartBundle(start.await()))
@@ -384,6 +427,8 @@ internal class LibrarySessionCallback(
         val item = when {
             songId != null -> libraryRepository.songs(listOf(songId)).firstOrNull()?.toMediaItem()
             spokenId != null -> browseTree.spokenItem(spokenId)
+            // Android Auto reloads the entry after its switch (BROWSER_ACTION_RESULT_REFRESH_ITEM).
+            MediaIds.sourceId(mediaId) != null -> browseTree.sourceItem(MediaIds.sourceId(mediaId)!!)
             else -> null
         }
         if (item != null) LibraryResult.ofItem(item, null) else LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
@@ -441,6 +486,20 @@ internal class LibrarySessionCallback(
 
     override fun onPlayerInteractionFinished(session: MediaSession, controllerInfo: MediaSession.ControllerInfo, playerCommands: Player.Commands) {
         refusedStarts?.finished(controllerInfo)
+    }
+
+    /**
+     * The switch next to a music source: turns it on or off and refreshes the list. The result asks Android Auto to reload the entry
+     * and to show a message; `null` if the source doesn't exist or music is disabled.
+     */
+    private suspend fun setSource(session: MediaSession, sourceId: String, enabled: Boolean): Bundle? {
+        val source = browseTree.setSource(sourceId, enabled) ?: return null
+        (session as? MediaLibrarySession)?.notifyChildrenChanged(MediaIds.SOURCES, browseTree.sourceCount(), null)
+        val message = context.getString(if (source.enabled) R.string.source_turned_on else R.string.source_turned_off, source.name)
+        return Bundle().apply {
+            putBoolean(BROWSER_ACTION_RESULT_REFRESH_ITEM, true)
+            putString(BROWSER_ACTION_RESULT_MESSAGE, message)
+        }
     }
 
     /** What [onSetMediaItems] sets; throws if nothing can be started. */
@@ -746,6 +805,8 @@ internal fun controllerCommands(trusted: Boolean): ControllerCommands = if (trus
             .add(SessionCommand(ACTION_START_MIX, Bundle.EMPTY))
             .add(SessionCommand(ACTION_PLAY_FROM_SEARCH, Bundle.EMPTY))
             .add(SessionCommand(ACTION_SEEK_BOOK_TRACK, Bundle.EMPTY))
+            .add(SessionCommand(ACTION_SOURCE_ON, Bundle.EMPTY))
+            .add(SessionCommand(ACTION_SOURCE_OFF, Bundle.EMPTY))
             .build(),
         MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS,
     )
