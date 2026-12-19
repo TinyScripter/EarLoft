@@ -113,7 +113,15 @@
                 <data android:scheme="itpc" />
                 <data android:scheme="podcast" />
             </intent-filter>
-            <!-- The car's pairing code read by another scanner (concept 18.4a); the app asks before sending anything. -->
+        </activity>
+
+        <!-- The car's pairing code read by another scanner (concept 18.4a); the app asks before sending anything. An alias of
+             the trampoline, so that the link only opens EarLoft while car pairing is switched on (@bool/car_pairing). -->
+        <activity-alias
+            android:name=".PairCarLinkActivity"
+            android:enabled="@bool/car_pairing"
+            android:exported="true"
+            android:targetActivity=".ShareReceiverActivity">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 
@@ -124,7 +132,7 @@
                     android:host="pair"
                     android:scheme="earloft" />
             </intent-filter>
-        </activity>
+        </activity-alias>
 
         <!--
             Redirect back from the OpenID sign-in for browsers without Auth Tab (concept 12.11). Deliberately not

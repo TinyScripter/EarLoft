@@ -63,6 +63,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.window.core.layout.WindowSizeClass
+import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -692,11 +693,13 @@ fun EarLoftApp(
             NotificationSettingsScreen(onBack = { navigator.goBack(route) })
         }
         entry<DeviceSyncRoute>(metadata = detailPane()) { route ->
+            // Without car pairing (release builds until the car app is out) the screen shows no "Pair car" row.
+            val carPairing = booleanResource(R.bool.car_pairing)
             DeviceSyncScreen(
                 onBack = { navigator.goBack(route) },
                 onConnect = { navigator.navigate(GpodderConnectRoute()) },
                 onReconnect = { navigator.navigate(GpodderConnectRoute(reconnect = true)) },
-                onPairCar = { navigator.navigate(PairCarRoute()) },
+                onPairCar = if (carPairing) { { navigator.navigate(PairCarRoute()) } } else null,
             )
         }
         entry<PairCarRoute>(metadata = detailPane()) { route ->

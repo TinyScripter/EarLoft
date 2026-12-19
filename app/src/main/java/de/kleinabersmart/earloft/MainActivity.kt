@@ -196,7 +196,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openPairingLink(intent: Intent) {
-        if (intent.action != Intent.ACTION_VIEW) return
+        if (intent.action != Intent.ACTION_VIEW || !resources.getBoolean(R.bool.car_pairing)) return
         intent.dataString?.takeIf { PairingCode.parse(it) != null }?.let { pairingLink = it }
     }
 

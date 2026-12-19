@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pairing a car is on in debug builds for the development of the car app (see main). -->
+    <bool name="car_pairing">true</bool>
+</resources>
