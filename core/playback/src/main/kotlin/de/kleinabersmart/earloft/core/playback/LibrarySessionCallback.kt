@@ -450,11 +450,11 @@ internal class LibrarySessionCallback(
         val single = mediaItems.singleOrNull()
         val voiceQuery = single?.takeIf { it.mediaId.isEmpty() }?.requestMetadata?.searchQuery
         val spokenId = single?.let { MediaIds.spokenId(it.mediaId) }
-        val albumPlay = single?.let { MediaIds.albumPlayOf(it.mediaId) }
+        val folderPlay = single?.let { MediaIds.folderPlayOf(it.mediaId) }
         val (requested, requestedStart) = when {
             spokenId != null -> return startSpoken(player, spokenId)
             voiceQuery != null -> return voiceItems(player, voiceQuery, startPositionMs, shuffle)
-            albumPlay != null -> return albumItems(player, albumPlay)
+            folderPlay != null -> return folderItems(player, folderPlay)
             // Limited before resolving: a list of the whole library (Auto) would otherwise be looked up title by title.
             else -> expandContext(mediaItems, startIndex).let { (items, start) -> limitedMusic(items, start, shuffle) }
         }
@@ -492,14 +492,16 @@ internal class LibrarySessionCallback(
     }
 
     /**
-     * "Play" or "Shuffle" from an album's folder in Android Auto ([MediaIds.albumPlay]), like the album page's buttons: "Play" from
+     * "Play" or "Shuffle" from an album's or playlist's folder in Android Auto ([MediaIds.folderPlay]), like the buttons on their pages
+     * in the app: "Play" from
      * the first title with shuffle off, "Shuffle" with shuffle on and a start title chosen as there ([SmartShuffler.shuffleStart]).
      * Throws if nothing can be started; the queue and its shuffle then stay.
      */
-    private suspend fun albumItems(player: Player, albumPlay: AlbumPlay): MediaItemsWithStartPosition {
-        val songs = browseTree.songsOf(MediaIds.album(albumPlay.albumId)).orEmpty()
-        if (songs.isEmpty()) throw UnsupportedOperationException("Album ${albumPlay.albumId} has no songs")
-        val shuffle = albumPlay.shuffle
+    private suspend fun folderItems(player: Player, folderPlay: FolderPlay): MediaItemsWithStartPosition {
+        // A dynamic playlist in random order plays as last listed, like a tap on its first song.
+        val songs = browseTree.songsOf(folderPlay.folderId).orEmpty()
+        if (songs.isEmpty()) throw UnsupportedOperationException("${folderPlay.folderId} has no songs")
+        val shuffle = folderPlay.shuffle
         val start = if (shuffle) smartShuffler?.shuffleStart(songs) { it.id } ?: songs.indices.random() else 0
         val queue = queues.limit(songs, start, shuffle) { it.id }
         val resolved = resolve(player, queue.items.map { it.toMediaItem() })

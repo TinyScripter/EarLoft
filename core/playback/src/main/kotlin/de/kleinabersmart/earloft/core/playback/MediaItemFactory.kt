@@ -134,19 +134,27 @@ internal object MediaIds {
     /** The folder in which a song was offered; `null` for a plain song ID. */
     fun contextOf(mediaId: String): String? = mediaId.substringBeforeLast(CONTEXT_SEPARATOR, "").ifEmpty { null }
 
-    /** "Play" or "Shuffle" at the top of an album's folder: the whole album from its first title, or shuffled. */
-    fun albumPlay(albumId: Long, shuffle: Boolean) = album(albumId) + if (shuffle) SHUFFLE_SUFFIX else PLAY_SUFFIX
+    /**
+     * "Play" or "Shuffle" at the top of an album's or a (fixed or dynamic) playlist's folder [folderId]: the whole list from its
+     * first title, or shuffled.
+     */
+    fun folderPlay(folderId: String, shuffle: Boolean) = folderId + if (shuffle) SHUFFLE_SUFFIX else PLAY_SUFFIX
 
-    /** The album and kind of an [albumPlay] entry; `null` for anything else. */
-    fun albumPlayOf(mediaId: String): AlbumPlay? {
+    /** The folder and kind of a [folderPlay] entry; `null` for anything else. */
+    fun folderPlayOf(mediaId: String): FolderPlay? {
         val shuffle = when {
             mediaId.endsWith(PLAY_SUFFIX) -> false
             mediaId.endsWith(SHUFFLE_SUFFIX) -> true
             else -> return null
         }
-        val albumId = albumId(mediaId.substringBeforeLast(CONTEXT_SEPARATOR)) ?: return null
-        return AlbumPlay(albumId, shuffle)
+        val folderId = mediaId.substringBeforeLast(CONTEXT_SEPARATOR)
+        if (!hasPlayEntries(folderId)) return null
+        return FolderPlay(folderId, shuffle)
     }
+
+    /** Whether [folderId]'s folder starts with [folderPlay] entries: an album or a fixed or dynamic playlist. */
+    fun hasPlayEntries(folderId: String): Boolean =
+        albumId(folderId) != null || playlistId(folderId) != null || smartPlaylistId(folderId) != null
 
     fun songId(mediaId: String): Long? =
         idAfter(SONG_PREFIX, mediaId.substringAfterLast(CONTEXT_SEPARATOR).substringBefore(POSITION_SEPARATOR))
@@ -159,8 +167,8 @@ internal object MediaIds {
         mediaId.removePrefix(prefix).takeIf { mediaId.startsWith(prefix) }?.toLongOrNull()
 }
 
-/** An album to start from its folder ([MediaIds.albumPlay]). */
-internal data class AlbumPlay(val albumId: Long, val shuffle: Boolean)
+/** An album or playlist to start from the top of its folder ([MediaIds.folderPlay]). */
+internal data class FolderPlay(val folderId: String, val shuffle: Boolean)
 
 internal const val EXTRA_ALBUM_ID = "de.kleinabersmart.earloft.ALBUM_ID"
 
@@ -215,7 +223,7 @@ internal fun Album.toBrowsableMediaItem(context: Context): MediaItem =
                 .setArtworkUri(CoverProvider.albumCoverUri(context, id))
                 .setIsBrowsable(true)
                 // Not also playable: Android Auto would then play it on a tap and never open it (DHU, Auto 18.2). Its folder starts
-                // with "Play" and "Shuffle" instead ([albumPlayItems]).
+                // with "Play" and "Shuffle" instead ([folderPlayItems]).
                 .setIsPlayable(false)
                 .setMediaType(MediaMetadata.MEDIA_TYPE_ALBUM)
                 .build(),
@@ -223,17 +231,17 @@ internal fun Album.toBrowsableMediaItem(context: Context): MediaItem =
         .build()
 
 /**
- * "Play" and "Shuffle" at the top of an album's folder (concept 7.1): Android Auto can't offer an item that is both a folder and
- * playable, it only plays it.
+ * "Play" and "Shuffle" at the top of an album's or a (fixed or dynamic) playlist's folder (concept 7.1): Android Auto can't offer
+ * an item that is both a folder and playable, it only plays it.
  */
-internal fun albumPlayItems(context: Context, albumId: Long): List<MediaItem> = listOf(
-    albumPlayItem(context, albumId, shuffle = false, R.string.browse_play, R.drawable.ic_browse_play),
-    albumPlayItem(context, albumId, shuffle = true, R.string.browse_shuffle, R.drawable.ic_browse_shuffle),
+internal fun folderPlayItems(context: Context, folderId: String): List<MediaItem> = listOf(
+    folderPlayItem(context, folderId, shuffle = false, R.string.browse_play, R.drawable.ic_browse_play),
+    folderPlayItem(context, folderId, shuffle = true, R.string.browse_shuffle, R.drawable.ic_browse_shuffle),
 )
 
-private fun albumPlayItem(context: Context, albumId: Long, shuffle: Boolean, @StringRes title: Int, @DrawableRes icon: Int): MediaItem =
+private fun folderPlayItem(context: Context, folderId: String, shuffle: Boolean, @StringRes title: Int, @DrawableRes icon: Int): MediaItem =
     MediaItem.Builder()
-        .setMediaId(MediaIds.albumPlay(albumId, shuffle))
+        .setMediaId(MediaIds.folderPlay(folderId, shuffle))
         .setMediaMetadata(
             MediaMetadata.Builder()
                 .setTitle(context.getString(title))

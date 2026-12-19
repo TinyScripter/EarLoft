@@ -51,16 +51,16 @@ internal class MusicBrowse @Inject constructor(
         MediaIds.smartPlaylistId(parentId) != null -> MediaIds.smartPlaylistId(parentId)!!.let { id ->
             smartPlaylistRepository.songsNow(id, smartSeeds.listing(id, firstPage))
                 .mapIndexed { position, song -> song.toBrowsableSongItem(context, parentId, position) }
-        }
-        // "Play" and "Shuffle" above the songs; the positions only count the songs.
-        MediaIds.albumId(parentId) != null -> songsOf(parentId).orEmpty().let { songs ->
-            if (songs.isEmpty()) return@let emptyList()
-            albumPlayItems(context, MediaIds.albumId(parentId)!!) +
-                songs.mapIndexed { position, song -> song.toBrowsableSongItem(context, parentId, position) }
+                .withPlayEntries(parentId)
         }
         // With the position: a playlist may hold a song twice (review5 P17).
         else -> songsOf(parentId)?.mapIndexed { position, song -> song.toBrowsableSongItem(context, parentId, position) }
+            ?.let { songs -> if (MediaIds.hasPlayEntries(parentId)) songs.withPlayEntries(parentId) else songs }
     }
+
+    /** "Play" and "Shuffle" above the songs of an album or playlist [folderId], if it has any; the positions only count the songs. */
+    private fun List<MediaItem>.withPlayEntries(folderId: String): List<MediaItem> =
+        if (isEmpty()) this else folderPlayItems(context, folderId) + this
 
     /**
      * Folders of the favorite albums and artists above the favorite songs, only if there are any. A song from the favorites

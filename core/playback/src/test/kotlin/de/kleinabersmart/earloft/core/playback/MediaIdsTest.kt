@@ -99,15 +99,23 @@ class MediaIdsTest {
     }
 
     @Test
-    fun `album play entries round trip and are no song or album`() {
-        assertEquals(AlbumPlay(3, shuffle = false), MediaIds.albumPlayOf(MediaIds.albumPlay(3, shuffle = false)))
-        assertEquals(AlbumPlay(3, shuffle = true), MediaIds.albumPlayOf(MediaIds.albumPlay(3, shuffle = true)))
-        assertNull(MediaIds.albumPlayOf(MediaIds.album(3)))
-        assertNull(MediaIds.albumPlayOf(MediaIds.inContext(MediaIds.album(3), 42)))
-        assertNull(MediaIds.albumPlayOf(MediaIds.playlist(3) + "/play"))
-        assertNull(MediaIds.albumId(MediaIds.albumPlay(3, shuffle = false)))
-        assertNull(MediaIds.songId(MediaIds.albumPlay(3, shuffle = true)))
-        assertEquals(SpokenMode.MUSIC, MediaIds.areaOf(MediaIds.albumPlay(3, shuffle = true)))
+    fun `play entries of albums and playlists round trip and are no song or folder`() {
+        val folders = listOf(MediaIds.album(3), MediaIds.playlist(3), MediaIds.smartPlaylist(3))
+        for (folder in folders) {
+            assertEquals(FolderPlay(folder, shuffle = false), MediaIds.folderPlayOf(MediaIds.folderPlay(folder, shuffle = false)))
+            assertEquals(FolderPlay(folder, shuffle = true), MediaIds.folderPlayOf(MediaIds.folderPlay(folder, shuffle = true)))
+            assertNull(MediaIds.folderPlayOf(folder))
+            assertNull(MediaIds.folderPlayOf(MediaIds.inContext(folder, 42, 0)))
+            assertNull(MediaIds.songId(MediaIds.folderPlay(folder, shuffle = true)))
+            assertEquals(SpokenMode.MUSIC, MediaIds.areaOf(MediaIds.folderPlay(folder, shuffle = true)))
+        }
+        assertNull(MediaIds.albumId(MediaIds.folderPlay(MediaIds.album(3), shuffle = false)))
+        assertNull(MediaIds.playlistId(MediaIds.folderPlay(MediaIds.playlist(3), shuffle = false)))
+        assertNull(MediaIds.smartPlaylistId(MediaIds.folderPlay(MediaIds.smartPlaylist(3), shuffle = false)))
+        // Only albums and playlists have them.
+        assertNull(MediaIds.folderPlayOf(MediaIds.FAVORITES + "/play"))
+        assertNull(MediaIds.folderPlayOf(MediaIds.artist(3) + "/shuffle"))
+        assertNull(MediaIds.folderPlayOf(MediaIds.genre("Rock") + "/play"))
     }
 
     @Test
