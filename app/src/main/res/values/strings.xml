@@ -249,6 +249,8 @@
     <string name="settings_always_navigation_bar_summary">Only affects the playback screens. Off hides the bar there.</string>
     <string name="settings_hide_mini_player_on_scroll">Hide mini player while scrolling</string>
     <string name="settings_hide_mini_player_on_scroll_summary">Slides away while scrolling down a list and comes back as soon as you scroll up a little.</string>
+    <string name="settings_holiday_logos">Holiday logos</string>
+    <string name="settings_holiday_logos_summary">The logo dresses up for Christmas, Easter and Halloween.</string>
     <string name="theme_system">Follow system setting</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>

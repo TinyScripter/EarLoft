@@ -54,7 +54,9 @@ import de.kleinabersmart.earloft.notification.NewContentTarget
 import de.kleinabersmart.earloft.notification.NewEpisodeActionReceiver
 import de.kleinabersmart.earloft.ui.spoken.BookLauncher
 import de.kleinabersmart.earloft.ui.EarLoftApp
+import de.kleinabersmart.earloft.ui.components.LocalHoliday
 import de.kleinabersmart.earloft.ui.components.SafeUriHandler
+import de.kleinabersmart.earloft.ui.components.rememberHoliday
 import de.kleinabersmart.earloft.ui.permission.AudioPermissionGate
 import de.kleinabersmart.earloft.core.ui.snackbar.SnackbarViewModel
 import de.kleinabersmart.earloft.ui.theme.LocalPlayerCoverColors
@@ -266,12 +268,14 @@ class MainActivity : ComponentActivity() {
         setContent {
             val themeMode by themeSettings.mode.collectAsStateWithLifecycle(initialValue = null)
             val systemColorsSetting by themeSettings.systemColors.collectAsStateWithLifecycle(initialValue = null)
+            val holidayLogosSetting by themeSettings.holidayLogos.collectAsStateWithLifecycle(initialValue = null)
             val useLocalMedia by librarySettings.useLocalMedia.collectAsStateWithLifecycle(initialValue = null)
             val setupPending by setupState.pending.collectAsStateWithLifecycle(initialValue = null)
             // Until the settings are read (a few milliseconds; on first start until the backup has been
             // restored): draw nothing rather than briefly something wrong.
             val mode = themeMode ?: return@setContent
             val systemColors = systemColorsSetting ?: return@setContent
+            val holidayLogos = holidayLogosSetting ?: return@setContent
             val localMedia = useLocalMedia ?: return@setContent
             val showSetup = setupPending ?: return@setContent
             val alwaysNavigationBar by themeSettings.alwaysShowNavigationBar.collectAsStateWithLifecycle(initialValue = true)
@@ -304,7 +308,11 @@ class MainActivity : ComponentActivity() {
                         onSkip = { lifecycleScope.launch { librarySettings.setUseLocalMedia(false) } },
                     ) {
                         // Links from feeds and servers must never crash the app (review9 R9-2).
-                        CompositionLocalProvider(LocalPlayerCoverColors provides playerCoverColors, LocalUriHandler provides uriHandler) {
+                        CompositionLocalProvider(
+                            LocalPlayerCoverColors provides playerCoverColors,
+                            LocalUriHandler provides uriHandler,
+                            LocalHoliday provides rememberHoliday(holidayLogos),
+                        ) {
                             EarLoftApp(
                                 openNowPlaying = openNowPlaying,
                                 onNowPlayingOpened = { openNowPlaying = false },

@@ -264,6 +264,8 @@
     <string name="settings_always_navigation_bar_summary">Afeta apenas as telas de reprodução. Desativado: a barra fica oculta nelas.</string>
     <string name="settings_hide_mini_player_on_scroll">Ocultar miniplayer ao rolar</string>
     <string name="settings_hide_mini_player_on_scroll_summary">Some ao rolar uma lista para baixo e volta assim que você rola um pouco para cima.</string>
+    <string name="settings_holiday_logos">Logos comemorativos</string>
+    <string name="settings_holiday_logos_summary">O logo se fantasia para o Natal, a Páscoa e o Halloween.</string>
     <string name="theme_system">Seguir configuração do sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>

@@ -45,14 +45,13 @@ import kotlin.math.PI
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
-import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 
 /**
  * [AppLogo] with a small easter egg. Every tap makes the emblem thump like a speaker cone, sends a ring outward and lets a
  * note rise from the chimney of the house. Tapping on counts down to the "premium version" ([PremiumCountdown]); the
  * unlock ends with a burst of rings and notes and one of the messages that EarLoft is open source and always was complete.
  * The messages go through the snackbar like all others, so TalkBack reads them too. With "Remove animations" only the
- * messages remain.
+ * messages remain. On holidays ([LocalHoliday]) snowflakes, eggs or bats rise instead of notes.
  */
 @Composable
 fun PlayfulAppLogo(modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Fit) {
@@ -65,7 +64,7 @@ fun PlayfulAppLogo(modifier: Modifier = Modifier, contentScale: ContentScale = C
     val effects = remember { mutableStateListOf<LogoEffect>() }
     var frameNanos by remember { mutableLongStateOf(0L) }
     val accent = if (LocalDarkTheme.current) LOGO_ORANGE_ON_DARK else LOGO_ORANGE_ON_LIGHT
-    val note = painterResource(DesignR.drawable.ic_music_note)
+    val note = painterResource(logoParticleRes(LocalHoliday.current))
 
     // Runs only while something is to be drawn; the draw phase reads the frame time, nothing recomposes per frame.
     val running = effects.isNotEmpty()
@@ -212,7 +211,8 @@ private const val UNSTARTED = Long.MIN_VALUE
 private const val MS = 1_000_000L
 private const val FINALE_NOTES = 8
 
-// Geometry of logo_wide / logo_wide_light in viewport units, after the group's translation (-85, -121).
+// Geometry of logo_wide / logo_wide_light (and their holiday variants) in viewport units, after the group's translation
+// (-85, -121).
 private const val LOGO_WIDTH = 1514f
 private const val LOGO_HEIGHT = 481f
 private const val EMBLEM_X = 317.9f

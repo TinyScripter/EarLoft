@@ -264,6 +264,15 @@ fun GeneralSettingsScreen(
                     onCheckedChange = viewModel::setHideMiniPlayerOnScroll,
                 )
             }
+            row("holiday-logos") {
+                SwitchRow(
+                    title = stringResource(R.string.settings_holiday_logos),
+                    summary = stringResource(R.string.settings_holiday_logos_summary),
+                    icon = DesignR.drawable.ic_auto_awesome,
+                    checked = state.holidayLogos,
+                    onCheckedChange = viewModel::setHolidayLogos,
+                )
+            }
         }
 
         group("notifications", R.string.settings_notifications) {

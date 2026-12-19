@@ -95,6 +95,7 @@ data class SettingsUiState(
     val playerCoverColors: Boolean = true,
     val alwaysShowNavigationBar: Boolean = true,
     val hideMiniPlayerOnScroll: Boolean = true,
+    val holidayLogos: Boolean = true,
     val useLocalMedia: Boolean = false,
     val useLocalBooks: Boolean = false,
     /** Audiobooks and radio plays from ARD Sounds (`books_improvements.md` M9). */
@@ -304,8 +305,8 @@ class SettingsViewModel @Inject constructor(
         state.copy(authorImages = authors, onlineLyrics = lyrics, miniPlayerLyrics = miniPlayer)
     }.combine(combine(themeSettings.alwaysShowNavigationBar, themeSettings.systemColors, ::Pair)) { state, (always, systemColors) ->
         state.copy(alwaysShowNavigationBar = always, systemColors = systemColors)
-    }.combine(combine(themeSettings.playerCoverColors, themeSettings.hideMiniPlayerOnScroll, ::Pair)) { state, (player, hideMini) ->
-        state.copy(playerCoverColors = player, hideMiniPlayerOnScroll = hideMini)
+    }.combine(combine(themeSettings.playerCoverColors, themeSettings.hideMiniPlayerOnScroll, themeSettings.holidayLogos, ::Triple)) { state, (player, hideMini, holiday) ->
+        state.copy(playerCoverColors = player, hideMiniPlayerOnScroll = hideMini, holidayLogos = holiday)
     }.combine(combine(spokenSettings.useLocalBooks, spokenSettings.useLocalPodcasts, localBooks.folderShared, ::Triple)) { state, (books, podcasts, folder) ->
         state.copy(useLocalBooks = books, useLocalPodcasts = podcasts, localBooksFolderShared = folder)
     }.combine(combine(audiobookServers.servers, webDavBookServers.entries, spokenSettings.ardSoundsBooks, ::Triple)) { state, (list, shares, ard) ->
@@ -508,6 +509,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setHideMiniPlayerOnScroll(enabled: Boolean) {
         viewModelScope.launch { themeSettings.setHideMiniPlayerOnScroll(enabled) }
+    }
+
+    fun setHolidayLogos(enabled: Boolean) {
+        viewModelScope.launch { themeSettings.setHolidayLogos(enabled) }
     }
 
     /** Shows or hides an area; the last enabled one stays on ([SpokenSettings.setAreaEnabled]). */

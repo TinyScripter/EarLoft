@@ -264,6 +264,8 @@
     <string name="settings_always_navigation_bar_summary">Solo afecta a las pantallas de reproducción. Si está desactivado, la barra se oculta allí.</string>
     <string name="settings_hide_mini_player_on_scroll">Ocultar minirreproductor al desplazarse</string>
     <string name="settings_hide_mini_player_on_scroll_summary">Desaparece al desplazarse hacia abajo en una lista y vuelve en cuanto te desplazas un poco hacia arriba.</string>
+    <string name="settings_holiday_logos">Logos festivos</string>
+    <string name="settings_holiday_logos_summary">El logo se viste de fiesta en Navidad, Pascua y Halloween.</string>
     <string name="theme_system">Usar ajuste del sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>

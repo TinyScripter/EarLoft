@@ -71,6 +71,13 @@ class ThemeSettings @Inject constructor(
         context.themeSettingsDataStore.edit { it[KEY_HIDE_MINI_PLAYER_ON_SCROLL] = enabled }
     }
 
+    /** The logo dresses up on holidays (`HolidayLogo.kt`). Default: yes. */
+    val holidayLogos: Flow<Boolean> = context.themeSettingsDataStore.data.map { it[KEY_HOLIDAY_LOGOS] ?: true }
+
+    suspend fun setHolidayLogos(enabled: Boolean) {
+        context.themeSettingsDataStore.edit { it[KEY_HOLIDAY_LOGOS] = enabled }
+    }
+
     private companion object {
         val KEY_MODE = stringPreferencesKey("mode")
         val KEY_ALWAYS_NAV = booleanPreferencesKey("always_show_navigation_bar")
@@ -78,6 +85,7 @@ class ThemeSettings @Inject constructor(
         val KEY_SYSTEM_COLORS = booleanPreferencesKey("system_colors")
         val KEY_PLAYER_COVER_COLORS = booleanPreferencesKey("player_cover_colors")
         val KEY_WIDGET_COVER_COLORS = booleanPreferencesKey("widget_cover_colors")
+        val KEY_HOLIDAY_LOGOS = booleanPreferencesKey("holiday_logos")
     }
 }
 
