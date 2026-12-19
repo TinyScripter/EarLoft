@@ -46,10 +46,11 @@ jobs:
       - name: Names from the tag
         id: names
         run: |
-          # v0.1.0-beta.8 → 0.1.0 and beta_8, as in earloft_mobile_0.1.0_beta_8.apk; a final release has no suffix.
-          if [[ "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)(-([a-z]+)\.([0-9]+))?$ ]]; then
+          # v0.1.0-beta.8 → 0.1.0 and beta_8, as in earloft_mobile_0.1.0_beta_8.apk; a final release has no suffix, a fixed
+          # build of it (v1.1.0-r2) gets _r2.
+          if [[ "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)(-([a-z]+)\.([0-9]+)|-r([0-9]+))?$ ]]; then
             version="${BASH_REMATCH[1]}"
-            suffix="${BASH_REMATCH[3]:+_${BASH_REMATCH[3]}_${BASH_REMATCH[4]}}"
+            suffix="${BASH_REMATCH[3]:+_${BASH_REMATCH[3]}_${BASH_REMATCH[4]}}${BASH_REMATCH[5]:+_r${BASH_REMATCH[5]}}"
           else
             echo "Unexpected tag: $TAG"
             exit 1
@@ -65,12 +66,20 @@ jobs:
           num() { local value; value=$(prop "$1"); echo $((10#${value:-0})); }
           major=$(num VERSION_MAJOR); minor=$(num VERSION_MINOR); patch=$(num VERSION_PATCH)
           type=$(prop VERSION_TYPE | tr '[:upper:]' '[:lower:]'); build=$(num VERSION_BUILD_NUM)
+          # Same ranges and codes as AppVersion.kt: beta 1-89 → 01-89, rc 1-6 → 90-95, release 1-4 → 96-99.
           case "$type" in
-            beta) expected="v$major.$minor.$patch-beta.$build"; build_code=$build ;;
-            rc) expected="v$major.$minor.$patch-rc.$build"; build_code=$((89 + build)) ;;
-            release|"") expected="v$major.$minor.$patch"; build_code=99 ;;
+            beta) expected="v$major.$minor.$patch-beta.$build"; max=89; build_code=$build ;;
+            rc) expected="v$major.$minor.$patch-rc.$build"; max=6; build_code=$((89 + build)) ;;
+            release|"")
+              # The first release build is the plain version, a fixed build of it (e.g. after Play rejected it) gets -r<n>.
+              expected="v$major.$minor.$patch"; [ "$build" -gt 1 ] && expected="$expected-r$build"
+              max=4; build_code=$((95 + build)) ;;
             *) echo "Unknown VERSION_TYPE '$type'"; exit 1 ;;
           esac
+          if [ "$build" -lt 1 ] || [ "$build" -gt "$max" ]; then
+            echo "VERSION_BUILD_NUM must be between 1 and $max for ${type:-release}, is $build"
+            exit 1
+          fi
           if [ "$TAG" != "$expected" ]; then
             echo "The tag is $TAG, but gradle.properties builds $expected."
             exit 1

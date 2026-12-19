@@ -14,7 +14,8 @@ enum class Platform(val prefix: Int) {
  * `VERSION_PATCH`, `VERSION_TYPE`, `VERSION_BUILD_NUM`).
  *
  * versionCode = `P MM mm pp BB` (platform, major, minor, patch, build), e.g. 1.5.0-beta02 on the phone = 101050002.
- * BB: beta01–89 = 01–89, rc01–09 = 90–98, release = 99. This way the code rises from beta through rc to the release.
+ * BB: beta01–89 = 01–89, rc01–06 = 90–95, release builds 1–4 = 96–99. This way the code rises from beta through rc to the
+ * release. A release build after the first (e.g. fixes after Play rejected it) keeps the versionName of the release.
  */
 data class AppVersion(
     val major: Int,
@@ -23,20 +24,18 @@ data class AppVersion(
     val type: Type,
     val buildNum: Int,
 ) {
-    enum class Type(val maxBuildNum: Int) {
-        BETA(89),
-        RC(9),
-        RELEASE(0),
+    enum class Type(val maxBuildNum: Int, val codeOffset: Int) {
+        BETA(89, 0),
+        RC(6, 89),
+        RELEASE(4, 95),
     }
 
     init {
         listOf("VERSION_MAJOR" to major, "VERSION_MINOR" to minor, "VERSION_PATCH" to patch).forEach { (key, value) ->
             require(value in 0..99) { "$key must be between 0 and 99, is $value" }
         }
-        if (type != Type.RELEASE) {
-            require(buildNum in 1..type.maxBuildNum) {
-                "VERSION_BUILD_NUM must be between 1 and ${type.maxBuildNum} for ${type.name.lowercase()}, is $buildNum"
-            }
+        require(buildNum in 1..type.maxBuildNum) {
+            "VERSION_BUILD_NUM must be between 1 and ${type.maxBuildNum} for ${type.name.lowercase()}, is $buildNum"
         }
     }
 
@@ -47,11 +46,7 @@ data class AppVersion(
         }
 
     private val buildCode: Int
-        get() = when (type) {
-            Type.BETA -> buildNum
-            Type.RC -> 89 + buildNum
-            Type.RELEASE -> 99
-        }
+        get() = type.codeOffset + buildNum
 
     fun versionCode(platform: Platform): Int =
         platform.prefix * 100_000_000 + major * 1_000_000 + minor * 10_000 + patch * 100 + buildCode
@@ -74,7 +69,7 @@ data class AppVersion(
                 minor = int("VERSION_MINOR"),
                 patch = int("VERSION_PATCH"),
                 type = type,
-                buildNum = if (type == Type.RELEASE) 0 else int("VERSION_BUILD_NUM"),
+                buildNum = int("VERSION_BUILD_NUM"),
             )
         }
     }
