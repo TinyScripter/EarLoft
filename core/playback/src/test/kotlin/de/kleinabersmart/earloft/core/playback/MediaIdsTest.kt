@@ -99,6 +99,18 @@ class MediaIdsTest {
     }
 
     @Test
+    fun `album play entries round trip and are no song or album`() {
+        assertEquals(AlbumPlay(3, shuffle = false), MediaIds.albumPlayOf(MediaIds.albumPlay(3, shuffle = false)))
+        assertEquals(AlbumPlay(3, shuffle = true), MediaIds.albumPlayOf(MediaIds.albumPlay(3, shuffle = true)))
+        assertNull(MediaIds.albumPlayOf(MediaIds.album(3)))
+        assertNull(MediaIds.albumPlayOf(MediaIds.inContext(MediaIds.album(3), 42)))
+        assertNull(MediaIds.albumPlayOf(MediaIds.playlist(3) + "/play"))
+        assertNull(MediaIds.albumId(MediaIds.albumPlay(3, shuffle = false)))
+        assertNull(MediaIds.songId(MediaIds.albumPlay(3, shuffle = true)))
+        assertEquals(SpokenMode.MUSIC, MediaIds.areaOf(MediaIds.albumPlay(3, shuffle = true)))
+    }
+
+    @Test
     fun `every id knows its area`() {
         assertEquals(SpokenMode.MUSIC, MediaIds.areaOf(MediaIds.inContext(MediaIds.album(3), 42)))
         assertEquals(SpokenMode.MUSIC, MediaIds.areaOf(MediaIds.inContext(MediaIds.search("x"), 1)))

@@ -153,7 +153,7 @@ internal class LibrarySessionCallback(
     /** The session's player: told about a refused [onSetMediaItems], so the `prepare` and `play` sent with it don't resume the old queue. */
     private val refusedStarts: RefusedStartPlayer? = null,
     /** Smart shuffle for long lists and the cast receiver's order ([SessionQueues]); `null`: plain random. */
-    smartShuffler: SmartShuffler? = null,
+    private val smartShuffler: SmartShuffler? = null,
     /** A trusted controller other than the app itself connected (the car's media system, Android Auto, the system UI). */
     private val onMediaConnected: () -> Unit = {},
     /**
@@ -450,9 +450,11 @@ internal class LibrarySessionCallback(
         val single = mediaItems.singleOrNull()
         val voiceQuery = single?.takeIf { it.mediaId.isEmpty() }?.requestMetadata?.searchQuery
         val spokenId = single?.let { MediaIds.spokenId(it.mediaId) }
+        val albumPlay = single?.let { MediaIds.albumPlayOf(it.mediaId) }
         val (requested, requestedStart) = when {
             spokenId != null -> return startSpoken(player, spokenId)
             voiceQuery != null -> return voiceItems(player, voiceQuery, startPositionMs, shuffle)
+            albumPlay != null -> return albumItems(player, albumPlay)
             // Limited before resolving: a list of the whole library (Auto) would otherwise be looked up title by title.
             else -> expandContext(mediaItems, startIndex).let { (items, start) -> limitedMusic(items, start, shuffle) }
         }
@@ -487,6 +489,25 @@ internal class LibrarySessionCallback(
         if (resolved.isEmpty()) throw NotPlayableException("None of the tracks is playable")
         val start = queueStart(resolved.map { it.first }, requestedStart, startPositionMs)
         return windowed(player, resolved.map { it.second }, start.index, start.positionMs, shuffle)
+    }
+
+    /**
+     * "Play" or "Shuffle" from an album's folder in Android Auto ([MediaIds.albumPlay]), like the album page's buttons: "Play" from
+     * the first title with shuffle off, "Shuffle" with shuffle on and a start title chosen as there ([SmartShuffler.shuffleStart]).
+     * Throws if nothing can be started; the queue and its shuffle then stay.
+     */
+    private suspend fun albumItems(player: Player, albumPlay: AlbumPlay): MediaItemsWithStartPosition {
+        val songs = browseTree.songsOf(MediaIds.album(albumPlay.albumId)).orEmpty()
+        if (songs.isEmpty()) throw UnsupportedOperationException("Album ${albumPlay.albumId} has no songs")
+        val shuffle = albumPlay.shuffle
+        val start = if (shuffle) smartShuffler?.shuffleStart(songs) { it.id } ?: songs.indices.random() else 0
+        val queue = queues.limit(songs, start, shuffle) { it.id }
+        val resolved = resolve(player, queue.items.map { it.toMediaItem() })
+        if (resolved.isEmpty()) throw UnsupportedOperationException("None of the tracks is playable")
+        // While casting the factory takes the shuffle with the queue ([SessionQueues.windowed]); the cast player would drop it.
+        if (player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE) player.shuffleModeEnabled = shuffle
+        val queueStart = queueStart(resolved.map { it.first }, queue.startIndex, 0)
+        return windowed(player, resolved.map { it.second }, queueStart.index, queueStart.positionMs, shuffle)
     }
 
     private fun windowed(player: Player, items: List<MediaItem>, startIndex: Int, startPositionMs: Long, shuffle: Boolean) =

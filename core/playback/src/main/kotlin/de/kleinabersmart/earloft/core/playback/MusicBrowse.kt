@@ -52,6 +52,12 @@ internal class MusicBrowse @Inject constructor(
             smartPlaylistRepository.songsNow(id, smartSeeds.listing(id, firstPage))
                 .mapIndexed { position, song -> song.toBrowsableSongItem(context, parentId, position) }
         }
+        // "Play" and "Shuffle" above the songs; the positions only count the songs.
+        MediaIds.albumId(parentId) != null -> songsOf(parentId).orEmpty().let { songs ->
+            if (songs.isEmpty()) return@let emptyList()
+            albumPlayItems(context, MediaIds.albumId(parentId)!!) +
+                songs.mapIndexed { position, song -> song.toBrowsableSongItem(context, parentId, position) }
+        }
         // With the position: a playlist may hold a song twice (review5 P17).
         else -> songsOf(parentId)?.mapIndexed { position, song -> song.toBrowsableSongItem(context, parentId, position) }
     }

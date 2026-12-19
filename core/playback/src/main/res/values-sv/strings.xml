@@ -51,4 +51,6 @@
     <string name="car_action_sign_in">Logga in i Audiobookshelf igen i inställningarna när du har stannat på ett säkert sätt.</string>
     <string name="car_action_home_network">Ge EarLoft åtkomst till hemnätverket i inställningarna när du har stannat på ett säkert sätt.</string>
     <string name="car_action_open">Öppna inställningar</string>
+    <string name="browse_play">Spela</string>
+    <string name="browse_shuffle">Blanda</string>
 </resources>

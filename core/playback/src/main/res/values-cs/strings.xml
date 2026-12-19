@@ -57,4 +57,6 @@
     <string name="car_action_sign_in">Znovu se přihlaste k Audiobookshelf v nastavení, až bezpečně zastavíte.</string>
     <string name="car_action_home_network">Povolte EarLoft v nastavení přístup k domácí síti, až bezpečně zastavíte.</string>
     <string name="car_action_open">Otevřít nastavení</string>
+    <string name="browse_play">Přehrát</string>
+    <string name="browse_shuffle">Náhodně</string>
 </resources>

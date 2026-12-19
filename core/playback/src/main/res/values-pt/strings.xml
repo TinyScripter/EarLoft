@@ -54,4 +54,6 @@
     <string name="car_action_sign_in">Entre novamente no Audiobookshelf nas configurações quando tiver parado com segurança.</string>
     <string name="car_action_home_network">Permita que o EarLoft acesse a rede doméstica nas configurações quando tiver parado com segurança.</string>
     <string name="car_action_open">Abrir configurações</string>
+    <string name="browse_play">Tocar</string>
+    <string name="browse_shuffle">Aleatório</string>
 </resources>

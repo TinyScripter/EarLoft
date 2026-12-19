@@ -51,4 +51,6 @@
     <string name="car_action_sign_in">Kirjaudu asetuksissa uudelleen Audiobookshelfiin, kun olet pysähtynyt turvalliseen paikkaan.</string>
     <string name="car_action_home_network">Anna asetuksissa EarLoftille pääsy kotiverkkoon, kun olet pysähtynyt turvalliseen paikkaan.</string>
     <string name="car_action_open">Avaa asetukset</string>
+    <string name="browse_play">Toista</string>
+    <string name="browse_shuffle">Sekoita</string>
 </resources>

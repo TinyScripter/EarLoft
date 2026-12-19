@@ -54,4 +54,6 @@
     <string name="car_action_sign_in">Reconnectez-vous à Audiobookshelf dans les paramètres dès que vous êtes arrêté en toute sécurité.</string>
     <string name="car_action_home_network">Autorisez EarLoft à accéder au réseau domestique dans les paramètres dès que vous êtes arrêté en toute sécurité.</string>
     <string name="car_action_open">Ouvrir les paramètres</string>
+    <string name="browse_play">Lire</string>
+    <string name="browse_shuffle">Aléatoire</string>
 </resources>

@@ -3,6 +3,8 @@ package de.kleinabersmart.earloft.core.playback
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import de.kleinabersmart.earloft.core.model.Album
@@ -69,6 +71,8 @@ internal object MediaIds {
     private const val BOOKS_PREFIX = "books:"
     private const val CONTEXT_SEPARATOR = '/'
     private const val POSITION_SEPARATOR = '#'
+    private const val PLAY_SUFFIX = "/play"
+    private const val SHUFFLE_SUFFIX = "/shuffle"
 
     private val MUSIC_FOLDERS = setOf(MUSIC, ALBUMS, ARTISTS, GENRES, PLAYLISTS, FAVORITES, FAVORITE_ALBUMS, FAVORITE_ARTISTS, RECENT, LIBRARY)
     private val MUSIC_PREFIXES =
@@ -130,6 +134,20 @@ internal object MediaIds {
     /** The folder in which a song was offered; `null` for a plain song ID. */
     fun contextOf(mediaId: String): String? = mediaId.substringBeforeLast(CONTEXT_SEPARATOR, "").ifEmpty { null }
 
+    /** "Play" or "Shuffle" at the top of an album's folder: the whole album from its first title, or shuffled. */
+    fun albumPlay(albumId: Long, shuffle: Boolean) = album(albumId) + if (shuffle) SHUFFLE_SUFFIX else PLAY_SUFFIX
+
+    /** The album and kind of an [albumPlay] entry; `null` for anything else. */
+    fun albumPlayOf(mediaId: String): AlbumPlay? {
+        val shuffle = when {
+            mediaId.endsWith(PLAY_SUFFIX) -> false
+            mediaId.endsWith(SHUFFLE_SUFFIX) -> true
+            else -> return null
+        }
+        val albumId = albumId(mediaId.substringBeforeLast(CONTEXT_SEPARATOR)) ?: return null
+        return AlbumPlay(albumId, shuffle)
+    }
+
     fun songId(mediaId: String): Long? =
         idAfter(SONG_PREFIX, mediaId.substringAfterLast(CONTEXT_SEPARATOR).substringBefore(POSITION_SEPARATOR))
     fun albumId(mediaId: String): Long? = idAfter(ALBUM_PREFIX, mediaId)
@@ -140,6 +158,9 @@ internal object MediaIds {
     private fun idAfter(prefix: String, mediaId: String): Long? =
         mediaId.removePrefix(prefix).takeIf { mediaId.startsWith(prefix) }?.toLongOrNull()
 }
+
+/** An album to start from its folder ([MediaIds.albumPlay]). */
+internal data class AlbumPlay(val albumId: Long, val shuffle: Boolean)
 
 internal const val EXTRA_ALBUM_ID = "de.kleinabersmart.earloft.ALBUM_ID"
 
@@ -193,8 +214,33 @@ internal fun Album.toBrowsableMediaItem(context: Context): MediaItem =
                 .setArtist(artist)
                 .setArtworkUri(CoverProvider.albumCoverUri(context, id))
                 .setIsBrowsable(true)
+                // Not also playable: Android Auto would then play it on a tap and never open it (DHU, Auto 18.2). Its folder starts
+                // with "Play" and "Shuffle" instead ([albumPlayItems]).
                 .setIsPlayable(false)
                 .setMediaType(MediaMetadata.MEDIA_TYPE_ALBUM)
+                .build(),
+        )
+        .build()
+
+/**
+ * "Play" and "Shuffle" at the top of an album's folder (concept 7.1): Android Auto can't offer an item that is both a folder and
+ * playable, it only plays it.
+ */
+internal fun albumPlayItems(context: Context, albumId: Long): List<MediaItem> = listOf(
+    albumPlayItem(context, albumId, shuffle = false, R.string.browse_play, R.drawable.ic_browse_play),
+    albumPlayItem(context, albumId, shuffle = true, R.string.browse_shuffle, R.drawable.ic_browse_shuffle),
+)
+
+private fun albumPlayItem(context: Context, albumId: Long, shuffle: Boolean, @StringRes title: Int, @DrawableRes icon: Int): MediaItem =
+    MediaItem.Builder()
+        .setMediaId(MediaIds.albumPlay(albumId, shuffle))
+        .setMediaMetadata(
+            MediaMetadata.Builder()
+                .setTitle(context.getString(title))
+                .setArtworkUri(drawableUri(context, icon))
+                .setIsBrowsable(false)
+                .setIsPlayable(true)
+                .setMediaType(MediaMetadata.MEDIA_TYPE_MIXED)
                 .build(),
         )
         .build()
