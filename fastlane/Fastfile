@@ -5,14 +5,22 @@
 #   bundle exec fastlane listing                  texts + graphics + screenshots, validation only
 #   bundle exec fastlane listing publish:true     really update the listing
 #   bundle exec fastlane texts                    only the texts (title, short and full description)
-#   bundle exec fastlane screenshots              only the screenshots, phone and watch
+#   bundle exec fastlane graphics                 only icon and feature graphic
+#   bundle exec fastlane screenshots              only the screenshots, phone, tablets and watch
+#   … languages:fr,es                            the listing lanes for these languages only
+#   … except:de,en                               the listing lanes for all languages but these
 #   bundle exec fastlane submit_review            send the changes waiting in the Play Console for review
 #   bundle exec fastlane internal phone:<aab> wear:<aab> car:<aab>       phone, watch and car bundles (any of them) to
 #                                                 the internal testing tracks with their release notes, validation only
 #   bundle exec fastlane internal phone:<aab> wear:<aab> car:<aab> publish:true    really release them there
 #
-# Supply replaces the screenshots that are already in the listing. The listing lanes upload no app bundles or release
-# notes; only the lane "internal" does, and only to the internal testing tracks (never to a closed test or production).
+# Supply replaces the screenshots that are already in the listing, per language. Languages left out with languages: or
+# except: stay in Play exactly as they are. A language is the folder name (de-DE) or, if unique, its first part (de).
+# The listing lanes upload no app bundles or release notes; only the lane "internal" does, and only to the internal
+# testing tracks (never to a closed test or production); release notes always cover every language.
+
+require "fileutils"
+require "tmpdir"
 
 opt_out_usage # no anonymous usage statistics to Google/fastlane
 default_platform(:android)
@@ -33,6 +41,37 @@ def bundle_version_code(aab)
   code = manifest[/versionCode[\x00-\xff]{1,4}?(\d{9})"/n, 1]
   UI.user_error!("No versionCode found in #{aab}") unless code
   code.to_i
+end
+
+# Folder with one subfolder per listing language (de-DE, en-US, …).
+def metadata_root
+  File.expand_path("metadata/android", __dir__)
+end
+
+def listing_languages
+  Dir.children(metadata_root).reject { |f| f.start_with?(".") }.select { |f| File.directory?(File.join(metadata_root, f)) }.sort
+end
+
+# Folder name for a language given as folder name (pt-BR) or, if unique, as its first part (de → de-DE).
+def resolve_language(token, all)
+  exact = all.find { |lang| lang.casecmp?(token) }
+  return exact if exact
+  matches = all.select { |lang| lang.split("-").first.casecmp?(token) }
+  UI.user_error!("Unknown language '#{token}'. Languages: #{all.join(', ')}") if matches.empty?
+  UI.user_error!("'#{token}' is ambiguous (#{matches.join(', ')}), use the folder name") if matches.size > 1
+  matches.first
+end
+
+# Languages a listing lane uploads: all, only those in languages:, or all but those in except: (comma-separated).
+def selected_languages(options)
+  all = listing_languages
+  parse = ->(value) { value.to_s.split(",").map(&:strip).reject(&:empty?).map { |token| resolve_language(token, all) } }
+  only = parse.call(options[:languages])
+  excluded = parse.call(options[:except])
+  UI.user_error!("Pass languages: or except:, not both") if !only.empty? && !excluded.empty?
+  chosen = only.empty? ? all - excluded : only.uniq
+  UI.user_error!("No language left to upload") if chosen.empty?
+  chosen
 end
 
 # Every language of the listing needs release notes for the version code, at most 500 characters (Play's limit).
@@ -116,19 +155,24 @@ platform :android do
     end
   end
 
-  desc "Upload texts, graphics and screenshots of the store listing (add publish:true to really apply them)"
+  desc "Upload texts, graphics and screenshots of the store listing (languages:/except: choose languages, publish:true applies)"
   lane :listing do |options|
-    upload_listing(texts: true, graphics: true, screenshots: true, publish: options[:publish])
+    upload_listing(options.merge(texts: true, graphics: true, screenshots: true))
   end
 
-  desc "Upload only the texts of the store listing"
+  desc "Upload only the texts of the store listing (languages:/except: choose languages, publish:true applies)"
   lane :texts do |options|
-    upload_listing(texts: true, publish: options[:publish])
+    upload_listing(options.merge(texts: true))
   end
 
-  desc "Upload only the screenshots (phone and watch)"
+  desc "Upload only icon and feature graphic (languages:/except: choose languages, publish:true applies)"
+  lane :graphics do |options|
+    upload_listing(options.merge(graphics: true))
+  end
+
+  desc "Upload only the screenshots: phone, tablets, watch (languages:/except: choose languages, publish:true applies)"
   lane :screenshots do |options|
-    upload_listing(screenshots: true, publish: options[:publish])
+    upload_listing(options.merge(screenshots: true))
   end
 
   desc "Release the phone, watch and car bundles to the internal testing tracks (add publish:true to really release them)"
@@ -173,18 +217,31 @@ platform :android do
   end
 
   private_lane :upload_listing do |options|
-    upload_to_play_store(
-      # The listing belongs to the app, not to a track, but supply still looks up a release on the track
-      # and fails if there is none. Production is empty as long as the app is only in testing.
-      track: ENV["PLAY_TRACK"] || "internal",
-      json_key: play_json_key,
-      skip_upload_apk: true,
-      skip_upload_aab: true,
-      skip_upload_changelogs: true,
-      skip_upload_metadata: !options[:texts],
-      skip_upload_images: !options[:graphics],
-      skip_upload_screenshots: !options[:screenshots],
-      validate_only: options[:publish].to_s != "true"
-    )
+    languages = selected_languages(options)
+    skipped = listing_languages - languages
+    UI.important("Languages: #{languages.join(', ')}")
+    UI.important("Left as they are in Play: #{skipped.empty? ? 'none' : skipped.join(', ')}")
+    # Supply uploads every language folder below metadata_path and leaves the other languages alone, so a selection
+    # gets a temporary folder with links to the chosen languages only.
+    selection = skipped.empty? ? nil : Dir.mktmpdir("listing-")
+    languages.each { |lang| File.symlink(File.join(metadata_root, lang), File.join(selection, lang)) } if selection
+    begin
+      upload_to_play_store(
+        # The listing belongs to the app, not to a track, but supply still looks up a release on the track
+        # and fails if there is none.
+        track: ENV["PLAY_TRACK"] || "internal",
+        json_key: play_json_key,
+        metadata_path: selection || metadata_root,
+        skip_upload_apk: true,
+        skip_upload_aab: true,
+        skip_upload_changelogs: true,
+        skip_upload_metadata: !options[:texts],
+        skip_upload_images: !options[:graphics],
+        skip_upload_screenshots: !options[:screenshots],
+        validate_only: options[:publish].to_s != "true"
+      )
+    ensure
+      FileUtils.rm_rf(selection) if selection
+    end
   end
 end

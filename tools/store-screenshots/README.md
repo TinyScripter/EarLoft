@@ -118,7 +118,11 @@ Notes:
 bundle exec fastlane validate_key             # does the key reach the Play Console?
 bundle exec fastlane listing                  # texts + graphics + screenshots, Google only validates
 bundle exec fastlane listing publish:true     # really update the listing
-bundle exec fastlane texts | screenshots      # only the texts or only the screenshots
+bundle exec fastlane texts | graphics | screenshots   # only the texts, icon + feature graphic, or screenshots
+bundle exec fastlane screenshots languages:fr,es      # only these languages
+bundle exec fastlane listing except:de,en             # all languages but these
 ```
 
-Supply replaces the screenshots that are already in the listing. It does not upload app bundles or release notes.
+Supply replaces the screenshots that are already in the listing, per language; languages left out with `languages:` or
+`except:` stay in Play as they are (the lane hands supply a temporary folder with only the chosen languages). A language
+is the folder name (`pt-BR`) or, if unique, its first part (`de`). It does not upload app bundles or release notes.

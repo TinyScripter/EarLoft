@@ -37,7 +37,7 @@ Send the changes waiting in the Play Console for review (when the console's butt
 [bundle exec] fastlane android tracks
 ```
 
-List every track (phone and Wear OS) with its releases, version codes and status; changes nothing
+List every track (phone, Wear OS, Automotive OS) with its releases, version codes and status; changes nothing
 
 ### android listing
 
@@ -45,7 +45,7 @@ List every track (phone and Wear OS) with its releases, version codes and status
 [bundle exec] fastlane android listing
 ```
 
-Upload texts, graphics and screenshots of the store listing (add publish:true to really apply them)
+Upload texts, graphics and screenshots of the store listing (languages:/except: choose languages, publish:true applies)
 
 ### android texts
 
@@ -53,7 +53,15 @@ Upload texts, graphics and screenshots of the store listing (add publish:true to
 [bundle exec] fastlane android texts
 ```
 
-Upload only the texts of the store listing
+Upload only the texts of the store listing (languages:/except: choose languages, publish:true applies)
+
+### android graphics
+
+```sh
+[bundle exec] fastlane android graphics
+```
+
+Upload only icon and feature graphic (languages:/except: choose languages, publish:true applies)
 
 ### android screenshots
 
@@ -61,7 +69,7 @@ Upload only the texts of the store listing
 [bundle exec] fastlane android screenshots
 ```
 
-Upload only the screenshots (phone and watch)
+Upload only the screenshots: phone, tablets, watch (languages:/except: choose languages, publish:true applies)
 
 ### android internal
 
@@ -69,7 +77,7 @@ Upload only the screenshots (phone and watch)
 [bundle exec] fastlane android internal
 ```
 
-Release the phone and watch bundles to the internal testing tracks (add publish:true to really release them)
+Release the phone, watch and car bundles to the internal testing tracks (add publish:true to really release them)
 
 ----
 

@@ -36,3 +36,9 @@ Before every Play release, check `git diff <tag of the last Play release>..HEAD`
 - In doubt, ask before the release.
 The phone must keep working with the watch version that is live in Play; sync changes stay backward compatible or are a reason for a watch release (see above).
 Without watch changes, upload only the phone bundle (`fastlane internal phone:<aab>` without `wear:`) and write no watch release notes. The GitHub release still contains the watch APK/AAB as built by `release.yml`.
+
+## Store listing uploads
+Upload only what changed: pick the part (`fastlane texts`, `graphics`, `screenshots`; `listing` only if all of them changed) and the languages (`languages:fr,es` or `except:de,en`; folder name like `pt-BR`, or its first part like `de` if unique).
+Languages that are not selected are not uploaded again and stay in Play as they are. "All languages except German and English" means `except:de,en`, not a full upload.
+Before `publish:true`, run the same command without it (validation only) and name the selected languages and parts.
+Release notes are not affected: a release always carries the notes of every language.
