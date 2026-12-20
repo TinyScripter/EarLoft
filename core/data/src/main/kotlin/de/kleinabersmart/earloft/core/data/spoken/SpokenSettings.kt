@@ -16,6 +16,7 @@ import de.kleinabersmart.earloft.core.data.podcast.PodcastSettings
 import de.kleinabersmart.earloft.core.data.repository.hasMobileData
 import de.kleinabersmart.earloft.core.data.sync.LocalSourcesDefault
 import de.kleinabersmart.earloft.core.model.AuthorSort
+import de.kleinabersmart.earloft.core.model.AutoSleepTimer
 import de.kleinabersmart.earloft.core.model.BookFilter
 import de.kleinabersmart.earloft.core.model.BookSort
 import de.kleinabersmart.earloft.core.model.SeriesSort
@@ -298,6 +299,30 @@ class SpokenSettings @Inject constructor(
     }
 
     /**
+     * Automatic sleep timer for books and episodes ([AutoSleepTimer], default: off); like [shakeToExtend] one setting for both
+     * sections, found under Books and under Podcasts → Playback.
+     */
+    val autoSleepTimer: Flow<AutoSleepTimer> = context.spokenSettingsDataStore.data.map { prefs ->
+        AutoSleepTimer(
+            enabled = prefs[KEY_AUTO_SLEEP] ?: false,
+            fromMinute = prefs[KEY_AUTO_SLEEP_FROM]?.takeIf { it in 0 until AutoSleepTimer.MINUTES_PER_DAY }
+                ?: AutoSleepTimer.DEFAULT_FROM_MINUTE,
+            untilMinute = prefs[KEY_AUTO_SLEEP_UNTIL]?.takeIf { it in 0 until AutoSleepTimer.MINUTES_PER_DAY }
+                ?: AutoSleepTimer.DEFAULT_UNTIL_MINUTE,
+            minutes = prefs[KEY_AUTO_SLEEP_MINUTES]?.takeIf { it > 0 } ?: AutoSleepTimer.DEFAULT_MINUTES,
+        )
+    }
+
+    suspend fun setAutoSleepTimer(timer: AutoSleepTimer) {
+        context.spokenSettingsDataStore.edit {
+            it[KEY_AUTO_SLEEP] = timer.enabled
+            it[KEY_AUTO_SLEEP_FROM] = timer.fromMinute.mod(AutoSleepTimer.MINUTES_PER_DAY)
+            it[KEY_AUTO_SLEEP_UNTIL] = timer.untilMinute.mod(AutoSleepTimer.MINUTES_PER_DAY)
+            it[KEY_AUTO_SLEEP_MINUTES] = timer.minutes.coerceAtLeast(1)
+        }
+    }
+
+    /**
      * Download books over mobile data too (default: Wi-Fi only); independent of the podcasts' switch. Always `true` on a device
      * without mobile data ([hasMobileData]): there a metered network is a hotspot and counts as Wi-Fi; the stored value stays.
      */
@@ -425,6 +450,10 @@ class SpokenSettings @Inject constructor(
         val KEY_CHAPTER_RESTART = booleanPreferencesKey("book_chapter_restart")
         val KEY_BOOK_BUTTONS = stringPreferencesKey("book_buttons")
         val KEY_SLEEP_SHAKE = booleanPreferencesKey("sleep_shake")
+        val KEY_AUTO_SLEEP = booleanPreferencesKey("auto_sleep")
+        val KEY_AUTO_SLEEP_FROM = intPreferencesKey("auto_sleep_from_minute")
+        val KEY_AUTO_SLEEP_UNTIL = intPreferencesKey("auto_sleep_until_minute")
+        val KEY_AUTO_SLEEP_MINUTES = intPreferencesKey("auto_sleep_minutes")
         val KEY_BOOK_SPEED = floatPreferencesKey("book_speed")
         val KEY_BOOK_SKIP_SILENCE = booleanPreferencesKey("book_skip_silence")
         val KEY_BOOK_BOOST = intPreferencesKey("book_volume_boost_db")

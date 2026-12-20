@@ -383,7 +383,7 @@ fun UserWebDavBookServerEntity.toMain() = WebDavBookServerEntity(serverId, name,
 fun PodcastFeedEntity.toUser() = UserPodcastEntity(
     feedId, url, ownTitle, author, imageUrl, autoDownload, newestFirst, continuous, notifyNew, archived,
     speed, skipSilence, volumeBoostDb, skipIntroS, skipOutroS, episodeFilter, listOldestFirst, queueMode, keepEpisodes,
-    autoDownloadCount, keepUpdated, customTitle,
+    autoDownloadCount, keepUpdated, customTitle, tags,
 )
 
 fun ListeningStatEntity.toUser() =
@@ -453,6 +453,7 @@ fun UserPodcastEntity.toMain() = PodcastFeedEntity(
     keepUpdated = keepUpdated,
     customTitle = customTitle,
     feedTitle = title.takeIf { customTitle != null },
+    tags = tags,
 )
 
 /**

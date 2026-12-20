@@ -47,6 +47,7 @@ import de.kleinabersmart.earloft.core.data.sync.SyncSettings
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.download.DownloadRepository
 import de.kleinabersmart.earloft.core.download.DownloadSettings
+import de.kleinabersmart.earloft.core.model.AutoSleepTimer
 import de.kleinabersmart.earloft.core.model.PodcastFeed
 import de.kleinabersmart.earloft.core.model.MobileStreamQuality
 import de.kleinabersmart.earloft.core.model.ReplayGainMode
@@ -147,6 +148,8 @@ data class SettingsUiState(
     val bookButtons: BookButtons = BookButtons.SEEK,
     /** Shaking extends the sleep timer (books and podcasts, one shared switch). */
     val shakeToExtend: Boolean = true,
+    /** Automatic sleep timer (books and podcasts, one shared setting). */
+    val autoSleepTimer: AutoSleepTimer = AutoSleepTimer(),
     val bookSeek: SeekSteps = SeekSteps.DEFAULT,
     val podcastSeek: SeekSteps = SeekSteps.DEFAULT,
     /** Defaults for speed, trim silence and volume boost (concept 12.4). */
@@ -336,8 +339,10 @@ class SettingsViewModel @Inject constructor(
         state.copy(bookResume = book, podcastResume = podcast, restartChapter = chapter)
     }.combine(combine(spokenSettings.bookSeek, spokenSettings.podcastSeek, spokenSettings.bookButtons, ::Triple)) { state, (book, podcast, buttons) ->
         state.copy(bookSeek = book, podcastSeek = podcast, bookButtons = buttons)
-    }.combine(combine(spokenSettings.bookMobileData, spokenSettings.shakeToExtend, ::Pair)) { state, (mobile, shake) ->
-        state.copy(bookMobileData = mobile, shakeToExtend = shake)
+    }.combine(
+        combine(spokenSettings.bookMobileData, spokenSettings.shakeToExtend, spokenSettings.autoSleepTimer, ::Triple),
+    ) { state, (mobile, shake, autoSleep) ->
+        state.copy(bookMobileData = mobile, shakeToExtend = shake, autoSleepTimer = autoSleep)
     }.combine(
         combine(spokenSettings.bookAutoStarted, spokenSettings.bookAutoNextInSeries, spokenSettings.bookDeleteFinishedDays, ::Triple),
     ) { state, (autoStarted, autoNext, deleteDays) ->
@@ -454,6 +459,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setShakeToExtend(enabled: Boolean) {
         viewModelScope.launch { spokenSettings.setShakeToExtend(enabled) }
+    }
+
+    fun setAutoSleepTimer(timer: AutoSleepTimer) {
+        viewModelScope.launch { spokenSettings.setAutoSleepTimer(timer) }
     }
 
     /** Default for the books' speed and effects; books with their own values keep them. */

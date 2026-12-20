@@ -980,6 +980,15 @@
     <string name="podcast_rename">Gi nytt navn</string>
     <string name="podcast_rename_feed_title">I feeden: %1$s</string>
     <string name="podcast_rename_reset">Feedens tittel</string>
+    <string name="podcast_tags">Etiketter</string>
+    <string name="podcast_tags_hint">Ingen etiketter ennå. Etiketter samler abonnementer, for eksempel «Nyheter» eller «Barn»; Hjem og Abonnementer kan da vise én gruppe om gangen.</string>
+    <string name="podcast_tags_new">Ny etikett</string>
+    <string name="podcast_tags_add">Legg til etikett</string>
+    <string name="podcast_tags_all">Alle</string>
+    <string name="podcast_tags_rename">Gi nytt navn til etikett</string>
+    <string name="podcast_tags_remove">Fjern etikett</string>
+    <string name="podcast_tags_remove_title">Fjerne «%1$s»?</string>
+    <string name="podcast_tags_remove_text">Etiketten fjernes fra alle abonnementer. Selve abonnementene blir værende.</string>
     <string name="podcast_support">Støtt podkasten</string>
     <string name="podcast_support_with">Støtt: %1$s</string>
     <string name="podcast_season">Sesong %1$d</string>
@@ -1140,6 +1149,11 @@
     <string name="settings_chapter_restart_summary">Hvis du stoppet innen 30 sekunder etter at et kapittel startet, begynner det på nytt fra starten.</string>
     <string name="settings_sleep_shake">Rist for å forlenge søvntimeren</string>
     <string name="settings_sleep_shake_summary">I det siste minuttet og opptil to minutter etter at avspillingen ble satt på pause. Gjelder lydbøker og podkaster.</string>
+    <string name="settings_auto_sleep">Automatisk søvntimer</string>
+    <string name="settings_auto_sleep_summary">Starter av seg selv når en lydbok eller en episode begynner å spille mellom de valgte klokkeslettene.</string>
+    <string name="settings_auto_sleep_from">Fra</string>
+    <string name="settings_auto_sleep_until">Til</string>
+    <string name="settings_auto_sleep_duration">Varighet</string>
     <!-- New-content notifications: titles for several albums, podcasts or books, also the channel names -->
     <string name="new_content_music_title">Ny musikk</string>
     <string name="new_content_episodes_title">Nye episoder</string>

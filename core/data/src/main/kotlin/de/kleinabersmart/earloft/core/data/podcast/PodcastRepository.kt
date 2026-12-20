@@ -15,6 +15,7 @@ import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.database.entity.EpisodePersonEntity
+import de.kleinabersmart.earloft.core.model.FeedTags
 import de.kleinabersmart.earloft.core.model.EpisodeType
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.database.entity.PodrollEntity
@@ -1025,6 +1026,12 @@ class PodcastRepository @Inject constructor(
     /** Own title of the subscription; `null` or blank brings back the feed's (see [PodcastFeedEntity.customTitle]). */
     suspend fun setCustomTitle(feedId: String, title: String?) = dao.setCustomTitle(feedId, title)
 
+    /** The user's tags of the subscription ([FeedTags]); an empty list removes all. */
+    suspend fun setTags(feedId: String, tags: List<String>) = dao.setTags(feedId, FeedTags.encode(tags))
+
+    /** Renames the tag [old] on all subscriptions to [new]; `null` or a blank name removes it from all of them. */
+    suspend fun renameTag(old: String, new: String?) = dao.replaceTag(old, new?.trim()?.takeIf { it.isNotEmpty() })
+
     suspend fun setEpisodeList(feedId: String, filter: EpisodeFilter, oldestFirst: Boolean) =
         dao.setEpisodeList(feedId, filter, oldestFirst)
 
@@ -1536,6 +1543,7 @@ private fun PodcastFeedEntity.toModel() = PodcastFeed(
     explicit = explicit,
     customTitle = customTitle,
     ownTitle = ownTitle,
+    tags = FeedTags.decode(tags),
 )
 
 /** A successful sync ends the streak of failures. */

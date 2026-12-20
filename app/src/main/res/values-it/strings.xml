@@ -1027,6 +1027,15 @@
     <string name="podcast_rename">Rinomina</string>
     <string name="podcast_rename_feed_title">Nel feed: %1$s</string>
     <string name="podcast_rename_reset">Titolo del feed</string>
+    <string name="podcast_tags">Etichette</string>
+    <string name="podcast_tags_hint">Ancora nessuna etichetta. Le etichette raggruppano le iscrizioni, ad esempio «Notizie» o «Bambini»; Home e Iscrizioni possono poi mostrare un solo gruppo.</string>
+    <string name="podcast_tags_new">Nuova etichetta</string>
+    <string name="podcast_tags_add">Aggiungi etichetta</string>
+    <string name="podcast_tags_all">Tutte</string>
+    <string name="podcast_tags_rename">Rinomina etichetta</string>
+    <string name="podcast_tags_remove">Rimuovi etichetta</string>
+    <string name="podcast_tags_remove_title">Rimuovere «%1$s»?</string>
+    <string name="podcast_tags_remove_text">L’etichetta viene tolta da tutte le iscrizioni. Le iscrizioni restano.</string>
     <string name="podcast_support">Sostieni il podcast</string>
     <string name="podcast_support_with">Sostieni: %1$s</string>
     <string name="podcast_season">Stagione %1$d</string>
@@ -1196,6 +1205,11 @@
     <string name="settings_chapter_restart_summary">Se ti sei fermato entro 30 secondi dall’inizio di un capitolo, il capitolo riparte dall’inizio.</string>
     <string name="settings_sleep_shake">Scuoti per prolungare il timer di spegnimento</string>
     <string name="settings_sleep_shake_summary">Nell’ultimo minuto e fino a due minuti dopo la pausa. Vale per audiolibri e podcast.</string>
+    <string name="settings_auto_sleep">Timer di spegnimento automatico</string>
+    <string name="settings_auto_sleep_summary">Si avvia da solo quando un audiolibro o un episodio inizia a suonare tra gli orari scelti.</string>
+    <string name="settings_auto_sleep_from">Dalle</string>
+    <string name="settings_auto_sleep_until">Alle</string>
+    <string name="settings_auto_sleep_duration">Durata</string>
     <!-- New-content notifications: titles for several albums, podcasts or books, also the channel names -->
     <string name="new_content_music_title">Nuova musica</string>
     <string name="new_content_episodes_title">Nuovi episodi</string>

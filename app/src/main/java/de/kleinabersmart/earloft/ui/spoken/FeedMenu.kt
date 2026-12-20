@@ -127,6 +127,7 @@ fun FeedMenu(
     var confirmAllPlayed by rememberSaveable { mutableStateOf(false) }
     var confirmRemoveHeard by rememberSaveable { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf(false) }
+    var tagging by rememberSaveable { mutableStateOf(false) }
     val current = state
     val trial = !feed.subscribed
 
@@ -240,6 +241,15 @@ fun FeedMenu(
                     renaming = true
                 },
             )
+            // Tags group subscriptions; Home and the "Subscriptions" tab filter by them.
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.podcast_tags)) },
+                leadingIcon = { Icon(painterResource(DesignR.drawable.ic_label), contentDescription = null) },
+                onClick = {
+                    menuOpen = false
+                    tagging = true
+                },
+            )
         }
         if (!trial) {
             DropdownMenuItem(
@@ -253,6 +263,18 @@ fun FeedMenu(
         }
     }
 
+    if (tagging) {
+        val known by viewModel.allTags.collectAsStateWithLifecycle(emptyList())
+        FeedTagsDialog(
+            feed = feed,
+            known = known,
+            onConfirm = { tags ->
+                viewModel.setTags(feed.id, tags)
+                onDismiss()
+            },
+            onDismiss = onDismiss,
+        )
+    }
     if (renaming) {
         FeedTitleDialog(
             feed = feed,

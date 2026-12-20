@@ -1027,6 +1027,15 @@
     <string name="podcast_rename">Renomear</string>
     <string name="podcast_rename_feed_title">No feed: %1$s</string>
     <string name="podcast_rename_reset">Título do feed</string>
+    <string name="podcast_tags">Etiquetas</string>
+    <string name="podcast_tags_hint">Ainda não há etiquetas. Etiquetas agrupam inscrições, por exemplo “Notícias” ou “Crianças”; Início e Inscrições podem então mostrar só um grupo.</string>
+    <string name="podcast_tags_new">Nova etiqueta</string>
+    <string name="podcast_tags_add">Adicionar etiqueta</string>
+    <string name="podcast_tags_all">Todas</string>
+    <string name="podcast_tags_rename">Renomear etiqueta</string>
+    <string name="podcast_tags_remove">Remover etiqueta</string>
+    <string name="podcast_tags_remove_title">Remover “%1$s”?</string>
+    <string name="podcast_tags_remove_text">A etiqueta é removida de todas as inscrições. As inscrições continuam.</string>
     <string name="podcast_support">Apoiar o podcast</string>
     <string name="podcast_support_with">Apoiar: %1$s</string>
     <string name="podcast_season">Temporada %1$d</string>
@@ -1196,6 +1205,11 @@
     <string name="settings_chapter_restart_summary">Se você parou nos primeiros 30 segundos de um capítulo, ele recomeça do início.</string>
     <string name="settings_sleep_shake">Agitar para estender o timer de suspensão</string>
     <string name="settings_sleep_shake_summary">No último minuto e até dois minutos depois da pausa. Vale para audiolivros e podcasts.</string>
+    <string name="settings_auto_sleep">Timer de suspensão automático</string>
+    <string name="settings_auto_sleep_summary">Começa sozinho quando um audiolivro ou episódio começa a tocar entre os horários escolhidos.</string>
+    <string name="settings_auto_sleep_from">De</string>
+    <string name="settings_auto_sleep_until">Até</string>
+    <string name="settings_auto_sleep_duration">Duração</string>
     <!-- New-content notifications: titles for several albums, podcasts or books, also the channel names -->
     <string name="new_content_music_title">Novas músicas</string>
     <string name="new_content_episodes_title">Novos episódios</string>

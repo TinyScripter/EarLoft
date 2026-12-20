@@ -10,6 +10,8 @@ import de.kleinabersmart.earloft.core.data.podcast.PodcastSettings
 import de.kleinabersmart.earloft.core.data.podcast.RecentlyAdded
 import de.kleinabersmart.earloft.core.model.FeedSort
 import de.kleinabersmart.earloft.core.model.sortedFeeds
+import de.kleinabersmart.earloft.core.model.allTags
+import de.kleinabersmart.earloft.core.model.withTag
 import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.core.model.PodcastFeed
@@ -26,7 +28,7 @@ import de.kleinabersmart.earloft.core.ui.orOnError
 
 @HiltViewModel
 class PodcastViewModel @Inject constructor(
-    podcasts: PodcastRepository,
+    private val podcasts: PodcastRepository,
     private val refresher: PodcastRefresher,
     private val launcher: BookLauncher,
     private val playback: PlaybackConnection,
@@ -61,14 +63,48 @@ class PodcastViewModel @Inject constructor(
         .map { stats -> stats.mapValues { it.value.newEpisodes } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    val feeds: StateFlow<LoadState<List<PodcastFeed>>> = combine(podcasts.feeds, settings.feedSort, feedStats) { feeds, sort, stats ->
-        feeds.sortedFeeds(sort, stats)
-    }
-        .asLoadState()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LoadState.Loading)
+    private val allFeeds = podcasts.feeds.orOnError(emptyList())
+
+    /** All tags of the subscriptions, for the filter chips (none: no chips). */
+    val tags: StateFlow<List<String>> = allFeeds.map { it.allTags() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** The tag the subscriptions are filtered by, in its current spelling; `null` = all, also once no subscription has it anymore. */
+    val feedTag: StateFlow<String?> = combine(tags, settings.feedTag) { tags, chosen ->
+        chosen?.let { tag -> tags.firstOrNull { it.equals(tag, ignoreCase = true) } }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val feeds: StateFlow<LoadState<List<PodcastFeed>>> =
+        combine(podcasts.feeds, settings.feedSort, feedStats, settings.feedTag) { feeds, sort, stats, tag ->
+            // A tag no subscription has anymore filters nothing (withTag would leave the list empty).
+            val shownTag = tag?.takeIf { chosen -> feeds.any { feed -> feed.tags.any { it.equals(chosen, ignoreCase = true) } } }
+            feeds.withTag(shownTag).sortedFeeds(sort, stats)
+        }
+            .asLoadState()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LoadState.Loading)
 
     fun setFeedSort(sort: FeedSort) {
         viewModelScope.launch { settings.setFeedSort(sort) }
+    }
+
+    fun setFeedTag(tag: String?) {
+        viewModelScope.launch { settings.setFeedTag(tag) }
+    }
+
+    /** Renames a tag on all subscriptions; the filter follows it. */
+    fun renameTag(old: String, new: String) {
+        viewModelScope.launch {
+            podcasts.renameTag(old, new)
+            if (feedTag.value.equals(old, ignoreCase = true)) settings.setFeedTag(new)
+        }
+    }
+
+    /** Removes a tag from all subscriptions; the filter then shows all of them again. */
+    fun removeTag(tag: String) {
+        viewModelScope.launch {
+            podcasts.renameTag(tag, null)
+            if (feedTag.value.equals(tag, ignoreCase = true)) settings.setFeedTag(null)
+        }
     }
 
     fun refreshAll() = refresher.refreshAll()

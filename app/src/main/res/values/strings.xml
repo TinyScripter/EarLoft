@@ -988,6 +988,15 @@
     <string name="podcast_rename">Rename</string>
     <string name="podcast_rename_feed_title">In the feed: %1$s</string>
     <string name="podcast_rename_reset">Feed title</string>
+    <string name="podcast_tags">Tags</string>
+    <string name="podcast_tags_hint">No tags yet. Tags group subscriptions, for example “News” or “Kids”; Home and Subscriptions can then show one group at a time.</string>
+    <string name="podcast_tags_new">New tag</string>
+    <string name="podcast_tags_add">Add tag</string>
+    <string name="podcast_tags_all">All</string>
+    <string name="podcast_tags_rename">Rename tag</string>
+    <string name="podcast_tags_remove">Remove tag</string>
+    <string name="podcast_tags_remove_title">Remove “%1$s”?</string>
+    <string name="podcast_tags_remove_text">The tag is removed from all subscriptions. The subscriptions themselves stay.</string>
     <string name="podcast_support">Support the podcast</string>
     <string name="podcast_support_with">Support: %1$s</string>
     <string name="podcast_season">Season %1$d</string>
@@ -1148,6 +1157,11 @@
     <string name="settings_chapter_restart_summary">If you stopped within 30 seconds of a chapter’s start, it begins again from its start.</string>
     <string name="settings_sleep_shake">Shake to extend sleep timer</string>
     <string name="settings_sleep_shake_summary">In the last minute and up to two minutes after it paused. Applies to audiobooks and podcasts.</string>
+    <string name="settings_auto_sleep">Automatic sleep timer</string>
+    <string name="settings_auto_sleep_summary">Starts by itself when an audiobook or episode starts playing between the set times.</string>
+    <string name="settings_auto_sleep_from">From</string>
+    <string name="settings_auto_sleep_until">Until</string>
+    <string name="settings_auto_sleep_duration">Duration</string>
     <!-- New-content notifications: titles for several albums, podcasts or books, also the channel names -->
     <string name="new_content_music_title">New music</string>
     <string name="new_content_episodes_title">New episodes</string>

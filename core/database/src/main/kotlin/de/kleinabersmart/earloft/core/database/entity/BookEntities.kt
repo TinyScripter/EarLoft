@@ -160,6 +160,8 @@ data class PodcastFeedEntity(
     val customTitle: String? = null,
     /** The feed's own title while [customTitle] takes its place in [title]; `null` without a custom title. */
     val feedTitle: String? = null,
+    /** The user's tags of the subscription (v60), one per line (`FeedTags`); empty = none. */
+    @ColumnInfo(defaultValue = "") val tags: String = "",
 ) {
     /** The feed's own title, also while a custom one is shown. */
     val ownTitle: String get() = feedTitle ?: title

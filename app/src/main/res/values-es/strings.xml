@@ -1027,6 +1027,15 @@
     <string name="podcast_rename">Cambiar nombre</string>
     <string name="podcast_rename_feed_title">En el feed: %1$s</string>
     <string name="podcast_rename_reset">Título del feed</string>
+    <string name="podcast_tags">Etiquetas</string>
+    <string name="podcast_tags_hint">Aún no hay etiquetas. Las etiquetas agrupan suscripciones, por ejemplo «Noticias» o «Niños»; Inicio y Suscripciones pueden mostrar entonces un solo grupo.</string>
+    <string name="podcast_tags_new">Nueva etiqueta</string>
+    <string name="podcast_tags_add">Añadir etiqueta</string>
+    <string name="podcast_tags_all">Todas</string>
+    <string name="podcast_tags_rename">Cambiar nombre de la etiqueta</string>
+    <string name="podcast_tags_remove">Quitar etiqueta</string>
+    <string name="podcast_tags_remove_title">¿Quitar «%1$s»?</string>
+    <string name="podcast_tags_remove_text">La etiqueta se quita de todas las suscripciones. Las suscripciones se mantienen.</string>
     <string name="podcast_support">Apoyar el podcast</string>
     <string name="podcast_support_with">Apoyar: %1$s</string>
     <string name="podcast_season">Temporada %1$d</string>
@@ -1196,6 +1205,11 @@
     <string name="settings_chapter_restart_summary">Si te detuviste en los primeros 30 segundos de un capítulo, vuelve a empezar desde su inicio.</string>
     <string name="settings_sleep_shake">Agitar para alargar el temporizador de apagado</string>
     <string name="settings_sleep_shake_summary">En el último minuto y hasta dos minutos después de la pausa. Se aplica a audiolibros y podcasts.</string>
+    <string name="settings_auto_sleep">Temporizador de apagado automático</string>
+    <string name="settings_auto_sleep_summary">Se inicia solo cuando un audiolibro o un episodio empieza a sonar entre las horas elegidas.</string>
+    <string name="settings_auto_sleep_from">Desde</string>
+    <string name="settings_auto_sleep_until">Hasta</string>
+    <string name="settings_auto_sleep_duration">Duración</string>
     <!-- New-content notifications: titles for several albums, podcasts or books, also the channel names -->
     <string name="new_content_music_title">Música nueva</string>
     <string name="new_content_episodes_title">Episodios nuevos</string>

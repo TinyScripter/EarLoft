@@ -86,6 +86,8 @@ data class UserPodcastEntity(
     @ColumnInfo(defaultValue = "1") val keepUpdated: Boolean = true,
     /** The user's own title (since version 27), shown instead of [title], which stays the feed's. `null` = the feed's title. */
     val customTitle: String? = null,
+    /** The user's tags (since version 28), one per line; empty = none. */
+    @ColumnInfo(defaultValue = "") val tags: String = "",
 )
 
 /** Listening time per entry (`listening_stats`), via the natural key instead of the running `statId`. */

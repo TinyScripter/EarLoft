@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.data.podcast
 
+import de.kleinabersmart.earloft.core.model.FeedTags
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
 import java.io.File
@@ -25,7 +26,23 @@ data class ImportFeed(
     val keepUpdated: Boolean = true,
     /** The user's own title (column `custom_title`); [title] is then this one. */
     val customTitle: String? = null,
+    /** The user's tags (column `tags`, [ExchangeTags]). */
+    val tags: List<String> = emptyList(),
 )
+
+/**
+ * Tags in the exchange format (column `tags` of the `Feeds` table): separated by the record separator; the tag [ROOT] only says the
+ * subscription shows in the main list there and is no tag here. Written with [ROOT] first, so the subscriptions stay in that list.
+ */
+internal object ExchangeTags {
+    private const val SEPARATOR = "\u001E"
+    const val ROOT = "#root"
+
+    fun read(text: String?): List<String> =
+        FeedTags.normalize(text.orEmpty().split(SEPARATOR).filter { it.trim() != ROOT })
+
+    fun write(tags: List<String>): String = (listOf(ROOT) + FeedTags.normalize(tags)).joinToString(SEPARATOR)
+}
 
 /**
  * Speed and effects of a subscription in the exchange format (columns of the `Feeds` table): speed −1 = app default; silence
@@ -127,6 +144,7 @@ object DatabaseReader {
             column("feed_skip_intro", "0"),
             column("feed_skip_ending", "0"),
             column("keep_updated", "1"),
+            column("tags", "NULL"),
         ).joinToString()
         return db.rawQuery("SELECT $select FROM Feeds", null).use { c ->
             buildList {
@@ -147,6 +165,7 @@ object DatabaseReader {
                             skipIntroS = c.getInt(7).coerceAtLeast(0),
                             skipOutroS = c.getInt(8).coerceAtLeast(0),
                             keepUpdated = c.getInt(9) != 0,
+                            tags = ExchangeTags.read(c.getString(10)),
                         ),
                     )
                 }

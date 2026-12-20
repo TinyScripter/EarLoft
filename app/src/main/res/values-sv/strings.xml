@@ -980,6 +980,15 @@
     <string name="podcast_rename">Byt namn</string>
     <string name="podcast_rename_feed_title">I flödet: %1$s</string>
     <string name="podcast_rename_reset">Flödets titel</string>
+    <string name="podcast_tags">Taggar</string>
+    <string name="podcast_tags_hint">Inga taggar än. Taggar grupperar prenumerationer, till exempel ”Nyheter” eller ”Barn”; Start och Prenumerationer kan då visa en grupp i taget.</string>
+    <string name="podcast_tags_new">Ny tagg</string>
+    <string name="podcast_tags_add">Lägg till tagg</string>
+    <string name="podcast_tags_all">Alla</string>
+    <string name="podcast_tags_rename">Byt namn på tagg</string>
+    <string name="podcast_tags_remove">Ta bort tagg</string>
+    <string name="podcast_tags_remove_title">Ta bort ”%1$s”?</string>
+    <string name="podcast_tags_remove_text">Taggen tas bort från alla prenumerationer. Själva prenumerationerna finns kvar.</string>
     <string name="podcast_support">Stöd podden</string>
     <string name="podcast_support_with">Stöd: %1$s</string>
     <string name="podcast_season">Säsong %1$d</string>
@@ -1140,6 +1149,11 @@
     <string name="settings_chapter_restart_summary">Om du slutade inom 30 sekunder från ett kapitels början börjar det om från början.</string>
     <string name="settings_sleep_shake">Skaka för att förlänga insomningstimern</string>
     <string name="settings_sleep_shake_summary">Under den sista minuten och upp till två minuter efter pausen. Gäller ljudböcker och poddar.</string>
+    <string name="settings_auto_sleep">Automatisk insomningstimer</string>
+    <string name="settings_auto_sleep_summary">Startar av sig själv när en ljudbok eller ett avsnitt börjar spelas mellan de valda tiderna.</string>
+    <string name="settings_auto_sleep_from">Från</string>
+    <string name="settings_auto_sleep_until">Till</string>
+    <string name="settings_auto_sleep_duration">Längd</string>
     <!-- New-content notifications: titles for several albums, podcasts or books, also the channel names -->
     <string name="new_content_music_title">Ny musik</string>
     <string name="new_content_episodes_title">Nya avsnitt</string>

@@ -982,6 +982,15 @@
     <string name="podcast_rename">Umbenennen</string>
     <string name="podcast_rename_feed_title">Im Feed: %1$s</string>
     <string name="podcast_rename_reset">Titel des Feeds</string>
+    <string name="podcast_tags">Tags</string>
+    <string name="podcast_tags_hint">Noch keine Tags. Tags fassen Abos zusammen, etwa „Nachrichten“ oder „Kinder“; Start und Abos können dann eine Gruppe für sich zeigen.</string>
+    <string name="podcast_tags_new">Neuer Tag</string>
+    <string name="podcast_tags_add">Tag hinzufügen</string>
+    <string name="podcast_tags_all">Alle</string>
+    <string name="podcast_tags_rename">Tag umbenennen</string>
+    <string name="podcast_tags_remove">Tag entfernen</string>
+    <string name="podcast_tags_remove_title">„%1$s“ entfernen?</string>
+    <string name="podcast_tags_remove_text">Der Tag verschwindet von allen Abos. Die Abos selbst bleiben.</string>
     <string name="podcast_support">Podcast unterstützen</string>
     <string name="podcast_support_with">Unterstützen: %1$s</string>
     <string name="podcast_season">Staffel %1$d</string>
@@ -1142,6 +1151,11 @@
     <string name="settings_chapter_restart_summary">Wurde die Wiedergabe innerhalb von 30 Sekunden nach dem Kapitelanfang beendet, beginnt das Kapitel wieder von vorn.</string>
     <string name="settings_sleep_shake">Schütteln verlängert den Einschlaf-Timer</string>
     <string name="settings_sleep_shake_summary">In der letzten Minute und bis zwei Minuten nach dem Anhalten. Gilt für Hörbücher und Podcasts.</string>
+    <string name="settings_auto_sleep">Automatischer Einschlaf-Timer</string>
+    <string name="settings_auto_sleep_summary">Startet von selbst, wenn ein Hörbuch oder eine Folge zwischen den eingestellten Uhrzeiten zu spielen beginnt.</string>
+    <string name="settings_auto_sleep_from">Ab</string>
+    <string name="settings_auto_sleep_until">Bis</string>
+    <string name="settings_auto_sleep_duration">Dauer</string>
     <!-- New-content notifications: titles for several albums, podcasts or books, also the channel names -->
     <string name="new_content_music_title">Neue Musik</string>
     <string name="new_content_episodes_title">Neue Folgen</string>

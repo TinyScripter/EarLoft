@@ -980,6 +980,15 @@
     <string name="podcast_rename">Nimeä uudelleen</string>
     <string name="podcast_rename_feed_title">Syötteessä: %1$s</string>
     <string name="podcast_rename_reset">Syötteen nimi</string>
+    <string name="podcast_tags">Tunnisteet</string>
+    <string name="podcast_tags_hint">Ei vielä tunnisteita. Tunnisteet ryhmittelevät tilauksia, esimerkiksi ”Uutiset” tai ”Lapset”; Etusivu ja Tilaukset voivat sitten näyttää yhden ryhmän kerrallaan.</string>
+    <string name="podcast_tags_new">Uusi tunniste</string>
+    <string name="podcast_tags_add">Lisää tunniste</string>
+    <string name="podcast_tags_all">Kaikki</string>
+    <string name="podcast_tags_rename">Nimeä tunniste uudelleen</string>
+    <string name="podcast_tags_remove">Poista tunniste</string>
+    <string name="podcast_tags_remove_title">Poistetaanko ”%1$s”?</string>
+    <string name="podcast_tags_remove_text">Tunniste poistetaan kaikista tilauksista. Itse tilaukset säilyvät.</string>
     <string name="podcast_support">Tue podcastia</string>
     <string name="podcast_support_with">Tue: %1$s</string>
     <string name="podcast_season">Kausi %1$d</string>
@@ -1140,6 +1149,11 @@
     <string name="settings_chapter_restart_summary">Jos lopetit alle 30 sekuntia luvun alkamisen jälkeen, luku alkaa uudelleen alusta.</string>
     <string name="settings_sleep_shake">Jatka uniajastinta ravistamalla</string>
     <string name="settings_sleep_shake_summary">Viimeisellä minuutilla ja enintään kaksi minuuttia keskeytyksen jälkeen. Koskee äänikirjoja ja podcasteja.</string>
+    <string name="settings_auto_sleep">Automaattinen uniajastin</string>
+    <string name="settings_auto_sleep_summary">Käynnistyy itsestään, kun äänikirja tai jakso alkaa soida valittujen kellonaikojen välillä.</string>
+    <string name="settings_auto_sleep_from">Alkaen</string>
+    <string name="settings_auto_sleep_until">Asti</string>
+    <string name="settings_auto_sleep_duration">Kesto</string>
     <!-- New-content notifications: titles for several albums, podcasts or books, also the channel names -->
     <string name="new_content_music_title">Uutta musiikkia</string>
     <string name="new_content_episodes_title">Uusia jaksoja</string>

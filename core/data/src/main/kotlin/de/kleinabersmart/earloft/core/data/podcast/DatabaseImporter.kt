@@ -7,6 +7,7 @@ import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
+import de.kleinabersmart.earloft.core.model.FeedTags
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.network.podcast.OpmlFeed
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ardSoundsShowId
@@ -80,6 +81,7 @@ class DatabaseImporter @Inject constructor(
                 // Paused in the file: synced once below (otherwise it stayed empty), then only on its own page. Only for one
                 // active in the file: an archived one is never kept up to date there, also an ARD Sounds show that comes back active.
                 if (source.active && !source.keepUpdated) podcastDao.setKeepUpdated(feed.feedId, false)
+                if (source.tags.isNotEmpty()) podcastDao.setTags(feed.feedId, FeedTags.encode(source.tags))
                 feed to source.customTitle
             }
         // Without episodes there is nothing progress could be matched to. The own title only afterwards: it keeps the feed's

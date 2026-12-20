@@ -1,0 +1,80 @@
+package de.kleinabersmart.earloft.core.playback
+
+import de.kleinabersmart.earloft.core.model.AutoSleepTimer
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class AutoSleepStartTest {
+
+    private var settings = AutoSleepTimer(enabled = true, fromMinute = 22 * 60, untilMinute = 6 * 60, minutes = 45)
+    private var minuteOfDay = 23 * 60
+    private var running = false
+    private val started = mutableListOf<Long>()
+
+    private val autoStart = AutoSleepStart(
+        settings = { settings },
+        minuteOfDay = { minuteOfDay },
+        timerRunning = { running },
+        start = {
+            started += it
+            running = true
+        },
+    )
+
+    @Test
+    fun `starting playback within the window starts the timer with the chosen duration`() {
+        autoStart.update(spokenPlaying = true)
+
+        assertEquals(listOf(45 * 60_000L), started)
+    }
+
+    @Test
+    fun `playing on does not start it again after the user cancelled it`() {
+        autoStart.update(spokenPlaying = true)
+        running = false // cancelled by the user
+
+        // Further events while playing, e.g. the next episode following.
+        autoStart.update(spokenPlaying = true)
+        autoStart.update(spokenPlaying = true)
+
+        assertEquals(1, started.size)
+    }
+
+    @Test
+    fun `a new start after the timer paused playback starts it again`() {
+        autoStart.update(spokenPlaying = true)
+        running = false
+        autoStart.update(spokenPlaying = false) // the timer paused
+
+        autoStart.update(spokenPlaying = true)
+
+        assertEquals(2, started.size)
+    }
+
+    @Test
+    fun `a running timer is kept`() {
+        running = true
+
+        autoStart.update(spokenPlaying = true)
+
+        assertEquals(emptyList<Long>(), started)
+    }
+
+    @Test
+    fun `nothing starts outside the window, while off or for music`() {
+        minuteOfDay = 12 * 60
+        autoStart.update(spokenPlaying = true)
+        autoStart.update(spokenPlaying = false)
+
+        minuteOfDay = 23 * 60
+        settings = settings.copy(enabled = false)
+        autoStart.update(spokenPlaying = true)
+        autoStart.update(spokenPlaying = false)
+
+        // Music: the caller reports no spoken playback.
+        settings = settings.copy(enabled = true)
+        autoStart.update(spokenPlaying = false)
+
+        assertEquals(emptyList<Long>(), started)
+    }
+}

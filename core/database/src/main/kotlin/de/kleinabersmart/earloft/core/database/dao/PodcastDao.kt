@@ -10,6 +10,8 @@ import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.database.entity.PodrollEntity
 import de.kleinabersmart.earloft.core.database.model.EpisodeDuration
+import de.kleinabersmart.earloft.core.model.FeedTags
+import de.kleinabersmart.earloft.core.model.renameTag
 import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.core.model.EpisodeFilter
 import de.kleinabersmart.earloft.core.model.FeedError
@@ -151,6 +153,23 @@ abstract class PodcastDao {
     /** "Keep up to date" (`false` = paused); see [PodcastFeedEntity.keepUpdated]. */
     @Query("UPDATE podcast_feeds SET keepUpdated = :keepUpdated WHERE feedId = :feedId")
     abstract suspend fun setKeepUpdated(feedId: String, keepUpdated: Boolean)
+
+    /** The user's tags of a subscription ([PodcastFeedEntity.tags], encoded with `FeedTags`). */
+    @Query("UPDATE podcast_feeds SET tags = :tags WHERE feedId = :feedId")
+    abstract suspend fun setTags(feedId: String, tags: String)
+
+    /**
+     * Renames the tag [old] (ignoring case) to [new] on every subscription having it, archived and trial ones included; `null` removes
+     * it. A subscription that already has [new] keeps it once.
+     */
+    @Transaction
+    open suspend fun replaceTag(old: String, new: String?) {
+        allFeeds().forEach { feed ->
+            val tags = FeedTags.decode(feed.tags)
+            val replaced = renameTag(tags, old, new)
+            if (replaced !== tags) setTags(feed.feedId, FeedTags.encode(replaced))
+        }
+    }
 
     /**
      * The user's own title of a subscription ([PodcastFeedEntity.customTitle]); `null`, blank or the feed's own title bring the

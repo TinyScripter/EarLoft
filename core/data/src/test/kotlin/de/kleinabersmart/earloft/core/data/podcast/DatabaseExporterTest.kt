@@ -1,6 +1,8 @@
 package de.kleinabersmart.earloft.core.data.podcast
 
+import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
+import de.kleinabersmart.earloft.core.model.FeedTags
 import de.kleinabersmart.earloft.core.datasource.local.AudioFileChapters
 import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
@@ -149,6 +151,29 @@ class DatabaseExporterTest {
         assertEquals("Mine", imported.customTitle)
         assertEquals("Test-Podcast", imported.ownTitle)
         assertTrue(db.bookDao().booksOf(imported.feedId).all { it.author == "Mine" })
+    }
+
+    @Test
+    fun `tags go out under the root tag, come back without it and outlast the first sync`() = runTest {
+        val feedId = db.podcastDao().feedByUrl(FEED_URL)!!.feedId
+        db.podcastDao().setTags(feedId, FeedTags.encode(listOf("News", "Kids")))
+        val file = folder.newFile("tagged.db")
+        exporter.export(file, rssBridge = null)
+
+        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { out ->
+            out.rawQuery("SELECT tags FROM Feeds", null).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("#root\u001EKids\u001ENews", cursor.getString(0))
+            }
+        }
+        assertEquals(listOf("Kids", "News"), DatabaseReader.read(file).feeds.single { it.url == FEED_URL }.tags)
+
+        db.clearAllTables()
+        importer.import(DatabaseReader.read(file))
+        val imported = db.podcastDao().feedByUrl(FEED_URL)!!
+        assertEquals(listOf("Kids", "News"), FeedTags.decode(imported.tags))
+        repository.refresh(imported.feedId)
+        assertEquals(listOf("Kids", "News"), FeedTags.decode(db.podcastDao().feedByUrl(FEED_URL)!!.tags))
     }
 
     @Test

@@ -64,3 +64,36 @@ fun List<PodcastFeed>.sortedFeeds(sort: FeedSort, stats: Map<String, FeedStats>)
     FeedSort.RECENTLY_PLAYED -> sortedByDescending { stats[it.id]?.lastPlayedAt ?: 0 }
     FeedSort.MOST_NEW -> sortedByDescending { stats[it.id]?.newEpisodes ?: 0 }
 }
+
+/**
+ * Tags of a subscription, chosen by the user (`podcast_improvements.md`, "Folders/tags"): stored as one text with one tag per line.
+ * A tag is trimmed with inner spaces collapsed; tags differing only in case count as one (the first spelling stays); sorted
+ * alphabetically, ignoring case.
+ */
+object FeedTags {
+    private const val SEPARATOR = "\n"
+    private val SPACES = Regex("\\s+")
+
+    fun normalize(tags: Iterable<String>): List<String> = tags
+        .map { it.replace(SPACES, " ").trim() }
+        .filter { it.isNotEmpty() }
+        .distinctBy { it.lowercase() }
+        .sortedWith(String.CASE_INSENSITIVE_ORDER)
+
+    fun encode(tags: Iterable<String>): String = normalize(tags).joinToString(SEPARATOR)
+
+    fun decode(text: String): List<String> = if (text.isBlank()) emptyList() else normalize(text.split(SEPARATOR))
+}
+
+/** All tags of the subscriptions, each once ([FeedTags.normalize]). */
+fun List<PodcastFeed>.allTags(): List<String> = FeedTags.normalize(flatMap { it.tags })
+
+/** The subscriptions with [tag] (ignoring case); all of them for `null`. */
+fun List<PodcastFeed>.withTag(tag: String?): List<PodcastFeed> =
+    if (tag == null) this else filter { feed -> feed.tags.any { it.equals(tag, ignoreCase = true) } }
+
+/** [tags] with [old] (ignoring case) renamed to [new], or removed for `null`; the same list if [old] isn't there. */
+fun renameTag(tags: List<String>, old: String, new: String?): List<String> {
+    if (tags.none { it.equals(old, ignoreCase = true) }) return tags
+    return FeedTags.normalize(tags.mapNotNull { if (it.equals(old, ignoreCase = true)) new else it })
+}

@@ -16,6 +16,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import de.kleinabersmart.earloft.core.model.allTags
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import de.kleinabersmart.earloft.core.ui.orOnError
@@ -85,6 +87,14 @@ class FeedMenuViewModel @Inject constructor(
 
     /** Pauses "Keep up to date" or resumes it (catching up if the last sync is older than the interval). */
     fun setKeepUpdated(feedId: String, keepUpdated: Boolean) = refresher.setKeepUpdated(feedId, keepUpdated)
+
+    /** All tags of the subscriptions, offered in the tags dialog. */
+    val allTags: Flow<List<String>> = podcasts.feeds.map { it.allTags() }.orOnError(emptyList())
+
+    /** The subscription's tags; an empty list removes all of them. */
+    fun setTags(feedId: String, tags: List<String>) {
+        act { podcasts.setTags(feedId, tags) }
+    }
 
     /** Own title of the subscription; `null` brings back the feed's. */
     fun setCustomTitle(feedId: String, title: String?) {

@@ -7,6 +7,7 @@ import de.kleinabersmart.earloft.core.database.dao.PodcastDao
 import de.kleinabersmart.earloft.core.database.dao.StatsDao
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
+import de.kleinabersmart.earloft.core.model.FeedTags
 import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
@@ -184,6 +185,7 @@ internal fun PodcastFeedEntity.toPayload() = FeedPayload(
     queueMode = queueMode.name,
     keepEpisodes = keepEpisodes,
     customTitle = customTitle,
+    tags = FeedTags.decode(tags),
 )
 
 internal fun BookProgressEntity.toPayload() = ProgressPayload(

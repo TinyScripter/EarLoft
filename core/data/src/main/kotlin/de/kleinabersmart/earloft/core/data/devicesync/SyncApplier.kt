@@ -14,6 +14,7 @@ import de.kleinabersmart.earloft.core.database.entity.BookmarkEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
+import de.kleinabersmart.earloft.core.model.FeedTags
 import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.EpisodeFilter
@@ -255,6 +256,8 @@ class SyncApplier @Inject constructor(
         )
         // The episodes name the subscription by its title, so only a changed one is written.
         if (payload.customTitle != before.customTitle) podcastDao.setCustomTitle(feedId, payload.customTitle, asGiven = true)
+        val tags = FeedTags.encode(payload.tags)
+        if (tags != before.tags) podcastDao.setTags(feedId, tags)
     }
 
     /**

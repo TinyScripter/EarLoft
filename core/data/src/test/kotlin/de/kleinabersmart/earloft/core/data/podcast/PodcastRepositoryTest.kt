@@ -171,6 +171,22 @@ class PodcastRepositoryTest {
     }
 
     @Test
+    fun `tags are kept tidy, outlast syncs and a rename or removal reaches every subscription`() = runTest {
+        val feedId = subscribe()
+        suspend fun tags() = repository.feed(feedId).first()!!.tags
+
+        repository.setTags(feedId, listOf(" news ", "Kids", "News", ""))
+        assertEquals(listOf("Kids", "news"), tags())
+        repository.refresh(feedId)
+        assertEquals(listOf("Kids", "news"), tags())
+
+        repository.renameTag("NEWS", "World")
+        assertEquals(listOf("Kids", "World"), tags())
+        repository.renameTag("Kids", null)
+        assertEquals(listOf("World"), tags())
+    }
+
+    @Test
     fun `podcasting 2 0 details are stored, persons follow the feed and trailers hide behind real episodes`() = runTest {
         fun podcasting20(guest: String) = """
             <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0">

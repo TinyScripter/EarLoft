@@ -8,6 +8,7 @@ import de.kleinabersmart.earloft.core.database.dao.StatsDao
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
+import de.kleinabersmart.earloft.core.model.FeedTags
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ardSoundsBridgeUrl
@@ -77,6 +78,7 @@ class DatabaseExporter @Inject constructor(
         val keepUpdated: Boolean = active,
         /** The user's own title; [title] is the feed's. */
         val customTitle: String? = null,
+        val tags: List<String> = emptyList(),
     )
 
     private class OutEpisode(
@@ -117,6 +119,7 @@ class DatabaseExporter @Inject constructor(
                 skipOutroS = feed.skipOutroS,
                 keepUpdated = active && feed.keepUpdated,
                 customTitle = feed.customTitle,
+                tags = FeedTags.decode(feed.tags),
             )
             result[feed.url] = out
             for (book in bookDao.booksOf(feed.feedId).filter { it.kind == BookKind.EPISODE }.sortedBy { it.addedAt }) {
@@ -177,6 +180,7 @@ class DatabaseExporter @Inject constructor(
                     put("id", feedId)
                     put("title", feed.title)
                     put("custom_title", feed.customTitle)
+                    put("tags", ExchangeTags.write(feed.tags))
                     put("download_url", feed.url)
                     put("description", feed.description)
                     put("author", feed.author)

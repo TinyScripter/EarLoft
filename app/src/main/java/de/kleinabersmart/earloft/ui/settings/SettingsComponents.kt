@@ -55,7 +55,12 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.kleinabersmart.earloft.R
+import de.kleinabersmart.earloft.core.model.AutoSleepTimer
 import de.kleinabersmart.earloft.core.model.SourceType
+import android.text.format.DateFormat
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
+import java.util.Calendar
 import de.kleinabersmart.earloft.core.model.SpokenEffects
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.ui.spoken.volumeBoostLabel
@@ -362,3 +367,110 @@ internal fun EffectRows(effects: SpokenEffects, keyPrefix: String, onChange: (Sp
     }
 }
 
+
+/**
+ * The automatic sleep timer for books and episodes ([AutoSleepTimer]): a switch, and while it is on the window (from, until) and the
+ * duration. One setting for both sections, shown under Books and under Podcasts like shaking to extend.
+ */
+@Composable
+internal fun AutoSleepRows(timer: AutoSleepTimer, keyPrefix: String, onChange: (AutoSleepTimer) -> Unit) {
+    var choosingFrom by rememberSaveable(keyPrefix) { mutableStateOf(false) }
+    var choosingUntil by rememberSaveable(keyPrefix) { mutableStateOf(false) }
+    var choosingMinutes by rememberSaveable(keyPrefix) { mutableStateOf(false) }
+    SwitchRow(
+        title = stringResource(R.string.settings_auto_sleep),
+        summary = stringResource(R.string.settings_auto_sleep_summary),
+        icon = DesignR.drawable.ic_bedtime,
+        checked = timer.enabled,
+        onCheckedChange = { onChange(timer.copy(enabled = it)) },
+    )
+    if (!timer.enabled) return
+    ClickRow(
+        title = stringResource(R.string.settings_auto_sleep_from),
+        value = timeOfDayLabel(timer.fromMinute),
+        icon = DesignR.drawable.ic_schedule,
+        onClick = { choosingFrom = true },
+    )
+    ClickRow(
+        title = stringResource(R.string.settings_auto_sleep_until),
+        value = timeOfDayLabel(timer.untilMinute),
+        icon = DesignR.drawable.ic_schedule,
+        onClick = { choosingUntil = true },
+    )
+    ClickRow(
+        title = stringResource(R.string.settings_auto_sleep_duration),
+        value = pluralStringResource(R.plurals.sleep_timer_minutes, timer.minutes, timer.minutes),
+        icon = DesignR.drawable.ic_bedtime,
+        onClick = { choosingMinutes = true },
+    )
+    if (choosingFrom) {
+        TimeOfDayDialog(
+            title = stringResource(R.string.settings_auto_sleep_from),
+            minuteOfDay = timer.fromMinute,
+            onConfirm = {
+                onChange(timer.copy(fromMinute = it))
+                choosingFrom = false
+            },
+            onDismiss = { choosingFrom = false },
+        )
+    }
+    if (choosingUntil) {
+        TimeOfDayDialog(
+            title = stringResource(R.string.settings_auto_sleep_until),
+            minuteOfDay = timer.untilMinute,
+            onConfirm = {
+                onChange(timer.copy(untilMinute = it))
+                choosingUntil = false
+            },
+            onDismiss = { choosingUntil = false },
+        )
+    }
+    if (choosingMinutes) {
+        ChoiceDialog(
+            title = stringResource(R.string.settings_auto_sleep_duration),
+            options = (AutoSleepTimer.MINUTE_CHOICES + timer.minutes).distinct().sorted(),
+            selected = timer.minutes,
+            label = { pluralStringResource(R.plurals.sleep_timer_minutes, it, it) },
+            onSelect = {
+                onChange(timer.copy(minutes = it))
+                choosingMinutes = false
+            },
+            onDismiss = { choosingMinutes = false },
+        )
+    }
+}
+
+/** A time of day ([minuteOfDay]) as the system shows it (12 or 24 hours). */
+@Composable
+private fun timeOfDayLabel(minuteOfDay: Int): String {
+    val context = LocalContext.current
+    return remember(minuteOfDay, context) {
+        val time = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, minuteOfDay / MINUTES_PER_HOUR)
+            set(Calendar.MINUTE, minuteOfDay % MINUTES_PER_HOUR)
+        }
+        DateFormat.getTimeFormat(context).format(time.time)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TimeOfDayDialog(title: String, minuteOfDay: Int, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val state = rememberTimePickerState(
+        initialHour = minuteOfDay / MINUTES_PER_HOUR,
+        initialMinute = minuteOfDay % MINUTES_PER_HOUR,
+        is24Hour = DateFormat.is24HourFormat(context),
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { TimePicker(state) },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(state.hour * MINUTES_PER_HOUR + state.minute) }) { Text(stringResource(R.string.action_ok)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
+    )
+}
+
+private const val MINUTES_PER_HOUR = 60

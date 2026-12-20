@@ -64,6 +64,8 @@ import de.kleinabersmart.earloft.core.data.source.DataSourceRegistry
 import de.kleinabersmart.earloft.core.data.source.ServerAddressRecovery
 import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
 import de.kleinabersmart.earloft.core.model.AppUris
+import de.kleinabersmart.earloft.core.model.AutoSleepTimer
+import java.time.LocalTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -320,6 +322,7 @@ class PlaybackService : MediaLibraryService() {
         servicePlayer.attach(player) { bookId, playNext -> markFinished(player, bookId, playNext) }
         sleepTimer.attach(player.asSleepTimerTarget(spot = bookListener::sleepSpot, rewind = bookListener::rewindHeard))
         bindShakeToExtend(player)
+        bindAutoSleepTimer(player)
         mainScope.launch {
             libraryRemovals.removals.collect { removeMissingSongs(player) }
         }
@@ -604,6 +607,29 @@ class PlaybackService : MediaLibraryService() {
                 .distinctUntilChanged()
                 .collect { listen -> if (listen) detector.start() else detector.stop() }
         }
+    }
+
+    /**
+     * The automatic sleep timer ([AutoSleepStart]): a book or episode that starts playing within the chosen window starts the timer.
+     * The watch never turns it on (no setting there), so its default stays off.
+     */
+    private fun bindAutoSleepTimer(player: Player) {
+        var settings = AutoSleepTimer()
+        mainScope.launch { spokenSettings.autoSleepTimer.collect { settings = it } }
+        val autoStart = AutoSleepStart(
+            settings = { settings },
+            minuteOfDay = { LocalTime.now().let { it.hour * MINUTES_PER_HOUR + it.minute } },
+            timerRunning = { sleepTimer.state.value != null },
+            start = sleepTimer::start,
+        )
+        player.addListener(object : Player.Listener {
+            override fun onEvents(player: Player, events: Player.Events) {
+                // A playback error leaves playWhenReady on but the player idle: that is an end, so the next episode is a new start.
+                // During the handover to a cast device the queue is briefly empty: no end of playback, so no new start either.
+                val spoken = player.currentMediaItem?.isSpoken == true && player.playbackState != Player.STATE_IDLE
+                autoStart.update(player.playWhenReady && (spoken || player.awaitsRemoteQueue))
+            }
+        })
     }
 
     private fun confirmShake() {
@@ -1092,6 +1118,7 @@ class PlaybackService : MediaLibraryService() {
 }
 
 private const val SHAKE_VIBRATION_MS = 40L
+private const val MINUTES_PER_HOUR = 60
 
 /** Request code of [PlaybackService.appLaunch]; the session activity uses 0. */
 private const val APP_LAUNCH_REQUEST = 1

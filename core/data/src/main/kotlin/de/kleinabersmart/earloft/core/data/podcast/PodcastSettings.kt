@@ -112,6 +112,13 @@ class PodcastSettings @Inject constructor(
         context.podcastSettingsDataStore.edit { it[KEY_FEED_SORT] = sort.name }
     }
 
+    /** The tag the subscriptions on Home and in the "Subscriptions" tab are filtered by; `null` = all subscriptions. */
+    val feedTag: Flow<String?> = context.podcastSettingsDataStore.data.map { prefs -> prefs[KEY_FEED_TAG]?.takeIf { it.isNotBlank() } }
+
+    suspend fun setFeedTag(tag: String?) {
+        context.podcastSettingsDataStore.edit { if (tag == null) it.remove(KEY_FEED_TAG) else it[KEY_FEED_TAG] = tag }
+    }
+
     /** The "Add podcast" page searches in these directories (default: none, concept 12.10). */
     val directories: Flow<Set<PodcastDirectory>> = context.podcastSettingsDataStore.data.map { prefs ->
         prefs[KEY_DIRECTORIES].orEmpty().mapNotNullTo(HashSet()) { name -> PodcastDirectory.entries.firstOrNull { it.name == name } }
@@ -197,6 +204,7 @@ class PodcastSettings @Inject constructor(
         private val KEY_APPLE_COUNTRY = stringPreferencesKey("apple_country")
         private val KEY_RSS_BRIDGE = stringPreferencesKey("rss_bridge")
         private val KEY_FEED_SORT = stringPreferencesKey("feed_sort")
+        private val KEY_FEED_TAG = stringPreferencesKey("feed_tag")
 
         val AUTO_DOWNLOAD_COUNT_CHOICES = listOf(1, 2, 3, 5, 10)
         const val DEFAULT_AUTO_DOWNLOAD_COUNT = 3

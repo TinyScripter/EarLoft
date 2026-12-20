@@ -181,6 +181,8 @@ fun PodcastHomeScreen(
     val playingId by viewModel.playingBookId.collectAsStateWithLifecycle()
     val feeds by viewModel.feeds.collectAsStateWithLifecycle()
     val feedSort by viewModel.feedSort.collectAsStateWithLifecycle()
+    val tags by viewModel.tags.collectAsStateWithLifecycle()
+    val feedTag by viewModel.feedTag.collectAsStateWithLifecycle()
     val newEpisodeCounts by viewModel.newEpisodeCounts.collectAsStateWithLifecycle()
     val continueRow = rememberFrontRow(episodes) { it.book.id }
     val recentRow = rememberFrontRow(recent) { it.book.id }
@@ -249,8 +251,10 @@ fun PodcastHomeScreen(
                 if (feeds == LoadState.Failed) {
                     LoadFailedHint()
                 } else {
+                    // The same filter as in the "Subscriptions" tab.
+                    FeedTagFilter(tags, feedTag, viewModel::setFeedTag, viewModel::renameTag, viewModel::removeTag, horizontalPadding = ShelfInset)
                     val rowState = rememberLazyListState()
-                    ShowStartOnNewFront(list.orEmpty(), rowState, { it.id }, resetKey = feedSort)
+                    ShowStartOnNewFront(list.orEmpty(), rowState, { it.id }, resetKey = feedSort to feedTag)
                     LazyRow(
                         state = rowState,
                         modifier = Modifier.keepHorizontalScroll(rowState),
@@ -353,6 +357,8 @@ fun PodcastLibraryScreen(
     val feeds by viewModel.feeds.collectAsStateWithLifecycle()
     val latestShown by newViewModel.shown.collectAsStateWithLifecycle()
     val feedSort by viewModel.feedSort.collectAsStateWithLifecycle()
+    val tags by viewModel.tags.collectAsStateWithLifecycle()
+    val feedTag by viewModel.feedTag.collectAsStateWithLifecycle()
     val newEpisodeCounts by viewModel.newEpisodeCounts.collectAsStateWithLifecycle()
     val starred by starredViewModel.starred.collectAsStateWithLifecycle()
     val pagerState = rememberPagerState { PodcastTab.entries.size }
@@ -416,6 +422,10 @@ fun PodcastLibraryScreen(
                     empty = empty,
                     byName = feedSort == FeedSort.NAME,
                     sort = feedSort,
+                    tagFilter = {
+                        FeedTagFilter(tags, feedTag, viewModel::setFeedTag, viewModel::renameTag, viewModel::removeTag, Modifier.padding(top = 8.dp))
+                    },
+                    tag = feedTag,
                 )
                 PodcastTab.STARRED -> if (feeds.valueOrNull?.isEmpty() == true) empty() else StarredEpisodes(onEpisodeClick, selection, starredViewModel)
                 PodcastTab.STATS -> PodcastStatsScreen(onFeedClick, onEpisodeClick, onOpenHistory, onYearReviewClick)
@@ -426,7 +436,8 @@ fun PodcastLibraryScreen(
 
 /**
  * All subscriptions as images, three side by side; the "+" floats at the bottom right and stays in place while scrolling. The fast scroller
- * shows the initial letter when sorted by name ([byName]), otherwise only the handle.
+ * shows the initial letter when sorted by name ([byName]), otherwise only the handle. Above the grid the tags to filter by ([tagFilter],
+ * the chosen one [tag]).
  */
 @Composable
 private fun FeedGrid(
@@ -438,38 +449,45 @@ private fun FeedGrid(
     empty: @Composable () -> Unit,
     byName: Boolean,
     sort: FeedSort,
+    tagFilter: @Composable () -> Unit = {},
+    tag: String? = null,
 ) {
     Box(Modifier.fillMaxSize()) {
         LoadableList(state, empty) { feeds ->
             val gridState = rememberLazyGridState()
             ScrollToTopEffect(gridState)
-            ShowStartOnNewFront(feeds, gridState, { it.id }, resetKey = sort)
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                state = gridState,
-                // Leave space at the bottom so the button doesn't cover the last subscription.
-                contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 88.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                items(feeds, key = { it.id }) { feed ->
-                    FeedCard(
-                        feed,
-                        onClick = { onFeedClick(feed.id) },
-                        onSettings = { onFeedSettings(feed.id) },
-                        modifier = Modifier.gridTile(MaterialTheme.colorScheme.surfaceContainer).animateItem(),
-                        contentPadding = GridTilePadding,
-                        newEpisodes = newEpisodeCounts[feed.id] ?: 0,
+            ShowStartOnNewFront(feeds, gridState, { it.id }, resetKey = sort to tag)
+            Column(Modifier.fillMaxSize()) {
+                tagFilter()
+                Box(Modifier.weight(1f)) {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(3),
+                        state = gridState,
+                        // Leave space at the bottom so the button doesn't cover the last subscription.
+                        contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 88.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        items(feeds, key = { it.id }) { feed ->
+                            FeedCard(
+                                feed,
+                                onClick = { onFeedClick(feed.id) },
+                                onSettings = { onFeedSettings(feed.id) },
+                                modifier = Modifier.gridTile(MaterialTheme.colorScheme.surfaceContainer).animateItem(),
+                                contentPadding = GridTilePadding,
+                                newEpisodes = newEpisodeCounts[feed.id] ?: 0,
+                            )
+                        }
+                    }
+                    // Ends above the "+", so the handle doesn't disappear beneath it.
+                    LazyGridFastScroller(
+                        gridState,
+                        Modifier.padding(bottom = 88.dp),
+                        labelAt = if (byName) { index -> foldedLetterOf(feeds.getOrNull(index)?.title.orEmpty().sortKey()) } else null,
                     )
                 }
             }
-            // Ends above the "+", so the handle doesn't disappear beneath it.
-            LazyGridFastScroller(
-                gridState,
-                Modifier.padding(bottom = 88.dp),
-                labelAt = if (byName) { index -> foldedLetterOf(feeds.getOrNull(index)?.title.orEmpty().sortKey()) } else null,
-            )
         }
         FloatingActionButton(onClick = onAdd, modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)) {
             Icon(painterResource(DesignR.drawable.ic_add), contentDescription = stringResource(R.string.podcast_add))

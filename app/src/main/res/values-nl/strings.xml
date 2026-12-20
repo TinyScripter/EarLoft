@@ -980,6 +980,15 @@
     <string name="podcast_rename">Naam wijzigen</string>
     <string name="podcast_rename_feed_title">In de feed: %1$s</string>
     <string name="podcast_rename_reset">Titel van de feed</string>
+    <string name="podcast_tags">Labels</string>
+    <string name="podcast_tags_hint">Nog geen labels. Labels groeperen abonnementen, bijvoorbeeld ‘Nieuws’ of ‘Kinderen’; Home en Abonnementen kunnen dan één groep tonen.</string>
+    <string name="podcast_tags_new">Nieuw label</string>
+    <string name="podcast_tags_add">Label toevoegen</string>
+    <string name="podcast_tags_all">Alle</string>
+    <string name="podcast_tags_rename">Label hernoemen</string>
+    <string name="podcast_tags_remove">Label verwijderen</string>
+    <string name="podcast_tags_remove_title">‘%1$s’ verwijderen?</string>
+    <string name="podcast_tags_remove_text">Het label verdwijnt van alle abonnementen. De abonnementen zelf blijven.</string>
     <string name="podcast_support">De podcast steunen</string>
     <string name="podcast_support_with">Steunen: %1$s</string>
     <string name="podcast_season">Seizoen %1$d</string>
@@ -1140,6 +1149,11 @@
     <string name="settings_chapter_restart_summary">Als je binnen 30 seconden na het begin van een hoofdstuk bent gestopt, begint het opnieuw vanaf het begin.</string>
     <string name="settings_sleep_shake">Schudden om slaaptimer te verlengen</string>
     <string name="settings_sleep_shake_summary">In de laatste minuut en tot twee minuten nadat is gepauzeerd. Geldt voor luisterboeken en podcasts.</string>
+    <string name="settings_auto_sleep">Automatische slaaptimer</string>
+    <string name="settings_auto_sleep_summary">Start vanzelf wanneer een luisterboek of aflevering tussen de ingestelde tijden begint te spelen.</string>
+    <string name="settings_auto_sleep_from">Vanaf</string>
+    <string name="settings_auto_sleep_until">Tot</string>
+    <string name="settings_auto_sleep_duration">Duur</string>
     <!-- New-content notifications: titles for several albums, podcasts or books, also the channel names -->
     <string name="new_content_music_title">Nieuwe muziek</string>
     <string name="new_content_episodes_title">Nieuwe afleveringen</string>

@@ -1074,6 +1074,15 @@
     <string name="podcast_rename">Zmień nazwę</string>
     <string name="podcast_rename_feed_title">W kanale: %1$s</string>
     <string name="podcast_rename_reset">Tytuł z kanału</string>
+    <string name="podcast_tags">Tagi</string>
+    <string name="podcast_tags_hint">Brak tagów. Tagi grupują subskrypcje, na przykład „Wiadomości” lub „Dzieci”; Główna i Subskrypcje mogą wtedy pokazać jedną grupę.</string>
+    <string name="podcast_tags_new">Nowy tag</string>
+    <string name="podcast_tags_add">Dodaj tag</string>
+    <string name="podcast_tags_all">Wszystkie</string>
+    <string name="podcast_tags_rename">Zmień nazwę tagu</string>
+    <string name="podcast_tags_remove">Usuń tag</string>
+    <string name="podcast_tags_remove_title">Usunąć „%1$s”?</string>
+    <string name="podcast_tags_remove_text">Tag zniknie ze wszystkich subskrypcji. Same subskrypcje zostaną.</string>
     <string name="podcast_support">Wesprzyj podcast</string>
     <string name="podcast_support_with">Wsparcie: %1$s</string>
     <string name="podcast_season">Sezon %1$d</string>
@@ -1252,6 +1261,11 @@
     <string name="settings_chapter_restart_summary">Jeśli zatrzymasz odtwarzanie w ciągu 30 sekund od początku rozdziału, rozdział zacznie się od nowa.</string>
     <string name="settings_sleep_shake">Potrząśnij, aby przedłużyć wyłącznik czasowy</string>
     <string name="settings_sleep_shake_summary">W ostatniej minucie i do dwóch minut po wstrzymaniu. Dotyczy audiobooków i podcastów.</string>
+    <string name="settings_auto_sleep">Automatyczny wyłącznik czasowy</string>
+    <string name="settings_auto_sleep_summary">Włącza się sam, gdy audiobook lub odcinek zaczyna grać między ustawionymi godzinami.</string>
+    <string name="settings_auto_sleep_from">Od</string>
+    <string name="settings_auto_sleep_until">Do</string>
+    <string name="settings_auto_sleep_duration">Czas trwania</string>
     <!-- New-content notifications: titles for several albums, podcasts or books, also the channel names -->
     <string name="new_content_music_title">Nowa muzyka</string>
     <string name="new_content_episodes_title">Nowe odcinki</string>

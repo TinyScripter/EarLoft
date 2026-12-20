@@ -803,6 +803,27 @@ class MigrationTest {
     }
 
     @Test
+    fun `v59 to v60 keeps the subscriptions without tags`() {
+        helper.createDatabase(DB_NAME, 59).use { db ->
+            db.execSQL(
+                "INSERT INTO podcast_feeds (feedId, url, title, author, description, lastRefreshAt, syncGeneration, autoDownload, " +
+                    "etag, customTitle) VALUES ('f', 'https://example.org/feed', 'Feed', '', '', 1, 3, 1, 'e1', 'Mine')",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 60, true).use { db ->
+            db.query("SELECT title, customTitle, autoDownload, etag, tags FROM podcast_feeds WHERE feedId = 'f'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Feed", cursor.getString(0))
+                assertEquals("Mine", cursor.getString(1))
+                assertEquals(1, cursor.getInt(2))
+                assertEquals("e1", cursor.getString(3))
+                assertEquals("", cursor.getString(4))
+            }
+        }
+    }
+
+    @Test
     fun `v44 to v45 keeps the one genre of each song and has the servers synced again`() {
         helper.createDatabase(DB_NAME, 44).use { db ->
             db.execSQL(
@@ -1373,6 +1394,26 @@ class UserMigrationTest {
                 assertEquals("Lage", cursor.getString(0))
                 assertTrue(cursor.isNull(1))
                 assertEquals(1, cursor.getInt(2))
+            }
+        }
+    }
+
+    @Test
+    fun `v27 to v28 keeps the podcasts without tags`() {
+        helper.createDatabase(DB_NAME, 27).use { db ->
+            db.execSQL(
+                "INSERT INTO podcasts (feedId, url, title, author, imageUrl, autoDownload, newestFirst, continuous, notifyNew, customTitle) " +
+                    "VALUES ('f', 'https://example.com/feed.xml', 'Lage', '', NULL, 1, 0, 1, 1, 'Mine')",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 28, true).use { db ->
+            db.query("SELECT title, customTitle, autoDownload, tags FROM podcasts WHERE feedId = 'f'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Lage", cursor.getString(0))
+                assertEquals("Mine", cursor.getString(1))
+                assertEquals(1, cursor.getInt(2))
+                assertEquals("", cursor.getString(3))
             }
         }
     }

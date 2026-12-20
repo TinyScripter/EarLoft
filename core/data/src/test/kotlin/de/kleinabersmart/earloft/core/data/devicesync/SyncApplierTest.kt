@@ -16,6 +16,7 @@ import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
 import de.kleinabersmart.earloft.core.database.entity.WebDavBookServerEntity
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.FeedQueueMode
+import de.kleinabersmart.earloft.core.model.FeedTags
 import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -210,6 +211,25 @@ class SyncApplierTest {
         val record = db.deviceSyncDao().record(SyncKind.FEED.name, SyncKeys.feedKey(url))!!
         assertNull(FeedPayload.serializer().decodeOrNull(record.payload)!!.customTitle)
         assertEquals(ownTitle, db.bookDao().book(episode)!!.author)
+    }
+
+    @Test
+    fun `tags arrive with the settings and go out again when changed here`() = runTest {
+        val url = "https://example.org/feed.xml"
+        actions.subscribe(url)
+        val feedId = db.podcastDao().feedByUrl(url)!!.feedId
+        ledger.refreshLocked(now = 1_000)
+
+        // Sorted, as every device sends them (FeedTags.normalize); otherwise the tidied state here would be a change of its own.
+        applier.adopt(listOf(feedRecord(url, 5_000, FeedPayload(url, tags = listOf("Kids", "News")))), applyDeletions = true)
+
+        assertEquals(listOf("Kids", "News"), FeedTags.decode(db.podcastDao().feed(feedId)!!.tags))
+        assertEquals(0, ledger.refreshLocked(now = 6_000))
+
+        db.podcastDao().replaceTag("News", null)
+        assertEquals(1, ledger.refreshLocked(now = 7_000))
+        val record = db.deviceSyncDao().record(SyncKind.FEED.name, SyncKeys.feedKey(url))!!
+        assertEquals(listOf("Kids"), FeedPayload.serializer().decodeOrNull(record.payload)!!.tags)
     }
 
     @Test

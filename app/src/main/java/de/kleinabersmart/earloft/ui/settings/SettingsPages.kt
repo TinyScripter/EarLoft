@@ -795,6 +795,11 @@ fun PodcastsSettingsScreen(
                     onCheckedChange = viewModel::setShakeToExtend,
                 )
             }
+            row("auto-sleep") {
+                Column {
+                    AutoSleepRows(state.autoSleepTimer, "podcast", viewModel::setAutoSleepTimer)
+                }
+            }
         }
 
         // As with books: skipping and resuming as separate sections so "Playback" stays manageable.
@@ -1260,6 +1265,11 @@ fun AudiobookSettingsScreen(
                     checked = state.shakeToExtend,
                     onCheckedChange = viewModel::setShakeToExtend,
                 )
+            }
+            row("auto-sleep") {
+                Column {
+                    AutoSleepRows(state.autoSleepTimer, "book", viewModel::setAutoSleepTimer)
+                }
             }
         }
 

@@ -1027,6 +1027,15 @@
     <string name="podcast_rename">Renommer</string>
     <string name="podcast_rename_feed_title">Dans le flux : %1$s</string>
     <string name="podcast_rename_reset">Titre du flux</string>
+    <string name="podcast_tags">Étiquettes</string>
+    <string name="podcast_tags_hint">Pas encore d’étiquettes. Les étiquettes regroupent les abonnements, par exemple « Actualités » ou « Enfants » ; l’accueil et les abonnements peuvent alors n’afficher qu’un groupe.</string>
+    <string name="podcast_tags_new">Nouvelle étiquette</string>
+    <string name="podcast_tags_add">Ajouter l’étiquette</string>
+    <string name="podcast_tags_all">Tous</string>
+    <string name="podcast_tags_rename">Renommer l’étiquette</string>
+    <string name="podcast_tags_remove">Supprimer l’étiquette</string>
+    <string name="podcast_tags_remove_title">Supprimer « %1$s » ?</string>
+    <string name="podcast_tags_remove_text">L’étiquette est retirée de tous les abonnements. Les abonnements restent.</string>
     <string name="podcast_support">Soutenir le podcast</string>
     <string name="podcast_support_with">Soutenir : %1$s</string>
     <string name="podcast_season">Saison %1$d</string>
@@ -1196,6 +1205,11 @@
     <string name="settings_chapter_restart_summary">Si vous vous êtes arrêté dans les 30 secondes suivant le début d’un chapitre, celui-ci reprend depuis le début.</string>
     <string name="settings_sleep_shake">Secouer pour prolonger le minuteur de mise en veille</string>
     <string name="settings_sleep_shake_summary">Pendant la dernière minute et jusqu’à deux minutes après la mise en pause. S’applique aux livres audio et aux podcasts.</string>
+    <string name="settings_auto_sleep">Minuteur de mise en veille automatique</string>
+    <string name="settings_auto_sleep_summary">Démarre tout seul quand un livre audio ou un épisode commence entre les heures choisies.</string>
+    <string name="settings_auto_sleep_from">De</string>
+    <string name="settings_auto_sleep_until">À</string>
+    <string name="settings_auto_sleep_duration">Durée</string>
     <!-- New-content notifications: titles for several albums, podcasts or books, also the channel names -->
     <string name="new_content_music_title">Nouvelle musique</string>
     <string name="new_content_episodes_title">Nouveaux épisodes</string>
