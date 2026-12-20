@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.ui.components
 
 import androidx.annotation.IntRange
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.RangeSliderState
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
@@ -37,5 +38,33 @@ fun Slider(
         onValueChangeFinished = onValueChangeFinished,
         colors = colors,
         interactionSource = interactionSource,
+    )
+}
+
+/**
+ * A Material 3 range slider driven by [value] and [onValueChange], as the range slider overload Material3 1.5 deprecated; built
+ * the same way as [Slider]: a [RangeSliderState] kept per [steps] and [valueRange], set to [value] on every composition.
+ */
+@Composable
+fun RangeSlider(
+    value: ClosedFloatingPointRange<Float>,
+    onValueChange: (ClosedFloatingPointRange<Float>) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    @IntRange(from = 0) steps: Int = 0,
+    onValueChangeFinished: (() -> Unit)? = null,
+    colors: SliderColors = SliderDefaults.colors(),
+) {
+    val state = remember(steps, valueRange) { RangeSliderState(value.start, value.endInclusive, steps, valueRange) }
+    state.startValue = value.start
+    state.endValue = value.endInclusive
+    androidx.compose.material3.RangeSlider(
+        state = state,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        enabled = enabled,
+        onValueChangeFinished = onValueChangeFinished,
+        colors = colors,
     )
 }

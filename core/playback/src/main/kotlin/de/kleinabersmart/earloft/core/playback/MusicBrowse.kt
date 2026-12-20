@@ -1,8 +1,10 @@
 package de.kleinabersmart.earloft.core.playback
 
 import android.content.Context
+import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.util.UnstableApi
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.data.repository.FavoritesRepository
 import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
@@ -136,6 +138,7 @@ internal class MusicBrowse @Inject constructor(
      * opens, since Android Auto would switch to the player on a playable one (DHU, Auto 18.2). The switch offers the opposite of the
      * current state ([ACTION_SOURCE_ON], [ACTION_SOURCE_OFF]), its symbol shows the state; the subtitle says it in words.
      */
+    @OptIn(UnstableApi::class) // setSupportedCommands: the browse actions of the entry.
     private fun ServerInfo.toSourceItem(): MediaItem = MediaItem.Builder()
         .setMediaId(MediaIds.source(sourceId))
         .setMediaMetadata(

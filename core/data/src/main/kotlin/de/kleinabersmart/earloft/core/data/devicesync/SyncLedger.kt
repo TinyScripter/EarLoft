@@ -209,7 +209,10 @@ class SyncLedger @Inject constructor(
 
     private fun comparable(kind: SyncKind, text: String?): Any? = when (kind) {
         // The address and its previous ones aren't state: the key stands for the address, the move is not decided by the ledger.
-        SyncKind.FEED -> FeedPayload.serializer().decodeOrNull(text)?.copy(url = "", previousUrls = emptyList(), movedAt = null, addressOnly = false)
+        // A record of an older version names no tags: the same as none, but tags kept here go out again for the newer devices.
+        SyncKind.FEED -> FeedPayload.serializer().decodeOrNull(text)
+            ?.copy(url = "", previousUrls = emptyList(), movedAt = null, addressOnly = false)
+            ?.let { it.copy(tags = it.tags.orEmpty()) }
         SyncKind.PROGRESS -> ProgressPayload.serializer().decodeOrNull(text)
         SyncKind.BOOK_EFFECTS -> EffectsPayload.serializer().decodeOrNull(text)
         SyncKind.STAR -> StarPayload.serializer().decodeOrNull(text)

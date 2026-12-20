@@ -58,4 +58,14 @@ class QueueWidgetRowsTest {
 
         assertEquals(before, after)
     }
+
+    @Test
+    fun `the next minute only differs in the times, a new order or a pause does not`() {
+        val playing = queueWidgetRows(listOf(episode(1, positionMs = 60_000), episode(2)), playingId = 1)
+
+        assertTrue(queueWidgetRows(listOf(episode(1, positionMs = 125_000), episode(2)), playingId = 1).differsOnlyInTimes(playing))
+        assertFalse(queueWidgetRows(listOf(episode(2), episode(1, positionMs = 60_000)), playingId = 1).differsOnlyInTimes(playing))
+        assertFalse(queueWidgetRows(listOf(episode(1, positionMs = 60_000), episode(2)), playingId = null).differsOnlyInTimes(playing))
+        assertFalse(queueWidgetRows(listOf(episode(1, positionMs = 60_000)), playingId = 1).differsOnlyInTimes(playing))
+    }
 }

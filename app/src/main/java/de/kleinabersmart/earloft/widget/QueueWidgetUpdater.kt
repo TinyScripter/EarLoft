@@ -1,9 +1,14 @@
 package de.kleinabersmart.earloft.widget
 
 import android.appwidget.AppWidgetManager
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Bitmap
+import android.os.PowerManager
+import androidx.core.content.ContextCompat
 import androidx.glance.appwidget.updateAll
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
@@ -14,14 +19,18 @@ import de.kleinabersmart.earloft.core.model.BookWithProgress
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -84,12 +93,47 @@ class QueueWidgetUpdater @Inject constructor(
         placements
             .map { placedIds().isNotEmpty() }
             .distinctUntilChanged()
-            // The widgets already show the state at the start (process start, or the one just placed draws itself).
-            .flatMapLatest { placed -> if (placed) rows.drop(1).debounce(UPDATE_DEBOUNCE_MS) else emptyFlow() }
+            .flatMapLatest { placed -> if (placed) changesToDraw().debounce(UPDATE_DEBOUNCE_MS) else emptyFlow() }
             .onEach { QueueWidget().updateAll(context) }
             .restartOnError(TAG, "Queue widget update")
             .launchIn(scope)
     }
+
+    /**
+     * The [rows] to draw. A change of the queue or of the playing episode at once; one of the remaining times only (by the minute while
+     * an episode plays) only while the screen is on, the last one when it turns on: otherwise an episode playing in the pocket would
+     * draw the widgets every minute for nobody. The first value is drawn as well: what the widgets show after a process start isn't
+     * known (the process may have ended while an episode played).
+     */
+    private fun changesToDraw(): Flow<QueueWidgetRows> = flow {
+        var drawn: QueueWidgetRows? = null
+        val changes = combine(rows, screenOn()) { shown, screenOn ->
+            val before = drawn
+            val draw = before == null || shown != before && (screenOn || !shown.differsOnlyInTimes(before))
+            if (draw) shown.also { drawn = it } else null
+        }
+        emitAll(changes.filterNotNull())
+    }
+
+    /**
+     * Whether the screen is on. Not whether it is unlocked: the unlock ([Intent.ACTION_USER_PRESENT]) didn't reliably reach the app on
+     * the emulator, and the keyguard still reports itself locked at [Intent.ACTION_SCREEN_ON]; a few needless draws behind the lock
+     * screen cost less than a widget that stays behind after unlocking.
+     */
+    private fun screenOn(): Flow<Boolean> = callbackFlow {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                trySend(intent.action == Intent.ACTION_SCREEN_ON)
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+        }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        trySend(context.getSystemService(PowerManager::class.java).isInteractive)
+        awaitClose { context.unregisterReceiver(receiver) }
+    }.distinctUntilChanged()
 
     /** A queue widget was placed or removed: the queue starts or stops being followed. */
     fun placementsChanged() = placements.update { it + 1 }
@@ -108,7 +152,11 @@ class QueueWidgetUpdater @Inject constructor(
 }
 
 /** What the [QueueWidget] shows of the queue, without images. */
-internal data class QueueWidgetRows(val rows: List<QueueWidgetRow>, val total: Int)
+internal data class QueueWidgetRows(val rows: List<QueueWidgetRow>, val total: Int) {
+    /** Whether only the remaining times differ from [other]. */
+    fun differsOnlyInTimes(other: QueueWidgetRows): Boolean =
+        total == other.total && rows.map { it.copy(remainingMs = null) } == other.rows.map { it.copy(remainingMs = null) }
+}
 
 /** The first [QueueWidgetUpdater.MAX_ROWS] of [episodes]; [playingId] is the episode playing right now. */
 internal fun queueWidgetRows(episodes: List<BookWithProgress>, playingId: Long?): QueueWidgetRows =

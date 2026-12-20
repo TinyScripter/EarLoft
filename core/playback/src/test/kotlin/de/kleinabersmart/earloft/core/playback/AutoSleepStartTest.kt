@@ -52,6 +52,29 @@ class AutoSleepStartTest {
     }
 
     @Test
+    fun `a new book after the previous one played to its end starts it again`() {
+        autoStart.update(spokenPlaying = true)
+        running = false // cancelled by the user
+        autoStart.update(spokenPlaying = false) // the book ended (playWhenReady stays on, the caller reports the end)
+
+        autoStart.update(spokenPlaying = true)
+
+        assertEquals(2, started.size)
+    }
+
+    @Test
+    fun `the episode that follows on after the end of one is no new start`() {
+        autoStart.update(spokenPlaying = true)
+        running = false // cancelled by the user
+        autoStart.update(spokenPlaying = false) // the episode ended
+
+        autoStart.followsOn()
+        autoStart.update(spokenPlaying = true)
+
+        assertEquals(1, started.size)
+    }
+
+    @Test
     fun `a running timer is kept`() {
         running = true
 

@@ -173,6 +173,7 @@ class PlaybackService : MediaLibraryService() {
     private lateinit var bookListener: BookPlaybackListener
     private var sessionPlayer: SpokenAwarePlayer? = null
     private var shakeDetector: ShakeDetector? = null
+    private var autoSleepStart: AutoSleepStart? = null
     private var audioEffects: SpokenAudioEffects? = null
 
     /** Name of the current chapter for notification and widget; `null` without chapters. */
@@ -506,7 +507,11 @@ class PlaybackService : MediaLibraryService() {
                     player.currentMediaItem?.bookId.let { it == null || it == endedId }
                 else -> false
             }
-            if (stillWaiting && canPlay(prepared)) player.playBook(prepared)
+            if (stillWaiting && canPlay(prepared)) {
+                // The end was no end of listening: the automatic sleep timer doesn't start again for the episode that follows.
+                autoSleepStart?.followsOn()
+                player.playBook(prepared)
+            }
         }
     }
 
@@ -621,12 +626,15 @@ class PlaybackService : MediaLibraryService() {
             minuteOfDay = { LocalTime.now().let { it.hour * MINUTES_PER_HOUR + it.minute } },
             timerRunning = { sleepTimer.state.value != null },
             start = sleepTimer::start,
-        )
+        ).also { autoSleepStart = it }
         player.addListener(object : Player.Listener {
             override fun onEvents(player: Player, events: Player.Events) {
                 // A playback error leaves playWhenReady on but the player idle: that is an end, so the next episode is a new start.
+                // So is the end of a book or episode (playWhenReady stays on there as well); only the episode that follows on by
+                // itself is none ([continueWithNextEpisode]).
                 // During the handover to a cast device the queue is briefly empty: no end of playback, so no new start either.
-                val spoken = player.currentMediaItem?.isSpoken == true && player.playbackState != Player.STATE_IDLE
+                val state = player.playbackState
+                val spoken = player.currentMediaItem?.isSpoken == true && state != Player.STATE_IDLE && state != Player.STATE_ENDED
                 autoStart.update(player.playWhenReady && (spoken || player.awaitsRemoteQueue))
             }
         })

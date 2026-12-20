@@ -52,8 +52,11 @@ data class FeedPayload(
     val keepEpisodes: Int = 0,
     /** The user's own title of the subscription; `null` = the feed's (that one is no state: it comes with the feed). */
     val customTitle: String? = null,
-    /** The user's tags of the subscription (sorted, `FeedTags`); a device of an older version sends none. */
-    val tags: List<String> = emptyList(),
+    /**
+     * The user's tags of the subscription (sorted, `FeedTags`); `null` = not known: a device of an older version sends none, and its
+     * changes of other settings must not remove the tags here.
+     */
+    val tags: List<String>? = null,
     val previousUrls: List<String> = emptyList(),
     val movedAt: Long? = null,
     val addressOnly: Boolean = false,

@@ -20,6 +20,8 @@ import de.kleinabersmart.earloft.core.model.FeedTags
 import de.kleinabersmart.earloft.core.model.LOCAL_PODCAST_PREFIX
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -230,6 +232,42 @@ class SyncApplierTest {
         assertEquals(1, ledger.refreshLocked(now = 7_000))
         val record = db.deviceSyncDao().record(SyncKind.FEED.name, SyncKeys.feedKey(url))!!
         assertEquals(listOf("Kids"), FeedPayload.serializer().decodeOrNull(record.payload)!!.tags)
+    }
+
+    @Test
+    fun `a change of an older version without tags keeps the tags here and sends them out again`() = runTest {
+        val url = "https://example.org/feed.xml"
+        actions.subscribe(url)
+        val feedId = db.podcastDao().feedByUrl(url)!!.feedId
+        db.podcastDao().setTags(feedId, FeedTags.encode(listOf("Kids")))
+        ledger.refreshLocked(now = 1_000)
+
+        // As an older version writes it: no tags key at all.
+        val written = syncJson.parseToJsonElement(FeedPayload.serializer().encode(FeedPayload(url, speed = 2f))).jsonObject
+        val old = feedRecord(url, 5_000).copy(payload = JsonObject(written - "tags").toString())
+        applier.adopt(listOf(old), applyDeletions = true)
+
+        val feed = db.podcastDao().feed(feedId)!!
+        assertEquals(2f, feed.speed)
+        assertEquals(listOf("Kids"), FeedTags.decode(feed.tags))
+        // The newer devices get the tags back with the speed of the older one.
+        assertEquals(1, ledger.refreshLocked(now = 6_000))
+        val record = FeedPayload.serializer().decodeOrNull(db.deviceSyncDao().record(SyncKind.FEED.name, SyncKeys.feedKey(url))!!.payload)!!
+        assertEquals(listOf("Kids"), record.tags)
+        assertEquals(2f, record.speed)
+        assertEquals(0, ledger.refreshLocked(now = 7_000))
+    }
+
+    @Test
+    fun `a change of an older version without tags is no change here if there are none`() = runTest {
+        val url = "https://example.org/feed.xml"
+        actions.subscribe(url)
+        ledger.refreshLocked(now = 1_000)
+
+        val written = syncJson.parseToJsonElement(FeedPayload.serializer().encode(FeedPayload(url, speed = 2f))).jsonObject
+        applier.adopt(listOf(feedRecord(url, 5_000).copy(payload = JsonObject(written - "tags").toString())), applyDeletions = true)
+
+        assertEquals(0, ledger.refreshLocked(now = 6_000))
     }
 
     @Test

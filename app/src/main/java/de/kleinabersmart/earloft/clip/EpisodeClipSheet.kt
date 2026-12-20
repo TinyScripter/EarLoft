@@ -21,7 +21,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kleinabersmart.earloft.R
+import de.kleinabersmart.earloft.ui.components.RangeSlider
 import de.kleinabersmart.earloft.ui.components.shareText
 import de.kleinabersmart.earloft.ui.spoken.formatClock
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
@@ -123,7 +123,7 @@ private fun ClipEditor(state: ClipUiState, viewModel: EpisodeClipViewModel) {
         if (exporting) {
             Text(stringResource(R.string.clip_exporting), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 16.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                LinearProgressIndicator(progress = { state.exportProgress ?: 0f }, modifier = Modifier.weight(1f))
+                LinearProgressIndicator(progress = { state.exportProgress }, modifier = Modifier.weight(1f))
                 TextButton(onClick = viewModel::cancelExport) { Text(stringResource(UiR.string.action_cancel)) }
             }
         } else if (state.failed) {
