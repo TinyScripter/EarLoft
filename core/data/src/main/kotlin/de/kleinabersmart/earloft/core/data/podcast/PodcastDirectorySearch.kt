@@ -47,12 +47,16 @@ class PodcastDirectorySearch @Inject constructor(
     }
 
     /**
-     * Popular podcasts from the enabled directories with charts: Apple for the configured country, Podcast Index in
-     * the device language; [category] narrows it down. Merged and deduplicated like the search.
+     * Popular podcasts from the enabled directories with charts: Apple for [country] (by default the configured one),
+     * Podcast Index in the device language; [category] narrows it down. Merged and deduplicated like the search.
      */
-    suspend fun popular(category: PodcastCategory?, language: String = Locale.getDefault().language): DirectorySearchResult {
-        val country = settings.appleCountry.first()
-        return ask(discoverable.first(), "Charts") { api.popular(it, category, country, language) }
+    suspend fun popular(
+        category: PodcastCategory?,
+        country: String? = null,
+        language: String = Locale.getDefault().language,
+    ): DirectorySearchResult {
+        val apple = country ?: settings.appleCountry.first()
+        return ask(discoverable.first(), "Charts") { api.popular(it, category, apple, language) }
     }
 
     private suspend fun ask(

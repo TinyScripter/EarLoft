@@ -146,7 +146,12 @@ fun AddPodcastScreen(
     }
     // Without a search term, back to the popular podcasts; they load as soon as a directory with charts is enabled.
     LaunchedEffect(term.isBlank()) { if (term.isBlank()) viewModel.clearSearch() }
-    LaunchedEffect(discoverable) { discoverable?.let { viewModel.discover(viewModel.discover.value?.category, it) } }
+    // Also when the Apple country is changed in the settings while this page stays on the back stack.
+    LaunchedEffect(discoverable, country) {
+        val directories = discoverable ?: return@LaunchedEffect
+        if (PodcastDirectory.APPLE in directories && country == null) return@LaunchedEffect // not read yet
+        viewModel.discover(viewModel.discover.value?.category, directories, country)
+    }
     val openHit: (DirectoryPodcast) -> Unit = { hit ->
         // The result counts as subscribed if it is one of the two sources or has its guid; then it opens the subscription right away.
         val feedId = hit.subscribedFeedId(subscribed)
@@ -226,7 +231,7 @@ fun AddPodcastScreen(
                     DirectorySearchState.Idle -> discoverable?.takeIf { it.isNotEmpty() }?.let { directories ->
                         stickyHeader(key = DiscoverHeaderKey) {
                             DiscoverHeader(directories, country, discover?.category) {
-                                viewModel.discover(it, directories)
+                                viewModel.discover(it, directories, country)
                                 scope.launch { listState.showDiscoverStart() }
                             }
                         }

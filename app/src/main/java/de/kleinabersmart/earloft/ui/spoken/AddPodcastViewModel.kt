@@ -224,19 +224,23 @@ class AddPodcastViewModel @Inject constructor(
 
     private var discoverJob: Job? = null
 
-    /** Category and directories of the running [discoverJob]. */
-    private var loadingKey: Pair<PodcastCategory?, List<PodcastDirectory>>? = null
+    /** What a list of popular podcasts depends on; the country only matters for Apple. */
+    private data class DiscoverKey(val category: PodcastCategory?, val directories: List<PodcastDirectory>, val country: String?)
 
-    /** Loaded charts per category and directories while the page lives: switching back and forth doesn't query again. */
-    private val popular = HashMap<Pair<PodcastCategory?, List<PodcastDirectory>>, DiscoverState.Done>()
+    /** Category, directories and country of the running [discoverJob]. */
+    private var loadingKey: DiscoverKey? = null
+
+    /** Loaded charts per category, directories and country while the page lives: switching back and forth doesn't query again. */
+    private val popular = HashMap<DiscoverKey, DiscoverState.Done>()
 
     /**
-     * Loads the popular podcasts of [directories] for [category] (a running query is cancelled). A result with a
-     * failed directory isn't remembered, so that another tap tries it again.
+     * Loads the popular podcasts of [directories] for [category] (a running query is cancelled); Apple for [country], which
+     * the page passes again when it changes in the settings while the page lives. A result with a failed directory isn't
+     * remembered, so that another tap tries it again.
      */
-    fun discover(category: PodcastCategory?, directories: List<PodcastDirectory>) {
+    fun discover(category: PodcastCategory?, directories: List<PodcastDirectory>, country: String?) {
         if (directories.isEmpty()) return
-        val key = category to directories
+        val key = DiscoverKey(category, directories, country?.takeIf { PodcastDirectory.APPLE in directories })
         popular[key]?.let {
             discoverJob?.cancel()
             _discover.value = it
@@ -248,7 +252,7 @@ class AddPodcastViewModel @Inject constructor(
         loadingKey = key
         _discover.value = DiscoverState.Loading(category)
         discoverJob = viewModelScope.launch {
-            val result = directorySearch.popular(category)
+            val result = directorySearch.popular(category, key.country)
             val done = DiscoverState.Done(category, result.hits, result.failed)
             if (result.failed.isEmpty()) popular[key] = done
             _discover.value = done
