@@ -118,10 +118,13 @@ class AutoBrowseTest {
         if (sizes.getValue("books:authors") ?: 0 > 0) assertTrue("Authors present, but no books", all!! > 0)
     }
 
-    /** Library → Genres lists the genres; each genre is a folder of albums (logcat `AutoBrowseTest`). */
+    /**
+     * Library → Genres lists the genres; each genre is a folder of albums (logcat `AutoBrowseTest`). "Music sources" is left out:
+     * the legacy browser offers no custom browse actions.
+     */
     @Test
     fun genreFolderListsAlbums() {
-        assertEquals(listOf("albums", "artists", "genres"), children("library")!!.map { it.mediaId })
+        assertEquals(listOf("albums", "artists", "genres", "downloaded"), children("library")!!.map { it.mediaId })
         val genres = children("genres")
         assertNotNull("Genres not retrievable", genres)
         android.util.Log.i("AutoBrowseTest", "genres=${genres!!.map { it.mediaId }}")
