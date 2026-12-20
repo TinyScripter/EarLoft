@@ -14,6 +14,8 @@ import de.kleinabersmart.earloft.core.data.spoken.SpokenRefresher
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.data.spoken.authorGroups
 import de.kleinabersmart.earloft.core.data.spoken.continueSeries
+import de.kleinabersmart.earloft.core.data.spoken.downloadedShelf
+import de.kleinabersmart.earloft.core.data.spoken.recentlyFinished
 import de.kleinabersmart.earloft.core.data.spoken.genreGroups
 import de.kleinabersmart.earloft.core.data.spoken.hasGenre
 import de.kleinabersmart.earloft.core.data.spoken.sameGenre
@@ -97,6 +99,19 @@ class SpokenLibraryViewModel @Inject constructor(
     val continueSeries: StateFlow<List<Pair<BookWithProgress, String?>>> = bookList
         .map { all -> all.continueSeries().map { (book, series) -> book to series.nextVolume } }
         // Recomputed on every progress row (every 15 s during playback), not on the main thread (review D12).
+        .flowOn(Dispatchers.Default)
+        .catch { emit(emptyList()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Start shelf "Downloaded": what plays without a network ([downloadedShelf]). */
+    val downloadedBooks: StateFlow<List<BookWithProgress>> = combine(bookList, books.downloads()) { all, downloads -> all.downloadedShelf(downloads) }
+        .flowOn(Dispatchers.Default)
+        .catch { emit(emptyList()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Start shelf "Recently finished" ([recentlyFinished]). */
+    val recentlyFinished: StateFlow<List<BookWithProgress>> = bookList
+        .map { all -> all.recentlyFinished() }
         .flowOn(Dispatchers.Default)
         .catch { emit(emptyList()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

@@ -420,6 +420,32 @@
         <item quantity="many">%1$d podcastów usłyszanych po raz pierwszy</item>
         <item quantity="other">%1$d podcastu usłyszanego po raz pierwszy</item>
     </plurals>
+    <string name="book_review_title">Twój rok z audiobookami %1$d</string>
+    <string name="book_review_open_summary">Ukończone książki, autor roku i więcej</string>
+    <string name="book_review_finished_title">Ukończone w %1$d</string>
+    <string name="book_review_author_of_year">Autor roku</string>
+    <string name="book_review_narrator_of_year">Lektor roku</string>
+    <string name="book_review_first_finished">Pierwsza ukończona książka</string>
+    <string name="book_review_longest_finished">Najdłuższa ukończona książka</string>
+    <string name="book_review_note">W przypadku książek z Audiobookshelf czas słuchania pochodzi z serwera i obejmuje wszystkie Twoje urządzenia; w przypadku książek z tego urządzenia, z WebDAV i z ARD Sounds jest to czas zliczony przez tę aplikację. Ukończone książki liczą się niezależnie od tego, gdzie zostały ukończone.</string>
+    <plurals name="book_review_authors">
+        <item quantity="one">%1$d autor</item>
+        <item quantity="few">%1$d autorów</item>
+        <item quantity="many">%1$d autorów</item>
+        <item quantity="other">%1$d autora</item>
+    </plurals>
+    <plurals name="book_review_books">
+        <item quantity="one">%1$d książka</item>
+        <item quantity="few">%1$d książki</item>
+        <item quantity="many">%1$d książek</item>
+        <item quantity="other">%1$d książki</item>
+    </plurals>
+    <plurals name="book_review_new_authors">
+        <item quantity="one">%1$d nowy autor</item>
+        <item quantity="few">%1$d nowych autorów</item>
+        <item quantity="many">%1$d nowych autorów</item>
+        <item quantity="other">%1$d nowego autora</item>
+    </plurals>
     <string name="favorites_title">Ulubione</string>
     <string name="favorites_empty">Brak ulubionych. Dotknij serca w odtwarzaczu lub użyj menu utworu.</string>
     <string name="favorites_albums_empty">Brak ulubionych albumów. Dotknij serca przy albumie lub użyj menu albumu.</string>
@@ -702,6 +728,8 @@
     <string name="recent_clear_message">Wszystkie odcinki znikną z tego wiersza, dopóki nie pojawią się nowe. „Słuchaj dalej” pozostaje bez zmian; karta „Nowe” w bibliotece nadal pokazuje wszystkie odcinki.</string>
     <string name="recent_clear_confirm">Wyczyść</string>
     <string name="spoken_continue_series">Kontynuuj serię</string>
+    <string name="spoken_downloaded">Pobrane</string>
+    <string name="spoken_recently_finished">Ostatnio ukończone</string>
     <string name="spoken_no_server">Nie skonfigurowano jeszcze serwera Audiobookshelf.</string>
     <string name="spoken_no_books">Brak audiobooków.</string>
     <string name="spoken_login_expired">Logowanie do „%1$s” wygasło. Zaloguj się ponownie, aby zobaczyć audiobooki.</string>

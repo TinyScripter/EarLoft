@@ -370,6 +370,26 @@
         <item quantity="one">%1$d podcast kuultu ensimmäistä kertaa</item>
         <item quantity="other">%1$d podcastia kuultu ensimmäistä kertaa</item>
     </plurals>
+    <string name="book_review_title">Äänikirjavuotesi %1$d</string>
+    <string name="book_review_open_summary">Loppuun kuunnellut kirjat, vuoden kirjailija ja muuta</string>
+    <string name="book_review_finished_title">Kuunneltu loppuun %1$d</string>
+    <string name="book_review_author_of_year">Vuoden kirjailija</string>
+    <string name="book_review_narrator_of_year">Vuoden lukija</string>
+    <string name="book_review_first_finished">Ensimmäinen loppuun kuunneltu kirja</string>
+    <string name="book_review_longest_finished">Pisin loppuun kuunneltu kirja</string>
+    <string name="book_review_note">Audiobookshelfin kirjojen kuunteluaika tulee palvelimelta ja kattaa kaikki laitteesi; tämän laitteen, WebDAVin ja ARD Soundsin kirjoissa se on tämän sovelluksen laskema aika. Loppuun kuunnellut kirjat lasketaan riippumatta siitä, missä ne kuunneltiin loppuun.</string>
+    <plurals name="book_review_authors">
+        <item quantity="one">%1$d kirjailija</item>
+        <item quantity="other">%1$d kirjailijaa</item>
+    </plurals>
+    <plurals name="book_review_books">
+        <item quantity="one">%1$d kirja</item>
+        <item quantity="other">%1$d kirjaa</item>
+    </plurals>
+    <plurals name="book_review_new_authors">
+        <item quantity="one">%1$d uusi kirjailija</item>
+        <item quantity="other">%1$d uutta kirjailijaa</item>
+    </plurals>
     <string name="favorites_title">Suosikit</string>
     <string name="favorites_empty">Ei vielä suosikkeja. Napauta sydäntä soittimessa tai käytä kappaleen valikkoa.</string>
     <string name="favorites_albums_empty">Ei vielä suosikkialbumeja. Napauta albumin sydäntä tai käytä albumin valikkoa.</string>
@@ -630,6 +650,8 @@
     <string name="recent_clear_message">Kaikki jaksot poistuvat tältä riviltä, kunnes uusia ilmestyy. ”Jatka kuuntelua” pysyy ennallaan; kirjaston ”Uudet”-välilehti näyttää edelleen kaikki jaksot.</string>
     <string name="recent_clear_confirm">Tyhjennä</string>
     <string name="spoken_continue_series">Jatka sarjaa</string>
+    <string name="spoken_downloaded">Ladatut</string>
+    <string name="spoken_recently_finished">Viimeksi kuunneltu loppuun</string>
     <string name="spoken_no_server">Audiobookshelf-palvelinta ei ole vielä määritetty.</string>
     <string name="spoken_no_books">Ei vielä äänikirjoja.</string>
     <string name="spoken_login_expired">Kirjautuminen palvelimeen ”%1$s” on vanhentunut. Kirjaudu uudelleen nähdäksesi sen äänikirjat.</string>

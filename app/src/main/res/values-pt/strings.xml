@@ -395,6 +395,29 @@
         <item quantity="many">%1$d podcasts ouvidos pela primeira vez</item>
         <item quantity="other">%1$d podcasts ouvidos pela primeira vez</item>
     </plurals>
+    <string name="book_review_title">Seu ano em audiolivros %1$d</string>
+    <string name="book_review_open_summary">Livros concluídos, autor do ano e mais</string>
+    <string name="book_review_finished_title">Concluídos em %1$d</string>
+    <string name="book_review_author_of_year">Autor do ano</string>
+    <string name="book_review_narrator_of_year">Narrador do ano</string>
+    <string name="book_review_first_finished">Primeiro livro concluído</string>
+    <string name="book_review_longest_finished">Livro concluído mais longo</string>
+    <string name="book_review_note">Nos livros do Audiobookshelf, o tempo de escuta vem do servidor e inclui todos os seus dispositivos; nos livros deste dispositivo, do WebDAV e do ARD Sounds, é o que este app contou. Livros concluídos contam onde quer que tenham sido concluídos.</string>
+    <plurals name="book_review_authors">
+        <item quantity="one">%1$d autor</item>
+        <item quantity="many">%1$d autores</item>
+        <item quantity="other">%1$d autores</item>
+    </plurals>
+    <plurals name="book_review_books">
+        <item quantity="one">%1$d livro</item>
+        <item quantity="many">%1$d livros</item>
+        <item quantity="other">%1$d livros</item>
+    </plurals>
+    <plurals name="book_review_new_authors">
+        <item quantity="one">%1$d autor novo</item>
+        <item quantity="many">%1$d autores novos</item>
+        <item quantity="other">%1$d autores novos</item>
+    </plurals>
     <string name="favorites_title">Favoritos</string>
     <string name="favorites_empty">Nenhum favorito ainda. Toque no coração no player ou use o menu da música.</string>
     <string name="favorites_albums_empty">Nenhum álbum favorito ainda. Toque no coração em um álbum ou use o menu do álbum.</string>
@@ -666,6 +689,8 @@
     <string name="recent_clear_message">Todos os episódios saem desta fileira até aparecerem novos. Continuar ouvindo permanece como está; a aba Novos da biblioteca continua mostrando todos os episódios.</string>
     <string name="recent_clear_confirm">Limpar</string>
     <string name="spoken_continue_series">Continuar série</string>
+    <string name="spoken_downloaded">Baixados</string>
+    <string name="spoken_recently_finished">Concluídos recentemente</string>
     <string name="spoken_no_server">Nenhum servidor Audiobookshelf configurado ainda.</string>
     <string name="spoken_no_books">Nenhum audiolivro ainda.</string>
     <string name="spoken_login_expired">O login em “%1$s” expirou. Faça login novamente para ver os audiolivros.</string>

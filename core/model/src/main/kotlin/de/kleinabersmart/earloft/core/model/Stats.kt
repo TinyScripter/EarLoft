@@ -99,6 +99,55 @@ data class PodcastYearReview(
     val months: List<MonthListening>,
 )
 
+/** A book listened to the end at [finishedAt] (Unix ms), in a book year review; [durationMs] 0 if unknown. */
+data class FinishedBook(
+    val bookId: Long,
+    val title: String,
+    val authors: List<String>,
+    val narrators: List<String>,
+    val durationMs: Long,
+    val finishedAt: Long,
+)
+
+/**
+ * An author or narrator in a book year review: [books] of theirs finished in the year with [durationMs] of content together;
+ * [bookId] is the most recently finished of them (for its cover).
+ */
+data class BookPersonEntry(val name: String, val books: Int, val durationMs: Long, val bookId: Long)
+
+/**
+ * A year of audiobooks in review (concept 12.2 "Statistics", year review). The heart are the books finished in [year]
+ * ([finishedBooks], in the order they were finished), from the state of every book, whichever device finished it. [totalMs] is the
+ * listening time of the year: from Audiobookshelf for its books (the sessions of all devices, as far as the server's statistics
+ * were fetched once), counted by this app for the rest (books from the device, WebDAV and ARD Sounds); [silenceSavedMs] only
+ * what this app saved. [complete] is `false` while the year is still running; [previousYearMs] the listening time of the year
+ * before in the same way, `null` without any. [topAuthors] and [topNarrators] by finished books, then their length.
+ * [newAuthors] finished a book for the very first time in [year], [discovery] is the first of them in [topAuthors]; both only
+ * mean something if a book was finished before [year] ([historyBeforeYear]). [longestFinished] is `null` if it is the first
+ * finished book, or no length is known. [topMonth], [topDay] and [longestStreak] come from the listening time and are `null` or 0
+ * without any.
+ */
+data class BookYearReview(
+    val year: Int,
+    val complete: Boolean,
+    val totalMs: Long,
+    val silenceSavedMs: Long,
+    val previousYearMs: Long?,
+    val finishedBooks: List<FinishedBook>,
+    val authors: Int,
+    val topAuthors: List<BookPersonEntry>,
+    val topNarrators: List<BookPersonEntry>,
+    val historyBeforeYear: Boolean,
+    val newAuthors: Int,
+    val discovery: BookPersonEntry?,
+    val longestFinished: FinishedBook?,
+    val topMonth: MonthListening?,
+    val topDay: Long?,
+    val topDayMs: Long,
+    val longestStreak: Int,
+    val months: List<MonthListening>,
+)
+
 /** Listening time of a book. [bookId] is `null` if the book no longer exists in the app. */
 data class BookListening(val key: String, val title: String, val listenedMs: Long, val bookId: Long?)
 

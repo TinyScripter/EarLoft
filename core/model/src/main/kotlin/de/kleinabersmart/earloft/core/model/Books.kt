@@ -276,6 +276,8 @@ data class BookProgress(
     /** Own effects; `null` = those of the subscription or section. */
     val skipSilence: Boolean? = null,
     val volumeBoostDb: Int? = null,
+    /** When it was finished (Unix ms); `null` if not finished or unknown. Only read from the database, never written from here. */
+    val finishedAt: Long? = null,
 ) {
     val fraction: Float get() = if (durationMs > 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f
 }

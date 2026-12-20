@@ -267,4 +267,5 @@ internal fun chaptersOf(chapters: List<BookChapterEntity>, tracks: List<BookTrac
     }
 }
 
-internal fun BookProgressEntity.toModel() = BookProgress(positionMs, durationMs, finished, speed, updatedAt, dirty, hidden, skipSilence, volumeBoostDb)
+internal fun BookProgressEntity.toModel() =
+    BookProgress(positionMs, durationMs, finished, speed, updatedAt, dirty, hidden, skipSilence, volumeBoostDb, finishedAt.takeIf { finished })

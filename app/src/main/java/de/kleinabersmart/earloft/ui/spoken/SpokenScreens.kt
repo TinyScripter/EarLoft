@@ -159,7 +159,7 @@ fun List<BookWithProgress>.groups(kind: BookGroupKind): List<BookGroup> = when (
     BookGroupKind.GENRE -> genreGroups()
 }
 
-/** Start in "Books" mode: continue listening and newly added books. */
+/** Start in "Books" mode: continue listening, continue series, newly added, downloaded and recently finished books. */
 @Composable
 fun SpokenHomeScreen(
     onBookClick: (Long) -> Unit,
@@ -174,6 +174,8 @@ fun SpokenHomeScreen(
     val continueState by viewModel.continueListening.collectAsStateWithLifecycle()
     val recentState by viewModel.recentlyAdded.collectAsStateWithLifecycle()
     val continueSeries by viewModel.continueSeries.collectAsStateWithLifecycle()
+    val downloaded by viewModel.downloadedBooks.collectAsStateWithLifecycle()
+    val finished by viewModel.recentlyFinished.collectAsStateWithLifecycle()
     val hasServer by viewModel.hasServer.collectAsStateWithLifecycle()
     val signInNeeded by viewModel.signInNeeded.collectAsStateWithLifecycle()
     val hasBooks by viewModel.hasBooks.collectAsStateWithLifecycle()
@@ -183,6 +185,8 @@ fun SpokenHomeScreen(
     val continueRow = rememberFrontRow(continueListening) { it.book.id }
     val recentRow = rememberFrontRow(recent) { it.book.id }
     val seriesRow = rememberFrontRow(continueSeries) { it.first.book.id }
+    val downloadedRow = rememberFrontRow(downloaded) { it.book.id }
+    val finishedRow = rememberFrontRow(finished) { it.book.id }
 
     Column(modifier.fillMaxSize()) {
         when {
@@ -196,6 +200,8 @@ fun SpokenHomeScreen(
                     "continue".takeIf { continueListening.isNotEmpty() },
                     "series".takeIf { continueSeries.isNotEmpty() },
                     "recent".takeIf { recent.isNotEmpty() },
+                    "downloaded".takeIf { downloaded.isNotEmpty() },
+                    "finished".takeIf { finished.isNotEmpty() },
                 )
                 ShowStartOnNewFront(shelves, listState, { it }, announce = false)
                 LazyColumn(state = listState, contentPadding = PaddingValues(top = 6.dp, bottom = 16.dp)) {
@@ -232,6 +238,21 @@ fun SpokenHomeScreen(
                         item(key = "recent") {
                             Shelf(stringResource(R.string.spoken_recent)) {
                                 BookRow(recentRow.items, onBookClick, state = recentRow.state, playingId = playingId, onPlay = viewModel::playOrPause)
+                            }
+                        }
+                    }
+                    // What plays without a network, and what was finished last (concept 12.5).
+                    if (downloaded.isNotEmpty()) {
+                        item(key = "downloaded") {
+                            Shelf(stringResource(R.string.spoken_downloaded)) {
+                                BookRow(downloadedRow.items, onBookClick, state = downloadedRow.state, playingId = playingId, onPlay = viewModel::playOrPause)
+                            }
+                        }
+                    }
+                    if (finished.isNotEmpty()) {
+                        item(key = "finished") {
+                            Shelf(stringResource(R.string.spoken_recently_finished)) {
+                                BookRow(finishedRow.items, onBookClick, state = finishedRow.state, playingId = playingId, onPlay = viewModel::playOrPause)
                             }
                         }
                     }
@@ -278,7 +299,7 @@ private enum class BookTab(@StringRes val label: Int) {
 
 /**
  * Library in "Books" mode: All (grid), Series and Authors (lists) as with music, plus the statistics; in the header the
- * way to the collected bookmarks ([onOpenBookmarks]).
+ * way to the collected bookmarks ([onOpenBookmarks]); from a year of the statistics to its review ([onYearReviewClick]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -286,6 +307,7 @@ fun SpokenLibraryScreen(
     onBookClick: (Long) -> Unit,
     onGroupClick: (BookGroupKind, String) -> Unit,
     onOpenBookmarks: () -> Unit,
+    onYearReviewClick: (Int) -> Unit,
     onSetup: () -> Unit,
     onEditServer: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -380,7 +402,7 @@ fun SpokenLibraryScreen(
                         BookTab.AUTHORS -> AuthorGrid(authors, byName = authorSort == AuthorSort.NAME, resetKey = authorSort) {
                             onGroupClick(BookGroupKind.AUTHOR, it)
                         }
-                        BookTab.STATS -> BookStatsScreen(onBookClick)
+                        BookTab.STATS -> BookStatsScreen(onBookClick, onYearReviewClick)
                     }
                 }
             }

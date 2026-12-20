@@ -378,6 +378,26 @@
         <item quantity="one">%1$d podcast heard for the first time</item>
         <item quantity="other">%1$d podcasts heard for the first time</item>
     </plurals>
+    <string name="book_review_title">Your %1$d in audiobooks</string>
+    <string name="book_review_open_summary">Finished books, author of the year and more</string>
+    <string name="book_review_finished_title">Finished in %1$d</string>
+    <string name="book_review_author_of_year">Author of the year</string>
+    <string name="book_review_narrator_of_year">Narrator of the year</string>
+    <string name="book_review_first_finished">First book finished</string>
+    <string name="book_review_longest_finished">Longest book finished</string>
+    <string name="book_review_note">Listening time of Audiobookshelf books comes from the server and includes all your devices; for books from this device, WebDAV and ARD Sounds it is what this app counted. Finished books count wherever they were finished.</string>
+    <plurals name="book_review_authors">
+        <item quantity="one">%1$d author</item>
+        <item quantity="other">%1$d authors</item>
+    </plurals>
+    <plurals name="book_review_books">
+        <item quantity="one">%1$d book</item>
+        <item quantity="other">%1$d books</item>
+    </plurals>
+    <plurals name="book_review_new_authors">
+        <item quantity="one">%1$d new author</item>
+        <item quantity="other">%1$d new authors</item>
+    </plurals>
     <string name="favorites_title">Favorites</string>
     <string name="favorites_empty">No favorites yet. Tap the heart in the player or use the song menu.</string>
     <string name="favorites_albums_empty">No favorite albums yet. Tap the heart on an album or use the album menu.</string>
@@ -638,6 +658,8 @@
     <string name="recent_clear_message">All episodes leave this row until new ones appear. Continue listening stays as it is; the New tab of the library still lists every episode.</string>
     <string name="recent_clear_confirm">Clear</string>
     <string name="spoken_continue_series">Continue series</string>
+    <string name="spoken_downloaded">Downloaded</string>
+    <string name="spoken_recently_finished">Recently finished</string>
     <string name="spoken_no_server">No Audiobookshelf server set up yet.</string>
     <string name="spoken_no_books">No audiobooks yet.</string>
     <string name="spoken_login_expired">The sign-in to “%1$s” has expired. Sign in again to see its audiobooks.</string>

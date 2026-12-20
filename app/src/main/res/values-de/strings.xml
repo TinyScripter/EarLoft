@@ -372,6 +372,26 @@
         <item quantity="one">%1$d Podcast zum ersten Mal gehört</item>
         <item quantity="other">%1$d Podcasts zum ersten Mal gehört</item>
     </plurals>
+    <string name="book_review_title">Dein Hörbuchjahr %1$d</string>
+    <string name="book_review_open_summary">Beendete Bücher, Autor des Jahres und mehr</string>
+    <string name="book_review_finished_title">Beendet in %1$d</string>
+    <string name="book_review_author_of_year">Autor des Jahres</string>
+    <string name="book_review_narrator_of_year">Sprecher des Jahres</string>
+    <string name="book_review_first_finished">Erstes beendetes Buch</string>
+    <string name="book_review_longest_finished">Längstes beendetes Buch</string>
+    <string name="book_review_note">Die Hörzeit von Audiobookshelf-Büchern kommt vom Server und umfasst alle deine Geräte; bei Büchern vom Gerät, von WebDAV und ARD Sounds zählt, was diese App gezählt hat. Beendete Bücher zählen, egal wo sie beendet wurden.</string>
+    <plurals name="book_review_authors">
+        <item quantity="one">%1$d Autor</item>
+        <item quantity="other">%1$d Autoren</item>
+    </plurals>
+    <plurals name="book_review_books">
+        <item quantity="one">%1$d Buch</item>
+        <item quantity="other">%1$d Bücher</item>
+    </plurals>
+    <plurals name="book_review_new_authors">
+        <item quantity="one">%1$d neuer Autor</item>
+        <item quantity="other">%1$d neue Autoren</item>
+    </plurals>
     <string name="favorites_title">Favoriten</string>
     <string name="favorites_empty">Noch keine Favoriten. Tippe im Player auf das Herz oder nutze das Song-Menü.</string>
     <string name="favorites_albums_empty">Noch keine Lieblingsalben. Tippe auf einem Album auf das Herz oder nutze das Album-Menü.</string>
@@ -632,6 +652,8 @@
     <string name="recent_clear_message">Alle Folgen verlassen diese Zeile, bis neue erscheinen. „Weiterhören“ bleibt, wie es ist; der Reiter „Neu“ der Bibliothek zeigt weiter alle Folgen.</string>
     <string name="recent_clear_confirm">Leeren</string>
     <string name="spoken_continue_series">Serie fortsetzen</string>
+    <string name="spoken_downloaded">Heruntergeladen</string>
+    <string name="spoken_recently_finished">Zuletzt beendet</string>
     <string name="spoken_no_server">Noch kein Audiobookshelf-Server eingerichtet.</string>
     <string name="spoken_no_books">Noch keine Hörbücher.</string>
     <string name="spoken_login_expired">Die Anmeldung bei „%1$s“ ist abgelaufen. Melde dich neu an, um die Hörbücher zu sehen.</string>

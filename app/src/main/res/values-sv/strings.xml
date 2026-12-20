@@ -370,6 +370,26 @@
         <item quantity="one">%1$d podd hörd för första gången</item>
         <item quantity="other">%1$d poddar hörda för första gången</item>
     </plurals>
+    <string name="book_review_title">Ditt ljudboksår %1$d</string>
+    <string name="book_review_open_summary">Avslutade böcker, årets författare och mer</string>
+    <string name="book_review_finished_title">Avslutade %1$d</string>
+    <string name="book_review_author_of_year">Årets författare</string>
+    <string name="book_review_narrator_of_year">Årets uppläsare</string>
+    <string name="book_review_first_finished">Första avslutade boken</string>
+    <string name="book_review_longest_finished">Längsta avslutade boken</string>
+    <string name="book_review_note">För böcker från Audiobookshelf kommer lyssningstiden från servern och omfattar alla dina enheter; för böcker från den här enheten, WebDAV och ARD Sounds är det vad den här appen har räknat. Avslutade böcker räknas oavsett var de avslutades.</string>
+    <plurals name="book_review_authors">
+        <item quantity="one">%1$d författare</item>
+        <item quantity="other">%1$d författare</item>
+    </plurals>
+    <plurals name="book_review_books">
+        <item quantity="one">%1$d bok</item>
+        <item quantity="other">%1$d böcker</item>
+    </plurals>
+    <plurals name="book_review_new_authors">
+        <item quantity="one">%1$d ny författare</item>
+        <item quantity="other">%1$d nya författare</item>
+    </plurals>
     <string name="favorites_title">Favoriter</string>
     <string name="favorites_empty">Inga favoriter än. Tryck på hjärtat i spelaren eller använd låtmenyn.</string>
     <string name="favorites_albums_empty">Inga favoritalbum än. Tryck på hjärtat på ett album eller använd albummenyn.</string>
@@ -630,6 +650,8 @@
     <string name="recent_clear_message">Alla avsnitt försvinner från den här raden tills nya dyker upp. ”Fortsätt lyssna” förblir oförändrat; fliken ”Nytt” i biblioteket visar fortfarande alla avsnitt.</string>
     <string name="recent_clear_confirm">Töm</string>
     <string name="spoken_continue_series">Fortsätt serien</string>
+    <string name="spoken_downloaded">Nedladdat</string>
+    <string name="spoken_recently_finished">Nyligen avslutade</string>
     <string name="spoken_no_server">Ingen Audiobookshelf-server har konfigurerats än.</string>
     <string name="spoken_no_books">Inga ljudböcker än.</string>
     <string name="spoken_login_expired">Inloggningen på ”%1$s” har gått ut. Logga in igen för att se dess ljudböcker.</string>

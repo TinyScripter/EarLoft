@@ -420,6 +420,32 @@
         <item quantity="many">%1$d podcastu slyšeného poprvé</item>
         <item quantity="other">%1$d podcastů slyšených poprvé</item>
     </plurals>
+    <string name="book_review_title">Váš audioknižní rok %1$d</string>
+    <string name="book_review_open_summary">Dokončené knihy, autor roku a další</string>
+    <string name="book_review_finished_title">Dokončeno v roce %1$d</string>
+    <string name="book_review_author_of_year">Autor roku</string>
+    <string name="book_review_narrator_of_year">Vypravěč roku</string>
+    <string name="book_review_first_finished">První dokončená kniha</string>
+    <string name="book_review_longest_finished">Nejdelší dokončená kniha</string>
+    <string name="book_review_note">U knih z Audiobookshelfu pochází čas poslechu ze serveru a zahrnuje všechna vaše zařízení; u knih z tohoto zařízení, z WebDAV a z ARD Sounds jde o čas započítaný touto aplikací. Dokončené knihy se počítají bez ohledu na to, kde byly dokončeny.</string>
+    <plurals name="book_review_authors">
+        <item quantity="one">%1$d autor</item>
+        <item quantity="few">%1$d autoři</item>
+        <item quantity="many">%1$d autora</item>
+        <item quantity="other">%1$d autorů</item>
+    </plurals>
+    <plurals name="book_review_books">
+        <item quantity="one">%1$d kniha</item>
+        <item quantity="few">%1$d knihy</item>
+        <item quantity="many">%1$d knihy</item>
+        <item quantity="other">%1$d knih</item>
+    </plurals>
+    <plurals name="book_review_new_authors">
+        <item quantity="one">%1$d nový autor</item>
+        <item quantity="few">%1$d noví autoři</item>
+        <item quantity="many">%1$d nového autora</item>
+        <item quantity="other">%1$d nových autorů</item>
+    </plurals>
     <string name="favorites_title">Oblíbené</string>
     <string name="favorites_empty">Zatím žádné oblíbené. Klepněte na srdce v přehrávači nebo použijte nabídku skladby.</string>
     <string name="favorites_albums_empty">Zatím žádná oblíbená alba. Klepněte na srdce u alba nebo použijte nabídku alba.</string>
@@ -702,6 +728,8 @@
     <string name="recent_clear_message">Všechny epizody z tohoto řádku zmizí, dokud nepřibudou nové. „Pokračovat v poslechu“ zůstane beze změny; karta „Nové“ v knihovně dál ukazuje všechny epizody.</string>
     <string name="recent_clear_confirm">Vymazat</string>
     <string name="spoken_continue_series">Pokračovat v sérii</string>
+    <string name="spoken_downloaded">Stažené</string>
+    <string name="spoken_recently_finished">Nedávno dokončené</string>
     <string name="spoken_no_server">Zatím není nastaven žádný server Audiobookshelf.</string>
     <string name="spoken_no_books">Zatím žádné audioknihy.</string>
     <string name="spoken_login_expired">Přihlášení k serveru „%1$s“ vypršelo. Přihlaste se znovu, abyste viděli jeho audioknihy.</string>

@@ -370,6 +370,26 @@
         <item quantity="one">%1$d podcast voor het eerst gehoord</item>
         <item quantity="other">%1$d podcasts voor het eerst gehoord</item>
     </plurals>
+    <string name="book_review_title">Jouw luisterboekenjaar %1$d</string>
+    <string name="book_review_open_summary">Uitgeluisterde boeken, auteur van het jaar en meer</string>
+    <string name="book_review_finished_title">Uitgeluisterd in %1$d</string>
+    <string name="book_review_author_of_year">Auteur van het jaar</string>
+    <string name="book_review_narrator_of_year">Verteller van het jaar</string>
+    <string name="book_review_first_finished">Eerste uitgeluisterde boek</string>
+    <string name="book_review_longest_finished">Langste uitgeluisterde boek</string>
+    <string name="book_review_note">Bij boeken van Audiobookshelf komt de luistertijd van de server en omvat die al je apparaten; bij boeken van dit apparaat, WebDAV en ARD Sounds is het wat deze app heeft geteld. Uitgeluisterde boeken tellen mee, waar ze ook zijn uitgeluisterd.</string>
+    <plurals name="book_review_authors">
+        <item quantity="one">%1$d auteur</item>
+        <item quantity="other">%1$d auteurs</item>
+    </plurals>
+    <plurals name="book_review_books">
+        <item quantity="one">%1$d boek</item>
+        <item quantity="other">%1$d boeken</item>
+    </plurals>
+    <plurals name="book_review_new_authors">
+        <item quantity="one">%1$d nieuwe auteur</item>
+        <item quantity="other">%1$d nieuwe auteurs</item>
+    </plurals>
     <string name="favorites_title">Favorieten</string>
     <string name="favorites_empty">Nog geen favorieten. Tik op het hartje in de speler of gebruik het nummermenu.</string>
     <string name="favorites_albums_empty">Nog geen favoriete albums. Tik op het hartje bij een album of gebruik het albummenu.</string>
@@ -630,6 +650,8 @@
     <string name="recent_clear_message">Alle afleveringen verdwijnen uit deze rij tot er nieuwe verschijnen. Verder luisteren blijft zoals het is; het tabblad Nieuw in de bibliotheek toont nog steeds alle afleveringen.</string>
     <string name="recent_clear_confirm">Wissen</string>
     <string name="spoken_continue_series">Serie voortzetten</string>
+    <string name="spoken_downloaded">Gedownload</string>
+    <string name="spoken_recently_finished">Onlangs uitgeluisterd</string>
     <string name="spoken_no_server">Nog geen Audiobookshelf-server ingesteld.</string>
     <string name="spoken_no_books">Nog geen luisterboeken.</string>
     <string name="spoken_login_expired">De aanmelding bij ‘%1$s’ is verlopen. Log opnieuw in om de luisterboeken te zien.</string>

@@ -48,11 +48,12 @@ import de.kleinabersmart.earloft.core.ui.components.groupedItems
 
 /**
  * "Statistics" tab of the books library in two separate sections: what Audiobookshelf counts from the sessions of all
- * devices, and what this app counted itself.
+ * devices, and what this app counted itself. A year leads to its review ([onYearReviewClick]).
  */
 @Composable
 fun BookStatsScreen(
     onBookClick: (Long) -> Unit,
+    onYearReviewClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: BookStatsViewModel = hiltViewModel(),
 ) {
@@ -75,6 +76,13 @@ fun BookStatsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = GroupMargin + 16.dp),
                 )
+            }
+            // Whatever was finished or heard in the year, wherever it was counted.
+            val own = device
+            if ((own != null && (own.totalMs > 0 || own.finishedBooks > 0)) || (server?.totalMs ?: 0) > 0) {
+                item(key = "review") {
+                    YearReviewLink(year, stringResource(R.string.book_review_open_summary), onClick = { onYearReviewClick(year) })
+                }
             }
         }
         if (servers.isNotEmpty()) {

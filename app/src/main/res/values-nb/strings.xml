@@ -370,6 +370,26 @@
         <item quantity="one">%1$d podkast hørt for første gang</item>
         <item quantity="other">%1$d podkaster hørt for første gang</item>
     </plurals>
+    <string name="book_review_title">Ditt lydbokår %1$d</string>
+    <string name="book_review_open_summary">Fullførte bøker, årets forfatter og mer</string>
+    <string name="book_review_finished_title">Fullført i %1$d</string>
+    <string name="book_review_author_of_year">Årets forfatter</string>
+    <string name="book_review_narrator_of_year">Årets oppleser</string>
+    <string name="book_review_first_finished">Første fullførte bok</string>
+    <string name="book_review_longest_finished">Lengste fullførte bok</string>
+    <string name="book_review_note">For bøker fra Audiobookshelf kommer lyttetiden fra serveren og omfatter alle enhetene dine; for bøker fra denne enheten, WebDAV og ARD Sounds gjelder tiden denne appen har telt. Fullførte bøker teller uansett hvor de ble fullført.</string>
+    <plurals name="book_review_authors">
+        <item quantity="one">%1$d forfatter</item>
+        <item quantity="other">%1$d forfattere</item>
+    </plurals>
+    <plurals name="book_review_books">
+        <item quantity="one">%1$d bok</item>
+        <item quantity="other">%1$d bøker</item>
+    </plurals>
+    <plurals name="book_review_new_authors">
+        <item quantity="one">%1$d ny forfatter</item>
+        <item quantity="other">%1$d nye forfattere</item>
+    </plurals>
     <string name="favorites_title">Favoritter</string>
     <string name="favorites_empty">Ingen favoritter ennå. Trykk på hjertet i spilleren eller bruk sangmenyen.</string>
     <string name="favorites_albums_empty">Ingen favorittalbum ennå. Trykk på hjertet på et album eller bruk albummenyen.</string>
@@ -630,6 +650,8 @@
     <string name="recent_clear_message">Alle episoder forsvinner fra denne raden til det kommer nye. «Fortsett å lytte» forblir uendret; fanen «Nytt» i biblioteket viser fortsatt alle episoder.</string>
     <string name="recent_clear_confirm">Tøm</string>
     <string name="spoken_continue_series">Fortsett serien</string>
+    <string name="spoken_downloaded">Nedlastet</string>
+    <string name="spoken_recently_finished">Nylig fullført</string>
     <string name="spoken_no_server">Ingen Audiobookshelf-server er konfigurert ennå.</string>
     <string name="spoken_no_books">Ingen lydbøker ennå.</string>
     <string name="spoken_login_expired">Påloggingen til «%1$s» er utløpt. Logg på igjen for å se lydbøkene derfra.</string>

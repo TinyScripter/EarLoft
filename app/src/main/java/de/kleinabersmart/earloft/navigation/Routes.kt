@@ -222,6 +222,14 @@ data class PodcastYearReviewRoute(
     @EncodeDefault val instanceId: String = newInstanceId(),
 ) : NavKey
 
+/** The year review of the audiobooks for [year] (from a year in the books' "Statistics" tab). */
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class BookYearReviewRoute(
+    val year: Int,
+    @EncodeDefault val instanceId: String = newInstanceId(),
+) : NavKey
+
 /** Collected bookmarks of books and episodes (from the library header). */
 @Serializable
 data class BookmarksRoute(val kind: BookKind) : NavKey
@@ -304,6 +312,7 @@ private fun NavKey.withoutInstance(): NavKey = when (this) {
     is GenreRoute -> copy(instanceId = "")
     is MusicYearReviewRoute -> copy(instanceId = "")
     is PodcastYearReviewRoute -> copy(instanceId = "")
+    is BookYearReviewRoute -> copy(instanceId = "")
     is EpisodeTranscriptRoute -> copy(instanceId = "")
     is PlaylistRoute -> copy(instanceId = "")
     is SmartPlaylistRoute -> copy(instanceId = "")

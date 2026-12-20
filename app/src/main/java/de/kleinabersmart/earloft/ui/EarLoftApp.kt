@@ -86,6 +86,8 @@ import de.kleinabersmart.earloft.navigation.PodcastQueueRoute
 import de.kleinabersmart.earloft.navigation.PodcastQueueSearchRoute
 import de.kleinabersmart.earloft.navigation.PodcastHistoryRoute
 import de.kleinabersmart.earloft.navigation.PodcastYearReviewRoute
+import de.kleinabersmart.earloft.navigation.BookYearReviewRoute
+import de.kleinabersmart.earloft.ui.spoken.BookYearReviewScreen
 import de.kleinabersmart.earloft.navigation.EpisodeTranscriptRoute
 import de.kleinabersmart.earloft.ui.spoken.EpisodeTranscriptScreen
 import de.kleinabersmart.earloft.ui.spoken.PodcastYearReviewScreen
@@ -433,6 +435,7 @@ fun EarLoftApp(
                             onBookClick = openBook,
                             onGroupClick = { kind, name -> navigator.navigate(BookGroupRoute(kind, name)) },
                             onOpenBookmarks = { navigator.navigate(BookmarksRoute(BookKind.BOOK)) },
+                            onYearReviewClick = { navigator.navigate(BookYearReviewRoute(it)) },
                             onSetup = setupAudiobookshelf,
                             onEditServer = editAudiobookshelf,
                         )
@@ -571,6 +574,14 @@ fun EarLoftApp(
                 onBack = { navigator.goBack(route) },
                 onFeedClick = openPodcast,
                 onEpisodeClick = openBook,
+            )
+        }
+        entry<BookYearReviewRoute>(metadata = detailPane()) { route ->
+            BookYearReviewScreen(
+                year = route.year,
+                onBack = { navigator.goBack(route) },
+                onBookClick = openBook,
+                onGroupClick = { kind, name -> navigator.navigate(BookGroupRoute(kind, name)) },
             )
         }
         entry<PlaylistRoute>(metadata = detailPane()) { route ->

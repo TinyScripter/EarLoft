@@ -71,14 +71,27 @@ class ServerStatsRepository @Inject constructor(
         ids.forEach { refresh(it, maxAgeMs = 0, now = now) }
     }
 
-    private suspend fun toStats(serverId: String, stats: AbsListeningStats, fetchedAt: Long, today: LocalDate, year: Int?): ServerBookStats {
-        val days = stats.days.mapNotNull { (key, seconds) ->
-            try {
-                DayListeningRow(LocalDate.parse(key).toEpochDay(), (seconds * 1000).roundToLong())
-            } catch (e: DateTimeParseException) {
-                null
-            }
+    /** The listening time per day of the last fetched state of [serverId]; `null` if it was never fetched or can't be read. */
+    suspend fun cachedDays(serverId: String): List<DayListeningRow>? {
+        val cache = statsDao.serverStats(serverId, KIND) ?: return null
+        return try {
+            daysOf(AbsStats.parse(cache.json))
+        } catch (e: IOException) {
+            Log.w(TAG, "Cached statistics of $serverId unreadable", e)
+            null
         }
+    }
+
+    private fun daysOf(stats: AbsListeningStats): List<DayListeningRow> = stats.days.mapNotNull { (key, seconds) ->
+        try {
+            DayListeningRow(LocalDate.parse(key).toEpochDay(), (seconds * 1000).roundToLong())
+        } catch (e: DateTimeParseException) {
+            null
+        }
+    }
+
+    private suspend fun toStats(serverId: String, stats: AbsListeningStats, fetchedAt: Long, today: LocalDate, year: Int?): ServerBookStats {
+        val days = daysOf(stats)
         val yearDays = if (year == null) days else days.inYear(year)
         val weekdays = if (year == null) {
             stats.dayOfWeek.mapNotNull { (name, seconds) ->
