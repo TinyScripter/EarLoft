@@ -23,7 +23,15 @@ All commit messages must strictly be written in English.
 Every release is marked by its tag (`v1.0.0`, `v1.1.0-beta.1`, …); publishing a GitHub release for the tag starts the signed build (`.github/workflows/release.yml`).
 A fix for an already released version while `main` holds unreleased work goes on a release branch:
 1. Create `release/<major>.<minor>` (e.g. `release/1.0`) from the release tag, or reuse it if it already exists.
-2. Commit only the fix there and raise `VERSION_PATCH` in `gradle.properties` (e.g. 1.0.1), with release notes for the new version codes of phone and watch.
+2. Commit only the fix there and raise `VERSION_PATCH` in `gradle.properties` (e.g. 1.0.1), with release notes for the new version code of the phone and, if the watch app is part of the release (see below), of the watch.
 3. Tag and publish the release from that branch (e.g. `v1.0.1`).
 4. Cherry-pick the fix (not the version change) to `main`.
 Keep the release branch for further fixes of that version; never merge it back into `main`.
+
+## Wear OS app in the Play Store
+The watch app is only uploaded to the Play Store (`wear:*` tracks) if it changed since the last Play release of the watch; a new version number alone is not a reason.
+Before every Play release, check `git diff <tag of the last Play release>..HEAD` and `bundle exec fastlane tracks` (shows the version codes live per track):
+- Counts as a change: code or resources in `:wear`; changes in shared modules (`:core:*`) on code paths the watch actually runs; changes to the phone–watch sync (`:core:wearsync`) that need a new watch build; dependency, SDK or Play requirements (e.g. `targetSdk`) that affect the watch build.
+- Does not count: the version number, phone-only code in shared modules (e.g. the Android Auto browse tree in `:core:playback`, which the watch never browses), comments, docs.
+- In doubt, ask before the release.
+Without watch changes, upload only the phone bundle (`fastlane internal phone:<aab>` without `wear:`) and write no watch release notes. The GitHub release still contains the watch APK/AAB as built by `release.yml`.
