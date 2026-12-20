@@ -28,6 +28,8 @@ data class ParsedFeed(
     val websiteUrl: String? = null,
     /** New URL the feed announces itself (`<itunes:new-feed-url>`), only http(s). */
     val newFeedUrl: String? = null,
+    /** Public RSS feed of a show from ARD Sounds (only set by [ArdSoundsApi][de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdSoundsApi]), http(s). */
+    val publicFeedUrl: String? = null,
     /** Stable ID of the podcast (`<podcast:guid>`), independent of the URL; lower-cased. */
     val podcastGuid: String? = null,
     /** First support page (`<podcast:funding url="…">Text</podcast:funding>`), only http(s); the text may be empty. */

@@ -55,6 +55,7 @@ import de.kleinabersmart.earloft.core.network.podcast.normalizeFeedUrl
 import de.kleinabersmart.earloft.core.network.podcast.splitCredentials
 import de.kleinabersmart.earloft.core.network.podcast.directory.feedKey
 import de.kleinabersmart.earloft.core.network.podcast.directory.guidKey
+import de.kleinabersmart.earloft.core.network.podcast.directory.titleKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -243,12 +244,19 @@ class PodcastRepository @Inject constructor(
 
     /**
      * The subscriptions by the [feedKey] of their address and by the [guidKey] of their `podcast:guid`, to recognize directory
-     * hits as already subscribed, also under another address (concept 12.10).
+     * hits as already subscribed, also under another address (concept 12.10). A subscription via ARD Sounds also counts under
+     * the public RSS feed of its show and under its title ([titleKey]): the directories only know the show's RSS feed, mostly
+     * under another address than the one ARD Sounds names.
      */
     val subscribedByKey: Flow<Map<String, String>> = feeds.map { list ->
-        list.filter { !it.isLocal }.flatMap { feed ->
+        val remote = list.filter { !it.isLocal }
+        // The subscriptions' own addresses win over an ARD show's RSS feed that is also subscribed on its own.
+        val ardShows = remote.filter { ardSoundsShowId(it.url) != null }.flatMap { feed ->
+            listOfNotNull(feed.publicFeedUrl?.let { feedKey(it) to feed.id }, titleKey(feed.ownTitle) to feed.id)
+        }
+        ardShows.toMap() + remote.flatMap { feed ->
             listOfNotNull(feedKey(feed.url) to feed.id, feed.podcastGuid?.let { guidKey(it) to feed.id })
-        }.toMap()
+        }
     }
 
     /** Download state per episode of a podcast (episodes without an entry are not downloaded). */
@@ -1307,6 +1315,7 @@ class PodcastRepository @Inject constructor(
                 imageUrl = image,
                 websiteUrl = parsed.websiteUrl,
                 podcastGuid = parsed.podcastGuid,
+                publicFeedUrl = parsed.publicFeedUrl,
                 fundingUrl = parsed.fundingUrl,
                 fundingLabel = parsed.fundingLabel.takeIf { parsed.fundingUrl != null },
                 explicit = parsed.explicit,
@@ -1540,6 +1549,7 @@ private fun PodcastFeedEntity.toModel() = PodcastFeed(
     fundingLabel = fundingLabel.orEmpty(),
     keepUpdated = keepUpdated,
     podcastGuid = podcastGuid,
+    publicFeedUrl = publicFeedUrl,
     explicit = explicit,
     customTitle = customTitle,
     ownTitle = ownTitle,

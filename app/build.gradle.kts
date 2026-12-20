@@ -132,6 +132,10 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     // Chromecast only on the phone; :core:playback (also used by :wear) only knows PlayerFactory.
     implementation(libs.androidx.media3.cast)
+    // Episode clips (concept 13): cut a part to an audio file and listen to it before sharing, beside the session's player.
+    implementation(libs.androidx.media3.transformer)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.datasource.okhttp)
     implementation(libs.aboutlibraries.compose.m3)
     // Audiobookshelf sign-in via OpenID in an Auth Tab (concept 12.11).
     implementation(libs.androidx.browser)

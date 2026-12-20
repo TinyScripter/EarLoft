@@ -213,6 +213,9 @@ class NowPlayingWidgetUpdater internal constructor(
     private val _state = MutableStateFlow(WidgetState())
     val state: StateFlow<WidgetState> = _state.asStateFlow()
 
+    /** The book or episode playing right now (not paused); `null` otherwise. For the [QueueWidget]. */
+    val playingBookId: Flow<Long?> = nowPlaying.map { it?.takeIf { playing -> playing.isPlaying }?.bookId }.distinctUntilChanged()
+
     /** Is at least one widget placed? Without a widget no playing time is measured. */
     private val widgetsPlaced = MutableStateFlow(false)
 

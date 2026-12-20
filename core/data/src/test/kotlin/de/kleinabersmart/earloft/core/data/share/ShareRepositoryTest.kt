@@ -151,4 +151,20 @@ class ShareRepositoryTest {
             repository.content(ShareTarget.Book(withoutPage, at))?.text,
         )
     }
+
+    @Test
+    fun `a clip marks its range on the audio link and is linkable only with a public link`() = runTest {
+        feed("a", "https://example.com/feed.xml")
+        val public = episode("a", "One", null, "https://cdn.example.com/1.mp3")
+        feed("b", "http://127.0.0.1:8765/feed.xml")
+        val private = episode("b", "Two", null, "http://127.0.0.1:8765/2.mp3")
+
+        assertEquals(
+            "One\nPodcast a\nclip 0:12–0:20\nhttps://cdn.example.com/1.mp3#t=12,20\nRSS: https://example.com/feed.xml",
+            repository.content(ShareTarget.Book(public, SharePosition(12_000, "clip 0:12–0:20", endMs = 19_500)))?.text,
+        )
+        assertEquals(true, repository.clipSource(public)?.linkable)
+        assertEquals(false, repository.clipSource(private)?.linkable)
+        assertEquals("http://127.0.0.1:8765/2.mp3", repository.clipSource(private)?.uri)
+    }
 }

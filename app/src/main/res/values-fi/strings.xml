@@ -503,6 +503,8 @@
     <string name="author_widget_description">Avaa kirjailijan äänikirjat.</string>
     <string name="author_widget_config_title">Valitse kirjailija</string>
     <string name="author_widget_config_empty">Ei vielä kirjailijoita. Lisää ensin äänikirjoja sovelluksessa.</string>
+    <string name="queue_widget_name">Podcast-jono</string>
+    <string name="queue_widget_description">Podcast-jono; napauta jaksoa toistaaksesi sen.</string>
     <string name="player_nothing_playing">Mitään ei toisteta</string>
 
     <!-- Playlists -->
@@ -678,6 +680,22 @@
     <string name="spoken_bookmark_undo">Kumoa</string>
     <string name="spoken_share_from">Jaa kohdasta %1$s</string>
     <string name="spoken_share_position">kohdasta %1$s</string>
+    <string name="clip_action">Tee leike</string>
+    <string name="clip_title">Leike</string>
+    <string name="clip_start">Alku</string>
+    <string name="clip_end">Loppu</string>
+    <string name="clip_length">Pituus %1$s · enintään %2$s</string>
+    <string name="clip_step_back">−5 s</string>
+    <string name="clip_step_forward">+5 s</string>
+    <string name="clip_earlier">%1$s 5 sekuntia aiemmin</string>
+    <string name="clip_later">%1$s 5 sekuntia myöhemmin</string>
+    <string name="clip_listen">Kuuntele</string>
+    <string name="clip_stop">Pysäytä</string>
+    <string name="clip_share_audio">Jaa ääni</string>
+    <string name="clip_share_link">Jaa linkki</string>
+    <string name="clip_exporting">Leikettä tehdään…</string>
+    <string name="clip_failed">Leikettä ei voitu tehdä.</string>
+    <string name="clip_share_label">leike %1$s–%2$s</string>
     <string name="spoken_percent_listened">%1$d %% kuunneltu</string>
     <string name="spoken_finished">Kuunneltu</string>
     <string name="spoken_previous_chapter">Edellinen luku</string>

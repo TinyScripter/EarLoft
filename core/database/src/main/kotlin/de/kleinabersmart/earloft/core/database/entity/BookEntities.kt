@@ -162,6 +162,11 @@ data class PodcastFeedEntity(
     val feedTitle: String? = null,
     /** The user's tags of the subscription (v60), one per line (`FeedTags`); empty = none. */
     @ColumnInfo(defaultValue = "") val tags: String = "",
+    /**
+     * Public RSS feed of a subscription via ARD Sounds (v61), as the show names it; filled by each sync. Directories that only
+     * know the feed (charts) mark the subscription by it. `null` for all other subscriptions.
+     */
+    val publicFeedUrl: String? = null,
 ) {
     /** The feed's own title, also while a custom one is shown. */
     val ownTitle: String get() = feedTitle ?: title

@@ -12,6 +12,7 @@ import de.kleinabersmart.earloft.core.network.podcast.FeedAuthRegistry
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ardSoundsPageUrl
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ardSoundsShowId
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -26,8 +27,18 @@ sealed interface ShareTarget {
     data class Book(val bookId: Long, val at: SharePosition? = null) : ShareTarget
 }
 
-/** Position in a book or episode; [label] ("from 12:34") goes into the text as is. */
-data class SharePosition(val positionMs: Long, val label: String)
+/** Position in a book or episode; [label] ("from 12:34") goes into the text as is. With [endMs] a part of it (a clip). */
+data class SharePosition(val positionMs: Long, val label: String, val endMs: Long? = null) {
+    /** The Media Fragments time marker in whole seconds: `754`, or `754,784` for a clip. */
+    fun timeFragment(): String = endMs?.let { "${positionMs / 1000},${(it + 999) / 1000}" } ?: "${positionMs / 1000}"
+}
+
+/**
+ * Where the audio of an episode comes from for a clip: its downloaded file or else its address, with what the clip is named by.
+ * [linkable]: the shared text carries a public link (page, audio file or feed); without one (local or private feed) there is
+ * nothing to share as a link.
+ */
+data class EpisodeClipSource(val uri: String, val title: String, val podcast: String, val durationMs: Long, val linkable: Boolean)
 
 /**
  * Builds title and link for sharing from the database alone; `null` if the entry no longer exists or it
@@ -71,19 +82,38 @@ class ShareRepository @Inject constructor(
     }
 
     /**
-     * With [at], the position is in the text; if the link points directly to the audio file, it also carries it as a time marker
-     * (`#t=754`, Media Fragments – browsers jump there). Whether broadcasters' web pages understand a time marker is unknown.
+     * The audio of episode [bookId] for a clip: the downloaded file if there is one, otherwise the episode's address (protected
+     * feeds get their credentials from the shared HTTP client). `null` for books and gone episodes.
      */
-    private suspend fun episode(book: BookEntity, at: SharePosition?): ShareContent? {
+    suspend fun clipSource(bookId: Long): EpisodeClipSource? {
+        val book = bookDao.book(bookId)?.takeIf { it.kind == BookKind.EPISODE } ?: return null
+        val track = bookDao.tracks(bookId).firstOrNull() ?: return null
+        val file = track.filePath?.let(::File)?.takeIf { it.isFile }
+        val podcast = podcastDao.feed(book.serverId)?.title ?: book.author
+        val linkable = episodeLinks(book, at = null)?.links?.isNotEmpty() == true
+        return EpisodeClipSource(file?.toURI()?.toString() ?: track.remoteFileId, book.title, podcast, track.durationMs, linkable)
+    }
+
+    /**
+     * With [at], the position is in the text; if the link points directly to the audio file, it also carries it as a time marker
+     * (`#t=754`, or `#t=754,784` for a clip; Media Fragments – browsers jump there). Whether broadcasters' web pages understand a
+     * time marker is unknown.
+     */
+    private suspend fun episode(book: BookEntity, at: SharePosition?): ShareContent? =
+        episodeLinks(book, at)?.let { content(book.title, it.podcast, at?.label, *it.links.toTypedArray()) }
+
+    private class EpisodeLinks(val podcast: String, val links: List<String>)
+
+    /** The public links of an episode (page or audio file, then the feed's); `null` if its feed can't be shared at all. */
+    private suspend fun episodeLinks(book: BookEntity, at: SharePosition?): EpisodeLinks? {
         val feed = podcastDao.feed(book.serverId)?.takeIf(::isShareable) ?: return null
         val ownHosts = ownHosts()
         val audio = bookDao.tracks(book.bookId).firstOrNull()?.remoteFileId?.takeUnless { ShareLinks.isPrivateSource(it, ownHosts) }
         val website = ShareLinks.publicPage(book.webUrl, ownHosts)
         val page = website ?: audio?.let(ShareLinks::sourceUrl)?.let { url ->
-            if (at == null) url else "${url.substringBefore('#')}#t=${at.positionMs / 1000}"
+            if (at == null) url else "${url.substringBefore('#')}#t=${at.timeFragment()}"
         }
-        val links = feedLinks(feed, website = null, ownHosts)
-        return content(book.title, feed.title, at?.label, page, *links)
+        return EpisodeLinks(feed.title, listOfNotNull(page, *feedLinks(feed, website = null, ownHosts)))
     }
 
     /**

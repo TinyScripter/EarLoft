@@ -535,6 +535,8 @@
     <string name="author_widget_description">Apre gli audiolibri di un autore.</string>
     <string name="author_widget_config_title">Scegli autore</string>
     <string name="author_widget_config_empty">Ancora nessun autore. Aggiungi prima degli audiolibri nell’app.</string>
+    <string name="queue_widget_name">Coda dei podcast</string>
+    <string name="queue_widget_description">La coda dei podcast; tocca un episodio per riprodurlo.</string>
     <string name="player_nothing_playing">Nessuna riproduzione in corso</string>
 
     <!-- Playlists -->
@@ -717,6 +719,22 @@
     <string name="spoken_bookmark_undo">Annulla</string>
     <string name="spoken_share_from">Condividi da %1$s</string>
     <string name="spoken_share_position">da %1$s</string>
+    <string name="clip_action">Crea clip</string>
+    <string name="clip_title">Clip</string>
+    <string name="clip_start">Inizio</string>
+    <string name="clip_end">Fine</string>
+    <string name="clip_length">Durata %1$s · al massimo %2$s</string>
+    <string name="clip_step_back">−5 s</string>
+    <string name="clip_step_forward">+5 s</string>
+    <string name="clip_earlier">%1$s 5 secondi prima</string>
+    <string name="clip_later">%1$s 5 secondi dopo</string>
+    <string name="clip_listen">Ascolta</string>
+    <string name="clip_stop">Ferma</string>
+    <string name="clip_share_audio">Condividi audio</string>
+    <string name="clip_share_link">Condividi link</string>
+    <string name="clip_exporting">Creazione della clip…</string>
+    <string name="clip_failed">Impossibile creare la clip.</string>
+    <string name="clip_share_label">estratto %1$s–%2$s</string>
     <string name="spoken_percent_listened">%1$d%% ascoltato</string>
     <string name="spoken_finished">Finito</string>
     <string name="spoken_previous_chapter">Capitolo precedente</string>

@@ -10,6 +10,7 @@ import de.kleinabersmart.earloft.safeBundleExtra
  * podcast or book, its page on top right away; for several new books of a subscribed ARD Sounds show
  * ([ardShowId], [ardShowTitle]) that show's page. The widgets of one item ([de.kleinabersmart.earloft.widget.ItemWidget]) open its
  * page the same way: a subscription, which is synced as well ([refreshFeed]), an artist ([artistId]) or an author ([authorName]).
+ * The queue widget ([de.kleinabersmart.earloft.widget.QueueWidget]) opens the podcast queue ([podcastQueue]).
  */
 data class NewContentTarget(
     val mode: SpokenMode,
@@ -22,6 +23,7 @@ data class NewContentTarget(
     val refreshFeed: Boolean = false,
     val artistId: Long? = null,
     val authorName: String? = null,
+    val podcastQueue: Boolean = false,
 ) {
     fun toBundle(): Bundle = Bundle().apply {
         putString(KEY_MODE, mode.name)
@@ -33,6 +35,7 @@ data class NewContentTarget(
         if (refreshFeed) putBoolean(KEY_REFRESH_FEED, true)
         artistId?.let { putLong(KEY_ARTIST, it) }
         authorName?.let { putString(KEY_AUTHOR, it) }
+        if (podcastQueue) putBoolean(KEY_PODCAST_QUEUE, true)
     }
 
     companion object {
@@ -47,6 +50,7 @@ data class NewContentTarget(
         private const val KEY_REFRESH_FEED = "refreshFeed"
         private const val KEY_ARTIST = "artistId"
         private const val KEY_AUTHOR = "authorName"
+        private const val KEY_PODCAST_QUEUE = "podcastQueue"
 
         fun Intent.putNewContentTarget(target: NewContentTarget): Intent = putExtra(EXTRA_TARGET, target.toBundle())
 
@@ -68,6 +72,7 @@ data class NewContentTarget(
                 refreshFeed = bundle.getBoolean(KEY_REFRESH_FEED),
                 artistId = if (bundle.containsKey(KEY_ARTIST)) bundle.getLong(KEY_ARTIST) else null,
                 authorName = bundle.getString(KEY_AUTHOR),
+                podcastQueue = bundle.getBoolean(KEY_PODCAST_QUEUE),
             )
         }
     }

@@ -6,4 +6,5 @@
     <string name="podcast_widget_name">Podcast (Debug)</string>
     <string name="artist_widget_name">Artist (Debug)</string>
     <string name="author_widget_name">Author (Debug)</string>
+    <string name="queue_widget_name">Podcast queue (Debug)</string>
 </resources>

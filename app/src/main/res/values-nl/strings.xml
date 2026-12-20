@@ -503,6 +503,8 @@
     <string name="author_widget_description">Opent de luisterboeken van een auteur.</string>
     <string name="author_widget_config_title">Auteur kiezen</string>
     <string name="author_widget_config_empty">Nog geen auteurs. Voeg eerst luisterboeken toe in de app.</string>
+    <string name="queue_widget_name">Podcastwachtrij</string>
+    <string name="queue_widget_description">De podcastwachtrij; tik op een aflevering om die af te spelen.</string>
     <string name="player_nothing_playing">Er wordt niets afgespeeld</string>
 
     <!-- Playlists -->
@@ -678,6 +680,22 @@
     <string name="spoken_bookmark_undo">Ongedaan maken</string>
     <string name="spoken_share_from">Delen vanaf %1$s</string>
     <string name="spoken_share_position">vanaf %1$s</string>
+    <string name="clip_action">Fragment maken</string>
+    <string name="clip_title">Fragment</string>
+    <string name="clip_start">Begin</string>
+    <string name="clip_end">Einde</string>
+    <string name="clip_length">Lengte %1$s · hoogstens %2$s</string>
+    <string name="clip_step_back">−5 s</string>
+    <string name="clip_step_forward">+5 s</string>
+    <string name="clip_earlier">%1$s 5 seconden eerder</string>
+    <string name="clip_later">%1$s 5 seconden later</string>
+    <string name="clip_listen">Beluisteren</string>
+    <string name="clip_stop">Stoppen</string>
+    <string name="clip_share_audio">Audio delen</string>
+    <string name="clip_share_link">Link delen</string>
+    <string name="clip_exporting">Fragment wordt gemaakt…</string>
+    <string name="clip_failed">Het fragment kon niet worden gemaakt.</string>
+    <string name="clip_share_label">fragment %1$s–%2$s</string>
     <string name="spoken_percent_listened">%1$d%% beluisterd</string>
     <string name="spoken_finished">Uitgeluisterd</string>
     <string name="spoken_previous_chapter">Vorig hoofdstuk</string>

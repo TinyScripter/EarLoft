@@ -567,6 +567,8 @@
     <string name="author_widget_description">Otevře audioknihy autora.</string>
     <string name="author_widget_config_title">Vybrat autora</string>
     <string name="author_widget_config_empty">Zatím žádní autoři. Nejprve v aplikaci přidejte audioknihy.</string>
+    <string name="queue_widget_name">Fronta podcastů</string>
+    <string name="queue_widget_description">Fronta podcastů; klepnutím na epizodu ji přehrajete.</string>
     <string name="player_nothing_playing">Nic se nepřehrává</string>
 
     <!-- Playlists -->
@@ -756,6 +758,22 @@
     <string name="spoken_bookmark_undo">Vrátit zpět</string>
     <string name="spoken_share_from">Sdílet od %1$s</string>
     <string name="spoken_share_position">od %1$s</string>
+    <string name="clip_action">Vytvořit klip</string>
+    <string name="clip_title">Klip</string>
+    <string name="clip_start">Začátek</string>
+    <string name="clip_end">Konec</string>
+    <string name="clip_length">Délka %1$s · nejvýše %2$s</string>
+    <string name="clip_step_back">−5 s</string>
+    <string name="clip_step_forward">+5 s</string>
+    <string name="clip_earlier">%1$s o 5 sekund dříve</string>
+    <string name="clip_later">%1$s o 5 sekund později</string>
+    <string name="clip_listen">Poslechnout</string>
+    <string name="clip_stop">Zastavit</string>
+    <string name="clip_share_audio">Sdílet zvuk</string>
+    <string name="clip_share_link">Sdílet odkaz</string>
+    <string name="clip_exporting">Vytváří se klip…</string>
+    <string name="clip_failed">Klip se nepodařilo vytvořit.</string>
+    <string name="clip_share_label">úryvek %1$s–%2$s</string>
     <string name="spoken_percent_listened">Poslechnuto %1$d %%</string>
     <string name="spoken_finished">Dokončeno</string>
     <string name="spoken_previous_chapter">Předchozí kapitola</string>

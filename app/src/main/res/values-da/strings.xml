@@ -503,6 +503,8 @@
     <string name="author_widget_description">Åbner en forfatters lydbøger.</string>
     <string name="author_widget_config_title">Vælg forfatter</string>
     <string name="author_widget_config_empty">Ingen forfattere endnu. Tilføj først lydbøger i appen.</string>
+    <string name="queue_widget_name">Podcastkø</string>
+    <string name="queue_widget_description">Podcastkøen; tryk på en episode for at afspille den.</string>
     <string name="player_nothing_playing">Intet afspilles</string>
 
     <!-- Playlists -->
@@ -678,6 +680,22 @@
     <string name="spoken_bookmark_undo">Fortryd</string>
     <string name="spoken_share_from">Del fra %1$s</string>
     <string name="spoken_share_position">fra %1$s</string>
+    <string name="clip_action">Lav klip</string>
+    <string name="clip_title">Klip</string>
+    <string name="clip_start">Start</string>
+    <string name="clip_end">Slut</string>
+    <string name="clip_length">Længde %1$s · højst %2$s</string>
+    <string name="clip_step_back">−5 s</string>
+    <string name="clip_step_forward">+5 s</string>
+    <string name="clip_earlier">%1$s 5 sekunder tidligere</string>
+    <string name="clip_later">%1$s 5 sekunder senere</string>
+    <string name="clip_listen">Lyt</string>
+    <string name="clip_stop">Stop</string>
+    <string name="clip_share_audio">Del lyd</string>
+    <string name="clip_share_link">Del link</string>
+    <string name="clip_exporting">Klippet laves …</string>
+    <string name="clip_failed">Klippet kunne ikke laves.</string>
+    <string name="clip_share_label">klip %1$s–%2$s</string>
     <string name="spoken_percent_listened">%1$d %% lyttet</string>
     <string name="spoken_finished">Færdig</string>
     <string name="spoken_previous_chapter">Forrige kapitel</string>

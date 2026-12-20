@@ -50,6 +50,14 @@ class DirectoryPodcastTest {
         assertEquals("guid:g-1", guidKey(" G-1 "))
     }
 
+    @Test
+    fun `title keys ignore case, punctuation and dashes`() {
+        assertEquals("title:ard crime time der true crime podcast", titleKey("ARD Crime Time – Der True Crime Podcast"))
+        assertEquals(titleKey("ARD Crime Time – Der True Crime Podcast"), titleKey(" ard crime time - der true-crime-podcast "))
+        assertEquals("title:kein mucks der krimi podcast mit bastian pastewka", titleKey("Kein Mucks! – Der Krimi-Podcast mit Bastian Pastewka"))
+        assertEquals("title:11km der tagesschau podcast", titleKey("11KM: der tagesschau-Podcast"))
+    }
+
     private fun hit(title: String, url: String, directory: PodcastDirectory, author: String = "", image: String? = null) =
         DirectoryPodcast(title, author, url, image, setOf(directory))
 }

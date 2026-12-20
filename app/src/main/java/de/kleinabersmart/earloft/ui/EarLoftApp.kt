@@ -292,7 +292,7 @@ fun EarLoftApp(
         }
     }
     // Tap on a new-content notification or a widget of one item (the area is already selected): Home, for exactly one album,
-    // podcast, book, artist or author its page on top.
+    // podcast, book, artist or author its page on top; the queue widget's heading the podcast queue.
     LaunchedEffect(newContentTarget) {
         val target = newContentTarget ?: return@LaunchedEffect
         navigator.navigate(HomeRoute)
@@ -302,6 +302,7 @@ fun EarLoftApp(
             target.bookId != null -> navigator.navigate(BookRoute(target.bookId))
             target.artistId != null -> navigator.navigate(ArtistRoute(target.artistId))
             target.authorName != null -> navigator.navigate(BookGroupRoute(BookGroupKind.AUTHOR, target.authorName))
+            target.podcastQueue -> navigator.navigate(PodcastQueueRoute)
             target.ardShowId != null -> {
                 navigator.navigate(ArdSoundsRoute())
                 navigator.navigate(ArdShowRoute(target.ardShowId, target.ardShowTitle.orEmpty()))

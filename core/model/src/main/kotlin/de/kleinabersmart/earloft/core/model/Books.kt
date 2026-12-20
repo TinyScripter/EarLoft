@@ -355,6 +355,8 @@ data class PodcastFeed(
     val keepUpdated: Boolean = true,
     /** Stable ID of the podcast from the feed (`podcast:guid`, lower case); `null` if the feed names none. */
     val podcastGuid: String? = null,
+    /** Public RSS feed of a subscription via ARD Sounds; the directories' charts only know that one. */
+    val publicFeedUrl: String? = null,
     /** Marked as explicit in the feed (`itunes:explicit`); only shown, nothing is filtered. */
     val explicit: Boolean = false,
     /** The user's own title, then also [title]; `null` = the feed's title. */

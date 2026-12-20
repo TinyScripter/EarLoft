@@ -44,6 +44,7 @@ import androidx.compose.material3.DropdownMenuItem
 import de.kleinabersmart.earloft.core.data.share.IncomingFeed
 import de.kleinabersmart.earloft.core.data.podcast.SubscribeResult
 import de.kleinabersmart.earloft.core.network.podcast.directory.guidKey
+import de.kleinabersmart.earloft.core.network.podcast.directory.titleKey
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -325,10 +326,12 @@ fun AddPodcastScreen(
 
 /**
  * The subscription of this hit: under its address, its ARD Sounds address or – from Podcast Index – its `podcast:guid` under
- * another address (concept 12.10); `null` if there is none.
+ * another address (concept 12.10), or a subscription via ARD Sounds with the same title (its show's RSS feed is mostly known
+ * to the directories under another address); `null` if there is none.
  */
 internal fun DirectoryPodcast.subscribedFeedId(subscribed: Map<String, String>): String? =
     subscribed[feedKey(feedUrl)] ?: ardSoundsUrl?.let { subscribed[feedKey(it)] } ?: podcastGuid?.let { subscribed[guidKey(it)] }
+        ?: subscribed[titleKey(title)]
 
 /** Marked as subscribed; a tap then opens the subscription ([subscribedFeedId]). */
 internal fun DirectoryPodcast.isSubscribed(subscribed: Map<String, String>): Boolean = subscribedFeedId(subscribed) != null

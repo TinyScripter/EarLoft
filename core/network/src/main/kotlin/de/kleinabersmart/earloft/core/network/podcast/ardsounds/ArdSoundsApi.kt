@@ -145,6 +145,7 @@ class ArdSoundsApi(
             imageUrl = feedImage,
             episodes = show.items?.nodes.orEmpty().mapNotNull { it.toEpisode() },
             websiteUrl = show.sharingUrl.webPage(),
+            publicFeedUrl = show.feedUrl?.let(::normalizeFeedUrl)?.toString(),
         )
     }
 
@@ -231,7 +232,7 @@ class ArdSoundsApi(
         val SHOW_QUERY = """
             query(${'$'}id: ID!, ${'$'}first: Int) {
               show(id: ${'$'}id) {
-                id coreId title description synopsis sharingUrl image { url url1X1 } publicationService { title }
+                id coreId title description synopsis sharingUrl feedUrl image { url url1X1 } publicationService { title }
                 items(first: ${'$'}first, orderBy: PUBLISH_DATE_DESC, condition: { isPublished: true }) {
                   nodes {
                     id coreId title publishDate duration description showNotes summary sharingUrl image { url url1X1 }

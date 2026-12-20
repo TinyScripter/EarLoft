@@ -503,6 +503,8 @@
     <string name="author_widget_description">Öppnar en författares ljudböcker.</string>
     <string name="author_widget_config_title">Välj författare</string>
     <string name="author_widget_config_empty">Inga författare än. Lägg först till ljudböcker i appen.</string>
+    <string name="queue_widget_name">Poddkö</string>
+    <string name="queue_widget_description">Poddkön; tryck på ett avsnitt för att spela det.</string>
     <string name="player_nothing_playing">Inget spelas</string>
 
     <!-- Playlists -->
@@ -678,6 +680,22 @@
     <string name="spoken_bookmark_undo">Ångra</string>
     <string name="spoken_share_from">Dela från %1$s</string>
     <string name="spoken_share_position">från %1$s</string>
+    <string name="clip_action">Skapa klipp</string>
+    <string name="clip_title">Klipp</string>
+    <string name="clip_start">Början</string>
+    <string name="clip_end">Slut</string>
+    <string name="clip_length">Längd %1$s · högst %2$s</string>
+    <string name="clip_step_back">−5 s</string>
+    <string name="clip_step_forward">+5 s</string>
+    <string name="clip_earlier">%1$s 5 sekunder tidigare</string>
+    <string name="clip_later">%1$s 5 sekunder senare</string>
+    <string name="clip_listen">Lyssna</string>
+    <string name="clip_stop">Stoppa</string>
+    <string name="clip_share_audio">Dela ljud</string>
+    <string name="clip_share_link">Dela länk</string>
+    <string name="clip_exporting">Klippet skapas …</string>
+    <string name="clip_failed">Klippet kunde inte skapas.</string>
+    <string name="clip_share_label">klipp %1$s–%2$s</string>
     <string name="spoken_percent_listened">%1$d %% lyssnat</string>
     <string name="spoken_finished">Avslutad</string>
     <string name="spoken_previous_chapter">Föregående kapitel</string>

@@ -98,6 +98,7 @@ import de.kleinabersmart.earloft.core.model.BookTimeline
 import de.kleinabersmart.earloft.core.model.EffectLayers
 import de.kleinabersmart.earloft.core.model.SpokenEffects
 import de.kleinabersmart.earloft.core.playback.PlayerState
+import de.kleinabersmart.earloft.clip.EpisodeClipSheet
 import de.kleinabersmart.earloft.ui.components.FastScrollLazyColumn
 import de.kleinabersmart.earloft.ui.components.LocalShareController
 import de.kleinabersmart.earloft.core.data.share.SharePosition
@@ -185,6 +186,8 @@ private fun BookPlayerContent(
         entry?.let { bookmarksViewModel.add(it.bookId, at, bookmarkTitle(resources, timeline, at)) }
     }
     var showQueue by rememberSaveable { mutableStateOf(false) }
+    // Position the clip sheet was opened at; `null` while it is closed.
+    var clipFrom by rememberSaveable { mutableStateOf<Long?>(null) }
     var showInfo by rememberSaveable { mutableStateOf(false) }
     // Wide: the chapter list or queue replaces the description in the right panel.
     // Sheets, dialogs and the side pane survive a rotation (review4 T44).
@@ -451,7 +454,8 @@ private fun BookPlayerContent(
                 bookWithProgress?.book?.let { book ->
                     // As in the menu: episodes from the device have no public address.
                     if (book.kind == BookKind.BOOK || !book.isLocal) {
-                        PlayerShareButton(book.id) { dragging.value?.toLong() ?: viewModel.bookPositionMs() }
+                        val position = { dragging.value?.toLong() ?: viewModel.bookPositionMs() }
+                        PlayerShareButton(book.id, position, onClip = if (book.kind == BookKind.EPISODE) ({ clipFrom = it }) else null)
                     }
                     // As on the book/episode page to the right of share; invisible without a watch.
                     WatchToggleButton(WatchTarget.Spoken(book.id))
@@ -654,6 +658,14 @@ private fun BookPlayerContent(
                 BookQueueList(onBookClick = open, modifier = Modifier.navigationBarsPadding(), transparent = true)
             }
         }
+    }
+    clipFrom?.let { from ->
+        EpisodeClipSheet(
+            bookId = entry.bookId,
+            positionMs = from,
+            durationMs = bookWithProgress?.book?.durationMs ?: 0,
+            onDismiss = { clipFrom = null },
+        )
     }
 }
 
@@ -1076,9 +1088,12 @@ private fun ChapterList(
     }
 }
 
-/** Share in the player: the book or episode, or from the position currently playing (concept 13). */
+/**
+ * Share in the player: the book or episode, or from the position currently playing (concept 13); for episodes ([onClip]) also a clip
+ * from that position.
+ */
 @Composable
-private fun PlayerShareButton(bookId: Long, positionMs: () -> Long) {
+private fun PlayerShareButton(bookId: Long, positionMs: () -> Long, onClip: ((positionMs: Long) -> Unit)?) {
     val controller = LocalShareController.current ?: return
     var open by remember { mutableStateOf(false) }
     var at by remember { mutableLongStateOf(0L) }
@@ -1105,6 +1120,15 @@ private fun PlayerShareButton(bookId: Long, positionMs: () -> Long) {
                     open = false
                 },
             )
+            if (onClip != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.clip_action)) },
+                    onClick = {
+                        onClip(at)
+                        open = false
+                    },
+                )
+            }
         }
     }
 }

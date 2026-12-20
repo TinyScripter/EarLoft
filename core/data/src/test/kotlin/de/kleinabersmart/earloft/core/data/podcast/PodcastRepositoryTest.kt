@@ -1898,12 +1898,37 @@ class PodcastRepositoryTest {
         assertEquals("https://dl.example/Fall 2.mp3", db.bookDao().tracks(idOf(feedId, "Fall 2")).single().remoteFileId)
         assertEquals(listOf("https://api.ardaudiothek.de/graphql"), requested)
         assertEquals(SubscribeResult.AlreadySubscribed(feedId), repository.subscribe("ardsounds:urn:ard:show:abc"))
-        assertEquals(mapOf("ardsounds:urn:ard:show:abc" to feedId), repository.subscribedByKey.first())
+        // Also by its title: the directories know the show's RSS feed, mostly under another address than ARD Sounds names.
+        assertEquals(
+            mapOf("ardsounds:urn:ard:show:abc" to feedId, "title:radio tatort" to feedId),
+            repository.subscribedByKey.first(),
+        )
 
         ardServed = show("Fall 3", "Fall 2", "Fall 1")
         val result = repository.refresh(feedId)!!
 
         assertEquals(listOf(idOf(feedId, "Fall 3")), result.newEpisodeIds)
+    }
+
+    @Test
+    fun `a show from ARD Sounds also counts as subscribed under its public rss feed, unless that one is subscribed itself`() = runTest {
+        ardServed = show("Fall 1").replace(""""title":"Radio Tatort",""", """"title":"Radio Tatort","feedUrl":"https://www.feeds.example/tatort.xml",""")
+        val ard = (repository.subscribe("ardsounds:urn:ard:show:abc") as SubscribeResult.Added).feedId
+
+        assertEquals("https://www.feeds.example/tatort.xml", db.podcastDao().feed(ard)!!.publicFeedUrl)
+        // The charts write the feed differently (no www., http): the directory key is the same.
+        assertEquals(
+            mapOf("ardsounds:urn:ard:show:abc" to ard, "feeds.example/tatort.xml" to ard, "title:radio tatort" to ard),
+            repository.subscribedByKey.first(),
+        )
+
+        val rss = (repository.subscribe("https://feeds.example/tatort.xml") as SubscribeResult.Added).feedId
+
+        assertEquals(rss, repository.subscribedByKey.first()["feeds.example/tatort.xml"])
+        assertEquals(ard, repository.subscribedByKey.first()["ardsounds:urn:ard:show:abc"])
+        // An RSS subscription is never listed by its title.
+        assertEquals(ard, repository.subscribedByKey.first()["title:radio tatort"])
+        assertEquals(null, repository.subscribedByKey.first()["title:test podcast"])
     }
 
     @Test

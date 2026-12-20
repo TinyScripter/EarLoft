@@ -58,6 +58,16 @@ data class DirectoryPodcast(
 fun guidKey(podcastGuid: String): String = "guid:${podcastGuid.trim().lowercase()}"
 
 /**
+ * Key of a podcast's title among the [feedKey]s of the subscriptions: lower case, letters and digits only, separated by single
+ * spaces ("ARD Crime Time – Der True Crime Podcast" and "ARD Crime Time - der True-Crime-Podcast" are the same). Only
+ * subscriptions via ARD Sounds are listed under it: the RSS feed the directories know for such a show is mostly not the one
+ * ARD Sounds names (other path or host, or none at all), but the title is the same.
+ */
+fun titleKey(title: String): String = "title:" + title.lowercase().split(NOT_LETTER_OR_DIGIT).filter { it.isNotEmpty() }.joinToString(" ")
+
+private val NOT_LETTER_OR_DIGIT = Regex("[^\\p{L}\\p{N}]+")
+
+/**
  * Comparison key of a feed URL: without scheme, `www.` and trailing slash, host lower-cased. Directories
  * often write the same feed differently, and the app stores `http://` feeds as `https://` where possible.
  */

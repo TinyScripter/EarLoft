@@ -42,6 +42,7 @@ import de.kleinabersmart.earloft.core.playback.TrialPodcastCleaner
 import de.kleinabersmart.earloft.wear.WearPublisher
 import de.kleinabersmart.earloft.wear.WearRemotePublisher
 import de.kleinabersmart.earloft.widget.ItemWidgetUpdater
+import de.kleinabersmart.earloft.widget.QueueWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -74,6 +75,7 @@ class EarLoftApplication : Application(), SingletonImageLoader.Factory {
     @Inject lateinit var deferredRemovals: DeferredRemovals
     @Inject lateinit var serverAddressWatcher: ServerAddressWatcher
     @Inject lateinit var itemWidgetUpdater: ItemWidgetUpdater
+    @Inject lateinit var queueWidgetUpdater: QueueWidgetUpdater
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
 
     @OptIn(UnstableApi::class)
@@ -115,6 +117,7 @@ class EarLoftApplication : Application(), SingletonImageLoader.Factory {
         wearPublisher.start(applicationScope)
         wearRemotePublisher.start(applicationScope)
         itemWidgetUpdater.start()
+        queueWidgetUpdater.start()
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =

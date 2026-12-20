@@ -119,6 +119,16 @@ class ArdSoundsApiTest {
     }
 
     @Test
+    fun `a show names its public rss feed, but no broadcaster id`() = runTest {
+        mockServer.enqueue(json("""{"data":{"show":{"id":"9","title":"Knowledge","feedUrl":" http://feeds.example/knowledge.xml ","items":{"nodes":[]}}}}"""))
+        mockServer.enqueue(json("""{"data":{"show":{"id":"10","title":"Other","feedUrl":"crid://broadcaster.example/4482","items":{"nodes":[]}}}}"""))
+
+        assertEquals("http://feeds.example/knowledge.xml", api.fetch("urn:ard:show:9").publicFeedUrl)
+        assertNull(api.fetch("urn:ard:show:10").publicFeedUrl)
+        assertTrue("feedUrl" in mockServer.takeRequest().body!!.utf8())
+    }
+
+    @Test
     fun `an unknown show is not a feed`() = runTest {
         mockServer.enqueue(json("""{"data":{"show":null}}"""))
 

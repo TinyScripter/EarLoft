@@ -535,6 +535,8 @@
     <string name="author_widget_description">Ouvre les livres audio d’un auteur.</string>
     <string name="author_widget_config_title">Choisir un auteur</string>
     <string name="author_widget_config_empty">Aucun auteur pour l’instant. Ajoutez d’abord des livres audio dans l’app.</string>
+    <string name="queue_widget_name">File d’attente des podcasts</string>
+    <string name="queue_widget_description">La file d’attente des podcasts ; touchez un épisode pour l’écouter.</string>
     <string name="player_nothing_playing">Aucune lecture en cours</string>
 
     <!-- Playlists -->
@@ -717,6 +719,22 @@
     <string name="spoken_bookmark_undo">Annuler</string>
     <string name="spoken_share_from">Partager à partir de %1$s</string>
     <string name="spoken_share_position">à partir de %1$s</string>
+    <string name="clip_action">Créer un extrait</string>
+    <string name="clip_title">Extrait</string>
+    <string name="clip_start">Début</string>
+    <string name="clip_end">Fin</string>
+    <string name="clip_length">Durée %1$s · au plus %2$s</string>
+    <string name="clip_step_back">−5 s</string>
+    <string name="clip_step_forward">+5 s</string>
+    <string name="clip_earlier">%1$s 5 secondes plus tôt</string>
+    <string name="clip_later">%1$s 5 secondes plus tard</string>
+    <string name="clip_listen">Écouter</string>
+    <string name="clip_stop">Arrêter</string>
+    <string name="clip_share_audio">Partager l’audio</string>
+    <string name="clip_share_link">Partager le lien</string>
+    <string name="clip_exporting">Création de l’extrait…</string>
+    <string name="clip_failed">L’extrait n’a pas pu être créé.</string>
+    <string name="clip_share_label">extrait %1$s–%2$s</string>
     <string name="spoken_percent_listened">%1$d %% écouté</string>
     <string name="spoken_finished">Terminé</string>
     <string name="spoken_previous_chapter">Chapitre précédent</string>

@@ -824,6 +824,27 @@ class MigrationTest {
     }
 
     @Test
+    fun `v60 to v61 keeps the subscriptions, without a public feed until the next sync`() {
+        helper.createDatabase(DB_NAME, 60).use { db ->
+            db.execSQL(
+                "INSERT INTO podcast_feeds (feedId, url, title, author, description, lastRefreshAt, syncGeneration, autoDownload, " +
+                    "etag, tags) VALUES ('f', 'ardsounds:urn:ard:show:abc', 'Show', '', '', 1, 3, 1, 'e1', 'Kids')",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 61, true).use { db ->
+            db.query("SELECT url, title, etag, tags, publicFeedUrl FROM podcast_feeds WHERE feedId = 'f'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("ardsounds:urn:ard:show:abc", cursor.getString(0))
+                assertEquals("Show", cursor.getString(1))
+                assertEquals("e1", cursor.getString(2))
+                assertEquals("Kids", cursor.getString(3))
+                assertTrue(cursor.isNull(4))
+            }
+        }
+    }
+
+    @Test
     fun `v44 to v45 keeps the one genre of each song and has the servers synced again`() {
         helper.createDatabase(DB_NAME, 44).use { db ->
             db.execSQL(
