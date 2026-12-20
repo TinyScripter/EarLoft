@@ -249,7 +249,7 @@
     <string name="settings_hide_mini_player_on_scroll">Skjul miniafspiller ved rulning</string>
     <string name="settings_hide_mini_player_on_scroll_summary">Forsvinder, når du ruller ned i en liste, og kommer igen, så snart du ruller lidt op.</string>
     <string name="settings_holiday_logos">Højtidslogoer</string>
-    <string name="settings_holiday_logos_summary">Logoet klæder sig ud til jul, påske og halloween.</string>
+    <string name="settings_holiday_logos_summary">Logoet klæder sig ud til helligdage og særlige dage.</string>
     <string name="theme_system">Følg systemindstilling</string>
     <string name="theme_light">Lyst</string>
     <string name="theme_dark">Mørkt</string>
@@ -292,6 +292,10 @@
     <string name="premium_unlocked_3">Opgradering fuldført. Nye funktioner: ingen. Du havde dem allerede alle – takket være open source.</string>
     <string name="premium_unlocked_4">Premium låst op gratis. Som i går. Som i morgen. Kildekoden tilhører alle.</string>
     <string name="premium_unlocked_5">Psst … der findes ingen Premium-version. Kun EarLoft – komplet, åben, for alle.</string>
+    <plurals name="birthday_unlocked">
+        <item quantity="one">Tillykke med fødselsdagen! EarLoft blev udgivet første gang den %2$s – for %1$d år siden.</item>
+        <item quantity="other">Tillykke med fødselsdagen! EarLoft blev udgivet første gang den %2$s – for %1$d år siden.</item>
+    </plurals>
     <string name="licenses_title">Licenser</string>
     <string name="privacy_title">Privatlivspolitik</string>
     <string name="sync_notice_playlist_replaced">»%1$s« blev også ændret på serveren. Serverens version gælder; din ændring gik tabt.</string>

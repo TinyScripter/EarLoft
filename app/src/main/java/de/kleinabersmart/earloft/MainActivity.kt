@@ -54,7 +54,9 @@ import de.kleinabersmart.earloft.notification.NewContentTarget
 import de.kleinabersmart.earloft.notification.NewEpisodeActionReceiver
 import de.kleinabersmart.earloft.ui.spoken.BookLauncher
 import de.kleinabersmart.earloft.ui.EarLoftApp
+import de.kleinabersmart.earloft.ui.components.HolidayGreeting
 import de.kleinabersmart.earloft.ui.components.LocalHoliday
+import de.kleinabersmart.earloft.ui.components.LocalHolidayGreeting
 import de.kleinabersmart.earloft.ui.components.SafeUriHandler
 import de.kleinabersmart.earloft.ui.components.rememberHoliday
 import de.kleinabersmart.earloft.ui.permission.AudioPermissionGate
@@ -78,6 +80,9 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var deviceSync: DeviceSync
 
     @Inject lateinit var themeSettings: ThemeSettings
+
+    /** Once a day the first holiday logo on screen plays its animation by itself. */
+    private val holidayGreeting = HolidayGreeting { day -> themeSettings.claimHolidayGreeting(day) }
 
     @Inject lateinit var librarySettings: LibrarySettings
 
@@ -312,6 +317,7 @@ class MainActivity : ComponentActivity() {
                             LocalPlayerCoverColors provides playerCoverColors,
                             LocalUriHandler provides uriHandler,
                             LocalHoliday provides rememberHoliday(holidayLogos),
+                            LocalHolidayGreeting provides holidayGreeting,
                         ) {
                             EarLoftApp(
                                 openNowPlaying = openNowPlaying,

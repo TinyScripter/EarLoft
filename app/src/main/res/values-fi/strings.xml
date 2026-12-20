@@ -249,7 +249,7 @@
     <string name="settings_hide_mini_player_on_scroll">Piilota minisoitin vieritettäessä</string>
     <string name="settings_hide_mini_player_on_scroll_summary">Katoaa, kun luetteloa vieritetään alas, ja palaa heti, kun vierität hieman ylöspäin.</string>
     <string name="settings_holiday_logos">Juhlapyhien logot</string>
-    <string name="settings_holiday_logos_summary">Logo pukeutuu jouluksi, pääsiäiseksi ja halloweeniksi.</string>
+    <string name="settings_holiday_logos_summary">Logo pukeutuu juhlapyhinä ja erityispäivinä.</string>
     <string name="theme_system">Järjestelmän mukaan</string>
     <string name="theme_light">Vaalea</string>
     <string name="theme_dark">Tumma</string>
@@ -292,6 +292,10 @@
     <string name="premium_unlocked_3">Päivitys valmis. Uudet ominaisuudet: ei yhtään. Kaikki olivat jo käytössä – avoimen lähdekoodin ansiosta.</string>
     <string name="premium_unlocked_4">Premium avattu ilmaiseksi. Kuten eilen. Kuten huomenna. Lähdekoodi kuuluu kaikille.</string>
     <string name="premium_unlocked_5">Psst… Premium-versiota ei ole olemassakaan. On vain EarLoft – täydellinen, avoin, kaikille.</string>
+    <plurals name="birthday_unlocked">
+        <item quantity="one">Hyvää syntymäpäivää! EarLoft julkaistiin ensimmäisen kerran %2$s – %1$d vuosi sitten.</item>
+        <item quantity="other">Hyvää syntymäpäivää! EarLoft julkaistiin ensimmäisen kerran %2$s – %1$d vuotta sitten.</item>
+    </plurals>
     <string name="licenses_title">Lisenssit</string>
     <string name="privacy_title">Tietosuojakäytäntö</string>
     <string name="sync_notice_playlist_replaced">Soittolistaa ”%1$s” muutettiin myös palvelimella. Sen versio on voimassa; muutoksesi menetettiin.</string>

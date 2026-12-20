@@ -16,6 +16,7 @@ import dagger.multibindings.IntoSet
 import de.kleinabersmart.earloft.core.data.backup.BackedUpSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -78,6 +79,21 @@ class ThemeSettings @Inject constructor(
         context.themeSettingsDataStore.edit { it[KEY_HOLIDAY_LOGOS] = enabled }
     }
 
+    /**
+     * True the first time it is called on [day], false afterwards: the logo greets with its holiday animation once per
+     * day (`HolidayGreeting`). Atomic, so two logos on screen at once cannot both claim the day.
+     */
+    suspend fun claimHolidayGreeting(day: LocalDate): Boolean {
+        var claimed = false
+        context.themeSettingsDataStore.edit {
+            if (it[KEY_HOLIDAY_GREETED_ON] != day.toString()) {
+                it[KEY_HOLIDAY_GREETED_ON] = day.toString()
+                claimed = true
+            }
+        }
+        return claimed
+    }
+
     private companion object {
         val KEY_MODE = stringPreferencesKey("mode")
         val KEY_ALWAYS_NAV = booleanPreferencesKey("always_show_navigation_bar")
@@ -86,6 +102,7 @@ class ThemeSettings @Inject constructor(
         val KEY_PLAYER_COVER_COLORS = booleanPreferencesKey("player_cover_colors")
         val KEY_WIDGET_COVER_COLORS = booleanPreferencesKey("widget_cover_colors")
         val KEY_HOLIDAY_LOGOS = booleanPreferencesKey("holiday_logos")
+        val KEY_HOLIDAY_GREETED_ON = stringPreferencesKey("holiday_greeted_on")
     }
 }
 

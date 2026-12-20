@@ -281,7 +281,7 @@
     <string name="settings_hide_mini_player_on_scroll">Ukrywaj miniodtwarzacz podczas przewijania</string>
     <string name="settings_hide_mini_player_on_scroll_summary">Znika podczas przewijania listy w dół i wraca, gdy tylko przewiniesz trochę w górę.</string>
     <string name="settings_holiday_logos">Świąteczne logo</string>
-    <string name="settings_holiday_logos_summary">Logo przebiera się na Boże Narodzenie, Wielkanoc i Halloween.</string>
+    <string name="settings_holiday_logos_summary">Logo przebiera się na święta i wyjątkowe dni.</string>
     <string name="theme_system">Zgodnie z ustawieniem systemu</string>
     <string name="theme_light">Jasny</string>
     <string name="theme_dark">Ciemny</string>
@@ -326,6 +326,12 @@
     <string name="premium_unlocked_3">Aktualizacja zakończona. Nowe funkcje: brak. Wszystkie już były – dzięki open source.</string>
     <string name="premium_unlocked_4">Premium odblokowane za darmo. Jak wczoraj. Jak jutro. Kod źródłowy należy do wszystkich.</string>
     <string name="premium_unlocked_5">Psst… nie ma żadnej wersji Premium. Jest tylko EarLoft – kompletny, otwarty, dla wszystkich.</string>
+    <plurals name="birthday_unlocked">
+        <item quantity="one">Wszystkiego najlepszego! EarLoft został opublikowany po raz pierwszy %2$s – %1$d rok temu.</item>
+        <item quantity="few">Wszystkiego najlepszego! EarLoft został opublikowany po raz pierwszy %2$s – %1$d lata temu.</item>
+        <item quantity="many">Wszystkiego najlepszego! EarLoft został opublikowany po raz pierwszy %2$s – %1$d lat temu.</item>
+        <item quantity="other">Wszystkiego najlepszego! EarLoft został opublikowany po raz pierwszy %2$s – %1$d roku temu.</item>
+    </plurals>
     <string name="licenses_title">Licencje</string>
     <string name="privacy_title">Polityka prywatności</string>
     <string name="sync_notice_playlist_replaced">Playlista „%1$s” została zmieniona także na serwerze. Obowiązuje wersja z serwera; Twoja zmiana przepadła.</string>

@@ -250,7 +250,7 @@
     <string name="settings_hide_mini_player_on_scroll">Hide mini player while scrolling</string>
     <string name="settings_hide_mini_player_on_scroll_summary">Slides away while scrolling down a list and comes back as soon as you scroll up a little.</string>
     <string name="settings_holiday_logos">Holiday logos</string>
-    <string name="settings_holiday_logos_summary">The logo dresses up for Christmas, Easter and Halloween.</string>
+    <string name="settings_holiday_logos_summary">The logo dresses up on holidays and special days.</string>
     <string name="theme_system">Follow system setting</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
@@ -296,6 +296,10 @@
     <string name="premium_unlocked_3">Upgrade complete. New features: none. You already had them all – thanks to open source.</string>
     <string name="premium_unlocked_4">Premium unlocked for free. Same as yesterday. Same as tomorrow. The source code belongs to everyone.</string>
     <string name="premium_unlocked_5">Psst … there is no Premium version. Just EarLoft – complete, open, for everyone.</string>
+    <plurals name="birthday_unlocked">
+        <item quantity="one">Happy birthday! EarLoft was first published on %2$s – %1$d year ago.</item>
+        <item quantity="other">Happy birthday! EarLoft was first published on %2$s – %1$d years ago.</item>
+    </plurals>
     <string name="about_issues_url" translatable="false">https://github.com/TinyScripter/EarLoft/issues</string>
     <string name="licenses_title">Licenses</string>
     <string name="privacy_title">Privacy policy</string>

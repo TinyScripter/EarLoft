@@ -7,6 +7,12 @@ The base is `logo_wide.xml` (dark surfaces) and `logo_wide_light.xml` (light sur
 - Christmas: fairy lights on the inner arc of the headphones, snow on the roof and chimney, a bauble instead of the "o".
 - Easter: bunny ears on the roof, grass with two eggs in front of the house, a painted egg instead of the "o".
 - Halloween: bats leaving the chimney, a spider on a thread, a ghost in the window, a jack-o'-lantern instead of the "o".
+- New Year: fireworks above the wordmark, a party hat on the roof, a clock just before midnight instead of the "o".
+- Space day: a starry sky, a glowing energy sword, two setting suns in the window, a ringed planet instead of the "o".
+- Music day: colorful notes above the wordmark, a record instead of the "o".
+- Valentine's Day: hearts rising from the chimney, a heart in the window and instead of the "o".
+- Carnival: confetti and streamers, a clown's nose instead of the "o".
+- Birthday: candles on the roof, bunting above the wordmark, a balloon instead of the "o".
 
 Usage:
     python3 tools/holiday-logos/generate.py                # writes the drawables into app/src/main/res/drawable
@@ -43,8 +49,9 @@ BASE_TX, BASE_TY = -85, -121
 class P:
     """A path: fill and/or stroke."""
 
-    def __init__(self, d, fill=None, stroke=None, width=None, cap=None, join=None, alpha=None):
+    def __init__(self, d, fill=None, stroke=None, width=None, cap=None, join=None, alpha=None, stroke_alpha=None):
         self.d, self.fill, self.stroke, self.width, self.cap, self.join, self.alpha = d, fill, stroke, width, cap, join, alpha
+        self.stroke_alpha = stroke_alpha
 
 
 class G:
@@ -97,6 +104,69 @@ BAT = ('M0,-14 L-6,-24 L-9,-12 C-14,-10 -16,-4 -16,0 C-26,-14 -44,-22 -64,-16 C-
 
 def bat(x, y, scale, color, rotation):
     return G([P(BAT, fill=color)], rotation=rotation, translate=(x, y), scale=scale)
+
+
+def arc(cx, cy, r, a0, a1):
+    """Clockwise arc from angle a0 to a1 (degrees, 0 = right, 90 = down)."""
+    x0, y0 = cx + r * math.cos(math.radians(a0)), cy + r * math.sin(math.radians(a0))
+    x1, y1 = cx + r * math.cos(math.radians(a1)), cy + r * math.sin(math.radians(a1))
+    large = 1 if (a1 - a0) % 360 > 180 else 0
+    return f'M{f(x0)},{f(y0)} A{f(r)},{f(r)} 0 {large},1 {f(x1)},{f(y1)}'
+
+
+def sparkle(cx, cy, r, color, alpha=None):
+    """Four-pointed star."""
+    k = r * 0.22
+    return P(f'M{f(cx)},{f(cy - r)} Q{f(cx + k)},{f(cy - k)} {f(cx + r)},{f(cy)} Q{f(cx + k)},{f(cy + k)} {f(cx)},{f(cy + r)} '
+             f'Q{f(cx - k)},{f(cy + k)} {f(cx - r)},{f(cy)} Q{f(cx - k)},{f(cy - k)} {f(cx)},{f(cy - r)} Z', fill=color, alpha=alpha)
+
+
+def heart(cx, cy, s):
+    """Heart about 2.1 s wide and 1.75 s high around (cx, cy)."""
+    return (f'M{f(cx)},{f(cy + s * 0.9)} C{f(cx - s * 1.4)},{f(cy + s * 0.1)} {f(cx - s * 0.95)},{f(cy - s * 1.0)} '
+            f'{f(cx)},{f(cy - s * 0.38)} C{f(cx + s * 0.95)},{f(cy - s * 1.0)} {f(cx + s * 1.4)},{f(cy + s * 0.1)} '
+            f'{f(cx)},{f(cy + s * 0.9)} Z')
+
+
+def burst(cx, cy, r, color, n=12, phase=0):
+    """Firework: rays with a spark at each end."""
+    rays, dots = [], []
+    for k in range(n):
+        a = math.radians(phase + k * 360 / n)
+        c, s = math.cos(a), math.sin(a)
+        rays.append(f'M{f(cx + c * r * 0.32)},{f(cy + s * r * 0.32)} L{f(cx + c * r * 0.78)},{f(cy + s * r * 0.78)}')
+        dots.append(circle(cx + c * r, cy + s * r, r * 0.07))
+    return [P(' '.join(rays), stroke=color, width=r * 0.09, cap='round'), P(' '.join(dots), fill=color)]
+
+
+# Eighth note around its head at (0, 0), about 60 units high.
+NOTE = [G([P(ellipse(0, 0, 12, 8.5))], rotation=-22), P(rect(8.5, -48, 4.5, 48)),
+        P('M13,-48 c2,10 14,12 14,26 c0,6 -2,10 -5,13 c2,-8 0,-16 -9,-19 Z')]
+
+
+def note(x, y, scale, color, rotation=0):
+    def paint(nodes):
+        out = []
+        for n in nodes:
+            if isinstance(n, G):
+                out.append(G(paint(n.children), rotation=n.rotation))
+            else:
+                out.append(P(n.d, fill=color))
+        return out
+    return G(paint(NOTE), rotation=rotation, translate=(x, y), scale=scale)
+
+
+def balloon(cx, cy, rx, ry, color, string_color):
+    """Balloon around (cx, cy) with its knot and a wavy string below."""
+    bottom = cy + ry
+    return [P(f'M{f(cx)},{f(bottom + 6)} q-10,16 0,30 q10,14 -2,30', stroke=string_color, width=3, cap='round'),
+            P(polygon([(cx - 6, bottom + 8), (cx, bottom - 2), (cx + 6, bottom + 8)]), fill=color),
+            P(ellipse(cx, cy, rx, ry), fill=color),
+            G([P(ellipse(cx - rx * 0.4, cy - ry * 0.4, rx * 0.18, ry * 0.28), fill='#FFFFFF', alpha=0.5)],
+              rotation=30, pivot=(cx - rx * 0.4, cy - ry * 0.4))]
+
+
+PARTY = ['#FF5FA2', '#FFD23F', '#3EC6FF', '#6CBF45', '#B58CFF']
 
 
 # ---------------------------------------------------------------- decorations
@@ -225,7 +295,157 @@ def halloween(t):
     return out
 
 
-HOLIDAYS = {'christmas': christmas, 'easter': easter, 'halloween': halloween}
+def new_year(t):
+    dark = t is THEMES['dark']
+    out = []
+    # Fireworks in the sky above the wordmark.
+    out += burst(655, 64, 54, '#FFD23F')
+    out += burst(1000, 62, 60, '#FF5FA2', phase=15)
+    out += burst(1440, 62, 46, '#3EC6FF', n=10)
+    for x, y, r in ((815, 30, 9), (1190, 40, 11), (1320, 108, 7), (560, 22, 7)):
+        out.append(sparkle(x, y, r, '#FFD23F' if dark else '#E0A800'))
+    # Party hat on the roof's peak.
+    hx, hy = CX + 6, 140
+    cone = polygon([(hx - 28, hy), (hx, hy - 84), (hx + 28, hy)])
+    stripes = ' '.join(polygon([(hx - 40, hy - 14 - 22 * i), (hx + 40, hy - 30 - 22 * i), (hx + 40, hy - 20 - 22 * i),
+                                (hx - 40, hy - 4 - 22 * i)]) for i in range(4))
+    out.append(G([P(cone, fill='#3A86FF'), G([P(stripes, fill='#FFD23F')], clip=cone),
+                  P(circle(hx, hy - 86, 9), fill='#FF5FA2')], rotation=-10, pivot=(hx, hy)))
+    # A clock just before midnight instead of the "o".
+    ink = '#141420'
+    out.append(P(circle(OX, OY, 52), fill='#FFFFFF' if dark else '#FFF8EE', stroke=t['orange'], width=17))
+    ticks = []
+    for k in range(12):
+        a = math.radians(k * 30 - 90)
+        r0 = 30 if k % 3 == 0 else 35
+        ticks.append(f'M{f(OX + r0 * math.cos(a))},{f(OY + r0 * math.sin(a))} '
+                     f'L{f(OX + 40 * math.cos(a))},{f(OY + 40 * math.sin(a))}')
+    out.append(P(' '.join(ticks), stroke=ink, width=4, cap='round'))
+    for a, length, width in ((-92, 22, 7), (-102, 34, 4.5)):
+        r = math.radians(a)
+        out.append(P(f'M{f(OX)},{f(OY)} L{f(OX + length * math.cos(r))},{f(OY + length * math.sin(r))}',
+                     stroke=ink, width=width, cap='round'))
+    out.append(P(circle(OX, OY, 5), fill=t['orange']))
+    return out
+
+
+STARS = [(612, 20, 3), (700, 52, 4), (760, 18, 2.5), (845, 70, 3), (930, 28, 4.5), (985, 96, 2.5), (1060, 44, 3),
+         (1130, 88, 4), (1175, 22, 2.5), (1240, 60, 3), (1310, 30, 4), (1380, 84, 2.5), (1470, 40, 3.5), (1500, 110, 2.5),
+         (30, 30, 3), (70, 75, 2.5), (110, 20, 3.5), (40, 420, 3), (90, 455, 2.5), (560, 440, 3), (600, 400, 2.5),
+         (520, 470, 3.5), (25, 140, 2.5), (605, 150, 3)]
+
+
+def space_day(t):
+    dark = t is THEMES['dark']
+    star = t['fg']
+    out = [P(' '.join(circle(x, y, r) for x, y, r in STARS), fill=star, alpha=0.8)]
+    for x, y, r in ((660, 95, 12), (1100, 30, 10), (1490, 75, 9)):
+        out.append(sparkle(x, y, r, star))
+    # Shooting star above "Loft".
+    out.append(P(polygon([(1330, 34), (1235, 84), (1231, 79)]), fill=star, alpha=0.45))
+    out.append(sparkle(1330, 34, 11, star))
+    # An energy sword floating above "Ear": grey hilt, glowing blade.
+    hx, hy = 712, 104
+    blade = f'M{hx + 52},{hy} L{hx + 300},{hy}'
+    out.append(G([P(blade, stroke='#3EC6FF' if dark else '#2AA8E0', width=26, cap='round', stroke_alpha=0.45),
+                  P(blade, stroke='#E8FBFF' if dark else '#BDEFFF', width=11, cap='round'),
+                  P(rect(hx, hy - 8, 56, 16, 3), fill='#9AA0A6'),
+                  P(' '.join(rect(hx + 8 + 9 * i, hy - 8, 4, 16) for i in range(3)), fill='#3C4043'),
+                  P(rect(hx + 46, hy - 11, 8, 22, 2), fill='#5F6368')],
+                 rotation=-16, pivot=(hx, hy)))
+    # Two suns setting in the window.
+    window = circle(318, 256, 24.5)
+    out.append(G([P(window, fill='#F08A4B'), P(circle(310, 253, 7), fill='#FFE9A8'), P(circle(327, 259, 5), fill='#FFF6D0'),
+                  P(rect(290, 263, 60, 20), fill='#C46A2E')], clip=window))
+    # Ringed planet instead of the "o": the ring's back half behind the planet, its front half in front.
+    ring = dict(stroke=t['orange'], width=9, cap='round')
+    out.append(G([P('M-68,0 A68,17 0 0,1 68,0', **ring)], rotation=-18, translate=(OX, OY + 4)))
+    planet = circle(OX, OY + 4, 44)
+    out.append(G([P(planet, fill='#8E7CFF'), P(rect(OX - 50, OY - 22, 100, 10), fill='#7563E8'),
+                  P(rect(OX - 50, OY + 14, 100, 8), fill='#A99BFF'), P(rect(OX - 50, OY + 30, 100, 7), fill='#7563E8')],
+                 clip=planet))
+    out.append(G([P('M-68,0 A68,17 0 0,0 68,0', **ring)], rotation=-18, translate=(OX, OY + 4)))
+    return out
+
+
+def music_day(t):
+    out = []
+    for i, (x, y, s, r) in enumerate(((640, 118, 1.1, -12), (730, 62, 0.95, 10), (1040, 80, 1.15, -8),
+                                      (1190, 58, 0.9, 14), (1470, 92, 1.0, -6), (880, 62, 0.85, 8))):
+        out.append(note(x, y, s, PARTY[i % len(PARTY)], r))
+    # Record instead of the "o".
+    out.append(P(circle(OX, OY + 2, 60), fill='#18181C', stroke='#4A4A55', width=3))
+    out.append(P(' '.join(circle(OX, OY + 2, r) for r in (50, 42, 34)), stroke='#3A3A44', width=2))
+    out.append(P(arc(OX, OY + 2, 46, 200, 250), stroke='#FFFFFF', width=4, cap='round', stroke_alpha=0.8))
+    out.append(P(circle(OX, OY + 2, 22), fill=t['orange']))
+    out.append(P(circle(OX, OY + 2, 4), fill='#18181C'))
+    return out
+
+
+def valentine(t):
+    pink = '#FF5F8F'
+    out = [G([P(heart(0, 0, s), fill=pink)], rotation=r, translate=(x, y))
+           for x, y, s, r in ((244, 130, 12, -12), (274, 104, 9, 10), (650, 80, 16, -10))]
+    out.append(P(heart(318, 257, 13), fill='#E63956'))
+    # Heart instead of the "o".
+    out.append(P(heart(OX, OY - 4, 58), fill='#E63956'))
+    out.append(G([P(ellipse(OX - 28, OY - 28, 10, 16), fill='#FFFFFF', alpha=0.5)], rotation=40,
+                 pivot=(OX - 28, OY - 28)))
+    return out
+
+
+CONFETTI = [(625, 40, 20), (690, 112, -30), (760, 30, 50), (820, 90, 10), (905, 46, -45), (975, 110, 30),
+            (1040, 28, -15), (1110, 72, 60), (1185, 24, 15), (1250, 100, -40), (1330, 48, 35), (1400, 108, -20),
+            (1460, 30, 45), (1500, 84, -10), (40, 40, 25), (100, 90, -35), (30, 400, 40), (580, 420, -25),
+            (540, 468, 20), (70, 460, -50), (600, 330, 30), (20, 250, -15)]
+
+
+def carnival(t):
+    out = []
+    for i, (x, y, r) in enumerate(CONFETTI):
+        out.append(G([P(rect(x - 7, y - 4, 14, 8, 1.5), fill=PARTY[i % len(PARTY)])], rotation=r, pivot=(x, y)))
+    # Streamers curling through the sky.
+    for (x0, y0, color, waves) in ((630, 86, '#FFD23F', 6), (1120, 50, '#3EC6FF', 5)):
+        d = f'M{x0},{y0} ' + ' '.join(f'q15,{-22 if k % 2 == 0 else 22} 30,0' for k in range(waves))
+        out.append(P(d, stroke=color, width=7, cap='round'))
+    out.append(P('M420,96 q14,-10 10,14 q-4,22 16,22', stroke='#FF5FA2', width=6, cap='round'))
+    # Clown's nose instead of the "o".
+    out.append(P(circle(OX, OY + 2, 58), fill='#E63946'))
+    out.append(G([P(ellipse(OX - 22, OY - 22, 12, 19), fill='#FFFFFF', alpha=0.55)], rotation=35,
+                 pivot=(OX - 22, OY - 22)))
+    return out
+
+
+def birthday(t):
+    out = []
+    # Bunting above the wordmark.
+    x0, x1, y0, sag = 625, 1500, 36, 34
+    line = f'M{x0},{y0} Q{(x0 + x1) / 2},{y0 + 2 * sag} {x1},{y0}'
+    out.append(P(line, stroke=t['fg'], width=3))
+    flags = 11
+    for i in range(flags):
+        u = (i + 0.5) / flags
+        x = x0 + (x1 - x0) * u
+        y = y0 + 2 * sag * 2 * u * (1 - u)
+        out.append(P(polygon([(x - 18, y), (x + 18, y), (x, y + 34)]), fill=PARTY[i % len(PARTY)]))
+    # Candles on the roof, standing on its upper edge.
+    for i, (x, h) in enumerate(((282, 40), (CX, 48), (354, 40))):
+        base = 133 + abs(x - CX) + 2
+        out.append(P(rect(x - 6, base - h, 12, h, 2), fill=PARTY[(i * 2) % len(PARTY)]))
+        out.append(P(f'M{x - 6},{base - h + 12} l12,-6 M{x - 6},{base - h + 26} l12,-6', stroke='#FFFFFF', width=3,
+                     stroke_alpha=0.7))
+        fy = base - h - 4
+        out.append(P(f'M{x},{fy - 20} C{x + 9},{fy - 8} {x + 7},{fy} {x},{fy} C{x - 7},{fy} {x - 9},{fy - 8} {x},{fy - 20} Z',
+                     fill='#FFB703'))
+        out.append(P(ellipse(x, fy - 5, 3, 5), fill='#FFF3B0'))
+    # Balloon instead of the "o".
+    out += balloon(OX, OY - 6, 52, 62, '#E63946', t['fg'])
+    return out
+
+
+HOLIDAYS = {'christmas': christmas, 'easter': easter, 'halloween': halloween, 'new_year': new_year,
+            'space_day': space_day, 'music_day': music_day, 'valentine': valentine, 'carnival': carnival,
+            'birthday': birthday}
 
 
 # ---------------------------------------------------------------- tap particles (24 x 24, tinted at runtime)
@@ -243,11 +463,28 @@ def snowflake():
     return [P(' '.join(arms), stroke='#FFFFFF', width=2, cap='round')]
 
 
+def confetti():
+    return [P('M5,17 q3,-6 7,-3 q4,3 7,-3 q2,-4 0,-8', stroke='#FFFFFF', width=2.6, cap='round'),
+            P(rect(3, 4, 5, 3, 0.8), fill='#FFFFFF'), P(circle(18, 19, 1.8), fill='#FFFFFF')]
+
+
+def balloon_particle():
+    return [P('M12,17.5 q-2.5,2.5 0,4.5', stroke='#FFFFFF', width=1.4, cap='round'),
+            P(polygon([(10.6, 18), (12, 15.5), (13.4, 18)]), fill='#FFFFFF'),
+            P(ellipse(12, 9.5, 6.5, 8), fill='#FFFFFF')]
+
+
 PARTICLES = {
     'ic_logo_snowflake': ('Snowflake rising from the logo\'s chimney at Christmas.', snowflake),
     'ic_logo_egg': ('Egg rising from the logo\'s chimney at Easter.', lambda: [P(egg(12, 12.5, 15, 20), fill='#FFFFFF')]),
     'ic_logo_bat': ('Bat rising from the logo\'s chimney at Halloween.',
                     lambda: [G([P(BAT, fill='#FFFFFF')], translate=(12, 13), scale=0.17)]),
+    'ic_logo_star': ('Star rising from the logo\'s chimney on the space day.',
+                     lambda: [sparkle(12, 12, 10, '#FFFFFF')]),
+    'ic_logo_heart': ('Heart rising from the logo\'s chimney on Valentine\'s Day.',
+                      lambda: [P(heart(12, 12.8, 8.2), fill='#FFFFFF')]),
+    'ic_logo_confetti': ('Streamer and confetti rising from the logo\'s chimney at carnival.', confetti),
+    'ic_logo_balloon': ('Balloon rising from the logo\'s chimney on the app\'s birthday.', balloon_particle),
 }
 
 
@@ -302,6 +539,8 @@ def android(nodes, indent):
                 attrs.append(f'android:fillAlpha="{f(n.alpha)}"')
             if n.stroke:
                 attrs += [f'android:strokeColor="{n.stroke}"', f'android:strokeWidth="{f(n.width)}"']
+            if n.stroke_alpha is not None:
+                attrs.append(f'android:strokeAlpha="{f(n.stroke_alpha)}"')
             if n.cap:
                 attrs.append(f'android:strokeLineCap="{n.cap}"')
             if n.join:
@@ -329,6 +568,8 @@ def svg(nodes, defs):
                 attrs.append(f'fill-opacity="{n.alpha}"')
             if n.stroke:
                 attrs += [f'stroke="{n.stroke}"', f'stroke-width="{n.width}"']
+            if n.stroke_alpha is not None:
+                attrs.append(f'stroke-opacity="{n.stroke_alpha}"')
             if n.cap:
                 attrs.append(f'stroke-linecap="{n.cap}"')
             if n.join:

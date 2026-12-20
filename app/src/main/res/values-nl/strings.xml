@@ -249,7 +249,7 @@
     <string name="settings_hide_mini_player_on_scroll">Minispeler verbergen bij scrollen</string>
     <string name="settings_hide_mini_player_on_scroll_summary">Verdwijnt als je een lijst omlaag scrolt en komt terug zodra je een stukje omhoog scrolt.</string>
     <string name="settings_holiday_logos">Feestdaglogo\'s</string>
-    <string name="settings_holiday_logos_summary">Het logo verkleedt zich voor kerst, Pasen en Halloween.</string>
+    <string name="settings_holiday_logos_summary">Het logo verkleedt zich op feestdagen en bijzondere dagen.</string>
     <string name="theme_system">Systeeminstelling volgen</string>
     <string name="theme_light">Licht</string>
     <string name="theme_dark">Donker</string>
@@ -292,6 +292,10 @@
     <string name="premium_unlocked_3">Upgrade voltooid. Nieuwe functies: geen. Je had ze al allemaal – dankzij open source.</string>
     <string name="premium_unlocked_4">Premium gratis ontgrendeld. Net als gisteren. Net als morgen. De broncode is van iedereen.</string>
     <string name="premium_unlocked_5">Psst … er bestaat helemaal geen Premium-versie. Alleen EarLoft – compleet, open, voor iedereen.</string>
+    <plurals name="birthday_unlocked">
+        <item quantity="one">Gefeliciteerd! EarLoft werd op %2$s voor het eerst gepubliceerd – %1$d jaar geleden.</item>
+        <item quantity="other">Gefeliciteerd! EarLoft werd op %2$s voor het eerst gepubliceerd – %1$d jaar geleden.</item>
+    </plurals>
     <string name="licenses_title">Licenties</string>
     <string name="privacy_title">Privacybeleid</string>
     <string name="sync_notice_playlist_replaced">‘%1$s’ is ook op de server gewijzigd. Die versie geldt; je wijziging is verloren gegaan.</string>

@@ -249,7 +249,7 @@
     <string name="settings_hide_mini_player_on_scroll">Mini-Player beim Scrollen ausblenden</string>
     <string name="settings_hide_mini_player_on_scroll_summary">Verschwindet beim Runterscrollen einer Liste und kommt schon beim leichten Hochscrollen wieder.</string>
     <string name="settings_holiday_logos">Feiertags-Logos</string>
-    <string name="settings_holiday_logos_summary">Das Logo schmückt sich zu Weihnachten, Ostern und Halloween.</string>
+    <string name="settings_holiday_logos_summary">Das Logo schmückt sich zu Feiertagen und besonderen Tagen.</string>
     <string name="theme_system">Systemeinstellung folgen</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
@@ -293,6 +293,10 @@
     <string name="premium_unlocked_3">Upgrade abgeschlossen. Neue Funktionen: keine. Du hattest schon alle – dank Open Source.</string>
     <string name="premium_unlocked_4">Premium freigeschaltet für 0 €. Wie gestern. Wie morgen. Der Quellcode gehört allen.</string>
     <string name="premium_unlocked_5">Psst … eine Premium-Version gibt es gar nicht. Nur EarLoft – komplett, offen, für alle.</string>
+    <plurals name="birthday_unlocked">
+        <item quantity="one">Alles Gute zum Geburtstag! EarLoft wurde am %2$s zum ersten Mal veröffentlicht – vor %1$d Jahr.</item>
+        <item quantity="other">Alles Gute zum Geburtstag! EarLoft wurde am %2$s zum ersten Mal veröffentlicht – vor %1$d Jahren.</item>
+    </plurals>
     <string name="licenses_title">Lizenzen</string>
     <string name="privacy_title">Datenschutzerklärung</string>
     <string name="privacy_asset">PRIVACY.de.md</string>

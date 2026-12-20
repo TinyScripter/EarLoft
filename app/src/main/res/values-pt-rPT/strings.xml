@@ -265,7 +265,7 @@
     <string name="settings_hide_mini_player_on_scroll">Ocultar minileitor ao deslocar</string>
     <string name="settings_hide_mini_player_on_scroll_summary">Desaparece ao deslocar uma lista para baixo e volta assim que deslocar um pouco para cima.</string>
     <string name="settings_holiday_logos">Logótipos festivos</string>
-    <string name="settings_holiday_logos_summary">O logótipo veste-se a rigor no Natal, na Páscoa e no Halloween.</string>
+    <string name="settings_holiday_logos_summary">O logótipo veste-se a rigor em feriados e dias especiais.</string>
     <string name="theme_system">Seguir a definição do sistema</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
@@ -309,6 +309,11 @@
     <string name="premium_unlocked_3">Atualização concluída. Novas funcionalidades: nenhuma. Já as tinha todas – graças ao código aberto.</string>
     <string name="premium_unlocked_4">Premium desbloqueado gratuitamente. Como ontem. Como amanhã. O código-fonte é de todos.</string>
     <string name="premium_unlocked_5">Psst… não existe versão Premium. Só a EarLoft – completa, aberta, para todos.</string>
+    <plurals name="birthday_unlocked">
+        <item quantity="one">Parabéns! A EarLoft foi publicada pela primeira vez a %2$s, há %1$d ano.</item>
+        <item quantity="many">Parabéns! A EarLoft foi publicada pela primeira vez a %2$s, há %1$d anos.</item>
+        <item quantity="other">Parabéns! A EarLoft foi publicada pela primeira vez a %2$s, há %1$d anos.</item>
+    </plurals>
     <string name="licenses_title">Licenças</string>
     <string name="privacy_title">Política de privacidade</string>
     <string name="sync_notice_playlist_replaced">«%1$s» também foi alterada no servidor. Prevalece a versão do servidor; a sua alteração perdeu-se.</string>

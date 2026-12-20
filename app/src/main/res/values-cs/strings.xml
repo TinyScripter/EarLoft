@@ -281,7 +281,7 @@
     <string name="settings_hide_mini_player_on_scroll">Skrývat minipřehrávač při posouvání</string>
     <string name="settings_hide_mini_player_on_scroll_summary">Při posouvání seznamu dolů zmizí a znovu se objeví, jakmile se posunete kousek nahoru.</string>
     <string name="settings_holiday_logos">Sváteční loga</string>
-    <string name="settings_holiday_logos_summary">Logo se ozdobí na Vánoce, Velikonoce a Halloween.</string>
+    <string name="settings_holiday_logos_summary">Logo se ozdobí ke svátkům a výjimečným dnům.</string>
     <string name="theme_system">Podle nastavení systému</string>
     <string name="theme_light">Světlý</string>
     <string name="theme_dark">Tmavý</string>
@@ -326,6 +326,12 @@
     <string name="premium_unlocked_3">Upgrade dokončen. Nové funkce: žádné. Všechny tu už byly – díky open source.</string>
     <string name="premium_unlocked_4">Premium odemčeno zdarma. Jako včera. Jako zítra. Zdrojový kód patří všem.</string>
     <string name="premium_unlocked_5">Psst… žádná verze Premium neexistuje. Jen EarLoft – kompletní, otevřený, pro všechny.</string>
+    <plurals name="birthday_unlocked">
+        <item quantity="one">Všechno nejlepší k narozeninám! EarLoft byl poprvé zveřejněn %2$s – před %1$d rokem.</item>
+        <item quantity="few">Všechno nejlepší k narozeninám! EarLoft byl poprvé zveřejněn %2$s – před %1$d lety.</item>
+        <item quantity="many">Všechno nejlepší k narozeninám! EarLoft byl poprvé zveřejněn %2$s – před %1$d lety.</item>
+        <item quantity="other">Všechno nejlepší k narozeninám! EarLoft byl poprvé zveřejněn %2$s – před %1$d lety.</item>
+    </plurals>
     <string name="licenses_title">Licence</string>
     <string name="privacy_title">Zásady ochrany soukromí</string>
     <string name="sync_notice_playlist_replaced">Playlist „%1$s“ byl změněn i na serveru. Platí jeho verze; vaše změna se ztratila.</string>
