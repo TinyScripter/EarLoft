@@ -8,6 +8,7 @@
     - the settings of the sync between devices – a restored device connects like a new one (sync_konzept.md 7);
     - the MediaStore state of the last local scan – it belongs to the database;
     - the last widget state – it names IDs of the main database;
+    - the day the logo last greeted with its holiday animation – state of this device;
     - what belongs to this device's hardware and state (review H24): its storage volumes (an SD card's ID is missing on the new
       device, every local scan would count as incomplete), the guard of the last full sync, the cast session to rejoin and
       the cast debug address, and whether downloads wait for storage.
@@ -25,6 +26,7 @@
     <exclude domain="file" path="datastore/device_sync.preferences_pb" />
     <exclude domain="file" path="datastore/local_scan.preferences_pb" />
     <exclude domain="file" path="datastore/widget_state.preferences_pb" />
+    <exclude domain="file" path="datastore/holiday_greeting.preferences_pb" />
     <exclude domain="sharedpref" path="local_volumes.xml" />
     <exclude domain="sharedpref" path="sweep_guard.xml" />
     <exclude domain="sharedpref" path="cast_rejoin.xml" />

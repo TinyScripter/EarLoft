@@ -25,6 +25,12 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 private val Context.themeSettingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "theme_settings")
 
+/**
+ * The day the logo last greeted with its holiday animation: state of this device, not a setting, so it stays out of the
+ * full backup and of Android's backup (`backup_rules.xml`).
+ */
+private val Context.holidayGreetingDataStore: DataStore<Preferences> by preferencesDataStore(name = "holiday_greeting")
+
 @Singleton
 class ThemeSettings @Inject constructor(
     @param:ApplicationContext private val context: Context,
@@ -85,7 +91,7 @@ class ThemeSettings @Inject constructor(
      */
     suspend fun claimHolidayGreeting(day: LocalDate): Boolean {
         var claimed = false
-        context.themeSettingsDataStore.edit {
+        context.holidayGreetingDataStore.edit {
             if (it[KEY_HOLIDAY_GREETED_ON] != day.toString()) {
                 it[KEY_HOLIDAY_GREETED_ON] = day.toString()
                 claimed = true

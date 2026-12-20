@@ -42,7 +42,7 @@ import javax.inject.Singleton
 /**
  * A DataStore with settings that belongs in the full backup ([SettingsBackup]); each module contributes its own via
  * `@ElementsIntoSet`. Not included: secrets (`secrets`), flags of this device (`local_scan`, `offline_images`,
- * `setup`) and transient state (`widget_state`, `playback_state`).
+ * `setup`) and transient state (`widget_state`, `playback_state`, `holiday_greeting`).
  */
 class BackedUpSettings(
     /** Name in the backup file; that of the DataStore. */

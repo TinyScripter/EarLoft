@@ -156,17 +156,23 @@ private fun birthdayMessage(resources: Resources, today: LocalDate): String {
     return resources.getQuantityString(R.plurals.birthday_unlocked, years, years, date)
 }
 
-/** April Fools' Day: the logo tips to a random side and wobbles back. */
+/**
+ * April Fools' Day: the logo tips to a random side and wobbles back. Not during the finale's [spin]: it would break the
+ * turn off and wind the logo back from wherever it stands.
+ */
 private suspend fun tipOver(tilt: Animatable<Float, *>) {
+    if (tilt.isRunning && tilt.targetValue == SPIN_DEGREES) return
     tilt.animateTo(if (Random.nextBoolean()) 9f else -9f, tween(110, easing = FastOutLinearInEasing))
     tilt.animateTo(0f, spring(dampingRatio = 0.25f, stiffness = Spring.StiffnessLow))
 }
 
 /** April Fools' Day finale: one full turn. */
 private suspend fun spin(tilt: Animatable<Float, *>) {
-    tilt.animateTo(360f, tween(900, easing = FastOutSlowInEasing))
+    tilt.animateTo(SPIN_DEGREES, tween(900, easing = FastOutSlowInEasing))
     tilt.snapTo(0f)
 }
+
+private const val SPIN_DEGREES = 360f
 
 /** A ring and the holiday's particle leaning to a random side; at New Year a rocket instead. */
 private fun tapEffects(holiday: Holiday?): List<LogoEffect> = listOf(
