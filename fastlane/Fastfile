@@ -7,9 +7,9 @@
 #   bundle exec fastlane texts                    only the texts (title, short and full description)
 #   bundle exec fastlane screenshots              only the screenshots, phone and watch
 #   bundle exec fastlane submit_review            send the changes waiting in the Play Console for review
-#   bundle exec fastlane internal phone:<aab> wear:<aab>                 phone and watch bundles to the internal
-#                                                 testing tracks with their release notes, validation only
-#   bundle exec fastlane internal phone:<aab> wear:<aab> publish:true    really release them there
+#   bundle exec fastlane internal phone:<aab> wear:<aab> car:<aab>       phone, watch and car bundles (any of them) to
+#                                                 the internal testing tracks with their release notes, validation only
+#   bundle exec fastlane internal phone:<aab> wear:<aab> car:<aab> publish:true    really release them there
 #
 # Supply replaces the screenshots that are already in the listing. The listing lanes upload no app bundles or release
 # notes; only the lane "internal" does, and only to the internal testing tracks (never to a closed test or production).
@@ -23,6 +23,28 @@ def play_json_key
   key = File.expand_path(ENV["PLAY_JSON_KEY"] || "play-service-account.json")
   UI.user_error!("No service-account key at #{key}. See tools/store-screenshots/README.md.") unless File.exist?(key)
   key
+end
+
+# versionCode of an app bundle. aapt2 cannot read bundles, but the manifest in them (protobuf) keeps the attribute's
+# source text: "versionCode", two bytes, then the number.
+def bundle_version_code(aab)
+  require "zip"
+  manifest = Zip::File.open(aab) { |zip| zip.read("base/manifest/AndroidManifest.xml") }.b
+  code = manifest[/versionCode[\x00-\xff]{1,4}?(\d{9})"/n, 1]
+  UI.user_error!("No versionCode found in #{aab}") unless code
+  code.to_i
+end
+
+# Every language of the listing needs release notes for the version code, at most 500 characters (Play's limit).
+def check_release_notes(code)
+  dirs = Dir[File.expand_path("metadata/android/*/changelogs", __dir__)]
+  UI.user_error!("No changelogs folders in fastlane/metadata/android") if dirs.empty?
+  dirs.sort.each do |dir|
+    notes = File.join(dir, "#{code}.txt")
+    UI.user_error!("Release notes missing: #{notes}") unless File.size?(notes)
+    length = File.read(notes, encoding: "UTF-8").length
+    UI.user_error!("Release notes longer than 500 characters (#{length}): #{notes}") if length > 500
+  end
 end
 
 platform :android do
@@ -69,7 +91,7 @@ platform :android do
     UI.success("Sent for review. Check the publishing overview in the Play Console: the changes should be in review.")
   end
 
-  desc "List every track (phone and Wear OS) with its releases, version codes and status; changes nothing"
+  desc "List every track (phone, Wear OS, Automotive OS) with its releases, version codes and status; changes nothing"
   lane :tracks do
     package_name = CredentialsManager::AppfileConfig.try_fetch_value(:package_name)
     Supply.config = FastlaneCore::Configuration.create(
@@ -109,16 +131,32 @@ platform :android do
     upload_listing(screenshots: true, publish: options[:publish])
   end
 
-  desc "Release the phone and watch bundles to the internal testing tracks (add publish:true to really release them)"
+  desc "Release the phone, watch and car bundles to the internal testing tracks (add publish:true to really release them)"
   lane :internal do |options|
-    # Phone and watch share the package name; the watch has its own Wear OS form-factor track.
-    bundles = { "internal" => options[:phone], "wear:internal" => options[:wear] }.compact
-    UI.user_error!("Pass phone:<aab> and/or wear:<aab>") if bundles.empty?
-    bundles.each do |track, aab|
+    # Phone, watch and car share the package name; watch and car have their own form-factor tracks (concept 18.1).
+    # The first digit of the versionCode is the platform (build-logic AppVersion.kt).
+    targets = [
+      { option: :phone, track: "internal", platform: 1 },
+      { option: :wear, track: "wear:internal", platform: 2 },
+      { option: :car, track: "automotive:internal", platform: 3 },
+    ].select { |target| options[target[:option]] }
+    UI.user_error!("Pass phone:<aab>, wear:<aab> and/or car:<aab>") if targets.empty?
+    # Everything is checked before the first upload, so a mistake in one bundle uploads none.
+    uploads = targets.map do |target|
       # Lane code runs in the fastlane folder: relative paths are taken from the project root.
-      path = File.expand_path(aab, File.expand_path(".."))
+      path = File.expand_path(options[target[:option]], File.expand_path(".."))
       UI.user_error!("No app bundle at #{path}") unless File.exist?(path)
-      UI.message("#{File.basename(path)} → #{track}")
+      code = bundle_version_code(path)
+      unless code.to_s.start_with?(target[:platform].to_s) && code.to_s.length == 9
+        UI.user_error!("#{File.basename(path)} has versionCode #{code}, not one of the #{target[:option]} app (#{target[:platform]}…)")
+      end
+      check_release_notes(code)
+      { track: target[:track], path: path, code: code }
+    end
+    uploads.each do |upload|
+      track = upload[:track]
+      path = upload[:path]
+      UI.message("#{File.basename(path)} (#{upload[:code]}) → #{track}")
       upload_to_play_store(
         track: track,
         aab: path,

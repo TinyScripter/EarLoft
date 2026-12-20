@@ -2,6 +2,7 @@ name: Release
 
 # Builds the signed release APKs and app bundles of a published GitHub release, attaches the APKs to it and keeps the
 # bundles as an artifact for the Play upload (done locally with fastlane, see fastlane/Fastfile, lane "internal").
+# The car app (Android Automotive OS) is built only as a bundle: cars install apps from Play only.
 # Can be run again by hand for an existing tag (Actions tab → Release → Run workflow).
 on:
   release:
@@ -60,7 +61,9 @@ jobs:
       - name: Version and release notes match the tag
         run: |
           # The tag names the version that gradle.properties builds: a tag on the wrong commit would give APKs of another version
-          # under this tag's name. Every Play listing (phone, watch) needs release notes for the version code (fastlane lane "internal").
+          # under this tag's name. The phone app goes to Play with every release and needs release notes for its version code;
+          # watch and car only when the release brings them something (AGENTS.md), so their notes are checked only if present.
+          # The fastlane lane "internal" checks the notes of every bundle it uploads.
           prop() { sed -n "s/^$1=//p" gradle.properties | head -1 | tr -d '[:space:]'; }
           # Read as Gradle does (AppVersion.parse): numbers in base 10 ("08" is 8, not an invalid octal), the type in any case.
           num() { local value; value=$(prop "$1"); echo $((10#${value:-0})); }
@@ -84,10 +87,11 @@ jobs:
             echo "The tag is $TAG, but gradle.properties builds $expected."
             exit 1
           fi
-          for platform in 1 2; do
+          for platform in 1 2 3; do
             code=$((platform * 100000000 + major * 1000000 + minor * 10000 + patch * 100 + build_code))
             for dir in fastlane/metadata/android/*/changelogs; do
               notes="$dir/$code.txt"
+              [ "$platform" -ne 1 ] && [ ! -e "$notes" ] && continue
               if [ ! -s "$notes" ]; then
                 echo "Release notes missing: $notes"
                 exit 1
@@ -138,7 +142,7 @@ jobs:
           } > keystore.properties
 
       - name: Signed release build (R8)
-        run: ./gradlew :app:assembleRelease :wear:assembleRelease :app:bundleRelease :wear:bundleRelease
+        run: ./gradlew :app:assembleRelease :wear:assembleRelease :app:bundleRelease :wear:bundleRelease :automotive:bundleRelease
 
       - name: Remove the signing key and the Podcast Index keys
         if: always()
@@ -154,6 +158,7 @@ jobs:
           cp wear/build/outputs/apk/release/wear-release.apk "out/earloft_wear_${STEM}.apk"
           cp app/build/outputs/bundle/release/app-release.aab "out/earloft_mobile_${STEM}.aab"
           cp wear/build/outputs/bundle/release/wear-release.aab "out/earloft_wear_${STEM}.aab"
+          cp automotive/build/outputs/bundle/release/automotive-release.aab "out/earloft_automotive_${STEM}.aab"
           for apk in out/*.apk; do
             # The signer line differs between build-tools versions ("Signer #1 …", "Signer (minSdkVersion=…) …", "V2 Signer: …"):
             # every signer the APK names must have the expected certificate, and there must be at least one.
