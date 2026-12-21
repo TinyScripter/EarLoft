@@ -3,6 +3,7 @@ package de.kleinabersmart.earloft.ui.spoken
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceSyncSettings
 import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
 import de.kleinabersmart.earloft.core.data.stats.ServerStatsRepository
 import de.kleinabersmart.earloft.core.data.stats.StatsRepository
@@ -10,7 +11,6 @@ import de.kleinabersmart.earloft.core.model.DeviceBookStats
 import de.kleinabersmart.earloft.core.model.ServerBookStats
 import de.kleinabersmart.earloft.core.model.SpokenServer
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import de.kleinabersmart.earloft.core.data.devicesync.DeviceSyncSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

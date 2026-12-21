@@ -394,6 +394,37 @@ class DriveChannelTest {
     }
 
     @Test
+    fun `removing a WebDAV share on one device keeps its listening time on every device`() = runTest {
+        phone.db.bookDao().upsertWebDavServer(WebDavBookServerEntity("dav:p1", "Share", "https://nas.example/books/", "me"))
+        tablet.db.bookDao().upsertWebDavServer(WebDavBookServerEntity("dav:t1", "Share", "https://nas.example/books/", "me"))
+        phone.listenBook("dav:p1", "Shared/", 4 * MINUTE, at = System.currentTimeMillis() - 60_000)
+        tablet.listenBook("dav:t1", "Shared/", 3 * MINUTE, at = System.currentTimeMillis() - 60_000)
+        tablet.connection.enable()
+        repeat(2) {
+            phone.engine.run(phone.channel)
+            tablet.engine.run(tablet.channel)
+        }
+        assertEquals(7 * MINUTE, phone.bookMs())
+        assertEquals(7 * MINUTE, tablet.bookMs())
+
+        // Time of the same book already under the address (from before the share was set up here): added up on the move.
+        tablet.listenBook(SyncKeys.davScope("https://nas.example/books/"), "Shared/", 1 * MINUTE, at = System.currentTimeMillis() - 30_000)
+
+        // As WebDavBookServers.remove: the time moves from the share's local ID to its address.
+        tablet.db.bookDao().deleteWebDavServer("dav:t1", statsGroup = SyncKeys.davScope("https://nas.example/books/"))
+        assertEquals(8 * MINUTE, tablet.bookMs())
+        repeat(2) {
+            tablet.engine.run(tablet.channel)
+            phone.engine.run(phone.channel)
+        }
+
+        // Not taken for a reset: the phone keeps both devices' time, the tablet too.
+        assertEquals(8 * MINUTE, phone.bookMs())
+        assertEquals(8 * MINUTE, tablet.bookMs())
+        assertEquals(setOf(SyncKeys.davScope("https://nas.example/books/")), tablet.db.statsDao().groupKeysOf(BookKind.BOOK).toSet())
+    }
+
+    @Test
     fun `resetting the statistics on one device resets them on the others, later listening counts`() = runTest {
         phone.listen("https://a.org/feed", "guid-1", 30 * MINUTE, at = System.currentTimeMillis() - 60_000)
         tablet.listen("https://b.org/feed", "guid-9", 20 * MINUTE, at = System.currentTimeMillis() - 60_000)

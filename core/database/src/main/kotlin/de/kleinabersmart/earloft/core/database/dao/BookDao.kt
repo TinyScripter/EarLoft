@@ -154,12 +154,66 @@ abstract class BookDao {
     @Query("DELETE FROM webdav_book_servers WHERE serverId = :serverId")
     protected abstract suspend fun deleteWebDavServerRow(serverId: String)
 
-    /** The share and its books, with their progress, bookmarks and downloads (cascade). */
+    /**
+     * The share and its books, with their progress, bookmarks and downloads (cascade). The listening time stays; with [statsGroup]
+     * it moves from the share's local ID to that group (its address, as for a share not set up here): under an ID that no longer
+     * belongs to a share it would no longer sync, and the device sync would take that for a reset and clear it on every device.
+     */
     @Transaction
-    open suspend fun deleteWebDavServer(serverId: String) {
+    open suspend fun deleteWebDavServer(serverId: String, statsGroup: String? = null) {
+        if (statsGroup != null && statsGroup != serverId) {
+            addStatsOfGroup(serverId, statsGroup)
+            deleteStatsAddedElsewhere(serverId, statsGroup)
+            renameStatsGroup(serverId, statsGroup)
+            addDaysOfGroup(serverId, statsGroup)
+            deleteDaysAddedElsewhere(serverId, statsGroup)
+            renameDaysGroup(serverId, statsGroup)
+        }
         deleteBooksOf(serverId)
         deleteWebDavServerRow(serverId)
     }
+
+    /** Entries both groups have: [from]'s time added to [to]'s (`(source, groupKey, itemKey)` is unique). */
+    @Query(
+        "UPDATE listening_stats SET " +
+            "listenedMs = listenedMs + (SELECT o.listenedMs FROM listening_stats o WHERE o.groupKey = :from " +
+            "AND o.source = listening_stats.source AND o.itemKey = listening_stats.itemKey), " +
+            "lastListenedAt = MAX(lastListenedAt, (SELECT o.lastListenedAt FROM listening_stats o WHERE o.groupKey = :from " +
+            "AND o.source = listening_stats.source AND o.itemKey = listening_stats.itemKey)) " +
+            "WHERE groupKey = :to AND EXISTS (SELECT 1 FROM listening_stats o WHERE o.groupKey = :from " +
+            "AND o.source = listening_stats.source AND o.itemKey = listening_stats.itemKey)",
+    )
+    protected abstract suspend fun addStatsOfGroup(from: String, to: String)
+
+    @Query(
+        "DELETE FROM listening_stats WHERE groupKey = :from AND EXISTS (SELECT 1 FROM listening_stats n WHERE n.groupKey = :to " +
+            "AND n.source = listening_stats.source AND n.itemKey = listening_stats.itemKey)",
+    )
+    protected abstract suspend fun deleteStatsAddedElsewhere(from: String, to: String)
+
+    @Query("UPDATE listening_stats SET groupKey = :to WHERE groupKey = :from")
+    protected abstract suspend fun renameStatsGroup(from: String, to: String)
+
+    /** Days both groups have: [from]'s time added to [to]'s. */
+    @Query(
+        "UPDATE listening_days SET " +
+            "listenedMs = listenedMs + (SELECT o.listenedMs FROM listening_days o WHERE o.groupKey = :from AND o.day = listening_days.day " +
+            "AND o.kind = listening_days.kind AND o.source = listening_days.source), " +
+            "savedMs = savedMs + (SELECT o.savedMs FROM listening_days o WHERE o.groupKey = :from AND o.day = listening_days.day " +
+            "AND o.kind = listening_days.kind AND o.source = listening_days.source) " +
+            "WHERE groupKey = :to AND EXISTS (SELECT 1 FROM listening_days o WHERE o.groupKey = :from AND o.day = listening_days.day " +
+            "AND o.kind = listening_days.kind AND o.source = listening_days.source)",
+    )
+    protected abstract suspend fun addDaysOfGroup(from: String, to: String)
+
+    @Query(
+        "DELETE FROM listening_days WHERE groupKey = :from AND EXISTS (SELECT 1 FROM listening_days n WHERE n.groupKey = :to " +
+            "AND n.day = listening_days.day AND n.kind = listening_days.kind AND n.source = listening_days.source)",
+    )
+    protected abstract suspend fun deleteDaysAddedElsewhere(from: String, to: String)
+
+    @Query("UPDATE listening_days SET groupKey = :to WHERE groupKey = :from")
+    protected abstract suspend fun renameDaysGroup(from: String, to: String)
 
     /** A book's stored file addresses move along when the share's address changes; the paths below it stay. */
     @Query(

@@ -23,12 +23,14 @@ import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.model.bookAuthors
 import de.kleinabersmart.earloft.core.model.parsePeople
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -192,16 +194,20 @@ class BookRepository @Inject constructor(
     /**
      * Books whose description contains every word of [query] as the start of a word ("drache" finds "Drachen"), sorted by title.
      * Words, not the joined text as for titles: in a long description a term would otherwise also match across word
-     * boundaries. Only from [MIN_DESCRIPTION_QUERY] letters on, shorter terms would match almost every description.
+     * boundaries. Only from [MIN_DESCRIPTION_QUERY] letters on, shorter terms would match almost every description. Off the
+     * caller's thread: the search runs from the UI, and a large library has megabytes of descriptions to normalize.
      */
     private suspend fun descriptionHits(query: String, except: Set<Long>, limit: Int): List<Long> {
         val words = query.searchWords()
         if (words.sumOf { it.length } < MIN_DESCRIPTION_QUERY) return emptyList()
-        return dao.descriptionRows()
-            .filter { it.bookId !in except && descriptionMatches(it.description, words) }
-            .sortedBy { it.normTitle }
-            .take(limit)
-            .map { it.bookId }
+        val rows = dao.descriptionRows()
+        val hits = withContext(Dispatchers.Default) {
+            rows.filter { row ->
+                ensureActive()
+                row.bookId !in except && descriptionMatches(row.description, words)
+            }
+        }
+        return hits.sortedBy { it.normTitle }.take(limit).map { it.bookId }
     }
 
     /** Searches book authors by name; several authors of a book count individually, translators etc. don't. */

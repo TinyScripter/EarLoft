@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.data.spoken
 
 import android.util.Log
+import de.kleinabersmart.earloft.core.data.devicesync.SyncKeys
 import de.kleinabersmart.earloft.core.data.repository.ConnectionResult
 import de.kleinabersmart.earloft.core.data.repository.connectionFailureOf
 import de.kleinabersmart.earloft.core.network.keepsCredentialsOf
@@ -200,11 +201,15 @@ class WebDavBookServers @Inject constructor(
         result
     }
 
-    /** Removes the share with its books, their progress, bookmarks and downloads. */
+    /**
+     * Removes the share with its books, their progress, bookmarks and downloads. Their listening time stays, under the share's
+     * address ([SyncKeys.davScope]): so it keeps syncing over Google Drive like that of a share not set up here, instead of being
+     * cleared on the other devices as well.
+     */
     suspend fun remove(serverId: String) {
         longScans.cancel(serverId)
         exclusive(serverId) {
-            dao.deleteWebDavServer(serverId)
+            dao.deleteWebDavServer(serverId, statsGroup = dao.webDavServer(serverId)?.let { SyncKeys.davScope(it.baseUrl) })
             secretStore.remove(passwordKey(serverId))
             reload()
         }
