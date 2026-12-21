@@ -45,8 +45,15 @@ class LibrarySearch @Inject constructor(
     private val podcastRepository: PodcastRepository,
     private val spokenSettings: SpokenSettings,
 ) {
-    /** Searches [query] in [areas] (default: all), as far as they are enabled. */
-    suspend fun search(query: String, areas: Collection<SpokenMode> = SpokenMode.entries): AreaSearchResults {
+    /**
+     * Searches [query] in [areas] (default: all), as far as they are enabled. [bookDescriptions]: books also by their
+     * description, behind the other book hits; not for voice commands, where the first book would otherwise win over songs.
+     */
+    suspend fun search(
+        query: String,
+        areas: Collection<SpokenMode> = SpokenMode.entries,
+        bookDescriptions: Boolean = true,
+    ): AreaSearchResults {
         val trimmed = query.trim()
         if (trimmed.isEmpty()) return AreaSearchResults.EMPTY
         val enabled = spokenSettings.areas.first()
@@ -57,7 +64,7 @@ class LibrarySearch @Inject constructor(
             music = if (music) libraryRepository.search(trimmed) else SearchResults.EMPTY,
             feeds = if (podcasts) podcastRepository.searchFeeds(trimmed) else emptyList(),
             episodes = if (podcasts) bookRepository.search(trimmed, BookKind.EPISODE) else emptyList(),
-            books = if (books) bookRepository.search(trimmed, BookKind.BOOK) else emptyList(),
+            books = if (books) bookRepository.search(trimmed, BookKind.BOOK, descriptions = bookDescriptions) else emptyList(),
             authors = if (books) bookRepository.searchAuthors(trimmed) else emptyList(),
             narrators = if (books) bookRepository.searchNarrators(trimmed) else emptyList(),
             series = if (books) bookRepository.searchSeries(trimmed) else emptyList(),

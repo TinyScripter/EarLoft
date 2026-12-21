@@ -219,7 +219,7 @@ class SyncLedger @Inject constructor(
         SyncKind.BOOKMARK -> BookmarkPayload.serializer().decodeOrNull(text)
         SyncKind.QUEUE -> QueuePayload.serializer().decodeOrNull(text)
         SyncKind.ARD_BOOK -> ArdBookPayload.serializer().decodeOrNull(text)
-        SyncKind.LISTENING -> ListeningPayload.serializer().decodeOrNull(text)
+        SyncKind.LISTENING, SyncKind.BOOK_LISTENING -> ListeningPayload.serializer().decodeOrNull(text)
     }
 
     /**

@@ -3,6 +3,9 @@ package de.kleinabersmart.earloft.core.data.devicesync
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.parseArdSoundsInput
 import de.kleinabersmart.earloft.core.network.podcast.normalizeFeedUrl
 import de.kleinabersmart.earloft.core.network.podcast.splitCredentials
+import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
+import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
+import de.kleinabersmart.earloft.core.model.isWebDavBook
 import okhttp3.HttpUrl
 
 /**
@@ -20,6 +23,7 @@ object SyncKeys {
     private const val ARD = "ard"
     private const val ABS = "abs:"
     private const val DAV = "dav:"
+    private const val DEVICE_BOOKS = "device"
 
     /**
      * The cross-device key of a subscription: the normalized address without credentials and without the scheme (`//host/path?query`),
@@ -62,8 +66,32 @@ object SyncKeys {
     /** A bookmark: book or episode and its position. */
     fun bookmark(scope: String, remoteId: String, positionMs: Long) = item(scope, remoteId) + SEPARATOR + positionMs
 
-    /** The listening time of device [deviceId] (its sync ID) in the podcast [feedKey]. */
+    /** The listening time of device [deviceId] (its sync ID) in the podcast [feedKey], or in the books of a [bookStatsScope]. */
     fun listening(deviceId: String, feedKey: String) = deviceId + SEPARATOR + feedKey
+
+    /**
+     * The source of books whose listening time syncs ([SyncKind.BOOK_LISTENING]) by the group of their statistics (the books'
+     * `serverId`): the books on a device (all devices' together, though the files differ), ARD Sounds, or a WebDAV share by its
+     * address ([names] knows the shares here; a group named by the address is one whose share isn't set up here). `null` for
+     * Audiobookshelf, whose server counts the listening time of all devices itself.
+     */
+    fun bookStatsScope(groupKey: String, names: LocalSyncState): String? = when {
+        groupKey == LOCAL_BOOK_SERVER_ID -> DEVICE_BOOKS
+        groupKey == ARD_BOOK_SERVER_ID -> ARD
+        isWebDavBook(groupKey) -> names.scopeOf(groupKey) ?: groupKey.takeIf { isDavAddress(it) }
+        else -> null
+    }
+
+    /** The group of the statistics for the books of a [bookStatsScope] here; a share not set up here keeps its address. */
+    fun bookStatsGroup(scope: String, names: LocalSyncState): String? = when {
+        scope == DEVICE_BOOKS -> LOCAL_BOOK_SERVER_ID
+        scope == ARD -> ARD_BOOK_SERVER_ID
+        isDavAddress(scope) -> names.serverIdOf(scope) ?: scope
+        else -> null
+    }
+
+    /** A [davScope], not the local ID of a share (`dav:` and a random ID, without a slash). */
+    private fun isDavAddress(value: String) = value.startsWith(DAV) && '/' in value
 
     /** Device and feed key of a [listening] key; `null` if malformed. */
     fun splitListening(key: String): Pair<String, String>? =

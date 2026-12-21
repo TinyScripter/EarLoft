@@ -999,7 +999,7 @@ fun PodcastsSettingsScreen(
             onDismissRequest = { confirmingStatsReset = false },
             title = { Text(stringResource(R.string.settings_stats_reset_title)) },
             text = {
-                val synced by viewModel.podcastStatsSynced.collectAsStateWithLifecycle()
+                val synced by viewModel.statsSynced.collectAsStateWithLifecycle()
                 Text(
                     stringResource(R.string.settings_stats_reset_message) +
                         if (synced) " " + stringResource(R.string.settings_stats_reset_synced) else "",
@@ -1164,6 +1164,7 @@ fun AudiobookSettingsScreen(
     val webDavShares by webDavViewModel.items.collectAsStateWithLifecycle()
     var confirmingBookStatsReset by rememberSaveable { mutableStateOf(false) }
     var choosingBookDelete by rememberSaveable { mutableStateOf(false) }
+    var choosingBookLimit by rememberSaveable { mutableStateOf(false) }
     var choosingBookButtons by rememberSaveable { mutableStateOf(false) }
     // Enable only with the permission, otherwise the switch would stay on and nothing would appear.
     val requestAudioPermission = rememberAudioPermissionRequester { granted ->
@@ -1354,6 +1355,14 @@ fun AudiobookSettingsScreen(
                     onClick = { choosingBookDelete = true },
                 )
             }
+            row("book-limit") {
+                ClickRow(
+                    title = stringResource(R.string.settings_book_limit),
+                    value = podcastEpisodeLimitLabel(state.bookLimitGb),
+                    icon = DesignR.drawable.ic_download_done,
+                    onClick = { choosingBookLimit = true },
+                )
+            }
         }
 
         group("online", R.string.settings_section_online) {
@@ -1409,11 +1418,32 @@ fun AudiobookSettingsScreen(
         )
     }
 
+    if (choosingBookLimit) {
+        ChoiceDialog(
+            title = stringResource(R.string.settings_book_limit),
+            options = PodcastSettings.EPISODE_LIMIT_CHOICES_GB,
+            selected = state.bookLimitGb,
+            label = { podcastEpisodeLimitLabel(it) },
+            description = stringResource(R.string.settings_book_limit_summary),
+            onSelect = {
+                viewModel.setBookLimitGb(it)
+                choosingBookLimit = false
+            },
+            onDismiss = { choosingBookLimit = false },
+        )
+    }
+
     if (confirmingBookStatsReset) {
         AlertDialog(
             onDismissRequest = { confirmingBookStatsReset = false },
             title = { Text(stringResource(R.string.settings_stats_reset_title)) },
-            text = { Text(stringResource(R.string.settings_book_stats_reset_message)) },
+            text = {
+                val synced by viewModel.statsSynced.collectAsStateWithLifecycle()
+                Text(
+                    stringResource(R.string.settings_book_stats_reset_message) +
+                        if (synced) " " + stringResource(R.string.settings_book_stats_reset_synced) else "",
+                )
+            },
             confirmButton = {
                 DestructiveTextButton(onClick = {
                     viewModel.resetBookStats()

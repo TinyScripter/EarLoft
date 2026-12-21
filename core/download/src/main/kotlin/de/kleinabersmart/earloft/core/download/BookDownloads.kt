@@ -14,7 +14,9 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import dagger.hilt.android.qualifiers.ApplicationContext
+import de.kleinabersmart.earloft.core.data.podcast.HEARD_UNDO_GRACE_MS
 import de.kleinabersmart.earloft.core.data.podcast.HeardDownload
+import de.kleinabersmart.earloft.core.data.podcast.PodcastSettings
 import de.kleinabersmart.earloft.core.data.podcast.expiredHeardDownloads
 import de.kleinabersmart.earloft.core.data.repository.countsAsWifi
 import de.kleinabersmart.earloft.core.data.repository.hasMobileData
@@ -24,6 +26,7 @@ import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.data.spoken.automaticBookDownloads
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.dao.FinishedDownloadRow
+import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,6 +35,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -65,7 +69,8 @@ internal fun bookDownloadNetwork(mobileAllowed: Boolean, manualWaiting: Boolean)
  * user deletes them. During playback the files replace the stream (`BookPlaybackSource`). Network: Wi-Fi; with the books' own
  * switch "Also download over mobile data" ([SpokenSettings.bookMobileData]) any network for the manually enqueued
  * files; those of the automation (`autoDownload`) always download on Wi-Fi only (without a modem on any connection, a hotspot
- * counting as Wi-Fi there).
+ * counting as Wi-Fi there). With a storage limit ([SpokenSettings.bookLimitGb], [BookStorageLimit]) finished books make room and
+ * the automation only starts books that fit.
  */
 @Singleton
 class BookDownloads @Inject constructor(
@@ -84,8 +89,34 @@ class BookDownloads @Inject constructor(
     /** The book in the player (from [start]); its files are kept when cleaning up finished books. */
     private var loadedBookId: Flow<Long?> = flowOf(null)
 
-    /** The automation's last fully enqueued selection; only a different one gets enqueued again. */
-    private var handled: List<Long> = emptyList()
+    /**
+     * The automation's last fully enqueued selection and the room for books refused by the storage limit back then
+     * ([roomForRefused]); only a different one gets enqueued again.
+     */
+    private var handled: Pair<List<Long>, Any?> = emptyList<Long>() to null
+
+    private val limit = BookStorageLimit(
+        dao,
+        // Only with the phone's own automation: under a [SharedDownloadLimit] (car) that one decides.
+        limitBytes = {
+            if (!ownAutomation) null else settings.bookLimitGb.first().takeIf { it > PodcastSettings.NO_EPISODE_LIMIT }?.let { it * BYTES_PER_GB }
+        },
+        loadedBookId = { loadedBookId.first() },
+        remove = ::remove,
+        partBytes = storage::partBytes,
+    )
+
+    /** The storage limit's say on a file of a book ([StorageLimit.admit], with what the rest of the book needs); [release] after. */
+    internal suspend fun admit(track: BookTrackEntity, fileBytes: Long?): Boolean =
+        limit.admit(track.bookId, track.autoDownload, fileBytes?.let { neededFor(track, it, dao.tracks(track.bookId)) })
+
+    /** [StorageLimit.progress]. */
+    internal suspend fun progress(track: BookTrackEntity, bytesDone: Long) = limit.progress(track.bookId, track.autoDownload, bytesDone)
+
+    internal suspend fun release(bookId: Long) = limit.release(bookId)
+
+    /** Deletes finished books while the downloaded books take more than the storage limit. @return count. */
+    suspend fun enforceLimit(): Int = limit.enforce()
 
     /**
      * Books whose file list the server didn't deliver, with the time of the next attempt (review G36): without it every
@@ -182,8 +213,26 @@ class BookDownloads @Inject constructor(
                             automaticBookDownloads(continueListening, all, started, next, System.currentTimeMillis(), expiring)
                         }
                 }
-                .collect { bookIds ->
-                    if (bookIds != handled && queueAutomatic(bookIds)) handled = bookIds
+                .combine(roomForRefused(), ::Pair)
+                .collect { selection ->
+                    if (selection != handled && queueAutomatic(selection.first)) handled = selection
+                }
+        }
+        // Storage limit: checked whenever the downloaded books, the finished ones or the limit change (a manual download may have
+        // gone beyond it, a lower limit applies at once); finished books go after "Undo" is no longer possible.
+        if (ownAutomation) scope.launch {
+            combine(
+                dao.observeBookDownloadBytes(),
+                dao.observeFinishedBookDownloads().distinctUntilChanged(),
+                settings.bookLimitGb,
+                loadedBookId,
+            ) { bytes, finished, gb, loaded -> Triple(bytes to finished, loaded, gb) }
+                .distinctUntilChanged()
+                .collectLatest { (_, _, gb) ->
+                    if (gb == PodcastSettings.NO_EPISODE_LIMIT) return@collectLatest
+                    enforceLimit()
+                    delay(HEARD_UNDO_GRACE_MS)
+                    enforceLimit()
                 }
         }
         scope.launch {
@@ -191,6 +240,25 @@ class BookDownloads @Inject constructor(
             combine(dao.observeFinishedBookDownloads().distinctUntilChanged(), settings.bookDeleteFinishedDays, loadedBookId, ::Triple)
                 .distinctUntilChanged()
                 .collect { (finished, days, loaded) -> removeExpired(finished, days, loaded) }
+        }
+    }
+
+    /**
+     * Changes when a book the storage limit refused may fit now: the limit changed, or the downloaded books got smaller (finished
+     * ones went, a download was removed). Constant without a limit, so downloads finishing don't enqueue the selection again.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun roomForRefused(): Flow<Any> = settings.bookLimitGb.distinctUntilChanged().flatMapLatest { gb ->
+        if (gb == PodcastSettings.NO_EPISODE_LIMIT) {
+            flowOf(gb)
+        } else {
+            flow<Any> {
+                var last = Long.MAX_VALUE
+                dao.observeBookDownloadBytes().collect { bytes ->
+                    if (bytes < last) emit(gb to bytes)
+                    last = bytes
+                }
+            }
         }
     }
 
@@ -254,7 +322,10 @@ class BookDownloads @Inject constructor(
         }
         if (queued > 0) {
             Log.i(TAG, "Automatic: queued $queued files of ${bookIds.size} books")
-            enqueueWorker()
+            // Refused for the storage limit before and still too large: no worker, no request (as for episodes, review6 9.19 R2).
+            val dropped = limit.dropStillRefused()
+            if (dropped > 0) Log.i(TAG, "Automatic: $dropped books still don't fit under the storage limit")
+            if (dao.countPendingBookDownloads() > 0) enqueueWorker()
         }
         return complete
     }

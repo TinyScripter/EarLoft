@@ -113,7 +113,8 @@ internal class BrowseTree @Inject constructor(
     /** What plays on "Play [query]": always [VoiceTarget.Songs] (possibly empty) or [VoiceTarget.Spoken]. */
     suspend fun voice(query: String): VoiceTarget {
         val playlists = if (SpokenMode.MUSIC in areas()) music.playlistFolders().map { (name, item) -> name to item.mediaId } else emptyList()
-        return resolveVoiceTarget(query, librarySearch.search(query), playlists, ::resolve)
+        // Without descriptions: "Play love" plays songs called so, not a book whose blurb mentions love.
+        return resolveVoiceTarget(query, librarySearch.search(query, bookDescriptions = false), playlists, ::resolve)
     }
 
     private suspend fun resolve(target: VoiceTarget): VoiceTarget = when (target) {

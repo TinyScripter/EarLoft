@@ -639,6 +639,8 @@
     <string name="book_stats_updated">As of %1$s. Audiobookshelf counts the listening of all your devices.</string>
     <string name="book_stats_stale">Server not reachable. Last known state: %1$s</string>
     <string name="book_stats_device_title">On this device</string>
+    <string name="book_stats_synced_title">Counted by the app</string>
+    <string name="book_stats_synced_note">Including your other devices that sync via Google Drive; Audiobookshelf books only from this device, their server counts all devices.</string>
     <string name="book_stats_device_empty">Counted by this app, independent of the server. Nothing counted yet — your listening time appears here as soon as you play an audiobook.</string>
     <plurals name="book_stats_finished">
         <item quantity="one">%1$d audiobook finished</item>
@@ -1144,6 +1146,8 @@
     <string name="settings_book_load_expiring">Download expiring ARD Sounds audiobooks</string>
     <string name="settings_book_load_expiring_summary">Audiobooks in your library that ARD Sounds withdraws within a week, on Wi-Fi only. Otherwise they disappear.</string>
     <string name="settings_book_delete_finished">Delete downloads of finished audiobooks</string>
+    <string name="settings_book_limit">Storage for audiobooks</string>
+    <string name="settings_book_limit_summary">Above the limit, the downloads of finished audiobooks go first, the one finished longest ago first. Automatic downloads only start an audiobook that fits; audiobooks you download yourself always load. Unfinished audiobooks are never deleted.</string>
     <string name="settings_podcast_auto_new">Automatic downloads for new subscriptions</string>
     <string name="settings_podcast_auto_new_summary">Default for podcasts you subscribe to from now on. Existing subscriptions keep their own setting.</string>
     <string name="settings_podcast_auto_count">Episodes kept ready automatically</string>
@@ -1494,6 +1498,7 @@
     <string name="device_sync_notify_drive">Google needs your permission again before EarLoft can sync via Google Drive. Tap to grant it.</string>
     <string name="device_sync_notify_gpodder">The gpodder server rejected the user name or password. Tap to check the account.</string>
     <string name="settings_stats_reset_synced">The podcast statistics on your other devices that sync via Google Drive are deleted too.</string>
+    <string name="settings_book_stats_reset_synced">On your other devices that sync via Google Drive, the listening time of audiobooks from the device, from WebDAV and from ARD Sounds is deleted too.</string>
 
     <!-- Dynamic playlists -->
     <string name="settings_smart_playlists_mobile">Dynamic playlists on mobile data</string>

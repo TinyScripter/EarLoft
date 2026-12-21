@@ -99,6 +99,29 @@ class ContinueListeningShelvesTest {
         assertEquals(emptyList<String>(), books.search("koontz").map { it.book.title })
     }
 
+    @Test
+    fun `search finds books by the words of their description, behind the other hits`() = runTest {
+        suspend fun described(title: String, description: String, author: String = "Author") = dao.upsertBook(
+            BookEntity(
+                serverId = LOCAL_BOOK_SERVER_ID, kind = BookKind.BOOK, remoteId = title, title = title, normTitle = title.lowercase(),
+                author = author, description = description, durationMs = HOUR_MS, detailsLoaded = true,
+            ),
+        )
+        described("Feuerland", "<p>Ein Junge und sein <b>Drache</b> &amp; die Reise nach S&uuml;den.</p>")
+        described("Zeitreise", "Die Drachenreiter kehren zurück.")
+        described("Drachenzeit", "Ohne Beschreibung des Inhalts.")
+        described("Ruhe", "Ein Buch über Stille.")
+
+        // Title hits first, then description hits, each by title; a word may only start a description word.
+        assertEquals(listOf("Drachenzeit", "Feuerland", "Zeitreise"), books.search("drache").map { it.book.title })
+        // All words, in any order, without case and accents; tags separate words, entities are resolved.
+        assertEquals(listOf("Feuerland"), books.search("suden junge").map { it.book.title })
+        assertEquals(emptyList<String>(), books.search("eiter").map { it.book.title })
+        // Too short for descriptions, and not for voice commands.
+        assertEquals(emptyList<String>(), books.search("st").map { it.book.title })
+        assertEquals(listOf("Drachenzeit"), books.search("drache", descriptions = false).map { it.book.title })
+    }
+
     private suspend fun continueTitles() = books.continueListening().first().map { it.book.title }
     private suspend fun recentTitles() = books.recentlyAdded().first().map { it.book.title }
 

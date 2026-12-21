@@ -10,6 +10,8 @@ import de.kleinabersmart.earloft.core.model.DeviceBookStats
 import de.kleinabersmart.earloft.core.model.ServerBookStats
 import de.kleinabersmart.earloft.core.model.SpokenServer
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import de.kleinabersmart.earloft.core.data.devicesync.DeviceSyncSettings
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -33,11 +35,23 @@ class BookStatsViewModel internal constructor(
     stats: StatsRepository,
     private val serverStats: ServerStatsRepository,
     audiobookServers: AudiobookshelfServers,
+    /** Whether the device sync over Google Drive is on ([DeviceSyncSettings.driveEnabled]). */
+    driveSync: Flow<Boolean> = flowOf(false),
     /** Fetches a server's state if it is old ([ServerStatsRepository.refresh]); `true` if it is current. */
     private val fetch: suspend (serverId: String) -> Boolean,
 ) : ViewModel() {
-    @Inject constructor(stats: StatsRepository, serverStats: ServerStatsRepository, audiobookServers: AudiobookshelfServers) :
-        this(stats, serverStats, audiobookServers, fetch = { serverStats.refresh(it) })
+    @Inject constructor(
+        stats: StatsRepository,
+        serverStats: ServerStatsRepository,
+        audiobookServers: AudiobookshelfServers,
+        deviceSync: DeviceSyncSettings,
+    ) : this(stats, serverStats, audiobookServers, deviceSync.driveEnabled, fetch = { serverStats.refresh(it) })
+
+    /**
+     * The app's own numbers include the other devices that sync over Google Drive (books from the device, WebDAV and ARD Sounds,
+     * `SyncKind.BOOK_LISTENING`): then they are no longer only "on this device".
+     */
+    val synced: StateFlow<Boolean> = driveSync.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /** What this app counted itself; `null` while loading. */
     private val yearFlow = MutableStateFlow<Int?>(null)

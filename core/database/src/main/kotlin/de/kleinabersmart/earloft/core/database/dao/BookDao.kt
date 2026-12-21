@@ -18,6 +18,7 @@ import de.kleinabersmart.earloft.core.database.entity.SpokenLibraryEntity
 import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
 import de.kleinabersmart.earloft.core.database.entity.WebDavBookServerEntity
 import de.kleinabersmart.earloft.core.database.model.BookCoverRow
+import de.kleinabersmart.earloft.core.database.model.BookDescriptionRow
 import de.kleinabersmart.earloft.core.database.model.BookPeopleRow
 import de.kleinabersmart.earloft.core.database.model.BookSearchRow
 import de.kleinabersmart.earloft.core.database.model.BookSeriesRow
@@ -250,6 +251,10 @@ abstract class BookDao {
      */
     @Query("SELECT bookId, normTitle, author, narrator FROM books WHERE kind = :kind AND $BOOK_LISTED")
     abstract suspend fun searchRows(kind: BookKind): List<BookSearchRow>
+
+    /** Descriptions of the listed books (not episodes: their show notes are long and many), for the search. */
+    @Query("SELECT bookId, normTitle, description FROM books WHERE kind = 'BOOK' AND description != '' AND $BOOK_LISTED")
+    abstract suspend fun descriptionRows(): List<BookDescriptionRow>
 
     @Query("SELECT * FROM books WHERE bookId IN (:bookIds)")
     abstract suspend fun booksByIds(bookIds: List<Long>): List<BookEntity>
@@ -647,7 +652,8 @@ abstract class BookDao {
             "SUM(t.downloadState = 'QUEUED') AS queued, " +
             "SUM(t.downloadState = 'FAILED') AS failed, " +
             "SUM(t.downloadState = 'REMOVED') AS removed, " +
-            "SUM(t.fileSize) AS bytes " +
+            // Only finished files: a file the storage limit refused keeps the refused size ([unqueueAutomaticBook]).
+            "SUM(CASE WHEN t.downloadState = 'DONE' THEN t.fileSize ELSE 0 END) AS bytes " +
             "FROM book_tracks t JOIN books b ON b.bookId = t.bookId WHERE b.kind = 'BOOK' " +
             "AND (t.unavailableSince IS NULL OR t.downloadState IN ('DONE', 'QUEUED', 'RUNNING')) GROUP BY t.bookId",
     )
@@ -684,6 +690,84 @@ abstract class BookDao {
             "WHERE b.kind = 'BOOK' AND t.downloadState = 'DONE' AND p.finished = 1",
     )
     abstract fun observeFinishedBookDownloads(): Flow<List<FinishedDownloadRow>>
+
+    /** Like [observeFinishedBookDownloads] without starred books: the storage limit keeps those. */
+    @Query(
+        "SELECT t.bookId AS bookId, COALESCE(p.finishedAt, p.updatedAt) AS finishedAt, t.filePath AS filePath, t.fileSize AS fileSize " +
+            "FROM book_tracks t JOIN books b ON b.bookId = t.bookId JOIN book_progress p ON p.bookId = t.bookId " +
+            "WHERE b.kind = 'BOOK' AND t.downloadState = 'DONE' AND p.finished = 1 AND b.starredAt IS NULL",
+    )
+    abstract suspend fun finishedUnstarredBookDownloads(): List<FinishedDownloadRow>
+
+    /** Size of all finished files of books (for the storage limit). */
+    @Query(
+        "SELECT COALESCE(SUM(t.fileSize), 0) FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +
+            "WHERE b.kind = 'BOOK' AND t.downloadState = 'DONE'",
+    )
+    abstract suspend fun bookDownloadBytes(): Long
+
+    /** Like [bookDownloadBytes], as a flow. */
+    @Query(
+        "SELECT COALESCE(SUM(t.fileSize), 0) FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +
+            "WHERE b.kind = 'BOOK' AND t.downloadState = 'DONE'",
+    )
+    abstract fun observeBookDownloadBytes(): Flow<Long>
+
+    /** Size of the book's finished files. */
+    @Query("SELECT COALESCE(SUM(fileSize), 0) FROM book_tracks WHERE bookId = :bookId AND downloadState = 'DONE'")
+    abstract suspend fun doneBytes(bookId: Long): Long
+
+    /** Books with waiting or running files (for the storage limit: their partial files take room). */
+    @Query(
+        "SELECT DISTINCT t.bookId FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +
+            "WHERE b.kind = 'BOOK' AND t.downloadState IN ('QUEUED', 'RUNNING')",
+    )
+    abstract suspend fun pendingBookDownloadIds(): List<Long>
+
+    /** The size the storage limit refused the book's automatic download with ([unqueueAutomaticBook]), if it is waiting again. */
+    @Query(
+        "SELECT MAX(fileSize) FROM book_tracks WHERE bookId = :bookId AND downloadState = 'QUEUED' AND autoDownload = 1 " +
+            "AND fileSize > 0",
+    )
+    abstract suspend fun refusedBookBytes(bookId: Long): Long?
+
+    /** Waiting automatic book downloads that the storage limit refused before with a known size, in download order. */
+    @Query(
+        "SELECT t.bookId AS bookId, MAX(t.fileSize) AS fileSize FROM book_tracks t JOIN books b ON b.bookId = t.bookId " +
+            "WHERE b.kind = 'BOOK' AND t.downloadState = 'QUEUED' AND t.autoDownload = 1 AND t.fileSize > 0 " +
+            "GROUP BY t.bookId ORDER BY t.bookId",
+    )
+    abstract suspend fun queuedRefusedAutomaticBooks(): List<RefusedDownloadRow>
+
+    @Query(
+        "SELECT MIN(trackIndex) FROM book_tracks WHERE bookId = :bookId AND autoDownload = 1 AND downloadState IN ('QUEUED', 'RUNNING')",
+    )
+    protected abstract suspend fun firstPendingAutomaticTrack(bookId: Long): Int?
+
+    @Query(
+        "UPDATE book_tracks SET downloadState = 'NONE', fileSize = 0 " +
+            "WHERE bookId = :bookId AND autoDownload = 1 AND downloadState IN ('QUEUED', 'RUNNING')",
+    )
+    protected abstract suspend fun unqueueAutomaticBookTracks(bookId: Long): Int
+
+    @Query("UPDATE book_tracks SET fileSize = :bytes WHERE bookId = :bookId AND trackIndex = :trackIndex")
+    protected abstract suspend fun setTrackFileSize(bookId: Long, trackIndex: Int, bytes: Long)
+
+    /**
+     * An automatic book download that doesn't fit under the storage limit: its waiting files go back to "never downloaded" (not
+     * removed), so the automation queues them again once there is room; finished files stay. The first of them keeps
+     * [refusedBytes] (what the rest of the book needs; if unknown, an earlier refused size stays) in `fileSize`, which only counts
+     * for finished files; [queuedRefusedAutomaticBooks] reads it once they are queued again. Manual files stay as they are.
+     */
+    @Transaction
+    open suspend fun unqueueAutomaticBook(bookId: Long, refusedBytes: Long): Int {
+        val first = firstPendingAutomaticTrack(bookId) ?: return 0
+        val earlier = refusedBookBytes(bookId) ?: 0
+        val count = unqueueAutomaticBookTracks(bookId)
+        val mark = if (refusedBytes > 0) refusedBytes else earlier
+        if (mark > 0) setTrackFileSize(bookId, first, mark)
+        return count
+    }
 
     /** The next waiting file, manually queued ones first. */
     @Query(
@@ -724,7 +808,11 @@ abstract class BookDao {
     )
     abstract suspend fun countPendingManualBookDownloads(): Int
 
-    @Query("UPDATE book_tracks SET downloadState = 'RUNNING' WHERE bookId = :bookId AND trackIndex = :trackIndex AND downloadState = 'QUEUED'")
+    /** Also forgets a size the storage limit refused the book with ([unqueueAutomaticBook]): the file fits now. */
+    @Query(
+        "UPDATE book_tracks SET downloadState = 'RUNNING', fileSize = 0 " +
+            "WHERE bookId = :bookId AND trackIndex = :trackIndex AND downloadState = 'QUEUED'",
+    )
     abstract suspend fun markBookTrackRunning(bookId: Long, trackIndex: Int): Int
 
     @Query(

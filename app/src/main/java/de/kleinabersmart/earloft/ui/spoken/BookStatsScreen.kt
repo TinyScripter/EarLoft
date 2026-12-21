@@ -62,6 +62,7 @@ fun BookStatsScreen(
     val selected by viewModel.selectedServerId.collectAsStateWithLifecycle()
     val server by viewModel.server.collectAsStateWithLifecycle()
     val refresh by viewModel.refresh.collectAsStateWithLifecycle()
+    val synced by viewModel.synced.collectAsStateWithLifecycle()
 
     val year = device?.year ?: server?.year
     val years = (device?.years.orEmpty() + server?.years.orEmpty() + listOfNotNull(year)).distinct().sortedDescending()
@@ -121,7 +122,19 @@ fun BookStatsScreen(
             }
         }
 
-        item(key = "device-header") { SectionHeader(stringResource(R.string.book_stats_device_title)) }
+        item(key = "device-header") {
+            SectionHeader(stringResource(if (synced) R.string.book_stats_synced_title else R.string.book_stats_device_title))
+        }
+        if (synced) {
+            item(key = "device-synced-note") {
+                Text(
+                    stringResource(R.string.book_stats_synced_note),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = GroupMargin + 16.dp).padding(bottom = 8.dp),
+                )
+            }
+        }
         val own = device
         if (own != null) {
             if (own.totalMs == 0L) {

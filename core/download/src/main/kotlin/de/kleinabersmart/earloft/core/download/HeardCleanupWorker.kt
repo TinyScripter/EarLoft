@@ -32,6 +32,8 @@ class HeardCleanupWorker(
         if (overLimit > 0) Log.i(TAG, "Deleted $overLimit heard episodes over the storage limit")
         val finishedBooks = entryPoint.bookDownloads().removeExpiredFinished()
         if (finishedBooks > 0) Log.i(TAG, "Deleted $finishedBooks finished books")
+        val booksOverLimit = entryPoint.bookDownloads().enforceLimit()
+        if (booksOverLimit > 0) Log.i(TAG, "Deleted $booksOverLimit finished books over the storage limit")
         val orphans = entryPoint.episodeDownloads().deleteOrphans() + entryPoint.bookDownloads().deleteOrphans()
         if (orphans > 0) Log.i(TAG, "Deleted $orphans orphaned files of episodes and books")
         return Result.success()

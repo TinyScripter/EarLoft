@@ -631,6 +631,8 @@
     <string name="book_stats_updated">Per %1$s. Audiobookshelf räknar lyssnandet från alla dina enheter.</string>
     <string name="book_stats_stale">Servern går inte att nå. Senast kända läge: %1$s</string>
     <string name="book_stats_device_title">På den här enheten</string>
+    <string name="book_stats_synced_title">Räknat av appen</string>
+    <string name="book_stats_synced_note">Inklusive dina andra enheter som synkroniserar via Google Drive; Audiobookshelf-ljudböcker bara från den här enheten, dem räknar deras server för alla enheter.</string>
     <string name="book_stats_device_empty">Räknas av den här appen, oberoende av servern. Inget har räknats än – din lyssningstid visas här så snart du spelar en ljudbok.</string>
     <plurals name="book_stats_finished">
         <item quantity="one">%1$d ljudbok avslutad</item>
@@ -1136,6 +1138,8 @@
     <string name="settings_book_load_expiring">Ladda ned ARD Sounds-ljudböcker som snart försvinner</string>
     <string name="settings_book_load_expiring_summary">Ljudböcker i ditt bibliotek som ARD Sounds tar bort inom en vecka, bara via wifi. Annars försvinner de.</string>
     <string name="settings_book_delete_finished">Radera nedladdningar av avslutade ljudböcker</string>
+    <string name="settings_book_limit">Lagring för ljudböcker</string>
+    <string name="settings_book_limit_summary">Över gränsen raderas nedladdningar av avslutade ljudböcker först, den som avslutades för längst sedan först. Automatiska nedladdningar startar bara en ljudbok som får plats; ljudböcker du själv laddar ned laddas alltid ned. Ljudböcker som inte är avslutade raderas aldrig.</string>
     <string name="settings_podcast_auto_new">Automatisk nedladdning för nya prenumerationer</string>
     <string name="settings_podcast_auto_new_summary">Standard för poddar som du prenumererar på från och med nu. Befintliga prenumerationer behåller sin egen inställning.</string>
     <string name="settings_podcast_auto_count">Avsnitt som automatiskt hålls redo</string>
@@ -1484,6 +1488,7 @@
     <string name="device_sync_notify_drive">Google behöver ditt tillstånd igen innan EarLoft kan synkronisera via Google Drive. Tryck för att ge det.</string>
     <string name="device_sync_notify_gpodder">gpodder-servern avvisade användarnamnet eller lösenordet. Tryck för att kontrollera kontot.</string>
     <string name="settings_stats_reset_synced">Poddstatistiken raderas också på dina andra enheter som synkroniserar via Google Drive.</string>
+    <string name="settings_book_stats_reset_synced">Lyssningstiden för ljudböcker från enheten, från WebDAV och från ARD Sounds raderas också på dina andra enheter som synkroniserar via Google Drive.</string>
 
     <!-- Dynamic playlists -->
     <string name="settings_smart_playlists_mobile">Dynamiska spellistor via mobildata</string>

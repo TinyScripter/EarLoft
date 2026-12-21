@@ -218,8 +218,18 @@ internal class BookDownloadEdgesImpl @Inject constructor(
     private val downloader: BookDownloader,
     private val downloads: BookDownloads,
 ) : BookDownloadEdges {
-    override suspend fun download(track: BookTrackEntity, onProgress: suspend (Long, Long?) -> Unit) =
-        downloader.download(track, onProgress = onProgress)
+    override suspend fun download(track: BookTrackEntity, onProgress: suspend (Long, Long?) -> Unit): DownloadOutcome = try {
+        downloader.download(
+            track,
+            onProgress = { done, total ->
+                downloads.progress(track, done)
+                onProgress(done, total)
+            },
+            admit = { bytes -> downloads.admit(track, bytes) },
+        )
+    } finally {
+        withContext(NonCancellable) { downloads.release(track.bookId) }
+    }
 
     override suspend fun continueOnWifi() {
         downloads.continueOnWifi()

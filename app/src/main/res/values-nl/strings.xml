@@ -631,6 +631,8 @@
     <string name="book_stats_updated">Stand van %1$s. Audiobookshelf telt het luisteren op al je apparaten.</string>
     <string name="book_stats_stale">Server niet bereikbaar. Laatst bekende stand: %1$s</string>
     <string name="book_stats_device_title">Op dit apparaat</string>
+    <string name="book_stats_synced_title">Geteld door de app</string>
+    <string name="book_stats_synced_note">Inclusief je andere apparaten die via Google Drive synchroniseren; Audiobookshelf-luisterboeken alleen van dit apparaat, die telt hun server voor alle apparaten.</string>
     <string name="book_stats_device_empty">Geteld door deze app, los van de server. Nog niets geteld — je luistertijd verschijnt hier zodra je een luisterboek afspeelt.</string>
     <plurals name="book_stats_finished">
         <item quantity="one">%1$d luisterboek uitgeluisterd</item>
@@ -1136,6 +1138,8 @@
     <string name="settings_book_load_expiring">Verlopende ARD Sounds-luisterboeken downloaden</string>
     <string name="settings_book_load_expiring_summary">Luisterboeken in je bibliotheek die ARD Sounds binnen een week offline haalt, alleen via wifi. Anders verdwijnen ze.</string>
     <string name="settings_book_delete_finished">Downloads van uitgeluisterde luisterboeken verwijderen</string>
+    <string name="settings_book_limit">Opslag voor luisterboeken</string>
+    <string name="settings_book_limit_summary">Boven de limiet worden eerst de downloads van uitgeluisterde luisterboeken verwijderd, het langst geleden uitgeluisterde eerst. Automatische downloads beginnen alleen aan een luisterboek dat nog past; luisterboeken die je zelf downloadt, worden altijd gedownload. Niet-uitgeluisterde luisterboeken worden nooit verwijderd.</string>
     <string name="settings_podcast_auto_new">Automatische downloads voor nieuwe abonnementen</string>
     <string name="settings_podcast_auto_new_summary">Standaard voor podcasts waarop je je vanaf nu abonneert. Bestaande abonnementen houden hun eigen instelling.</string>
     <string name="settings_podcast_auto_count">Automatisch klaargezette afleveringen</string>
@@ -1484,6 +1488,7 @@
     <string name="device_sync_notify_drive">Google heeft opnieuw je toestemming nodig voordat EarLoft via Google Drive kan synchroniseren. Tik om die te geven.</string>
     <string name="device_sync_notify_gpodder">De gpodder-server heeft de gebruikersnaam of het wachtwoord geweigerd. Tik om het account te controleren.</string>
     <string name="settings_stats_reset_synced">De podcaststatistieken worden ook verwijderd op je andere apparaten die via Google Drive synchroniseren.</string>
+    <string name="settings_book_stats_reset_synced">De luistertijd van luisterboeken van het apparaat, van WebDAV en van ARD Sounds wordt ook verwijderd op je andere apparaten die via Google Drive synchroniseren.</string>
 
     <!-- Dynamic playlists -->
     <string name="settings_smart_playlists_mobile">Dynamische playlists via mobiele data</string>

@@ -55,7 +55,8 @@ internal class ResumableTransfer(
         onProgress: suspend (bytesDone: Long, bytesTotal: Long?) -> Unit,
         /** Asked at the pace of the progress; `false` aborts (download removed along the way). */
         stillWanted: suspend () -> Boolean = { true },
-    ): TransferResult = run(Request.Builder().url(url).build(), bookId, trackIndex, onProgress, stillWanted)
+        admit: suspend (fileBytes: Long?) -> Boolean = { true },
+    ): TransferResult = run(Request.Builder().url(url).build(), bookId, trackIndex, onProgress, stillWanted, admit)
 
     /**
      * As above; [base] carries its own headers (podcast feeds: User-Agent). [admit] is asked once the server has answered, with

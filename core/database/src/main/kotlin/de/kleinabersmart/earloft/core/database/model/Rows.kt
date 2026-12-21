@@ -89,6 +89,9 @@ data class BookPeopleRow(
 /** What the book and episode search compares (`BookDao.searchRows`). */
 data class BookSearchRow(val bookId: Long, val normTitle: String, val author: String, val narrator: String)
 
+/** A book's description for the search (`BookDao.descriptionRows`). */
+data class BookDescriptionRow(val bookId: Long, val normTitle: String, val description: String)
+
 /** A book's series entry (`BookDao.seriesRows`). */
 data class BookSeriesRow(val bookId: Long, val title: String, val series: String)
 

@@ -39,18 +39,26 @@ class BookDownloader @Inject constructor(
     /**
      * On [DownloadOutcome.Retry] the entry stays `RUNNING` and the partial file is kept, so the next attempt
      * continues there; the caller re-enqueues or marks it. With [network] the connection runs over exactly
-     * this network (the watch downloads over Wi-Fi, Wear concept 16.2).
+     * this network (the watch downloads over Wi-Fi, Wear concept 16.2). [admit] is asked before the request without a size and
+     * once the server has answered with the file's size; `false` ends the download as [DownloadOutcome.Cancelled] (the phone's
+     * storage limit for books, [BookStorageLimit], which also resets the book's waiting files).
      */
     suspend fun download(
         track: BookTrackEntity,
         network: Network? = null,
         onProgress: suspend (bytesDone: Long, bytesTotal: Long?) -> Unit = { _, _ -> },
+        admit: suspend (fileBytes: Long?) -> Boolean = { true },
     ): DownloadOutcome {
         val bookId = track.bookId
         val index = track.trackIndex
+        // Without a request while nothing fits anyway.
+        if (!admit(null)) {
+            storage.deletePart(bookId, index)
+            return DownloadOutcome.Cancelled
+        }
         if (dao.markBookTrackRunning(bookId, index) == 0) return DownloadOutcome.Cancelled
         return try {
-            fetch(track, network, onProgress).also { outcome ->
+            fetch(track, network, onProgress, admit).also { outcome ->
                 // Only this file: the others keep downloading, the book is then partially downloaded.
                 if (outcome is DownloadOutcome.Failed) dao.markBookTrackFailed(bookId, index, outcome.failure)
                 if (outcome is DownloadOutcome.Failed || outcome is DownloadOutcome.Cancelled) storage.deletePart(bookId, index)
@@ -69,7 +77,12 @@ class BookDownloader @Inject constructor(
         }
     }
 
-    private suspend fun fetch(track: BookTrackEntity, network: Network?, onProgress: suspend (Long, Long?) -> Unit): DownloadOutcome {
+    private suspend fun fetch(
+        track: BookTrackEntity,
+        network: Network?,
+        onProgress: suspend (Long, Long?) -> Unit,
+        admit: suspend (Long?) -> Boolean,
+    ): DownloadOutcome {
         val book = dao.book(track.bookId) ?: return DownloadOutcome.Cancelled
         // Books from ARD Sounds and from a WebDAV share: the file ID is the file's URL (`books_improvements.md` M9,
         // `datasource_webdav_plex.md` 5.5); a share's interceptor signs the requests in once the shares are loaded.
@@ -87,7 +100,7 @@ class BookDownloader @Inject constructor(
         }
         val transfer = if (network == null) transfer else ResumableTransfer(clientFor(network), storage)
         // "Remove download" resets the state; without this check the transfer would keep running to the end.
-        return when (val result = transfer.run(url, track.bookId, track.trackIndex, onProgress, { stillRunning(track) })) {
+        return when (val result = transfer.run(url, track.bookId, track.trackIndex, onProgress, { stillRunning(track) }, admit)) {
             is TransferResult.Failed -> {
                 // If the server denies access, that applies to every file of the book: don't request each one individually.
                 if (result.forbidden) dao.markBookDownloadFailed(track.bookId, result.failure)

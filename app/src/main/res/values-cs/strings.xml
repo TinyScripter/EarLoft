@@ -705,6 +705,8 @@
     <string name="book_stats_updated">Stav: %1$s. Audiobookshelf započítává poslech ze všech vašich zařízení.</string>
     <string name="book_stats_stale">Server není dostupný. Poslední známý stav: %1$s</string>
     <string name="book_stats_device_title">V tomto zařízení</string>
+    <string name="book_stats_synced_title">Započítáno aplikací</string>
+    <string name="book_stats_synced_note">Včetně vašich dalších zařízení, která synchronizují přes Disk Google; audioknihy z Audiobookshelf jen z tohoto zařízení, ty započítává jejich server za všechna zařízení.</string>
     <string name="book_stats_device_empty">Počítá tato aplikace, nezávisle na serveru. Zatím nic nezapočítáno — doba poslechu se tu objeví, jakmile začnete přehrávat audioknihu.</string>
     <plurals name="book_stats_finished">
         <item quantity="one">%1$d dokončená audiokniha</item>
@@ -1244,6 +1246,8 @@
     <string name="settings_book_load_expiring">Stahovat audioknihy z ARD Sounds, kterým končí dostupnost</string>
     <string name="settings_book_load_expiring_summary">Audioknihy ve vaší knihovně, které ARD Sounds do týdne stáhne z nabídky, jen přes Wi-Fi. Jinak zmizí.</string>
     <string name="settings_book_delete_finished">Mazat stažené soubory dokončených audioknih</string>
+    <string name="settings_book_limit">Úložiště pro audioknihy</string>
+    <string name="settings_book_limit_summary">Nad limitem se nejdřív mažou stažené soubory dokončených audioknih, nejdříve ty dokončené nejdávněji. Automatická stahování začnou jen audioknihu, která se ještě vejde; audioknihy, které stáhnete sami, se stáhnou vždy. Nedokončené audioknihy se nikdy nemažou.</string>
     <string name="settings_podcast_auto_new">Automatické stahování pro nové odběry</string>
     <string name="settings_podcast_auto_new_summary">Výchozí nastavení pro podcasty, které začnete odebírat od teď. Stávající odběry si ponechají vlastní nastavení.</string>
     <string name="settings_podcast_auto_count">Automaticky připravené epizody</string>
@@ -1640,6 +1644,7 @@
     <string name="device_sync_notify_drive">Google znovu potřebuje váš souhlas, aby EarLoft mohl synchronizovat přes Google Drive. Klepnutím ho udělíte.</string>
     <string name="device_sync_notify_gpodder">Server gpodder odmítl uživatelské jméno nebo heslo. Klepnutím zkontrolujete účet.</string>
     <string name="settings_stats_reset_synced">Statistiky podcastů se smažou i na vašich dalších zařízeních, která synchronizují přes Disk Google.</string>
+    <string name="settings_book_stats_reset_synced">Doba poslechu audioknih ze zařízení, z WebDAV a z ARD Sounds se smaže i na vašich dalších zařízeních, která synchronizují přes Disk Google.</string>
 
     <!-- Dynamic playlists -->
     <string name="settings_smart_playlists_mobile">Dynamické playlisty přes mobilní data</string>

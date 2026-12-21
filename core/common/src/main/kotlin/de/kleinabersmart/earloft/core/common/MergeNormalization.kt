@@ -17,6 +17,16 @@ fun String.normalizeForMerge(): String =
         .replace(COMBINING_MARKS, "")
         .replace(NON_ALNUM, "")
 
+/**
+ * The words of a text for a word search, normalized like [normalizeForMerge] (without case and diacritics), but split at
+ * everything that isn't a letter or digit instead of joined ("Jörg's Café" → `jorg`, `s`, `cafe`).
+ */
+fun String.searchWords(): List<String> =
+    Normalizer.normalize(lowercase(Locale.ROOT), Normalizer.Form.NFKD)
+        .replace(COMBINING_MARKS, "")
+        .split(NON_ALNUM)
+        .filter { it.isNotEmpty() }
+
 /** Sort key without a leading English article ("The Beatles" → "Beatles"). */
 fun String.sortKey(): String = trim().removePrefix("The ").removePrefix("the ")
 

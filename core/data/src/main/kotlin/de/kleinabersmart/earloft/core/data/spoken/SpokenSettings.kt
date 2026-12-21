@@ -378,6 +378,17 @@ class SpokenSettings @Inject constructor(
         context.spokenSettingsDataStore.edit { it[KEY_BOOK_DELETE_FINISHED] = days.coerceAtLeast(PodcastSettings.DELETE_HEARD_NEVER) }
     }
 
+    /**
+     * How much room the downloaded books may take, in GB; [PodcastSettings.NO_EPISODE_LIMIT] (0, the default) = only what the
+     * device has; the choices as for episodes ([PodcastSettings.EPISODE_LIMIT_CHOICES_GB]). Over it, finished books go first (the
+     * one finished longest ago first); the automation's downloads wait for room, manual ones still load.
+     */
+    val bookLimitGb: Flow<Int> = context.spokenSettingsDataStore.data.map { it[KEY_BOOK_LIMIT_GB] ?: PodcastSettings.NO_EPISODE_LIMIT }
+
+    suspend fun setBookLimitGb(gigabytes: Int) {
+        context.spokenSettingsDataStore.edit { it[KEY_BOOK_LIMIT_GB] = gigabytes.coerceAtLeast(PodcastSettings.NO_EPISODE_LIMIT) }
+    }
+
     /** Order and filter of the books' "All" tab (default: by title, all). */
     val bookSort: Flow<BookSort> = context.spokenSettingsDataStore.data.map { prefs ->
         BookSort.entries.firstOrNull { it.name == prefs[KEY_BOOK_SORT] } ?: BookSort.TITLE
@@ -439,6 +450,7 @@ class SpokenSettings @Inject constructor(
         val KEY_BOOK_AUTO_NEXT = booleanPreferencesKey("book_auto_next_in_series")
         val KEY_BOOK_LOAD_EXPIRING = booleanPreferencesKey("book_load_expiring")
         val KEY_BOOK_DELETE_FINISHED = intPreferencesKey("book_delete_finished_days")
+        val KEY_BOOK_LIMIT_GB = intPreferencesKey("book_limit_gb")
         val KEY_BOOK_REWIND_AFTER = intPreferencesKey("book_rewind_after_s")
         val KEY_BOOK_REWIND = intPreferencesKey("book_rewind_s")
         val KEY_PODCAST_REWIND_AFTER = intPreferencesKey("podcast_rewind_after_s")

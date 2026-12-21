@@ -668,6 +668,8 @@
     <string name="book_stats_updated">État au %1$s. Audiobookshelf comptabilise l’écoute sur tous vos appareils.</string>
     <string name="book_stats_stale">Serveur inaccessible. Dernier état connu : %1$s</string>
     <string name="book_stats_device_title">Sur cet appareil</string>
+    <string name="book_stats_synced_title">Comptabilisé par l’application</string>
+    <string name="book_stats_synced_note">Y compris vos autres appareils qui se synchronisent via Google Drive ; les livres audio Audiobookshelf uniquement de cet appareil, leur serveur les compte pour tous les appareils.</string>
     <string name="book_stats_device_empty">Comptabilisé par cette application, indépendamment du serveur. Rien n’a encore été comptabilisé – votre temps d’écoute apparaîtra ici dès que vous lirez un livre audio.</string>
     <plurals name="book_stats_finished">
         <item quantity="one">%1$d livre audio terminé</item>
@@ -1190,6 +1192,8 @@
     <string name="settings_book_load_expiring">Télécharger les livres audio d’ARD Sounds bientôt retirés</string>
     <string name="settings_book_load_expiring_summary">Les livres audio de votre bibliothèque qu’ARD Sounds retire dans la semaine, en Wi-Fi uniquement. Sinon, ils disparaissent.</string>
     <string name="settings_book_delete_finished">Supprimer les téléchargements des livres audio terminés</string>
+    <string name="settings_book_limit">Stockage pour les livres audio</string>
+    <string name="settings_book_limit_summary">Au-delà de la limite, les téléchargements des livres audio terminés sont supprimés en premier, en commençant par celui terminé il y a le plus longtemps. Les téléchargements automatiques ne commencent qu’un livre audio qui tient encore ; les livres audio que vous téléchargez vous-même sont toujours téléchargés. Les livres audio non terminés ne sont jamais supprimés.</string>
     <string name="settings_podcast_auto_new">Téléchargements automatiques pour les nouveaux abonnements</string>
     <string name="settings_podcast_auto_new_summary">Valeur par défaut pour les podcasts auxquels vous vous abonnerez désormais. Les abonnements existants conservent leur propre réglage.</string>
     <string name="settings_podcast_auto_count">Épisodes gardés prêts automatiquement</string>
@@ -1562,6 +1566,7 @@
     <string name="device_sync_notify_drive">Google a de nouveau besoin de votre autorisation pour qu’EarLoft puisse synchroniser via Google Drive. Touchez pour l’accorder.</string>
     <string name="device_sync_notify_gpodder">Le serveur gpodder a refusé le nom d’utilisateur ou le mot de passe. Touchez pour vérifier le compte.</string>
     <string name="settings_stats_reset_synced">Les statistiques des podcasts sont aussi supprimées sur vos autres appareils qui se synchronisent via Google Drive.</string>
+    <string name="settings_book_stats_reset_synced">Le temps d’écoute des livres audio de l’appareil, de WebDAV et d’ARD Sounds est aussi supprimé sur vos autres appareils qui se synchronisent via Google Drive.</string>
 
     <!-- Dynamic playlists -->
     <string name="settings_smart_playlists_mobile">Playlists dynamiques en données mobiles</string>

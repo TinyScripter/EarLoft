@@ -199,6 +199,7 @@ class SyncApplier @Inject constructor(
         SyncKind.QUEUE -> applyQueue(record, names)
         SyncKind.ARD_BOOK -> applyArdBook(record)
         SyncKind.LISTENING -> applyListening(record, names)
+        SyncKind.BOOK_LISTENING -> applyBookListening(record, names)
     }
 
     private suspend fun applyFeed(record: SyncRecordEntity, names: LocalSyncState, now: Long): Boolean {
@@ -510,6 +511,28 @@ class SyncApplier @Inject constructor(
         return true
     }
 
+    /**
+     * The listening time of a device in the books of one source ([SyncKeys.bookStatsScope]) replaces what this device holds of it,
+     * as [applyListening] for a podcast. A WebDAV share not set up here keeps its address as the group; the books are linked once it
+     * is (their next change). Never waits.
+     */
+    private suspend fun applyBookListening(record: SyncRecordEntity, names: LocalSyncState): Boolean {
+        val (deviceId, scope) = SyncKeys.splitListening(record.key) ?: return true
+        val groupKey = SyncKeys.bookStatsGroup(scope, names) ?: return true
+        val own = deviceId == identity.deviceId
+        val source = if (own) ListeningStatEntity.SOURCE_APP else ListeningStatEntity.deviceSource(deviceId)
+        val sources = if (own) listOf(ListeningStatEntity.SOURCE_APP, ListeningStatEntity.SOURCE_IMPORTED) else listOf(source)
+        val replaced = statsDao.groupKeysOf(BookKind.BOOK, sources).filter { SyncKeys.bookStatsScope(it, names) == scope }
+        if (record.deleted) {
+            statsDao.replaceShare(BookKind.BOOK, sources, replaced, emptyList(), emptyList())
+            return true
+        }
+        val payload = ListeningPayload.serializer().decodeOrNull(record.payload) ?: return true
+        val (stats, days) = listeningRows(payload, groupKey, source, BookKind.BOOK)
+        statsDao.replaceShare(BookKind.BOOK, sources, replaced, stats, days)
+        return true
+    }
+
     internal companion object {
         private const val TAG = "SyncApplier"
         internal const val UNREACHABLE_RETRY_MS = 30L * 60_000
@@ -517,7 +540,8 @@ class SyncApplier @Inject constructor(
 
         /** Subscriptions and books first: the others need them. The queue last: it needs the subscriptions only to translate. */
         private val ORDER = listOf(
-            SyncKind.FEED, SyncKind.ARD_BOOK, SyncKind.PROGRESS, SyncKind.BOOK_EFFECTS, SyncKind.STAR, SyncKind.BOOKMARK, SyncKind.LISTENING, SyncKind.QUEUE,
+            SyncKind.FEED, SyncKind.ARD_BOOK, SyncKind.PROGRESS, SyncKind.BOOK_EFFECTS, SyncKind.STAR, SyncKind.BOOKMARK, SyncKind.LISTENING,
+            SyncKind.BOOK_LISTENING, SyncKind.QUEUE,
         )
     }
 }

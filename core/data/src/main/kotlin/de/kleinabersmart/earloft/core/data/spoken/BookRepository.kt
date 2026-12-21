@@ -1,6 +1,8 @@
 package de.kleinabersmart.earloft.core.data.spoken
 
 import de.kleinabersmart.earloft.core.common.normalizeForMerge
+import de.kleinabersmart.earloft.core.common.searchWords
+import de.kleinabersmart.earloft.core.network.podcast.decodeHtmlEntities
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.entity.BookChapterEntity
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
@@ -164,19 +166,42 @@ class BookRepository @Inject constructor(
     /** Files of the book with their server IDs, for the media URLs. */
     suspend fun trackFiles(bookId: Long): List<BookTrack> = dao.tracks(bookId).map { it.toModel() }
 
-    /** Searches books ([BookKind.BOOK]) or podcast episodes ([BookKind.EPISODE]) by title, author and narrator. */
-    suspend fun search(query: String, kind: BookKind = BookKind.BOOK, limit: Int = 20): List<BookWithProgress> {
+    /**
+     * Searches books ([BookKind.BOOK]) or podcast episodes ([BookKind.EPISODE]) by title, author and narrator. Books with
+     * [descriptions] also by the words of their description, behind the other hits ([descriptionHits]).
+     */
+    suspend fun search(query: String, kind: BookKind = BookKind.BOOK, limit: Int = 20, descriptions: Boolean = true): List<BookWithProgress> {
         val needle = query.normalizeForMerge().ifEmpty { return emptyList() }
         // Normalized like the search term (review G4); an episode's author is the podcast, the same for all its episodes.
         val normalized = HashMap<String, Boolean>()
         fun matches(text: String) = text.isNotEmpty() && normalized.getOrPut(text) { text.normalizeForMerge().contains(needle) }
-        val ids = dao.searchRows(kind)
+        val direct = dao.searchRows(kind)
             .filter { it.normTitle.contains(needle) || matches(it.author) || matches(it.narrator) }
             .sortedBy { it.normTitle }
             .take(limit)
             .map { it.bookId }
+        val ids = if (kind == BookKind.BOOK && descriptions && direct.size < limit) {
+            direct + descriptionHits(query, except = direct.toSet(), limit = limit - direct.size)
+        } else {
+            direct
+        }
         val books = dao.booksByIds(ids).associateBy { it.bookId }
         return ids.mapNotNull { books[it] }.map { BookWithProgress(it.toModel(), dao.progress(it.bookId)?.toModel()) }
+    }
+
+    /**
+     * Books whose description contains every word of [query] as the start of a word ("drache" finds "Drachen"), sorted by title.
+     * Words, not the joined text as for titles: in a long description a term would otherwise also match across word
+     * boundaries. Only from [MIN_DESCRIPTION_QUERY] letters on, shorter terms would match almost every description.
+     */
+    private suspend fun descriptionHits(query: String, except: Set<Long>, limit: Int): List<Long> {
+        val words = query.searchWords()
+        if (words.sumOf { it.length } < MIN_DESCRIPTION_QUERY) return emptyList()
+        return dao.descriptionRows()
+            .filter { it.bookId !in except && descriptionMatches(it.description, words) }
+            .sortedBy { it.normTitle }
+            .take(limit)
+            .map { it.bookId }
     }
 
     /** Searches book authors by name; several authors of a book count individually, translators etc. don't. */
@@ -211,6 +236,20 @@ class BookRepository @Inject constructor(
 }
 
 private const val DURATION_TOLERANCE_MS = 2_000L
+
+/** Shortest search term (letters and digits) that also searches the descriptions of books. */
+private const val MIN_DESCRIPTION_QUERY = 3
+
+private val HTML_TAG = Regex("<[^>]*>")
+
+/**
+ * Whether every one of [words] ([searchWords] of the search term) starts a word of [description]. Descriptions from
+ * Audiobookshelf and OPF files are often HTML: tags separate words, entities are resolved after them (an encoded `&lt;` is text).
+ */
+internal fun descriptionMatches(description: String, words: List<String>): Boolean {
+    val text = decodeHtmlEntities(if ('<' in description) description.replace(HTML_TAG, " ") else description).searchWords()
+    return words.all { word -> text.any { it.startsWith(word) } }
+}
 
 internal fun BookEntity.toModel() = Book(
     id = bookId,

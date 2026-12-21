@@ -147,6 +147,12 @@ class SyncStateReader @Inject constructor(
         for (share in listeningShares(statsDao.statsOf(BookKind.EPISODE), statsDao.daysOf(BookKind.EPISODE), identity.deviceId)) {
             put(SyncKind.LISTENING, share.key, ListeningPayload.serializer().encode(share.payload), share.lastListenedAt)
         }
+        val bookShares = listeningShares(statsDao.statsOf(BookKind.BOOK), statsDao.daysOf(BookKind.BOOK), identity.deviceId, BookKind.BOOK) {
+            SyncKeys.bookStatsScope(it, names)
+        }
+        for (share in bookShares) {
+            put(SyncKind.BOOK_LISTENING, share.key, ListeningPayload.serializer().encode(share.payload), share.lastListenedAt)
+        }
 
         val lists = queue.storedLists()
         fun List<String>.items() = mapNotNull(names::itemOfBookKey).distinct()

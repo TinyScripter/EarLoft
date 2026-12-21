@@ -45,7 +45,7 @@ class ListeningSharesTest {
 
         assertEquals(setOf("me", "other"), shares.keys)
         val mine = shares.getValue("me")
-        assertEquals("//a.org/feed", mine.feedKey)
+        assertEquals("//a.org/feed", mine.scope)
         assertEquals(
             ListeningPayload("New title", listOf(ListeningItem("g1", "Episode g1", 1_500, 10), ListeningItem("g2", "Episode g2", 2_000, 20)), listOf(ListeningDay(100, 3_000, 200))),
             mine.payload,

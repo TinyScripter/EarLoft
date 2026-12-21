@@ -161,6 +161,8 @@ data class SettingsUiState(
     val bookAutoNextInSeries: Boolean = false,
     val bookLoadExpiring: Boolean = true,
     val bookDeleteFinishedDays: Int = PodcastSettings.DELETE_HEARD_NEVER,
+    /** Storage limit for books in GB; [PodcastSettings.NO_EPISODE_LIMIT] = none. */
+    val bookLimitGb: Int = PodcastSettings.NO_EPISODE_LIMIT,
     /** Ask before streaming books and episodes over mobile data. */
     val askBeforeMobileStreaming: Boolean = false,
     /** Directories this build knows, and the enabled ones (concept 12.10). */
@@ -235,8 +237,11 @@ class SettingsViewModel @Inject constructor(
     webDavBookServers: WebDavBookServers,
 ) : ViewModel() {
 
-    /** The podcast statistics are synced through Google Drive: resetting them resets them on the other devices too (review6 X29). */
-    val podcastStatsSynced: StateFlow<Boolean> =
+    /**
+     * The statistics are synced through Google Drive: resetting them resets them on the other devices too (review6 X29); for books
+     * those from the device, WebDAV and ARD Sounds (`SyncKind.BOOK_LISTENING`).
+     */
+    val statsSynced: StateFlow<Boolean> =
         deviceSyncSettings.driveEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     init {
@@ -347,8 +352,8 @@ class SettingsViewModel @Inject constructor(
         combine(spokenSettings.bookAutoStarted, spokenSettings.bookAutoNextInSeries, spokenSettings.bookDeleteFinishedDays, ::Triple),
     ) { state, (autoStarted, autoNext, deleteDays) ->
         state.copy(bookAutoStarted = autoStarted, bookAutoNextInSeries = autoNext, bookDeleteFinishedDays = deleteDays)
-    }.combine(spokenSettings.bookLoadExpiring) { state, expiring ->
-        state.copy(bookLoadExpiring = expiring)
+    }.combine(combine(spokenSettings.bookLoadExpiring, spokenSettings.bookLimitGb, ::Pair)) { state, (expiring, limitGb) ->
+        state.copy(bookLoadExpiring = expiring, bookLimitGb = limitGb)
     }.combine(spokenSettings.askBeforeMobileStreaming) { state, ask ->
         state.copy(askBeforeMobileStreaming = ask)
     }.combine(combine(spokenSettings.bookEffects, spokenSettings.podcastEffects, ::Pair)) { state, (book, podcast) ->
@@ -447,6 +452,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setBookDeleteFinishedDays(days: Int) {
         viewModelScope.launch { spokenSettings.setBookDeleteFinishedDays(days) }
+    }
+
+    fun setBookLimitGb(gigabytes: Int) {
+        viewModelScope.launch { spokenSettings.setBookLimitGb(gigabytes) }
     }
 
     fun setBookButtons(buttons: BookButtons) {

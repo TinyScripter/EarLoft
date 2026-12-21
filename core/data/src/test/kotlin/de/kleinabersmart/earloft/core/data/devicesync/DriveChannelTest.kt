@@ -12,7 +12,10 @@ import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
+import de.kleinabersmart.earloft.core.database.entity.WebDavBookServerEntity
+import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.BookKind
+import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.network.drive.DriveApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -329,6 +332,65 @@ class DriveChannelTest {
         tablet.engine.run(tablet.channel)
         phone.engine.run(phone.channel)
         assertEquals(65 * MINUTE, phone.totalMs())
+    }
+
+    /** Counts [ms] of book [remoteId] from [serverId] (the group of book statistics), as listening does. */
+    private suspend fun Device.listenBook(serverId: String, remoteId: String, ms: Long, at: Long = System.currentTimeMillis()) {
+        db.statsDao().addListening(
+            ListeningStatEntity(
+                source = ListeningStatEntity.SOURCE_APP, kind = BookKind.BOOK, groupKey = serverId, groupTitle = serverId, itemKey = remoteId,
+                itemTitle = "Book $remoteId", listenedMs = ms, lastListenedAt = at,
+            ),
+            DAY,
+        )
+    }
+
+    private suspend fun Device.bookMs() = db.statsDao().observeTotalListenedMs(BookKind.BOOK).first()
+
+    @Test
+    fun `the listening time of books from the device, ARD Sounds and WebDAV adds up, Audiobookshelf books stay on their device`() = runTest {
+        // The same share under a different local ID on each device; the tablet's second share is unknown to the phone.
+        phone.db.bookDao().upsertWebDavServer(WebDavBookServerEntity("dav:p1", "Share", "https://nas.example/books/", "me"))
+        tablet.db.bookDao().upsertWebDavServer(WebDavBookServerEntity("dav:t1", "Share", "https://nas.example/books/", "me"))
+        tablet.db.bookDao().upsertWebDavServer(WebDavBookServerEntity("dav:t2", "Other", "https://other.example/", "me"))
+        phone.listenBook(LOCAL_BOOK_SERVER_ID, "Author/Book/", 30 * MINUTE)
+        phone.listenBook("abs-server-phone", "li_1", 40 * MINUTE)
+        tablet.listenBook(LOCAL_BOOK_SERVER_ID, "Author/Book/", 10 * MINUTE)
+        tablet.listenBook(ARD_BOOK_SERVER_ID, "group:7", 5 * MINUTE)
+        tablet.listenBook("dav:t1", "Shared/", 3 * MINUTE)
+        tablet.listenBook("dav:t2", "Elsewhere/", 2 * MINUTE)
+        tablet.listenBook("abs-server-tablet", "li_1", 50 * MINUTE)
+        tablet.connection.enable()
+
+        repeat(2) {
+            phone.engine.run(phone.channel)
+            tablet.engine.run(tablet.channel)
+        }
+        phone.engine.run(phone.channel)
+
+        // Each device: its own Audiobookshelf time plus everything else of both.
+        assertEquals((30 + 40 + 10 + 5 + 3 + 2) * MINUTE, phone.bookMs())
+        assertEquals((30 + 10 + 5 + 3 + 2 + 50) * MINUTE, tablet.bookMs())
+        val phoneGroups = phone.db.statsDao().groupKeysOf(BookKind.BOOK).toSet()
+        // The known share under its local ID, the unknown one under its address.
+        assertEquals(
+            setOf(LOCAL_BOOK_SERVER_ID, ARD_BOOK_SERVER_ID, "dav:p1", SyncKeys.davScope("https://other.example/"), "abs-server-phone"),
+            phoneGroups,
+        )
+        // No podcast numbers came out of it.
+        assertEquals(0L, phone.totalMs())
+
+        // Nothing bounces back.
+        val uploads = drive.uploads
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+        assertEquals(uploads, drive.uploads)
+
+        // A reset on the phone resets the synced books on the tablet; its Audiobookshelf time stays.
+        phone.db.statsDao().clear(BookKind.BOOK)
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+        assertEquals(50 * MINUTE, tablet.bookMs())
     }
 
     @Test

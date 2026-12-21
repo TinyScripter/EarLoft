@@ -631,6 +631,8 @@
     <string name="book_stats_updated">Tilanne: %1$s. Audiobookshelf laskee kuuntelun kaikilta laitteiltasi.</string>
     <string name="book_stats_stale">Palvelimeen ei saada yhteyttä. Viimeisin tunnettu tilanne: %1$s</string>
     <string name="book_stats_device_title">Tällä laitteella</string>
+    <string name="book_stats_synced_title">Sovelluksen laskema</string>
+    <string name="book_stats_synced_note">Mukana muut laitteesi, jotka synkronoivat Google Driven kautta; Audiobookshelf-äänikirjat vain tältä laitteelta, ne laskee niiden palvelin kaikilta laitteilta.</string>
     <string name="book_stats_device_empty">Tämän sovelluksen laskema, palvelimesta riippumaton. Mitään ei ole vielä laskettu — kuunteluaikasi näkyy tässä heti, kun toistat äänikirjan.</string>
     <plurals name="book_stats_finished">
         <item quantity="one">%1$d äänikirja kuunneltu loppuun</item>
@@ -1136,6 +1138,8 @@
     <string name="settings_book_load_expiring">Lataa ARD Soundsista poistuvat äänikirjat</string>
     <string name="settings_book_load_expiring_summary">Kirjastosi äänikirjat, jotka ARD Sounds poistaa viikon sisällä, vain Wi-Fi-yhteydellä. Muuten ne katoavat.</string>
     <string name="settings_book_delete_finished">Poista kuunneltujen äänikirjojen lataukset</string>
+    <string name="settings_book_limit">Tallennustila äänikirjoille</string>
+    <string name="settings_book_limit_summary">Rajan ylittyessä poistetaan ensin kuunneltujen äänikirjojen lataukset, kauimmin sitten kuunneltu ensin. Automaattiset lataukset aloittavat vain äänikirjan, joka mahtuu; itse lataamasi äänikirjat ladataan aina. Keskeneräisiä äänikirjoja ei koskaan poisteta.</string>
     <string name="settings_podcast_auto_new">Automaattiset lataukset uusille tilauksille</string>
     <string name="settings_podcast_auto_new_summary">Oletus tästä lähtien tilattaville podcasteille. Nykyiset tilaukset säilyttävät oman asetuksensa.</string>
     <string name="settings_podcast_auto_count">Automaattisesti valmiina pidettävät jaksot</string>
@@ -1484,6 +1488,7 @@
     <string name="device_sync_notify_drive">Google tarvitsee luvan uudelleen, jotta EarLoft voi synkronoida Google Driven kautta. Anna lupa napauttamalla.</string>
     <string name="device_sync_notify_gpodder">gpodder-palvelin hylkäsi käyttäjätunnuksen tai salasanan. Tarkista tili napauttamalla.</string>
     <string name="settings_stats_reset_synced">Podcast-tilastot poistetaan myös muilta laitteiltasi, jotka synkronoivat Google Driven kautta.</string>
+    <string name="settings_book_stats_reset_synced">Laitteen, WebDAVin ja ARD Soundsin äänikirjojen kuunteluaika poistetaan myös muilta laitteiltasi, jotka synkronoivat Google Driven kautta.</string>
 
     <!-- Dynamic playlists -->
     <string name="settings_smart_playlists_mobile">Dynaamiset soittolistat mobiilidatalla</string>

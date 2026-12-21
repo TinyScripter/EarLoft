@@ -34,13 +34,22 @@ enum class SyncKind {
      * on one device changes the others' as well (tombstone, new address).
      */
     LISTENING,
+
+    /**
+     * The listening time of one device in the audiobooks of one source (2026-12-21): the books on the device, from ARD Sounds or
+     * from one WebDAV share; key: [SyncKeys.listening] with [SyncKeys.bookStatsScope]. A sum like [LISTENING]. Not for
+     * Audiobookshelf: its server counts the listening time of all devices itself. A kind of its own, so an older version ignores it
+     * instead of taking it for a podcast.
+     */
+    BOOK_LISTENING,
     ;
 
     /**
      * Whether a state that is gone here was removed (a tombstone goes out). Progress and effects stay when their episode drops
      * out of the feed or their book is removed; that is not a decision to forget them.
      */
-    val removedWhenAbsent: Boolean get() = this == FEED || this == STAR || this == BOOKMARK || this == ARD_BOOK || this == LISTENING
+    val removedWhenAbsent: Boolean
+        get() = this == FEED || this == STAR || this == BOOKMARK || this == ARD_BOOK || this == LISTENING || this == BOOK_LISTENING
 
     /**
      * Whether a state here outlasts a removal of another device passed over in the first exchange (`sync_konzept.md` D4, review6
