@@ -92,11 +92,13 @@ internal fun insertIntoSavedQueueLimited(
  * The saved queue from [songs] with the title at [savedIndex], limited like [QueuePersistence.restore] (index and at most
  * [MAX_MUSIC_QUEUE] titles); `null` if empty.
  */
-internal fun savedMusicQueueOf(songs: List<Song>, savedIndex: Int): SavedMusicQueue? {
+internal fun savedMusicQueueOf(songs: List<Song>, savedIndex: Int, shuffleOrder: IntArray? = null): SavedMusicQueue? {
     if (songs.isEmpty()) return null
     val queue = limitQueue(songs, savedIndex.coerceIn(0, songs.lastIndex), reserve = 0)
     val entries = queue.items.map { QueueEntry(songId = it.id, title = it.title, artist = it.artist, albumId = it.albumId, albumTitle = it.albumTitle) }
-    return SavedMusicQueue(entries, queue.startIndex)
+    // The order belongs to the saved list; once the limit cut it, it no longer fits.
+    val order = shuffleOrder?.takeIf { it.size == entries.size && queue.items.size == songs.size }?.toList()
+    return SavedMusicQueue(entries, queue.startIndex, order)
 }
 
 /** The playback order of the shuffled [timeline] as indices, first to last; `null` if it is empty or doesn't reach every title. */
@@ -111,6 +113,25 @@ internal fun shuffledOrderOf(timeline: Timeline): IntArray? {
         index = timeline.getNextWindowIndex(index, Player.REPEAT_MODE_OFF, true)
     }
     return order.takeIf { size == count }
+}
+
+/**
+ * When the music queue must be saved ([QueuePersistence.saveQueueDebounced]): on every playlist change, and with shuffle when
+ * only the play order changed (dragging in the queue shown in play order, shuffle turned on in the middle of a queue). Behind
+ * the phone's cast-capable player (a `SimpleBasePlayer`) such a change arrives as `TIMELINE_CHANGE_REASON_SOURCE_UPDATE`,
+ * like every duration that becomes known, so the order is compared with the one saved last.
+ */
+internal class QueueSaveTrigger {
+    private var savedOrder: IntArray? = null
+
+    fun shouldSave(timeline: Timeline, reason: Int, shuffle: Boolean): Boolean {
+        val order = if (shuffle) shuffledOrderOf(timeline) else null
+        if (reason != Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED && (order == null || order.contentEquals(savedOrder))) {
+            return false
+        }
+        savedOrder = order
+        return true
+    }
 }
 
 /** A saved shuffle order ([encodeShuffleOrder]) for a queue of [size] titles; `null` if it isn't one (each index once). */
@@ -400,12 +421,21 @@ class QueuePersistence internal constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     val savedQueue: Flow<SavedMusicQueue?> = combine(
         playbackStateRepository.observeQueue(),
-        dataStore.data.map { it[KEY_INDEX] ?: 0 }.distinctUntilChanged(),
+        dataStore.data.map { SavedPlace(it[KEY_INDEX] ?: 0, it[KEY_SHUFFLE] ?: false, it[KEY_SHUFFLE_ORDER], it[KEY_SHUFFLE_ORDER_OF]) }
+            .distinctUntilChanged(),
         ::Pair,
-    ).mapLatest { (songIds, index) ->
+    ).mapLatest { (songIds, place) ->
         val songs = libraryRepository.songs(songIds)
-        savedMusicQueueOf(songs, restoredStart(songIds, songs.mapTo(HashSet()) { it.id }, index).index)
+        // As [restore] takes it: only for the very queue it was saved with, and only while every song of it is still there.
+        val order = if (place.shuffle && songs.size == songIds.size && place.orderOf == songIds.hashCode()) {
+            decodeShuffleOrder(place.order, songIds.size)
+        } else {
+            null
+        }
+        savedMusicQueueOf(songs, restoredStart(songIds, songs.mapTo(HashSet()) { it.id }, place.index).index, order)
     }
+
+    private data class SavedPlace(val index: Int, val shuffle: Boolean, val order: String?, val orderOf: Int?)
 
     suspend fun restore(): RestoredQueue? {
         val songIds = playbackStateRepository.loadQueue()

@@ -3,8 +3,10 @@ package de.kleinabersmart.earloft.core.playback
 import android.os.Looper
 import androidx.annotation.OptIn
 import androidx.media3.common.C
+import androidx.media3.common.ForwardingSimpleBasePlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.test.core.app.ApplicationProvider
@@ -329,5 +331,82 @@ class ForwardShuffleOrderTest {
         // "e" moves to the front: a e b c d f
         val moved = order.cloneAndMove(4, 5, 1) as ForwardShuffleOrder
         assertEquals(ids, moved.order.map { "aebcdf"[it] })
+    }
+
+    @Test
+    fun `a title moves to the place of another in the order, the ones between shift`() {
+        val order = intArrayOf(4, 1, 3, 0, 2)
+
+        // Down: 1 takes the place of 0, 3 and 0 move up.
+        assertEquals(listOf(4, 3, 0, 1, 2), movedInOrder(order, index = 1, target = 0)!!.toList())
+        // Up: 2 takes the place of 1, the others from there move down.
+        assertEquals(listOf(4, 2, 1, 3, 0), movedInOrder(order, index = 2, target = 1)!!.toList())
+        // One step, as a drag swaps neighbours.
+        assertEquals(listOf(4, 3, 1, 0, 2), movedInOrder(order, index = 1, target = 3)!!.toList())
+        assertEquals(order.toList(), movedInOrder(order, index = 3, target = 3)!!.toList())
+        assertEquals(null, movedInOrder(order, index = 7, target = 3))
+    }
+
+    @Test
+    fun `moving in the playback order keeps the list and plays the moved title at its new place`() {
+        smart = backwards
+        player.shuffleModeEnabled = true
+        player.setMediaItems(songs(0 until 6), 2, 0)
+        idle()
+        // Smart order: song2, then song5 song4 song3 song1 song0.
+        assertEquals(listOf("song2", "song5", "song4", "song3", "song1", "song0"), playOrder())
+
+        // The queue drags song0 up to the place of song5, the title right after the current one.
+        assertTrue(arranger.moveInPlayOrder(index = 0, target = 5))
+        idle()
+
+        assertEquals(listOf("song2", "song0", "song5", "song4", "song3", "song1"), playOrder())
+        // The list itself stays, and the current title with it.
+        assertEquals((0 until 6).map { "song$it" }, (0 until player.mediaItemCount).map { player.getMediaItemAt(it).mediaId })
+        assertEquals(2, player.currentMediaItemIndex)
+        player.seekToNextMediaItem()
+        assertEquals("song0", player.currentMediaItem?.mediaId)
+    }
+
+    @Test
+    fun `behind the phone's session player a moved order arrives as a source update and is still saved`() {
+        smart = backwards
+        // On the phone the session player is Media3's CastPlayer around the ExoPlayer, a ForwardingSimpleBasePlayer.
+        val sessionPlayer = ForwardingSimpleBasePlayer(player)
+        val trigger = QueueSaveTrigger()
+        val saves = mutableListOf<Int>()
+        sessionPlayer.addListener(object : Player.Listener {
+            override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+                if (trigger.shouldSave(timeline, reason, sessionPlayer.shuffleModeEnabled)) saves += reason
+            }
+        })
+        // A SimpleBasePlayer takes its first state when it is first read (in the app the media session does so at once).
+        sessionPlayer.currentTimeline
+        player.shuffleModeEnabled = true
+        player.setMediaItems(songs(0 until 6), 2, 0)
+        idle()
+        assertEquals(listOf(Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED), saves)
+
+        assertTrue(arranger.moveInPlayOrder(index = 0, target = 5))
+        idle()
+
+        assertEquals(listOf(Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED, Player.TIMELINE_CHANGE_REASON_SOURCE_UPDATE), saves)
+        // A source update that leaves the order as it is (a duration became known) saves nothing, nor does one without shuffle.
+        assertEquals(false, trigger.shouldSave(sessionPlayer.currentTimeline, Player.TIMELINE_CHANGE_REASON_SOURCE_UPDATE, shuffle = true))
+        assertEquals(false, trigger.shouldSave(sessionPlayer.currentTimeline, Player.TIMELINE_CHANGE_REASON_SOURCE_UPDATE, shuffle = false))
+    }
+
+    @Test
+    fun `without shuffle or with an unknown title the order is not moved`() {
+        player.setMediaItems(songs(0 until 4), 0, 0)
+        idle()
+        assertEquals(false, arranger.moveInPlayOrder(index = 3, target = 1))
+
+        player.shuffleModeEnabled = true
+        idle()
+        val before = playOrder()
+        assertEquals(false, arranger.moveInPlayOrder(index = 9, target = 1))
+        idle()
+        assertEquals(before, playOrder())
     }
 }

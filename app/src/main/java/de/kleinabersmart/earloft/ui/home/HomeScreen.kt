@@ -81,7 +81,9 @@ fun HomeScreen(
     val playingAlbumId by playControl.playingAlbumId.collectAsStateWithLifecycle()
     val playerState by playerViewModel.state.collectAsStateWithLifecycle()
     val savedMusic by playerViewModel.savedMusicQueue.collectAsStateWithLifecycle()
-    val upNext = remember(playerState.current, playerState.queue, playerState.currentIndex) { upNext(playerState) }
+    val upNext = remember(
+        playerState.current, playerState.queue, playerState.currentIndex, playerState.showsPlayOrder, playerState.laterIndices,
+    ) { upNext(playerState) }
     // If no song is loaded (a book or episode or nothing at all, e.g. after a book ended while casting), the
     // row shows the saved music queue; a tap resumes the music there. No button to the queue page,
     // which shows the player.
@@ -136,17 +138,18 @@ class QueueRowState(
 )
 
 /**
- * The current title and the next ones in queue order (with shuffle, as in the queue view,
- * not the playback order). Empty while no music is playing (e.g. with a book).
+ * The current title and the next ones in the order the queue view shows them (with shuffle the playback order,
+ * [PlayerState.displayOrder]). Empty while no music is playing (e.g. with a book).
  */
 internal fun upNext(state: PlayerState): List<UpNext> {
     if (state.current == null || state.currentIndex !in state.queue.indices) return emptyList()
-    return state.queue.withIndex().drop(state.currentIndex).take(UP_NEXT_COUNT).map { UpNext(it.index, it.value) }
+    val order = state.displayOrder
+    return order.drop(order.indexOf(state.currentIndex).coerceAtLeast(0)).take(UP_NEXT_COUNT).map { UpNext(it, state.queue[it]) }
 }
 
-/** The saved title of the music queue and the next ones, while a book or episode is loaded. */
+/** The saved title of the music queue and the next ones (with shuffle in the saved playback order), while a book or episode is loaded. */
 internal fun upNext(saved: SavedMusicQueue): List<UpNext> =
-    saved.entries.withIndex().drop(saved.index).take(UP_NEXT_COUNT).map { UpNext(it.index, it.value) }
+    saved.upcomingIndices().take(UP_NEXT_COUNT).map { UpNext(it, saved.entries[it]) }
 
 private const val UP_NEXT_COUNT = 20
 

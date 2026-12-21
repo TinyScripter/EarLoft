@@ -419,6 +419,16 @@ class MediaPlaybackConnection @Inject constructor(
 
     override fun moveQueueItem(from: Int, to: Int) = withController { moveMediaItem(from, to) }
 
+    override fun moveInPlayOrder(index: Int, target: Int) = withController {
+        sendCustomCommand(
+            SessionCommand(ACTION_MOVE_IN_PLAY_ORDER, Bundle.EMPTY),
+            Bundle().apply {
+                putInt(EXTRA_QUEUE_INDEX, index)
+                putInt(EXTRA_TARGET_INDEX, target)
+            },
+        )
+    }
+
     override fun clearQueue() = withController {
         val current = currentMediaItemIndex
         if (current + 1 < mediaItemCount) removeMediaItems(current + 1, mediaItemCount)
@@ -472,6 +482,7 @@ class MediaPlaybackConnection @Inject constructor(
             queue = queue,
             currentIndex = currentMediaItemIndex,
             laterIndices = if (orderChanged) laterIndices() else previous.laterIndices,
+            earlierIndices = if (orderChanged) earlierIndices() else previous.earlierIndices,
             // Only a start that waits for the output: paused, nothing is held back (review4 T60).
             outputSuppressed = playWhenReady && playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_UNSUITABLE_AUDIO_OUTPUT,
             isRemote = deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE,
@@ -496,6 +507,20 @@ class MediaPlaybackConnection @Inject constructor(
             later += index
         }
         return later
+    }
+
+    /** The windows before the current one in playback order, the first played first; see [PlayerState.earlierIndices]. */
+    private fun Player.earlierIndices(): List<Int> {
+        val timeline = currentTimeline
+        var index = currentMediaItemIndex
+        if (timeline.isEmpty || index !in 0 until timeline.windowCount) return emptyList()
+        val earlier = ArrayList<Int>()
+        while (earlier.size < timeline.windowCount) {
+            index = timeline.getPreviousWindowIndex(index, Player.REPEAT_MODE_OFF, shuffleModeEnabled)
+            if (index == C.INDEX_UNSET) break
+            earlier += index
+        }
+        return earlier.reversed()
     }
 
     private fun MediaItem.toSpokenEntry(): SpokenEntry? {

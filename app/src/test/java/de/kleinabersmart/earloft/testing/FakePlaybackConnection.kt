@@ -84,6 +84,7 @@ class FakePlaybackConnection @Inject constructor() : PlaybackConnection {
     override fun skipToQueueItem(index: Int) = record(Command.Simple("skipToQueueItem $index"))
     override fun removeQueueItem(index: Int) = record(Command.Simple("removeQueueItem $index"))
     override fun moveQueueItem(from: Int, to: Int) = record(Command.Simple("moveQueueItem $from $to"))
+    override fun moveInPlayOrder(index: Int, target: Int) = record(Command.Simple("moveInPlayOrder $index $target"))
     override fun clearQueue() = record(Command.Simple("clearQueue"))
     override fun toggleShuffle() = record(Command.Simple("toggleShuffle"))
     override fun cycleRepeatMode() = record(Command.Simple("cycleRepeatMode"))

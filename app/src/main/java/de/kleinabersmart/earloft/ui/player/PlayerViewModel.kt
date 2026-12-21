@@ -251,6 +251,7 @@ class PlayerViewModel @Inject constructor(
     fun skipToQueueItem(index: Int) = playbackConnection.skipToQueueItem(index)
     fun removeQueueItem(index: Int) = playbackConnection.removeQueueItem(index)
     fun moveQueueItem(from: Int, to: Int) = playbackConnection.moveQueueItem(from, to)
+    fun moveInPlayOrder(index: Int, target: Int) = playbackConnection.moveInPlayOrder(index, target)
     fun clearQueue() = playbackConnection.clearQueue()
 
     /** The whole queue for "Save queue as playlist", also while casting ([PlaybackConnection.queueSongIds]). */

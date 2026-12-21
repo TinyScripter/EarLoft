@@ -365,6 +365,10 @@ class PlaybackService : MediaLibraryService() {
             onSpokenNotPlayable = { bookId -> phoneActions?.onSpokenNotPlayable(bookId) },
             onCarDisconnected = { phoneActions?.onCarDisconnected() },
             onSeekBookTrack = { trackIndex, positionMs -> bookListener.seekToTrack(trackIndex, positionMs) },
+            // Only the phone's own player has the shuffle order; the cast receiver plays its list in order.
+            onMoveInPlayOrder = { index, target ->
+                player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE && shuffleArranger.moveInPlayOrder(index, target)
+            },
             onQueueLimited = queueLimitNotices::post,
             refusedStarts = guardedPlayer,
             smartShuffler = smartShuffler,
@@ -1017,8 +1021,11 @@ class PlaybackService : MediaLibraryService() {
         // the whole queue is saved by [SessionQueues], the phone's modes stay saved.
         private val isRemote: Boolean get() = player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE
 
+        private val saveTrigger = QueueSaveTrigger()
+
         override fun onTimelineChanged(timeline: Timeline, reason: Int) {
-            if (reason != Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED || holdsSpoken || isRemote) return
+            if (holdsSpoken || isRemote) return
+            if (!saveTrigger.shouldSave(timeline, reason, player.shuffleModeEnabled)) return
             queuePersistence.saveQueueDebounced(player, applicationScope)
         }
 

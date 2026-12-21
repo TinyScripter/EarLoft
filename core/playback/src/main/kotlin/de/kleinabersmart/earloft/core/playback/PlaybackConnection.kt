@@ -38,9 +38,17 @@ data class QueueEntry(
 
 /**
  * The saved music queue while a book or episode is loaded: [entries] as loaded on resume
- * (songs that no longer exist are missing), [index] the title at which the music would continue.
+ * (songs that no longer exist are missing), [index] the title at which the music would continue. [order]: with shuffle the saved
+ * playback order (indices into [entries], each once), `null` for list order.
  */
-data class SavedMusicQueue(val entries: List<QueueEntry>, val index: Int)
+data class SavedMusicQueue(val entries: List<QueueEntry>, val index: Int, val order: List<Int>? = null) {
+    /** [index] and the titles after it in playback order. */
+    fun upcomingIndices(): List<Int> {
+        if (index !in entries.indices) return emptyList()
+        val inOrder = order?.takeIf { it.size == entries.size } ?: return (index until entries.size).toList()
+        return inOrder.drop(inOrder.indexOf(index).coerceAtLeast(0))
+    }
+}
 
 /** The current audiobook (concept 12); the UI computes the position in the book via the timeline. */
 data class SpokenEntry(
@@ -70,6 +78,8 @@ data class PlayerState(
      * shuffled order with [shuffle]; without the wrap of repeat). While casting only the window the cast player holds.
      */
     val laterIndices: List<Int> = emptyList(),
+    /** Like [laterIndices] for the titles before the current one, the first one played first. */
+    val earlierIndices: List<Int> = emptyList(),
     /** Playback paused because the output isn't suitable (watch without headphones, Wear concept 9). */
     val outputSuppressed: Boolean = false,
     /** Playback on another device (Chromecast). */
@@ -79,6 +89,23 @@ data class PlayerState(
     val maxDeviceVolume: Int = 0,
 ) {
     val hasMedia: Boolean get() = current != null || spoken != null
+
+    /**
+     * The queue is shown in the shuffled playback order: shuffle on the phone's own player. While casting the receiver holds the
+     * titles in the order it plays them, so the list order is the playback order there.
+     */
+    val showsPlayOrder: Boolean get() = shuffle && !isRemote
+
+    /**
+     * Indices into [queue] in the order the queue shows them: with [showsPlayOrder] the playback order (played titles, the current
+     * one, the ones to come), otherwise the list order. Falls back to the list order if the playback order doesn't cover the queue.
+     */
+    val displayOrder: List<Int>
+        get() {
+            if (!showsPlayOrder || currentIndex !in queue.indices) return queue.indices.toList()
+            val order = earlierIndices + currentIndex + laterIndices
+            return order.takeIf { it.size == queue.size && it.all { index -> index in queue.indices } } ?: queue.indices.toList()
+        }
 }
 
 /** Outcome of a voice search ([PlaybackConnection.playFromSearch]). */
@@ -215,6 +242,12 @@ interface PlaybackConnection {
     fun removeQueueItem(index: Int)
 
     fun moveQueueItem(from: Int, to: Int)
+
+    /**
+     * With shuffle ([PlayerState.showsPlayOrder]): title [index] takes the place of title [target] in the playback order (dragging in
+     * the queue); the list order stays. Both are indices into [PlayerState.queue], which a move in the playback order doesn't change.
+     */
+    fun moveInPlayOrder(index: Int, target: Int)
 
     /** "Clear queue": everything except the current title leaves the queue; playback continues. */
     fun clearQueue()

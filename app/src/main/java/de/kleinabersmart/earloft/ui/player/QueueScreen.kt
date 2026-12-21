@@ -95,6 +95,7 @@ fun QueueScreen(
         onItemClick = viewModel::skipToQueueItem,
         onRemove = viewModel::removeQueueItem,
         onMove = viewModel::moveQueueItem,
+        onMoveInPlayOrder = viewModel::moveInPlayOrder,
         onClear = viewModel::clearQueue,
         endlessMix = endlessMix,
         onEndlessMixChange = viewModel::setEndlessMix,
@@ -111,6 +112,7 @@ private fun QueueContent(
     onItemClick: (Int) -> Unit,
     onRemove: (Int) -> Unit,
     onMove: (from: Int, to: Int) -> Unit,
+    onMoveInPlayOrder: (index: Int, target: Int) -> Unit,
     onClear: () -> Unit,
     endlessMix: Boolean,
     onEndlessMixChange: (Boolean) -> Unit,
@@ -146,6 +148,7 @@ private fun QueueContent(
             onItemClick = onItemClick,
             onRemove = onRemove,
             onMove = onMove,
+            onMoveInPlayOrder = onMoveInPlayOrder,
             endlessMix = endlessMix,
             onEndlessMixChange = onEndlessMixChange,
             modifier = Modifier.navigationBarsPadding(),
@@ -166,6 +169,10 @@ internal fun SaveQueueDialog(onDismiss: () -> Unit, viewModel: PlayerViewModel =
 /**
  * The queue with drag handles; also to the right of playback on wide windows. Above it the switch for "Keep playing" (the same
  * setting as in Music → Playback), below the last title a note while it is on and can work (not with repeat).
+ *
+ * With shuffle the titles stand in playback order ([PlayerState.displayOrder]): the played ones, the current one, the ones to come.
+ * [onItemClick] and [onRemove] get the index in [PlayerState.queue]; dragging calls [onMove] with list positions, with shuffle
+ * [onMoveInPlayOrder] with queue indices instead (the list order stays, only the playback order changes).
  */
 @Composable
 fun QueueList(
@@ -173,6 +180,7 @@ fun QueueList(
     onItemClick: (Int) -> Unit,
     onRemove: (Int) -> Unit,
     onMove: (from: Int, to: Int) -> Unit,
+    onMoveInPlayOrder: (index: Int, target: Int) -> Unit,
     endlessMix: Boolean,
     onEndlessMixChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -184,7 +192,11 @@ fun QueueList(
     Column(modifier) {
         EndlessMixRow(enabled = endlessMix, repeatMode = state.repeatMode, onChange = onEndlessMixChange)
         HorizontalDivider()
-        QueueRows(state, onItemClick, onRemove, onMove, showEndlessMixNote = endlessMix && state.repeatMode == Player.REPEAT_MODE_OFF, Modifier.weight(1f))
+        QueueRows(
+            state, onItemClick, onRemove, onMove, onMoveInPlayOrder,
+            showEndlessMixNote = endlessMix && state.repeatMode == Player.REPEAT_MODE_OFF,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
@@ -209,45 +221,58 @@ private fun QueueRows(
     onItemClick: (Int) -> Unit,
     onRemove: (Int) -> Unit,
     onMove: (from: Int, to: Int) -> Unit,
+    onMoveInPlayOrder: (index: Int, target: Int) -> Unit,
     showEndlessMixNote: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Box(modifier) {
-        val listState = rememberLazyListState(initialFirstVisibleItemIndex = state.currentIndex.coerceAtLeast(0))
+        val displayOrder = state.displayOrder
+        val listState = rememberLazyListState(initialFirstVisibleItemIndex = displayOrder.indexOf(state.currentIndex).coerceAtLeast(0))
 
         // Entries can occur twice, so each row gets its own ID as key.
         // The local copy is reordered immediately while dragging; the player follows afterwards.
         var nextRowId by remember { mutableIntStateOf(0) }
         val rows = remember { mutableStateListOf<QueueRow>() }
-        var currentIndex by remember { mutableIntStateOf(state.currentIndex) }
+        // The current row by ID: it keeps its highlight while rows move around it.
+        var currentRowId by remember { mutableIntStateOf(-1) }
+        // Rows in playback order (shuffle): a move only changes the playback order, the rows' queue indices stay.
+        var playOrder by remember { mutableStateOf(state.showsPlayOrder) }
         val reorder = rememberReorderState(listState)
         val latest by rememberUpdatedState(state)
         fun syncRows() {
-            currentIndex = latest.currentIndex
-            // Already reordered (drag, "Move up/down"): keep the IDs, otherwise nothing glides to its place.
-            if (rows.map { it.entry } == latest.queue) return
-            rows.clear()
-            latest.queue.forEach { rows.add(QueueRow(nextRowId++, it)) }
+            val shown = latest.displayOrder
+            playOrder = latest.showsPlayOrder
+            val entries = shown.map { latest.queue[it] }
+            if (rows.map { it.entry } == entries) {
+                // Already reordered (drag, "Move up/down"): keep the IDs, otherwise nothing glides to its place.
+                shown.forEachIndexed { position, index -> if (rows[position].index != index) rows[position] = rows[position].copy(index = index) }
+            } else {
+                rows.clear()
+                shown.forEach { rows.add(QueueRow(nextRowId++, latest.queue[it], it)) }
+            }
+            currentRowId = rows.getOrNull(shown.indexOf(latest.currentIndex))?.id ?: -1
         }
-        LaunchedEffect(state.queue, state.currentIndex) {
+        LaunchedEffect(state.queue, state.currentIndex, displayOrder) {
             if (reorder.draggedKey == null) syncRows()
         }
+        // The index in the queue: in playback order the row's own, in list order its position (the rows follow moves at once).
+        // By ID: a row may have been replaced with its new index since the click handler was composed.
+        fun queueIndexOf(rowId: Int): Int {
+            val position = rows.indexOfFirst { it.id == rowId }
+            return if (playOrder && position >= 0) rows[position].index else position
+        }
         val moveRow = { from: Int, to: Int ->
+            val moved = rows[from]
+            val target = rows[to]
             rows.add(to, rows.removeAt(from))
-            currentIndex = when {
-                currentIndex == from -> to
-                from < currentIndex && currentIndex <= to -> currentIndex - 1
-                to <= currentIndex && currentIndex < from -> currentIndex + 1
-                else -> currentIndex
-            }
-            onMove(from, to)
+            if (playOrder) onMoveInPlayOrder(moved.index, target.index) else onMove(from, to)
         }
 
         LazyColumn(state = listState) {
             items(rows, key = { it.id }) { row ->
                 val index = rows.indexOf(row)
                 val entry = row.entry
-                val isCurrent = index == currentIndex
+                val isCurrent = row.id == currentRowId
                 var menu by remember { mutableStateOf(false) }
                 // The item modifier (drag offset, animation) belongs to the outermost layout of the item.
                 Box(Modifier.reorderableItem(this, reorder, row.id)) {
@@ -275,7 +300,7 @@ private fun QueueRows(
                             }
                         },
                         trailingContent = {
-                            IconButton(onClick = { onRemove(rows.indexOf(row)) }) {
+                            IconButton(onClick = { queueIndexOf(row.id).takeIf { it >= 0 }?.let(onRemove) }) {
                                 Icon(
                                     painterResource(DesignR.drawable.ic_close),
                                     contentDescription = stringResource(R.string.action_remove_from_queue),
@@ -293,7 +318,7 @@ private fun QueueRows(
                         modifier = Modifier
                             // Long press: the song's menu, like the rows of the podcast and book queues.
                             .combinedClickable(
-                                onClick = { onItemClick(rows.indexOf(row)) },
+                                onClick = { queueIndexOf(row.id).takeIf { it >= 0 }?.let(onItemClick) },
                                 onLongClickLabel = stringResource(R.string.action_more),
                                 onLongClick = { menu = true },
                             )
@@ -302,7 +327,7 @@ private fun QueueRows(
                 }
             }
             if (showEndlessMixNote) {
-                // With shuffle the list keeps its own order, so the note speaks of "everything", not of the title above it.
+                // Below the last title of the playback order (with shuffle too); it speaks of "everything" all the same.
                 item(key = "endless-mix-note", contentType = FixedListFooter) {
                     Text(
                         stringResource(R.string.queue_endless_mix_footer),
@@ -318,7 +343,8 @@ private fun QueueRows(
     }
 }
 
-private data class QueueRow(val id: Int, val entry: QueueEntry)
+/** A row of the queue: [index] is the entry's index in [PlayerState.queue] when the rows were last synced. */
+private data class QueueRow(val id: Int, val entry: QueueEntry, val index: Int)
 
 /** Menu of a queue entry (long press): go to album or artist, add to a playlist, share. */
 @Composable
@@ -391,6 +417,7 @@ private fun QueueContentPreview() {
             onItemClick = {},
             onRemove = {},
             onMove = { _, _ -> },
+            onMoveInPlayOrder = { _, _ -> },
             onClear = {},
             endlessMix = true,
             onEndlessMixChange = {},

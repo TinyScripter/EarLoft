@@ -30,4 +30,19 @@ class SavedMusicQueueTest {
     fun `no saved queue without songs`() {
         assertNull(savedMusicQueueOf(emptyList(), savedIndex = 0))
     }
+
+    @Test
+    fun `with a saved shuffle order the upcoming titles follow it`() {
+        val saved = savedMusicQueueOf((1L..5L).map(::song), savedIndex = 3, shuffleOrder = intArrayOf(1, 3, 0, 4, 2))!!
+
+        assertEquals(listOf(3, 0, 4, 2), saved.upcomingIndices())
+    }
+
+    @Test
+    fun `without an order or with one that doesn't fit the upcoming titles follow the list`() {
+        val songs = (1L..5L).map(::song)
+
+        assertEquals(listOf(3, 4), savedMusicQueueOf(songs, savedIndex = 3)!!.upcomingIndices())
+        assertEquals(listOf(3, 4), savedMusicQueueOf(songs, savedIndex = 3, shuffleOrder = intArrayOf(1, 0))!!.upcomingIndices())
+    }
 }

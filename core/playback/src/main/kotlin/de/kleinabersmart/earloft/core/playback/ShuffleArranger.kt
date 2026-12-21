@@ -68,6 +68,18 @@ internal class ShuffleArranger(
         player.addListener(this)
     }
 
+    /**
+     * With shuffle: title [index] takes the place of title [target] in the playback order ([movedInOrder]), the list stays as it is
+     * (dragging in the queue shown in playback order). `false` without shuffle or if one of them isn't in the queue.
+     */
+    fun moveInPlayOrder(index: Int, target: Int): Boolean {
+        if (!player.shuffleModeEnabled) return false
+        val order = shuffledOrderOf(player.currentTimeline) ?: return false
+        val moved = movedInOrder(order, index, target) ?: return false
+        if (!moved.contentEquals(order)) player.setShuffleOrder(shuffleOrder.withOrder(moved))
+        return true
+    }
+
     override fun onTimelineChanged(timeline: Timeline, reason: Int) {
         if (reason != Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) return
         val fresh = newQueue

@@ -115,3 +115,17 @@ class ForwardShuffleOrder private constructor(
 
     private fun copy(order: List<Int>) = ForwardShuffleOrder(order.toIntArray(), random, currentIndex, onNewQueue, appendsToEnd)
 }
+
+/**
+ * The playback [order] (indices, each once) with title [index] moved to the place of title [target], as a list moves an entry: the
+ * others between them shift by one towards the old place. `null` if one of them isn't in the order.
+ */
+internal fun movedInOrder(order: IntArray, index: Int, target: Int): IntArray? {
+    val from = order.indexOf(index)
+    val to = order.indexOf(target)
+    if (from < 0 || to < 0) return null
+    if (from == to) return order.copyOf()
+    val list = order.toMutableList()
+    list.add(to, list.removeAt(from))
+    return list.toIntArray()
+}

@@ -24,6 +24,23 @@ class UpNextTest {
     }
 
     @Test
+    fun `with shuffle the row follows the playback order`() {
+        val five = queue.take(5)
+        val state = PlayerState(
+            current = five[2], queue = five, currentIndex = 2, shuffle = true, earlierIndices = listOf(4), laterIndices = listOf(0, 3, 1),
+        )
+
+        assertEquals(listOf(2, 0, 3, 1), upNext(state).map { it.index })
+    }
+
+    @Test
+    fun `the saved music queue follows its saved shuffle order`() {
+        val rows = upNext(SavedMusicQueue(queue.take(4), index = 1, order = listOf(3, 1, 0, 2)))
+
+        assertEquals(listOf(1, 0, 2), rows.map { it.index })
+    }
+
+    @Test
     fun `the same song twice gets two rows`() {
         val twice = listOf(entry(1), entry(1))
         val rows = upNext(PlayerState(current = twice[0], queue = twice, currentIndex = 0))

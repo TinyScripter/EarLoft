@@ -142,6 +142,15 @@ internal const val EXTRA_TRACK_INDEX = "trackIndex"
 internal const val EXTRA_POSITION_MS = "positionMs"
 
 /**
+ * With shuffle: the title at [EXTRA_QUEUE_INDEX] takes the place of the one at [EXTRA_TARGET_INDEX] in the playback order; the list
+ * order stays (dragging in the queue shown in playback order). A controller can't set a shuffle order, so the session does it. Answered
+ * with `ERROR_INVALID_STATE` without shuffle, while casting or for indices the queue doesn't have.
+ */
+internal const val ACTION_MOVE_IN_PLAY_ORDER = "de.kleinabersmart.earloft.MOVE_IN_PLAY_ORDER"
+internal const val EXTRA_QUEUE_INDEX = "queueIndex"
+internal const val EXTRA_TARGET_INDEX = "targetIndex"
+
+/**
  * Browse tree and resolution of media items for all controllers (app, system, watch, Android Auto).
  *
  * The tree's content comes from [BrowseTree] (tabs depending on the enabled areas, at most four). Songs in lists
@@ -179,6 +188,8 @@ internal class LibrarySessionCallback(
     private val onCarDisconnected: () -> Unit = {},
     /** [ACTION_SEEK_BOOK_TRACK]; on the main thread, `false` if there is no such file. */
     private val onSeekBookTrack: (trackIndex: Int, positionMs: Long) -> Boolean = { _, _ -> false },
+    /** [ACTION_MOVE_IN_PLAY_ORDER]; on the main thread, `false` if the order can't be changed (no shuffle, casting, unknown index). */
+    private val onMoveInPlayOrder: (index: Int, target: Int) -> Boolean = { _, _ -> false },
     /** Added titles didn't all fit into the music queue ([MAX_MUSIC_QUEUE]); on the main thread. */
     private val onQueueLimited: (QueueLimitNotice) -> Unit = {},
     /** The session's player: told about a refused [onSetMediaItems], so the `prepare` and `play` sent with it don't resume the old queue. */
@@ -391,6 +402,10 @@ internal class LibrarySessionCallback(
                 if (trackIndex < 0 || !onSeekBookTrack(trackIndex, args.getLong(EXTRA_POSITION_MS))) {
                     return@future SessionResult(SessionError.ERROR_BAD_VALUE)
                 }
+            }
+            ACTION_MOVE_IN_PLAY_ORDER -> {
+                val moved = onMoveInPlayOrder(args.getInt(EXTRA_QUEUE_INDEX, -1), args.getInt(EXTRA_TARGET_INDEX, -1))
+                if (!moved) return@future SessionResult(SessionError.ERROR_INVALID_STATE)
             }
             ACTION_PLAY_FROM_SEARCH -> {
                 val player = session.player
@@ -805,6 +820,7 @@ internal fun controllerCommands(trusted: Boolean): ControllerCommands = if (trus
             .add(SessionCommand(ACTION_START_MIX, Bundle.EMPTY))
             .add(SessionCommand(ACTION_PLAY_FROM_SEARCH, Bundle.EMPTY))
             .add(SessionCommand(ACTION_SEEK_BOOK_TRACK, Bundle.EMPTY))
+            .add(SessionCommand(ACTION_MOVE_IN_PLAY_ORDER, Bundle.EMPTY))
             .add(SessionCommand(ACTION_SOURCE_ON, Bundle.EMPTY))
             .add(SessionCommand(ACTION_SOURCE_OFF, Bundle.EMPTY))
             .build(),

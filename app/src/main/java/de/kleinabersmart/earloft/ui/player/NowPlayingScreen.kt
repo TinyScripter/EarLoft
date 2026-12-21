@@ -147,6 +147,7 @@ fun NowPlayingScreen(
                         onItemClick = viewModel::skipToQueueItem,
                         onRemove = viewModel::removeQueueItem,
                         onMove = viewModel::moveQueueItem,
+                        onMoveInPlayOrder = viewModel::moveInPlayOrder,
                         endlessMix = endlessMix,
                         onEndlessMixChange = viewModel::setEndlessMix,
                         modifier = paneModifier,
