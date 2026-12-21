@@ -10,6 +10,12 @@
     <init>();
 }
 
+# Glance tells the widgets apart by the class name of their GlanceAppWidget (GlanceAppWidgetManager.getGlanceIds, the
+# receiver-to-widget mapping it stores). R8 merged QueueWidget into NowPlayingWidget (one class, told apart by a synthetic
+# class id), so NowPlayingWidget().updateAll also drew the queue widgets as playback widgets. Kept classes are neither
+# merged nor renamed, which also keeps the stored mapping valid across updates.
+-keep class * extends androidx.glance.appwidget.GlanceAppWidget
+
 # ML Kit (code scanner for pairing the car) creates its component registrars by class name via reflection (no-arg
 # constructor). The library's own rule keeps only the classes, so R8 removes the constructors and ML Kit's initialization
 # fails at startup ("Could not instantiate ...CommonComponentRegistrar") – the scanner would then crash when it starts.
