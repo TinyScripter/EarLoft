@@ -3,19 +3,26 @@ package de.kleinabersmart.earloft.core.data.devicesync
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import de.kleinabersmart.earloft.core.data.backup.MusicBackup
 import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import de.kleinabersmart.earloft.core.data.podcast.MemorySecretStore
 import de.kleinabersmart.earloft.core.data.podcast.QueueLists
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
+import de.kleinabersmart.earloft.core.database.entity.AlbumEntity
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
+import de.kleinabersmart.earloft.core.database.entity.PlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
+import de.kleinabersmart.earloft.core.database.entity.SongEntity
+import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
+import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
 import de.kleinabersmart.earloft.core.database.entity.WebDavBookServerEntity
 import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
+import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.network.drive.DriveApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -125,9 +132,39 @@ class DriveChannelTest {
         val clock = ClockOffset()
         val queue = EpisodeQueue(context, db.bookDao())
         val settings = DeviceSyncSettings(context, MemorySecretStore())
-        val reader = SyncStateReader(db.podcastDao(), db.bookDao(), queue, db.statsDao(), identity)
+        val musicPlays = MusicPlaysSync(db.backupDao(), MusicBackup(db.backupDao(), db.playlistDao(), db.syncDao(), db.smartPlaylistDao()))
+        val reader = SyncStateReader(db.podcastDao(), db.bookDao(), queue, db.statsDao(), identity, musicPlays = musicPlays)
         val ledger = SyncLedger(db.deviceSyncDao(), reader, identity, clock)
-        val applier = SyncApplier(db.deviceSyncDao(), reader, db.podcastDao(), db.bookDao(), queue, FeedActions(db), clock, db.statsDao(), identity)
+        val applier = SyncApplier(
+            db.deviceSyncDao(), reader, db.podcastDao(), db.bookDao(), queue, FeedActions(db), clock, db.statsDao(), identity, musicPlays = musicPlays,
+        )
+        val id: String get() = identity.deviceId
+
+        /** A song from the device in the album [album] of [artist] (normalized names, as merging stores them). */
+        suspend fun song(artist: String, album: String, track: Int, title: String): Long {
+            if (db.sourceDao().get("local") == null) db.sourceDao().upsert(SourceEntity(sourceId = "local", type = SourceType.LOCAL, name = "Device"))
+            val albumId = db.backupDao().songsOfAlbum(artist, album).firstOrNull()?.albumId ?: db.mergeDao().insertAlbum(
+                AlbumEntity(title = album, sortTitle = album, normTitle = album, albumArtistDisplay = artist, normAlbumArtist = artist),
+            )
+            val songId = db.mergeDao().insertSong(
+                SongEntity(albumId = albumId, title = title, normTitle = title, artistDisplay = artist, trackNumber = track, durationMs = 200_000, dateAdded = 0),
+            )
+            db.mergeDao().insertSongSource(SongSourceEntity(uid = "local:$title", songId = songId, sourceId = "local", remoteId = title, seenInGeneration = 0))
+            return songId
+        }
+
+        suspend fun play(songId: Long, at: Long, ms: Long = 180_000) =
+            db.backupDao().insertPlayEvents(listOf(PlayEventEntity(songId = songId, playedAt = at, listenedMs = ms)))
+
+        /** Start, song title and device of every play here, by start. */
+        fun plays(): List<Triple<Long, String, String?>> =
+            db.openHelper.readableDatabase.query(
+                "SELECT pe.playedAt, s.title, pe.deviceId FROM play_events pe JOIN songs s ON s.songId = pe.songId ORDER BY pe.playedAt",
+            ).use { cursor ->
+                buildList { while (cursor.moveToNext()) add(Triple(cursor.getLong(0), cursor.getString(1), if (cursor.isNull(2)) null else cursor.getString(2))) }
+            }
+
+        suspend fun musicRecords() = db.deviceSyncDao().recordsOf(SyncKind.MUSIC_PLAYS.name)
         val auth = object : DriveAuth {
             override suspend fun token(): String? = token
             override suspend fun clearToken(token: String) {
@@ -425,6 +462,74 @@ class DriveChannelTest {
     }
 
     @Test
+    fun `music plays reach the other device as that device's, and nothing bounces back`() = runTest {
+        val phoneSong = phone.song("element of crime", "damals hinterm mond", 1, "damals hinterm mond")
+        val tabletSong = tablet.song("element of crime", "damals hinterm mond", 1, "damals hinterm mond")
+        phone.play(phoneSong, at = NOV_30)
+        phone.play(phoneSong, at = DEC_1, ms = 90_000)
+        tablet.play(tabletSong, at = DEC_1 + HOUR)
+        tablet.connection.enable()
+        // Each file also carries what its device adopted; after that, both have written everything.
+        repeat(2) {
+            phone.engine.run(phone.channel)
+            tablet.engine.run(tablet.channel)
+        }
+        phone.engine.run(phone.channel)
+
+        val expected = listOf(
+            Triple(NOV_30, "damals hinterm mond", phone.id),
+            Triple(DEC_1, "damals hinterm mond", phone.id),
+            Triple(DEC_1 + HOUR, "damals hinterm mond", null),
+        )
+        assertEquals(expected, tablet.plays())
+        assertEquals(expected.map { it.copy(third = if (it.third == null) tablet.id else null) }, phone.plays())
+        // One record per device and month (UTC).
+        assertEquals(
+            setOf(SyncKeys.musicPlays(phone.id, "2026-11"), SyncKeys.musicPlays(phone.id, "2026-12"), SyncKeys.musicPlays(tablet.id, "2026-12")),
+            tablet.musicRecords().map { it.key }.toSet(),
+        )
+
+        val uploads = drive.uploads
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+        assertEquals(uploads, drive.uploads)
+        assertEquals(3, tablet.plays().size)
+    }
+
+    @Test
+    fun `a play waits for its song, and a song removed on one device takes no play from the others`() = runTest {
+        val shared = phone.song("sigur ros", "takk", 1, "glosoli")
+        val phoneOnly = phone.song("tocotronic", "pure vernunft", 2, "aber hier leben")
+        tablet.song("sigur ros", "takk", 1, "glosoli")
+        phone.play(shared, at = DEC_1)
+        phone.play(phoneOnly, at = DEC_1 + HOUR)
+        tablet.connection.enable()
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+        assertEquals(listOf(DEC_1), tablet.plays().map { it.first })
+
+        // The album arrives on the tablet (a server sync): the next run adds the play.
+        tablet.song("tocotronic", "pure vernunft", 2, "aber hier leben")
+        tablet.engine.run(tablet.channel)
+        assertEquals(listOf(DEC_1, DEC_1 + HOUR), tablet.plays().map { it.first })
+        assertTrue(tablet.plays().all { it.third == phone.id })
+
+        // The phone loses the song with its play; the record keeps it, the tablet too.
+        phone.db.openHelper.writableDatabase.execSQL("DELETE FROM songs WHERE songId = $phoneOnly")
+        assertEquals(1, phone.plays().size)
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+        assertEquals(listOf(DEC_1, DEC_1 + HOUR), tablet.plays().map { it.first })
+        val record = phone.musicRecords().single { it.key == SyncKeys.musicPlays(phone.id, "2026-12") }
+        assertEquals(2, MusicPlaysPayload.serializer().decodeOrNull(record.payload)!!.plays.size)
+
+        // Back on the phone, it gets its play back as its own.
+        phone.song("tocotronic", "pure vernunft", 2, "aber hier leben")
+        phone.engine.run(phone.channel)
+        assertEquals(listOf(Triple(DEC_1, "glosoli", null), Triple(DEC_1 + HOUR, "aber hier leben", null)), phone.plays())
+    }
+
+    @Test
     fun `resetting the statistics on one device resets them on the others, later listening counts`() = runTest {
         phone.listen("https://a.org/feed", "guid-1", 30 * MINUTE, at = System.currentTimeMillis() - 60_000)
         tablet.listen("https://b.org/feed", "guid-9", 20 * MINUTE, at = System.currentTimeMillis() - 60_000)
@@ -606,6 +711,13 @@ class DriveChannelTest {
 
     private companion object {
         const val MINUTE = 60_000L
+        const val HOUR = 60 * MINUTE
+
+        /** 2026-11-30 23:30 UTC: still November there, though December in Berlin. */
+        const val NOV_30 = 1_796_081_400_000L
+
+        /** 2026-12-01 10:00 UTC. */
+        const val DEC_1 = 1_796_119_200_000L
         const val DAY = 20_000L
     }
 }

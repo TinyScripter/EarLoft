@@ -79,8 +79,8 @@ abstract class BackupDao {
     // --- Listening history ---
 
     @Query(
-        "SELECT $KEYED_SONG, pe.playedAt AS playedAt, pe.listenedMs AS listenedMs, pe.id AS eventId FROM play_events pe " +
-            "JOIN songs s ON s.songId = pe.songId JOIN albums a ON a.albumId = s.albumId",
+        "SELECT $KEYED_SONG, pe.playedAt AS playedAt, pe.listenedMs AS listenedMs, pe.id AS eventId, pe.deviceId AS deviceId " +
+            "FROM play_events pe JOIN songs s ON s.songId = pe.songId JOIN albums a ON a.albumId = s.albumId",
     )
     abstract suspend fun playEvents(): List<KeyedPlayEvent>
 
@@ -89,13 +89,25 @@ abstract class BackupDao {
      * removed together with their song.
      */
     @Query(
-        "SELECT $KEYED_SONG, pe.playedAt AS playedAt, pe.listenedMs AS listenedMs, pe.id AS eventId FROM play_events pe " +
-            "JOIN songs s ON s.songId = pe.songId JOIN albums a ON a.albumId = s.albumId WHERE pe.id > :afterId",
+        "SELECT $KEYED_SONG, pe.playedAt AS playedAt, pe.listenedMs AS listenedMs, pe.id AS eventId, pe.deviceId AS deviceId " +
+            "FROM play_events pe JOIN songs s ON s.songId = pe.songId JOIN albums a ON a.albumId = s.albumId WHERE pe.id > :afterId",
     )
     abstract suspend fun playEventsAfter(afterId: Long): List<KeyedPlayEvent>
 
     @Query("SELECT playedAt FROM play_events WHERE songId = :songId")
     abstract suspend fun playedAt(songId: Long): List<Long>
+
+    /** Start and listening time of every play that began in `[from, until)`, of any device: the same play twice is the same pair. */
+    @Query("SELECT playedAt, listenedMs FROM play_events WHERE playedAt >= :from AND playedAt < :until")
+    abstract suspend fun playsBetween(from: Long, until: Long): List<PlayTime>
+
+    /** Album artist and title (normalized) of every album: keys of other albums need no lookup. */
+    @Query("SELECT DISTINCT normAlbumArtist AS albumArtist, normTitle AS album FROM albums")
+    abstract suspend fun albumNames(): List<AlbumName>
+
+    /** Changes when songs are added or removed: number and largest ID. */
+    @Query("SELECT COUNT(*) || ':' || IFNULL(MAX(songId), 0) FROM songs")
+    abstract suspend fun songsFingerprint(): String
 
     @Insert
     abstract suspend fun insertPlayEvents(events: List<PlayEventEntity>)
@@ -228,7 +240,13 @@ data class KeyedCollectionFavorite(val kind: FavoriteKind, val artist: String, v
 /** [id] is the `albumId` or `artistId`; [year] only for albums. */
 data class CollectionFavoriteState(val id: Long, val isFavorite: Boolean, val favoriteChangedAt: Long, val year: Int?)
 
-data class KeyedPlayEvent(@Embedded val song: KeyedSong, val playedAt: Long, val listenedMs: Long, val eventId: Long)
+/** [deviceId] as in `play_events`: `null` for this device's own plays. */
+data class KeyedPlayEvent(@Embedded val song: KeyedSong, val playedAt: Long, val listenedMs: Long, val eventId: Long, val deviceId: String? = null)
+
+/** When a play began and how long it was listened to. */
+data class PlayTime(val playedAt: Long, val listenedMs: Long)
+
+data class AlbumName(val albumArtist: String, val album: String)
 
 data class KeyedPlaylistEntry(val playlistId: Long, @Embedded val song: KeyedSong)
 

@@ -70,7 +70,7 @@ class MusicBackupTest {
     private fun newDatabase() =
         Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
 
-    private fun backupFor(db: EarLoftDatabase, scope: CoroutineScope = TestScope()) = UserDataBackup(
+    private fun backupFor(db: EarLoftDatabase, scope: CoroutineScope = TestScope(), identity: DeviceIdentity = DeviceIdentity(context)) = UserDataBackup(
         context = context,
         database = db,
         userDao = user.userDataDao(),
@@ -84,7 +84,7 @@ class MusicBackupTest {
         ardBooks = { error("not needed") },
         webDavBooks = { error("not needed") },
         scope = scope,
-        identity = DeviceIdentity(context),
+        identity = identity,
     )
 
     private suspend fun sources(db: EarLoftDatabase) {
@@ -173,6 +173,35 @@ class MusicBackupTest {
             assertTrue(newDevice.backupDao().playedAt(originalSong).isEmpty())
             assertEquals(listOf(1_000L), newDevice.backupDao().playedAt(remasterSong))
             assertEquals(listOf(remasterHere), newDevice.wearDao().getSelections().map { it.refId })
+        } finally {
+            newDevice.close()
+        }
+    }
+
+    @Test
+    fun `plays keep their device, a new installation takes the old one's plays as that device's`() = runTest {
+        // Otherwise they would count twice on the new installation: as its own and from the old device's records in the device sync.
+        sources(main)
+        val song = song(main, album(main, "element of crime", "damals hinterm mond"), 1, "damals hinterm mond")
+        main.backupDao().insertPlayEvents(
+            listOf(PlayEventEntity(songId = song, playedAt = 1_000, listenedMs = 1), PlayEventEntity(songId = song, playedAt = 2_000, listenedMs = 1, deviceId = TABLET)),
+        )
+        backupFor(main, identity = DeviceIdentity(context, OLD_PHONE)).mirror()
+        assertEquals(mapOf(1_000L to OLD_PHONE, 2_000L to TABLET), user.userDataDao().playEvents().associate { it.playedAt to it.deviceId })
+        val saved = user.userDataDao().snapshot()
+
+        val newDevice = newDatabase()
+        try {
+            sources(newDevice)
+            song(newDevice, album(newDevice, "element of crime", "damals hinterm mond"), 1, "damals hinterm mond")
+            backupFor(newDevice, identity = DeviceIdentity(context, NEW_PHONE)).applySaved(saved, Pending.of(saved))
+            assertEquals(mapOf(1_000L to OLD_PHONE, 2_000L to TABLET), newDevice.backupDao().playEvents().associate { it.playedAt to it.deviceId })
+
+            // Its own plays, and those of a backup from before plays had a device, are its own.
+            val key = saved.playEvents.values.first().song
+            val music = MusicBackup(newDevice.backupDao(), newDevice.playlistDao(), newDevice.syncDao(), newDevice.smartPlaylistDao())
+            music.applyPlayEvents(listOf(UserPlayEventEntity(key, 3_000, 1), UserPlayEventEntity(key, 4_000, 1, NEW_PHONE)), NEW_PHONE)
+            assertEquals(listOf(null, null), newDevice.backupDao().playEvents().filter { it.playedAt >= 3_000 }.map { it.deviceId })
         } finally {
             newDevice.close()
         }
@@ -575,5 +604,11 @@ class MusicBackupTest {
         assertEquals(listOf(9L, 1L, 2L, 1L), mergedPlaylistSongs(listOf(1L, 2L, 1L), listOf(9L, 1L, 1L)))
         // Nothing resolves any more: nothing is lost.
         assertEquals(listOf(1L, 2L), mergedPlaylistSongs(listOf(1L, 2L), emptyList()))
+    }
+
+    private companion object {
+        val OLD_PHONE = "a".repeat(32)
+        val NEW_PHONE = "b".repeat(32)
+        val TABLET = "c".repeat(32)
     }
 }

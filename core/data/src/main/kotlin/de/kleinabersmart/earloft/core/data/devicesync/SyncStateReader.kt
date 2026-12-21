@@ -71,6 +71,8 @@ class SyncStateReader @Inject constructor(
     private val statsDao: StatsDao,
     private val identity: DeviceIdentity,
     private val moves: FeedMoves = FeedMoves.None,
+    /** `null`: the music listening history doesn't sync (tests of other kinds). */
+    private val musicPlays: MusicPlaysSync? = null,
 ) {
     /** Only the names of subscriptions and servers, without the states. */
     suspend fun names(): LocalSyncState = LocalSyncState(emptyMap(), feedIds(syncedFeeds()), absServerIds(), shareIds())
@@ -152,6 +154,11 @@ class SyncStateReader @Inject constructor(
         }
         for (share in bookShares) {
             put(SyncKind.BOOK_LISTENING, share.key, ListeningPayload.serializer().encode(share.payload), share.lastListenedAt)
+        }
+
+        // The plays here, of this device and of the others: the ledger adds them to the records ([MusicPlays.union]).
+        for (share in musicPlays?.shares(identity.deviceId).orEmpty()) {
+            put(SyncKind.MUSIC_PLAYS, share.key, MusicPlaysPayload.serializer().encode(MusicPlays.payload(share.plays)), share.lastPlayedAt)
         }
 
         val lists = queue.storedLists()

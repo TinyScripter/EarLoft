@@ -25,6 +25,8 @@ import javax.inject.Singleton
  * - The queue only compares what this device can know; entries of subscriptions and servers missing here stay in the record. Its
  *   time is that of the user's last change (`SyncStateReader`), so a change made by the device itself (new episodes) is recorded
  *   just after the previous record and loses against an order arranged meanwhile on another device (review7 O6).
+ * - Plays of music only ever add up ([musicPlaysPayload]): a play missing here (its song is gone or never was here) stays in the
+ *   record.
  *
  * Everything that writes the ledger runs under [lock], the appliers too.
  */
@@ -63,6 +65,7 @@ class SyncLedger @Inject constructor(
             val payload = when (id.kind) {
                 SyncKind.QUEUE -> queuePayload(item.payload, previous, state)
                 SyncKind.FEED -> feedPayload(item.payload, previous, now)
+                SyncKind.MUSIC_PLAYS -> musicPlaysPayload(item.payload, previous, id.key)
                 else -> item.payload
             }
             if (previous != null && !previous.deleted && samePayload(id.kind, previous.payload, payload, state)) continue
@@ -189,6 +192,19 @@ class SyncLedger @Inject constructor(
     }
 
     /**
+     * The plays here added to those of [previous] (`sync_konzept.md` 11): a record never loses a play, also not one whose song is
+     * missing here. A play in both keeps the song of the record, except in this device's own: only the device that played it names its
+     * song anew (tags changed). Otherwise two devices whose libraries name a song differently would rewrite each other's record for ever.
+     */
+    private fun musicPlaysPayload(mine: String, previous: SyncRecordEntity?, key: String): String {
+        if (previous == null || previous.deleted) return mine
+        val local = MusicPlaysPayload.serializer().decodeOrNull(mine) ?: return mine
+        val before = MusicPlaysPayload.serializer().decodeOrNull(previous.payload) ?: return mine
+        val own = SyncKeys.splitListening(key)?.first == identity.deviceId
+        return MusicPlaysPayload.serializer().encode(if (own) MusicPlays.union(local, before) else MusicPlays.union(before, local))
+    }
+
+    /**
      * Whether this device's state is the one recorded. Compared as what they say, not as text: a text differing in a field only a
      * newer or older version knows, or in the scheme of a subscription's address (the key has none), is no change; otherwise
      * devices would answer each other with new records for ever and overwrite settings changed meanwhile.
@@ -220,6 +236,7 @@ class SyncLedger @Inject constructor(
         SyncKind.QUEUE -> QueuePayload.serializer().decodeOrNull(text)
         SyncKind.ARD_BOOK -> ArdBookPayload.serializer().decodeOrNull(text)
         SyncKind.LISTENING, SyncKind.BOOK_LISTENING -> ListeningPayload.serializer().decodeOrNull(text)
+        SyncKind.MUSIC_PLAYS -> MusicPlaysPayload.serializer().decodeOrNull(text)
     }
 
     /**

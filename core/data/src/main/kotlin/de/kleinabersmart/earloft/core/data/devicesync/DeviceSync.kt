@@ -136,6 +136,12 @@ class DeviceSync @Inject constructor(
                 context.episodeQueueDataStore.data.drop(1),
             ).debounce(CHANGE_DEBOUNCE_MS).collect { schedule(LATER_WORK, LATER_DELAY_S) }
         }
+        // Music plays: one run a while after the first, which takes all played until then, instead of one per song.
+        scope.launch {
+            database.invalidationTracker.createFlow(MUSIC_TABLE, emitInitialState = false)
+                .debounce(CHANGE_DEBOUNCE_MS)
+                .collect { schedule(MUSIC_WORK, MUSIC_DELAY_S) }
+        }
     }
 
     /**
@@ -318,6 +324,9 @@ class DeviceSync @Inject constructor(
         const val IDLE_WORK = "device-sync-idle"
         const val LATER_WORK = "device-sync-later"
         const val PERIODIC_WORK = "device-sync-periodic"
+        const val MUSIC_WORK = "device-sync-music"
+        const val MUSIC_DELAY_S = 15L * 60
+        const val MUSIC_TABLE = "play_events"
         const val SOON_DELAY_S = 30L
         const val LATER_DELAY_S = 120L
         const val PERIODIC_HOURS = 6L

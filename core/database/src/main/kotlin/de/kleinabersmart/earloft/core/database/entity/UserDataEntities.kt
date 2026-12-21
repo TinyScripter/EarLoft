@@ -173,6 +173,11 @@ data class PlayEventEntity(
     val songId: Long,
     val playedAt: Long,
     val listenedMs: Long,
+    /**
+     * The device sync ID of the device the song was played on, from the device sync over Google Drive (schema v62); `null` for
+     * this device, its watch included. Every feature counts all of them alike.
+     */
+    @ColumnInfo(defaultValue = "NULL") val deviceId: String? = null,
 )
 
 @Entity(

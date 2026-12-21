@@ -42,6 +42,12 @@ enum class SyncKind {
      * instead of taking it for a podcast.
      */
     BOOK_LISTENING,
+
+    /**
+     * The plays of music of one device in one month (2026-12-21); key: [SyncKeys.musicPlays], payload [MusicPlaysPayload]. Events,
+     * not a state: a record only ever gains plays ([MusicPlays.union]), there is no removal. Every device passes on all it knows.
+     */
+    MUSIC_PLAYS,
     ;
 
     /**

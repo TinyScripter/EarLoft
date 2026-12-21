@@ -845,6 +845,33 @@ class MigrationTest {
     }
 
     @Test
+    fun `v61 to v62 keeps the listening history as this device's own`() {
+        helper.createDatabase(DB_NAME, 61).use { db ->
+            db.execSQL(
+                "INSERT INTO albums (albumId, title, sortTitle, normTitle, albumArtistDisplay, normAlbumArtist, isCompilation) " +
+                    "VALUES (1, 'Album', 'album', 'album', 'Band', 'band', 0)",
+            )
+            db.execSQL(
+                "INSERT INTO songs (songId, albumId, title, normTitle, artistDisplay, discNumber, trackNumber, durationMs, isFavorite, favoriteChangedAt, dateAdded) " +
+                    "VALUES (1, 1, 'Song', 'song', 'Band', 1, 1, 1000, 0, 0, 0)",
+            )
+            db.execSQL("INSERT INTO play_events (id, songId, playedAt, listenedMs) VALUES (7, 1, 1000, 60000)")
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 62, true).use { db ->
+            db.query("SELECT id, songId, playedAt, listenedMs, deviceId FROM play_events").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(7, cursor.getLong(0))
+                assertEquals(1, cursor.getLong(1))
+                assertEquals(1000, cursor.getLong(2))
+                assertEquals(60000, cursor.getLong(3))
+                assertTrue(cursor.isNull(4))
+                assertFalse(cursor.moveToNext())
+            }
+        }
+    }
+
+    @Test
     fun `v44 to v45 keeps the one genre of each song and has the servers synced again`() {
         helper.createDatabase(DB_NAME, 44).use { db ->
             db.execSQL(
@@ -1435,6 +1462,27 @@ class UserMigrationTest {
                 assertEquals("Mine", cursor.getString(1))
                 assertEquals(1, cursor.getInt(2))
                 assertEquals("", cursor.getString(3))
+            }
+        }
+    }
+
+    @Test
+    fun `v28 to v29 keeps the listening history without a device`() {
+        helper.createDatabase(DB_NAME, 28).use { db ->
+            db.execSQL(
+                "INSERT INTO play_events (song_albumArtist, song_album, song_disc, song_track, song_title, song_year, playedAt, listenedMs) " +
+                    "VALUES ('band', 'album', 1, 2, 'song', 2001, 1000, 60000)",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 29, true).use { db ->
+            db.query("SELECT song_title, song_year, playedAt, listenedMs, deviceId FROM play_events").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("song", cursor.getString(0))
+                assertEquals(2001, cursor.getInt(1))
+                assertEquals(1000, cursor.getLong(2))
+                assertEquals(60000, cursor.getLong(3))
+                assertEquals("", cursor.getString(4))
             }
         }
     }

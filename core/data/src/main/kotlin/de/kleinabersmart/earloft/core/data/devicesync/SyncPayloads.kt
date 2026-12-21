@@ -149,3 +149,22 @@ data class ListeningItem(val key: String, val title: String, val ms: Long, val a
 /** A calendar day ([day] = `LocalDate.toEpochDay()`), [savedMs] saved by "Trim silence". */
 @Serializable
 data class ListeningDay(val day: Long, val ms: Long, val savedMs: Long = 0)
+
+/**
+ * [SyncKind.MUSIC_PLAYS]: the songs one device played in one month (UTC). [songs] once each, by the key of the backup; [plays] sorted
+ * by start, each naming its song by its index in [songs]. The songs in the order of their first play, so the same plays always give
+ * the same text ([MusicPlays.payload]).
+ */
+@Serializable
+data class MusicPlaysPayload(
+    val songs: List<PlayedSong> = emptyList(),
+    val plays: List<MusicPlay> = emptyList(),
+)
+
+/** A song by its cross-device key (`UserSongKey`: normalized as when merging, [year] of its album, 0 if unknown). */
+@Serializable
+data class PlayedSong(val albumArtist: String, val album: String, val disc: Int, val track: Int, val title: String, val year: Int = 0)
+
+/** A play: [song] is the index in [MusicPlaysPayload.songs], [at] the start (device clock), [ms] the time listened. */
+@Serializable
+data class MusicPlay(val song: Int, val at: Long, val ms: Long)

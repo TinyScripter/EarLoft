@@ -197,13 +197,18 @@ class MusicBackup @Inject constructor(
             false
         }
 
-    /** Adds missing entries of the listening history; returns those whose song is (still) missing. */
-    suspend fun applyPlayEvents(saved: Collection<UserPlayEventEntity>): List<UserPlayEventEntity> {
+    /**
+     * Adds missing entries of the listening history; returns those whose song is (still) missing. Plays of another device keep it
+     * ([PlayEventEntity.deviceId]); those of this installation ([ownDeviceId]) and of backups that don't name one are its own.
+     */
+    suspend fun applyPlayEvents(saved: Collection<UserPlayEventEntity>, ownDeviceId: String): List<UserPlayEventEntity> {
         val resolved = resolve(saved.map { it.song }.toSet())
         val missing = saved.groupBy { resolved[it.song] }.flatMap { (songId, events) ->
             if (songId == null) return@flatMap emptyList()
             val known = backupDao.playedAt(songId).toSet()
-            events.filter { it.playedAt !in known }.map { PlayEventEntity(songId = songId, playedAt = it.playedAt, listenedMs = it.listenedMs) }
+            events.filter { it.playedAt !in known }.map {
+                PlayEventEntity(songId = songId, playedAt = it.playedAt, listenedMs = it.listenedMs, deviceId = it.deviceId.takeIf { d -> d.isNotEmpty() && d != ownDeviceId })
+            }
         }
         if (missing.isNotEmpty()) backupDao.insertPlayEvents(missing)
         return saved.filter { it.song !in resolved }

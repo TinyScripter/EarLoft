@@ -291,6 +291,11 @@ data class UserPlayEventEntity(
     @Embedded(prefix = "song_") val song: UserSongKey,
     val playedAt: Long,
     val listenedMs: Long,
+    /**
+     * The device sync ID of the device it was played on (v29): the backing-up installation's own for its own plays, like `app@<ID>`
+     * of the statistics; empty in backups from before (taken as the restoring device's own).
+     */
+    @ColumnInfo(defaultValue = "''") val deviceId: String = "",
 )
 
 /**

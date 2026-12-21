@@ -93,6 +93,12 @@ object SyncKeys {
     /** A [davScope], not the local ID of a share (`dav:` and a random ID, without a slash). */
     private fun isDavAddress(value: String) = value.startsWith(DAV) && '/' in value
 
+    /**
+     * The plays of music of device [deviceId] in [month] (`yyyy-MM`, UTC; [SyncKind.MUSIC_PLAYS]). Split like a [listening] key
+     * ([splitListening]).
+     */
+    fun musicPlays(deviceId: String, month: String) = deviceId + SEPARATOR + month
+
     /** Device and feed key of a [listening] key; `null` if malformed. */
     fun splitListening(key: String): Pair<String, String>? =
         key.split(SEPARATOR, limit = 2).takeIf { it.size == 2 && it[0].isNotEmpty() && it[1].isNotEmpty() }?.let { it[0] to it[1] }

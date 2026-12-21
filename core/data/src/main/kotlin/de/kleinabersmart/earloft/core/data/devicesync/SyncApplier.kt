@@ -61,6 +61,8 @@ class SyncApplier @Inject constructor(
     private val identity: DeviceIdentity,
     private val playing: PlayingBook = PlayingBook(),
     private val waits: FeedWaits = MemoryFeedWaits(),
+    /** `null`: the music listening history doesn't sync (tests of other kinds). */
+    private val musicPlays: MusicPlaysSync? = null,
 ) {
     /** [waits] as read once and changed since; under [waitsLock]. */
     private var waitState: FeedWaitState? = null
@@ -121,8 +123,12 @@ class SyncApplier @Inject constructor(
         Log.i(TAG, "${bumped.size} states outlast removals of other devices")
     }
 
-    /** Tries again what waits for its place; e.g. after a subscription fetched its episodes. */
+    /**
+     * Tries again what waits for its place; e.g. after a subscription fetched its episodes. Plays of music never wait: those whose
+     * song was missing are added here once the library changed ([MusicPlaysSync.repair]).
+     */
     suspend fun retryPending(now: Long = System.currentTimeMillis()): Int {
+        repairMusicPlays()
         val pending = dao.pendingRecords()
         if (pending.isEmpty()) return 0
         return apply(pending, now)
@@ -200,6 +206,7 @@ class SyncApplier @Inject constructor(
         SyncKind.ARD_BOOK -> applyArdBook(record)
         SyncKind.LISTENING -> applyListening(record, names)
         SyncKind.BOOK_LISTENING -> applyBookListening(record, names)
+        SyncKind.MUSIC_PLAYS -> applyMusicPlays(record)
     }
 
     private suspend fun applyFeed(record: SyncRecordEntity, names: LocalSyncState, now: Long): Boolean {
@@ -533,6 +540,30 @@ class SyncApplier @Inject constructor(
         return true
     }
 
+    /**
+     * Adds the plays of a device in a month that are not here (`sync_konzept.md` 11). Never waits: plays whose song is missing are
+     * added by [repairMusicPlays] once it is here.
+     */
+    private suspend fun applyMusicPlays(record: SyncRecordEntity): Boolean {
+        val sync = musicPlays ?: return true
+        if (record.deleted) return true
+        val (deviceId, month) = SyncKeys.splitListening(record.key) ?: return true
+        val payload = MusicPlaysPayload.serializer().decodeOrNull(record.payload) ?: return true
+        sync.apply(deviceId, month, payload, identity.deviceId)
+        return true
+    }
+
+    private suspend fun repairMusicPlays() {
+        val sync = musicPlays ?: return
+        try {
+            sync.repair(dao.recordsOf(SyncKind.MUSIC_PLAYS.name), identity.deviceId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Plays of other devices not added", e)
+        }
+    }
+
     internal companion object {
         private const val TAG = "SyncApplier"
         internal const val UNREACHABLE_RETRY_MS = 30L * 60_000
@@ -541,7 +572,7 @@ class SyncApplier @Inject constructor(
         /** Subscriptions and books first: the others need them. The queue last: it needs the subscriptions only to translate. */
         private val ORDER = listOf(
             SyncKind.FEED, SyncKind.ARD_BOOK, SyncKind.PROGRESS, SyncKind.BOOK_EFFECTS, SyncKind.STAR, SyncKind.BOOKMARK, SyncKind.LISTENING,
-            SyncKind.BOOK_LISTENING, SyncKind.QUEUE,
+            SyncKind.BOOK_LISTENING, SyncKind.MUSIC_PLAYS, SyncKind.QUEUE,
         )
     }
 }

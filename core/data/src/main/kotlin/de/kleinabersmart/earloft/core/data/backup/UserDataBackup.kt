@@ -1089,7 +1089,7 @@ class UserDataBackup @Inject constructor(
                 playlists = music.applyPlaylists(saved, pending.playlists),
                 favorites = music.applyFavorites(pending.favorites),
                 collectionFavorites = music.applyCollectionFavorites(pending.collectionFavorites),
-                playEvents = music.applyPlayEvents(pending.playEvents),
+                playEvents = music.applyPlayEvents(pending.playEvents, identity.deviceId),
                 wearSelections = music.applyWearSelections(pending.wearSelections),
                 downloadExclusions = music.applyDownloadExclusions(pending.downloadExclusions),
             )
@@ -1323,7 +1323,7 @@ class UserDataBackup @Inject constructor(
             playlists = musicData?.playlists.orEmpty(),
             playlistEntries = musicData?.playlistEntries.orEmpty(),
             favorites = musicData?.favorites.orEmpty(),
-            playEvents = musicData?.playEvents.orEmpty(),
+            playEvents = musicData?.playEvents.orEmpty().map { it.backedUp(identity.deviceId) },
             wearSelections = musicData?.wearSelections.orEmpty(),
             episodeDownloads = if (downloads) podcastDao.keyedEpisodeDownloads() else emptyList(),
             collectionFavorites = musicData?.collectionFavorites.orEmpty(),
@@ -1350,7 +1350,7 @@ class UserDataBackup @Inject constructor(
             favorites = if (musicData != null) fresh.favorites else base.favorites,
             playEvents = when {
                 musicData != null -> fresh.playEvents
-                newPlays != null -> base.playEvents + newPlays.map { UserPlayEventEntity(it.song.key, it.playedAt, it.listenedMs) }
+                newPlays != null -> base.playEvents + newPlays.map { UserPlayEventEntity(it.song.key, it.playedAt, it.listenedMs, it.deviceId ?: identity.deviceId) }
                     .associateBy { PlayKey(it.song, it.playedAt) }
                 else -> base.playEvents
             },

@@ -300,7 +300,7 @@ data class UserDataSnapshot(
                 }
             },
             favorites = favorites.map { UserFavoriteEntity(it.song.key, it.changedAt) },
-            playEvents = playEvents.map { UserPlayEventEntity(it.song.key, it.playedAt, it.listenedMs) },
+            playEvents = playEvents.map { UserPlayEventEntity(it.song.key, it.playedAt, it.listenedMs, it.deviceId.orEmpty()) },
             wearSelections = wearSelections,
             collectionFavorites = collectionFavorites.map { UserCollectionFavoriteEntity(it.kind, it.artist, it.title, it.changedAt, it.year) },
             downloadExclusions = downloadExclusions.map { UserDownloadExclusionEntity(it.song.key, it.excludedAt) },
@@ -335,6 +335,13 @@ val UserCollectionFavoriteEntity.key: CollectionKey get() = CollectionKey(kind, 
 
 /** The cross-device key of the song. */
 val KeyedSong.key: UserSongKey get() = UserSongKey(albumArtist, album, disc, track, title, year ?: 0)
+
+/**
+ * The play as backed up: this installation's own with its device sync ID [deviceId], like `app@<ID>` of the statistics. Restored on
+ * another installation, they are that device's plays there, not its own; otherwise they would count twice next to its records in the
+ * device sync (`sync_konzept.md` 11).
+ */
+internal fun KeyedPlayEvent.backedUp(deviceId: String) = if (this.deviceId == null) copy(deviceId = deviceId) else this
 
 /** The contents of `user.db`. */
 suspend fun UserDataDao.snapshot() = UserDataSnapshot.ofUser(
