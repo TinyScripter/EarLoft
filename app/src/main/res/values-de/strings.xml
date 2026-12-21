@@ -1142,6 +1142,8 @@
     <string name="settings_book_delete_finished">Downloads beendeter Hörbücher löschen</string>
     <string name="settings_book_limit">Speicher für Hörbücher</string>
     <string name="settings_book_limit_summary">Über der Grenze werden zuerst die Downloads beendeter Hörbücher gelöscht, das am längsten beendete zuerst. Automatische Downloads starten nur ein Hörbuch, das noch hineinpasst; Hörbücher, die du selbst lädst, werden immer geladen. Nicht beendete Hörbücher werden nie gelöscht.</string>
+    <string name="settings_music_limit">Speicher für Musik</string>
+    <string name="settings_music_limit_summary">Die automatischen Downloads füllen ihn in dieser Reihenfolge: Favoriten (zuletzt hinzugefügte zuerst), neueste und meistgehörte Alben, ganze Server (neueste Songs zuerst). Was nicht mehr hineinpasst, wird von hinten her gelöscht. Songs, die du selbst lädst, werden immer geladen und zählen mit.</string>
     <string name="settings_podcast_auto_new">Neue Abos laden automatisch</string>
     <string name="settings_podcast_auto_new_summary">Vorgabe für Podcasts, die du ab jetzt abonnierst. Bestehende Abos behalten ihre eigene Einstellung.</string>
     <string name="settings_podcast_auto_count">Automatisch bereitgehaltene Folgen</string>

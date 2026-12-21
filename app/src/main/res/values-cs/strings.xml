@@ -1248,6 +1248,8 @@
     <string name="settings_book_delete_finished">Mazat stažené soubory dokončených audioknih</string>
     <string name="settings_book_limit">Úložiště pro audioknihy</string>
     <string name="settings_book_limit_summary">Nad limitem se nejdřív mažou stažené soubory dokončených audioknih, nejdříve ty dokončené nejdávněji. Automatická stahování začnou jen audioknihu, která se ještě vejde; audioknihy, které stáhnete sami, se stáhnou vždy. Nedokončené audioknihy se nikdy nemažou.</string>
+    <string name="settings_music_limit">Úložiště pro hudbu</string>
+    <string name="settings_music_limit_summary">Automatická stahování ho plní v tomto pořadí: oblíbené (naposledy přidané jako první), nejnovější a nejposlouchanější alba, celé servery (nejnovější skladby jako první). Co se už nevejde, se maže od konce. Skladby, které stáhnete sami, se stáhnou vždy a započítávají se do limitu.</string>
     <string name="settings_podcast_auto_new">Automatické stahování pro nové odběry</string>
     <string name="settings_podcast_auto_new_summary">Výchozí nastavení pro podcasty, které začnete odebírat od teď. Stávající odběry si ponechají vlastní nastavení.</string>
     <string name="settings_podcast_auto_count">Automaticky připravené epizody</string>

@@ -1194,6 +1194,8 @@
     <string name="settings_book_delete_finished">Eliminar descargas de audiolibros terminados</string>
     <string name="settings_book_limit">Almacenamiento para audiolibros</string>
     <string name="settings_book_limit_summary">Por encima del límite se eliminan primero las descargas de audiolibros terminados, empezando por el que se terminó hace más tiempo. Las descargas automáticas solo empiezan un audiolibro que quepa; los audiolibros que descargas tú siempre se descargan. Los audiolibros sin terminar nunca se eliminan.</string>
+    <string name="settings_music_limit">Almacenamiento para música</string>
+    <string name="settings_music_limit_summary">Las descargas automáticas lo llenan en este orden: favoritos (los añadidos más recientemente primero), álbumes más nuevos y más escuchados, servidores completos (canciones más nuevas primero). Lo que ya no cabe se elimina empezando por el final. Las canciones que descargas tú siempre se descargan y cuentan para el límite.</string>
     <string name="settings_podcast_auto_new">Descargas automáticas para nuevas suscripciones</string>
     <string name="settings_podcast_auto_new_summary">Valor predeterminado para los podcasts a los que te suscribas a partir de ahora. Las suscripciones existentes mantienen su propio ajuste.</string>
     <string name="settings_podcast_auto_count">Episodios listos automáticamente</string>

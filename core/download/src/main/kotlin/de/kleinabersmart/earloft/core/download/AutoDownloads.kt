@@ -11,10 +11,13 @@ import de.kleinabersmart.earloft.core.data.sync.LibraryChangeListener
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -35,6 +38,10 @@ import javax.inject.Singleton
  * Before each reconcile what the backup knows applies ([UserDataBackup.applyWaiting]): after a device change the songs whose
  * download the user removed come back with the sync, and would be downloaded before their exclusion is restored otherwise.
  *
+ * With a music limit ([DownloadSettings.musicLimitGb]) each reconcile plans all automations together ([DownloadRepository.applyMusicLimit]),
+ * and so does every change of the limit and of the downloads (the user's own take room, a removed one makes room). Every
+ * reconcile also runs again when the limit changes: without one they download everything again.
+ *
  * None of them runs under a [SharedDownloadLimit] (car): there [SharedLimitDownloads] picks the favorites within the limit.
  */
 @Singleton
@@ -47,12 +54,14 @@ class AutoDownloads @Inject constructor(
     private val started = AtomicBoolean(false)
     private val syncsFinished = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
-    @OptIn(ExperimentalCoroutinesApi::class)
+    @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
     fun start(scope: CoroutineScope) {
         if (sharedLimit.isPresent || !started.compareAndSet(false, true)) return
         scope.launch {
             // Room reports every change to `songs` (every sync step); only reconcile when the wanted songs change.
-            combine(settings.autoDownloadFavorites, settings.autoDownloadFavoriteArtists) { enabled, artists -> enabled to artists }
+            combine(settings.autoDownloadFavorites, settings.autoDownloadFavoriteArtists, settings.musicLimitGb) { enabled, artists, _ ->
+                enabled to artists
+            }
                 .flatMapLatest { (enabled, artists) ->
                     repository.favoriteSongIds(artists).distinctUntilChanged().map { enabled to artists }
                 }
@@ -62,7 +71,7 @@ class AutoDownloads @Inject constructor(
                 }
         }
         scope.launch {
-            combine(settings.autoDownloadServers, syncsFinished.onStart { emit(Unit) }) { sourceIds, _ -> sourceIds }
+            combine(settings.autoDownloadServers, settings.musicLimitGb, syncsFinished.onStart { emit(Unit) }) { sourceIds, _, _ -> sourceIds }
                 .collectLatest {
                     applyBackup()
                     repository.reconcileServerDownloads(it)
@@ -72,16 +81,29 @@ class AutoDownloads @Inject constructor(
             combine(
                 settings.autoDownloadNewestAlbums,
                 settings.autoDownloadMostPlayedAlbums,
-                settings.autoDownloadFavorites,
-                settings.autoDownloadFavoriteArtists,
+                combine(settings.autoDownloadFavorites, settings.autoDownloadFavoriteArtists, ::Pair),
+                settings.musicLimitGb,
                 syncsFinished.onStart { emit(Unit) },
-            ) { newest, mostPlayed, keepFavorites, favoriteArtists, _ -> AlbumRule(newest, mostPlayed, keepFavorites, favoriteArtists) }
+            ) { newest, mostPlayed, (keepFavorites, favoriteArtists), _, _ -> AlbumRule(newest, mostPlayed, keepFavorites, favoriteArtists) }
                 .flatMapLatest { rule ->
                     repository.autoAlbumIds(rule.newest, rule.mostPlayed).distinctUntilChanged().map { it to rule }
                 }
                 .collectLatest { (albumIds, rule) ->
                     applyBackup()
                     repository.reconcileAlbumDownloads(albumIds, rule.keepFavorites, rule.favoriteArtists)
+                }
+        }
+        scope.launch {
+            combine(settings.musicLimitGb, repository.musicLimitTrigger()) { limitGb, _ -> limitGb }
+                // Each download queued by the plan changes the trigger once more; one plan for the whole batch.
+                .debounce(LIMIT_DEBOUNCE_MS)
+                // Not cancelled halfway: a plan removes entries and their files together.
+                .conflate()
+                .collect { limitGb ->
+                    if (limitGb > 0) {
+                        applyBackup()
+                        repository.applyMusicLimit()
+                    }
                 }
         }
     }
@@ -103,6 +125,7 @@ class AutoDownloads @Inject constructor(
 
     private companion object {
         const val TAG = "AutoDownloads"
+        const val LIMIT_DEBOUNCE_MS = 2_000L
     }
 
     private data class AlbumRule(val newest: Int, val mostPlayed: Int, val keepFavorites: Boolean, val favoriteArtists: Boolean)

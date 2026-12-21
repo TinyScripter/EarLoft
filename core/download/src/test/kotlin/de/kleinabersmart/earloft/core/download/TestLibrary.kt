@@ -39,7 +39,13 @@ internal class TestLibrary {
         ),
     )
 
-    suspend fun song(albumId: Long, title: String, vararg sources: Pair<String, String>, dateAdded: Long = 0): Long {
+    suspend fun song(
+        albumId: Long,
+        title: String,
+        vararg sources: Pair<String, String>,
+        dateAdded: Long = 0,
+        sizeBytes: Long? = null,
+    ): Long {
         val songId = db.mergeDao().insertSong(
             SongEntity(
                 albumId = albumId,
@@ -58,6 +64,7 @@ internal class TestLibrary {
                     sourceId = sourceId,
                     remoteId = remoteId,
                     mimeType = "audio/flac",
+                    sizeBytes = sizeBytes,
                     seenInGeneration = 1,
                 ),
             )

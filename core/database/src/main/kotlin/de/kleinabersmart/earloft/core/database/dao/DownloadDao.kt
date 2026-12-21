@@ -13,6 +13,7 @@ import de.kleinabersmart.earloft.core.database.model.DownloadFailureCount
 import de.kleinabersmart.earloft.core.database.model.DownloadTotalsRow
 import de.kleinabersmart.earloft.core.database.model.SongOfflineRow
 import de.kleinabersmart.earloft.core.model.DownloadFailure
+import de.kleinabersmart.earloft.core.model.DownloadState
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -37,8 +38,37 @@ private const val FAVORITE_WANTED = """(
     ))
 )"""
 
-/** A favorite for the shared download limit: [sizeBytes] and [bitRate] (kbit/s) of its largest source, if the server said. */
+/**
+ * A song for a download limit (the car's shared one, the phone's music limit): [sizeBytes] and [bitRate] (kbit/s) of its largest
+ * source, if the server said.
+ */
 data class FavoriteSizeRow(val songId: Long, val durationMs: Long, val sizeBytes: Long?, val bitRate: Int?)
+
+/**
+ * A download with what it takes, for the phone's music limit: [bytesTotal] once known (a finished one exactly), otherwise
+ * [durationMs], [sizeBytes] and [bitRate] of its source for an estimate. [sourceEnabled] is false for a disabled server.
+ */
+data class DownloadSizeRow(
+    val sourceUid: String,
+    val songId: Long,
+    val pinnedBy: String?,
+    val state: DownloadState,
+    val bytesTotal: Long?,
+    val durationMs: Long,
+    val sizeBytes: Long?,
+    val bitRate: Int?,
+    val sourceEnabled: Boolean,
+)
+
+/** Changes when downloads come or go ([count]) or the finished downloads no automation holds change ([fixedBytes]). */
+data class MusicLimitTriggerRow(val count: Int, val fixedBytes: Long)
+
+/** Size columns of a song (alias `s`) for [FavoriteSizeRow]: those of its largest source. */
+private const val SONG_SIZE_COLUMNS = """
+    s.songId AS songId, s.durationMs AS durationMs,
+    (SELECT MAX(zss.sizeBytes) FROM song_sources zss WHERE zss.songId = s.songId) AS sizeBytes,
+    (SELECT MAX(zss.bitRate) FROM song_sources zss WHERE zss.songId = s.songId) AS bitRate
+"""
 
 @Dao
 interface DownloadDao {
@@ -197,6 +227,10 @@ interface DownloadDao {
     @Query("SELECT songId FROM download_exclusions WHERE songId IN (:songIds)")
     suspend fun getExcluded(songIds: List<Long>): List<Long>
 
+    /** All songs whose download the user removed. */
+    @Query("SELECT songId FROM download_exclusions")
+    suspend fun getAllExcluded(): List<Long>
+
     /**
      * Downloads an automation ([pins], or a `pinnedBy` starting with [pinPrefix]) holds for songs the user excluded. Normally
      * there are none, as the automations skip excluded songs; after a device change the backed-up exclusion can arrive just
@@ -236,6 +270,73 @@ interface DownloadDao {
         """,
     )
     fun observeFavoritesNewestFirst(): Flow<List<FavoriteSizeRow>>
+
+    /**
+     * Music limit: what the favorites automation wants ([FAVORITE_WANTED]) that can play and has no file on the device, the most recently
+     * favorited first (the song, its album or – with [withArtists] – one of its artists); an album's songs in their order.
+     */
+    @Query(
+        """
+        SELECT $SONG_SIZE_COLUMNS FROM songs s
+        WHERE $FAVORITE_WANTED AND $SONG_VISIBLE AND NOT $SONG_LOCAL
+        ORDER BY MAX(
+            CASE WHEN s.isFavorite = 1 THEN s.favoriteChangedAt ELSE 0 END,
+            COALESCE((SELECT oal.favoriteChangedAt FROM albums oal WHERE oal.albumId = s.albumId AND oal.isFavorite = 1), 0),
+            CASE WHEN :withArtists THEN COALESCE((SELECT MAX(oar.favoriteChangedAt) FROM album_artists oaa
+                JOIN artists oar ON oar.artistId = oaa.artistId WHERE oaa.albumId = s.albumId AND oar.isFavorite = 1), 0) ELSE 0 END,
+            CASE WHEN :withArtists THEN COALESCE((SELECT MAX(osr.favoriteChangedAt) FROM song_artists osa
+                JOIN artists osr ON osr.artistId = osa.artistId WHERE osa.songId = s.songId AND osr.isFavorite = 1), 0) ELSE 0 END
+        ) DESC, s.albumId, s.discNumber, s.trackNumber, s.songId
+        """,
+    )
+    suspend fun getFavoritesForLimit(withArtists: Boolean): List<FavoriteSizeRow>
+
+    /** Music limit: the songs of [albumId] that can play and have no file on the device, in their order. */
+    @Query(
+        """
+        SELECT $SONG_SIZE_COLUMNS FROM songs s
+        WHERE s.albumId = :albumId AND $SONG_VISIBLE AND NOT $SONG_LOCAL
+        ORDER BY s.discNumber, s.trackNumber, s.songId
+        """,
+    )
+    suspend fun getAlbumSongsForLimit(albumId: Long): List<FavoriteSizeRow>
+
+    /** Music limit: the songs of the server [sourceId] that can play and have no file on the device, the most recently added first. */
+    @Query(
+        """
+        SELECT $SONG_SIZE_COLUMNS FROM songs s
+        WHERE s.songId IN (SELECT songId FROM song_sources WHERE sourceId = :sourceId) AND $SONG_VISIBLE AND NOT $SONG_LOCAL
+        ORDER BY s.dateAdded DESC, s.albumId, s.discNumber, s.trackNumber, s.songId
+        """,
+    )
+    suspend fun getServerSongsForLimit(sourceId: String): List<FavoriteSizeRow>
+
+    /** Music limit: every download with what it takes. */
+    @Query(
+        """
+        SELECT d.sourceUid, ss.songId, d.pinnedBy, d.state, d.bytesTotal, s.durationMs, ss.sizeBytes, ss.bitRate,
+               src.enabled AS sourceEnabled
+        FROM downloads d
+        JOIN song_sources ss ON ss.uid = d.sourceUid
+        JOIN songs s ON s.songId = ss.songId
+        JOIN sources src ON src.sourceId = ss.sourceId
+        """,
+    )
+    suspend fun getDownloadSizes(): List<DownloadSizeRow>
+
+    /**
+     * Music limit: plan again when downloads come or go or the finished downloads change that no automation ([pins], a
+     * `pinnedBy` starting with [pinPrefix]) holds; those take room the automations no longer have.
+     */
+    @Query(
+        """
+        SELECT COUNT(*) AS count,
+               COALESCE(SUM(CASE WHEN state = 'DONE' AND COALESCE(pinnedBy, '') NOT IN (:pins) AND COALESCE(pinnedBy, '') NOT LIKE :pinPrefix || '%'
+                   THEN bytesTotal ELSE 0 END), 0) AS fixedBytes
+        FROM downloads
+        """,
+    )
+    fun observeMusicLimitTrigger(pins: List<String>, pinPrefix: String): Flow<MusicLimitTriggerRow>
 
     /** Downloads made automatically (because of a favorite) whose song the automation no longer wants. */
     @Query(

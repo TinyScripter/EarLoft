@@ -122,6 +122,8 @@ data class SettingsUiState(
     val autoDownloadFavoriteArtists: Boolean = false,
     val autoDownloadNewestAlbums: Int = 0,
     val autoDownloadMostPlayedAlbums: Int = 0,
+    /** Storage limit for music downloads in GB; [PodcastSettings.NO_EPISODE_LIMIT] = none. */
+    val musicLimitGb: Int = PodcastSettings.NO_EPISODE_LIMIT,
     val scrobble: Boolean = true,
     val endlessMix: Boolean = false,
     val smartShuffle: Boolean = true,
@@ -324,8 +326,10 @@ class SettingsViewModel @Inject constructor(
         state.copy(podcastFeedCount = feeds.size, archivedPodcasts = archived, problemPodcasts = feeds.filter { it.hasProblem })
     }.combine(combine(librarySettings.syncIntervalDays, librarySettings.mobileStreamQuality, ::Pair)) { state, (days, quality) ->
         state.copy(syncIntervalDays = days, mobileStreamQuality = quality)
-    }.combine(combine(downloadSettings.autoDownloadNewestAlbums, downloadSettings.autoDownloadMostPlayedAlbums, ::Pair)) { state, (newest, mostPlayed) ->
-        state.copy(autoDownloadNewestAlbums = newest, autoDownloadMostPlayedAlbums = mostPlayed)
+    }.combine(
+        combine(downloadSettings.autoDownloadNewestAlbums, downloadSettings.autoDownloadMostPlayedAlbums, downloadSettings.musicLimitGb, ::Triple),
+    ) { state, (newest, mostPlayed, limitGb) ->
+        state.copy(autoDownloadNewestAlbums = newest, autoDownloadMostPlayedAlbums = mostPlayed, musicLimitGb = limitGb)
     }.combine(
         combine(downloadSettings.autoDownloadFavoriteArtists, endlessMixSettings.enabled, smartShuffleSettings.enabled, ::Triple),
     ) { state, (artists, endless, smartShuffle) ->
@@ -775,6 +779,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setAutoDownloadMostPlayedAlbums(count: Int) {
         viewModelScope.launch { downloadSettings.setAutoDownloadMostPlayedAlbums(count) }
+    }
+
+    fun setMusicLimitGb(gigabytes: Int) {
+        viewModelScope.launch { downloadSettings.setMusicLimitGb(gigabytes) }
     }
 
     fun setScrobble(enabled: Boolean) {

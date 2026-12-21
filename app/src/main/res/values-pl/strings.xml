@@ -1248,6 +1248,8 @@
     <string name="settings_book_delete_finished">Usuwaj pobrane pliki ukończonych audiobooków</string>
     <string name="settings_book_limit">Miejsce na audiobooki</string>
     <string name="settings_book_limit_summary">Powyżej limitu najpierw usuwane są pobrane ukończone audiobooki, zaczynając od ukończonego najdawniej. Automatyczne pobieranie zaczyna tylko audiobook, który się jeszcze zmieści; audiobooki pobierane przez Ciebie są pobierane zawsze. Nieukończone audiobooki nigdy nie są usuwane.</string>
+    <string name="settings_music_limit">Miejsce na muzykę</string>
+    <string name="settings_music_limit_summary">Automatyczne pobieranie wypełnia je w tej kolejności: ulubione (najpierw ostatnio dodane), najnowsze i najczęściej słuchane albumy, całe serwery (najpierw najnowsze utwory). To, co się już nie mieści, jest usuwane od końca. Utwory pobierane przez Ciebie są pobierane zawsze i wliczają się do limitu.</string>
     <string name="settings_podcast_auto_new">Automatyczne pobieranie dla nowych subskrypcji</string>
     <string name="settings_podcast_auto_new_summary">Domyślne ustawienie dla podcastów subskrybowanych od teraz. Istniejące subskrypcje zachowują własne ustawienie.</string>
     <string name="settings_podcast_auto_count">Odcinki automatycznie trzymane w gotowości</string>

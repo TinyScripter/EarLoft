@@ -1140,6 +1140,8 @@
     <string name="settings_book_delete_finished">Radera nedladdningar av avslutade ljudböcker</string>
     <string name="settings_book_limit">Lagring för ljudböcker</string>
     <string name="settings_book_limit_summary">Över gränsen raderas nedladdningar av avslutade ljudböcker först, den som avslutades för längst sedan först. Automatiska nedladdningar startar bara en ljudbok som får plats; ljudböcker du själv laddar ned laddas alltid ned. Ljudböcker som inte är avslutade raderas aldrig.</string>
+    <string name="settings_music_limit">Lagring för musik</string>
+    <string name="settings_music_limit_summary">Automatiska nedladdningar fyller den i den här ordningen: favoriter (senast tillagda först), nyaste och mest spelade album, hela servrar (nyaste låtar först). Det som inte längre får plats raderas bakifrån. Låtar du själv laddar ned laddas alltid ned och räknas in i gränsen.</string>
     <string name="settings_podcast_auto_new">Automatisk nedladdning för nya prenumerationer</string>
     <string name="settings_podcast_auto_new_summary">Standard för poddar som du prenumererar på från och med nu. Befintliga prenumerationer behåller sin egen inställning.</string>
     <string name="settings_podcast_auto_count">Avsnitt som automatiskt hålls redo</string>

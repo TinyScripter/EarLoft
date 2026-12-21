@@ -1194,6 +1194,8 @@
     <string name="settings_book_delete_finished">Eliminar transferências de audiolivros terminados</string>
     <string name="settings_book_limit">Armazenamento para audiolivros</string>
     <string name="settings_book_limit_summary">Acima do limite, as transferências de audiolivros terminados são eliminadas primeiro, começando pelo terminado há mais tempo. As transferências automáticas só começam um audiolivro que ainda caiba; os audiolivros que transfere sempre são transferidos. Audiolivros por terminar nunca são eliminados.</string>
+    <string name="settings_music_limit">Armazenamento para música</string>
+    <string name="settings_music_limit_summary">As transferências automáticas preenchem-no por esta ordem: favoritos (os adicionados mais recentemente primeiro), álbuns mais recentes e mais ouvidos, servidores inteiros (músicas mais recentes primeiro). O que já não cabe é eliminado a partir do fim. As músicas que transfere são sempre transferidas e contam para o limite.</string>
     <string name="settings_podcast_auto_new">Transferências automáticas para novas subscrições</string>
     <string name="settings_podcast_auto_new_summary">Predefinição para os podcasts que subscrever a partir de agora. As subscrições existentes mantêm a sua própria definição.</string>
     <string name="settings_podcast_auto_count">Episódios mantidos prontos automaticamente</string>

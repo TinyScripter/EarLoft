@@ -1140,6 +1140,8 @@
     <string name="settings_book_delete_finished">Slet downloads af færdige lydbøger</string>
     <string name="settings_book_limit">Lagerplads til lydbøger</string>
     <string name="settings_book_limit_summary">Over grænsen slettes downloads af færdige lydbøger først, den, der blev færdig for længst siden, først. Automatiske downloads starter kun en lydbog, der er plads til; lydbøger, du selv downloader, hentes altid. Lydbøger, der ikke er færdige, slettes aldrig.</string>
+    <string name="settings_music_limit">Lagerplads til musik</string>
+    <string name="settings_music_limit_summary">Automatiske downloads fylder den i denne rækkefølge: favoritter (senest tilføjede først), nyeste og mest afspillede albums, hele servere (nyeste numre først). Det, der ikke længere er plads til, slettes bagfra. Numre, du selv downloader, hentes altid og tæller med i grænsen.</string>
     <string name="settings_podcast_auto_new">Automatiske downloads for nye abonnementer</string>
     <string name="settings_podcast_auto_new_summary">Standard for podcasts, du abonnerer på fremover. Eksisterende abonnementer beholder deres egen indstilling.</string>
     <string name="settings_podcast_auto_count">Afsnit, der automatisk holdes klar</string>

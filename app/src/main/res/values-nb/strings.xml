@@ -1140,6 +1140,8 @@
     <string name="settings_book_delete_finished">Slett nedlastinger av fullførte lydbøker</string>
     <string name="settings_book_limit">Lagring for lydbøker</string>
     <string name="settings_book_limit_summary">Over grensen slettes nedlastinger av fullførte lydbøker først, den som ble fullført for lengst siden først. Automatiske nedlastinger starter bare en lydbok det er plass til; lydbøker du laster ned selv, lastes alltid ned. Lydbøker som ikke er fullført, slettes aldri.</string>
+    <string name="settings_music_limit">Lagring for musikk</string>
+    <string name="settings_music_limit_summary">Automatiske nedlastinger fyller den i denne rekkefølgen: favoritter (sist lagt til først), nyeste og mest spilte album, hele servere (nyeste sanger først). Det som ikke lenger får plass, slettes bakfra. Sanger du laster ned selv, lastes alltid ned og teller med i grensen.</string>
     <string name="settings_podcast_auto_new">Automatiske nedlastinger for nye abonnementer</string>
     <string name="settings_podcast_auto_new_summary">Standard for podkaster du abonnerer på fra nå av. Eksisterende abonnementer beholder sin egen innstilling.</string>
     <string name="settings_podcast_auto_count">Episoder som holdes klare automatisk</string>

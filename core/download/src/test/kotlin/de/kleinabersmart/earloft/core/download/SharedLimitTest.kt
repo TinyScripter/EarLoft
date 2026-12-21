@@ -57,6 +57,7 @@ class SharedLimitTest {
             storage = storage,
             scheduler = RecordingScheduler(),
             coverFiles = CoverFiles(ApplicationProvider.getApplicationContext()),
+            settings = DownloadSettings(ApplicationProvider.getApplicationContext()),
         )
         library.source("home")
     }

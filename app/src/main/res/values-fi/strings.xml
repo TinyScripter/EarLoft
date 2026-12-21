@@ -1140,6 +1140,8 @@
     <string name="settings_book_delete_finished">Poista kuunneltujen äänikirjojen lataukset</string>
     <string name="settings_book_limit">Tallennustila äänikirjoille</string>
     <string name="settings_book_limit_summary">Rajan ylittyessä poistetaan ensin kuunneltujen äänikirjojen lataukset, kauimmin sitten kuunneltu ensin. Automaattiset lataukset aloittavat vain äänikirjan, joka mahtuu; itse lataamasi äänikirjat ladataan aina. Keskeneräisiä äänikirjoja ei koskaan poisteta.</string>
+    <string name="settings_music_limit">Tallennustila musiikille</string>
+    <string name="settings_music_limit_summary">Automaattiset lataukset täyttävät sen tässä järjestyksessä: suosikit (viimeksi lisätyt ensin), uusimmat ja kuunnelluimmat albumit, kokonaiset palvelimet (uusimmat kappaleet ensin). Mikä ei enää mahdu, poistetaan lopusta alkaen. Itse lataamasi kappaleet ladataan aina, ja ne lasketaan rajaan.</string>
     <string name="settings_podcast_auto_new">Automaattiset lataukset uusille tilauksille</string>
     <string name="settings_podcast_auto_new_summary">Oletus tästä lähtien tilattaville podcasteille. Nykyiset tilaukset säilyttävät oman asetuksensa.</string>
     <string name="settings_podcast_auto_count">Automaattisesti valmiina pidettävät jaksot</string>

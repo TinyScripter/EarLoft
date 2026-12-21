@@ -16,6 +16,7 @@ import de.kleinabersmart.earloft.core.database.entity.DownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.PlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntryEntity
+import de.kleinabersmart.earloft.core.model.DownloadPins
 import de.kleinabersmart.earloft.core.model.DownloadState
 import de.kleinabersmart.earloft.core.model.OfflineMark
 import de.kleinabersmart.earloft.core.model.SmartPlaylistRule
@@ -85,6 +86,7 @@ class DownloadRepositoryTest {
         storage = storage,
         scheduler = scheduler,
         coverFiles = CoverFiles(ApplicationProvider.getApplicationContext()),
+        settings = DownloadSettings(ApplicationProvider.getApplicationContext()),
     )
 
     @Test
@@ -749,4 +751,68 @@ class DownloadRepositoryTest {
         assertFalse(file.exists())
         assertTrue(fresh.exists())
     }
+
+    @Test
+    fun `music limit downloads favorites before a whole server and drops what no longer fits`() = runTest {
+        val settings = DownloadSettings(ApplicationProvider.getApplicationContext())
+        try {
+            settings.setAutoDownloadFavorites(true)
+            settings.setAutoDownloadServer("home", true)
+            settings.setMusicLimitGb(1)
+            val albumId = library.album("Takk")
+            library.song(albumId, "Older", "home" to "a", dateAdded = 1, sizeBytes = 400_000_000)
+            library.song(albumId, "Newer", "home" to "b", dateAdded = 2, sizeBytes = 400_000_000)
+            val liked = library.song(albumId, "Liked", "office" to "c", sizeBytes = 400_000_000)
+            library.db.syncDao().setSongFavorite(liked, true, 1)
+
+            repository.reconcileFavoriteDownloads(enabled = true)
+            repository.reconcileServerDownloads(setOf("home"))
+            // The favorite first, then the server's newest song; the third doesn't fit into 1 GB.
+            assertEquals(mapOf("office:c" to "favorites", "home:b" to "server:home"), pins())
+
+            // The user's own download takes its room: the server's song goes, without being locked out.
+            val own = library.song(library.album("Hvarf"), "Own", "office" to "d", sizeBytes = 300_000_000)
+            repository.downloadSongs(listOf(own))
+            assertTrue(repository.applyMusicLimit())
+            assertEquals(mapOf("office:c" to "favorites", "office:d" to DownloadPins.MANUAL), pins())
+            assertTrue(library.db.downloadDao().getAllExcluded().isEmpty())
+
+            // Without a limit the automations download everything again.
+            settings.setMusicLimitGb(0)
+            assertFalse(repository.applyMusicLimit())
+            repository.reconcileServerDownloads(setOf("home"))
+            assertEquals(setOf("home:a", "home:b", "office:c", "office:d"), pins().keys)
+        } finally {
+            settings.setMusicLimitGb(0)
+            settings.setAutoDownloadFavorites(false)
+            settings.setAutoDownloadServer("home", false)
+        }
+    }
+
+    @Test
+    fun `music limit keeps a finished automatic download at its real size`() = runTest {
+        val settings = DownloadSettings(ApplicationProvider.getApplicationContext())
+        try {
+            settings.setAutoDownloadFavorites(true)
+            settings.setMusicLimitGb(1)
+            val albumId = library.album("Takk")
+            // The server said 900 MB, the file turned out at 500 MB: the next favorite still fits.
+            val first = library.song(albumId, "First", "home" to "a", sizeBytes = 900_000_000)
+            val second = library.song(albumId, "Second", "home" to "b", sizeBytes = 400_000_000)
+            library.db.syncDao().setSongFavorite(first, true, 2)
+            library.db.syncDao().setSongFavorite(second, true, 1)
+            library.db.downloadDao().insertIfAbsent(
+                listOf(DownloadEntity("home:a", first, DownloadState.DONE, pinnedBy = "favorites", bytesTotal = 500_000_000)),
+            )
+
+            repository.reconcileFavoriteDownloads(enabled = true)
+
+            assertEquals(mapOf("home:a" to "favorites", "home:b" to "favorites"), pins())
+        } finally {
+            settings.setMusicLimitGb(0)
+            settings.setAutoDownloadFavorites(false)
+        }
+    }
+
+    private suspend fun pins(): Map<String, String?> = library.db.downloadDao().getAll().associate { it.sourceUid to it.pinnedBy }
 }

@@ -16,6 +16,7 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import de.kleinabersmart.earloft.core.data.backup.BackedUpSettings
 import de.kleinabersmart.earloft.core.data.backup.SettingsMerge
+import de.kleinabersmart.earloft.core.data.podcast.PodcastSettings
 import de.kleinabersmart.earloft.core.data.repository.hasMobileData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -84,6 +85,18 @@ class DownloadSettings @Inject constructor(
         context.downloadSettingsDataStore.edit { it[KEY_AUTO_MOST_PLAYED_ALBUMS] = count }
     }
 
+    /**
+     * How much room the music downloads may take, in GB; [PodcastSettings.NO_EPISODE_LIMIT] (0, the default) = only what the
+     * device has; the choices as for episodes and books ([PodcastSettings.EPISODE_LIMIT_CHOICES_GB]). Under it the automations
+     * download in their order ([planMusicLimit]); manual downloads always load and take their room first.
+     */
+    val musicLimitGb: Flow<Int> =
+        context.downloadSettingsDataStore.data.map { it[KEY_MUSIC_LIMIT_GB] ?: PodcastSettings.NO_EPISODE_LIMIT }
+
+    suspend fun setMusicLimitGb(gigabytes: Int) {
+        context.downloadSettingsDataStore.edit { it[KEY_MUSIC_LIMIT_GB] = gigabytes.coerceAtLeast(PodcastSettings.NO_EPISODE_LIMIT) }
+    }
+
     companion object {
         /** Fixed choices for [autoDownloadNewestAlbums] and [autoDownloadMostPlayedAlbums]; 0 = off. */
         val AUTO_ALBUM_CHOICES = listOf(0, 10, 25, 50)
@@ -99,6 +112,7 @@ class DownloadSettings @Inject constructor(
         internal val AUTO_SERVERS_KEY: String get() = KEY_AUTO_SERVERS.name
         private val KEY_AUTO_NEWEST_ALBUMS = intPreferencesKey("auto_download_newest_albums")
         private val KEY_AUTO_MOST_PLAYED_ALBUMS = intPreferencesKey("auto_download_most_played_albums")
+        private val KEY_MUSIC_LIMIT_GB = intPreferencesKey("music_limit_gb")
     }
 }
 

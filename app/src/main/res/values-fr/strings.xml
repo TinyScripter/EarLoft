@@ -1194,6 +1194,8 @@
     <string name="settings_book_delete_finished">Supprimer les téléchargements des livres audio terminés</string>
     <string name="settings_book_limit">Stockage pour les livres audio</string>
     <string name="settings_book_limit_summary">Au-delà de la limite, les téléchargements des livres audio terminés sont supprimés en premier, en commençant par celui terminé il y a le plus longtemps. Les téléchargements automatiques ne commencent qu’un livre audio qui tient encore ; les livres audio que vous téléchargez vous-même sont toujours téléchargés. Les livres audio non terminés ne sont jamais supprimés.</string>
+    <string name="settings_music_limit">Stockage pour la musique</string>
+    <string name="settings_music_limit_summary">Les téléchargements automatiques le remplissent dans cet ordre : favoris (les plus récemment ajoutés d’abord), albums les plus récents et les plus écoutés, serveurs entiers (titres les plus récents d’abord). Ce qui ne tient plus est supprimé en partant de la fin. Les titres que vous téléchargez vous-même sont toujours téléchargés et comptent dans la limite.</string>
     <string name="settings_podcast_auto_new">Téléchargements automatiques pour les nouveaux abonnements</string>
     <string name="settings_podcast_auto_new_summary">Valeur par défaut pour les podcasts auxquels vous vous abonnerez désormais. Les abonnements existants conservent leur propre réglage.</string>
     <string name="settings_podcast_auto_count">Épisodes gardés prêts automatiquement</string>

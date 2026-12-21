@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.download
 
+import android.util.Log
 import androidx.room.withTransaction
 import de.kleinabersmart.earloft.core.data.repository.CoverFiles
 import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
@@ -33,7 +34,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
@@ -51,6 +55,7 @@ class DownloadRepository @Inject constructor(
     private val storage: DownloadStorage,
     private val scheduler: DownloadScheduler,
     private val coverFiles: CoverFiles,
+    private val settings: DownloadSettings,
 ) {
     private val requests = AtomicLong()
 
@@ -286,9 +291,54 @@ class DownloadRepository @Inject constructor(
         }
         remove(downloadDao.getPinnedByWithoutFavorite(PINNED_FAVORITES, withArtists))
         dropExcludedAutomatic()
+        if (applyMusicLimit()) return
         // Don't retry failed ones on every change: otherwise a broken song slows down every reconcile.
         enqueue(downloadDao.getFavoriteSongIds(withArtists), PINNED_FAVORITES, retryFailed = false)
     }
+
+    private val limitLock = Mutex()
+
+    /**
+     * The music limit ([DownloadSettings.musicLimitGb]): the automations download what [planMusicLimit] picks within the room the
+     * user's own downloads leave, everything else they hold goes (without being excluded: it comes back once there is room). The
+     * rules come from the settings, not from what the reconciles last saw, so every caller plans alike, also right after the app
+     * starts. Downloads of a disabled server count but stay, as without a limit. Failed ones aren't retried here.
+     * @return `false` without a limit: the caller enqueues as before.
+     */
+    suspend fun applyMusicLimit(): Boolean = limitLock.withLock {
+        val limitGb = settings.musicLimitGb.first()
+        if (limitGb <= 0) return@withLock false
+        val downloads = downloadDao.getDownloadSizes()
+        val (automatic, fixed) = downloads.partition { it.sourceEnabled && it.pinnedBy?.let(::isAutomatic) == true }
+        val done = automatic.filter { it.state == DownloadState.DONE }.associate { it.songId to (it.bytesTotal ?: 0) }
+        val sized = { row: FavoriteSizeRow -> SizedSong(row.songId, done[row.songId] ?: songBytes(row.durationMs, row.sizeBytes, row.bitRate)) }
+        val wishes = buildList {
+            if (settings.autoDownloadFavorites.first()) {
+                val withArtists = settings.autoDownloadFavoriteArtists.first()
+                add(AutomationWish(PINNED_FAVORITES, downloadDao.getFavoritesForLimit(withArtists).map(sized)))
+            }
+            val albumIds = autoAlbumIds(settings.autoDownloadNewestAlbums.first(), settings.autoDownloadMostPlayedAlbums.first()).first()
+            if (albumIds != null) {
+                // Album by album in the rule's order (newest, then most played); at most a few hundred.
+                add(AutomationWish(PINNED_AUTO_ALBUMS, albumIds.flatMap { downloadDao.getAlbumSongsForLimit(it) }.map(sized)))
+            }
+            settings.autoDownloadServers.first().sorted().forEach { sourceId ->
+                add(AutomationWish(PINNED_SERVER_PREFIX + sourceId, downloadDao.getServerSongsForLimit(sourceId).map(sized)))
+            }
+        }
+        val budget = limitGb * BYTES_PER_GB - fixed.sumOf { it.takenBytes() }
+        val plan = planMusicLimit(wishes, fixed.mapTo(HashSet()) { it.songId } + downloadDao.getAllExcluded(), budget, ::pinStrength)
+        val dropped = automatic.filter { it.songId !in plan }.mapTo(HashSet()) { it.sourceUid }
+        if (dropped.isNotEmpty()) remove(downloadDao.getAll().filter { it.sourceUid in dropped })
+        // In the plan's order, so the worker (oldest queued first) loads the favorites before the rest.
+        plan.entries.groupBy({ it.value }, { it.key }).forEach { (pin, songIds) -> enqueue(songIds, pin, retryFailed = false) }
+        Log.i(TAG, "Music limit $limitGb GB: ${plan.size} songs planned, ${dropped.size} downloads dropped")
+        true
+    }
+
+    /** Changes when the music limit has to plan again ([applyMusicLimit]): downloads came or went, or the user's own ones changed. */
+    fun musicLimitTrigger(): Flow<Any> =
+        downloadDao.observeMusicLimitTrigger(listOf(PINNED_FAVORITES, PINNED_AUTO_ALBUMS), PINNED_SERVER_PREFIX).distinctUntilChanged()
 
     /**
      * Shared download limit (car, [SharedDownloadLimit]): exactly [songIds] are downloaded, under the favorites' pin; every other song
@@ -324,6 +374,7 @@ class DownloadRepository @Inject constructor(
             .filter { it.removePrefix(PINNED_SERVER_PREFIX) !in sourceIds }
             .forEach { downloadDao.repinAll(it, PINNED_MANUAL) }
         if (sourceIds.isNotEmpty()) dropExcludedAutomatic()
+        if (applyMusicLimit()) return
         sourceIds.forEach { sourceId ->
             // As with favorites: don't retry failed ones on every reconcile.
             enqueue(downloadDao.getSongIdsOfSource(sourceId), PINNED_SERVER_PREFIX + sourceId, retryFailed = false)
@@ -362,6 +413,7 @@ class DownloadRepository @Inject constructor(
         if (keepFavorites) downloadDao.repinFavoritesOutsideAlbums(PINNED_AUTO_ALBUMS, PINNED_FAVORITES, albumIds, favoriteArtists)
         remove(downloadDao.getPinnedByOutsideAlbums(PINNED_AUTO_ALBUMS, albumIds))
         dropExcludedAutomatic()
+        if (applyMusicLimit()) return
         // As with favorites: don't retry failed ones on every reconcile.
         enqueue(albumIds.flatMap { libraryDao.getSongIdsOfAlbum(it) }, PINNED_AUTO_ALBUMS, retryFailed = false)
     }
@@ -485,6 +537,14 @@ class DownloadRepository @Inject constructor(
         const val PINNED_AUTO_ALBUMS = "auto-albums"
         const val PINNED_SERVER_PREFIX = "server:"
         const val SQLITE_MAX_VARIABLES = 900
+        const val TAG = "DownloadRepository"
+
+        /** Which automation a song's download belongs to when several want it: whole server > newest/most played albums > favorites. */
+        fun pinStrength(pin: String): Int = when {
+            pin.startsWith(PINNED_SERVER_PREFIX) -> 2
+            pin == PINNED_AUTO_ALBUMS -> 1
+            else -> 0
+        }
 
         /** Downloads of an automation (not requested by the user): they skip songs the user removed. */
         fun isAutomatic(pinnedBy: String): Boolean =

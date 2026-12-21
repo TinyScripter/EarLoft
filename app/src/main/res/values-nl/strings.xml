@@ -1140,6 +1140,8 @@
     <string name="settings_book_delete_finished">Downloads van uitgeluisterde luisterboeken verwijderen</string>
     <string name="settings_book_limit">Opslag voor luisterboeken</string>
     <string name="settings_book_limit_summary">Boven de limiet worden eerst de downloads van uitgeluisterde luisterboeken verwijderd, het langst geleden uitgeluisterde eerst. Automatische downloads beginnen alleen aan een luisterboek dat nog past; luisterboeken die je zelf downloadt, worden altijd gedownload. Niet-uitgeluisterde luisterboeken worden nooit verwijderd.</string>
+    <string name="settings_music_limit">Opslag voor muziek</string>
+    <string name="settings_music_limit_summary">Automatische downloads vullen het in deze volgorde: favorieten (meest recent toegevoegd eerst), nieuwste en meest beluisterde albums, hele servers (nieuwste nummers eerst). Wat niet meer past, wordt vanaf het einde verwijderd. Nummers die je zelf downloadt, worden altijd gedownload en tellen mee voor de limiet.</string>
     <string name="settings_podcast_auto_new">Automatische downloads voor nieuwe abonnementen</string>
     <string name="settings_podcast_auto_new_summary">Standaard voor podcasts waarop je je vanaf nu abonneert. Bestaande abonnementen houden hun eigen instelling.</string>
     <string name="settings_podcast_auto_count">Automatisch klaargezette afleveringen</string>

@@ -1194,6 +1194,8 @@
     <string name="settings_book_delete_finished">Excluir downloads de audiolivros concluídos</string>
     <string name="settings_book_limit">Armazenamento para audiolivros</string>
     <string name="settings_book_limit_summary">Acima do limite, os downloads de audiolivros concluídos são excluídos primeiro, começando pelo concluído há mais tempo. Os downloads automáticos só começam um audiolivro que ainda caiba; os audiolivros que você baixa sempre são baixados. Audiolivros não concluídos nunca são excluídos.</string>
+    <string name="settings_music_limit">Armazenamento para música</string>
+    <string name="settings_music_limit_summary">Os downloads automáticos o preenchem nesta ordem: favoritos (os adicionados mais recentemente primeiro), álbuns mais recentes e mais ouvidos, servidores inteiros (músicas mais recentes primeiro). O que não cabe mais é excluído a partir do fim. As músicas que você baixa sempre são baixadas e contam para o limite.</string>
     <string name="settings_podcast_auto_new">Downloads automáticos para novas inscrições</string>
     <string name="settings_podcast_auto_new_summary">Padrão para os podcasts em que você se inscrever a partir de agora. As inscrições existentes mantêm a própria configuração.</string>
     <string name="settings_podcast_auto_count">Episódios mantidos prontos automaticamente</string>

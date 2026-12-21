@@ -385,6 +385,7 @@ fun MusicSettingsScreen(
     var choosingReplayGain by rememberSaveable { mutableStateOf(false) }
     var choosingMobileQuality by rememberSaveable { mutableStateOf(false) }
     var choosingAutoAlbums by rememberSaveable { mutableStateOf<AutoAlbums?>(null) }
+    var choosingMusicLimit by rememberSaveable { mutableStateOf(false) }
     var choosingSyncInterval by rememberSaveable { mutableStateOf(false) }
     // Enable only with the permission; otherwise the permission page would come up again right away.
     val requestAudioPermission = rememberAudioPermissionRequester { granted ->
@@ -555,6 +556,14 @@ fun MusicSettingsScreen(
                     onClick = { choosingAutoAlbums = AutoAlbums.MOST_PLAYED },
                 )
             }
+            row("music-limit") {
+                ClickRow(
+                    title = stringResource(R.string.settings_music_limit),
+                    value = podcastEpisodeLimitLabel(state.musicLimitGb),
+                    icon = DesignR.drawable.ic_download_done,
+                    onClick = { choosingMusicLimit = true },
+                )
+            }
         }
 
         // What sends names to internet services: images and lyrics.
@@ -619,6 +628,21 @@ fun MusicSettingsScreen(
             onSelect = choose,
             onDismiss = { choosingAutoAlbums = null },
             footer = { CustomAlbumCount(initial = current, onApply = choose) },
+        )
+    }
+
+    if (choosingMusicLimit) {
+        ChoiceDialog(
+            title = stringResource(R.string.settings_music_limit),
+            options = PodcastSettings.EPISODE_LIMIT_CHOICES_GB,
+            selected = state.musicLimitGb,
+            label = { podcastEpisodeLimitLabel(it) },
+            description = stringResource(R.string.settings_music_limit_summary),
+            onSelect = {
+                viewModel.setMusicLimitGb(it)
+                choosingMusicLimit = false
+            },
+            onDismiss = { choosingMusicLimit = false },
         )
     }
 
