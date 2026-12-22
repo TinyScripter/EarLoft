@@ -59,4 +59,12 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     // The QR code for pairing with the phone (concept 18.4a); only the encoder, no camera.
     implementation(libs.zxing.core)
+
+    // ViewModel tests with the real Hilt graph under Robolectric, as in :app.
+    testImplementation(libs.hilt.android.testing)
+    kspTest(libs.hilt.compiler)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.kotlinx.coroutines.test)
+    // Google Drive for the pairing.
+    testImplementation(libs.okhttp.mockwebserver)
 }
