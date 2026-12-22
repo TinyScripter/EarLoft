@@ -1,0 +1,3 @@
+• Neu: Musikverlauf und Hörbuch-Statistik über Google Drive; Speichergrenzen für automatische Musik- und Buch-Downloads; „Mix starten“ für Playlists; die Warteschlange zeigt bei Zufallswiedergabe die Abspielreihenfolge
+• Podcasts: Tags, Warteschlangen-Widget, Folgen-Ausschnitte; Hörbücher: Jahresrückblick; automatischer Schlaftimer
+• Chromecast: Zufallswiedergabe beim Übertragen umschalten; Android Auto: Abspielen und Zufall für Alben und Playlists

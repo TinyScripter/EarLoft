@@ -1,0 +1,4 @@
+• Novinky: historie poslechu hudby a statistiky audioknih přes Disk Google; limity úložiště pro automatická stahování hudby a knih; „Spustit mix“ pro playlisty; fronta při náhodném přehrávání ukazuje pořadí přehrávání
+• Podcasty: štítky, widget fronty, úryvky epizod; audioknihy: přehled roku; automatický časovač spánku
+• Chromecast: přepnutí náhodného přehrávání při odesílání; Android Auto: Přehrát a Náhodně pro alba a playlisty
+• Mnoho oprav a další sváteční loga

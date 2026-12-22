@@ -1,0 +1,4 @@
+• Nytt: lyssningshistorik för musik och ljudboksstatistik via Google Drive; lagringsgränser för automatiska musik- och boknedladdningar; ”Starta mix” för spellistor; kön visar uppspelningsordningen vid blandad uppspelning
+• Podcasts: taggar, köwidget, avsnittsklipp; ljudböcker: årssammanfattning; automatisk insomningstimer
+• Chromecast: växla blandad uppspelning under casting; Android Auto: Spela och Blanda för album och spellistor
+• Många rättningar och fler högtidslogotyper

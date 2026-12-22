@@ -1,0 +1,3 @@
+• Novidades: histórico de músicas ouvidas e estatísticas de audiolivros através do Google Drive; limites de armazenamento para as transferências automáticas de música e livros; «Iniciar mix» para listas de reprodução; a fila mostra a ordem de reprodução no modo aleatório
+• Podcasts: etiquetas, widget da fila, excertos de episódios; audiolivros: resumo do ano
+• Chromecast: alternar o modo aleatório ao transmitir; Android Auto: Reproduzir e Aleatório para álbuns e listas

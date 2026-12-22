@@ -1,0 +1,4 @@
+• Nyt: lyttehistorik for musik og lydbogsstatistik via Google Drev; lagringsgrænser til automatiske musik- og bogdownloads; „Start mix“ til playlister; køen viser afspilningsrækkefølgen ved tilfældig afspilning
+• Podcasts: tags, kø-widget, udsnit af afsnit; lydbøger: årsoversigt; automatisk sovetimer
+• Chromecast: skift tilfældig afspilning under casting; Android Auto: Afspil og Bland til albums og playlister
+• Mange rettelser og flere helligdagslogoer

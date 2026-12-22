@@ -1,0 +1,4 @@
+• New: music listening history and book statistics via Google Drive; storage limits for automatic music and book downloads; "Start mix" for playlists; the queue shows the play order while shuffle is on
+• Podcasts: tags, queue widget, episode clips; audiobooks: year review; automatic sleep timer
+• Chromecast: toggle shuffle while casting; Android Auto: Play and Shuffle for albums and playlists
+• Many fixes and more holiday logos

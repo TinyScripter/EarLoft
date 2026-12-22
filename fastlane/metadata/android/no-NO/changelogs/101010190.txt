@@ -1,0 +1,4 @@
+• Nytt: lyttehistorikk for musikk og lydbokstatistikk via Google Disk; lagringsgrenser for automatiske musikk- og bokopplastinger; «Start miks» for spillelister; køen viser avspillingsrekkefølgen ved tilfeldig avspilling
+• Podkaster: tagger, kø-widget, utdrag av episoder; lydbøker: årsoppsummering; automatisk søvntimer
+• Chromecast: bytt tilfeldig avspilling under casting; Android Auto: Spill og Bland for album og spillelister
+• Mange rettinger og flere høytidslogoer

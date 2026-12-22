@@ -1,0 +1,4 @@
+• Uutta: musiikin kuuntelihistoria ja äänikirjatilastot Google Driven kautta; tallennustilarajat automaattisille musiikki- ja kirjalataukille; ”Aloita miksi” soittolistoille; jono näyttää toistojärjestyksen satunnaistoistossa
+• Podcastit: tunnisteet, jonowidget, jaksojen katkelmat; äänikirjat: vuosikatsaus; automaattinen uniajastin
+• Chromecast: satunnaistoiston vaihto lähetyksen aikana; Android Auto: Toista ja Sekoita albumeille ja soittolistoille
+• Paljon korjauksia ja lisää juhlapäivälogoja

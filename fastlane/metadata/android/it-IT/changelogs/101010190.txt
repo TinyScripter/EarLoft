@@ -1,0 +1,3 @@
+• Novità: cronologia di ascolto della musica e statistiche degli audiolibri tramite Google Drive; limiti di spazio per i download automatici di musica e libri; «Avvia mix» per le playlist; la coda mostra l’ordine di riproduzione con la riproduzione casuale
+• Podcast: tag, widget della coda, estratti di episodi; audiolibri: riepilogo dell’anno
+• Chromecast: attiva la riproduzione casuale durante la trasmissione; Android Auto: Riproduci e Casuale per album e playlist

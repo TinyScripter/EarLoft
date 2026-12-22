@@ -1,0 +1,3 @@
+• Nouveau : historique d’écoute musicale et statistiques des livres audio via Google Drive ; limites de stockage pour les téléchargements automatiques de musique et de livres ; « Lancer un mix » pour les playlists
+• Podcasts : étiquettes, widget de file d’attente, extraits d’épisodes ; livres audio : bilan de l’année
+• Chromecast : activer le mode aléatoire pendant la diffusion ; Android Auto : Lecture et Aléatoire pour albums et playlists

@@ -1,0 +1,3 @@
+• Nowość: historia słuchania muzyki i statystyki audiobooków przez Dysk Google; limity miejsca dla automatycznych pobrań muzyki i książek; „Uruchom miks” dla list odtwarzania; kolejka pokazuje kolejność odtwarzania przy losowym odtwarzaniu
+• Podcasty: tagi, widżet kolejki, fragmenty odcinków; audiobooki: podsumowanie roku; automatyczny wyłącznik czasowy
+• Chromecast: przełączanie odtwarzania losowego podczas przesyłania; Android Auto: Odtwórz i Losowo dla albumów i list
