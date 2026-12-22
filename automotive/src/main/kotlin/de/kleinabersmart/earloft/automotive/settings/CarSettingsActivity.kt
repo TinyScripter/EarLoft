@@ -15,7 +15,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,7 +32,9 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import de.kleinabersmart.earloft.core.ui.devicesync.DeviceSyncScreen
+import de.kleinabersmart.earloft.core.playback.EXTRA_REQUEST_HOME_NETWORK
 import de.kleinabersmart.earloft.core.ui.devicesync.GpodderConnectScreen
+import de.kleinabersmart.earloft.core.ui.permission.HomeNetworkPermissionPrompt
 import de.kleinabersmart.earloft.core.ui.settings.ServerFormScreen
 import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.ui.snackbar.SnackbarViewModel
@@ -42,15 +47,24 @@ import kotlinx.serialization.Serializable
  * Settings and sign-in in the car (concept 18.4), opened by the car's media app (`APPLICATION_PREFERENCES`) and by the resolution of a
  * playback hint ([CarHintTarget]). Not distraction-optimized: the car shows it only while parked (car app quality PE-1). The forms are
  * the phone's, from `:core:ui`.
+ *
+ * Also where the home network permission is asked for (Android 17 and newer): servers that came with the pairing never went
+ * through a form that asks. Once per process as soon as a server or feed at home exists, and right away when the hint of the
+ * media app opened the settings for it ([EXTRA_REQUEST_HOME_NETWORK]).
  */
 @AndroidEntryPoint
 class CarSettingsActivity : ComponentActivity() {
 
+    /** Opened from the home network hint and not asked yet. */
+    private var requestHomeNetwork by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        requestHomeNetwork = savedInstanceState?.getBoolean(STATE_REQUEST_HOME_NETWORK) ?: intent.requestsHomeNetwork()
         setContent {
             CarTheme {
+                HomeNetworkPermissionPrompt(forceRequest = requestHomeNetwork, onForceRequestHandled = { requestHomeNetwork = false })
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     val snackbarModel = hiltViewModel<SnackbarViewModel>()
                     // Messages of the pages (device sync) as on the phone; queue and host live in the view model.
@@ -66,7 +80,27 @@ class CarSettingsActivity : ComponentActivity() {
         }
     }
 
+    /** The settings were open already when the hint was tapped. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.requestsHomeNetwork()) requestHomeNetwork = true
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_REQUEST_HOME_NETWORK, requestHomeNetwork)
+    }
+
+    /** The activity is exported: extras that can't be read count as none. */
+    private fun Intent.requestsHomeNetwork(): Boolean = try {
+        getBooleanExtra(EXTRA_REQUEST_HOME_NETWORK, false)
+    } catch (_: RuntimeException) {
+        false
+    }
+
     companion object {
+        private const val STATE_REQUEST_HOME_NETWORK = "request_home_network"
+
         fun intent(context: Context): Intent = Intent(context, CarSettingsActivity::class.java)
     }
 }

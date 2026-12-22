@@ -27,6 +27,14 @@
     <!-- Servers on the home network: from Android 17 on reachable only with this permission. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
+    <!-- From the core modules, never asked for in the car: it has no music or books of its own on the device (concept 18.3). -->
+    <uses-permission
+        android:name="android.permission.READ_MEDIA_AUDIO"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        tools:node="remove" />
+
     <!-- No activity with MAIN/LAUNCHER: the car opens the media UI it draws from the PlaybackService (core:playback); the only
          activity is the one for settings and sign-in.
          MissingMediaBrowserServiceIntentFilter: the service and its filter are in the manifest of core:playback.

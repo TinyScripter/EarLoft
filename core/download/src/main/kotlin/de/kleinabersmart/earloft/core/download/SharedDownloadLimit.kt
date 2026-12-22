@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.BindsOptionalOf
 import dagger.Module
@@ -14,6 +15,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.util.Optional
 import javax.inject.Inject
@@ -53,8 +55,8 @@ data class SharedLimitChoice(val episodes: Boolean, val books: Boolean, val musi
 private val Context.sharedLimitDataStore: DataStore<Preferences> by preferencesDataStore(name = "shared_limit_settings")
 
 /**
- * Settings of the [SharedDownloadLimit] (car → Settings → Downloads). Not part of any backup: they only mean something in the
- * car, and the car keeps its own settings (concept 18.4a).
+ * Settings of the [SharedDownloadLimit] (car → Settings → Downloads). Not part of any backup (the car's backup rules exclude
+ * the file): they only mean something in the car, and the car keeps its own settings (concept 18.4a).
  */
 @Singleton
 class SharedLimitSettings @Inject constructor(
@@ -81,6 +83,26 @@ class SharedLimitSettings @Inject constructor(
 
     suspend fun setLimitGb(gb: Int) = edit { it[KEY_LIMIT_GB] = gb }
 
+    /**
+     * Sizes of episodes and books that were downloaded and then had to go because they turned out larger than estimated
+     * ([sizesToRemember]), by book ID. Kept across app starts: the car's process starts anew with every drive, and each start
+     * would download such a book once more.
+     */
+    suspend fun knownSizes(): Map<Long, Long> = context.sharedLimitDataStore.data.first().asMap().entries
+        .mapNotNull { (key, value) ->
+            val id = key.name.removePrefix(SIZE_PREFIX).takeIf { it != key.name }?.toLongOrNull()
+            if (id != null && value is Long) id to value else null
+        }
+        .toMap()
+
+    /** Adds [sizes] to [knownSizes] and drops those of every book not in [keep] (no candidate anymore). */
+    suspend fun updateKnownSizes(sizes: Map<Long, Long>, keep: Set<Long>) = edit { prefs ->
+        prefs.asMap().keys
+            .filter { key -> key.name.startsWith(SIZE_PREFIX) && key.name.removePrefix(SIZE_PREFIX).toLongOrNull() !in keep }
+            .forEach { prefs.remove(it) }
+        sizes.filterKeys { it in keep }.forEach { (id, bytes) -> prefs[longPreferencesKey(SIZE_PREFIX + id)] = bytes }
+    }
+
     private suspend fun edit(change: (MutablePreferences) -> Unit) {
         context.sharedLimitDataStore.edit(change)
     }
@@ -90,6 +112,7 @@ class SharedLimitSettings @Inject constructor(
         val KEY_BOOKS = booleanPreferencesKey("books")
         val KEY_MUSIC = booleanPreferencesKey("music")
         val KEY_LIMIT_GB = intPreferencesKey("limit_gb")
+        const val SIZE_PREFIX = "size_"
     }
 }
 
@@ -122,10 +145,25 @@ internal fun planSharedLimit(
 
 /**
  * Bytes an episode's or book's download takes: once all its files are finished their size ([doneBytes]), before that an
- * estimate from its duration at [SPOKEN_KBPS] (the server only says the size when the download starts), at least what is finished.
+ * estimate from its duration at [SPOKEN_KBPS] (the server only says the size when the download starts), at least what is finished
+ * and what an earlier download of it took ([knownBytes], [sizesToRemember]).
  */
-internal fun spokenBytes(durationMs: Long, files: Int, done: Int, doneBytes: Long): Long =
-    if (files > 0 && done == files) doneBytes else maxOf(doneBytes, estimatedBytes(durationMs, SPOKEN_KBPS))
+internal fun spokenBytes(durationMs: Long, files: Int, done: Int, doneBytes: Long, knownBytes: Long = 0): Long =
+    if (files > 0 && done == files) doneBytes else maxOf(doneBytes, knownBytes, estimatedBytes(durationMs, SPOKEN_KBPS))
+
+/**
+ * The sizes to keep of [candidates] the plan leaves out although files of them are downloaded ([downloadedBytes] > 0): they
+ * are deleted next, and without their real size the next plan would estimate them small again, download them again and drop
+ * them again, without end. Only sizes above what is [known] already.
+ */
+internal fun sizesToRemember(
+    candidates: List<SizedCandidate>,
+    planned: Set<Long>,
+    downloadedBytes: (Long) -> Long,
+    known: Map<Long, Long>,
+): Map<Long, Long> = candidates
+    .filter { it.id !in planned && downloadedBytes(it.id) > 0 && it.bytes > (known[it.id] ?: 0) }
+    .associate { it.id to it.bytes }
 
 /** Bytes a song's download takes: the size the server gave, otherwise from its bit rate, otherwise at [SONG_FALLBACK_KBPS]. */
 internal fun songBytes(durationMs: Long, sizeBytes: Long?, bitRateKbps: Int?): Long = when {

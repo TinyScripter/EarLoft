@@ -5,11 +5,13 @@ import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.data.podcast.ContinueListening
 import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
+import de.kleinabersmart.earloft.core.data.spoken.BookCovers
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.dao.FavoriteSizeRow
 import de.kleinabersmart.earloft.core.database.dao.PodcastDao
 import de.kleinabersmart.earloft.core.model.BookWithProgress
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -55,6 +57,7 @@ class SharedLimitDownloads @Inject constructor(
     private val episodeDownloads: EpisodeDownloads,
     private val bookDownloads: BookDownloads,
     private val music: DownloadRepository,
+    private val bookCovers: BookCovers,
 ) {
     private val rules: SharedDownloadLimit? = limit.orElse(null)
     private val started = AtomicBoolean(false)
@@ -62,6 +65,9 @@ class SharedLimitDownloads @Inject constructor(
 
     /** Counts up when a book's file list couldn't be fetched, to try again a while later without another change. */
     private val retries = MutableStateFlow(0)
+
+    /** Episodes and books whose image is on the device ([cacheCovers]); only touched under [lock]. */
+    private val coversCached = HashSet<Long>()
 
     /** What the downloads in this app take: songs, episodes and books. */
     val usedBytes: Flow<Long> =
@@ -110,17 +116,25 @@ class SharedLimitDownloads @Inject constructor(
         val episodes = if (choice.episodes) input.episodes else emptyList()
         val books = if (choice.books) input.books else emptyList()
         val songs = if (choice.music) input.favorites else emptyList()
-        val files = bookDao.fileTotals((episodes + books).map { it.id }).associateBy { it.bookId }
+        val candidateIds = (episodes + books).map { it.id }
+        val files = bookDao.fileTotals(candidateIds).associateBy { it.bookId }
+        val known = settings.knownSizes()
         val sized = { item: Spoken ->
             val row = files[item.id]
-            SizedCandidate(item.id, spokenBytes(item.durationMs, row?.total ?: 0, row?.done ?: 0, row?.doneBytes ?: 0))
+            val bytes = spokenBytes(item.durationMs, row?.total ?: 0, row?.done ?: 0, row?.doneBytes ?: 0, known[item.id] ?: 0)
+            SizedCandidate(item.id, bytes)
         }
+        val sizedEpisodes = episodes.map(sized)
+        val sizedBooks = books.map(sized)
         val plan = planSharedLimit(
-            episodes = episodes.map(sized),
-            books = books.map(sized),
+            episodes = sizedEpisodes,
+            books = sizedBooks,
             songs = songs.map { SizedCandidate(it.songId, songBytes(it.durationMs, it.sizeBytes, it.bitRate)) },
             limitBytes = choice.limitGb * BYTES_PER_GB,
         )
+        // Before the files go: what a candidate really took, so the next plan doesn't estimate it small and fetch it again.
+        val learned = sizesToRemember(sizedEpisodes + sizedBooks, plan.bookIds, { files[it]?.doneBytes ?: 0 }, known)
+        if (learned.isNotEmpty() || known.keys.any { it !in candidateIds }) settings.updateKnownSizes(learned, candidateIds.toSet())
         val keep = plan.bookIds + listOfNotNull(input.player.loaded)
         val dropped = bookDao.bookIdsWithDownload().filter { it !in keep }
         dropped.forEach { reset(it) }
@@ -133,8 +147,33 @@ class SharedLimitDownloads @Inject constructor(
             }
         }
         music.reconcileSelection(plan.songs)
+        cacheCovers(plan.bookIds, scope)
         Log.i(TAG, "Planned ${plan.episodes.size} episodes, ${plan.books.size} books, ${plan.songs.size} songs; dropped ${dropped.size}")
         if (hasPending()) GarageDownloadWorker.schedule(context)
+    }
+
+    /**
+     * The images of the chosen episodes and books, so they show without a network like their audio plays: the car's media app
+     * only asks for an image once the title is on screen, and one downloaded overnight was never there. The covers of
+     * downloaded albums come with the song downloads ([DownloadWorker]). Beside the planning: an image may take a while.
+     */
+    private fun cacheCovers(bookIds: Set<Long>, scope: CoroutineScope) {
+        coversCached.retainAll(bookIds)
+        val missing = bookIds - coversCached
+        if (missing.isEmpty()) return
+        // Once per app start, also for one without an image or with a server that doesn't answer: the plan runs on every change.
+        coversCached += missing
+        scope.launch {
+            for (bookId in missing) {
+                try {
+                    bookCovers.ensureCached(bookId)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "Image of $bookId not loadable", e)
+                }
+            }
+        }
     }
 
     /** Back to "never downloaded" with all files gone; not cancellable, so the entry and its files stay in step. */

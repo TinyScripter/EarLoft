@@ -67,7 +67,8 @@ fun CarSettingsScreen(
     val absFailures by absViewModel.failures.collectAsStateWithLifecycle()
     val webDavShares by webDavViewModel.items.collectAsStateWithLifecycle()
     val blocked = viewModel.setupBlocked
-    // In a profile that may not set anything up, a row opens nothing: its form could change or remove the server.
+    // In a profile that may not set anything up, a row opens nothing: its form could change or remove the server. Its switch and
+    // "Sync now" stay.
     val edit: ((String) -> Unit) -> (String) -> Unit = { open -> { id -> if (!blocked) open(id) } }
 
     SettingsPage(stringResource(UiR.string.settings_title), onClose) {

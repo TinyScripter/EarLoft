@@ -84,6 +84,43 @@ class SharedLimitTest {
     }
 
     @Test
+    fun `a book that turned out larger than estimated is not downloaded again once it had to go`() {
+        // Two books of 12 hours: estimated 691 MB each at 128 kbit/s, really 1037 MB each at 192 kbit/s; the limit is 2 GB.
+        val hours12 = 12 * 60 * 60 * 1000L
+        val real = 1_036_800_000L
+        val limit = 2 * BYTES_PER_GB
+        fun plan(second: Long) = planSharedLimit(emptyList(), listOf(SizedCandidate(10, real), SizedCandidate(11, second)), emptyList(), limit)
+
+        // Both fit as long as the second is estimated; finished, it doesn't.
+        assertEquals(listOf(10L, 11L), plan(spokenBytes(hours12, files = 1, done = 0, doneBytes = 0)).books)
+        val finished = SizedCandidate(11, spokenBytes(hours12, files = 1, done = 1, doneBytes = real))
+        val dropped = plan(finished.bytes)
+        assertEquals(listOf(10L), dropped.books)
+
+        // Its size is remembered before its files go ...
+        val learned = sizesToRemember(listOf(SizedCandidate(10, real), finished), dropped.bookIds, { real }, known = emptyMap())
+        assertEquals(mapOf(11L to real), learned)
+        // ... so the next plan, with its files gone, leaves it out instead of fetching it again.
+        val again = spokenBytes(hours12, files = 1, done = 0, doneBytes = 0, knownBytes = learned.getValue(11))
+        assertEquals(listOf(10L), plan(again).books)
+        // Nothing new to remember then, and nothing for a candidate that never had a file.
+        assertTrue(sizesToRemember(listOf(SizedCandidate(11, again)), emptySet(), { 0 }, learned).isEmpty())
+        assertTrue(sizesToRemember(listOf(SizedCandidate(11, again)), emptySet(), { real }, learned).isEmpty())
+    }
+
+    @Test
+    fun `the known sizes are kept and go with their candidates`() = runTest {
+        val settings = SharedLimitSettings(ApplicationProvider.getApplicationContext(), java.util.Optional.empty())
+        settings.updateKnownSizes(mapOf(1L to 100L, 2L to 200L), keep = setOf(1L, 2L))
+        assertEquals(mapOf(1L to 100L, 2L to 200L), settings.knownSizes())
+
+        settings.updateKnownSizes(mapOf(3L to 300L), keep = setOf(2L, 3L))
+        assertEquals(mapOf(2L to 200L, 3L to 300L), settings.knownSizes())
+        // The other settings stay untouched.
+        assertEquals(SharedDownloadLimit.CAR.defaultGb, settings.choice.first().limitGb)
+    }
+
+    @Test
     fun `an area that is off leaves its room to the others`() {
         val plan = planSharedLimit(
             episodes = emptyList(),

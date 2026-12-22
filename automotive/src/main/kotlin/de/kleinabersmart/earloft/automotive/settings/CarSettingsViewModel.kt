@@ -42,8 +42,9 @@ class CarSettingsViewModel @Inject constructor(
 ) : ViewModel() {
 
     /**
-     * A guest profile or a fleet car forbids adding accounts (`DISALLOW_MODIFY_ACCOUNTS`): no servers are set up, changed or removed
-     * there, only a hint shows (decision A4, instead of a system account).
+     * A guest profile or a fleet car forbids adding accounts (`DISALLOW_MODIFY_ACCOUNTS`): no servers are set up or removed there
+     * and no form opens, a hint says so (decision A4, instead of a system account). Switching a server that is there on or off,
+     * syncing it and the device sync page stay (decided 2026-12-22, review 10 A4).
      */
     val setupBlocked: Boolean =
         context.getSystemService(UserManager::class.java)?.hasUserRestriction(UserManager.DISALLOW_MODIFY_ACCOUNTS) == true

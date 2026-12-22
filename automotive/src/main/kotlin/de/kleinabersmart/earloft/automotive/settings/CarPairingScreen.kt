@@ -25,7 +25,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.common.BitMatrix
@@ -44,8 +47,10 @@ fun CarPairingScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val runs by viewModel.runs.collectAsStateWithLifecycle()
-    // Only while the page is shown; back from the device sync page with Drive on, it starts again.
-    LaunchedEffect(runs) { viewModel.run() }
+    // Only while the page is shown: not behind the car's media app or its screen for driving, where the activity lives on. Back
+    // on screen, or back from the device sync page with Drive on, it starts again.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(runs, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.run() } }
 
     SettingsPage(stringResource(UiR.string.pairing_car_title), onBack) {
         item(key = "content") {
