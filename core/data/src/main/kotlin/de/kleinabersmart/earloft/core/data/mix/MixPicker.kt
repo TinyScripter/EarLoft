@@ -72,7 +72,7 @@ internal object MixPicker {
         seedArtistLimit: Int,
         now: Long,
         random: Random,
-        /** The genre page: all matching songs before anything else, even beyond the limits per album and artist. */
+        /** A genre mix: all matching songs before anything else, even beyond the limits per album and artist. */
         stayMatching: Boolean = false,
     ): List<Long> {
         val similarRank = similar.withIndex().associate { (index, songId) -> songId to index }

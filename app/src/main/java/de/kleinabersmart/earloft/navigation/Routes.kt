@@ -29,14 +29,6 @@ data class ArtistRoute(
     @EncodeDefault val instanceId: String = newInstanceId(),
 ) : NavKey
 
-/** A genre; [name] is one of its spellings (case doesn't matter). */
-@OptIn(ExperimentalSerializationApi::class)
-@Serializable
-data class GenreRoute(
-    val name: String,
-    @EncodeDefault val instanceId: String = newInstanceId(),
-) : NavKey
-
 /** The year review of the music statistics for [year]. */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
@@ -309,7 +301,6 @@ fun NavKey.isSamePage(other: NavKey): Boolean = withoutInstance() == other.witho
 private fun NavKey.withoutInstance(): NavKey = when (this) {
     is AlbumRoute -> copy(instanceId = "", coverOrigin = null)
     is ArtistRoute -> copy(instanceId = "")
-    is GenreRoute -> copy(instanceId = "")
     is MusicYearReviewRoute -> copy(instanceId = "")
     is PodcastYearReviewRoute -> copy(instanceId = "")
     is BookYearReviewRoute -> copy(instanceId = "")

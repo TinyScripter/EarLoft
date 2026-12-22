@@ -117,7 +117,6 @@ import de.kleinabersmart.earloft.navigation.pageCover
 import de.kleinabersmart.earloft.navigation.AlbumRoute
 import de.kleinabersmart.earloft.navigation.LocalCoverTaps
 import de.kleinabersmart.earloft.navigation.ArtistRoute
-import de.kleinabersmart.earloft.navigation.GenreRoute
 import de.kleinabersmart.earloft.navigation.MusicYearReviewRoute
 import de.kleinabersmart.earloft.navigation.DownloadsRoute
 import de.kleinabersmart.earloft.navigation.EditAudiobookshelfRoute
@@ -175,7 +174,7 @@ import de.kleinabersmart.earloft.ui.downloads.DownloadsScreen
 import de.kleinabersmart.earloft.ui.home.HomeScreen
 import de.kleinabersmart.earloft.ui.library.AlbumScreen
 import de.kleinabersmart.earloft.ui.library.ArtistScreen
-import de.kleinabersmart.earloft.ui.library.GenreScreen
+import de.kleinabersmart.earloft.ui.library.GenreRequests
 import de.kleinabersmart.earloft.ui.library.MusicYearReviewScreen
 import de.kleinabersmart.earloft.ui.library.FavoritesScreen
 import de.kleinabersmart.earloft.ui.library.LibraryScreen
@@ -349,7 +348,12 @@ fun EarLoftApp(
     val coverBack: (CoverKey?) -> Map<String, Any> = { coverFliesBackMetadata(it) { coversFly } }
     val openAlbum: (Long) -> Unit = { navigator.navigate(AlbumRoute(it, coverOrigin = coverTaps.takeOrigin(CoverKind.ALBUM, "$it"))) }
     val openArtist: (Long) -> Unit = { navigator.navigate(ArtistRoute(it)) }
-    val openGenre: (String) -> Unit = { navigator.navigate(GenreRoute(it)) }
+    // A genre has no page of its own: the library's "Genres" tab shows it with only this genre chosen (E5).
+    val genreRequests = remember { GenreRequests() }
+    val openGenre: (String) -> Unit = {
+        genreRequests.request(it)
+        navigator.navigate(LibraryRoute)
+    }
     val openBook: (Long) -> Unit = { navigator.navigate(BookRoute(it, coverOrigin = coverTaps.takeOrigin(CoverKind.BOOK, "$it"))) }
     val openPodcast: (String) -> Unit = { navigator.navigate(PodcastRoute(it, coverOrigin = coverTaps.takeOrigin(CoverKind.PODCAST, it))) }
     val openPodcastSettings: (String) -> Unit = { navigator.navigate(PodcastSettingsRoute(it)) }
@@ -412,6 +416,7 @@ fun EarLoftApp(
                             onAlbumClick = openAlbum,
                             onArtistClick = openArtist,
                             onGenreClick = openGenre,
+                            genreRequests = genreRequests,
                             onYearReviewClick = { navigator.navigate(MusicYearReviewRoute(it)) },
                             onFavoritesClick = { navigator.navigate(FavoritesRoute) },
                             onPlaylistClick = { navigator.navigate(PlaylistRoute(it)) },
@@ -634,9 +639,6 @@ fun EarLoftApp(
             CompositionLocalProvider(LocalPageCover provides route.pageCover) {
                 AlbumScreen(albumId = route.albumId, onBack = { navigator.goBack(route) }, onArtistClick = openArtist)
             }
-        }
-        entry<GenreRoute>(metadata = detailPane()) { route ->
-            GenreScreen(genre = route.name, onBack = { navigator.goBack(route) }, onAlbumClick = openAlbum)
         }
         entry<MusicYearReviewRoute>(metadata = detailPane()) { route ->
             MusicYearReviewScreen(

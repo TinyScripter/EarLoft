@@ -20,11 +20,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kleinabersmart.earloft.R
+import de.kleinabersmart.earloft.core.data.mix.MixSeed
 import de.kleinabersmart.earloft.core.data.smart.SmartPlaylistRepository
 import de.kleinabersmart.earloft.core.model.SmartPlaylist
 import de.kleinabersmart.earloft.core.model.SmartPlaylistSummary
 import de.kleinabersmart.earloft.core.model.Song
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
+import de.kleinabersmart.earloft.ui.components.MixMenuItem
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -38,8 +40,8 @@ import javax.inject.Inject
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 
 /**
- * Context menu of a dynamic playlist in the library (long press), like a fixed playlist's: Play next, Add to queue, Edit rules,
- * Rename and Delete (with confirmation). Only include it while it is open.
+ * Context menu of a dynamic playlist in the library (long press), like a fixed playlist's: Play next, Add to queue, Start mix,
+ * Edit rules, Rename and Delete (with confirmation). Only include it while it is open.
  */
 @Composable
 fun SmartPlaylistRowMenu(
@@ -70,6 +72,7 @@ fun SmartPlaylistRowMenu(
                 onDismiss()
             },
         )
+        MixMenuItem(MixSeed.SmartPlaylist(playlist.id), onDismiss)
         DropdownMenuItem(
             text = { Text(stringResource(R.string.smart_playlist_edit)) },
             leadingIcon = { Icon(painterResource(DesignR.drawable.ic_auto_awesome), contentDescription = null) },

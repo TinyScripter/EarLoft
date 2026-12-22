@@ -41,12 +41,19 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import de.kleinabersmart.earloft.core.data.mix.MixSeed
+import de.kleinabersmart.earloft.ui.components.MixButton
 import de.kleinabersmart.earloft.navigation.LocalCoverOrigin
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import de.kleinabersmart.earloft.core.model.Genre
+import kotlin.math.roundToInt
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -119,6 +126,7 @@ fun LibraryScreen(
     onAlbumClick: (Long) -> Unit,
     onArtistClick: (Long) -> Unit,
     onGenreClick: (String) -> Unit,
+    genreRequests: GenreRequests,
     onYearReviewClick: (Int) -> Unit,
     onFavoritesClick: () -> Unit,
     onPlaylistClick: (Long) -> Unit,
@@ -178,6 +186,22 @@ fun LibraryScreen(
     }
 
     ShowMiniPlayerOnPageChange(pagerState.currentPage)
+
+    // "Open genre" from statistics, year review or search: the "Genres" tab with only this genre.
+    val requestedGenre = genreRequests.pending
+    // Its chip scrolls into view once shown: it may lie far to the right.
+    var revealGenre by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(requestedGenre) {
+        val name = requestedGenre ?: return@LaunchedEffect
+        viewModel.showOnlyGenre(name)
+        revealGenre = Genre.key(name)
+        // Handled only afterwards: the request is this effect's key, clearing it first cancelled the scroll.
+        try {
+            pagerState.animateScrollToPage(LibraryTab.GENRES.ordinal)
+        } finally {
+            genreRequests.handled(name)
+        }
+    }
 
     Column(modifier.fillMaxSize()) {
         PrimaryTabRow(selectedTabIndex = pagerState.currentPage) {
@@ -295,6 +319,8 @@ fun LibraryScreen(
                             LoadingIndicator()
                             return@LoadableList
                         }
+                        // A single genre: the mix of that genre too.
+                        val singleGenre = selectedGenres.singleOrNull()?.let { key -> genreList.firstOrNull { it.key == key } }
                         AlbumBrowser(
                             albums = shown,
                             onAlbumClick = onAlbumClick,
@@ -303,6 +329,7 @@ fun LibraryScreen(
                             resetKey = knownGenres?.let { Triple(albumSort, it, FavoritesChip.GENRES in favoritesOnly) },
                             header = {
                                 FilterHeader(
+                                    mix = singleGenre?.let { MixSeed.Genre(it.name) },
                                     chips = {
                                         ToggleChips(
                                             genreList,
@@ -310,6 +337,8 @@ fun LibraryScreen(
                                             { genre -> genre.name },
                                             onToggle = viewModel::toggleGenre,
                                             favorites = favoritesChip(FavoritesChip.GENRES, favoriteAlbumIds),
+                                            reveal = { genre -> genre.key == revealGenre },
+                                            onRevealed = { revealGenre = null },
                                         )
                                     },
                                     filtered = selectedGenres.isNotEmpty() || FavoritesChip.GENRES in favoritesOnly,
@@ -517,8 +546,18 @@ private fun <T> ToggleChips(
     label: @Composable (T) -> String,
     onToggle: (T) -> Unit,
     favorites: FavoritesChipState? = null,
+    /** The chip to scroll into view (a genre opened from elsewhere); [onRevealed] once done. */
+    reveal: (T) -> Boolean = { false },
+    onRevealed: () -> Unit = {},
 ) {
     val chipScroll = rememberScrollState()
+    var revealAt by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(revealAt) {
+        val x = revealAt ?: return@LaunchedEffect
+        chipScroll.animateScrollTo(x)
+        revealAt = null
+        onRevealed()
+    }
     Row(
         Modifier.keepHorizontalScroll(chipScroll).horizontalScroll(chipScroll).padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -538,17 +577,24 @@ private fun <T> ToggleChips(
             )
         }
         items.forEach { item ->
-            FilterChip(selected = selected(item), onClick = { onToggle(item) }, label = { Text(label(item)) })
+            val placed = if (reveal(item)) Modifier.onPlaced { revealAt = it.positionInParent().x.roundToInt() } else Modifier
+            FilterChip(selected = selected(item), onClick = { onToggle(item) }, label = { Text(label(item)) }, modifier = placed)
         }
     }
 }
 
 /**
  * Chip row above albums or artists; if something is selected ([filtered]), below it "Play" and "Shuffle" for the shown
- * entries, or a hint if the selection leaves nothing ([nothingShown]).
+ * entries (with [mix] also "Start mix"), or a hint if the selection leaves nothing ([nothingShown]).
  */
 @Composable
-private fun FilterHeader(chips: @Composable () -> Unit, filtered: Boolean, nothingShown: Boolean, onPlay: (shuffle: Boolean) -> Unit) {
+private fun FilterHeader(
+    chips: @Composable () -> Unit,
+    filtered: Boolean,
+    nothingShown: Boolean,
+    onPlay: (shuffle: Boolean) -> Unit,
+    mix: MixSeed? = null,
+) {
     Column {
         chips()
         when {
@@ -558,7 +604,12 @@ private fun FilterHeader(chips: @Composable () -> Unit, filtered: Boolean, nothi
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 16.dp),
             )
-            filtered -> PlayShuffleRow(onPlay = { onPlay(false) }, onShuffle = { onPlay(true) }, modifier = Modifier.padding(top = 4.dp))
+            filtered -> PlayShuffleRow(
+                onPlay = { onPlay(false) },
+                onShuffle = { onPlay(true) },
+                modifier = Modifier.padding(top = 4.dp),
+                trailing = { mix?.let { MixButton(it) } },
+            )
         }
     }
 }

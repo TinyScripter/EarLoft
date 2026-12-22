@@ -20,6 +20,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
+import de.kleinabersmart.earloft.core.data.mix.MixSeed
+import de.kleinabersmart.earloft.ui.components.MixMenuItem
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -287,6 +289,7 @@ private fun SmartPlaylistMenu(
                         onAddToQueue()
                     },
                 )
+                MixMenuItem(MixSeed.SmartPlaylist(playlist.id), onDismiss = { menuOpen = false })
             }
             if (onSaveAsFixed != null) {
                 DropdownMenuItem(

@@ -240,7 +240,7 @@ class LibraryViewModel internal constructor(
     }
 
     /**
-     * "Play" on the "Genres" tab: with genres chosen, only their songs, album by album of the shown [albums], as on the genre page
+     * "Play" on the "Genres" tab: with genres chosen, only their songs, album by album of the shown [albums]
      * (review6 X72: a soundtrack with one jazz title played in full). Without a chosen genre like [playAlbums].
      */
     fun playGenreAlbums(albums: List<Album>, shuffle: Boolean) {
@@ -261,6 +261,18 @@ class LibraryViewModel internal constructor(
     /** As [toggleFavoritesOnly]. */
     fun toggleGenre(genre: Genre) {
         if (chipsLoaded.value) chosenGenres.update { if (genre.key in it) it - genre.key else it + genre.key }
+    }
+
+    /**
+     * "Open genre" [name] (one of its spellings) from statistics, year review or search ([GenreRequests]): only this genre chosen,
+     * and the "Favorites" chip of the tab off, so all its albums show. Waits for the stored chips, which would overwrite it.
+     */
+    fun showOnlyGenre(name: String) {
+        viewModelScope.launch {
+            chipsLoaded.first { it }
+            chosenGenres.value = setOf(Genre.key(name))
+            chosenFavorites.update { it - FavoritesChip.GENRES }
+        }
     }
 
     val favoriteCount: StateFlow<Int> = favoritesRepository.favorites().map { it.size }

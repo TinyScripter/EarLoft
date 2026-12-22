@@ -2,8 +2,10 @@ package de.kleinabersmart.earloft.core.data.mix
 
 import android.util.Log
 import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
+import de.kleinabersmart.earloft.core.data.smart.SmartPlaylistRepository
 import de.kleinabersmart.earloft.core.data.source.MusicDataSources
 import de.kleinabersmart.earloft.core.database.dao.LibraryDao
+import de.kleinabersmart.earloft.core.database.dao.PlaylistDao
 import de.kleinabersmart.earloft.core.database.model.MixCandidateRow
 import de.kleinabersmart.earloft.core.datasource.RemoteSimilarSongs
 import de.kleinabersmart.earloft.core.model.Genre as LibraryGenre
@@ -11,6 +13,7 @@ import de.kleinabersmart.earloft.core.model.Song
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
+import javax.inject.Provider
 import javax.inject.Singleton
 import kotlin.random.Random
 
@@ -20,8 +23,14 @@ sealed interface MixSeed {
     data class Album(val albumId: Long) : MixSeed
     data class Artist(val artistId: Long) : MixSeed
 
-    /** The genre page: songs of the genre across all years and artists, without server suggestions for one of them. */
+    /** A genre: songs of the genre across all years and artists, without server suggestions for one of them. */
     data class Genre(val name: String) : MixSeed
+
+    /** A fixed playlist: like an album, from the songs it holds. */
+    data class Playlist(val playlistId: Long) : MixSeed
+
+    /** A dynamic playlist: from the songs its rules give right now (what can play here). */
+    data class SmartPlaylist(val playlistId: Long) : MixSeed
 }
 
 /**
@@ -35,6 +44,9 @@ class MixRepository @Inject constructor(
     private val libraryDao: LibraryDao,
     private val libraryRepository: LibraryRepository,
     private val sources: MusicDataSources,
+    private val playlistDao: PlaylistDao,
+    // Only for a dynamic playlist as the starting point; a provider keeps the mix of the playback service from building it.
+    private val smartPlaylists: Provider<SmartPlaylistRepository>,
 ) {
     /**
      * Empty if the starting point doesn't exist (anymore). For song, album and artist the mix starts with one of their songs.
@@ -53,6 +65,8 @@ class MixRepository @Inject constructor(
             is MixSeed.Album -> libraryDao.getSongIdsOfAlbum(seed.albumId)
             is MixSeed.Artist -> libraryDao.getSongRowsOfArtist(seed.artistId).map { it.songId }
             is MixSeed.Genre -> libraryDao.getSongRowsOfGenre(LibraryGenre.key(seed.name)).map { it.songId }
+            is MixSeed.Playlist -> playlistDao.getSongIds(seed.playlistId).distinct()
+            is MixSeed.SmartPlaylist -> smartPlaylists.get().songsNow(seed.playlistId).map { it.id }
         }.shuffled(random).take(SQLITE_MAX_VARIABLES)
         val seedRows = libraryDao.getMixRows(seedIds)
         if (seedRows.isEmpty()) return emptyList()

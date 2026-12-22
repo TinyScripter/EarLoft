@@ -20,11 +20,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kleinabersmart.earloft.R
+import de.kleinabersmart.earloft.core.data.mix.MixSeed
 import de.kleinabersmart.earloft.core.data.repository.PlaylistRepository
 import de.kleinabersmart.earloft.core.model.Playlist
 import de.kleinabersmart.earloft.core.model.Song
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
+import de.kleinabersmart.earloft.ui.components.MixMenuItem
 import de.kleinabersmart.earloft.ui.components.WatchMenuItem
 import de.kleinabersmart.earloft.ui.components.WatchTarget
 import kotlinx.coroutines.flow.first
@@ -38,7 +40,8 @@ import androidx.compose.runtime.setValue
 
 /**
  * Context menu of a playlist in the library (long press), built like the album menu: the name at the top, below it Play next,
- * Add to queue (not for an empty one), Load onto watch, Rename and Delete (with confirmation). Only include it while it is open.
+ * Add to queue and Start mix (not for an empty one), Load onto watch, Rename and Delete (with confirmation). Only include it while
+ * it is open.
  */
 @Composable
 fun PlaylistRowMenu(
@@ -69,6 +72,7 @@ fun PlaylistRowMenu(
                     onDismiss()
                 },
             )
+            MixMenuItem(MixSeed.Playlist(playlist.id), onDismiss)
         }
         WatchMenuItem(WatchTarget.Selection(WearSelectionKind.PLAYLIST, playlist.id), onDismiss)
         PlaylistEditMenuItems(

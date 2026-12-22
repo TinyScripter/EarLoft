@@ -3,11 +3,14 @@ package de.kleinabersmart.earloft.core.data.mix
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
+import de.kleinabersmart.earloft.core.data.smart.SmartPlaylistRepository
 import de.kleinabersmart.earloft.core.data.source.MusicDataSources
 import de.kleinabersmart.earloft.core.data.sync.FakeServer
 import de.kleinabersmart.earloft.core.data.sync.librarySyncer
 import de.kleinabersmart.earloft.core.data.sync.syncAdding
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
+import de.kleinabersmart.earloft.core.database.entity.PlaylistEntity
+import de.kleinabersmart.earloft.core.database.entity.PlaylistEntryEntity
 import de.kleinabersmart.earloft.core.datasource.MusicDataSource
 import de.kleinabersmart.earloft.core.datasource.RawArtist
 import de.kleinabersmart.earloft.core.datasource.RawTrack
@@ -20,9 +23,10 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import javax.inject.Provider
 import kotlin.random.Random
 
-/** The mix from the genre page ([MixSeed.Genre]) against a real database. */
+/** The mix from a genre ([MixSeed.Genre]) and a playlist ([MixSeed.Playlist]) against a real database. */
 @RunWith(RobolectricTestRunner::class)
 class MixRepositoryTest {
 
@@ -49,7 +53,13 @@ class MixRepositoryTest {
                 return null
             }
         }
-        mixes = MixRepository(db.libraryDao(), LibraryRepository(db.libraryDao()), sources)
+        mixes = MixRepository(
+            db.libraryDao(),
+            LibraryRepository(db.libraryDao()),
+            sources,
+            db.playlistDao(),
+            Provider<SmartPlaylistRepository> { error("No dynamic playlists in these tests") },
+        )
     }
 
     @After
@@ -97,6 +107,29 @@ class MixRepositoryTest {
     @Test
     fun `an unknown genre gives no mix`() = runTest {
         assertEquals(emptyList<String>(), mixes.mix(MixSeed.Genre("Polka")).map { it.title })
+    }
+
+    @Test
+    fun `a playlist mix starts with one of its songs and leans towards them`() = runTest {
+        val dao = db.playlistDao()
+        val playlistId = dao.insertPlaylist(PlaylistEntity(name = "Late night", updatedAt = 1))
+        val jazzIds = db.libraryDao().getSongRowsOfGenre("jazz").map { it.songId }
+        dao.insertEntries(jazzIds.mapIndexed { index, songId -> PlaylistEntryEntity(playlistId = playlistId, songId = songId, position = index) })
+
+        repeat(5) { round ->
+            val titles = mixes.mix(MixSeed.Playlist(playlistId), Random(round)).map { it.title }
+
+            assertTrue(titles.first(), titles.first().startsWith("Jazz"))
+            assertTrue(titles.toString(), titles.count { it.startsWith("Jazz") } >= 3)
+        }
+    }
+
+    @Test
+    fun `an empty or unknown playlist gives no mix`() = runTest {
+        val playlistId = db.playlistDao().insertPlaylist(PlaylistEntity(name = "Empty", updatedAt = 1))
+
+        assertEquals(emptyList<String>(), mixes.mix(MixSeed.Playlist(playlistId)).map { it.title })
+        assertEquals(emptyList<String>(), mixes.mix(MixSeed.Playlist(playlistId + 1)).map { it.title })
     }
 
     // By default every song on its own album by its own artist, so the per-album and per-artist limits don't interfere.

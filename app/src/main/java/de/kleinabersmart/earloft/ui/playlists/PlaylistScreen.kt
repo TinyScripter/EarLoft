@@ -55,6 +55,8 @@ import de.kleinabersmart.earloft.core.model.PlaylistEntry
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
 import de.kleinabersmart.earloft.ui.components.LazyListFastScroller
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
+import de.kleinabersmart.earloft.ui.components.MixMenuItem
+import de.kleinabersmart.earloft.core.data.mix.MixSeed
 import de.kleinabersmart.earloft.ui.components.NoSongActions
 import de.kleinabersmart.earloft.ui.components.PreviewSong
 import de.kleinabersmart.earloft.ui.components.SongActions
@@ -323,6 +325,7 @@ private fun PlaylistMenu(
                         onAddToQueue()
                     },
                 )
+                MixMenuItem(MixSeed.Playlist(playlist.id), onDismiss = { menuOpen = false })
             }
             if (onReorder != null) {
                 DropdownMenuItem(

@@ -108,7 +108,7 @@ private const val PINCH_STEP = 1.25f
 /**
  * Albums of the library in the view chosen in the header ([AlbumViewButton]): tiles (three sizes), rows, shelves, the record
  * crate ([AlbumCrate]) or the carousel ([AlbumCarousel]). Used wherever the library shows a grid of albums (tabs Albums and
- * Genres, genre page, favorites). [sort] is the order of [albums]: it gives the fast scroller its label and the shelves their
+ * Genres, favorites). [sort] is the order of [albums]: it gives the fast scroller its label and the shelves their
  * groups; `null` (an order of its own, e.g. favorites) shows the grid instead of shelves.
  */
 @Composable
