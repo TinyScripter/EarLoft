@@ -1,6 +1,6 @@
 package de.kleinabersmart.earloft.ui.spoken
 
-import de.kleinabersmart.earloft.ui.library.TabLabel
+import de.kleinabersmart.earloft.ui.library.LibraryTabRow
 import de.kleinabersmart.earloft.ui.player.ShowMiniPlayerOnPageChange
 import de.kleinabersmart.earloft.ui.components.ScrollToTopEffect
 import androidx.compose.foundation.layout.height
@@ -20,8 +20,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.res.pluralStringResource
@@ -352,15 +350,11 @@ fun SpokenLibraryScreen(
             booksState.valueOrNull.isNullOrEmpty() -> NoBooksHint(signInNeeded, onEditServer, viewModel::syncNow)
             else -> {
                 val all = booksState.valueOrNull.orEmpty()
-                PrimaryTabRow(selectedTabIndex = pagerState.currentPage) {
-                    BookTab.entries.forEachIndexed { index, tab ->
-                        // As in the music and podcast libraries: smaller font instead of wrapping.
-                        Tab(
-                            selected = pagerState.currentPage == index,
-                            onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                        ) { TabLabel(stringResource(tab.label)) }
-                    }
-                }
+                LibraryTabRow(
+                    labels = BookTab.entries.map { stringResource(it.label) },
+                    selected = pagerState.currentPage,
+                    onSelect = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
+                )
                 ShowMiniPlayerOnPageChange(pagerState.currentPage)
                 HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth(), key = { it }) { page ->
                     when (BookTab.entries[page]) {

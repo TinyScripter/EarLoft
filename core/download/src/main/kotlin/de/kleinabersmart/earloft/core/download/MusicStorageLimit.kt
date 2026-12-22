@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.download
 
 import de.kleinabersmart.earloft.core.database.dao.DownloadSizeRow
+import de.kleinabersmart.earloft.core.database.dao.FavoriteSizeRow
 import de.kleinabersmart.earloft.core.model.DownloadState
 
 /** A song an automation wants, with what its download takes. */
@@ -41,6 +42,18 @@ internal fun planMusicLimit(
     }
     return chosen
 }
+
+/**
+ * Bytes the music limit plans a song with that isn't downloaded yet: the size the server gave, otherwise the estimate
+ * ([songBytes]) plus [ESTIMATE_MARGIN_PERCENT]: a file is larger than bit rate times duration (tags, embedded cover), and a song
+ * planned too small would go over the limit once downloaded.
+ */
+internal fun plannedSongBytes(song: FavoriteSizeRow): Long {
+    val bytes = songBytes(song.durationMs, song.sizeBytes, song.bitRate)
+    return if ((song.sizeBytes ?: 0) > 0) bytes else bytes + bytes * ESTIMATE_MARGIN_PERCENT / 100
+}
+
+internal const val ESTIMATE_MARGIN_PERCENT = 10
 
 /**
  * Room a download takes under the music limit: a finished one its file, a waiting or running one its size once known or an

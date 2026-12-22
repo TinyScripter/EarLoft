@@ -63,7 +63,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.window.core.layout.WindowSizeClass
-import androidx.compose.ui.res.booleanResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -180,6 +179,7 @@ import de.kleinabersmart.earloft.ui.library.GenreRequests
 import de.kleinabersmart.earloft.ui.library.MusicYearReviewScreen
 import de.kleinabersmart.earloft.ui.library.FavoritesScreen
 import de.kleinabersmart.earloft.ui.library.LibraryScreen
+import de.kleinabersmart.earloft.BuildConfig
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.ui.player.MiniPlayer
 import de.kleinabersmart.earloft.ui.player.NowPlayingScreen
@@ -281,7 +281,7 @@ fun EarLoftApp(
     // A shared podcast address opens the preview like a directory hit; until the feed is loaded, the
     // address serves as the title.
     LaunchedEffect(pairingLink) {
-        if (pairingLink != null) {
+        if (pairingLink != null && BuildConfig.CAR_PAIRING) {
             navigator.navigate(PairCarRoute(pairingLink))
             onPairingLinkOpened()
         }
@@ -714,7 +714,7 @@ fun EarLoftApp(
         }
         entry<DeviceSyncRoute>(metadata = detailPane()) { route ->
             // Without car pairing (release builds until the car app is out) the screen shows no "Pair car" row.
-            val carPairing = booleanResource(R.bool.car_pairing)
+            val carPairing = BuildConfig.CAR_PAIRING
             DeviceSyncScreen(
                 onBack = { navigator.goBack(route) },
                 onConnect = { navigator.navigate(GpodderConnectRoute()) },
@@ -722,8 +722,11 @@ fun EarLoftApp(
                 onPairCar = if (carPairing) { { navigator.navigate(PairCarRoute()) } } else null,
             )
         }
-        entry<PairCarRoute>(metadata = detailPane()) { route ->
-            PairCarScreen(onBack = { navigator.goBack(route) }, link = route.link)
+        // A build constant: without car pairing R8 drops the page and the code scanner with it.
+        if (BuildConfig.CAR_PAIRING) {
+            entry<PairCarRoute>(metadata = detailPane()) { route ->
+                PairCarScreen(onBack = { navigator.goBack(route) }, link = route.link)
+            }
         }
         entry<GpodderConnectRoute>(metadata = detailPane()) { route ->
             GpodderConnectScreen(onBack = { navigator.goBack(route) }, onDone = { navigator.goBack(route) }, reconnect = route.reconnect)

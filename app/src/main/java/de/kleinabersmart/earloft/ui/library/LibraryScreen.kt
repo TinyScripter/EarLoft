@@ -19,7 +19,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -204,14 +208,11 @@ fun LibraryScreen(
     }
 
     Column(modifier.fillMaxSize()) {
-        PrimaryTabRow(selectedTabIndex = pagerState.currentPage) {
-            LibraryTab.entries.forEachIndexed { index, tab ->
-                Tab(
-                    selected = pagerState.currentPage == index,
-                    onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                ) { TabLabel(stringResource(tab.label)) }
-            }
-        }
+        LibraryTabRow(
+            labels = LibraryTab.entries.map { stringResource(it.label) },
+            selected = pagerState.currentPage,
+            onSelect = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
+        )
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -516,21 +517,59 @@ private fun PlaylistList(
 }
 
 /**
- * Label of one of the six tabs (also of the podcast library). With less padding than `Tab(text = …)` (16 dp per side)
- * so "Playlists" fits on one line even on narrow phones; if it still doesn't fit, the font gets smaller instead of
- * wrapping.
+ * The six tabs of the music library (also the tabs of the podcast library). All tabs share one font size: the largest with
+ * which the longest label fits its tab, with less padding than `Tab(text = …)` (16 dp per side) so "Playlists" fits even on
+ * narrow phones. If that got smaller than [MinTabFontSize] (large font, long words), the row keeps the full size and can be
+ * swiped sideways instead.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun TabLabel(text: String) {
-    Box(Modifier.height(48.dp).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+internal fun LibraryTabRow(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    val style = MaterialTheme.typography.titleSmall
+    val measurer = rememberTextMeasurer()
+    val widest = remember(labels, style, measurer) { labels.maxOfOrNull { measurer.measure(it, style, maxLines = 1).size.width } ?: 0 }
+    val padding = with(LocalDensity.current) { (TabLabelPadding * 2).roundToPx() }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val room = constraints.maxWidth / labels.size.coerceAtLeast(1) - padding
+        val scale = if (widest == 0) 1f else (room * TAB_FIT_MARGIN / widest).coerceAtMost(1f)
+        val fits = style.fontSize.value * scale >= MinTabFontSize.value
+        val tabs: @Composable () -> Unit = {
+            labels.forEachIndexed { index, label ->
+                Tab(selected = selected == index, onClick = { onSelect(index) }) {
+                    if (fits) TabLabel(label, style.fontSize * scale, TabLabelPadding) else TabLabel(label, style.fontSize, ScrollingTabLabelPadding)
+                }
+            }
+        }
+        if (fits) {
+            PrimaryTabRow(selectedTabIndex = selected, tabs = tabs)
+        } else {
+            PrimaryScrollableTabRow(selectedTabIndex = selected, edgePadding = 0.dp, tabs = tabs)
+        }
+    }
+}
+
+@Composable
+private fun TabLabel(text: String, fontSize: TextUnit, padding: androidx.compose.ui.unit.Dp) {
+    Box(Modifier.height(48.dp).padding(horizontal = padding), contentAlignment = Alignment.Center) {
         Text(
             text,
             style = MaterialTheme.typography.titleSmall,
+            fontSize = fontSize,
             maxLines = 1,
-            autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = MaterialTheme.typography.titleSmall.fontSize),
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
+
+private val TabLabelPadding = 4.dp
+private val ScrollingTabLabelPadding = 12.dp
+
+/** Below this size (scaled with the system font size) the tabs scroll instead of shrinking further. */
+private val MinTabFontSize = 11.sp
+
+/** Part of a tab's width the measured label may take: leaves room for rounding. */
+private const val TAB_FIT_MARGIN = 0.97f
 
 /** The "Favorites" chip in front of the other chips of a row. */
 private class FavoritesChipState(val selected: Boolean, val onToggle: () -> Unit)
@@ -558,6 +597,16 @@ private fun <T> ToggleChips(
         revealAt = null
         onRevealed()
     }
+    // A selection kept from last time may lie far to the right, out of sight: the row shows it once, until a chip is tapped.
+    var showSelected by remember { mutableStateOf(true) }
+    var selectedAt by remember { mutableStateOf<IntRange?>(null) }
+    LaunchedEffect(selectedAt) {
+        val chip = selectedAt ?: return@LaunchedEffect
+        showSelected = false
+        val visible = chipScroll.value..chipScroll.value + chipScroll.viewportSize
+        if (chip.first !in visible || chip.last !in visible) chipScroll.scrollTo((chip.first - chipScroll.viewportSize / 4).coerceAtLeast(0))
+    }
+    val firstSelected = if (showSelected) items.firstOrNull(selected) else null
     Row(
         Modifier.keepHorizontalScroll(chipScroll).horizontalScroll(chipScroll).padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -577,8 +626,23 @@ private fun <T> ToggleChips(
             )
         }
         items.forEach { item ->
-            val placed = if (reveal(item)) Modifier.onPlaced { revealAt = it.positionInParent().x.roundToInt() } else Modifier
-            FilterChip(selected = selected(item), onClick = { onToggle(item) }, label = { Text(label(item)) }, modifier = placed)
+            val placed = when {
+                reveal(item) -> Modifier.onPlaced { revealAt = it.positionInParent().x.roundToInt() }
+                item == firstSelected -> Modifier.onPlaced {
+                    val x = it.positionInParent().x.roundToInt()
+                    selectedAt = x..x + it.size.width
+                }
+                else -> Modifier
+            }
+            FilterChip(
+                selected = selected(item),
+                onClick = {
+                    showSelected = false
+                    onToggle(item)
+                },
+                label = { Text(label(item)) },
+                modifier = placed,
+            )
         }
     }
 }

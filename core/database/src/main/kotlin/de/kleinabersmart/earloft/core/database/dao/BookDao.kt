@@ -32,7 +32,7 @@ import kotlinx.coroutines.flow.Flow
  * Books (and episodes) of disabled Audiobookshelf servers are hidden, as are books of deselected libraries
  * (they stay stored until the library is selected again); podcast feeds are not in `spoken_servers`.
  */
-private const val BOOK_VISIBLE = "serverId NOT IN (SELECT serverId FROM spoken_servers WHERE enabled = 0) AND " +
+internal const val BOOK_VISIBLE = "serverId NOT IN (SELECT serverId FROM spoken_servers WHERE enabled = 0) AND " +
     "serverId NOT IN (SELECT serverId FROM webdav_book_servers WHERE enabled = 0) AND (libraryId IS NULL OR " +
     "NOT EXISTS (SELECT 1 FROM spoken_servers s WHERE s.serverId = books.serverId AND " +
     "instr(',' || s.hiddenLibraries || ',', ',' || books.libraryId || ',') > 0))"

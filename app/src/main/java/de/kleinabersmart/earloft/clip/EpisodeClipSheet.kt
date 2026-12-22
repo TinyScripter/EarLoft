@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +27,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -79,6 +84,10 @@ fun EpisodeClipSheet(
 private fun ClipEditor(state: ClipUiState, viewModel: EpisodeClipViewModel) {
     val range = state.range
     val exporting = state.exportProgress != null
+    // The slider shows only the surroundings of the clip. They stay put while a thumb is dragged and follow when it is let go.
+    var window by remember { mutableStateOf(range.sliderWindow()) }
+    val latestRange by rememberUpdatedState(range)
+    val step = { moved: ClipRange -> if (!moved.isWithin(window)) window = moved.sliderWindow() }
     Column(
         modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
     ) {
@@ -93,8 +102,9 @@ private fun ClipEditor(state: ClipUiState, viewModel: EpisodeClipViewModel) {
         )
         RangeSlider(
             value = range.startMs.toFloat()..range.endMs.toFloat(),
-            valueRange = 0f..range.durationMs.toFloat(),
+            valueRange = window.first.toFloat()..window.last.toFloat(),
             enabled = !exporting,
+            onValueChangeFinished = { window = latestRange.sliderWindow() },
             onValueChange = { chosen ->
                 val start = chosen.start.toLong()
                 val end = chosen.endInclusive.toLong()
@@ -102,17 +112,28 @@ private fun ClipEditor(state: ClipUiState, viewModel: EpisodeClipViewModel) {
             },
             modifier = Modifier.padding(top = 16.dp),
         )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            listOf(window.first, window.last).forEach { edge ->
+                Text(formatClock(edge), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         ClipTimeRow(
             label = stringResource(R.string.clip_start),
             ms = range.startMs,
             enabled = !exporting,
-            onStep = { step -> viewModel.setStart(range.startMs + step) },
+            onStep = { by ->
+                viewModel.setStart(range.startMs + by)
+                step(range.withStart(range.startMs + by))
+            },
         )
         ClipTimeRow(
             label = stringResource(R.string.clip_end),
             ms = range.endMs,
             enabled = !exporting,
-            onStep = { step -> viewModel.setEnd(range.endMs + step) },
+            onStep = { by ->
+                viewModel.setEnd(range.endMs + by)
+                step(range.withEnd(range.endMs + by))
+            },
         )
         Text(
             stringResource(R.string.clip_length, formatClock(range.lengthMs), formatClock(ClipRange.MAX_MS)),
@@ -134,10 +155,12 @@ private fun ClipEditor(state: ClipUiState, viewModel: EpisodeClipViewModel) {
                 modifier = Modifier.padding(top = 16.dp),
             )
         }
-        Row(
+        // Wraps: with a link there are three buttons, which do not fit next to each other in most languages.
+        FlowRow(
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             OutlinedButton(onClick = viewModel::togglePreview, enabled = !exporting) {
                 Icon(

@@ -77,17 +77,34 @@ androidComponents {
     }
 }
 
+/**
+ * Pairing a car (concept 18.4a): the "Pair car" row in Sync between devices and the earloft://pair link. Off until the car app
+ * (:automotive) is released; on in debug builds for its development. As a constant (`BuildConfig.CAR_PAIRING`), so R8 removes
+ * the page and its code scanner library from builds without it, and as a resource (`@bool/car_pairing`) for the manifest.
+ */
+fun com.android.build.api.dsl.VariantDimension.carPairing(enabled: Boolean) {
+    buildConfigField("boolean", "CAR_PAIRING", enabled.toString())
+    resValue("bool", "car_pairing", enabled.toString())
+}
+
 android {
     namespace = "de.kleinabersmart.earloft"
+
+    buildFeatures {
+        buildConfig = true
+        resValues = true
+    }
 
     defaultConfig {
         applicationId = "de.kleinabersmart.earloft"
         versionCode = appVersion.versionCode(Platform.MOBILE)
         versionName = appVersion.name
+        carPairing(false)
     }
 
     buildTypes {
         debug {
+            carPairing(true)
             // Debug and release can be installed side by side. The watch gets the same suffix
             // so the debug apps on phone and watch still find each other (same applicationId, Data Layer).
             applicationIdSuffix = ".debug"

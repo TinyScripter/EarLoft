@@ -842,5 +842,33 @@ class DownloadRepositoryTest {
         }
     }
 
+    @Test
+    fun `music limit does not download a dropped song again whose file was larger than its estimate`() = runTest {
+        val settings = DownloadSettings(ApplicationProvider.getApplicationContext())
+        try {
+            settings.setAutoDownloadFavorites(true)
+            settings.setMusicLimitGb(1)
+            val albumId = library.album("Takk")
+            val first = library.song(albumId, "First", "home" to "a", sizeBytes = 900_000_000)
+            // The server gives no size: estimated at a few kB, the file turned out at 300 MB.
+            val second = library.song(albumId, "Second", "home" to "b")
+            library.db.syncDao().setSongFavorite(first, true, 2)
+            library.db.syncDao().setSongFavorite(second, true, 1)
+            library.db.downloadDao().insertIfAbsent(
+                listOf(DownloadEntity("home:b", second, DownloadState.DONE, pinnedBy = "favorites", bytesTotal = 300_000_000)),
+            )
+
+            assertTrue(repository.applyMusicLimit())
+            assertEquals(mapOf("home:a" to "favorites"), pins())
+
+            // The next plan knows the real size: by its estimate the song would fit and be downloaded again.
+            assertTrue(repository.applyMusicLimit())
+            assertEquals(mapOf("home:a" to "favorites"), pins())
+        } finally {
+            settings.setMusicLimitGb(0)
+            settings.setAutoDownloadFavorites(false)
+        }
+    }
+
     private suspend fun pins(): Map<String, String?> = library.db.downloadDao().getAll().associate { it.sourceUid to it.pinnedBy }
 }

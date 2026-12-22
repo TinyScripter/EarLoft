@@ -42,6 +42,15 @@ data class FinishedEpisodeRow(
     val finishedAt: Long,
 )
 
+/**
+ * Listening time of books counts only for groups whose books are shown: a group that is a server (Audiobookshelf or WebDAV)
+ * without a shown book, i.e. a switched-off one, is left out, as in the year review of the audiobooks. Other groups (books
+ * from the device, imported time) always count.
+ */
+private const val SHOWN_BOOK_GROUP =
+    "(groupKey NOT IN (SELECT serverId FROM spoken_servers UNION SELECT serverId FROM webdav_book_servers) " +
+        "OR groupKey IN (SELECT serverId FROM books WHERE kind = 'BOOK' AND $BOOK_VISIBLE))"
+
 @Dao
 abstract class StatsDao {
 
@@ -130,6 +139,35 @@ abstract class StatsDao {
             "AND COALESCE(p.finishedAt, p.updatedAt) < :toMs",
     )
     abstract fun observeFinishedBetween(kind: BookKind, fromMs: Long, toMs: Long): Flow<Int>
+
+    /**
+     * Like [observeFinishedBetween] for books, but only those that are shown: without switched-off servers and deselected
+     * libraries, as the year review of the audiobooks counts them.
+     */
+    @Query(
+        "SELECT COUNT(*) FROM book_progress p WHERE p.finished = 1 AND COALESCE(p.finishedAt, p.updatedAt) >= :fromMs " +
+            "AND COALESCE(p.finishedAt, p.updatedAt) < :toMs " +
+            "AND p.bookId IN (SELECT bookId FROM books WHERE kind = 'BOOK' AND $BOOK_VISIBLE)",
+    )
+    abstract fun observeShownFinishedBooksBetween(fromMs: Long, toMs: Long): Flow<Int>
+
+    /** Like [observeTotalListenedMs] for books, without the time of servers whose books aren't shown ([SHOWN_BOOK_GROUP]). */
+    @Query("SELECT COALESCE(SUM(listenedMs), 0) FROM listening_stats WHERE kind = 'BOOK' AND $SHOWN_BOOK_GROUP")
+    abstract fun observeShownBookTotalMs(): Flow<Long>
+
+    /** Like [observeTopItems] for books, without those of servers whose books aren't shown ([SHOWN_BOOK_GROUP]). */
+    @Query(
+        "SELECT groupKey, itemKey, MAX(itemTitle) AS itemTitle, SUM(listenedMs) AS listenedMs FROM listening_stats " +
+            "WHERE kind = 'BOOK' AND $SHOWN_BOOK_GROUP GROUP BY groupKey, itemKey ORDER BY listenedMs DESC LIMIT :limit",
+    )
+    abstract fun observeShownBookTopItems(limit: Int): Flow<List<ItemListeningRow>>
+
+    /** Like [observeDays] for books, without the days of servers whose books aren't shown ([SHOWN_BOOK_GROUP]). */
+    @Query(
+        "SELECT day, SUM(listenedMs) AS listenedMs, SUM(savedMs) AS savedMs FROM listening_days " +
+            "WHERE kind = 'BOOK' AND $SHOWN_BOOK_GROUP GROUP BY day",
+    )
+    abstract fun observeShownBookDays(): Flow<List<DayListeningRow>>
 
     /**
      * The episodes [observeFinishedBetween] counts for [fromMs] to [toMs], the earliest finished first; the length from the feed,

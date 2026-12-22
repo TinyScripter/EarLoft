@@ -2,7 +2,12 @@ package de.kleinabersmart.earloft.core.database
 
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import de.kleinabersmart.earloft.core.database.dao.DayListeningRow
 import de.kleinabersmart.earloft.core.database.dao.StatsDao
+import de.kleinabersmart.earloft.core.database.entity.BookEntity
+import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
+import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
+import kotlinx.coroutines.flow.first
 import de.kleinabersmart.earloft.core.database.entity.ListeningDayEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.model.BookKind
@@ -83,6 +88,42 @@ class StatsDaoTest {
 
         assertEquals(setOf("b1"), stats().keys)
         assertEquals(setOf(100L to "abs"), days().keys)
+    }
+
+    @Test
+    fun `the numbers of the shown books leave out a switched-off server and a deselected library`() = runTest {
+        val books = db.bookDao()
+        books.upsertServer(SpokenServerEntity(serverId = "on", name = "On", baseUrl = "https://on.example", hiddenLibraries = "hidden"))
+        books.upsertServer(SpokenServerEntity(serverId = "off", name = "Off", baseUrl = "https://off.example", enabled = false))
+        suspend fun finishedBook(server: String, remoteId: String, library: String? = null): Long {
+            val entity = BookEntity(serverId = server, remoteId = remoteId, title = remoteId, normTitle = remoteId, author = "", durationMs = 0)
+            val id = books.upsertBook(entity.copy(libraryId = library))
+            books.upsertProgress(BookProgressEntity(bookId = id, positionMs = 0, durationMs = 0, finished = true, updatedAt = 500, finishedAt = 500))
+            return id
+        }
+        finishedBook("on", "shown", library = "lib")
+        finishedBook("on", "deselected", library = "hidden")
+        finishedBook("off", "switched-off")
+        finishedBook("local-books", "device")
+        dao.addListening(stat(BookKind.BOOK, "on", "shown", ms = 60_000, at = 1), day = 100, savedMs = 1_000)
+        dao.addListening(stat(BookKind.BOOK, "off", "switched-off", ms = 30_000, at = 1), day = 100, savedMs = 2_000)
+        dao.addListening(stat(BookKind.BOOK, "local-books", "device", ms = 10_000, at = 1), day = 101)
+        dao.addListening(stat(BookKind.BOOK, "removed-server", "gone", ms = 5_000, at = 1), day = 101)
+
+        assertEquals(2, dao.observeShownFinishedBooksBetween(0, 1_000).first())
+        assertEquals(0, dao.observeShownFinishedBooksBetween(501, 1_000).first())
+        assertEquals(4, dao.observeFinishedBetween(BookKind.BOOK, 0, 1_000).first())
+        assertEquals(75_000L, dao.observeShownBookTotalMs().first())
+        assertEquals(listOf("shown", "device", "gone"), dao.observeShownBookTopItems(10).first().map { it.itemKey })
+        assertEquals(
+            listOf(DayListeningRow(100, 60_000, 1_000), DayListeningRow(101, 15_000, 0)),
+            dao.observeShownBookDays().first().sortedBy { it.day },
+        )
+
+        // Switched on again, its numbers are back.
+        books.upsertServer(SpokenServerEntity(serverId = "off", name = "Off", baseUrl = "https://off.example"))
+        assertEquals(3, dao.observeShownFinishedBooksBetween(0, 1_000).first())
+        assertEquals(105_000L, dao.observeShownBookTotalMs().first())
     }
 
     @Test

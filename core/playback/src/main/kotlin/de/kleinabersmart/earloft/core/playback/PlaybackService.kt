@@ -364,6 +364,7 @@ class PlaybackService : MediaLibraryService() {
             onRootBrowsed = { phoneActions?.onRootBrowsed() },
             onSpokenNotPlayable = { bookId -> phoneActions?.onSpokenNotPlayable(bookId) },
             onCarDisconnected = { phoneActions?.onCarDisconnected() },
+            onCarConnected = { autoSleepStart?.onCarConnected() },
             onSeekBookTrack = { trackIndex, positionMs -> bookListener.seekToTrack(trackIndex, positionMs) },
             // Only the phone's own player has the shuffle order; the cast receiver plays its list in order.
             onMoveInPlayOrder = { index, target ->
@@ -620,7 +621,7 @@ class PlaybackService : MediaLibraryService() {
 
     /**
      * The automatic sleep timer ([AutoSleepStart]): a book or episode that starts playing within the chosen window starts the timer.
-     * The watch never turns it on (no setting there), so its default stays off.
+     * The watch never turns it on (no setting there), so its default stays off. Not in the car (Android Auto, Automotive).
      */
     private fun bindAutoSleepTimer(player: Player) {
         var settings = AutoSleepTimer()
@@ -630,6 +631,8 @@ class PlaybackService : MediaLibraryService() {
             minuteOfDay = { LocalTime.now().let { it.hour * MINUTES_PER_HOUR + it.minute } },
             timerRunning = { sleepTimer.state.value != null },
             start = sleepTimer::start,
+            cancel = sleepTimer::cancel,
+            inCar = { session?.let { SessionPhoneActionSink(it).carConnected } == true },
         ).also { autoSleepStart = it }
         player.addListener(object : Player.Listener {
             override fun onEvents(player: Player, events: Player.Events) {

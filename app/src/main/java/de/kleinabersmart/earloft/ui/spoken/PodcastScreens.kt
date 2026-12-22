@@ -80,8 +80,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -135,7 +133,7 @@ import de.kleinabersmart.earloft.ui.components.gridTile
 import de.kleinabersmart.earloft.ui.components.ShelfInset
 import de.kleinabersmart.earloft.ui.components.keepHorizontalScroll
 import de.kleinabersmart.earloft.ui.player.LocalMiniPlayerScrollHide
-import de.kleinabersmart.earloft.ui.library.TabLabel
+import de.kleinabersmart.earloft.ui.library.LibraryTabRow
 import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import kotlinx.coroutines.launch
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
@@ -389,14 +387,13 @@ fun PodcastLibraryScreen(
             val shown = (if (starredTab) starred else latestShown).valueOrNull.orEmpty()
             val loaded = (if (starredTab) starred else latestShown) is LoadState.Ready
             EpisodeSelectionBar(selection, shown, loaded = loaded, windowInsets = WindowInsets(0))
-        } else PrimaryTabRow(selectedTabIndex = pagerState.currentPage) {
-            PodcastTab.entries.forEachIndexed { index, tab ->
-                // Four tabs: as in the music library, smaller font instead of wrapping ("Subscriptions").
-                Tab(
-                    selected = pagerState.currentPage == index,
-                    onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                ) { TabLabel(stringResource(tab.label)) }
-            }
+        } else {
+            // Four tabs: as in the music library, smaller font instead of wrapping ("Subscriptions").
+            LibraryTabRow(
+                labels = PodcastTab.entries.map { stringResource(it.label) },
+                selected = pagerState.currentPage,
+                onSelect = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
+            )
         }
         ShowMiniPlayerOnPageChange(pagerState.currentPage)
         HorizontalPager(

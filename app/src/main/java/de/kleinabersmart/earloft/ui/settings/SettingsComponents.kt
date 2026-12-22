@@ -58,6 +58,7 @@ import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.model.AutoSleepTimer
 import de.kleinabersmart.earloft.core.model.SourceType
 import android.text.format.DateFormat
+import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import java.util.Calendar
@@ -462,10 +463,12 @@ private fun TimeOfDayDialog(title: String, minuteOfDay: Int, onConfirm: (Int) ->
         initialMinute = minuteOfDay % MINUTES_PER_HOUR,
         is24Hour = DateFormat.is24HourFormat(context),
     )
+    // The dial does not fit into a low window (phone in landscape): it would cover its own minute field.
+    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = { TimePicker(state) },
+        text = { if (windowHeight < TIME_DIAL_MIN_WINDOW_HEIGHT) TimeInput(state) else TimePicker(state) },
         confirmButton = {
             TextButton(onClick = { onConfirm(state.hour * MINUTES_PER_HOUR + state.minute) }) { Text(stringResource(R.string.action_ok)) }
         },
@@ -474,3 +477,6 @@ private fun TimeOfDayDialog(title: String, minuteOfDay: Int, onConfirm: (Int) ->
 }
 
 private const val MINUTES_PER_HOUR = 60
+
+/** Below this window height the time dialog shows input fields instead of the dial. */
+private val TIME_DIAL_MIN_WINDOW_HEIGHT = 600.dp

@@ -16,12 +16,14 @@ import de.kleinabersmart.earloft.core.model.SpokenServer
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsOpenIdLogin
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.util.UUID
 import javax.inject.Inject
@@ -113,29 +115,33 @@ class PairCarViewModel @Inject constructor(
             return fail(PairCarError.DRIVE_UNREACHABLE)
         }
         _state.value = PairCarState.Waiting(code.deviceName)
-        val deadline = System.currentTimeMillis() + WAIT_MS
-        while (System.currentTimeMillis() < deadline) {
-            delay(POLL_MS)
-            val taken = try {
-                transfer.pickedUp(fileId)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: IOException) {
-                Log.i(TAG, "Drive not reachable: ${e.message}")
-                false
+        var taken = false
+        try {
+            val deadline = System.currentTimeMillis() + WAIT_MS
+            while (!taken && System.currentTimeMillis() < deadline) {
+                delay(POLL_MS)
+                taken = try {
+                    transfer.pickedUp(fileId)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: IOException) {
+                    Log.i(TAG, "Drive not reachable: ${e.message}")
+                    false
+                }
             }
-            if (taken) {
-                _state.value = PairCarState.Done(code.deviceName)
-                return
-            }
+        } finally {
+            // The credentials must not wait in Drive for a car that doesn't come, also if the page is left while waiting.
+            if (!taken) withContext(NonCancellable) { withdraw(fileId) }
         }
-        // The credentials must not wait in Drive for a car that doesn't come.
+        if (taken) _state.value = PairCarState.Done(code.deviceName) else fail(PairCarError.NOT_PICKED_UP)
+    }
+
+    private suspend fun withdraw(fileId: String) {
         try {
             transfer.withdraw(fileId)
         } catch (e: IOException) {
             Log.w(TAG, "Pairing package not withdrawn; removed as stale later", e)
         }
-        fail(PairCarError.NOT_PICKED_UP)
     }
 
     /** The server whose sign-in for the car is asked ([PairCarState.SignIn]) and the answer the pairing waits for. */

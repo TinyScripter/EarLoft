@@ -138,8 +138,15 @@ internal class CastSessionPlayerFactory @Inject constructor(
      */
     private var removing: Removal? = null
 
-    /** The chunk [refillIfNeeded] has sent to the receiver, until it reports it or [INSERTION_TIMEOUT_MS] passes. */
+    /**
+     * The chunk [refillIfNeeded] has sent to the receiver, until it reports it. After [INSERTION_TIMEOUT_MS] without a report it
+     * goes again ([Insertion.timedOut]); until then a late report still counts.
+     */
     private var inserting: Insertion? = null
+
+    /** A chunk that went out twice and was reported once: if the receiver took both, the second copy leaves it again. */
+    private var resentChunk: ResentChunk? = null
+    private val resentWatchOver = Runnable { resentChunk = null }
     private var sessionPlayer: DeferredRemotePlayPlayer? = null
     private var refillHandler: Handler? = null
     private val removalTimeout = Runnable { removalTimedOut() }
@@ -268,6 +275,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
         cancelSwitch()
         endRemoval()
         endInsertion()
+        endResentWatch()
         // Held back from the queue before the restart, which this one replaces: restored, they would follow the new titles.
         rejoinedReserve = null
         reserve.reset(before, after)
@@ -620,6 +628,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
         generation++
         cancelSwitch()
         endInsertion()
+        endResentWatch()
         reserve.clearAfter()
     }
 
@@ -642,6 +651,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
             override fun onTimelineChanged(timeline: Timeline, reason: Int) {
                 confirmRemoval(timeline)
                 confirmInsertion(timeline)
+                removeResentCopy(player)
                 restoreRejoinedReserve(player)
                 applyShuffleSwitch(player)
                 endRoundsIfNeeded(player)
@@ -654,6 +664,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
                 cancelSwitch()
                 endRemoval()
                 endInsertion()
+                endResentWatch()
                 // Off the receiver before it reported its window: the held-back titles belong to that session, not to the next one.
                 if (deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE) rejoinedReserve = null
                 restoreRejoinedReserve(player)
@@ -664,7 +675,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
     }
 
     /** Main thread. Whether a removal or a chunk is on its way to the receiver; then no other queue change may follow yet. */
-    private fun changePending(): Boolean = removing?.timedOut == false || inserting != null
+    private fun changePending(): Boolean = removing?.timedOut == false || inserting?.timedOut == false
 
     /**
      * Main thread. Once the receiver reports the titles of [removing] gone, the played ones belong before the window in the reserve;
@@ -722,41 +733,75 @@ internal class CastSessionPlayerFactory @Inject constructor(
     }
 
     /**
-     * Main thread. Once the receiver reports the chunk of [inserting] (one of its titles under an item ID it didn't hold before), it
-     * leaves the reserve; held-back seeks run now.
+     * Main thread. Once the receiver reports the chunk of [inserting] (its titles under item IDs it didn't hold before), it
+     * leaves the reserve; held-back seeks run now. Also late, after [insertionTimedOut], until the chunk is reported or superseded.
      */
     private fun confirmInsertion(timeline: Timeline) {
         val insertion = inserting ?: return
-        val mediaIds = insertion.items.mapTo(HashSet()) { it.mediaId }
-        val window = Timeline.Window()
-        val arrived = (0 until timeline.windowCount).any { index ->
-            timeline.getWindow(index, window)
-            window.uid !in insertion.known && window.mediaItem.mediaId in mediaIds
-        }
-        if (!arrived) return
+        val mediaIds = insertion.items.map { it.mediaId }
+        val arrived = arrivedChunk(timeline.remoteTitles(), insertion.known, mediaIds)
+        if (arrived.isEmpty()) return
         reserve.handedOver(insertion.items)
         heldBackListener?.invoke()
         endInsertion()
+        if (insertion.resent) {
+            // Sent twice: the receiver may have taken the first one as well and report its copy now or shortly.
+            endResentWatch()
+            resentChunk = ResentChunk(mediaIds, insertion.known + arrived)
+            refillHandler?.postDelayed(resentWatchOver, RESENT_WATCH_MS)
+        }
     }
 
     /**
-     * Main thread. The receiver hasn't reported the chunk: it may have rejected it (sequence number out of date). It is still in the
-     * reserve; held-back seeks run and the refill tries again.
+     * Main thread. The receiver hasn't reported the chunk: it may have rejected it (sequence number out of date), or it is slow. It
+     * is still in the reserve; held-back seeks run and the refill sends it again. A late report still counts ([confirmInsertion]),
+     * and should both arrive, the second copy goes again ([removeResentCopy]; review10 R10-4).
      */
     private fun insertionTimedOut() {
-        val insertion = inserting ?: return
+        val insertion = inserting?.takeIf { !it.timedOut } ?: return
         Log.w(TAG, "Receiver didn't report ${insertion.items.size} added titles, sending them again")
-        endInsertion()
+        insertion.timedOut = true
+        refillHandler?.removeCallbacks(releaseAfterReorder)
+        sessionPlayer?.releaseSeeks()
         castPlayer?.let(::refillIfNeeded)
     }
 
-    /** Main thread. [inserting] is over (reported, timed out, or superseded by a new queue, a mix or a device change). */
+    /** Main thread. [inserting] is over (reported, or superseded by a new queue, a mix or a device change). */
     private fun endInsertion() {
         if (inserting == null) return
         inserting = null
         refillHandler?.removeCallbacks(insertionTimeout)
         refillHandler?.removeCallbacks(releaseAfterReorder)
         sessionPlayer?.releaseSeeks()
+    }
+
+    /** Main thread. No second copy is expected any more (removed, superseded, or a new chunk follows). */
+    private fun endResentWatch() {
+        refillHandler?.removeCallbacks(resentWatchOver)
+        resentChunk = null
+    }
+
+    /**
+     * Main thread. The receiver took a chunk twice ([resentChunk]): the second copy leaves it, as a removal like any other (one
+     * change at a time, not right after a seek). The reserve never held it twice, so nothing moves there.
+     */
+    private fun removeResentCopy(player: Player) {
+        val resent = resentChunk ?: return
+        if (changePending() || refilling || reordering != null) return
+        if (player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE) return
+        val timeline = player.currentTimeline
+        val copy = resent.copyIn(timeline.remoteTitles()) ?: return
+        if (player.currentMediaItemIndex in copy) return
+        val sinceSeek = SystemClock.elapsedRealtime() - (sessionPlayer?.lastSeekAtMs ?: 0L)
+        if (sinceSeek < SEEK_SETTLE_MS) {
+            refillHandler?.postDelayed({ removeResentCopy(player) }, SEEK_SETTLE_MS - sinceSeek)
+            return
+        }
+        Log.w(TAG, "Receiver took a chunk twice, removing the ${copy.count()} titles of the second copy")
+        endResentWatch()
+        val window = Timeline.Window()
+        startRemoval(Removal(copy.map { timeline.getWindow(it, window).uid }, played = emptyList()))
+        player.removeMediaItems(copy.first, copy.last + 1)
     }
 
     /**
@@ -834,9 +879,12 @@ internal class CastSessionPlayerFactory @Inject constructor(
                     if (next.isEmpty()) return@withContext
                     // The chunk stays in the reserve until the receiver reports it ([confirmInsertion]); until then [itemsAhead]
                     // doesn't count it, and seeks wait: one sent meanwhile carried an outdated sequence number and was rejected.
-                    val timeline = player.currentTimeline
-                    val window = Timeline.Window()
-                    inserting = Insertion(next, (0 until timeline.windowCount).mapTo(HashSet()) { timeline.getWindow(it, window).uid })
+                    // A chunk that timed out is normally still the reserve's front: then the same titles go out a second time.
+                    val unreported = inserting?.items.orEmpty().map { it.mediaId }
+                    val resent = unreported.isNotEmpty() && next.map { it.mediaId }.take(unreported.size) == unreported.take(next.size)
+                    refillHandler?.removeCallbacks(insertionTimeout)
+                    if (!resent) endResentWatch()
+                    inserting = Insertion(next, player.currentTimeline.remoteTitles().mapTo(HashSet()) { it.uid }, resent)
                     sessionPlayer?.holdSeeks()
                     refillHandler?.postDelayed(insertionTimeout, INSERTION_TIMEOUT_MS)
                     player.addMediaItems(next)
@@ -1156,6 +1204,9 @@ internal class CastSessionPlayerFactory @Inject constructor(
         /** Without a report of a chunk by then, it goes again (the receiver reports one within half a second, measured 2026-12-15). */
         private const val INSERTION_TIMEOUT_MS = 5_000L
 
+        /** For this long after a chunk sent twice was reported, a second copy of it may still show up. */
+        private const val RESENT_WATCH_MS = 30_000L
+
         /** A shuffle switch waits for the next title if the current one ends this soon. */
         private const val SWITCH_END_MARGIN_MS = 5_000L
 
@@ -1322,8 +1373,20 @@ private class Removal(val uids: List<Any>, val played: List<MediaItem>) {
     var timedOut = false
 }
 
-/** A chunk sent to the receiver while it held the item IDs [known]; reported once one of [items] shows up under a new one. */
-private class Insertion(val items: List<MediaItem>, val known: Set<Any>)
+/**
+ * A chunk sent to the receiver while it held the item IDs [known]; reported once one of [items] shows up under a new one.
+ * [timedOut]: unreported for too long; seeks run again and the refill sends the chunk again, a late report still counts.
+ * [resent]: sent again after such a timeout, so the receiver may end up with the titles twice ([ResentChunk]).
+ */
+private class Insertion(val items: List<MediaItem>, val known: Set<Any>, val resent: Boolean = false) {
+    var timedOut = false
+}
+
+/** The receiver's queue as it reported it. */
+private fun Timeline.remoteTitles(): List<RemoteTitle> {
+    val window = Timeline.Window()
+    return List(windowCount) { index -> getWindow(index, window).let { RemoteTitle(it.uid, it.mediaItem.mediaId) } }
+}
 
 /**
  * A shuffle switch while casting: shuffle turned [on] or off, [listOrder] the queue in list order with the current title at [listIndex]

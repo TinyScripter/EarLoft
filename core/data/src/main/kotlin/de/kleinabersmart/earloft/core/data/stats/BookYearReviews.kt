@@ -13,9 +13,15 @@ import de.kleinabersmart.earloft.core.model.FinishedBook
 import de.kleinabersmart.earloft.core.model.MonthListening
 import de.kleinabersmart.earloft.core.model.bookAuthors
 import de.kleinabersmart.earloft.core.model.parsePeople
+import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -35,41 +41,61 @@ class BookYearReviews @Inject constructor(
 ) {
     /**
      * The review of [year]; `null` if nothing was finished or heard in it. Fetches the statistics of the enabled Audiobookshelf
-     * servers first if they are older than a few minutes (as the statistics page does); a server out of reach adds its last state.
+     * servers first if they are older than a few minutes (as the statistics page does), all at once and for at most
+     * [REFRESH_TIMEOUT_MS]: everything else is stored already. A server out of reach or too slow adds its last state.
      */
     suspend fun review(year: Int, zone: ZoneId = ZoneId.systemDefault(), today: LocalDate = LocalDate.now(zone)): BookYearReview? {
         val servers = bookDao.servers()
         val enabled = servers.filter { it.enabled }.map { it.serverId }
-        enabled.forEach { serverStats.refresh(it) }
+        withTimeoutOrNull(REFRESH_TIMEOUT_MS) {
+            coroutineScope { enabled.map { id -> async { refreshOrKeep(id) } }.awaitAll() }
+        }
         val serverDays = enabled.mapNotNull { id -> serverStats.cachedDays(id)?.let { id to it } }.toMap()
         val all = books.books().first()
         val deviceDays = statsDao.daysOf(BookKind.BOOK)
-        return withContext(Dispatchers.Default) {
-            build(year, all, deviceDays, serverDays, servers.mapTo(HashSet()) { it.serverId }, zone, today)
+        val serverIds = servers.mapTo(HashSet()) { it.serverId }
+        bookDao.webDavServers().mapTo(serverIds) { it.serverId }
+        return withContext(Dispatchers.Default) { build(year, all, deviceDays, serverDays, serverIds, zone, today) }
+    }
+
+    /** Whatever goes wrong while fetching: the review is built from the last state instead of failing as a whole. */
+    private suspend fun refreshOrKeep(serverId: String) {
+        try {
+            serverStats.refresh(serverId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Statistics of a server not refreshed for the review", e)
         }
     }
 
     internal companion object {
+        private const val TAG = "BookYearReviews"
+
+        /** How long the review waits for the servers' statistics before it shows their last state. */
+        const val REFRESH_TIMEOUT_MS = 4_000L
+
         /** Authors and narrators of the year: the winner and its runners-up. */
         const val REVIEW_TOP = 5
 
         /**
          * The review of [year] from all books [all] (with their progress), the days this app counted ([deviceDays]) and those of
-         * the Audiobookshelf servers ([serverDays], by server). Days of an Audiobookshelf server ([absServerIds]) that the app
-         * counted itself only count if the server's own days are missing: the server's include this app's sessions. Those of a
-         * switched-off server don't count at all, as its books aren't shown either.
+         * the Audiobookshelf servers ([serverDays], by server). Days of an Audiobookshelf server that the app counted itself
+         * only count if the server's own days are missing: the server's include this app's sessions. Those of a server
+         * ([serverIds]: Audiobookshelf and WebDAV) without shown books, i.e. a switched-off one, don't count at all, as its books
+         * aren't shown either. The statistics page counts the same way (`StatsDao`, `SHOWN_BOOK_GROUP`).
          */
         fun build(
             year: Int,
             all: List<BookWithProgress>,
             deviceDays: List<ListeningDayEntity>,
             serverDays: Map<String, List<DayListeningRow>>,
-            absServerIds: Set<String>,
+            serverIds: Set<String>,
             zone: ZoneId,
             today: LocalDate,
         ): BookYearReview? {
             val shownServers = all.mapTo(HashSet()) { it.book.serverId }
-            val shownDays = deviceDays.filter { it.groupKey !in absServerIds || it.groupKey in shownServers }
+            val shownDays = deviceDays.filter { it.groupKey !in serverIds || it.groupKey in shownServers }
             val ownDays = shownDays.filter { it.groupKey !in serverDays }
             val days = (ownDays.map { DayListeningRow(it.day, it.listenedMs, it.savedMs) } + serverDays.values.flatten())
                 .groupBy { it.day }

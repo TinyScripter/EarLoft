@@ -299,6 +299,13 @@ class DownloadRepository @Inject constructor(
     private val limitLock = Mutex()
 
     /**
+     * The real size of downloads the music limit dropped, by song, for songs whose server gives no size (guarded by [limitLock]).
+     * Their estimate may be too small: without this the next plan would fit such a song in again, download it, find it too big and
+     * drop it, on every reconcile. Only kept while the app runs; after a restart [ESTIMATE_MARGIN_PERCENT] has to do.
+     */
+    private val droppedBytes = HashMap<Long, Long>()
+
+    /**
      * The music limit ([DownloadSettings.musicLimitGb]): the automations download what [planMusicLimit] picks within the room the
      * user's own downloads leave, everything else they hold goes (without being excluded: it comes back once there is room). The
      * rules come from the settings, not from what the reconciles last saw, so every caller plans alike, also right after the app
@@ -324,7 +331,7 @@ class DownloadRepository @Inject constructor(
         val downloads = downloadDao.getDownloadSizes()
         val (automatic, fixed) = downloads.partition { it.sourceEnabled && it.pinnedBy?.let(ruleOn) == true }
         val done = automatic.filter { it.state == DownloadState.DONE }.associate { it.songId to (it.bytesTotal ?: 0) }
-        val sized = { row: FavoriteSizeRow -> SizedSong(row.songId, done[row.songId] ?: songBytes(row.durationMs, row.sizeBytes, row.bitRate)) }
+        val sized = { row: FavoriteSizeRow -> SizedSong(row.songId, done[row.songId] ?: droppedBytes[row.songId] ?: plannedSongBytes(row)) }
         val wishes = buildList {
             if (favoritesOn) {
                 val withArtists = settings.autoDownloadFavoriteArtists.first()
@@ -341,6 +348,10 @@ class DownloadRepository @Inject constructor(
         val budget = limitGb * BYTES_PER_GB - fixed.sumOf { it.takenBytes() }
         val plan = planMusicLimit(wishes, fixed.mapTo(HashSet()) { it.songId } + downloadDao.getAllExcluded(), budget, ::pinStrength)
         val dropped = automatic.filter { it.songId !in plan }.mapTo(HashSet()) { it.sourceUid }
+        automatic.forEach { row ->
+            val bytes = row.bytesTotal ?: 0
+            if (row.songId !in plan && row.state == DownloadState.DONE && bytes > 0 && (row.sizeBytes ?: 0) <= 0) droppedBytes[row.songId] = bytes
+        }
         if (dropped.isNotEmpty()) remove(downloadDao.getAll().filter { it.sourceUid in dropped })
         // In the plan's order, so the worker (oldest queued first) loads the favorites before the rest.
         plan.entries.groupBy({ it.value }, { it.key }).forEach { (pin, songIds) -> enqueue(songIds, pin, retryFailed = false) }

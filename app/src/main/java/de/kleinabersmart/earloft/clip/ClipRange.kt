@@ -21,8 +21,18 @@ data class ClipRange(val startMs: Long, val endMs: Long, val durationMs: Long) {
         return copy(startMs = start, endMs = end)
     }
 
+    /**
+     * The part of the episode a slider for this clip shows: the clip with [SLIDER_MARGIN_MS] on both sides. Over the whole
+     * episode both ends would lie on top of each other and a pixel would be several seconds.
+     */
+    fun sliderWindow(): LongRange =
+        (startMs - SLIDER_MARGIN_MS).coerceAtLeast(0)..(endMs + SLIDER_MARGIN_MS).coerceAtMost(durationMs)
+
+    fun isWithin(window: LongRange): Boolean = startMs >= window.first && endMs <= window.last
+
     companion object {
         const val DEFAULT_MS = 30_000L
+        const val SLIDER_MARGIN_MS = 2 * 60_000L
         const val MIN_MS = 1_000L
 
         /** Long enough for a thought, short enough for a messenger's file limit (AAC at 128 kbit/s: about 5 MB). */

@@ -107,10 +107,11 @@ class StatsRepository @Inject constructor(
     ): Flow<DeviceBookStats> {
         val (fromMs, toMs) = millisOf(year, zone)
         return combine(
-            statsDao.observeTotalListenedMs(BookKind.BOOK),
-            statsDao.observeTopItems(BookKind.BOOK, TOP_BOOKS),
-            statsDao.observeFinishedBetween(BookKind.BOOK, fromMs, toMs),
-            statsDao.observeDays(BookKind.BOOK, 0),
+            // Only what is shown, as the year review counts: nothing of switched-off servers and deselected libraries.
+            statsDao.observeShownBookTotalMs(),
+            statsDao.observeShownBookTopItems(TOP_BOOKS),
+            statsDao.observeShownFinishedBooksBetween(fromMs, toMs),
+            statsDao.observeShownBookDays(),
         ) { total, items, finished, days ->
             DeviceBookStats(
                 totalMs = if (year == null) total else days.inYear(year).sumOf { it.listenedMs },

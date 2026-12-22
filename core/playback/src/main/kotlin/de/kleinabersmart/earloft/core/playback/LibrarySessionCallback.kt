@@ -186,6 +186,8 @@ internal class LibrarySessionCallback(
     private val onSpokenNotPlayable: (bookId: Long) -> Unit = {},
     /** Android Auto or Automotive disconnected ([PhoneActionPresenter.onCarDisconnected]); on the main thread. */
     private val onCarDisconnected: () -> Unit = {},
+    /** Android Auto or Automotive connected ([AutoSleepStart.onCarConnected]); on the main thread. */
+    private val onCarConnected: () -> Unit = {},
     /** [ACTION_SEEK_BOOK_TRACK]; on the main thread, `false` if there is no such file. */
     private val onSeekBookTrack: (trackIndex: Int, positionMs: Long) -> Boolean = { _, _ -> false },
     /** [ACTION_MOVE_IN_PLAY_ORDER]; on the main thread, `false` if the order can't be changed (no shuffle, casting, unknown index). */
@@ -331,6 +333,7 @@ internal class LibrarySessionCallback(
         )
         if (trusted) grantCoverAccess(controller.packageName)
         if (trusted && controller.packageName != context.packageName) onMediaConnected()
+        if (session.isAutoCompanionController(controller) || session.isAutomotiveController(controller)) onCarConnected()
         val commands = controllerCommands(trusted)
         return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
             .setAvailableSessionCommands(commands.session)

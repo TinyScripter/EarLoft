@@ -10,6 +10,7 @@ class AutoSleepStartTest {
     private var minuteOfDay = 23 * 60
     private var running = false
     private val started = mutableListOf<Long>()
+    private var inCar = false
 
     private val autoStart = AutoSleepStart(
         settings = { settings },
@@ -19,7 +20,45 @@ class AutoSleepStartTest {
             started += it
             running = true
         },
+        cancel = { running = false },
+        inCar = { inCar },
     )
+
+    @Test
+    fun `nothing starts while a car is connected`() {
+        inCar = true
+
+        autoStart.update(spokenPlaying = true)
+
+        assertEquals(emptyList<Long>(), started)
+    }
+
+    @Test
+    fun `a car that connects cancels the timer started here`() {
+        autoStart.update(spokenPlaying = true)
+
+        autoStart.onCarConnected()
+
+        assertEquals(false, running)
+    }
+
+    @Test
+    fun `a car that connects keeps a timer the user set`() {
+        running = true // set by the user before playback
+        autoStart.update(spokenPlaying = true)
+        autoStart.onCarConnected()
+        assertEquals(true, running)
+
+        // Also one set after the automatic timer was cancelled.
+        running = false
+        autoStart.update(spokenPlaying = false)
+        autoStart.update(spokenPlaying = true) // starts the automatic timer
+        running = false // cancelled by the user
+        autoStart.update(spokenPlaying = true) // any player event
+        running = true // the user's own timer
+        autoStart.onCarConnected()
+        assertEquals(true, running)
+    }
 
     @Test
     fun `starting playback within the window starts the timer with the chosen duration`() {

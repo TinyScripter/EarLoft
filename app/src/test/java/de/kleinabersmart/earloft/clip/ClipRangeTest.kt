@@ -28,6 +28,25 @@ class ClipRangeTest {
     }
 
     @Test
+    fun `the slider shows the clip with two minutes around it, within the episode`() {
+        val margin = ClipRange.SLIDER_MARGIN_MS
+
+        assertEquals(600_000 - margin..630_000 + margin, ClipRange(600_000, 630_000, hour).sliderWindow())
+        assertEquals(0L..40_000 + margin, ClipRange(10_000, 40_000, hour).sliderWindow())
+        assertEquals(hour - 30_000 - margin..hour, ClipRange(hour - 30_000, hour, hour).sliderWindow())
+        assertEquals(0L..20_000L, ClipRange(0, 20_000, 20_000).sliderWindow())
+    }
+
+    @Test
+    fun `a clip is within a window only with both ends`() {
+        val window = 60_000L..120_000L
+
+        assertEquals(true, ClipRange(60_000, 120_000, hour).isWithin(window))
+        assertEquals(false, ClipRange(55_000, 90_000, hour).isWithin(window))
+        assertEquals(false, ClipRange(90_000, 125_000, hour).isWithin(window))
+    }
+
+    @Test
     fun `the link of a clip carries both ends in whole seconds`() {
         assertEquals("754", SharePosition(754_400, "from 12:34").timeFragment())
         assertEquals("754,785", SharePosition(754_400, "clip", endMs = 784_200).timeFragment())

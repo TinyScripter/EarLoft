@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -63,14 +61,11 @@ fun FavoritesScreen(
             navigationIcon = { BackButton(onBack) },
             actions = { if (onWatchTab) WatchToggleButton(WearSelectionKind.FAVORITES, refId = null) },
         )
-        PrimaryTabRow(selectedTabIndex = pagerState.currentPage) {
-            FavoritesTab.entries.forEachIndexed { index, tab ->
-                Tab(
-                    selected = pagerState.currentPage == index,
-                    onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                ) { TabLabel(stringResource(tab.label)) }
-            }
-        }
+        LibraryTabRow(
+            labels = FavoritesTab.entries.map { stringResource(it.label) },
+            selected = pagerState.currentPage,
+            onSelect = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
+        )
         // Scrolled down on one tab, the mini player comes back on the next (review6 X70, like the library).
         ShowMiniPlayerOnPageChange(pagerState.currentPage)
         HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth(), key = { it }) { page ->

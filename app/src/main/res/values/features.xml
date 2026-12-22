@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Pairing a car (concept 18.4a): the "Pair car" row in Sync between devices and the earloft://pair link. Off until the
-         car app (:automotive) is released; on in debug builds for its development. -->
-    <bool name="car_pairing">false</bool>
-</resources>
