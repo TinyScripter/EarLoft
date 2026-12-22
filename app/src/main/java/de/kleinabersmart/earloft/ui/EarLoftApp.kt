@@ -88,6 +88,8 @@ import de.kleinabersmart.earloft.navigation.PodcastHistoryRoute
 import de.kleinabersmart.earloft.navigation.PodcastYearReviewRoute
 import de.kleinabersmart.earloft.navigation.BookYearReviewRoute
 import de.kleinabersmart.earloft.ui.spoken.BookYearReviewScreen
+import de.kleinabersmart.earloft.ui.spoken.SpokenModeViewModel
+import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.navigation.EpisodeTranscriptRoute
 import de.kleinabersmart.earloft.ui.spoken.EpisodeTranscriptScreen
 import de.kleinabersmart.earloft.ui.spoken.PodcastYearReviewScreen
@@ -349,8 +351,12 @@ fun EarLoftApp(
     val openAlbum: (Long) -> Unit = { navigator.navigate(AlbumRoute(it, coverOrigin = coverTaps.takeOrigin(CoverKind.ALBUM, "$it"))) }
     val openArtist: (Long) -> Unit = { navigator.navigate(ArtistRoute(it)) }
     // A genre has no page of its own: the library's "Genres" tab shows it with only this genre chosen (E5).
+    // Search everywhere finds music genres in the other areas too: the music area is selected first, otherwise the library
+    // of the current area would open and the request would wait for the next visit to music.
     val genreRequests = remember { GenreRequests() }
+    val areaSwitch: SpokenModeViewModel = hiltViewModel()
     val openGenre: (String) -> Unit = {
+        areaSwitch.setMode(SpokenMode.MUSIC)
         genreRequests.request(it)
         navigator.navigate(LibraryRoute)
     }

@@ -24,7 +24,7 @@ Podcasts come straight from their public RSS feeds. No streaming subscription, n
 ## Sync between devices (optional)
 
 If you use EarLoft on more than one phone or tablet, it can keep your podcast subscriptions, listening progress,
-starred episodes, bookmarks and podcast listening statistics in step between them. You can use a gpodder-compatible
+starred episodes, bookmarks, listening statistics and music listening history in step between them. You can use a gpodder-compatible
 server, or your own Google Drive.
 
 With Google Drive, EarLoft asks only for access to its own hidden app folder in your Drive

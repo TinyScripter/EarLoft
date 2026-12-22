@@ -396,9 +396,12 @@ class QueuePersistenceTest {
         assertArrayEquals(intArrayOf(2, 1, 3, 0), restarted.takeRestoredOrder(restored.items, restored.startIndex))
         assertNull("taken once", restarted.takeRestoredOrder(restored.items, restored.startIndex))
 
-        // Resumed at another title of it: shuffled anew.
+        // Resumed at a title still to come (a tile of the row "Queue" on Home): the order stays, B counts as played.
         restarted.restore()
-        assertNull(restarted.takeRestoredOrder(restored.items, 3))
+        assertArrayEquals(intArrayOf(2, 1, 3, 0), restarted.takeRestoredOrder(restored.items, 3))
+        // Resumed at a title that already played: shuffled anew.
+        restarted.restore()
+        assertNull(restarted.takeRestoredOrder(restored.items, 2))
         // Another queue than the restored one.
         restarted.restore()
         assertNull(restarted.takeRestoredOrder(restored.items.take(3), 1))

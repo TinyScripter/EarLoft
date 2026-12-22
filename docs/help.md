@@ -111,8 +111,9 @@ restoring.
 ### Can I use EarLoft on several devices?
 
 Yes. Switch on **Settings → General → Sync between devices** on each of them, with the same Google account (Google
-Drive) or the same gpodder account. Subscriptions, progress, starred episodes and bookmarks stay in step. Music needs
-no sync: favorites, playlists and play counts already live on your music server.
+Drive) or the same gpodder account. Subscriptions, progress, starred episodes and bookmarks stay in step. The
+listening statistics and the music you played add up across devices through Google Drive. Music favorites and playlists
+need no sync: they already live on your music server.
 
 ## Feedback
 

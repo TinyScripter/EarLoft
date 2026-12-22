@@ -1,6 +1,6 @@
 # Privacy Policy for EarLoft
 
-**Last updated:** December 19, 2026  
+**Last updated:** December 22, 2026  
 **Application ID:** de.kleinabersmart.earloft (phone and Wear OS watch)  
 **Developer:** kleinabersmart (Sebastian Walczyk)
 
@@ -92,8 +92,11 @@ watch) to the respective service:
     listening progress of episodes and books with their identifiers (feed address and episode ID, address of your
     Audiobookshelf server and book ID), starred episodes, bookmarks with their titles and notes, the order of
     "Continue listening", the books from ARD Sounds in your library, the podcast listening statistics (listening time per
-    podcast, episode and day, of this device and of the other devices it knows, with the titles), a random device ID
-    and the device name. EarLoft also asks Google Drive for the email address of the account and keeps it on your device,
+    podcast, episode and day, of this device and of the other devices it knows, with the titles), the same listening
+    statistics for audiobooks on the device, from ARD Sounds and from WebDAV shares (listening time per book and day,
+    with the titles and the address of the share), the music you played (for each play the album artist, album, year,
+    disc and track number and title of the song, when it started and how long you listened, of this device and of the
+    other devices it knows), a random device ID and the device name. EarLoft also asks Google Drive for the email address of the account and keeps it on your device,
     only to show you which account is connected. The file never
     contains passwords, API keys or sign-in tokens. The file is stored by Google under your account and is not
     end-to-end encrypted. **Delete data in Google Drive** removes the files of all devices; a device on which the sync

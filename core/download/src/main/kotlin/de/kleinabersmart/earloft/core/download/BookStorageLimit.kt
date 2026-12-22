@@ -27,15 +27,24 @@ internal fun BookStorageLimit(
 /**
  * What a book still needs when its file [track] has [fileBytes]: the file itself plus the other waiting files of the book, at the
  * same bytes per second as this one ([files]: all of the book's files). Audiobooks keep one bitrate throughout, so this is close;
- * without a duration only the file.
+ * without a duration only the file. A short file (often a book's first, an intro) is mostly its cover art and tags: its rate
+ * counts at most as [SHORT_FILE_MAX_BYTES_PER_MS], else a 30-second intro made the book look several times its size.
  */
 internal fun neededFor(track: BookTrackEntity, fileBytes: Long, files: List<BookTrackEntity>): Long {
     if (track.durationMs <= 0) return fileBytes
     val restMs = files
         .filter { it.trackIndex != track.trackIndex && it.downloadState in WAITING && it.unavailableSince == null }
         .sumOf { it.durationMs.coerceAtLeast(0) }
-    return fileBytes + (fileBytes.toDouble() * restMs / track.durationMs).toLong()
+    val rate = (fileBytes.toDouble() / track.durationMs)
+        .let { if (track.durationMs < SHORT_FILE_MS) it.coerceAtMost(SHORT_FILE_MAX_BYTES_PER_MS) else it }
+    return fileBytes + (rate * restMs).toLong()
 }
+
+/** Below this a file's own rate isn't trusted for the rest of the book ([neededFor]). */
+private const val SHORT_FILE_MS = 5 * 60_000L
+
+/** 128 kbit/s, the top of the usual audiobook encodings. */
+private const val SHORT_FILE_MAX_BYTES_PER_MS = 16.0
 
 private val WAITING = setOf(TrackDownload.QUEUED, TrackDownload.RUNNING)
 

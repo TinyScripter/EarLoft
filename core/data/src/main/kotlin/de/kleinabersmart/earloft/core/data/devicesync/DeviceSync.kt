@@ -136,11 +136,12 @@ class DeviceSync @Inject constructor(
                 context.episodeQueueDataStore.data.drop(1),
             ).debounce(CHANGE_DEBOUNCE_MS).collect { schedule(LATER_WORK, LATER_DELAY_S) }
         }
-        // Music plays: one run a while after the first, which takes all played until then, instead of one per song.
+        // Music plays: one run a while after the first, which takes all played until then, instead of one per song. Only Google
+        // Drive carries them: with only a gpodder server connected such a run would exchange nothing new.
         scope.launch {
             database.invalidationTracker.createFlow(MUSIC_TABLE, emitInitialState = false)
                 .debounce(CHANGE_DEBOUNCE_MS)
-                .collect { schedule(MUSIC_WORK, MUSIC_DELAY_S) }
+                .collect { if (settings.driveEnabled.first()) schedule(MUSIC_WORK, MUSIC_DELAY_S) }
         }
     }
 

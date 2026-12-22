@@ -1,6 +1,6 @@
 # Datenschutzerklärung für EarLoft
 
-**Stand:** 19. Dezember 2026  
+**Stand:** 22. Dezember 2026  
 **App-ID:** de.kleinabersmart.earloft (Handy und Wear-OS-Uhr)  
 **Entwickler:** kleinabersmart (Sebastian Walczyk)
 
@@ -100,8 +100,11 @@ Gerät (bzw. deiner Uhr) zum jeweiligen Dienst:
     mit ihren Einstellungen, den Hörfortschritt von Folgen und Büchern mit ihren Kennungen (Feed-Adresse und
     Folgen-ID, Adresse deines Audiobookshelf-Servers und Buch-ID), markierte Folgen, Lesezeichen mit Titel und Notiz,
     die Reihenfolge von „Weiterhören“, die Bücher aus ARD Sounds in deiner Bibliothek, die Podcast-Hörstatistik
-    (Hördauer je Podcast, Folge und Tag, von diesem Gerät und von den anderen Geräten, die es kennt, mit den Titeln), eine
-    zufällige Geräte-ID und den Gerätenamen. Außerdem fragt EarLoft bei Google Drive die E-Mail-Adresse des Kontos ab und
+    (Hördauer je Podcast, Folge und Tag, von diesem Gerät und von den anderen Geräten, die es kennt, mit den Titeln), dieselbe
+    Hörstatistik für Hörbücher auf dem Gerät, aus ARD Sounds und von WebDAV-Freigaben (Hördauer je Buch und Tag, mit den
+    Titeln und der Adresse der Freigabe), die Musik, die du gehört hast (je Wiedergabe Album-Künstler, Album, Jahr, CD- und
+    Titelnummer und Titel des Songs, Beginn und gehörte Dauer, von diesem Gerät und von den anderen Geräten, die es kennt),
+    eine zufällige Geräte-ID und den Gerätenamen. Außerdem fragt EarLoft bei Google Drive die E-Mail-Adresse des Kontos ab und
     behält sie auf deinem Gerät, nur um dir das verbundene Konto anzuzeigen. Die Datei enthält nie Passwörter, API-Schlüssel oder Anmelde-Tokens. Google speichert die Datei in
     deinem Konto; sie ist nicht Ende-zu-Ende-verschlüsselt. **Daten in Google Drive löschen** entfernt die Dateien
     aller Geräte; ein Gerät, auf dem der Abgleich noch an ist, schreibt seine Datei beim nächsten Lauf neu – schalte ihn

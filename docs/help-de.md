@@ -113,8 +113,9 @@ Sicherung; die App fragt nach dem Einspielen danach.
 ### Kann ich EarLoft auf mehreren Geräten nutzen?
 
 Ja. Schalte auf jedem Gerät **Einstellungen → Allgemein → Synchronisierung** ein, mit demselben Google-Konto (Google
-Drive) oder demselben gpodder-Konto. Abos, Hörstand, Sterne und Lesezeichen bleiben dann gleich. Musik braucht keinen
-Abgleich: Favoriten, Playlists und Wiedergabezahlen liegen ohnehin auf deinem Musikserver.
+Drive) oder demselben gpodder-Konto. Abos, Hörstand, Sterne und Lesezeichen bleiben dann gleich. Über
+Google Drive kommen auch die Hörstatistik und die gehörte Musik aller Geräte zusammen. Favoriten und Playlists der Musik
+brauchen keinen Abgleich: Sie liegen ohnehin auf deinem Musikserver.
 
 ## Rückmeldung
 

@@ -308,21 +308,33 @@ class DownloadRepository @Inject constructor(
     suspend fun applyMusicLimit(): Boolean = limitLock.withLock {
         val limitGb = settings.musicLimitGb.first()
         if (limitGb <= 0) return@withLock false
+        val favoritesOn = settings.autoDownloadFavorites.first()
+        val albumIds = autoAlbumIds(settings.autoDownloadNewestAlbums.first(), settings.autoDownloadMostPlayedAlbums.first()).first()
+        val servers = settings.autoDownloadServers.first()
+        // Only the downloads of a rule that is on are the automations' to plan. Those of a rule just switched off are kept: its
+        // reconcile hands them over as manual, but may run after this plan (another rule's reconcile or the trigger came first).
+        val ruleOn = { pin: String ->
+            when {
+                pin == PINNED_FAVORITES -> favoritesOn
+                pin == PINNED_AUTO_ALBUMS -> albumIds != null
+                pin.startsWith(PINNED_SERVER_PREFIX) -> pin.removePrefix(PINNED_SERVER_PREFIX) in servers
+                else -> false
+            }
+        }
         val downloads = downloadDao.getDownloadSizes()
-        val (automatic, fixed) = downloads.partition { it.sourceEnabled && it.pinnedBy?.let(::isAutomatic) == true }
+        val (automatic, fixed) = downloads.partition { it.sourceEnabled && it.pinnedBy?.let(ruleOn) == true }
         val done = automatic.filter { it.state == DownloadState.DONE }.associate { it.songId to (it.bytesTotal ?: 0) }
         val sized = { row: FavoriteSizeRow -> SizedSong(row.songId, done[row.songId] ?: songBytes(row.durationMs, row.sizeBytes, row.bitRate)) }
         val wishes = buildList {
-            if (settings.autoDownloadFavorites.first()) {
+            if (favoritesOn) {
                 val withArtists = settings.autoDownloadFavoriteArtists.first()
                 add(AutomationWish(PINNED_FAVORITES, downloadDao.getFavoritesForLimit(withArtists).map(sized)))
             }
-            val albumIds = autoAlbumIds(settings.autoDownloadNewestAlbums.first(), settings.autoDownloadMostPlayedAlbums.first()).first()
             if (albumIds != null) {
                 // Album by album in the rule's order (newest, then most played); at most a few hundred.
                 add(AutomationWish(PINNED_AUTO_ALBUMS, albumIds.flatMap { downloadDao.getAlbumSongsForLimit(it) }.map(sized)))
             }
-            settings.autoDownloadServers.first().sorted().forEach { sourceId ->
+            servers.sorted().forEach { sourceId ->
                 add(AutomationWish(PINNED_SERVER_PREFIX + sourceId, downloadDao.getServerSongsForLimit(sourceId).map(sized)))
             }
         }

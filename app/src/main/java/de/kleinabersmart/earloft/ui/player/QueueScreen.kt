@@ -252,7 +252,9 @@ private fun QueueRows(
             }
             currentRowId = rows.getOrNull(shown.indexOf(latest.currentIndex))?.id ?: -1
         }
-        LaunchedEffect(state.queue, state.currentIndex, displayOrder) {
+        // Also by the mode: with the play order equal to the list order, switching shuffle changes nothing else, but a drag must
+        // then move in the other order.
+        LaunchedEffect(state.queue, state.currentIndex, displayOrder, state.showsPlayOrder) {
             if (reorder.draggedKey == null) syncRows()
         }
         // The index in the queue: in playback order the row's own, in list order its position (the rows follow moves at once).

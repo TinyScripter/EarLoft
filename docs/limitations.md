@@ -26,6 +26,6 @@ permalink: /limitations/
   read arbitrary folders without a folder permission. Embedded lyrics and server lyrics work.
 - The sync via Google Drive needs Google Play services, and it runs from time to time (when the app opens, shortly
   after you pause or change something, and every few hours), not live. A gpodder server only takes subscriptions and
-  episode progress; stars, bookmarks, the queue and the settings of a podcast go through Google Drive only. Audiobook
-  statistics stay on each device. For Nextcloud, sign in with an app password (Nextcloud **Settings → Security**).
+  episode progress; stars, bookmarks, the queue and the settings of a podcast go through Google Drive only. The app's
+  statistics of Audiobookshelf books stay on each device (Audiobookshelf counts the listening time itself). For Nextcloud, sign in with an app password (Nextcloud **Settings → Security**).
 

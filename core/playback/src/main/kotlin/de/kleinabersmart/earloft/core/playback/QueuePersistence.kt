@@ -466,12 +466,15 @@ class QueuePersistence internal constructor(
     /**
      * The shuffle order the restored queue was saved with, for the player's new queue of [items] starting at [startIndex]: the titles
      * played before the restart stay behind the current one instead of all coming again (shuffle with the endless mix played the mix's
-     * titles twice). Only for that queue at its saved title (resuming at another title shuffles anew); taken once.
+     * titles twice). Only for that queue at its saved title or one that comes after it in that order (a tile of the row "Queue" on
+     * Home, which shows that order: the titles in between count as played, as when skipping ahead); resuming at a title that already
+     * played shuffles anew. Taken once.
      */
     fun takeRestoredOrder(items: List<MediaItem>, startIndex: Int): IntArray? {
         val restored = restoredOrder.getAndSet(null) ?: return null
-        if (startIndex != restored.startIndex || items.size != restored.songIds.size) return null
+        if (items.size != restored.songIds.size) return null
         if (items.indices.any { items[it].songId != restored.songIds[it] }) return null
+        if (restored.order.indexOf(startIndex) < restored.order.indexOf(restored.startIndex)) return null
         return restored.order
     }
 

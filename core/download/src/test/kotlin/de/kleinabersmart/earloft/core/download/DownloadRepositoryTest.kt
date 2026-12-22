@@ -790,6 +790,34 @@ class DownloadRepositoryTest {
     }
 
     @Test
+    fun `music limit keeps the downloads of a rule just switched off before its reconcile ran`() = runTest {
+        val settings = DownloadSettings(ApplicationProvider.getApplicationContext())
+        try {
+            settings.setAutoDownloadFavorites(true)
+            settings.setAutoDownloadServer("home", true)
+            settings.setMusicLimitGb(1)
+            val albumId = library.album("Takk")
+            val liked = library.song(albumId, "Liked", "office" to "c", sizeBytes = 100_000_000)
+            library.song(albumId, "Server", "home" to "a", sizeBytes = 100_000_000)
+            library.db.syncDao().setSongFavorite(liked, true, 1)
+            repository.reconcileFavoriteDownloads(enabled = true)
+            repository.reconcileServerDownloads(setOf("home"))
+            assertEquals(mapOf("office:c" to "favorites", "home:a" to "server:home"), pins())
+
+            // Favorites switched off: another plan (here the trigger) runs before the favorites' reconcile hands them over.
+            settings.setAutoDownloadFavorites(false)
+            assertTrue(repository.applyMusicLimit())
+            assertEquals(mapOf("office:c" to "favorites", "home:a" to "server:home"), pins())
+            repository.reconcileFavoriteDownloads(enabled = false)
+            assertEquals(mapOf("office:c" to DownloadPins.MANUAL, "home:a" to "server:home"), pins())
+        } finally {
+            settings.setMusicLimitGb(0)
+            settings.setAutoDownloadFavorites(false)
+            settings.setAutoDownloadServer("home", false)
+        }
+    }
+
+    @Test
     fun `music limit keeps a finished automatic download at its real size`() = runTest {
         val settings = DownloadSettings(ApplicationProvider.getApplicationContext())
         try {

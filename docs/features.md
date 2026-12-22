@@ -39,10 +39,11 @@ library.
 - **Sync between devices** (off by default, **Settings → General → Sync between devices**): use EarLoft on several
   phones and tablets and pick up where you left off. Through a hidden folder in *your own* **Google Drive**, your devices
   share subscriptions with their settings, listening progress, starred episodes, bookmarks, the **Continue listening**
-  queue, your audiobooks from ARD Sounds and the podcast listening statistics (listening time adds up across devices). Or
+  queue, your audiobooks from ARD Sounds, the listening statistics of podcasts and audiobooks (listening time adds up across
+  devices) and your music listening history (it counts in the statistics, "Most played" and smart shuffle everywhere). Or
   connect a **gpodder** server (gpodder.net, your own server such as oPodSync, or Nextcloud with the GPodder Sync app)
   for subscriptions and episode progress, also with other podcast apps. There is no EarLoft server in between. Music
-  needs no sync: favorites, playlists and play counts already live on your music server.
+  favorites and playlists need no sync: they already live on your music server.
 - **Voice search:** "Play … on EarLoft" with the Google Assistant, on the phone and in Android Auto.
 
 ## Music

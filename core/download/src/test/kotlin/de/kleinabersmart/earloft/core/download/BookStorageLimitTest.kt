@@ -138,6 +138,19 @@ class BookStorageLimitTest {
         assertEquals(100L, neededFor(files[1].copy(durationMs = 0), 100, files))
     }
 
+    @Test
+    fun `a short first file with cover art doesn't inflate the rest of the book`() {
+        val files = listOf(
+            BookTrackEntity(bookId = 1, trackIndex = 0, remoteFileId = "0", startMs = 0, durationMs = 30_000, downloadState = TrackDownload.RUNNING),
+            BookTrackEntity(bookId = 1, trackIndex = 1, remoteFileId = "1", startMs = 0, durationMs = 36_000_000, downloadState = TrackDownload.QUEUED),
+        )
+        // 30 s at 64 kbit/s (240 kB) with 500 kB of cover art: counted at most at 128 kbit/s, 10 h then 576 MB instead of 888 MB.
+        assertEquals(740_000L + 576_000_000L, neededFor(files[0], 740_000, files))
+        // A file of 5 minutes or more keeps its own rate, also above 128 kbit/s: 10 min at 320 kbit/s.
+        val long = files[0].copy(trackIndex = 2, durationMs = 600_000)
+        assertEquals(24_000_000L + 40L * (30_000 + 36_000_000), neededFor(long, 24_000_000, files))
+    }
+
     private suspend fun admit(bookId: Long, trackIndex: Int, fileBytes: Long?): Boolean {
         val track = dao.tracks(bookId).single { it.trackIndex == trackIndex }
         return limit.admit(bookId, track.autoDownload, fileBytes?.let { neededFor(track, it, dao.tracks(bookId)) })
