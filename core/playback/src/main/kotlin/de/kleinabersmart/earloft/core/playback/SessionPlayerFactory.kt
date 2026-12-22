@@ -64,6 +64,13 @@ interface SessionPlayerFactory {
     fun endRemoteShuffle() = Unit
 
     /**
+     * Main thread. Shuffle switched while casting music (`music_improvements.md` B3): the cast player knows none, so the factory puts
+     * the titles still to come in a new order on the receiver and reports the new shuffle. `false` if it doesn't handle it (not
+     * casting, a book or episode playing): then the player's own shuffle applies.
+     */
+    fun switchRemoteShuffle(): Boolean = false
+
+    /**
      * Main thread. A music queue starts while casting: [listOrder] is it in list order, [shuffle] whether it plays shuffled (the
      * receiver then gets it shuffled, [sessionWindow]). Back on the phone it comes in this order and with this shuffle (concept 7.5,
      * E11), also when it was only started while casting (C3, 2026-12-15).

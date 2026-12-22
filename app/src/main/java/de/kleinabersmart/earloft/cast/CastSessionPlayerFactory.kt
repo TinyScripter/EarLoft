@@ -33,11 +33,15 @@ import de.kleinabersmart.earloft.core.data.repository.PhoneCastServer
 import de.kleinabersmart.earloft.core.playback.QueuePersistence
 import de.kleinabersmart.earloft.core.playback.QueueReserve
 import de.kleinabersmart.earloft.core.playback.SessionPlayerFactory
+import de.kleinabersmart.earloft.core.playback.SmartShuffler
 import de.kleinabersmart.earloft.core.playback.SpokenItemRebuilder
 import de.kleinabersmart.earloft.core.playback.oldestPlayed
+import de.kleinabersmart.earloft.core.playback.playOrderOf
+import de.kleinabersmart.earloft.core.playback.playOrderWindow
 import de.kleinabersmart.earloft.core.playback.queueWindow
 import de.kleinabersmart.earloft.core.playback.restoreOrder
 import de.kleinabersmart.earloft.core.playback.songId
+import de.kleinabersmart.earloft.core.playback.switchShuffle
 import de.kleinabersmart.earloft.core.ui.snackbar.SnackbarMessage
 import de.kleinabersmart.earloft.core.ui.snackbar.Snackbars
 import kotlinx.coroutines.CoroutineScope
@@ -82,6 +86,11 @@ import javax.inject.Singleton
  * the receiver's state. The [reserve] is stored with every change ([CastRejoin.keepReserve]) and comes back once the rejoined
  * receiver has reported its window ([restoreRejoinedReserve]); until 2026-12-15 it was lost, and a queue of 450 titles ended
  * after the receiver's 50.
+ *
+ * The receiver knows no shuffle either: with shuffle on it gets the titles already in the phone's playback order (when connecting,
+ * [playOrderWindow]) or shuffled (a queue started while casting). Switching shuffle while casting music ([switchRemoteShuffle],
+ * `music_improvements.md` B3) puts the titles still to come in a new order: the receiver's titles after the current one leave it in
+ * one removal, then they come back with the reserve in the new order ([finishSwitch]); the current title plays on.
  */
 @OptIn(UnstableApi::class)
 @Singleton
@@ -94,6 +103,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
     private val rejoin: CastRejoin,
     private val phone: PhoneMediaServer,
     private val queuePersistence: QueuePersistence,
+    private val smartShuffler: SmartShuffler,
 ) : SessionPlayerFactory {
 
     private var sessionListener: SessionManagerListener<CastSession>? = null
@@ -135,6 +145,19 @@ internal class CastSessionPlayerFactory @Inject constructor(
     private val removalTimeout = Runnable { removalTimedOut() }
     private val insertionTimeout = Runnable { insertionTimedOut() }
 
+    /** Shuffle was switched while casting and the receiver's titles still wait for their new order ([applyShuffleSwitch]). */
+    private var switchPending = false
+
+    /** The shuffle before the switch that is pending; switched back before it went out, nothing happens. */
+    private var switchFrom: Boolean? = null
+
+    /** The reorder on its way: the receiver is removing the titles after the current one ([Reorder]). */
+    private var reordering: Reorder? = null
+    private val retrySwitch = Runnable { castPlayer?.let(::applyShuffleSwitch) }
+
+    /** Seeks held through a reorder wait for the first chunk of the new order; at the latest then they run. */
+    private val releaseAfterReorder = Runnable { if (!changePending()) sessionPlayer?.releaseSeeks() }
+
     /** `elapsedRealtime` of the last switch to a rejoined session ([justRejoined]); `null` if none since [create]. */
     @Volatile private var rejoinedAt: Long? = null
 
@@ -168,7 +191,13 @@ internal class CastSessionPlayerFactory @Inject constructor(
                     // Someone pressed play while the app was still looking for the receiver: that applies to the receiver now.
                     if (phonePlaying) sessionPlayer?.playOnceSwitched()
                     // Rejoined: the phone's player is empty after the restart; the music shuffle state is in the stored state.
-                    scope.launch { handOver.phoneShuffle = queuePersistence.savedShuffle() }
+                    scope.launch {
+                        val shuffle = queuePersistence.savedShuffle()
+                        withContext(Dispatchers.Main) {
+                            handOver.phoneShuffle = shuffle
+                            sessionPlayer?.reportShuffleChanged()
+                        }
+                    }
                 },
             )
             .build()
@@ -187,6 +216,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
                 dropTimedOutRemoval()
                 reserve.clearBefore()
             },
+            remoteShuffle = { handOver.phoneShuffle?.takeIf { isRemoteMusic(player) } },
         )
             .also { sessionPlayer = it }
     }
@@ -235,6 +265,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
 
     override fun onQueueReplaced(before: List<MediaItem>, after: List<MediaItem>) {
         generation++
+        cancelSwitch()
         endRemoval()
         endInsertion()
         // Held back from the queue before the restart, which this one replaces: restored, they would follow the new titles.
@@ -260,13 +291,180 @@ internal class CastSessionPlayerFactory @Inject constructor(
     override fun endRemoteShuffle() {
         if (castPlayer?.deviceInfo?.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE || handOver.phoneShuffle != true) return
         handOver.phoneShuffle = false
+        cancelSwitch()
         // The queue is saved from the receiver as it changes, but without shuffle (the phone's stays): a restart would shuffle it.
         queuePersistence.saveShuffle(false, scope)
+        sessionPlayer?.reportShuffleChanged()
     }
 
     override fun onRemoteMusicQueue(listOrder: List<MediaItem>, shuffle: Boolean) {
         handOver.phoneShuffle = shuffle
         handOver.startedOrder = listOrder.takeIf { shuffle }
+        sessionPlayer?.reportShuffleChanged()
+    }
+
+    /**
+     * Shuffle shows switched at once (app, watch, notification) and is saved; the receiver's queue follows as soon as no other change
+     * is on its way ([applyShuffleSwitch]). Android Auto can't switch it while casting: the session offers the command only with a player
+     * that has shuffle.
+     */
+    override fun switchRemoteShuffle(): Boolean {
+        val player = castPlayer ?: return false
+        if (!isRemoteMusic(player)) return false
+        val from = handOver.phoneShuffle == true
+        val on = !from
+        if (switchPending && switchFrom == on) {
+            // Switched back before the receiver got the new order.
+            switchPending = false
+            switchFrom = null
+        } else if (!switchPending) {
+            switchPending = true
+            switchFrom = from
+        }
+        handOver.phoneShuffle = on
+        queuePersistence.saveShuffle(on, scope)
+        sessionPlayer?.reportShuffleChanged()
+        Log.i(TAG, "Shuffle ${if (on) "on" else "off"} while casting")
+        applyShuffleSwitch(player)
+        return true
+    }
+
+    private fun isRemoteMusic(player: Player): Boolean =
+        player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE && player.currentMediaItem?.songId != null
+
+    /**
+     * Main thread. Puts the receiver's titles in the order of the pending switch, once nothing else is on its way: no refill, removal or
+     * chunk, no seek of the last [SEEK_SETTLE_MS] (the removal would carry an outdated sequence number), and not in the last
+     * [SWITCH_END_MARGIN_MS] of a playing title: if the receiver moved on to a title being removed, it would stop. Tried again from the
+     * timeline, the next title and the refill; a removal the receiver doesn't report goes out again ([nextRun]).
+     */
+    private fun applyShuffleSwitch(player: Player) {
+        refillHandler?.removeCallbacks(retrySwitch)
+        val reorder = reordering
+        val resend = reorder?.removal?.timedOut == true
+        if (!switchPending && !resend) return
+        if (!isRemoteMusic(player)) {
+            cancelSwitch()
+            return
+        }
+        if (refilling || changePending() || rejoinedReserve != null || !hasReportedQueue(player)) return
+        if (reorder != null && !resend) return
+        val sinceSeek = SystemClock.elapsedRealtime() - (sessionPlayer?.lastSeekAtMs ?: 0L)
+        if (sinceSeek < SEEK_SETTLE_MS) {
+            refillHandler?.postDelayed(retrySwitch, SEEK_SETTLE_MS - sinceSeek)
+            return
+        }
+        val duration = player.duration
+        if (player.isPlaying && duration != C.TIME_UNSET && duration - player.currentPosition < SWITCH_END_MARGIN_MS) return
+        if (reorder != null) nextRun(player, reorder) else startReorder(player)
+    }
+
+    /**
+     * Main thread. All the receiver's titles but the current one leave it, those before it and then those after it (one contiguous run
+     * per message, [nextRun]); [finishSwitch] puts them back in the new order. As on the phone, switching affects the whole queue: on,
+     * all other titles play in a new shuffled order; off, the list continues after the current title.
+     */
+    private fun startReorder(player: Player) {
+        val on = handOver.phoneShuffle == true
+        val from = switchFrom ?: !on
+        switchPending = false
+        switchFrom = null
+        if (on == from) return
+        val count = player.mediaItemCount
+        val index = player.currentMediaItemIndex
+        val window = List(count, player::getMediaItemAt)
+        // The queue in list order: as handed over with shuffle, or as reordered by an earlier switch.
+        val shuffledFrom = handOver.listOrder().takeIf { from || handOver.switchedOrder != null }
+        val (listOrder, listIndex) = queueAsOnPhone(window, index, reserve, shuffledFrom) { it.mediaId }
+        val timeline = player.currentTimeline
+        val timelineWindow = Timeline.Window()
+        val uids = List(count) { timeline.getWindow(it, timelineWindow).uid }
+        val others = LinkedHashMap<Any, MediaItem>()
+        window.indices.filter { it != index }.forEach { others[uids[it]] = window[it] }
+        val runs = listOf(uids.subList(0, index), uids.subList(index + 1, count)).filter { it.isNotEmpty() }
+        val reorder = Reorder(on, listOrder, listIndex, others, ArrayDeque(runs))
+        reordering = reorder
+        nextRun(player, reorder)
+    }
+
+    /**
+     * Main thread. The next run of [reorder] leaves the receiver (only its titles still there: also when the receiver didn't report a
+     * removal, at most [MAX_REORDER_ATTEMPTS] times); once all have left, the switch finishes. If the receiver doesn't take one, the
+     * titles still on it keep their place and only those that left are reordered.
+     */
+    private fun nextRun(player: Player, reorder: Reorder) {
+        val timeline = player.currentTimeline
+        while (true) {
+            val run = reorder.runs.firstOrNull() ?: break
+            val present = run.filter { timeline.getIndexOfPeriod(it) != C.INDEX_UNSET }
+            if (present.isEmpty()) {
+                reorder.runs.removeFirst()
+                reorder.attempts = 0
+                continue
+            }
+            val indices = present.map(timeline::getIndexOfPeriod).sorted()
+            val contiguous = indices.last() - indices.first() + 1 == indices.size
+            if (reorder.attempts >= MAX_REORDER_ATTEMPTS || !contiguous) {
+                Log.w(TAG, "Receiver didn't take the reorder for shuffle, ${present.size} titles keep their place")
+                val gone = reorder.items.filterKeys { timeline.getIndexOfPeriod(it) == C.INDEX_UNSET }.values.toList()
+                finishSwitch(player, reorder, gone)
+                return
+            }
+            reorder.attempts++
+            val removal = Removal(present, played = emptyList())
+            reorder.removal = removal
+            startRemoval(removal)
+            player.removeMediaItems(indices.first(), indices.last() + 1)
+            return
+        }
+        finishSwitch(player, reorder, reorder.items.values.toList())
+    }
+
+    /**
+     * Main thread. The titles of [reorder] have left the receiver ([others]): together with the reserve they go around the current title
+     * in the new order ([switchShuffle]), and the refill brings those after it back. With shuffle on, smart shuffle orders them as on
+     * the phone. Seeks held meanwhile wait for the first chunk: a skip would find no next title on the receiver before it.
+     */
+    private fun finishSwitch(player: Player, reorder: Reorder, others: List<MediaItem>) {
+        reordering = null
+        val current = player.currentMediaItem
+        if (current == null) {
+            sessionPlayer?.releaseSeeks()
+            return
+        }
+        val listOrder = reorder.listOrder
+        val listIndex = reorder.listIndex.takeIf { listOrder.getOrNull(it)?.mediaId == current.mediaId }
+            ?: listOrder.indexOfFirst { it.mediaId == current.mediaId }
+        val snapshot = reserve.snapshot()
+        val switch = switchShuffle(
+            current = current,
+            others = snapshot.before + others + snapshot.after,
+            on = reorder.on,
+            listOrder = listOrder,
+            currentListIndex = listIndex,
+            keyOf = { it.mediaId },
+            order = smartShuffler::order,
+        )
+        reserve.reset(switch.before, switch.upcoming)
+        handOver.switchedOrder = listOrder
+        Log.i(TAG, "Shuffle switched: ${switch.upcoming.size} titles follow in the new order, ${switch.before.size} before")
+        heldBackListener?.invoke()
+        if (removing == null && reserve.remaining > 0) {
+            refillHandler?.removeCallbacks(releaseAfterReorder)
+            refillHandler?.postDelayed(releaseAfterReorder, SEEK_SETTLE_MS + INSERTION_TIMEOUT_MS)
+        } else if (removing == null) {
+            sessionPlayer?.releaseSeeks()
+        }
+        refillIfNeeded(player)
+    }
+
+    /** Main thread. A new queue, a mix, a device change or the end drops a pending switch; a reorder on its way no longer counts. */
+    private fun cancelSwitch() {
+        switchPending = false
+        switchFrom = null
+        reordering = null
+        refillHandler?.removeCallbacks(retrySwitch)
+        refillHandler?.removeCallbacks(releaseAfterReorder)
     }
 
     /**
@@ -287,6 +485,9 @@ internal class CastSessionPlayerFactory @Inject constructor(
         sessionPlayer = null
         watchQueue = {}
         generation++
+        switchPending = false
+        switchFrom = null
+        reordering = null
         refilling = false
         rejoinedAt = null
         awaitedQueue = null
@@ -303,6 +504,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
         handOver.requestedShuffle = null
         handOver.restoredOrder = null
         handOver.startedOrder = null
+        handOver.switchedOrder = null
     }
 
     /** Main thread. */
@@ -317,7 +519,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
      */
     private fun savedReserve(): SavedReserve? {
         val snapshot = reserve.snapshot()
-        val listOrder = handOver.listOrder().takeIf { handOver.phoneShuffle == true }
+        val listOrder = handOver.listOrder().takeIf { handOver.phoneShuffle == true || handOver.switchedOrder != null }
         if (snapshot.before.isEmpty() && snapshot.after.isEmpty() && listOrder == null) return null
         if (snapshot.before.any { it.songId == null } || snapshot.after.any { it.songId == null }) return null
         return SavedReserve(
@@ -394,7 +596,8 @@ internal class CastSessionPlayerFactory @Inject constructor(
         // Until the reserve is back, the receiver's window alone would replace the whole queue saved before the restart.
         if (rejoinedReserve != null) return null
         val window = List(player.mediaItemCount, player::getMediaItemAt)
-        val shuffledFrom = handOver.listOrder().takeIf { handOver.phoneShuffle == true }
+        // Handed over with shuffle, or reordered by a switch: the receiver's order isn't the list's.
+        val shuffledFrom = handOver.listOrder().takeIf { handOver.phoneShuffle == true || handOver.switchedOrder != null }
         return queueAsOnPhone(window, player.currentMediaItemIndex, reserve, shuffledFrom) { it.mediaId }
     }
 
@@ -415,6 +618,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
      */
     private fun clearPending() {
         generation++
+        cancelSwitch()
         endInsertion()
         reserve.clearAfter()
     }
@@ -423,6 +627,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
         refillHandler = handlerFor(player)
         player.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                applyShuffleSwitch(player)
                 endRoundsIfNeeded(player)
                 refillIfNeeded(player)
             }
@@ -438,6 +643,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
                 confirmRemoval(timeline)
                 confirmInsertion(timeline)
                 restoreRejoinedReserve(player)
+                applyShuffleSwitch(player)
                 endRoundsIfNeeded(player)
                 refillIfNeeded(player)
             }
@@ -445,6 +651,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
             override fun onDeviceInfoChanged(deviceInfo: DeviceInfo) {
                 // Unreported changes count as not done: an unreported chunk is still in the reserve, unreported removed titles
                 // in the receiver's last state.
+                cancelSwitch()
                 endRemoval()
                 endInsertion()
                 // Off the receiver before it reported its window: the held-back titles belong to that session, not to the next one.
@@ -467,7 +674,18 @@ internal class CastSessionPlayerFactory @Inject constructor(
         val removal = removing ?: return
         if (removal.uids.any { timeline.getIndexOfPeriod(it) != C.INDEX_UNSET }) return
         reserve.keepBefore(removal.played)
-        endRemoval()
+        val reorder = reordering?.takeIf { it.removal === removal }
+        val player = castPlayer
+        if (reorder == null || player == null) {
+            endRemoval()
+            return
+        }
+        // Seeks stay held through the whole reorder ([finishSwitch] releases them).
+        endRemoval(releaseSeeks = false)
+        reorder.runs.removeFirstOrNull()
+        reorder.attempts = 0
+        // After a timeout seeks went out meanwhile: the next run waits for them ([applyShuffleSwitch]).
+        if (removal.timedOut && reorder.runs.isNotEmpty()) applyShuffleSwitch(player) else nextRun(player, reorder)
     }
 
     /**
@@ -479,15 +697,20 @@ internal class CastSessionPlayerFactory @Inject constructor(
         Log.w(TAG, "Receiver didn't report the removal of ${removal.uids.size} titles, trying again")
         removal.timedOut = true
         sessionPlayer?.releaseSeeks()
+        // A reorder's run goes out again ([applyShuffleSwitch] waits for the seeks just released), the refill waits for it.
+        if (reordering?.removal === removal) {
+            refillHandler?.postDelayed(retrySwitch, SEEK_SETTLE_MS)
+            return
+        }
         castPlayer?.let(::refillIfNeeded)
     }
 
     /** Main thread. [removing] is over (reported, or superseded by a new queue, a device change or the user's own removal). */
-    private fun endRemoval() {
+    private fun endRemoval(releaseSeeks: Boolean = true) {
         val removal = removing ?: return
         removing = null
         refillHandler?.removeCallbacks(removalTimeout)
-        if (!removal.timedOut) sessionPlayer?.releaseSeeks()
+        if (!removal.timedOut && releaseSeeks) sessionPlayer?.releaseSeeks()
     }
 
     /**
@@ -532,6 +755,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
         if (inserting == null) return
         inserting = null
         refillHandler?.removeCallbacks(insertionTimeout)
+        refillHandler?.removeCallbacks(releaseAfterReorder)
         sessionPlayer?.releaseSeeks()
     }
 
@@ -584,6 +808,8 @@ internal class CastSessionPlayerFactory @Inject constructor(
      */
     private fun refillIfNeeded(player: Player) {
         if (refilling || changePending() || player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE) return
+        // The reorder's titles come back with the reserve once they have left the receiver ([finishSwitch]).
+        if (reordering != null) return
         // Titles added while a rejoin waits for the held-back ones follow those ([QueueReserve.restoreUnder]), not the receiver's window.
         if (rejoinedReserve != null) return
         val repeatAll = player.repeatMode == Player.REPEAT_MODE_ALL
@@ -617,7 +843,11 @@ internal class CastSessionPlayerFactory @Inject constructor(
                 }
             } finally {
                 // Also after a failure: otherwise no cast session of this process would refill again (review2 J77).
-                withContext(NonCancellable + Dispatchers.Main) { refilling = false }
+                withContext(NonCancellable + Dispatchers.Main) {
+                    refilling = false
+                    // A switch that waited for this refill, if it sent nothing (otherwise its report starts the switch).
+                    applyShuffleSwitch(player)
+                }
             }
         }
     }
@@ -674,7 +904,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
     private fun endRoundsIfNeeded(player: Player) {
         if (player.repeatMode == Player.REPEAT_MODE_ALL || !reserve.isRotated) return
         if (player.deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE) return
-        if (changePending() || refilling || !hasReportedQueue(player)) return
+        if (changePending() || refilling || reordering != null || !hasReportedQueue(player)) return
         val sinceSeek = SystemClock.elapsedRealtime() - (sessionPlayer?.lastSeekAtMs ?: 0L)
         if (sinceSeek < SEEK_SETTLE_MS) {
             refillHandler?.postDelayed({ endRoundsIfNeeded(player) }, SEEK_SETTLE_MS - sinceSeek)
@@ -866,6 +1096,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
             handOver.state = sentWithOrder(whole, handOver.startedOrder)
             handOver.startedOrder = null
             handOver.restoredOrder = null
+            handOver.switchedOrder = null
             // The list order for the rejoin is the new queue's now.
             scheduleReserveSave()
             handOver.state?.let { watch(it) }
@@ -924,6 +1155,12 @@ internal class CastSessionPlayerFactory @Inject constructor(
 
         /** Without a report of a chunk by then, it goes again (the receiver reports one within half a second, measured 2026-12-15). */
         private const val INSERTION_TIMEOUT_MS = 5_000L
+
+        /** A shuffle switch waits for the next title if the current one ends this soon. */
+        private const val SWITCH_END_MARGIN_MS = 5_000L
+
+        /** How often the reorder's removal goes out before the titles keep their order. */
+        private const val MAX_REORDER_ATTEMPTS = 3
         private const val SNAPSHOT_MS = 5_000L
         private const val TAG = "CastSession"
     }
@@ -949,7 +1186,9 @@ internal fun <T> queueAsOnPhone(
 /**
  * What goes to the receiver from state [state]: only songs it can load (addresses prepared in [cache]), at most
  * [CastSessionPlayerFactory.MAX_REMOTE_QUEUE] around the current one; the rest goes into the [reserve]. The receiver knows
- * no shuffle: with shuffle the current song goes first and the others follow in random order ([queueWindow], review E11).
+ * no shuffle: with shuffle the titles go in [playOrder], the phone's playback order (indices into the queue, [playOrderOf]), from the
+ * current one on, and those played before it into the reserve before the window ([playOrderWindow], `music_improvements.md` B3);
+ * without one the current song goes first and the others follow in random order ([queueWindow], review E11).
  * Reports skipped songs via [onSkipped].
  */
 @OptIn(UnstableApi::class)
@@ -958,6 +1197,7 @@ private fun castableState(
     cache: CastMediaCache,
     reserve: QueueReserve<MediaItem>,
     onSkipped: (skipped: Int, total: Int) -> Unit,
+    playOrder: List<Int>? = null,
 ): PlayerTransferState {
     val items = state.mediaItems
     val castable = items.indices.filter { cache.isCastable(items[it]) }
@@ -969,7 +1209,11 @@ private fun castableState(
     }
     val current = state.currentMediaItemIndex
     val startInCastable = castable.indexOfFirst { it >= current }.takeIf { it >= 0 } ?: 0
-    val window = queueWindow(castable, startInCastable, CastSessionPlayerFactory.MAX_REMOTE_QUEUE, shuffle)
+    val inPlayOrder = playOrder?.takeIf { shuffle && it.size == items.size }?.let { order ->
+        playOrderWindow(order, current, CastSessionPlayerFactory.MAX_REMOTE_QUEUE) { cache.isCastable(items[it]) }
+    }
+    val window = inPlayOrder?.takeIf { it.items.isNotEmpty() }
+        ?: queueWindow(castable, startInCastable, CastSessionPlayerFactory.MAX_REMOTE_QUEUE, shuffle)
     reserve.reset(window.before.map(items::get), window.after.map(items::get))
     return state.buildUpon()
         .setMediaItems(window.items.map(items::get))
@@ -1040,6 +1284,8 @@ private fun playingUntil(player: Player): Long? {
  * media IDs, see [SavedReserve]), as long as no new queue sets [state]. [startedOrder]: the list order of a music queue just started
  * with shuffle while casting, until the player reports it as sent and it becomes [state]. [requestedShuffle]: the shuffle the app's
  * music start on its way asked for ([SessionPlayerFactory.setRemoteShuffle]), until the session takes it for that start.
+ * [switchedOrder]: the queue's list order since shuffle was switched while casting; the receiver's order is no longer the list's, also
+ * with shuffle off now, until a new queue.
  */
 @OptIn(UnstableApi::class)
 private class HandOver {
@@ -1053,9 +1299,10 @@ private class HandOver {
     @Volatile var rescue: PlayerTransferState? = null
     @Volatile var lastRemote: PlayerTransferState? = null
     @Volatile var restoredOrder: List<MediaItem>? = null
+    @Volatile var switchedOrder: List<MediaItem>? = null
 
-    /** The queue's list order: the one handed over, or after a rejoin the one from before the restart. */
-    fun listOrder(): List<MediaItem>? = state?.mediaItems ?: restoredOrder
+    /** The queue's list order: after a shuffle switch the one it saw, else the one handed over, or after a rejoin the one from before. */
+    fun listOrder(): List<MediaItem>? = switchedOrder ?: state?.mediaItems ?: restoredOrder
 }
 
 /**
@@ -1077,6 +1324,22 @@ private class Removal(val uids: List<Any>, val played: List<MediaItem>) {
 
 /** A chunk sent to the receiver while it held the item IDs [known]; reported once one of [items] shows up under a new one. */
 private class Insertion(val items: List<MediaItem>, val known: Set<Any>)
+
+/**
+ * A shuffle switch while casting: shuffle turned [on] or off, [listOrder] the queue in list order with the current title at [listIndex]
+ * when it started, [items] the receiver's other titles by item ID, leaving it in [runs] (before and after the current one), the first
+ * with [removal]; [attempts]: how often the first run went out.
+ */
+private class Reorder(
+    val on: Boolean,
+    val listOrder: List<MediaItem>,
+    val listIndex: Int,
+    val items: Map<Any, MediaItem>,
+    val runs: ArrayDeque<List<Any>>,
+) {
+    var removal: Removal? = null
+    var attempts = 0
+}
 
 /**
  * What goes back from the receiver to the phone: [rebuild] rebuilds entries without an address on the phone (books and episodes after
@@ -1133,6 +1396,9 @@ private class CastTransferCallback(
             handOver.lastRemote = null
             handOver.restoredOrder = null
             handOver.startedOrder = null
+            // Reordered by a shuffle switch: the receiver's order isn't the list's, also with shuffle off.
+            val reordered = handOver.switchedOrder != null
+            handOver.switchedOrder = null
             val remaining = reserve.takeUnless { it.isEmpty() }
             val source = PlayerTransferState.fromPlayer(sourcePlayer)
             // Empty because another app has taken over the receiver: the last state returns to the phone paused.
@@ -1151,7 +1417,7 @@ private class CastTransferCallback(
             handOver.phoneShuffle = null
             val music = back.mediaItems.getOrNull(back.currentMediaItemIndex)?.songId != null
             // With shuffle the receiver got a shuffled list ([castableState]); the phone gets its list order back.
-            val ordered = if (shuffle == true && music && listOrder != null) back.inOrderOf(listOrder) else back
+            val ordered = if ((shuffle == true || reordered) && music && listOrder != null) back.inOrderOf(listOrder) else back
             val withShuffle = if (shuffle != null && music) ordered.buildUpon().setShuffleModeEnabled(shuffle).build() else ordered
             withShuffle.playableOnPhone(rebuild).setToPlayer(targetPlayer)
             reserve.clear()
@@ -1162,6 +1428,7 @@ private class CastTransferCallback(
         handOver.lastRemote = null
         handOver.restoredOrder = null
         handOver.startedOrder = null
+        handOver.switchedOrder = null
         reserve.clear()
         // Rejoined: the receiver keeps playing what it has. The phone's queue (empty after the restart
         // or an older state) would otherwise replace or pause it.
@@ -1176,7 +1443,9 @@ private class CastTransferCallback(
         handOver.phoneShuffle = state.shuffleModeEnabled
         handOver.state = state.takeIf { it.mediaItems.isNotEmpty() }
         cache.prepareBlocking(state.mediaItems.mapNotNull { it.songId })
-        val sent = castableState(state, cache, reserve, onSkipped)
+        // With shuffle the receiver continues in the phone's order (smart shuffle included), not in a new random one.
+        val playOrder = if (state.shuffleModeEnabled) playOrderOf(sourcePlayer.currentTimeline) else null
+        val sent = castableState(state, cache, reserve, onSkipped, playOrder)
         onSent(sent.mediaItems)
         sent.setToPlayer(targetPlayer)
     }

@@ -443,7 +443,10 @@ class MediaPlaybackConnection @Inject constructor(
         sessionPlayerFactory.orElse(null)?.playableNow(songIds) ?: songIds.toSet()
     }
 
-    override fun toggleShuffle() = withController { shuffleModeEnabled = !shuffleModeEnabled }
+    /** While casting music the factory switches it ([SessionPlayerFactory.switchRemoteShuffle]): the cast player would drop the command. */
+    override fun toggleShuffle() = withController {
+        if (sessionPlayerFactory.orElse(null)?.switchRemoteShuffle() != true) shuffleModeEnabled = !shuffleModeEnabled
+    }
 
     override fun cycleRepeatMode() = withController { repeatMode = nextRepeatMode(repeatMode) }
 

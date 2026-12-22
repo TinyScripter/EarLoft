@@ -178,6 +178,45 @@ class DeferredRemotePlayPlayerTest {
     }
 
     @Test
+    fun `while casting music the shuffle shown is the music's and its listeners hear when it changes`() {
+        val fake = FakePlayer()
+        var musicShuffle: Boolean? = null
+        val player = DeferredRemotePlayPlayer(fake, remoteShuffle = { musicShuffle.takeIf { fake.remote } })
+        val heard = mutableListOf<Boolean>()
+        var shuffleEvents = 0
+        val listener = object : Player.Listener {
+            override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
+                heard += shuffleModeEnabled
+            }
+
+            override fun onEvents(player: Player, events: Player.Events) {
+                if (events.contains(Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED)) shuffleEvents++
+            }
+        }
+        player.addListener(listener)
+        assertFalse(player.shuffleModeEnabled)
+
+        // Connected with shuffle on: the cast player reports none, the music's applies.
+        musicShuffle = true
+        fake.update { remote = true }
+        assertTrue(player.shuffleModeEnabled)
+        assertEquals(listOf(true), heard)
+
+        // Switched while casting.
+        musicShuffle = false
+        player.reportShuffleChanged()
+        player.reportShuffleChanged()
+        assertFalse(player.shuffleModeEnabled)
+        assertEquals("Only changes are reported", listOf(true, false), heard)
+        assertEquals(2, shuffleEvents)
+
+        player.removeListener(listener)
+        musicShuffle = true
+        player.reportShuffleChanged()
+        assertEquals(listOf(true, false), heard)
+    }
+
+    @Test
     fun `on the phone nothing is held back`() {
         val fake = FakePlayer()
         val player = DeferredRemotePlayPlayer(fake)

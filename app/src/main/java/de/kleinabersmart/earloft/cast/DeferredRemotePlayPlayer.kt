@@ -5,12 +5,14 @@ import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.DeviceInfo
+import androidx.media3.common.FlagSet
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.PlayerTransferState
 import androidx.media3.common.util.UnstableApi
+import de.kleinabersmart.earloft.core.playback.DelegatingListener
 import kotlin.math.abs
 
 /**
@@ -35,6 +37,10 @@ import kotlin.math.abs
  * 2026-11-18). Likewise while it adds a chunk: a seek carries the queue's sequence number as last reported, and one sent before
  * the receiver reported the chunk was rejected ("Invalid Request", seen on the device, 2026-12-15). When the last seek happened is
  * stored in [lastSeekAtMs].
+ *
+ * The cast player knows no shuffle and always reports it off. While casting music the shuffle comes from [remoteShuffle] instead (the
+ * phone's, switched by the factory, `music_improvements.md` B3), so the app, the watch and the notification show it; listeners get
+ * that value too, and [reportShuffleChanged] tells them when it changes. Setting it still goes nowhere: the factory reorders the queue.
  */
 @OptIn(UnstableApi::class)
 internal class DeferredRemotePlayPlayer(
@@ -42,6 +48,8 @@ internal class DeferredRemotePlayPlayer(
     private val onRemoteQueue: (PlayerTransferState) -> Unit = {},
     private val onClearedToEnd: () -> Unit = {},
     private val onClearedBefore: () -> Unit = {},
+    /** The music's shuffle while casting music; `null` otherwise, then the player's own applies. Main thread. */
+    private val remoteShuffle: () -> Boolean? = { null },
 ) : ForwardingPlayer(player) {
 
     private val handler = Handler(player.applicationLooper)
@@ -56,8 +64,17 @@ internal class DeferredRemotePlayPlayer(
     private var seeksHeld = false
     private val heldSeeks = ArrayList<() -> Unit>()
 
+    /** The listeners added to this player, each with its wrapper that reports [getShuffleModeEnabled]. */
+    private val shuffleListeners = LinkedHashMap<Player.Listener, Player.Listener>()
+
+    /** The shuffle last reported to the listeners. */
+    private var reportedShuffle = player.shuffleModeEnabled
+
     init {
         player.addListener(object : Player.Listener {
+            // A book after a song, or the switch to or from the receiver: the shuffle shown may change without the player's event.
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = reportShuffleChanged()
+
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_READY || playbackState == Player.STATE_ENDED) finishLoad()
             }
@@ -75,8 +92,40 @@ internal class DeferredRemotePlayPlayer(
                 // When connecting: if the receiver is already running (rejoin), it's ready; otherwise the handover is loading.
                 if (playbackState != Player.STATE_READY) startLoad()
                 if (playOnReceiver) play()
+                reportShuffleChanged()
             }
         })
+    }
+
+    override fun getShuffleModeEnabled(): Boolean = remoteShuffle() ?: super.getShuffleModeEnabled()
+
+    override fun addListener(listener: Player.Listener) {
+        val wrapped = shuffleListeners.getOrPut(listener) { ShuffleListener(listener) }
+        super.addListener(wrapped)
+    }
+
+    override fun removeListener(listener: Player.Listener) {
+        shuffleListeners.remove(listener)?.let { super.removeListener(it) }
+    }
+
+    /** Main thread. Tells the listeners if [getShuffleModeEnabled] changed since it was last reported. */
+    fun reportShuffleChanged() {
+        val shuffle = shuffleModeEnabled
+        if (shuffle == reportedShuffle) return
+        reportedShuffle = shuffle
+        val events = Player.Events(FlagSet.Builder().add(Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED).build())
+        shuffleListeners.keys.toList().forEach { listener ->
+            listener.onShuffleModeEnabledChanged(shuffle)
+            listener.onEvents(this, events)
+        }
+    }
+
+    /** Reports the shuffle this player shows, not the cast player's. */
+    private inner class ShuffleListener(private val listener: Player.Listener) : DelegatingListener(listener) {
+        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
+            reportedShuffle = this@DeferredRemotePlayPlayer.shuffleModeEnabled
+            listener.onShuffleModeEnabledChanged(reportedShuffle)
+        }
     }
 
     override fun setMediaItems(mediaItems: List<MediaItem>) {
