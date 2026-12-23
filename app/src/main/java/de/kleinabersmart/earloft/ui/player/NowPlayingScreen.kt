@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.player
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -26,6 +27,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import de.kleinabersmart.earloft.ui.components.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -553,8 +555,12 @@ internal object CoverThenCentered : Arrangement.Vertical {
     }
 }
 
+/**
+ * One slider for every [look], only its handle and track differ: [look] can change while a finger is on it (another song, its waveform
+ * is there), and a slider of its own per look would lose the drag then, with the bar stuck at the finger's last position.
+ */
 @Composable
-private fun SeekBar(durationMs: Long, positionMs: () -> Long, look: SeekBarLook, onSeek: (Long) -> Unit) {
+internal fun SeekBar(durationMs: Long, positionMs: () -> Long, look: SeekBarLook, onSeek: (Long) -> Unit) {
     // While dragging, show the finger position, not the (delayed) player position.
     var dragFraction by remember { mutableStateOf<Float?>(null) }
     val position = positionMs()
@@ -564,35 +570,32 @@ private fun SeekBar(durationMs: Long, positionMs: () -> Long, look: SeekBarLook,
     // Read out as time, not as the percentage of the slider (review6 X41), like in the book player.
     val seekState = stringResource(R.string.spoken_position_state, formatDuration(shownMs), formatDuration(durationMs))
 
-    val onSeekFinished = {
-        dragFraction?.let { onSeek((it * durationMs).toLong()) }
-        dragFraction = null
-    }
-    val sliderModifier = Modifier.semantics {
-        contentDescription = seekLabel
-        stateDescription = seekState
-    }
+    val interactionSource = remember { MutableInteractionSource() }
+    val enabled = durationMs > 0
 
     Column(Modifier.fillMaxWidth()) {
-        when (look) {
-            SeekBarLook.Plain -> Slider(
-                value = fraction,
-                onValueChange = { dragFraction = it },
-                onValueChangeFinished = onSeekFinished,
-                enabled = durationMs > 0,
-                modifier = sliderModifier,
-            )
-            // Still a slider for touch, keyboard and TalkBack; the edge between played and unplayed replaces the handle.
-            is SeekBarLook.Loudness -> Slider(
-                value = fraction,
-                onValueChange = { dragFraction = it },
-                onValueChangeFinished = onSeekFinished,
-                enabled = durationMs > 0,
-                modifier = sliderModifier,
-                thumb = {},
-                track = { slider -> WaveformTrack(look.waveform, look.style, progress = { slider.value }) },
-            )
-        }
+        Slider(
+            value = fraction,
+            onValueChange = { dragFraction = it },
+            onValueChangeFinished = {
+                dragFraction?.let { onSeek((it * durationMs).toLong()) }
+                dragFraction = null
+            },
+            enabled = enabled,
+            modifier = Modifier.semantics {
+                contentDescription = seekLabel
+                stateDescription = seekState
+            },
+            interactionSource = interactionSource,
+            // With the loudness, the edge between played and unplayed replaces the handle.
+            thumb = { if (look == SeekBarLook.Plain) SliderDefaults.Thumb(interactionSource = interactionSource, enabled = enabled) },
+            track = { slider ->
+                when (look) {
+                    SeekBarLook.Plain -> SliderDefaults.Track(sliderState = slider, enabled = enabled)
+                    is SeekBarLook.Loudness -> WaveformTrack(look.waveform, look.style, progress = { slider.value })
+                }
+            },
+        )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(formatDuration(shownMs), style = MaterialTheme.typography.labelSmall)
             Text(formatDuration(durationMs), style = MaterialTheme.typography.labelSmall)
