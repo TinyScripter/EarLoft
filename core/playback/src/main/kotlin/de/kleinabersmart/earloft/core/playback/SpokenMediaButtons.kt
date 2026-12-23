@@ -20,7 +20,7 @@ internal fun spokenControls(
     next: () -> Unit,
     previous: () -> Unit,
 ): SpokenControls {
-    val sessionPlayer = SpokenAwarePlayer(player)
+    val sessionPlayer = SpokenAwarePlayer(UnpreparedSeekPlayer(player))
     val mediaButtons = SpokenMediaButtons(
         handler = handler,
         doubleTapTimeoutMs = doubleTapTimeoutMs,

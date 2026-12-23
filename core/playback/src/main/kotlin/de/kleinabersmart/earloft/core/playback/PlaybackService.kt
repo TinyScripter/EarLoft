@@ -1069,8 +1069,11 @@ class PlaybackService : MediaLibraryService() {
          * A book or episode replaces playing music (`setMediaItems`): afterwards the player already holds the spoken content, and only
          * [oldPosition] knows the song's position. Without this, "Resume music" started the song from the beginning or at the
          * last saved position. Shuffle and repeat are still the music's here (`playBook` sets them afterwards).
+         *
+         * A seek while paused is saved at once: without playing, nothing else would save it before the app is closed.
          */
         override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
+            if (reason == Player.DISCONTINUITY_REASON_SEEK && !player.playWhenReady && !holdsSpoken) saveMusicPosition(player)
             if (reason != Player.DISCONTINUITY_REASON_REMOVE) return
             val songId = oldPosition.mediaItem?.songId ?: return
             if (isRemote) {

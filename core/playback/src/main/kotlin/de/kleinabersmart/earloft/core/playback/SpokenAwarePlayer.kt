@@ -171,7 +171,8 @@ internal class SpokenAwarePlayer(player: Player) : ForwardingPlayer(player) {
     /** Also seeks across file boundaries (audiobook made of several MP3 files), beyond the player's window too ([bookSeek]). */
     private fun seekByMs(deltaMs: Long) {
         val target = currentPosition + deltaMs
-        val duration = duration
+        // Not prepared yet (restored after an app start): the length from the library, otherwise the skip would lead behind the file's end.
+        val duration = duration.takeIf { it != C.TIME_UNSET } ?: currentMediaItem?.mediaMetadata?.durationMs ?: C.TIME_UNSET
         val beyondFile = target < 0 || (duration != C.TIME_UNSET && target > duration)
         val neighbor = if (target < 0) hasPreviousMediaItem() else hasNextMediaItem()
         if (beyondFile && !neighbor && bookSeek?.invoke(deltaMs) == true) return
