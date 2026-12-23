@@ -2,7 +2,8 @@
 
 Scripts that capture the Google Play screenshots of the phone and the watch app on the emulators and put them into the
 [fastlane](https://docs.fastlane.tools/actions/supply/) layout (`fastlane/metadata/android/<locale>/images/`).
-The store listing exists in the 14 languages of the app (`en-US`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `pt-BR`, `pt-PT`, `nl-NL`, `pl-PL`, `sv-SE`, `da-DK`, `no-NO`, `fi-FI`, `cs-CZ`); see `LANGS` in `capture.py` and `promo.py` to add a language. The slide texts of the languages besides English and German are in `slides_i18n.py`.
+The store listing exists in English and German, like the app. The listings of the 12 disabled languages wait in
+`fastlane/metadata/disabled/` (see `BuildConfig.APP_LANGUAGES`); move them back before capturing them again. The scripts know all 14 (`en-US`, `de-DE`, `fr-FR`, `es-ES`, `it-IT`, `pt-BR`, `pt-PT`, `nl-NL`, `pl-PL`, `sv-SE`, `da-DK`, `no-NO`, `fi-FI`, `cs-CZ`); see `LANGS` in `capture.py` and `promo.py` to add a language. The slide texts of the languages besides English and German are in `slides_i18n.py`.
 
 | Screenshots | Folder | Size |
 |---|---|---|

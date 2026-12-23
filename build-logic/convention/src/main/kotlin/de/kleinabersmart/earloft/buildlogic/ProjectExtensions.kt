@@ -20,12 +20,15 @@ object BuildConfig {
     val JAVA_VERSION = JavaVersion.VERSION_17
 
     /**
-     * The languages phone and watch app are built with; each needs its own Play listing in
-     * `fastlane/metadata/android/<locale>/` (Wear OS app quality WO-G2). To add a language, add it here and, for the
-     * phone, in `app/src/main/res/xml/locales_config.xml` (the watch generates its list from the built resources).
-     * `pt` is Brazilian Portuguese (`values-pt`); European Portuguese (`values-pt-rPT`) needs its own entry, `pt` alone drops it.
+     * The languages phone, watch and car app are built with. The other translations stay in `values-*` but are left out of
+     * the build, including those of the libraries: the Play listing has to be in every language the app offers (Wear OS app
+     * quality WO-G2), and it only exists in English and German. To enable a language again, add it here and, for the phone,
+     * in `app/src/main/res/xml/locales_config.xml` (the watch generates its list from the built resources), and move its
+     * listing from `fastlane/metadata/disabled/<locale>/` back to `fastlane/metadata/android/`.
+     * Translated so far: fr, es, it, pt (Brazilian, `values-pt`), pt-rPT (needs its own entry, `pt` alone drops it), nl, pl,
+     * sv, da, nb, fi, cs.
      */
-    val APP_LANGUAGES = setOf("en", "de", "fr", "es", "it", "pt", "pt-rPT", "nl", "pl", "sv", "da", "nb", "fi", "cs")
+    val APP_LANGUAGES = setOf("en", "de")
 
     /** Robolectric needs access to internal JDK classes on JDK 25. */
     const val ROBOLECTRIC_JVM_ARGS = "--add-opens=java.base/jdk.internal.access=ALL-UNNAMED"

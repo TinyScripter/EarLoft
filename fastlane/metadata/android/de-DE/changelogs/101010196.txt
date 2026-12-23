@@ -1,0 +1,7 @@
+• Musik: Fortschrittsbalken als Balken, Wellenform oder schlicht; Mix aus Playlists; Warteschlange in Abspielfolge bei Zufall; Hörverlauf über Google Drive
+• Podcasts: Tags, Clips zum Teilen
+• Hörbücher: Jahresrückblick, Statistik über Google Drive
+• Automatischer Einschlaf-Timer; Speichergrenzen für Downloads
+• Neue Widgets: Podcast-Warteschlange, Podcast, Künstler, Autor
+• Android Auto: Abspielen, Zufall, Heruntergeladen; Chromecast: Zufall
+• Behoben: Spulen nach dem App-Start und vieles mehr

@@ -1,0 +1,7 @@
+• Music: progress bar as bars, waveform or plain; mixes from playlists; queue in play order while shuffling; listening history via Google Drive
+• Podcasts: tags, clips to share
+• Audiobooks: year review, statistics via Google Drive
+• Automatic sleep timer; storage limits for automatic downloads
+• New widgets: podcast queue, podcast, artist, author
+• Android Auto: Play, Shuffle, Downloaded; Chromecast: shuffle
+• Fixed: seeking right after the app starts and much more

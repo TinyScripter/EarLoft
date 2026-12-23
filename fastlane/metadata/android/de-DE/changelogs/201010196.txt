@@ -1,0 +1,4 @@
+• Passt besser auf kleine runde Uhren und zu großer Schrift: In Player und Listen wird nichts mehr abgeschnitten oder überdeckt
+• Podcast-Folgen und Hörbücher ohne Kapitel: alle Knöpfe auf einer Player-Seite
+• Behoben: Spulen und Springen direkt nach dem App-Start
+• Behoben: Nach langer Pause starten Hörbücher und Folgen genau dort, wohin du gespult hast

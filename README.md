@@ -51,7 +51,7 @@ exists.
   phone – or use the watch as a remote control.
 - **Android Auto, Chromecast, home screen widgets** and voice search.
 - **Sync between devices** (optional) through your own Google Drive or a gpodder server.
-- **Private:** no ads, no analytics, no EarLoft server. Available in 14 languages.
+- **Private:** no ads, no analytics, no EarLoft server. Available in English and German.
 
 ➜ **[All features in detail](https://earloft.kleinabersmart.de/features/)**
 

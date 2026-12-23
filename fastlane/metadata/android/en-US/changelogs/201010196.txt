@@ -1,0 +1,4 @@
+• Better fit on small round watches and with large fonts: nothing cut off or overlapping in the player and the lists
+• Podcast episodes and audiobooks without chapters: all buttons on one player page
+• Fixed: seeking and skipping right after the app starts
+• Fixed: after a long pause, audiobooks and episodes start exactly where you seeked to
