@@ -13,6 +13,7 @@ import kotlin.math.sqrt
  *
  * @param coverRadius radius of the cover; the progress ring lies outside it
  * @param badgeRadius the sleep timer's remaining time below the buttons must stay inside this radius (inside the ring)
+ * @param badgeBottom and it must end at most this far below the center (above the page indicator, if there is one)
  * @param playHalf half the size of play/pause, which sits in the center
  * @param skipCenterX horizontal distance of the skip buttons' centers from the center
  * @param skipHalf half the size of the skip buttons
@@ -26,6 +27,7 @@ import kotlin.math.sqrt
 internal data class SecondaryGeometry(
     val coverRadius: Float,
     val badgeRadius: Float,
+    val badgeBottom: Float,
     val playHalf: Float,
     val skipCenterX: Float,
     val skipHalf: Float,
@@ -62,7 +64,8 @@ internal fun placeSecondaryButtons(count: Int, geometry: SecondaryGeometry, badg
         ?: (g.minSize to (arc(count, g.minSize, g) ?: straightRow(count, g.minSize, g)))
     val (size, centers) = placement
     val badgeTop = centers.maxOfOrNull { it.y + size / 2 } ?: (g.playHalf + g.rowGap)
-    val badgeBelow = hypot(badgeWidth / 2, badgeTop + badgeHeight) <= g.badgeRadius
+    val badgeEnd = badgeTop + badgeHeight
+    val badgeBelow = badgeEnd <= g.badgeBottom && hypot(badgeWidth / 2, badgeEnd) <= g.badgeRadius
     return SecondaryPlacement(size, centers, badgeBelow, badgeTop)
 }
 

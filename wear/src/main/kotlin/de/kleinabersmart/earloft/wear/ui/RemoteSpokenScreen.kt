@@ -25,7 +25,6 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.TextDefaults
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
@@ -88,17 +87,7 @@ private fun RemoteSpokenContent(item: WearRemoteBookDto, onWatch: OnWatchState, 
             }
             if (item.author.isNotBlank()) {
                 item {
-                    Text(
-                        item.author,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .minimumVerticalContentPadding(TextDefaults.minimumTopListContentPadding, TextDefaults.minimumBottomListContentPadding)
-                            .transformedHeight(this, transformationSpec),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    ListText(item.author, transformationSpec, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                 }
             }
             item {

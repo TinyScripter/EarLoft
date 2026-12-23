@@ -28,7 +28,6 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.TextDefaults
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import de.kleinabersmart.earloft.wear.R
@@ -113,17 +112,13 @@ fun TrackListContent(
             }
             item {
                 val loaded = state.loadedCount
-                Text(
+                ListText(
                     if (loaded == null || loaded >= state.songCount) {
                         pluralStringResource(R.plurals.song_count, state.songCount, state.songCount)
                     } else {
                         stringResource(R.string.selection_progress, loaded, state.songCount)
                     },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .minimumVerticalContentPadding(TextDefaults.minimumTopListContentPadding, TextDefaults.minimumBottomListContentPadding)
-                        .transformedHeight(this, transformationSpec),
-                    textAlign = TextAlign.Center,
+                    transformationSpec,
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -170,15 +165,7 @@ fun TrackListContent(
             }
             if (state.truncated) {
                 item {
-                    Text(
-                        stringResource(R.string.remote_truncated),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .minimumVerticalContentPadding(TextDefaults.minimumTopListContentPadding, TextDefaults.minimumBottomListContentPadding)
-                            .transformedHeight(this, transformationSpec),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
+                    ListText(stringResource(R.string.remote_truncated), transformationSpec, style = MaterialTheme.typography.bodySmall)
                 }
             }
         }

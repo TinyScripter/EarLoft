@@ -23,6 +23,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
@@ -176,8 +177,8 @@ fun SleepTimerCustomScreen(onDone: () -> Unit, viewModel: SleepTimerModel = hilt
                         viewModel.startSleepTimer(minutes)
                         onDone()
                     },
-                    label = { Text(pluralStringResource(R.plurals.sleep_timer_minutes, minutes, minutes), maxLines = 1) },
-                    secondaryLabel = { Text(stringResource(R.string.sleep_timer_start), maxLines = 1) },
+                    label = { Text(pluralStringResource(R.plurals.sleep_timer_minutes, minutes, minutes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    secondaryLabel = { Text(stringResource(R.string.sleep_timer_start), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 )
             }
         }

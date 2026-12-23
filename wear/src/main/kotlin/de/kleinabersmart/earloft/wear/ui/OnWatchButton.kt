@@ -78,7 +78,7 @@ internal fun TransformingLazyColumnScope.onWatchButton(
             .transformedHeight(this, transformationSpec),
         transformation = SurfaceTransformation(transformationSpec),
         colors = if (status == OnWatchStatus.NOT_ON_WATCH) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
-        label = { Text(state.label(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        label = { Text(state.label(), maxLines = 2, overflow = TextOverflow.Ellipsis) },
         secondaryLabel = state.secondaryText()?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
     )
 }

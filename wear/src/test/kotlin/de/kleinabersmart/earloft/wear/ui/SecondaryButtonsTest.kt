@@ -14,9 +14,10 @@ import kotlin.math.abs
  */
 class SecondaryButtonsTest {
 
-    private fun geometry(screenPx: Float) = SecondaryGeometry(
+    private fun geometry(screenPx: Float, pageIndicator: Boolean = false) = SecondaryGeometry(
         coverRadius = screenPx / 2 - 28f,
         badgeRadius = screenPx / 2 - 10f - 4f,
+        badgeBottom = screenPx / 2 - if (pageIndicator) 28f else 0f,
         playHalf = 64f,
         skipCenterX = 64f + 4f + 52f,
         skipHalf = 52f,
@@ -84,6 +85,15 @@ class SecondaryButtonsTest {
     fun `the remaining time stands below the buttons where it fits inside the ring, otherwise not`() {
         assertTrue(placeSecondaryButtons(3, large, badgeHeight = 32f, badgeWidth = 70f).badgeBelow)
         assertFalse(placeSecondaryButtons(3, small, badgeHeight = 32f, badgeWidth = 70f).badgeBelow)
+    }
+
+    @Test
+    fun `the remaining time stays above the page indicator`() {
+        val withDots = geometry(454f, pageIndicator = true)
+        // Normal font (16 dp high) fits above the dots; with font size 1.24 (20 dp) only without them.
+        assertTrue(placeSecondaryButtons(3, withDots, badgeHeight = 32f, badgeWidth = 80f).badgeBelow)
+        assertFalse(placeSecondaryButtons(3, withDots, badgeHeight = 40f, badgeWidth = 100f).badgeBelow)
+        assertTrue(placeSecondaryButtons(3, large, badgeHeight = 40f, badgeWidth = 100f).badgeBelow)
     }
 
     /** 48 dp squares around the small buttons vs. each other and the bounds of play/pause and the skip buttons (W6). */

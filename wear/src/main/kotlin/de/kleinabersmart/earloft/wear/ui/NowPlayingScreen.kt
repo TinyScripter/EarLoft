@@ -7,6 +7,7 @@ import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -22,9 +23,11 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -54,13 +57,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -104,6 +107,7 @@ import de.kleinabersmart.earloft.wear.R
 import de.kleinabersmart.earloft.core.playback.MixStart
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.PagerDefaults
+import androidx.wear.compose.foundation.pager.PagerState
 import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.material3.AnimatedPage
 import androidx.wear.compose.material3.HorizontalPageIndicator
@@ -206,8 +210,9 @@ private fun NowPlayingHost(
     val mixAvailable by model.mixAvailable.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    // For a book or episode without chapters the second page only repeats the small buttons of the first one.
-    val pageCount = if (state.spoken != null && !chaptersAvailable) 1 else PLAYER_PAGES
+    // For a book or episode without chapters the second page only repeats the small buttons of the first one; an empty player has
+    // nothing to offer there.
+    val pageCount = if (!state.hasMedia || (state.spoken != null && !chaptersAvailable)) 1 else PLAYER_PAGES
     val pagerState = rememberPagerState(pageCount = { pageCount })
     // If a timer is running, a tap turns it off; otherwise it opens the selection.
     val onSleepTimer = { if (sleepTimerRemainingMs != null) model.cancelSleepTimer() else onOpenSleepTimer() }
@@ -232,7 +237,7 @@ private fun NowPlayingHost(
         HorizontalPagerScaffold(
             pagerState = pagerState,
             // A single dot would suggest that there is something to swipe to.
-            pageIndicator = if (pageCount > 1) ({ HorizontalPageIndicator(pagerState) }) else null,
+            pageIndicator = if (pageCount > 1) ({ PlayerPageIndicator(pagerState) }) else null,
         ) {
             HorizontalPager(
                 state = pagerState,
@@ -249,7 +254,7 @@ private fun NowPlayingHost(
                     if (page == 0) {
                         PlayerPage(state, positionMs, cover, volume, volumeVisible, sleepTimerAvailable, sleepTimerRemainingMs, onSleepTimer,
                             chapter, chaptersAvailable, onOpenChapters, bookmarksAvailable, onBookmark, model, window, notice,
-                            crownActive = pagerState.currentPage == 0)
+                            crownActive = pagerState.currentPage == 0, pageIndicator = pageCount > 1)
                     } else {
                         PlayerExtrasPage(
                             state = state,
@@ -289,6 +294,17 @@ private fun NowPlayingHost(
     }
 }
 
+/**
+ * The dots at the bottom: always on the first page, where nothing lies below them; on the second page only while swiping, otherwise they
+ * would cover the text of its list (WO-V16).
+ */
+@Composable
+private fun PlayerPageIndicator(pagerState: PagerState) {
+    val visible by remember(pagerState) { derivedStateOf { pagerState.settledPage == 0 || pagerState.isScrollInProgress } }
+    val alpha by animateFloatAsState(if (visible) 1f else 0f, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "page indicator")
+    HorizontalPageIndicator(pagerState, Modifier.graphicsLayer { this.alpha = alpha })
+}
+
 /** The first page: now playing itself. */
 @Composable
 private fun PlayerPage(
@@ -309,6 +325,7 @@ private fun PlayerPage(
     window: RingWindow?,
     notice: Int?,
     crownActive: Boolean,
+    pageIndicator: Boolean,
 ) {
     val context = LocalContext.current
     NowPlayingContent(
@@ -338,6 +355,7 @@ private fun PlayerPage(
         chapterRing = window != null,
         notice = notice,
         crownActive = crownActive,
+        pageIndicator = pageIndicator,
     )
 }
 
@@ -397,6 +415,8 @@ private fun NowPlayingContent(
     notice: Int? = null,
     /** `false` while the second page is shown: then its list gets the crown. */
     crownActive: Boolean = true,
+    /** The dots of the page indicator stand at the bottom edge. */
+    pageIndicator: Boolean = false,
 ) {
     val duration = state.durationMs
     val spoken = state.spoken
@@ -514,7 +534,13 @@ private fun NowPlayingContent(
                     )
                 }
                 PlaybackLeftToRight {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(CONTROL_SPACING)) {
+                    Row(
+                        // May be wider than the column: 172 dp do not fit into the cover of a 192 dp watch (164 dp), but inside the ring.
+                        // Otherwise the right button is squeezed and play/pause leaves the center (WO-V16).
+                        modifier = Modifier.wrapContentWidth(unbounded = true),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(CONTROL_SPACING),
+                    ) {
                         if (spoken != null) {
                             val back = spoken.seek.backSeconds
                             SeekButton(R.drawable.ic_replay, back, pluralStringResource(R.plurals.player_skip_back, back, back), onSkipBack)
@@ -569,6 +595,7 @@ private fun NowPlayingContent(
                 buttons = buttons,
                 sleepTimerMinutes = sleepTimerRemainingMs?.let { minutesLeft(it) },
                 modifier = Modifier.fillMaxSize(),
+                pageIndicator = pageIndicator,
             )
             if (dragProgress != null) PlaybackLeftToRight { PositionIndicator(shownPositionMs, duration) }
             if (volumeVisible) VolumeIndicator(volume)
@@ -589,17 +616,23 @@ internal data class SmallButton(
 /**
  * The small buttons below play/pause over the whole screen, placed by [placeSecondaryButtons]: a straight row where it fits inside the
  * cover, on small watches an arc along its edge. The remaining minutes of a running sleep timer ([sleepTimerMinutes]) stand below
- * the buttons; where there is no room for them inside the ring, the sleep timer button shows the number instead of its icon.
+ * the buttons; where there is no room for them inside the ring and above the [pageIndicator], the sleep timer button shows the number
+ * instead of its icon.
  */
 @Composable
-internal fun SecondaryButtons(buttons: List<SmallButton>, sleepTimerMinutes: Int?, modifier: Modifier = Modifier) {
+internal fun SecondaryButtons(
+    buttons: List<SmallButton>,
+    sleepTimerMinutes: Int?,
+    modifier: Modifier = Modifier,
+    pageIndicator: Boolean = false,
+) {
     val screen = LocalWindowInfo.current.containerSize
     val density = LocalDensity.current
     val badge = sleepTimerMinutes?.let { stringResource(R.string.sleep_timer_badge, it) }
     val badgeStyle = MaterialTheme.typography.labelSmall
     val measurer = rememberTextMeasurer()
     val badgeSize = badge?.let { measurer.measure(it, badgeStyle).size }
-    val placement = remember(buttons.size, screen, density, badgeSize) {
+    val placement = remember(buttons.size, screen, density, badgeSize, pageIndicator) {
         with(density) {
             val radius = min(screen.width, screen.height) / 2f
             placeSecondaryButtons(
@@ -607,6 +640,7 @@ internal fun SecondaryButtons(buttons: List<SmallButton>, sleepTimerMinutes: Int
                 geometry = SecondaryGeometry(
                     coverRadius = radius - COVER_INSET.toPx(),
                     badgeRadius = radius - RING_STROKE.toPx() - BADGE_RING_GAP.toPx(),
+                    badgeBottom = if (pageIndicator) radius - PAGE_INDICATOR_HEIGHT.toPx() else radius,
                     playHalf = PLAY_BUTTON_SIZE.toPx() / 2,
                     skipCenterX = (PLAY_BUTTON_SIZE / 2 + CONTROL_SPACING + SKIP_BUTTON_SIZE / 2).toPx(),
                     skipHalf = SKIP_BUTTON_SIZE.toPx() / 2,
@@ -670,9 +704,10 @@ internal fun SecondaryButtons(buttons: List<SmallButton>, sleepTimerMinutes: Int
 
 /**
  * The lines above the controls, stacked from bottom to top; the lowest ends [bottomToCenter] above the screen center.
- * On round watches each line only gets the width the cover allows at its height. With large font or a small
- * watch (WO-V1, WO-V16), lines that would reach into the clock or become narrower than [MIN_LINE_WIDTH] are dropped: [priority]
- * lists the children by importance, the first always stays. Empty lines (e.g. without artist) take no space.
+ * Each line only gets the width the round cover allows at its height, whatever the configuration says about the screen (see
+ * [SecondaryGeometry]). With large font or a small watch (WO-V1, WO-V16), lines that would reach into the clock or become narrower
+ * than [MIN_LINE_WIDTH] are dropped: [priority] lists the children by importance, the first always stays. Empty lines (e.g. without
+ * artist) take no space.
  */
 @Composable
 private fun RoundTextStack(
@@ -681,16 +716,14 @@ private fun RoundTextStack(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val round = LocalConfiguration.current.isScreenRound
     val screen = LocalWindowInfo.current.containerSize
     Layout(content, modifier) { measurables, constraints ->
         val centerY = screen.height / 2f
         val textRadius = min(screen.width, screen.height) / 2f - COVER_INSET.toPx()
         val toCenter = bottomToCenter.toPx()
         val heights = measurables.map { it.maxIntrinsicHeight(constraints.maxWidth) }
-        // Width at distance d from the center: the chord of the cover circle, on square watches the full width.
+        // Width at distance d from the center: the chord of the cover circle.
         fun widthAt(d: Float): Int {
-            if (!round) return constraints.maxWidth
             val half = sqrt((textRadius * textRadius - d * d).coerceAtLeast(0f))
             return (2 * half).toInt().coerceAtMost(constraints.maxWidth)
         }
@@ -843,6 +876,10 @@ private val MIN_LINE_WIDTH = 96.dp
 private val PLAY_BUTTON_SIZE = 64.dp
 private val SKIP_BUTTON_SIZE = 52.dp
 private val SEEK_ICON_SIZE = 38.dp
+
+/** The seconds inside the arrow of [SEEK_ICON_SIZE]: below its tip and clear of the circle. */
+private val SEEK_NUMBER_SIZE = 11.dp
+private val SEEK_NUMBER_OFFSET = 3.25.dp
 private val CONTROL_SPACING = 2.dp
 
 /** Shuffle, sleep timer, bookmark and chapters: smaller than the main controls and clearly set apart from them. */
@@ -862,6 +899,9 @@ private val SECONDARY_TOUCH_SIZE = 48.dp
 
 /** The sleep timer's remaining time below the buttons keeps this distance to the ring. */
 private val BADGE_RING_GAP = 2.dp
+
+/** From the screen edge to the top of [HorizontalPageIndicator]: its edge padding (2 dp) and the dots with their background (12 dp). */
+private val PAGE_INDICATOR_HEIGHT = 14.dp
 
 /** Volume bar in the center while the crown is being turned. */
 @Composable
@@ -990,7 +1030,10 @@ private fun ControlButton(
     }
 }
 
-/** Skip back or forward with the number of seconds in the arrow (like in the book player on the phone). */
+/**
+ * Skip back or forward with the number of seconds in the arrow (like in the book player on the phone). The number is part of the icon:
+ * it does not grow with the font size, otherwise it runs into the arrow (WO-V1).
+ */
 @Composable
 private fun SeekButton(iconRes: Int, seconds: Int, description: String, onClick: () -> Unit) {
     IconButton(
@@ -1005,8 +1048,13 @@ private fun SeekButton(iconRes: Int, seconds: Int, description: String, onClick:
                 // Larger than the other icons: the number has to fit into the arrow's circle.
                 modifier = Modifier.size(SEEK_ICON_SIZE),
             )
-            // The number is already in the icon's description; TalkBack should not read it out again.
-            Text(seconds.toString(), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 3.dp).clearAndSetSemantics {})
+            val numberSize = with(LocalDensity.current) { SEEK_NUMBER_SIZE.toSp() }
+            Text(
+                seconds.toString(),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = numberSize, lineHeight = numberSize),
+                // The number is already in the icon's description; TalkBack should not read it out again.
+                modifier = Modifier.offset(y = SEEK_NUMBER_OFFSET).clearAndSetSemantics {},
+            )
         }
     }
 }

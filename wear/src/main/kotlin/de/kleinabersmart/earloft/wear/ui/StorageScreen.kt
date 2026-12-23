@@ -31,7 +31,6 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.TextDefaults
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
@@ -318,17 +317,7 @@ internal fun androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope.l
             Text(text(), textAlign = TextAlign.Center)
         }
     } else {
-        Text(
-            text(),
-            modifier = Modifier
-                .fillMaxWidth()
-                .minimumVerticalContentPadding(TextDefaults.minimumTopListContentPadding, TextDefaults.minimumBottomListContentPadding)
-                .transformedHeight(this, transformationSpec),
-            textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = maxLines,
-            overflow = TextOverflow.Ellipsis,
-        )
+        ListText(text(), transformationSpec, maxLines = maxLines)
     }
 }
 

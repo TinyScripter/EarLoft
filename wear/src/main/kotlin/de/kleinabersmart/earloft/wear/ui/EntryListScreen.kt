@@ -27,7 +27,6 @@ import androidx.wear.compose.material3.ListHeaderDefaults
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.TextDefaults
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
@@ -174,15 +173,7 @@ private fun EntryListContent(title: String, state: EntryListState, onClick: (Lon
                     CircularProgressIndicator(Modifier.transformedHeight(this, transformationSpec))
                 }
                 is EntryListState.Message -> item {
-                    Text(
-                        stringResource(state.textRes),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .minimumVerticalContentPadding(TextDefaults.minimumTopListContentPadding, TextDefaults.minimumBottomListContentPadding)
-                            .transformedHeight(this, transformationSpec),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    ListText(stringResource(state.textRes), transformationSpec)
                 }
                 is EntryListState.Ready -> items(state.entries, key = { it.key }) { entry ->
                     val cover = entry.cover

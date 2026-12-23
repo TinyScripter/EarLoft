@@ -33,7 +33,6 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
-import androidx.wear.compose.material3.TextDefaults
 import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
@@ -203,15 +202,7 @@ internal fun TransformingLazyColumnScope.header(textRes: Int, transformationSpec
 }
 
 internal fun TransformingLazyColumnScope.message(textRes: Int, transformationSpec: TransformationSpec) = item {
-    Text(
-        text = stringResource(textRes),
-        modifier = Modifier
-            .fillMaxWidth()
-            .minimumVerticalContentPadding(TextDefaults.minimumTopListContentPadding, TextDefaults.minimumBottomListContentPadding)
-            .transformedHeight(this, transformationSpec),
-        textAlign = TextAlign.Center,
-        style = MaterialTheme.typography.bodyMedium,
-    )
+    ListText(stringResource(textRes), transformationSpec)
 }
 
 internal fun TransformingLazyColumnScope.action(

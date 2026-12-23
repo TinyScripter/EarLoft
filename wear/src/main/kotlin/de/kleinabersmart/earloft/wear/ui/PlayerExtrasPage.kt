@@ -33,7 +33,8 @@ import de.kleinabersmart.earloft.core.playback.R as PlaybackR
 /**
  * The player's second page, a swipe to the left (Wear concept 11): everything the player offers, named, also what has no room as a
  * small button below play/pause on a small watch. Music: "Start mix", shuffle, repeat, sleep timer; books and episodes: bookmark,
- * chapters, sleep timer. The small buttons on the first page stay as they are. A book or episode without chapters has no second page.
+ * chapters, sleep timer. The small buttons on the first page stay as they are. A book or episode without chapters has no
+ * second page, neither has an empty player.
  */
 @Composable
 internal fun PlayerExtrasPage(
@@ -61,10 +62,6 @@ internal fun PlayerExtrasPage(
             contentPadding = contentPadding,
         ) {
             line(transformationSpec, header = true) { stringResource(R.string.player_more) }
-            if (!state.hasMedia) {
-                line(transformationSpec) { stringResource(R.string.player_nothing) }
-                return@TransformingLazyColumn
-            }
             if (!spoken) {
                 if (mixAvailable) extra(transformationSpec, R.drawable.ic_auto_awesome, PlaybackR.string.action_start_mix, onMix)
                 item {
