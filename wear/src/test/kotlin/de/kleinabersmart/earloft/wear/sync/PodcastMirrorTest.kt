@@ -1,5 +1,7 @@
 package de.kleinabersmart.earloft.wear.sync
 
+import de.kleinabersmart.earloft.core.model.ChapterSource
+import de.kleinabersmart.earloft.core.database.entity.BookChapterEntity
 import android.app.Application
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -248,6 +250,24 @@ class PodcastMirrorTest {
         // The phone does not know the chapters (yet), but the watch already has them: they stay.
         mirror.apply(WearPodcastManifest(listOf(feed), listOf(episode("a"))))
         assertEquals(listOf("Intro"), db.bookDao().chapters(a).map { it.title })
+    }
+
+    @Test
+    fun `times the watch learned from its own file stay as long as the chapters are the same`() = runTest {
+        fun manifest(vararg chapters: WearChapterDto) = WearPodcastManifest(listOf(feed), listOf(episode("a").copy(chapters = chapters.toList())))
+        mirror.apply(manifest(WearChapterDto("Intro", 0, 60_000), WearChapterDto("Topic", 60_000, 600_000)))
+        val a = bookId("a")!!
+        db.bookDao().replaceChapters(
+            a, listOf(BookChapterEntity(a, 0, "Intro", 0, 130_000), BookChapterEntity(a, 1, "Topic", 130_000, 670_000)), ChapterSource.AUDIO,
+        )
+
+        mirror.apply(manifest(WearChapterDto("Intro", 0, 90_000), WearChapterDto("Topic", 90_000, 630_000)))
+        assertEquals(listOf(0L, 130_000L), db.bookDao().chapters(a).map { it.startMs })
+        assertEquals(ChapterSource.AUDIO, db.bookDao().chapterSource(a))
+
+        mirror.apply(manifest(WearChapterDto("Intro", 0, 90_000), WearChapterDto("Another topic", 90_000, 630_000)))
+        assertEquals(listOf("Intro", "Another topic"), db.bookDao().chapters(a).map { it.title })
+        assertEquals(null, db.bookDao().chapterSource(a))
     }
 
     @Test

@@ -13,6 +13,7 @@ import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.download.BookStorage
 import de.kleinabersmart.earloft.core.download.EpisodeStorage
 import de.kleinabersmart.earloft.core.model.BookKind
+import de.kleinabersmart.earloft.core.model.ChapterSource
 import de.kleinabersmart.earloft.core.wearsync.WearBookDto
 import de.kleinabersmart.earloft.core.wearsync.WearBookFile
 import de.kleinabersmart.earloft.core.wearsync.WearChapterDto
@@ -75,7 +76,13 @@ class PodcastMirror @Inject constructor(
             )
         }
         val episodeIds = manifest.episodes.filter { it.feedId in feeds }.map { dto ->
-            val bookId = bookDao.upsertBook(dto.toEntity(feedTitle = feeds.getValue(dto.feedId).title, generation))
+            // The watch's own file may contain other advertising than the phone's: the times it learned from it while playing stay
+            // as long as they are the same chapters.
+            val own = bookDao.bookByRemote(dto.feedId, dto.guid)?.takeIf { it.chapterSource == ChapterSource.AUDIO }
+            val keepsChapters = own != null &&
+                (dto.chapters.isEmpty() || bookDao.chapters(own.bookId).map { it.title } == dto.chapters.map { it.title })
+            val entity = dto.toEntity(feedTitle = feeds.getValue(dto.feedId).title, generation)
+            val bookId = bookDao.upsertBook(if (keepsChapters) entity.copy(chapterSource = ChapterSource.AUDIO) else entity)
             podcastDao.setTrack(
                 BookTrackEntity(
                     bookId = bookId,
@@ -88,7 +95,7 @@ class PodcastMirror @Inject constructor(
                 ),
             )
             // Without chapters from the phone, the ones the watch fetched itself via the chapter link stay.
-            if (dto.chapters.isNotEmpty()) applyChapters(bookId, dto.chapters)
+            if (dto.chapters.isNotEmpty() && !keepsChapters) applyChapters(bookId, dto.chapters)
             applyProgress(bookId, dto.feedId, dto.guid, dto.progress)
             bookId
         }

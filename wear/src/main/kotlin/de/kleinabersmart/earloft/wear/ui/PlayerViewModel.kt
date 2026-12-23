@@ -67,7 +67,7 @@ class PlayerViewModel @Inject constructor(
     private val timeline: StateFlow<Pair<Long, BookTimeline>?> = playback.state
         .map { it.spoken?.bookId }
         .distinctUntilChanged()
-        .mapLatest { bookId -> bookId?.let { id -> books.timeline(id)?.let { id to it } } }
+        .flatMapLatest { id -> if (id == null) flowOf(null) else books.observeTimeline(id).map { timeline -> timeline?.let { id to it } } }
         .orOnError(null)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
