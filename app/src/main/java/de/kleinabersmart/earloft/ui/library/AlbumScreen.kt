@@ -72,6 +72,7 @@ import de.kleinabersmart.earloft.core.data.share.ShareTarget
 import de.kleinabersmart.earloft.ui.components.SongActions
 import de.kleinabersmart.earloft.ui.components.SongListItem
 import de.kleinabersmart.earloft.ui.components.WatchStatusText
+import de.kleinabersmart.earloft.ui.components.WatchToggleButton
 import de.kleinabersmart.earloft.ui.components.formatDuration
 import de.kleinabersmart.earloft.ui.components.CollectionFavoriteButton
 import de.kleinabersmart.earloft.core.model.FavoriteKind
@@ -145,12 +146,14 @@ private fun AlbumContent(
                 }
             },
             navigationIcon = { BackButton(onBack) },
-            // Like the artist page: favorite, share and the album menu (the same as the long press on the album).
+            // Favorite, share, watch (at the same place as on book and episode pages) and the album menu (the same as the long press
+            // on the album).
             actions = {
                 if (state is LoadState.Ready) {
                     val album = state.value.album
                     CollectionFavoriteButton(FavoriteKind.ALBUM, album.id, album.title)
                     ShareButton(ShareTarget.Album(album.id))
+                    WatchToggleButton(WearSelectionKind.ALBUM, album.id)
                     Box {
                         var menu by rememberSaveable { mutableStateOf(false) }
                         IconButton(onClick = { menu = true }) {
