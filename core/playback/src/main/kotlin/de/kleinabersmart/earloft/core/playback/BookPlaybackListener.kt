@@ -388,6 +388,15 @@ internal class BookPlaybackListener(
         }
     }
 
+    /**
+     * The user chose a spot themselves (slider, skip buttons, chapters): playback starts exactly there. The resume rule is about
+     * finding the way back in where one stopped listening.
+     */
+    private fun endPause() {
+        pausedBookId = null
+        rewindWhenLoaded = null
+    }
+
     /** Playback after a pause in the same book: after a long pause rewind a bit, possibly to the chapter start. */
     private fun rewindAfterPause(item: MediaItem, bookId: Long) {
         val timeline = timeline.takeIf { timelineBookId == bookId } ?: run {
@@ -436,6 +445,7 @@ internal class BookPlaybackListener(
             // The new window comes with new items, not as a seek: the jump is saved here as in onPositionDiscontinuity
             // (review4 8.6 Y8), while playing too. Adopting a foreign state is no state of this device.
             if (!adopting) {
+                endPause()
                 touched += bookId
                 val paused = !player.playWhenReady
                 record(bookId, item.isEpisode, trackIndex, offsetMs, force = false, keepHidden = paused, seek = true)
@@ -601,7 +611,8 @@ internal class BookPlaybackListener(
         }
     }
 
-    private fun onSeek(newPosition: Player.PositionInfo) {
+    /** [adjusted]: the player itself corrected the target of an earlier seek. */
+    private fun onSeek(newPosition: Player.PositionInfo, adjusted: Boolean) {
         seekReports++
         val seeked = newPosition.mediaItem
         val seekedBookId = seeked?.bookId
@@ -613,6 +624,7 @@ internal class BookPlaybackListener(
             if (!player.playWhenReady) touched -= seekedBookId
             return
         }
+        if (!adopting && !adjusted) endPause()
         seekedBookId?.let { touched += it }
         // Scrubbing a paused book is its new state: it is only saved when the playback stops, and nothing would stop here. Without
         // it, the next foreign write to the row would see a position other than the player's and move it back (review4 T3).
@@ -634,7 +646,9 @@ internal class BookPlaybackListener(
         newPosition: Player.PositionInfo,
         reason: Int,
     ) {
-        if (reason == Player.DISCONTINUITY_REASON_SEEK || reason == Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT) onSeek(newPosition)
+        if (reason == Player.DISCONTINUITY_REASON_SEEK || reason == Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT) {
+            onSeek(newPosition, adjusted = reason == Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT)
+        }
         if (reason == Player.DISCONTINUITY_REASON_SILENCE_SKIP) collectSkippedSilence()
         if (reason != Player.DISCONTINUITY_REASON_REMOVE) {
             if (player.isPlaying) sampleRemoteEnd() else remoteEnd.reset()

@@ -599,6 +599,55 @@ class BookPlaybackListenerTest {
     }
 
     @Test
+    fun `after a long pause playback starts exactly where the user seeked to`() = runBlocking {
+        settings.setRestartChapter(true)
+        try {
+            val bookId = book()
+            listener.restoredPaused(bookId, System.currentTimeMillis() - 3_600_000)
+            load(bookId, positionMs = 200_000)
+            quiet()
+
+            // 20 s into the second chapter: neither 10 s earlier nor at the start of the chapter.
+            player.seekTo(CHAPTER_MS + 20_000)
+            idle()
+            player.play()
+            quiet()
+            assertEquals(CHAPTER_MS + 20_000, player.currentPosition)
+        } finally {
+            settings.setRestartChapter(false)
+        }
+    }
+
+    @Test
+    fun `a jump outside the cast window ends a long pause too`() = runBlocking {
+        val bookId = book(files = 3)
+        listener.restoredPaused(bookId, System.currentTimeMillis() - 3_600_000)
+        load(bookId, positionMs = FILE_MS + 60_000, windowStart = 1)
+
+        assertTrue(listener.seekToTrack(0, 30_000))
+        load(bookId, positionMs = 30_000)
+        player.play()
+        quiet()
+        assertEquals(0, player.currentMediaItemIndex)
+        assertEquals(30_000L, player.currentPosition)
+    }
+
+    @Test
+    fun `a position adopted from another device keeps its pause`() = runBlocking {
+        val bookId = book()
+        load(bookId, positionMs = 100_000)
+
+        // Listened on elsewhere until an hour ago.
+        db.bookDao().upsertProgress(
+            BookProgressEntity(bookId, 200_000, 2 * FILE_MS, finished = false, updatedAt = System.currentTimeMillis() - 3_600_000),
+        )
+        eventually { assertEquals(200_000L, player.currentPosition) }
+
+        player.play()
+        eventually { assertEquals(200_000L - ResumeRule.DEFAULT_REWIND_S * 1000, player.currentPosition) }
+    }
+
+    @Test
     fun `a chapter jump into a file before the cast window loads a window there`() = runBlocking {
         val bookId = book(files = 3)
         // The player holds files 1 and 2; it stands 10 s into the third chapter (file 1).
