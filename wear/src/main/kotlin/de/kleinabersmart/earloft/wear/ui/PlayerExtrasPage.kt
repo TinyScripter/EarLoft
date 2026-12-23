@@ -33,7 +33,7 @@ import de.kleinabersmart.earloft.core.playback.R as PlaybackR
 /**
  * The player's second page, a swipe to the left (Wear concept 11): everything the player offers, named, also what has no room as a
  * small button below play/pause on a small watch. Music: "Start mix", shuffle, repeat, sleep timer; books and episodes: bookmark,
- * chapters, sleep timer. The small buttons on the first page stay as they are.
+ * chapters, sleep timer. The small buttons on the first page stay as they are. A book or episode without chapters has no second page.
  */
 @Composable
 internal fun PlayerExtrasPage(

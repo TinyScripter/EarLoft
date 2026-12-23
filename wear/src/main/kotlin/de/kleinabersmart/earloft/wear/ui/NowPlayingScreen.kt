@@ -106,6 +106,7 @@ import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.PagerDefaults
 import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.material3.AnimatedPage
+import androidx.wear.compose.material3.HorizontalPageIndicator
 import androidx.wear.compose.material3.HorizontalPagerScaffold
 import androidx.wear.compose.material3.PagerScaffoldDefaults
 import kotlinx.coroutines.delay
@@ -205,7 +206,9 @@ private fun NowPlayingHost(
     val mixAvailable by model.mixAvailable.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val pagerState = rememberPagerState(pageCount = { PLAYER_PAGES })
+    // For a book or episode without chapters the second page only repeats the small buttons of the first one.
+    val pageCount = if (state.spoken != null && !chaptersAvailable) 1 else PLAYER_PAGES
+    val pagerState = rememberPagerState(pageCount = { pageCount })
     // If a timer is running, a tap turns it off; otherwise it opens the selection.
     val onSleepTimer = { if (sleepTimerRemainingMs != null) model.cancelSleepTimer() else onOpenSleepTimer() }
     // One bookmark and one mix at a time: the phone's answer takes up to a few seconds, and a second tap meanwhile added a second
@@ -225,8 +228,12 @@ private fun NowPlayingHost(
         }
     }
     AlbumColorTheme(seedColor) {
-        // Second page, a swipe to the left: everything named, among it the mix that has no room as a small button.
-        HorizontalPagerScaffold(pagerState = pagerState) {
+        // Second page, a swipe to the left: everything named, among it what has no room as a small button (mix, chapters).
+        HorizontalPagerScaffold(
+            pagerState = pagerState,
+            // A single dot would suggest that there is something to swipe to.
+            pageIndicator = if (pageCount > 1) ({ HorizontalPageIndicator(pagerState) }) else null,
+        ) {
             HorizontalPager(
                 state = pagerState,
                 flingBehavior = PagerDefaults.snapFlingBehavior(
