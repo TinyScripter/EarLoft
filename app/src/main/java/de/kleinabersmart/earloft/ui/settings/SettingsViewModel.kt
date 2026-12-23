@@ -56,6 +56,8 @@ import de.kleinabersmart.earloft.core.model.SpokenEffects
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.playback.EndlessMixSettings
 import de.kleinabersmart.earloft.core.playback.SmartShuffleSettings
+import de.kleinabersmart.earloft.core.playback.waveform.SeekBarSettings
+import de.kleinabersmart.earloft.core.playback.waveform.SeekBarStyle
 import de.kleinabersmart.earloft.core.playback.ReplayGainSettings
 import de.kleinabersmart.earloft.core.ui.snackbar.SnackbarMessage
 import de.kleinabersmart.earloft.core.ui.snackbar.Snackbars
@@ -135,6 +137,7 @@ data class SettingsUiState(
     val authorImages: Boolean = false,
     val onlineLyrics: Boolean = false,
     val miniPlayerLyrics: Boolean = false,
+    val seekBarStyle: SeekBarStyle = SeekBarSettings.DEFAULT,
     val podcastRefreshHours: Int = PodcastSettings.DEFAULT_REFRESH_HOURS,
     val podcastMobileData: Boolean = false,
     val podcastDeleteHeardDays: Int = PodcastSettings.DEFAULT_DELETE_HEARD_DAYS,
@@ -210,6 +213,7 @@ class SettingsViewModel @Inject constructor(
     private val replayGainSettings: ReplayGainSettings,
     private val endlessMixSettings: EndlessMixSettings,
     private val smartShuffleSettings: SmartShuffleSettings,
+    private val seekBarSettings: SeekBarSettings,
     private val themeSettings: ThemeSettings,
     private val librarySettings: LibrarySettings,
     private val spokenSettings: SpokenSettings,
@@ -334,6 +338,8 @@ class SettingsViewModel @Inject constructor(
         combine(downloadSettings.autoDownloadFavoriteArtists, endlessMixSettings.enabled, smartShuffleSettings.enabled, ::Triple),
     ) { state, (artists, endless, smartShuffle) ->
         state.copy(autoDownloadFavoriteArtists = artists, endlessMix = endless, smartShuffle = smartShuffle)
+    }.combine(seekBarSettings.style) { state, style ->
+        state.copy(seekBarStyle = style)
     }.combine(
         combine(podcastSettings.refreshHours, podcastSettings.useMobileData, podcastSettings.deleteHeardAfterDays, ::Triple),
     ) { state, (hours, mobile, deleteHeardDays) ->
@@ -795,6 +801,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setSmartShuffle(enabled: Boolean) {
         viewModelScope.launch { smartShuffleSettings.setEnabled(enabled) }
+    }
+
+    fun setSeekBarStyle(style: SeekBarStyle) {
+        viewModelScope.launch { seekBarSettings.setStyle(style) }
     }
 
     fun setSmartPlaylistsOverMobileData(enabled: Boolean) {

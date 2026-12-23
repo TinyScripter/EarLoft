@@ -27,6 +27,12 @@ fun Slider(
     onValueChangeFinished: (() -> Unit)? = null,
     colors: SliderColors = SliderDefaults.colors(),
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    thumb: @Composable (SliderState) -> Unit = {
+        SliderDefaults.Thumb(interactionSource = interactionSource, colors = colors, enabled = enabled)
+    },
+    track: @Composable (SliderState) -> Unit = { state ->
+        SliderDefaults.Track(colors = colors, enabled = enabled, sliderState = state)
+    },
 ) {
     val state = remember(steps, valueRange) { SliderState(value, steps, valueRange) }
     state.value = value
@@ -38,6 +44,8 @@ fun Slider(
         onValueChangeFinished = onValueChangeFinished,
         colors = colors,
         interactionSource = interactionSource,
+        thumb = thumb,
+        track = track,
     )
 }
 

@@ -55,6 +55,7 @@ import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
 import de.kleinabersmart.earloft.core.download.DownloadSettings
 import de.kleinabersmart.earloft.core.model.MobileStreamQuality
 import de.kleinabersmart.earloft.core.model.ReplayGainMode
+import de.kleinabersmart.earloft.core.playback.waveform.SeekBarStyle
 import de.kleinabersmart.earloft.ui.permission.rememberAudioPermissionRequester
 import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.network.podcast.directory.PodcastDirectory
@@ -383,6 +384,7 @@ fun MusicSettingsScreen(
     val mobileData = rememberHasMobileData()
     val state by viewModel.state.collectAsStateWithLifecycle()
     var choosingReplayGain by rememberSaveable { mutableStateOf(false) }
+    var choosingSeekBar by rememberSaveable { mutableStateOf(false) }
     var choosingMobileQuality by rememberSaveable { mutableStateOf(false) }
     var choosingAutoAlbums by rememberSaveable { mutableStateOf<AutoAlbums?>(null) }
     var choosingMusicLimit by rememberSaveable { mutableStateOf(false) }
@@ -496,6 +498,14 @@ fun MusicSettingsScreen(
                     icon = DesignR.drawable.ic_shuffle,
                     checked = state.smartShuffle,
                     onCheckedChange = viewModel::setSmartShuffle,
+                )
+            }
+            row("seek-bar") {
+                ClickRow(
+                    title = stringResource(R.string.settings_seek_bar),
+                    value = stringResource(state.seekBarStyle.label),
+                    icon = DesignR.drawable.ic_equalizer,
+                    onClick = { choosingSeekBar = true },
                 )
             }
             row("mini-player-lyrics") {
@@ -673,6 +683,21 @@ fun MusicSettingsScreen(
                 choosingReplayGain = false
             },
             onDismiss = { choosingReplayGain = false },
+        )
+    }
+
+    if (choosingSeekBar) {
+        ChoiceDialog(
+            title = stringResource(R.string.settings_seek_bar),
+            options = SeekBarStyle.entries,
+            selected = state.seekBarStyle,
+            label = { stringResource(it.label) },
+            description = stringResource(R.string.settings_seek_bar_description),
+            onSelect = {
+                viewModel.setSeekBarStyle(it)
+                choosingSeekBar = false
+            },
+            onDismiss = { choosingSeekBar = false },
         )
     }
 

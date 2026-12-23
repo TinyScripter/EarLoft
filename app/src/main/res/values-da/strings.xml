@@ -263,6 +263,11 @@
     <string name="settings_online_lyrics_summary">Udfylder manglende sangtekster og tilføjer synkroniserede tekster fra LRCLIB. Sangtitel og kunstner sendes til LRCLIB til dette.</string>
     <string name="settings_mini_player_lyrics">Sangtekst i miniafspilleren</string>
     <string name="settings_mini_player_lyrics_summary">Mens en sang spiller, viser miniafspilleren den aktuelle linje i en synkroniseret sangtekst i stedet for kunstneren. Sangtekster fra LRCLIB først, når afspilleren har hentet dem.</string>
+    <string name="settings_seek_bar">Forløbslinje</string>
+    <string name="settings_seek_bar_description">Søjler og bølgeform viser, hvor høj sangen er undervejs. Det kræver, at hele sangen er på enheden: lokal, downloadet eller forudindlæst til afspilning. Ellers vises den enkle linje.</string>
+    <string name="seek_bar_bars">Søjler</string>
+    <string name="seek_bar_waveform">Bølgeform</string>
+    <string name="seek_bar_plain">Enkel</string>
     <string name="settings_local_media">Brug musik på denne enhed</string>
     <string name="settings_local_media_summary">Fra: Biblioteket viser kun musik fra servere.</string>
     <string name="settings_local_books">Brug lydbøger på denne enhed</string>

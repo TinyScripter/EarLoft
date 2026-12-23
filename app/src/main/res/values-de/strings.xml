@@ -263,6 +263,11 @@
     <string name="settings_online_lyrics_summary">Ergänzt fehlende und synchrone Songtexte über LRCLIB. Dafür werden Titel und Interpret an LRCLIB gesendet.</string>
     <string name="settings_mini_player_lyrics">Songtext im Mini-Player</string>
     <string name="settings_mini_player_lyrics_summary">Während ein Song läuft, zeigt der Mini-Player statt des Interpreten die aktuelle Zeile eines synchronisierten Songtexts. Songtexte von LRCLIB erst, wenn der Player sie geladen hat.</string>
+    <string name="settings_seek_bar">Fortschrittsbalken</string>
+    <string name="settings_seek_bar_description">Balken und Wellenform zeigen, wie laut der Song im Verlauf ist. Dafür muss er ganz auf dem Gerät sein: lokal, heruntergeladen oder für die Wiedergabe vorgeladen. Sonst erscheint der schlichte Balken.</string>
+    <string name="seek_bar_bars">Balken</string>
+    <string name="seek_bar_waveform">Wellenform</string>
+    <string name="seek_bar_plain">Schlicht</string>
     <string name="settings_local_media">Musik auf diesem Gerät nutzen</string>
     <string name="settings_local_media_summary">Aus: Die Bibliothek zeigt nur Musik von Servern.</string>
     <string name="settings_local_books">Hörbücher auf diesem Gerät nutzen</string>

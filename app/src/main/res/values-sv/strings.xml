@@ -263,6 +263,11 @@
     <string name="settings_online_lyrics_summary">Fyller i saknade låttexter och lägger till synkade från LRCLIB. Låttitel och artist skickas till LRCLIB för detta.</string>
     <string name="settings_mini_player_lyrics">Låttext i minispelaren</string>
     <string name="settings_mini_player_lyrics_summary">Medan en låt spelas visar minispelaren den aktuella raden i en synkroniserad låttext i stället för artisten. Låttexter från LRCLIB först när spelaren har läst in dem.</string>
+    <string name="settings_seek_bar">Förloppsindikator</string>
+    <string name="settings_seek_bar_description">Staplar och vågform visar hur högt låten låter under dess gång. Då måste hela låten finnas på enheten: lokal, nedladdad eller förinläst för uppspelning. Annars visas den enkla linjen.</string>
+    <string name="seek_bar_bars">Staplar</string>
+    <string name="seek_bar_waveform">Vågform</string>
+    <string name="seek_bar_plain">Enkel</string>
     <string name="settings_local_media">Använd musik på den här enheten</string>
     <string name="settings_local_media_summary">Av: biblioteket visar bara musik från servrar.</string>
     <string name="settings_local_books">Använd ljudböcker på den här enheten</string>

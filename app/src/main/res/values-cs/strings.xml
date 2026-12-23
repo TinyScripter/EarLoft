@@ -295,6 +295,11 @@
     <string name="settings_online_lyrics_summary">Doplní chybějící texty a přidá synchronizované texty z LRCLIB. Název skladby a interpret se přitom odesílají do LRCLIB.</string>
     <string name="settings_mini_player_lyrics">Text písně v mini přehrávači</string>
     <string name="settings_mini_player_lyrics_summary">Během přehrávání skladby ukazuje mini přehrávač místo interpreta aktuální řádek synchronizovaného textu. Texty z LRCLIB až poté, co je načte přehrávač.</string>
+    <string name="settings_seek_bar">Ukazatel průběhu</string>
+    <string name="settings_seek_bar_description">Sloupce a zvuková vlna ukazují, jak hlasitá je skladba v průběhu. Celá skladba proto musí být v zařízení: místní, stažená nebo přednačtená pro přehrávání. Jinak se zobrazí jednoduchý ukazatel.</string>
+    <string name="seek_bar_bars">Sloupce</string>
+    <string name="seek_bar_waveform">Zvuková vlna</string>
+    <string name="seek_bar_plain">Jednoduchý</string>
     <string name="settings_local_media">Používat hudbu v tomto zařízení</string>
     <string name="settings_local_media_summary">Vypnuto: knihovna zobrazuje jen hudbu ze serverů.</string>
     <string name="settings_local_books">Používat audioknihy v tomto zařízení</string>

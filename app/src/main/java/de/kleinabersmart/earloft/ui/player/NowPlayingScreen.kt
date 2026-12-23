@@ -111,12 +111,14 @@ fun NowPlayingScreen(
     val sleepTimerRemainingMs by viewModel.sleepTimerRemainingMs.collectAsStateWithLifecycle()
     val sleepTimerToEnd by viewModel.sleepTimerToEnd.collectAsStateWithLifecycle()
     val endlessMix by viewModel.endlessMix.collectAsStateWithLifecycle()
+    val seekBar by viewModel.seekBar.collectAsStateWithLifecycle()
     PlayerColorTheme(seedColor) {
         Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             NowPlayingContent(
                 state = state,
                 isFavorite = isFavorite && !removing,
                 positionMs = { position.value },
+                seekBar = seekBar,
                 lyricsVisible = lyricsVisible,
                 lyrics = lyrics,
                 lyricsAvailable = lyricsAvailable,
@@ -187,6 +189,7 @@ private fun NowPlayingContent(
     links: PlayerLinks = PlayerLinks.None,
     /** `false` when the current song certainly has no lyrics: the lyrics button is then greyed out (unless they are shown). */
     lyricsAvailable: Boolean = true,
+    seekBar: SeekBarLook = SeekBarLook.Plain,
     /** Queue to the right of playback on wide windows; when narrow, [onOpenQueue] opens a separate page. */
     queuePane: @Composable (Modifier) -> Unit = {},
 ) {
@@ -274,6 +277,7 @@ private fun NowPlayingContent(
                 current = current,
                 state = state,
                 positionMs = positionMs,
+                seekBar = seekBar,
                 castDeviceName = castDeviceName,
                 links = links,
                 onSeek = onSeek,
@@ -416,6 +420,7 @@ private fun TrackInfoAndControls(
     current: QueueEntry,
     state: PlayerState,
     positionMs: () -> Long,
+    seekBar: SeekBarLook,
     castDeviceName: String?,
     links: PlayerLinks,
     onSeek: (Long) -> Unit,
@@ -470,7 +475,7 @@ private fun TrackInfoAndControls(
             )
         }
         Spacer(Modifier.height(16.dp))
-        PlaybackLeftToRight { SeekBar(durationMs = state.durationMs, positionMs = positionMs, onSeek = onSeek) }
+        PlaybackLeftToRight { SeekBar(durationMs = state.durationMs, positionMs = positionMs, look = seekBar, onSeek = onSeek) }
         Spacer(Modifier.height(8.dp))
         PlaybackLeftToRight { PlaybackControlRow(state, onToggleShuffle, onPrevious, onTogglePlayPause, onNext, onCycleRepeat) }
     }
@@ -549,7 +554,7 @@ internal object CoverThenCentered : Arrangement.Vertical {
 }
 
 @Composable
-private fun SeekBar(durationMs: Long, positionMs: () -> Long, onSeek: (Long) -> Unit) {
+private fun SeekBar(durationMs: Long, positionMs: () -> Long, look: SeekBarLook, onSeek: (Long) -> Unit) {
     // While dragging, show the finger position, not the (delayed) player position.
     var dragFraction by remember { mutableStateOf<Float?>(null) }
     val position = positionMs()
@@ -559,20 +564,35 @@ private fun SeekBar(durationMs: Long, positionMs: () -> Long, onSeek: (Long) -> 
     // Read out as time, not as the percentage of the slider (review6 X41), like in the book player.
     val seekState = stringResource(R.string.spoken_position_state, formatDuration(shownMs), formatDuration(durationMs))
 
+    val onSeekFinished = {
+        dragFraction?.let { onSeek((it * durationMs).toLong()) }
+        dragFraction = null
+    }
+    val sliderModifier = Modifier.semantics {
+        contentDescription = seekLabel
+        stateDescription = seekState
+    }
+
     Column(Modifier.fillMaxWidth()) {
-        Slider(
-            value = fraction,
-            onValueChange = { dragFraction = it },
-            onValueChangeFinished = {
-                dragFraction?.let { onSeek((it * durationMs).toLong()) }
-                dragFraction = null
-            },
-            enabled = durationMs > 0,
-            modifier = Modifier.semantics {
-                contentDescription = seekLabel
-                stateDescription = seekState
-            },
-        )
+        when (look) {
+            SeekBarLook.Plain -> Slider(
+                value = fraction,
+                onValueChange = { dragFraction = it },
+                onValueChangeFinished = onSeekFinished,
+                enabled = durationMs > 0,
+                modifier = sliderModifier,
+            )
+            // Still a slider for touch, keyboard and TalkBack; the edge between played and unplayed replaces the handle.
+            is SeekBarLook.Loudness -> Slider(
+                value = fraction,
+                onValueChange = { dragFraction = it },
+                onValueChangeFinished = onSeekFinished,
+                enabled = durationMs > 0,
+                modifier = sliderModifier,
+                thumb = {},
+                track = { slider -> WaveformTrack(look.waveform, look.style, progress = { slider.value }) },
+            )
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(formatDuration(shownMs), style = MaterialTheme.typography.labelSmall)
             Text(formatDuration(durationMs), style = MaterialTheme.typography.labelSmall)

@@ -75,6 +75,7 @@ import de.kleinabersmart.earloft.core.data.sync.SyncFailure
 import de.kleinabersmart.earloft.core.model.MobileStreamQuality
 import de.kleinabersmart.earloft.core.model.ReplayGainMode
 import de.kleinabersmart.earloft.core.playback.ReplayGainSettings
+import de.kleinabersmart.earloft.core.playback.waveform.SeekBarStyle
 import de.kleinabersmart.earloft.ui.theme.ThemeMode
 import de.kleinabersmart.earloft.core.data.R as DataR
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
@@ -210,6 +211,13 @@ internal val ReplayGainMode.label: Int
         ReplayGainMode.TRACK -> R.string.replay_gain_track
         ReplayGainMode.ALBUM -> R.string.replay_gain_album
         ReplayGainMode.AUTO -> R.string.replay_gain_auto
+    }
+
+internal val SeekBarStyle.label: Int
+    get() = when (this) {
+        SeekBarStyle.BARS -> R.string.seek_bar_bars
+        SeekBarStyle.WAVEFORM -> R.string.seek_bar_waveform
+        SeekBarStyle.PLAIN -> R.string.seek_bar_plain
     }
 
 /** "30 s", "5 min", "1 h" – for pause and rewind durations. */

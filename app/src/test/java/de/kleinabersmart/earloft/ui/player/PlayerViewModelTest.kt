@@ -18,6 +18,8 @@ import de.kleinabersmart.earloft.core.playback.EndlessMixSettings
 import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.QueueEntry
 import de.kleinabersmart.earloft.core.playback.SpokenEntry
+import de.kleinabersmart.earloft.core.playback.waveform.SeekBarSettings
+import de.kleinabersmart.earloft.core.playback.waveform.WaveformRepository
 import de.kleinabersmart.earloft.testing.FakePlaybackConnection
 import de.kleinabersmart.earloft.testing.MainDispatcherRule
 import de.kleinabersmart.earloft.testing.awaitReal
@@ -61,8 +63,14 @@ class PlayerViewModelTest {
     @Inject lateinit var lyricsDao: LyricsDao
     @Inject lateinit var mergeDao: MergeDao
     @Inject lateinit var endlessMixSettings: EndlessMixSettings
+    @Inject lateinit var seekBarSettings: SeekBarSettings
+    @Inject lateinit var waveforms: WaveformRepository
 
-    private val viewModel by lazy { PlayerViewModel(playback, favorites, lyrics, lyricsSettings, albumColors, visibility, library, endlessMixSettings) }
+    private val viewModel by lazy {
+        PlayerViewModel(
+            playback, favorites, lyrics, lyricsSettings, albumColors, visibility, library, endlessMixSettings, seekBarSettings, waveforms,
+        )
+    }
 
     @Before
     fun setUp() {

@@ -279,6 +279,11 @@
     <string name="settings_online_lyrics_summary">Aggiunge i testi mancanti e quelli sincronizzati da LRCLIB. A questo scopo titolo del brano e artista vengono inviati a LRCLIB.</string>
     <string name="settings_mini_player_lyrics">Testo nel mini player</string>
     <string name="settings_mini_player_lyrics_summary">Durante la riproduzione di un brano, il mini player mostra la riga corrente del testo sincronizzato al posto dell’artista. I testi di LRCLIB solo dopo che il player li ha caricati.</string>
+    <string name="settings_seek_bar">Barra di avanzamento</string>
+    <string name="settings_seek_bar_description">Le barre e la forma d’onda mostrano il volume lungo il brano. Per questo l’intero brano deve essere sul dispositivo: locale, scaricato o precaricato per la riproduzione. Altrimenti appare la barra semplice.</string>
+    <string name="seek_bar_bars">Barre</string>
+    <string name="seek_bar_waveform">Forma d’onda</string>
+    <string name="seek_bar_plain">Semplice</string>
     <string name="settings_local_media">Usa la musica su questo dispositivo</string>
     <string name="settings_local_media_summary">Disattivato: la libreria mostra solo la musica dei server.</string>
     <string name="settings_local_books">Usa gli audiolibri su questo dispositivo</string>

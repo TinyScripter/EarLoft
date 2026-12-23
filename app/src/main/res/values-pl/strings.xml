@@ -295,6 +295,11 @@
     <string name="settings_online_lyrics_summary">Uzupełnia brakujące teksty i dodaje zsynchronizowane z LRCLIB. W tym celu tytuł utworu i wykonawca są wysyłane do LRCLIB.</string>
     <string name="settings_mini_player_lyrics">Tekst w miniodtwarzaczu</string>
     <string name="settings_mini_player_lyrics_summary">Podczas odtwarzania utworu miniodtwarzacz pokazuje bieżący wiersz zsynchronizowanego tekstu zamiast wykonawcy. Teksty z LRCLIB dopiero po wczytaniu ich przez odtwarzacz.</string>
+    <string name="settings_seek_bar">Pasek postępu</string>
+    <string name="settings_seek_bar_description">Słupki i fala dźwiękowa pokazują, jak głośny jest utwór w kolejnych miejscach. Cały utwór musi być na urządzeniu: lokalny, pobrany lub wstępnie wczytany do odtwarzania. W przeciwnym razie pojawia się prosty pasek.</string>
+    <string name="seek_bar_bars">Słupki</string>
+    <string name="seek_bar_waveform">Fala dźwiękowa</string>
+    <string name="seek_bar_plain">Prosty</string>
     <string name="settings_local_media">Używaj muzyki z tego urządzenia</string>
     <string name="settings_local_media_summary">Wyłączone: biblioteka pokazuje tylko muzykę z serwerów.</string>
     <string name="settings_local_books">Używaj audiobooków z tego urządzenia</string>

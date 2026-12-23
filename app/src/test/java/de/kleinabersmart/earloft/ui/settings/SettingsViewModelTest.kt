@@ -49,6 +49,8 @@ import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.playback.EndlessMixSettings
 import de.kleinabersmart.earloft.core.playback.ReplayGainSettings
 import de.kleinabersmart.earloft.core.playback.SmartShuffleSettings
+import de.kleinabersmart.earloft.core.playback.waveform.SeekBarSettings
+import de.kleinabersmart.earloft.core.playback.waveform.SeekBarStyle
 import de.kleinabersmart.earloft.testing.MainDispatcherRule
 import de.kleinabersmart.earloft.testing.awaitReal
 import de.kleinabersmart.earloft.core.ui.snackbar.Snackbars
@@ -107,6 +109,7 @@ class SettingsViewModelTest {
     @Inject lateinit var replayGainSettings: ReplayGainSettings
     @Inject lateinit var endlessMixSettings: EndlessMixSettings
     @Inject lateinit var smartShuffleSettings: SmartShuffleSettings
+    @Inject lateinit var seekBarSettings: SeekBarSettings
     @Inject lateinit var themeSettings: ThemeSettings
     @Inject lateinit var librarySettings: LibrarySettings
     @Inject lateinit var spokenSettings: SpokenSettings
@@ -137,7 +140,7 @@ class SettingsViewModelTest {
     private val viewModel by lazy {
         SettingsViewModel(
             serverRepository, refresher, downloadSettings, downloadRepository, syncSettings, replayGainSettings, endlessMixSettings,
-            smartShuffleSettings, themeSettings, librarySettings, spokenSettings, podcastSettings, artworkSettings, artworkRepository,
+            smartShuffleSettings, seekBarSettings, themeSettings, librarySettings, spokenSettings, podcastSettings, artworkSettings, artworkRepository,
             lyricsSettings, lyricsRepository, authorImages, registry, spokenRefresher, localBooks, podcastRefresher, podcastRepository, opmlImporter, directorySearch,
             databaseImporter, databaseExport, statsRepository, deviceSyncSettings, context, applicationScope, snackbars, audiobookServers, syncer,
             longScans, webDavBookServers,
@@ -164,6 +167,18 @@ class SettingsViewModelTest {
         assertTrue(syncer.syncSafely(FakeSource { emit(SourceBatch(emptyList())) }))
         val synced = awaitReal { viewModel.state.first { it.servers.singleOrNull()?.error == null && !it.isLoading } }
         assertNull(synced.servers.single().error)
+    }
+
+    @Test
+    fun `the seek bar shows bars until another style is chosen`() = runTest {
+        val job = launch { viewModel.state.collect {} }
+        assertEquals(SeekBarStyle.BARS, awaitReal { viewModel.state.first { !it.isLoading } }.seekBarStyle)
+
+        viewModel.setSeekBarStyle(SeekBarStyle.PLAIN)
+
+        awaitReal { viewModel.state.first { it.seekBarStyle == SeekBarStyle.PLAIN } }
+        job.cancel()
+        seekBarSettings.setStyle(SeekBarSettings.DEFAULT)
     }
 
     @Test

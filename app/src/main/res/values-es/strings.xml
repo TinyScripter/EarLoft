@@ -279,6 +279,11 @@
     <string name="settings_online_lyrics_summary">Completa las letras que faltan y añade letras sincronizadas de LRCLIB. Para ello se envían el título de la canción y el artista a LRCLIB.</string>
     <string name="settings_mini_player_lyrics">Letra en el minirreproductor</string>
     <string name="settings_mini_player_lyrics_summary">Mientras suena una canción, el minirreproductor muestra la línea actual de la letra sincronizada en lugar del artista. Las letras de LRCLIB solo cuando el reproductor ya las haya cargado.</string>
+    <string name="settings_seek_bar">Barra de progreso</string>
+    <string name="settings_seek_bar_description">Las barras y la forma de onda muestran el volumen a lo largo de la canción. Para ello, la canción completa debe estar en el dispositivo: local, descargada o precargada para la reproducción. Si no, aparece la barra sencilla.</string>
+    <string name="seek_bar_bars">Barras</string>
+    <string name="seek_bar_waveform">Forma de onda</string>
+    <string name="seek_bar_plain">Sencilla</string>
     <string name="settings_local_media">Usar la música de este dispositivo</string>
     <string name="settings_local_media_summary">Desactivado: la biblioteca solo muestra música de los servidores.</string>
     <string name="settings_local_books">Usar los audiolibros de este dispositivo</string>

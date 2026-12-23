@@ -16,6 +16,11 @@ import de.kleinabersmart.earloft.core.playback.EndlessMixSettings
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.SavedMusicQueue
+import de.kleinabersmart.earloft.core.playback.waveform.SeekBarSettings
+import de.kleinabersmart.earloft.core.playback.waveform.SeekBarStyle
+import de.kleinabersmart.earloft.core.playback.waveform.Waveform
+import de.kleinabersmart.earloft.core.playback.waveform.WaveformRepository
+import de.kleinabersmart.earloft.core.playback.waveform.WaveformState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -37,6 +42,14 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import de.kleinabersmart.earloft.core.ui.orOnError
 
+/** How the seek bar of the current song looks. */
+sealed interface SeekBarLook {
+    data object Plain : SeekBarLook
+
+    /** [waveform] is `null` while it is being computed. */
+    data class Loudness(val style: SeekBarStyle, val waveform: Waveform?) : SeekBarLook
+}
+
 /** Thin wrapper around [PlaybackConnection] so the player UI can get it via Hilt. */
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
@@ -48,6 +61,8 @@ class PlayerViewModel @Inject constructor(
     private val miniPlayerVisibility: MiniPlayerVisibility,
     private val libraryRepository: LibraryRepository,
     private val endlessMixSettings: EndlessMixSettings,
+    seekBarSettings: SeekBarSettings,
+    private val waveformRepository: WaveformRepository,
 ) : ViewModel() {
 
     /** Where "go to artist" leads from [entry]. */
@@ -129,6 +144,24 @@ class PlayerViewModel @Inject constructor(
         .distinctUntilChanged()
         .flatMapLatest { songId -> songId?.let(favoritesRepository::isFavorite) ?: flowOf(false) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** Songs that aren't completely on the device keep the plain slider, whatever the setting. Only computed while the player is open. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val seekBar: StateFlow<SeekBarLook> = combine(seekBarSettings.style, state.map { it.current?.songId }.distinctUntilChanged(), ::Pair)
+        .flatMapLatest { (style, songId) ->
+            if (style == SeekBarStyle.PLAIN || songId == null) {
+                flowOf(SeekBarLook.Plain)
+            } else {
+                waveformRepository.waveform(songId).map { waveform ->
+                    when (waveform) {
+                        WaveformState.Loading -> SeekBarLook.Loudness(style, null)
+                        is WaveformState.Ready -> SeekBarLook.Loudness(style, waveform.waveform)
+                        WaveformState.Unavailable -> SeekBarLook.Plain
+                    }
+                }
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SeekBarLook.Plain)
 
     private val _lyricsVisible = MutableStateFlow(false)
     val lyricsVisible: StateFlow<Boolean> = _lyricsVisible.asStateFlow()
