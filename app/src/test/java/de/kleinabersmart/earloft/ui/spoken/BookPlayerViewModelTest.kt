@@ -12,6 +12,7 @@ import de.kleinabersmart.earloft.core.database.entity.BookChapterEntity
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.model.BookKind
+import de.kleinabersmart.earloft.core.model.ChapterSource
 import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.SpokenEntry
@@ -104,6 +105,15 @@ class BookPlayerViewModelTest {
 
         assertEquals(HOUR_MS + 5 * MINUTE_MS, viewModel.bookPositionMs())
         assertEquals(2 * HOUR_MS, viewModel.durationMs())
+    }
+
+    @Test
+    fun `chapters that come while playing show up`() = runTest {
+        playSecondFileAt(5 * MINUTE_MS)
+
+        dao.replaceChapters(bookId, listOf(BookChapterEntity(bookId, 0, "From the file", 0, 2 * HOUR_MS)), ChapterSource.FILE)
+
+        awaitReal { viewModel.timeline.first { it?.chapters?.singleOrNull()?.title == "From the file" } }
     }
 
     @Test

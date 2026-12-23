@@ -83,9 +83,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
-import coil3.compose.AsyncImage
 import de.kleinabersmart.earloft.core.ui.R as UiR
 import de.kleinabersmart.earloft.core.ui.components.BackButton
 import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
@@ -569,7 +567,7 @@ private fun LazyListScope.bookDetailItems(book: Book, chapters: List<BookChapter
             ListItem(
                 headlineContent = { Text(chapterTitle(chapter)) },
                 supportingContent = if (chapter.unavailable) ({ Text(stringResource(R.string.ard_books_part_gone)) }) else null,
-                leadingContent = if (withImages) ({ ChapterImage(chapter.imageUrl) }) else null,
+                leadingContent = if (withImages) ({ ChapterImage(book.id, chapter.imageUrl) }) else null,
                 trailingContent = {
                     ChapterTrailing(chapter.url) { ChapterTimes(chapter.startMs, chapter.durationMs) }
                 },
@@ -660,12 +658,10 @@ private const val DISABLED_ALPHA = 0.38f
 internal fun chapterTitle(chapter: BookChapter): String =
     chapter.title.ifBlank { stringResource(R.string.spoken_chapter_n, chapter.index + 1) }
 
-/** Chapter image before the title in chapter lists; without an image the space stays empty so the titles stay aligned. */
+/** Chapter image before the title in chapter lists; a chapter without one (or whose image can't be loaded) shows the cover of [bookId]. */
 @Composable
-internal fun ChapterImage(url: String?) {
-    Box(Modifier.size(40.dp).clip(RoundedCornerShape(4.dp))) {
-        if (url != null) AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-    }
+internal fun ChapterImage(bookId: Long, url: String?) {
+    BookArt(bookId, Modifier.size(40.dp), RoundedCornerShape(4.dp), chapterImage = url)
 }
 
 /** On the right in chapter lists: [time], preceded by the chapter's web page if it has one. */

@@ -533,7 +533,7 @@ private fun BookPlayerContent(
                     ) {
                         when {
                             shownPane == SidePane.CHAPTERS && tl != null ->
-                                ChapterList(tl, chapterIndex, onChapter = viewModel::seekToBook, modifier = Modifier.fillMaxSize().padding(vertical = 8.dp))
+                                ChapterList(entry.bookId, tl, chapterIndex, onChapter = viewModel::seekToBook, modifier = Modifier.fillMaxSize().padding(vertical = 8.dp))
                             shownPane == SidePane.BOOKMARKS ->
                                 BookmarkList(
                                     entry.bookId,
@@ -626,6 +626,7 @@ private fun BookPlayerContent(
     }
     if (showChapters && tl != null) {
         ChapterSheet(
+            bookId = entry.bookId,
             timeline = tl,
             currentIndex = chapterIndex,
             onChapter = { viewModel.seekToBook(it) },
@@ -1041,6 +1042,7 @@ internal fun volumeBoostLabel(db: Int): String =
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ChapterSheet(
+    bookId: Long,
     timeline: BookTimeline,
     currentIndex: Int?,
     onChapter: (Long) -> Unit,
@@ -1048,6 +1050,7 @@ private fun ChapterSheet(
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         ChapterList(
+            bookId = bookId,
             timeline = timeline,
             currentIndex = currentIndex,
             onChapter = {
@@ -1061,6 +1064,7 @@ private fun ChapterSheet(
 
 @Composable
 private fun ChapterList(
+    bookId: Long,
     timeline: BookTimeline,
     currentIndex: Int?,
     onChapter: (Long) -> Unit,
@@ -1074,7 +1078,7 @@ private fun ChapterList(
             ListItem(
                 headlineContent = { Text(chapterTitle(chapter), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 supportingContent = if (chapter.unavailable) ({ Text(stringResource(R.string.ard_books_part_gone)) }) else null,
-                leadingContent = if (withImages) ({ ChapterImage(chapter.imageUrl) }) else null,
+                leadingContent = if (withImages) ({ ChapterImage(bookId, chapter.imageUrl) }) else null,
                 trailingContent = {
                     ChapterTrailing(chapter.url) { ChapterTimes(chapter.startMs, chapter.durationMs) }
                 },

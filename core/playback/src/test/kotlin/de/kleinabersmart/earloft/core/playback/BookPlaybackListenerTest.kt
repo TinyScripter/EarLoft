@@ -3,11 +3,19 @@ package de.kleinabersmart.earloft.core.playback
 import android.content.Context
 import android.os.Looper
 import androidx.media3.common.C
+import androidx.media3.common.Format
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Metadata
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.SimpleBasePlayer
+import androidx.media3.common.TrackGroup
+import androidx.media3.common.Tracks
+import androidx.media3.extractor.metadata.id3.ChapterFrame
+import androidx.media3.extractor.metadata.id3.Id3Frame
+import androidx.media3.extractor.metadata.id3.TextInformationFrame
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.util.concurrent.Futures
@@ -40,12 +48,14 @@ import de.kleinabersmart.earloft.core.database.entity.BookChapterEntity
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
+import de.kleinabersmart.earloft.core.datasource.local.LocalBookChapter
 import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
 import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
 import de.kleinabersmart.earloft.core.datasource.webdav.WebDavBookScannerFactory
 import de.kleinabersmart.earloft.core.model.BookChapter
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.BookTimeline
+import de.kleinabersmart.earloft.core.model.ChapterSource
 import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsAuthApi
@@ -97,6 +107,9 @@ class BookPlaybackListenerTest {
 
     private val endedEpisodes = mutableListOf<Long>()
     private val chapters = mutableListOf<BookChapter?>()
+
+    /** What storing the file's chapters does (`PodcastRepository.adoptFileChapters`). */
+    private var adopt: suspend (Long, List<LocalBookChapter>) -> Boolean = { _, _ -> false }
 
     /** Jumps to a file outside the player's window (book, track index, offset). */
     private val outsideWindow = mutableListOf<Triple<Long, Int, Long>>()
@@ -158,6 +171,7 @@ class BookPlaybackListenerTest {
                 windowPending = false
                 pending
             },
+            adoptFileChapters = { bookId, chapters -> adopt(bookId, chapters) },
         )
         // SimpleBasePlayer reads its first state on first access without events: that has to be the empty one.
         player.mediaItemCount
@@ -242,6 +256,28 @@ class BookPlaybackListenerTest {
     }
 
     // --- Tests ---
+
+    @Test
+    fun `the chapters in the file of an episode apply as soon as the player has read them`() = runBlocking {
+        val bookId = book("Episode", BookKind.EPISODE, files = 1)
+        adopt = { id, found ->
+            db.bookDao().replaceChapters(
+                id, found.mapIndexed { index, it -> BookChapterEntity(id, index, it.title, it.startMs, it.endMs) }, ChapterSource.FILE,
+            )
+            true
+        }
+        load(bookId, positionMs = 90_000)
+        fun chapter(id: String, start: Int, end: Int, title: String) =
+            ChapterFrame(id, start, end, 0, 0, arrayOf<Id3Frame>(TextInformationFrame("TIT2", null, listOf(title))))
+        val format = Format.Builder().setSampleMimeType(MimeTypes.AUDIO_MPEG)
+            .setMetadata(Metadata(chapter("a", 0, 60_000, "Intro"), chapter("b", 60_000, 600_000, "Topic"))).build()
+
+        listener.onTracksChanged(Tracks(listOf(Tracks.Group(TrackGroup(format), false, intArrayOf(C.FORMAT_HANDLED), booleanArrayOf(true)))))
+
+        eventually { assertEquals("Topic", chapters.lastOrNull()?.title) }
+        assertTrue(listener.skipChapter(forward = false))
+        assertEquals(60_000L, player.currentPosition)
+    }
 
     @Test
     fun `a book that was only loaded never writes its state`() = runBlocking {

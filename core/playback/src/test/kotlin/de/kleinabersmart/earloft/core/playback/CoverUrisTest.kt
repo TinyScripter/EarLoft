@@ -21,6 +21,15 @@ class CoverUrisTest {
     }
 
     @Test
+    fun `chapter images carry the book and the key`() {
+        val uri = CoverProvider.chapterImageUri(CoverProvider.authority(context), 9, "0a1b")
+
+        assertEquals(9L to "0a1b", CoverProvider.chapterImage(uri))
+        assertNull(CoverProvider.bookId(uri))
+        assertNull(CoverProvider.chapterImage(CoverProvider.bookCoverUri(context, 9)))
+    }
+
+    @Test
     fun `queue covers fall back to the app uri without a running provider`() {
         assertEquals("earloft://cover/album/5", CoverProvider.queueCoverUri(5).toString())
         assertEquals("earloft://cover/book/6", CoverProvider.queueBookCoverUri(6).toString())

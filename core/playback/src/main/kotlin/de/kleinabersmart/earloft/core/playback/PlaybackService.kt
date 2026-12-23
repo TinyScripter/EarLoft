@@ -3,6 +3,7 @@ package de.kleinabersmart.earloft.core.playback
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Bundle
@@ -46,7 +47,9 @@ import de.kleinabersmart.earloft.core.data.repository.PlaybackPolicy
 import de.kleinabersmart.earloft.core.data.repository.MobileStreaming
 import de.kleinabersmart.earloft.core.data.repository.PlaybackSourceResolver
 import de.kleinabersmart.earloft.core.data.repository.PlaybackStateRepository
+import de.kleinabersmart.earloft.core.data.podcast.ChapterImages
 import de.kleinabersmart.earloft.core.data.podcast.ContinueListening
+import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.data.spoken.AbsSessionReporter
 import de.kleinabersmart.earloft.core.data.spoken.BookCovers
 import de.kleinabersmart.earloft.core.data.spoken.BookPlaybackSource
@@ -140,6 +143,8 @@ class PlaybackService : MediaLibraryService() {
     @Inject lateinit var bookPlaybackSource: BookPlaybackSource
     @Inject lateinit var continueListening: ContinueListening
     @Inject lateinit var bookCovers: BookCovers
+    @Inject lateinit var podcastRepository: PodcastRepository
+    @Inject lateinit var chapterImages: ChapterImages
     @Inject lateinit var servicePlayer: ServicePlayer
     @Inject lateinit var playingSources: PlayingSources
     @Inject lateinit var audioEffectSession: AudioEffectSession
@@ -178,6 +183,7 @@ class PlaybackService : MediaLibraryService() {
 
     /** Name of the current chapter for notification and widget; `null` without chapters. */
     private var chapterTitle: String? = null
+    private var chapterArt: Uri? = null
 
     /** The loaded book or episode has chapters; together with [bookButtons] this determines the buttons ([bindFavoriteButton]). */
     private var hasChapters = false
@@ -303,7 +309,10 @@ class PlaybackService : MediaLibraryService() {
             onEpisodeEnded = { endedId -> continueWithNextEpisode(player, endedId) },
             onChapterChanged = { chapter ->
                 chapterTitle = chapter?.let { it.title.ifBlank { getString(R.string.spoken_chapter_number, it.index + 1) } }
-                sessionPlayer?.chapterTitle = chapterTitle
+                chapterArt = chapter?.imageUrl?.let { image ->
+                    player.currentMediaItem?.bookId?.let { CoverProvider.queueChapterImageUri(it, ChapterImages.keyOf(image)) }
+                }
+                sessionPlayer?.showChapter(chapterTitle, chapterArt)
                 if (!player.awaitsRemoteQueue) notifyObservers(nowPlayingOf(player))
                 // Chapter buttons only if the book has chapters (M4); without chapters the seek buttons stay.
                 if ((chapter != null) != hasChapters) {
@@ -318,6 +327,7 @@ class PlaybackService : MediaLibraryService() {
             seekOutsideWindow = { bookId, trackIndex, offsetMs -> loadBookWindow(player, factory, bookId, trackIndex, offsetMs) },
             // Main thread like the window load itself: an active job has not set its items yet.
             cancelWindowLoad = { bookWindowJob?.takeIf { it.isActive }?.let { it.cancel(); true } ?: false },
+            adoptFileChapters = podcastRepository::adoptFileChapters,
         )
         player.addListener(bookListener)
         servicePlayer.attach(player) { bookId, playNext -> markFinished(player, bookId, playNext) }
@@ -347,7 +357,7 @@ class PlaybackService : MediaLibraryService() {
             previous = previousChapter,
         )
         this.sessionPlayer = sessionPlayer
-        sessionPlayer.chapterTitle = chapterTitle
+        sessionPlayer.showChapter(chapterTitle, chapterArt)
         sessionPlayer.bookSeek = bookListener::seekBy
         sessionPlayer.bookStart = { bookListener.seekToTrack(0, 0) }
         sessionPlayer.appendToEnd = shuffleArranger::appendingToEnd
@@ -385,7 +395,7 @@ class PlaybackService : MediaLibraryService() {
         callback.grantSystemUiCoverAccess()
         session = MediaLibrarySession.Builder(this, guardedPlayer, callback)
             .setCommandButtonsForMediaItems(sourceCommandButtons(this))
-            .setBitmapLoader(CacheBitmapLoader(ArtworkBitmapLoader(this, artworkRepository, bookCovers, mainScope)))
+            .setBitmapLoader(CacheBitmapLoader(ArtworkBitmapLoader(this, artworkRepository, bookCovers, chapterImages, mainScope)))
             .apply { sessionActivity()?.let { setSessionActivity(it) } }
             .build()
             .also { built -> guardedPlayer.currentRequester = { built.controllerForCurrentRequest } }

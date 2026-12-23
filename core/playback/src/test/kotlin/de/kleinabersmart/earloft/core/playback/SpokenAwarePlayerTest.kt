@@ -116,20 +116,34 @@ class SpokenAwarePlayerTest {
             }
         })
 
-        player.chapterTitle = "Chapter 3"
-        player.chapterTitle = "Chapter 3"
+        player.showChapter("Chapter 3")
+        player.showChapter("Chapter 3")
         assertEquals("Chapter 3 · Jo Nesbø", player.mediaMetadata.artist.toString())
-        player.chapterTitle = null
+        player.showChapter(null)
 
         assertEquals("Jo Nesbø", player.mediaMetadata.artist.toString())
         assertEquals(listOf("Chapter 3 · Jo Nesbø", "Jo Nesbø"), reported)
     }
 
     @Test
+    fun `the chapter's image replaces the cover until a chapter without one`() {
+        val player = SpokenAwarePlayer(FakePlayer(item("book:1/0", MediaMetadata.MEDIA_TYPE_PODCAST_EPISODE, artist = "Show"), positionMs = 0))
+        val cover = player.mediaMetadata.artworkUri
+        val image = android.net.Uri.parse("content://covers/chapter/1/0a")
+
+        player.showChapter("Topic", image)
+        assertEquals(image, player.mediaMetadata.artworkUri)
+
+        player.showChapter("Goodbye")
+        assertEquals(cover, player.mediaMetadata.artworkUri)
+        assertEquals("Goodbye · Show", player.mediaMetadata.artist.toString())
+    }
+
+    @Test
     fun `music keeps its metadata`() {
         val player = SpokenAwarePlayer(FakePlayer(item("song:1", MediaMetadata.MEDIA_TYPE_MUSIC, artist = "Queen"), positionMs = 0))
 
-        player.chapterTitle = "Chapter 3"
+        player.showChapter("Chapter 3")
 
         assertEquals("Queen", player.mediaMetadata.artist.toString())
     }

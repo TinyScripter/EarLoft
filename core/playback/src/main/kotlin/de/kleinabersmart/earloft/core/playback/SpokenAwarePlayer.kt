@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.playback
 
+import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.FlagSet
@@ -20,7 +21,8 @@ import de.kleinabersmart.earloft.core.data.spoken.SeekSteps
  * controllers, which would otherwise calculate with the old distance (the app briefly showed a wrong position after seeking).
  *
  * The current chapter ([chapterTitle]) is put in the player's metadata before the author ("Chapter 12 · Author"), i.e. in
- * notification, lock screen and Android Auto. The app reads the items' metadata and sees none of this.
+ * notification, lock screen and Android Auto, and its image ([showChapter]) in place of the cover. The app reads the items' metadata
+ * and sees none of this.
  */
 @OptIn(UnstableApi::class)
 internal class SpokenAwarePlayer(player: Player) : ForwardingPlayer(player) {
@@ -55,13 +57,17 @@ internal class SpokenAwarePlayer(player: Player) : ForwardingPlayer(player) {
      */
     var appendToEnd: (add: () -> Unit) -> Unit = { it() }
 
-    /** Chapter of the current book or episode; only set on the main thread. */
-    var chapterTitle: String? = null
-        set(value) {
-            if (field == value) return
-            field = value
-            reportMetadata()
-        }
+    /** Chapter of the current book or episode ([showChapter]). */
+    private var chapterTitle: String? = null
+    private var chapterArt: Uri? = null
+
+    /** Shows the chapter [title] and, if it has one, its image [art]; `null` without a chapter. Main thread. */
+    fun showChapter(title: String?, art: Uri? = null) {
+        if (chapterTitle == title && chapterArt == art) return
+        chapterTitle = title
+        chapterArt = art
+        reportMetadata()
+    }
 
     /**
      * Metadata from the underlying player (new item, tags from the file) reaches the listeners without the chapter. This
@@ -116,7 +122,10 @@ internal class SpokenAwarePlayer(player: Player) : ForwardingPlayer(player) {
         val chapter = chapterTitle ?: return metadata
         if (currentMediaItem?.isSpoken != true) return metadata
         val subtitle = listOfNotNull(chapter, metadata.artist?.toString()?.takeIf { it.isNotBlank() }).joinToString(" · ")
-        return metadata.buildUpon().setArtist(subtitle).setSubtitle(subtitle).build()
+        return metadata.buildUpon().setArtist(subtitle).setSubtitle(subtitle)
+            // A cover embedded in the file would win over the address.
+            .apply { chapterArt?.let { setArtworkUri(it).setArtworkData(null, null) } }
+            .build()
     }
 
     override fun addMediaItem(mediaItem: MediaItem) = appendToEnd { super.addMediaItem(mediaItem) }

@@ -12,6 +12,7 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
+import de.kleinabersmart.earloft.core.data.podcast.ChapterImages
 import de.kleinabersmart.earloft.core.data.repository.ArtworkRepository
 import de.kleinabersmart.earloft.core.data.spoken.BookCovers
 import de.kleinabersmart.earloft.core.model.AppUris
@@ -21,7 +22,7 @@ import java.io.FileOutputStream
 
 /**
  * Serves album covers as `content://<application ID>.covers/album/<id>` (books and episodes: `…/book/<id>`, podcast subscriptions:
- * `…/feed/<id>`). Android Auto loads the covers of the browse lists
+ * `…/feed/<id>`, images of an episode's chapters: `…/chapter/<book id>/<key>`). Android Auto loads the covers of the browse lists
  * itself via such a URI; it cannot read `earloft://cover/…`. The images come from the same pipeline as in the
  * app ([ArtworkRepository]), so also from servers requiring sign-in.
  *
@@ -36,6 +37,7 @@ class CoverProvider : ContentProvider() {
     internal interface Entry {
         fun artworkRepository(): ArtworkRepository
         fun bookCovers(): BookCovers
+        fun chapterImages(): ChapterImages
     }
 
     override fun onCreate(): Boolean {
@@ -49,7 +51,8 @@ class CoverProvider : ContentProvider() {
         val albumId = albumId(uri)
         val bookId = bookId(uri)
         val feedId = feedId(uri)
-        if (albumId == null && bookId == null && feedId == null) throw FileNotFoundException(uri.toString())
+        val chapter = chapterImage(uri)
+        if (albumId == null && bookId == null && feedId == null && chapter == null) throw FileNotFoundException(uri.toString())
         val context = context ?: throw FileNotFoundException(uri.toString())
         val entry = EntryPointAccessors.fromApplication(context, Entry::class.java)
         // The pipe helper threads may block; the binder thread returns immediately.
@@ -58,6 +61,8 @@ class CoverProvider : ContentProvider() {
                 when {
                     albumId != null -> entry.artworkRepository().albumCover(albumId, SIZE_PX)
                     bookId != null -> entry.bookCovers().cover(bookId)
+                    chapter != null ->
+                        entry.chapterImages().chapterImage(chapter.first, chapter.second, SIZE_PX) ?: entry.bookCovers().cover(chapter.first)
                     else -> entry.bookCovers().feedThumbnail(feedId!!, SIZE_PX)
                 }
             }
@@ -67,7 +72,8 @@ class CoverProvider : ContentProvider() {
         }
     }
 
-    override fun getType(uri: Uri): String? = MIME_TYPE.takeIf { albumId(uri) != null || bookId(uri) != null || feedId(uri) != null }
+    override fun getType(uri: Uri): String? =
+        MIME_TYPE.takeIf { albumId(uri) != null || bookId(uri) != null || feedId(uri) != null || chapterImage(uri) != null }
 
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor? = null
 
@@ -82,6 +88,7 @@ class CoverProvider : ContentProvider() {
         private const val ALBUM_SEGMENT = "album"
         private const val BOOK_SEGMENT = "book"
         private const val FEED_SEGMENT = "feed"
+        private const val CHAPTER_SEGMENT = "chapter"
         private const val SIZE_PX = 512
         private const val JPEG_QUALITY = 90
 
@@ -101,6 +108,14 @@ class CoverProvider : ContentProvider() {
         fun queueBookCoverUri(bookId: Long): Uri =
             authorityName?.let { Uri.Builder().scheme("content").authority(it).appendPath(BOOK_SEGMENT).appendPath(bookId.toString()).build() }
                 ?: AppUris.bookCover(bookId).toUri()
+
+        /** Image of a chapter of [bookId] ([ChapterImages.keyOf]); `null` without a running provider (unit tests), the cover then stays. */
+        fun queueChapterImageUri(bookId: Long, key: String): Uri? = authorityName?.let { chapterImageUri(it, bookId, key) }
+
+        internal fun chapterImageUri(authority: String, bookId: Long, key: String): Uri =
+            Uri.Builder().scheme("content").authority(authority)
+                .appendPath(CHAPTER_SEGMENT).appendPath(bookId.toString()).appendPath(key)
+                .build()
 
         /** Root of all cover URIs, for a grant with `FLAG_GRANT_PREFIX_URI_PERMISSION`. */
         fun rootUri(context: Context): Uri = Uri.Builder().scheme("content").authority(authority(context)).build()
@@ -135,6 +150,12 @@ class CoverProvider : ContentProvider() {
         internal fun bookId(uri: Uri): Long? = id(uri, BOOK_SEGMENT)
 
         internal fun feedId(uri: Uri): String? = segment(uri, FEED_SEGMENT)?.takeIf { it.isNotEmpty() }
+
+        /** Book ID and key of a [chapterImageUri]. */
+        internal fun chapterImage(uri: Uri): Pair<Long, String>? {
+            val segments = uri.pathSegments.takeIf { it.size == 3 && it[0] == CHAPTER_SEGMENT } ?: return null
+            return segments[1].toLongOrNull()?.let { it to segments[2] }
+        }
 
         private fun id(uri: Uri, segment: String): Long? = segment(uri, segment)?.toLongOrNull()
 

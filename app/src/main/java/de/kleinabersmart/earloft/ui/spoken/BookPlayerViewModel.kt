@@ -84,9 +84,9 @@ class BookPlayerViewModel @javax.inject.Inject constructor(
         .map { it?.book?.kind == BookKind.EPISODE }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
-    /** Timeline of the current book; `null` until files and chapters are loaded. */
+    /** Timeline of the current book, also with chapters that come later; `null` until files and chapters are loaded. */
     val timeline: StateFlow<BookTimeline?> = bookId
-        .mapLatest { id -> id?.let { books.timeline(it) } }
+        .flatMapLatest { id -> if (id == null) flowOf(null) else books.observeTimeline(id) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Speed and effects of the current book or episode with their levels (own, subscription, area). */

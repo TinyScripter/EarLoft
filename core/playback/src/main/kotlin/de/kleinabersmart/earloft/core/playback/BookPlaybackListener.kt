@@ -9,6 +9,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import de.kleinabersmart.earloft.core.data.spoken.AbsSessionReporter
 import de.kleinabersmart.earloft.core.data.spoken.BookProgressSync
@@ -18,6 +19,8 @@ import de.kleinabersmart.earloft.core.data.spoken.SpokenEffectsRepository
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.data.spoken.resumePosition
 import de.kleinabersmart.earloft.core.data.stats.StatsRepository
+import de.kleinabersmart.earloft.core.datasource.local.LocalBookChapter
+import de.kleinabersmart.earloft.core.datasource.local.fileChaptersOf
 import de.kleinabersmart.earloft.core.model.BookChapter
 import de.kleinabersmart.earloft.core.model.isFinishedAt
 import de.kleinabersmart.earloft.core.model.BookProgress
@@ -26,6 +29,7 @@ import de.kleinabersmart.earloft.core.model.SpokenEffects
 import de.kleinabersmart.earloft.core.model.sameSpeed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -34,6 +38,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 
 /**
@@ -71,11 +76,17 @@ internal class BookPlaybackListener(
      * (review4 rest, A3). `true` if one was stopped.
      */
     private val cancelWindowLoad: () -> Boolean = { false },
+    /** Stores the chapters of the playing episode's file (book ID, chapters); `true` if the episode's chapters changed. */
+    private val adoptFileChapters: suspend (bookId: Long, chapters: List<LocalBookChapter>) -> Boolean = { _, _ -> false },
 ) : Player.Listener {
 
     private var timelineBookId: Long? = null
     private var timeline: BookTimeline? = null
     private var loop: Job? = null
+
+    /** Loads the timeline of a new book, and loads it again once the file told more ([reloadTimeline]). */
+    private var timelineJob: Job? = null
+    private var reloadJob: Job? = null
 
     /** Last reported chapter (with book) and the alarm for the next chapter change. */
     private var reportedChapter: Pair<Long, BookChapter>? = null
@@ -243,7 +254,7 @@ internal class BookPlaybackListener(
         pausedAt = restored?.second ?: 0L
         timeline = null
         updateTimers()
-        scope.launch {
+        timelineJob = scope.launch {
             val loaded = books.timeline(bookId)
             // Switched to another book while loading: chapters, position and sleep timer of this one must not apply to it (review2 J35).
             if (timelineBookId != bookId) return@launch
@@ -770,10 +781,36 @@ internal class BookPlaybackListener(
         val bookId = player.currentMediaItem?.bookId ?: return
         val duration = player.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: return
         scope.launch {
-            if (books.learnEpisodeDuration(bookId, duration) && timelineBookId == bookId) {
-                timeline = books.timeline(bookId)
-                updateTimers()
-            }
+            if (books.learnEpisodeDuration(bookId, duration)) reloadTimeline(bookId)
+        }
+    }
+
+    /**
+     * The player has read the file's tags: the episode gets the chapters as they are in this file, with their pictures. The feed's
+     * times are off by the advertising the server put into it. The cast receiver reports no tags.
+     */
+    override fun onTracksChanged(tracks: Tracks) {
+        val item = player.currentMediaItem?.takeIf { it.isEpisode } ?: return
+        val bookId = item.bookId ?: return
+        val metadata = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO && it.length > 0 }.mapNotNull { it.getTrackFormat(0).metadata }
+        if (metadata.isEmpty()) return
+        scope.launch {
+            val chapters = withContext(Dispatchers.Default) { fileChaptersOf(metadata) }
+            if (adoptFileChapters(bookId, chapters)) reloadTimeline(bookId)
+        }
+    }
+
+    /** Duration or chapters of [bookId] have changed in the database; the last call wins, it reads the newest state. */
+    private fun reloadTimeline(bookId: Long) {
+        if (timelineBookId != bookId) return
+        reloadJob?.cancel()
+        reloadJob = scope.launch {
+            // The first load may still be running with what it read before the change.
+            timelineJob?.join()
+            val loaded = books.timeline(bookId) ?: return@launch
+            if (timelineBookId != bookId) return@launch
+            timeline = loaded
+            updateTimers()
         }
     }
 

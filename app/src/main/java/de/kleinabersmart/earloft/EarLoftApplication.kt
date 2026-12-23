@@ -17,6 +17,7 @@ import de.kleinabersmart.earloft.core.data.repository.OfflineImages
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.spoken.AuthorImages
 import de.kleinabersmart.earloft.core.data.spoken.BookCovers
+import de.kleinabersmart.earloft.core.data.podcast.ChapterImages
 import de.kleinabersmart.earloft.core.data.podcast.FeedCredentials
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRefresher
 import de.kleinabersmart.earloft.core.data.devicesync.DeviceSync
@@ -35,6 +36,7 @@ import de.kleinabersmart.earloft.ui.image.AlbumCoverFetcher
 import de.kleinabersmart.earloft.ui.image.ArtistImageFetcher
 import de.kleinabersmart.earloft.ui.image.AuthorImageFetcher
 import de.kleinabersmart.earloft.ui.image.BookCoverFetcher
+import de.kleinabersmart.earloft.ui.image.ChapterImageFetcher
 import de.kleinabersmart.earloft.ui.image.StoredPodcastImageFetcher
 import de.kleinabersmart.earloft.wear.PhoneInfoPublisher
 import de.kleinabersmart.earloft.core.playback.QueuePersistence
@@ -57,6 +59,7 @@ class EarLoftApplication : Application(), SingletonImageLoader.Factory {
     @Inject lateinit var deviceSync: DeviceSync
     @Inject lateinit var feedCredentials: FeedCredentials
     @Inject lateinit var bookCovers: BookCovers
+    @Inject lateinit var chapterImages: ChapterImages
     @Inject lateinit var authorImages: AuthorImages
     @Inject lateinit var artworkRepository: ArtworkRepository
     @Inject lateinit var offlineImages: OfflineImages
@@ -127,6 +130,7 @@ class EarLoftApplication : Application(), SingletonImageLoader.Factory {
                 add(AlbumCoverFetcher.Factory(artworkRepository))
                 add(ArtistImageFetcher.Factory(artworkRepository))
                 add(BookCoverFetcher.Factory(bookCovers))
+                add(ChapterImageFetcher.Factory(chapterImages))
                 add(AuthorImageFetcher.Factory(authorImages))
                 // Before Coil's network fetcher: subscription images already on the device, offline too.
                 add(StoredPodcastImageFetcher.Factory(bookCovers))
