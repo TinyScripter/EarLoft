@@ -71,7 +71,7 @@ class FeedCredentialsTest {
         repository = PodcastRepository(
             db, db.podcastDao(), db.bookDao(), PodcastFeedApi(client), ArdSoundsApi(client),
             PodcastSettings(ApplicationProvider.getApplicationContext()),
-            AudioFileChapters(ApplicationProvider.getApplicationContext()),
+            AudioFileChapters(ApplicationProvider.getApplicationContext()), ChapterImages(ApplicationProvider.getApplicationContext(), db.bookDao(), PodcastFeedApi(OkHttpClient())),
             { error("no source switch in tests") },
             testFeedCredentials(db, secrets, registry),
             EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao()),
@@ -157,7 +157,7 @@ class FeedCredentialsTest {
         val client = OkHttpClient.Builder().addNetworkInterceptor(FeedAuthInterceptor(registry)).build()
         val repository = PodcastRepository(
             db, db.podcastDao(), db.bookDao(), PodcastFeedApi(client), ArdSoundsApi(client), PodcastSettings(context),
-            AudioFileChapters(context), { switch }, testFeedCredentials(db, secrets, registry), EpisodeQueue(context, db.bookDao()),
+            AudioFileChapters(context), ChapterImages(context, db.bookDao(), PodcastFeedApi(OkHttpClient())), { switch }, testFeedCredentials(db, secrets, registry), EpisodeQueue(context, db.bookDao()),
         )
         val backup = UserDataBackup(
             context = context, database = db, userDao = user.userDataDao(), sourceDao = db.sourceDao(), bookDao = db.bookDao(),

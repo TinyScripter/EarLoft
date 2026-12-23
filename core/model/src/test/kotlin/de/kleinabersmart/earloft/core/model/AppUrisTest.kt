@@ -33,6 +33,14 @@ class AppUrisTest {
     }
 
     @Test
+    fun `chapter image uri round trips and carries no path`() {
+        assertEquals("0a1b", AppUris.parseChapterImageKey(AppUris.chapterImage("0a1b")))
+        assertNull(AppUris.parseChapterImageKey(AppUris.chapterImage("../streams/x")))
+        assertNull(AppUris.parseChapterImageKey(AppUris.bookCover(1)))
+        assertNull(AppUris.parseBookCoverId(AppUris.chapterImage("1")))
+    }
+
+    @Test
     fun `foreign uris are rejected`() {
         assertNull(AppUris.parseSongId("content://media/external/audio/media/42"))
         assertNull(AppUris.parseSongId(AppUris.albumCover(42)))

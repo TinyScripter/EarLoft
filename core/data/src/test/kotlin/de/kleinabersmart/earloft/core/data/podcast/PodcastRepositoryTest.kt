@@ -1,9 +1,11 @@
 package de.kleinabersmart.earloft.core.data.podcast
 
 import de.kleinabersmart.earloft.core.datasource.local.AudioFileChapters
+import de.kleinabersmart.earloft.core.datasource.local.LocalBookChapter
 import androidx.datastore.preferences.core.edit
 import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
+import de.kleinabersmart.earloft.core.database.entity.BookChapterEntity
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.BookmarkEntity
@@ -101,7 +103,7 @@ class PodcastRepositoryTest {
                     .build()
             }
             .build()
-        repository = PodcastRepository(db, db.podcastDao(), db.bookDao(), PodcastFeedApi(client), ArdSoundsApi(client), settings, AudioFileChapters(ApplicationProvider.getApplicationContext()), { error("no source switch in tests") }, testFeedCredentials(db), EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao()))
+        repository = PodcastRepository(db, db.podcastDao(), db.bookDao(), PodcastFeedApi(client), ArdSoundsApi(client), settings, AudioFileChapters(ApplicationProvider.getApplicationContext()), ChapterImages(ApplicationProvider.getApplicationContext(), db.bookDao(), PodcastFeedApi(OkHttpClient())), { error("no source switch in tests") }, testFeedCredentials(db), EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao()))
         // The queue's DataStore outlives the test: start empty, with the row of earlier versions already taken over.
         kotlinx.coroutines.runBlocking {
             ApplicationProvider.getApplicationContext<android.content.Context>().episodeQueueDataStore.edit { it.clear() }
@@ -995,6 +997,93 @@ class PodcastRepositoryTest {
         repository.ensureChapters(id)
         repository.chaptersFromFile(id)
         assertEquals(2, chapters().size)
+    }
+
+    @Test
+    fun `the played file gives the feed's chapters its times and the sync keeps them`() = runTest {
+        val rss = """<rss version="2.0" xmlns:psc="http://podlove.org/simple-chapters">
+            <channel><title>Lage</title><item><title>LdN</title><guid>ldn</guid>
+            <enclosure url="https://example.com/ldn.mp3" type="audio/mpeg"/><itunes:duration xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">10:00</itunes:duration>
+            <psc:chapters><psc:chapter start="0" title="Intro"/><psc:chapter start="00:01:00" title="Thema" href="https://example.com/quelle"/>
+            <psc:chapter start="00:09:50" title="Ende"/></psc:chapters>
+            </item></channel></rss>"""
+        served = rss
+        val feedId = subscribe()
+        val id = idOf(feedId, "LdN")
+        suspend fun chapters() = db.bookDao().chapters(id).map { Triple(it.title, it.startMs, it.endMs) }
+
+        // Without advertising the file says nothing new: the feed's list keeps its rank.
+        val plain = listOf(LocalBookChapter("Intro", 0, 60_000), LocalBookChapter("Thema", 60_000, 590_000), LocalBookChapter("Ende", 590_000, 600_000))
+        assertEquals(false, repository.adoptFileChapters(id, plain))
+        assertEquals(ChapterSource.FEED, db.bookDao().chapterSource(id))
+
+        // 70 s of advertising after the intro.
+        val shifted = listOf(LocalBookChapter("Intro", 0, 130_000), LocalBookChapter("Thema", 130_000, 660_000), LocalBookChapter("Ende", 660_000, 670_000))
+        db.bookDao().setSingleFileDuration(id, 670_000)
+        assertEquals(true, repository.adoptFileChapters(id, shifted))
+        val adopted = listOf(Triple("Intro", 0L, 130_000L), Triple("Thema", 130_000L, 660_000L), Triple("Ende", 660_000L, 670_000L))
+        assertEquals(adopted, chapters())
+        assertEquals("https://example.com/quelle", db.bookDao().chapters(id)[1].url)
+        assertEquals(ChapterSource.AUDIO, db.bookDao().chapterSource(id))
+        assertEquals(false, repository.adoptFileChapters(id, shifted))
+
+        // Neither the sync nor a chapter list brings the feed's times back, and the last chapter stays within the episode.
+        repository.refresh(feedId)
+        repository.ensureChapters(id)
+        assertEquals(adopted, chapters())
+        assertEquals(670_000L, db.bookDao().book(id)!!.durationMs)
+        assertEquals(670_000L, db.bookDao().tracks(id).single().durationMs)
+
+        // Another day, another advertisement.
+        assertEquals(true, repository.adoptFileChapters(id, plain))
+        assertEquals(listOf(0L, 60_000L, 590_000L), chapters().map { it.second })
+    }
+
+    @Test
+    fun `merged chapters without a noted source count as merged, not as the file's own`() = runTest {
+        val feedId = subscribe()
+        val id = idOf(feedId, "A")
+        db.bookDao().insertChapters(listOf(BookChapterEntity(id, 0, "Intro", 0, 60_000), BookChapterEntity(id, 1, "Topic", 60_000, 600_000, url = "https://example.com/t")))
+
+        assertEquals(true, repository.adoptFileChapters(id, listOf(LocalBookChapter("Intro", 0, 90_000), LocalBookChapter("Topic", 90_000, 630_000))))
+
+        assertEquals(listOf(0L to null, 90_000L to "https://example.com/t"), db.bookDao().chapters(id).map { it.startMs to it.url })
+        assertEquals(ChapterSource.AUDIO, db.bookDao().chapterSource(id))
+    }
+
+    @Test
+    fun `a chapter list arriving after the file's chapters doesn't bring the old times back`() = runTest {
+        served = """<rss version="2.0" xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:psc="http://podlove.org/simple-chapters">
+            <channel><title>Lage</title><item><title>LdN</title><guid>ldn</guid><enclosure url="https://example.com/ldn.mp3" type="audio/mpeg"/>
+            <podcast:chapters url="https://example.com/ldn.json" type="application/json+chapters"/>
+            <psc:chapters><psc:chapter start="0" title="Intro"/><psc:chapter start="00:01:00" title="Topic"/></psc:chapters>
+            </item></channel></rss>"""
+        val id = idOf(subscribe(), "LdN")
+        servedOverrides["https://example.com/ldn.json"] =
+            """{"version":"1.2.0","chapters":[{"startTime":0,"title":"Intro"},{"startTime":60,"title":"Topic"}]}"""
+        // The player reads the file while the list is still loading.
+        duringFetch = {
+            kotlinx.coroutines.runBlocking {
+                repository.adoptFileChapters(id, listOf(LocalBookChapter("Intro", 0, 90_000), LocalBookChapter("Topic", 90_000, 600_000)))
+            }
+        }
+
+        repository.ensureChapters(id)
+
+        assertEquals("https://example.com/ldn.json", requested.last())
+        assertEquals(listOf(0L, 90_000L), db.bookDao().chapters(id).map { it.startMs })
+        assertEquals(ChapterSource.AUDIO, db.bookDao().chapterSource(id))
+    }
+
+    @Test
+    fun `the file's chapters are the episode's own if the feed names none`() = runTest {
+        val feedId = subscribe()
+        val id = idOf(feedId, "A")
+
+        assertEquals(true, repository.adoptFileChapters(id, listOf(LocalBookChapter("Intro", 0, 60_000), LocalBookChapter("Topic", 60_000, 600_000))))
+
+        assertEquals(listOf("Intro", "Topic"), db.bookDao().chapters(id).map { it.title })
+        assertEquals(ChapterSource.FILE, db.bookDao().chapterSource(id))
     }
 
     @Test

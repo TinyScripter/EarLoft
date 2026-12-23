@@ -22,6 +22,7 @@ import de.kleinabersmart.earloft.core.database.entity.PodrollEntity
 import de.kleinabersmart.earloft.core.data.refresh.NewEpisodes
 import de.kleinabersmart.earloft.core.data.spoken.toModel
 import de.kleinabersmart.earloft.core.datasource.local.AudioFileChapters
+import de.kleinabersmart.earloft.core.datasource.local.LocalBookChapter
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.BookProgress
 import de.kleinabersmart.earloft.core.model.BookWithProgress
@@ -91,6 +92,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import javax.net.ssl.SSLException
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.abs
 
 sealed interface SubscribeResult {
     data class Added(val feedId: String) : SubscribeResult
@@ -180,6 +182,7 @@ class PodcastRepository @Inject constructor(
     private val ardSounds: ArdSoundsApi,
     private val settings: PodcastSettings,
     private val fileChapters: AudioFileChapters,
+    private val chapterImages: ChapterImages,
     // Lazy: switching the source in turn needs this repository.
     private val sourceSwitch: dagger.Lazy<PodcastSourceSwitch>,
     private val credentials: FeedCredentials,
@@ -1288,7 +1291,7 @@ class PodcastRepository @Inject constructor(
             // Contributors come back with every sync; only what changed is written.
             val persons = episode.persons.mapIndexed { index, p -> EpisodePersonEntity(id, index, p.name, p.role, p.group, p.imageUrl, p.url) }
             if (knownPersons[id].orEmpty() != persons) bookDao.replacePersons(id, persons)
-            val track = BookTrackEntity(id, 0, episode.audioUrl, 0, episode.durationMs.takeIf { it > 0 } ?: existing?.durationMs ?: 0, episode.mimeType)
+            val track = BookTrackEntity(id, 0, episode.audioUrl, 0, episode.durationOver(existing), episode.mimeType)
             // The download state isn't part of the feed and must not trigger a write; nor does an automatic download (review5 P27).
             val stored = bookDao.tracks(id).map {
                 it.copy(
@@ -1342,7 +1345,8 @@ class PodcastRepository @Inject constructor(
         if (book.kind != BookKind.EPISODE) return
         val url = book.chaptersUrl
         val miss = chapterMisses[bookId]?.takeIf { it.url == url }
-        if (url != null && book.chapterSource != ChapterSource.JSON && (miss == null || now() >= miss.retryAtMs)) {
+        val wanted = book.chapterSource.let { it == null || it < ChapterSource.JSON }
+        if (url != null && wanted && (miss == null || now() >= miss.retryAtMs)) {
             // On IO: the deadline runs in real time, even under the virtual time of the tests.
             val chapters = withContext(Dispatchers.IO) {
                 try {
@@ -1360,13 +1364,15 @@ class PodcastRepository @Inject constructor(
             }
             if (!chapters.isNullOrEmpty()) {
                 chapterMisses.remove(bookId)
-                storeChapters(bookId, chapters, ChapterSource.JSON, book.durationMs, book.chapterSource)
+                // While the list was loading, the player may have read the file's chapters; those stay.
+                database.withTransaction { storeChapters(bookId, chapters, ChapterSource.JSON, book.durationMs, bookDao.chapterSource(bookId)) }
                 return
             }
             val retryIn = if (chapters == null) CHAPTERS_OFFLINE_RETRY_MS else CHAPTERS_ANSWERED_RETRY_MS
             chapterMisses[bookId] = ChapterMiss(url, now() + retryIn)
         }
-        if (book.chapterSource == null) chaptersFromFile(bookId)
+        // Chapters without a noted source come from a chapter list (before schema v29, or v30 for reloading); they stay.
+        if (book.chapterSource == null && bookDao.chapters(bookId).isEmpty()) chaptersFromFile(bookId)
     }
 
     /** A chapter list that was last empty, rejected or unreachable; in memory only (one attempt per process). */
@@ -1375,23 +1381,62 @@ class PodcastRepository @Inject constructor(
     private val chapterMisses = ConcurrentHashMap<Long, ChapterMiss>()
 
     /**
-     * Chapters from the episode's downloaded file (ID3 `CHAP`, MP4) if it has none from another source yet; after the
-     * download and before playback. A file without chapters is also noted so it isn't read every time.
+     * Chapters from the episode's downloaded file (ID3 `CHAP`, MP4), see [adoptFileChapters]; after the download, and before playback
+     * if it has none from another source. A file without chapters is also noted so it isn't read every time.
      */
     suspend fun chaptersFromFile(bookId: Long) {
-        val book = bookDao.book(bookId)?.takeIf { it.kind == BookKind.EPISODE && it.chapterSource == null } ?: return
-        // Chapters without a noted source come from a chapter list (before schema v29, or v30 for reloading); they stay.
-        if (bookDao.chapters(bookId).isNotEmpty()) return
+        val book = bookDao.book(bookId)?.takeIf { it.kind == BookKind.EPISODE } ?: return
         val track = bookDao.tracks(bookId).firstOrNull { it.downloadState == TrackDownload.DONE } ?: return
         val file = track.filePath?.let(::File)?.takeIf { it.isFile } ?: return
         val chapters = fileChapters.read(file, track.mimeType, book.durationMs)
-        // A higher-ranked source may have written in the meantime (sync, JSON); then its list stays.
-        if (bookDao.chapterSource(bookId) != null) return
-        bookDao.replaceChapters(
-            bookId,
-            chapters.mapIndexed { index, chapter -> BookChapterEntity(bookId, index, chapter.title, chapter.startMs, chapter.endMs) },
-            ChapterSource.FILE,
-        )
+        if (chapters.isNotEmpty()) {
+            adoptFileChapters(bookId, chapters)
+            return
+        }
+        database.withTransaction {
+            // Another source may have written in the meantime (sync, JSON); then its list stays.
+            if (bookDao.chapterSource(bookId) == null && bookDao.chapters(bookId).isEmpty()) {
+                bookDao.replaceChapters(bookId, emptyList(), ChapterSource.FILE)
+            }
+        }
+    }
+
+    /**
+     * Adopts the chapters of the audio file being played or just downloaded. If the feed names chapters, they stay (titles, links) and
+     * get the file's times and pictures ([ChapterSource.AUDIO]), provided both lists describe the same ([placeInFile]); otherwise
+     * the file's own are the episode's chapters. `true` if something changed.
+     */
+    suspend fun adoptFileChapters(bookId: Long, chapters: List<LocalBookChapter>): Boolean {
+        if (chapters.isEmpty() || bookDao.book(bookId)?.kind != BookKind.EPISODE) return false
+        // Before the transaction: it must not wait for files. Stored again even if known, the cache may have been cleared.
+        val images = chapters.associateWith { chapter -> chapter.picture?.let { chapterImages.store(it.bytes) } }
+        return database.withTransaction {
+            val book = bookDao.book(bookId) ?: return@withTransaction false
+            val known = bookDao.chapters(bookId)
+            // Chapters without a noted source are from the feed, too (see [ensureChapters]).
+            val fromFeed = known.isNotEmpty() && book.chapterSource != ChapterSource.FILE
+            val entities = if (!fromFeed) {
+                chapters.mapIndexed { index, chapter ->
+                    BookChapterEntity(bookId, index, chapter.title, chapter.startMs, chapter.endMs, imageUrl = images[chapter])
+                }
+            } else {
+                val placed = placeInFile(known, chapters) ?: return@withTransaction false
+                // Nothing the feed's list doesn't already say: it keeps its rank.
+                val moved = placed.zip(known).any { (place, chapter) -> abs(place.startMs - chapter.startMs) > SAME_START_MS }
+                if (!moved && placed.none { place -> place.inFile?.let(images::get) != null }) return@withTransaction false
+                val end = maxOf(book.durationMs, chapters.last().endMs, placed.last().startMs + 1)
+                known.mapIndexed { index, chapter ->
+                    chapter.copy(
+                        startMs = placed[index].startMs,
+                        endMs = placed.getOrNull(index + 1)?.startMs ?: end,
+                        imageUrl = placed[index].inFile?.let(images::get) ?: chapter.imageUrl,
+                    )
+                }
+            }
+            if (entities == known) return@withTransaction false
+            bookDao.replaceChapters(bookId, entities, if (fromFeed) ChapterSource.AUDIO else ChapterSource.FILE)
+            true
+        }
     }
 
     /**
@@ -1427,6 +1472,15 @@ class PodcastRepository @Inject constructor(
         return (episode.publishedAt > 0 && addedAt == episode.publishedAt) || fileName(remoteId) == fileName(episode.audioUrl)
     }
 
+    /**
+     * The length the feed gives; the known one if it gives none, or if the chapters are those of the played file
+     * ([ChapterSource.AUDIO]): that one is longer by the inserted advertising, and its last chapters may start after the feed's end.
+     */
+    private fun ParsedEpisode.durationOver(existing: BookEntity?): Long {
+        val known = existing?.durationMs ?: 0
+        return if (durationMs <= 0 || (known > 0 && existing?.chapterSource == ChapterSource.AUDIO)) known else durationMs
+    }
+
     private fun ParsedEpisode.toEntity(
         feedId: String,
         feedTitle: String,
@@ -1442,7 +1496,7 @@ class PodcastRepository @Inject constructor(
         normTitle = title.normalizeForMerge(),
         author = feedTitle,
         description = description.toDescriptionHtml(),
-        durationMs = durationMs.takeIf { it > 0 } ?: existing?.durationMs ?: 0,
+        durationMs = durationOver(existing),
         // Without a date in the feed, the time the episode first appeared stays. A date in the future counts from when the
         // episode appeared, otherwise it stood at the top of "Recently added" and "New" until that day (review3 Q6).
         addedAt = when {

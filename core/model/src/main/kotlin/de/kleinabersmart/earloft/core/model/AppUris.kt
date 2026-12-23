@@ -14,6 +14,8 @@ object AppUris {
     private const val ARTIST_IMAGE_PREFIX = "$SCHEME://cover/artist/"
     private const val BOOK_COVER_PREFIX = "$SCHEME://cover/book/"
     private const val AUTHOR_IMAGE_PREFIX = "$SCHEME://cover/author/"
+    private const val CHAPTER_IMAGE_PREFIX = "$SCHEME://cover/chapter/"
+    private val CHAPTER_IMAGE_KEY = Regex("[0-9a-f]+")
 
     fun song(songId: Long): String = "$SONG_PREFIX$songId"
 
@@ -27,6 +29,12 @@ object AppUris {
     fun authorImage(name: String): String = "$AUTHOR_IMAGE_PREFIX${URLEncoder.encode(name, "UTF-8")}"
 
     fun parseAuthorImageName(uri: String): String? = uri.removePrefixOrNull(AUTHOR_IMAGE_PREFIX)?.let { URLDecoder.decode(it, "UTF-8") }
+
+    /** Image embedded in a chapter of an audio file; [key] is the name it is stored under. */
+    fun chapterImage(key: String): String = "$CHAPTER_IMAGE_PREFIX$key"
+
+    /** Only hexadecimal keys: they become a file name. */
+    fun parseChapterImageKey(uri: String): String? = uri.removePrefixOrNull(CHAPTER_IMAGE_PREFIX)?.takeIf(CHAPTER_IMAGE_KEY::matches)
 
     fun parseBookCoverId(uri: String): Long? = uri.removePrefixOrNull(BOOK_COVER_PREFIX)?.toLongOrNull()
 

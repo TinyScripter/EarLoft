@@ -3,6 +3,7 @@ package de.kleinabersmart.earloft.core.datasource.local
 import androidx.annotation.OptIn
 import androidx.media3.common.Metadata
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.extractor.metadata.id3.ApicFrame
 import androidx.media3.extractor.metadata.id3.ChapterFrame
 import androidx.media3.extractor.metadata.id3.InternalFrame
 import androidx.media3.extractor.metadata.id3.TextInformationFrame
@@ -40,8 +41,9 @@ data class SpokenTags(
         private val DESCRIPTION_FRAMES = listOf("TDES")
         private val YEAR = Regex("""^\d{4}(?!\d)""")
 
+        /** [pictures]: also the pictures of the chapters; without, a scan doesn't keep the images of a whole library in memory. */
         @OptIn(UnstableApi::class)
-        internal fun from(metadata: List<Metadata>): SpokenTags {
+        internal fun from(metadata: List<Metadata>, pictures: Boolean = false): SpokenTags {
             val frames = mutableMapOf<String, String>()
             val descriptions = mutableMapOf<String, String>()
             val chapters = mutableListOf<LocalBookChapter>()
@@ -60,7 +62,7 @@ data class SpokenTags(
                         is VorbisComment -> descriptions.putIfAbsent(entry.key.uppercase(), entry.value)
                         // Free-form iTunes fields of an MP4 file (`----:com.apple.iTunes:SUBTITLE`).
                         is InternalFrame -> if (entry.text.isNotBlank()) descriptions.putIfAbsent(entry.description.uppercase(), entry.text.trim())
-                        is ChapterFrame -> chapters += chapterOf(entry)
+                        is ChapterFrame -> chapters += chapterOf(entry, pictures)
                     }
                 }
             }
@@ -96,13 +98,19 @@ data class SpokenTags(
         }
 
         @OptIn(UnstableApi::class)
-        private fun chapterOf(frame: ChapterFrame): LocalBookChapter {
-            val title = (0 until frame.subFrameCount)
-                .map { frame.getSubFrame(it) }
+        private fun chapterOf(frame: ChapterFrame, pictures: Boolean): LocalBookChapter {
+            val frames = (0 until frame.subFrameCount).map { frame.getSubFrame(it) }
+            val title = frames
                 .filterIsInstance<TextInformationFrame>()
                 .firstOrNull { it.id == "TIT2" }
                 ?.values?.firstOrNull()?.trim()
-            return LocalBookChapter(title?.takeIf { it.isNotEmpty() } ?: frame.chapterId, frame.startTimeMs.toLong(), frame.endTimeMs.toLong())
+            val picture = if (pictures) frames.filterIsInstance<ApicFrame>().firstOrNull { it.pictureData.isNotEmpty() } else null
+            return LocalBookChapter(
+                title?.takeIf { it.isNotEmpty() } ?: frame.chapterId,
+                frame.startTimeMs.toLong(),
+                frame.endTimeMs.toLong(),
+                picture?.let { ChapterPicture(it.pictureData) },
+            )
         }
     }
 }

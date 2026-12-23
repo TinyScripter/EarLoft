@@ -22,7 +22,16 @@ import javax.inject.Singleton
 /** An audio file of a local book. [uri] is the `content://` address in MediaStore. */
 data class LocalBookTrack(val uri: String, val startMs: Long, val durationMs: Long, val mimeType: String?)
 
-data class LocalBookChapter(val title: String, val startMs: Long, val endMs: Long)
+data class LocalBookChapter(
+    val title: String,
+    val startMs: Long,
+    val endMs: Long,
+    /** The chapter's own picture; only read for an episode that is played or was just downloaded, never during a scan. */
+    val picture: ChapterPicture? = null,
+)
+
+/** The image file embedded in a chapter (ID3 `APIC` within `CHAP`). */
+class ChapterPicture(val bytes: ByteArray)
 
 data class LocalBookDetails(
     val title: String,

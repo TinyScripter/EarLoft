@@ -27,6 +27,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -163,6 +164,19 @@ class BookRepository @Inject constructor(
         val files = dao.tracks(bookId)
         if (files.isEmpty()) return null
         return BookTimeline(book.durationMs, files.map { it.toModel() }, chaptersOf(dao.chapters(bookId), files))
+    }
+
+    /** Like [timeline], and again when the chapters change (the player finds them in the file once it plays, [chapters]). */
+    fun observeTimeline(bookId: Long): Flow<BookTimeline?> = flow {
+        val first = timeline(bookId)
+        emit(first)
+        var shown = first?.chapters
+        chapters(bookId).collect { chapters ->
+            if (chapters == shown.orEmpty()) return@collect
+            val changed = timeline(bookId, fetch = false) ?: return@collect
+            shown = changed.chapters
+            emit(changed)
+        }
     }
 
     /** Files of the book with their server IDs, for the media URLs. */

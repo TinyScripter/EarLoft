@@ -270,7 +270,9 @@ internal class EpisodeDownloadEdgesImpl @Inject constructor(
     }
 
     override suspend fun downloaded(bookId: Long) {
-        // If the feed lists no chapters, they may be in the file (concept 12.5 "chapter sources").
+        // Pictures and exact times of the chapters are in the file (concept 12.5 "chapter sources"); the feed's list first, the
+        // file's chapters are matched with it.
+        podcasts.ensureChapters(bookId)
         podcasts.chaptersFromFile(bookId)
         // Fetch the transcript too, so it's available offline (concept 12.5 "transcripts").
         transcripts.prefetch(bookId)

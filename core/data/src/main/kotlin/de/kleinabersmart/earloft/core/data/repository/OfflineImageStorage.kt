@@ -52,8 +52,11 @@ internal const val PART_SUFFIX = ".part"
  * File name for [key] (image URL, author name): 128 bits of SHA-256. With `hashCode` (32 bits), from a few thousand
  * addresses on, two images shared a file noticeably often (review D35).
  */
-internal fun hashedName(key: String): String =
-    MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).take(16).joinToString("") { byte ->
+internal fun hashedName(key: String): String = hashedName(key.toByteArray())
+
+/** As above, for content instead of an address. */
+internal fun hashedName(content: ByteArray): String =
+    MessageDigest.getInstance("SHA-256").digest(content).take(16).joinToString("") { byte ->
         val value = byte.toInt() and 0xff
         "${HEX[value shr 4]}${HEX[value and 0x0f]}"
     }

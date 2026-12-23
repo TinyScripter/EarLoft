@@ -105,7 +105,7 @@ class PodcastRefresherTest {
             .build()
         repository = PodcastRepository(
             db, db.podcastDao(), db.bookDao(), PodcastFeedApi(client), ArdSoundsApi(client), settings,
-            AudioFileChapters(context), { error("no source switch in tests") }, testFeedCredentials(db), EpisodeQueue(context, db.bookDao()),
+            AudioFileChapters(context), ChapterImages(context, db.bookDao(), PodcastFeedApi(OkHttpClient())), { error("no source switch in tests") }, testFeedCredentials(db), EpisodeQueue(context, db.bookDao()),
         )
         WorkManagerTestInitHelper.initializeTestWorkManager(context, Configuration.Builder().setExecutor(SynchronousExecutor()).build())
         workManager = WorkManager.getInstance(context)

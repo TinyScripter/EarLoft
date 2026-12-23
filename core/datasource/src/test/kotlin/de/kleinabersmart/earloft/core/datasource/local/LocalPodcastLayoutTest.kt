@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.datasource.local
 
 import androidx.media3.common.Metadata
+import androidx.media3.extractor.metadata.id3.ApicFrame
 import androidx.media3.extractor.metadata.id3.ChapterFrame
 import androidx.media3.extractor.metadata.id3.Id3Frame
 import androidx.media3.extractor.metadata.id3.InternalFrame
@@ -115,6 +116,23 @@ class LocalPodcastLayoutTest {
         assertEquals("An episode", tags.description)
         assertEquals(listOf("Intro", "Interview", "c4"), tags.chapters.map { it.title })
         assertEquals(467_210L, tags.chapters.first().startMs)
+    }
+
+    @Test
+    fun `chapter pictures are only read when asked for`() {
+        val bytes = byteArrayOf(1, 2, 3)
+        val metadata = listOf(
+            Metadata(
+                ChapterFrame("c1", 0, 60_000, 0, 0, arrayOf<Id3Frame>(TextInformationFrame("TIT2", null, listOf("Intro")))),
+                ChapterFrame(
+                    "c2", 60_000, 120_000, 0, 0,
+                    arrayOf(TextInformationFrame("TIT2", null, listOf("Topic")), ApicFrame("image/jpeg", null, 0, bytes)),
+                ),
+            ),
+        )
+
+        assertEquals(listOf(null, bytes), fileChaptersOf(metadata).map { it.picture?.bytes })
+        assertEquals(listOf(null, null), SpokenTags.from(metadata).chapters.map { it.picture })
     }
 
     @Test

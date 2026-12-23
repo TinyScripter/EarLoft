@@ -19,8 +19,8 @@ internal class LocalTagReader(private val context: Context) {
     /** `null` if the file isn't readable. */
     suspend fun read(uri: Uri): EmbeddedTags? = metadata(uri, EmbeddedTags::from)
 
-    /** Date, description, subtitle and chapters of an episode or book; `null` if the file isn't readable. */
-    suspend fun readSpoken(uri: Uri): SpokenTags? = metadata(uri, SpokenTags::from)
+    /** Date, description, subtitle and chapters ([pictures]: with theirs) of an episode or book; `null` if the file isn't readable. */
+    suspend fun readSpoken(uri: Uri, pictures: Boolean = false): SpokenTags? = metadata(uri) { SpokenTags.from(it, pictures) }
 
     private suspend fun <T> metadata(uri: Uri, parse: (List<Metadata>) -> T): T? = try {
         withTimeout(TIMEOUT_MS) {

@@ -326,7 +326,10 @@ data class BookChapterEntity(
     val title: String,
     val startMs: Long,
     val endMs: Long,
-    /** Image and website of the chapter (schema v30), only for episodes from a chapter list or Podlove. */
+    /**
+     * Image and website of the chapter (schema v30), only for episodes: from a chapter list or Podlove (http(s)), the image also
+     * from the audio file (`earloft://cover/chapter/…`).
+     */
     val imageUrl: String? = null,
     val url: String? = null,
 )

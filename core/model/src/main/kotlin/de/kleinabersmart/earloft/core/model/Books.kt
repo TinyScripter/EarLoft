@@ -37,8 +37,11 @@ enum class DownloadFailure {
  * Where an episode's chapters come from, in ascending rank (concept 12.5 "chapter sources"): from the downloaded file
  * (ID3 `CHAP`, MP4), from the feed (Podlove Simple Chapters) or from the feed's chapter list (`podcast:chapters`, JSON).
  * A source only replaces chapters of the same or lower rank.
+ *
+ * [AUDIO] is the list of the feed (either form) with the times and pictures of the chapters in the audio file that is actually
+ * played. Servers insert advertising into the file, the feed's times are those of the file without it, so the file's times win.
  */
-enum class ChapterSource { FILE, FEED, JSON }
+enum class ChapterSource { FILE, FEED, JSON, AUDIO }
 
 /** `serverId` of the books from the "Audiobooks" folder on this device (concept 12.1); there is no server for them. */
 const val LOCAL_BOOK_SERVER_ID = "local"
