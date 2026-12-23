@@ -33,6 +33,8 @@ import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -224,6 +226,18 @@ class BookPlaybackSourceTest {
         assertEquals("https://example.org/podcast.jpg", source.prepare(plain)!!.castCoverUrl)
         // A book from the device has no public image.
         assertNull(source.prepare(bookId)!!.castCoverUrl)
+    }
+
+    @Test
+    fun `every start has its own number, restoring and rebuilding is none`() = runTest {
+        val first = source.prepare(bookId)!!.startId
+        val second = source.prepare(bookId)!!.startId
+
+        assertNotNull(first)
+        assertNotNull(second)
+        assertNotEquals(first, second)
+        assertNull(source.restore(bookId)!!.startId)
+        assertNull(source.rebuild(bookId)!!.startId)
     }
 
     @Test

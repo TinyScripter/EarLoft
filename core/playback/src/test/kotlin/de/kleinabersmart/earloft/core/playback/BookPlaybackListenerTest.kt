@@ -194,7 +194,7 @@ class BookPlaybackListenerTest {
      * Puts [bookId] into the player, paused at [positionMs] in the book, as the service does; from file [windowStart] on only
      * (while casting the player holds a window of a long book).
      */
-    private suspend fun load(bookId: Long, positionMs: Long = 0, unavailable: Set<Int> = emptySet(), windowStart: Int = 0, storedAt: Long? = null) {
+    private suspend fun load(bookId: Long, positionMs: Long = 0, unavailable: Set<Int> = emptySet(), windowStart: Int = 0, storedAt: Long? = null, startId: Long? = null) {
         val timeline = books.timeline(bookId)!!
         val prepared = PreparedBook(
             book = books.bookNow(bookId)!!,
@@ -204,6 +204,7 @@ class BookPlaybackListenerTest {
             resumedFromServer = false,
             speed = 1f,
             storedAt = storedAt,
+            startId = startId,
         )
         val located = timeline.locate(positionMs)
         player.load(prepared.toMediaItems().drop(windowStart), located.trackIndex - windowStart, located.offsetMs)
@@ -619,6 +620,40 @@ class BookPlaybackListenerTest {
     }
 
     @Test
+    fun `a paused book started again at a chosen spot plays exactly there`() = runBlocking {
+        settings.setRestartChapter(true)
+        try {
+            val bookId = book()
+            load(bookId, positionMs = 200_000, startId = 1)
+            listener.restoredPaused(bookId, System.currentTimeMillis() - 3_600_000)
+
+            // A bookmark 20 s into the second chapter.
+            load(bookId, positionMs = CHAPTER_MS + 20_000, startId = 2)
+            player.play()
+            quiet()
+            assertEquals(CHAPTER_MS + 20_000, player.currentPosition)
+        } finally {
+            settings.setRestartChapter(false)
+        }
+    }
+
+    @Test
+    fun `the same queue coming again keeps a long pause`() = runBlocking {
+        // The cast handover brings the items of the last start, another window of a long book rebuilt ones without a start.
+        for (again in listOf(1L, null)) {
+            val bookId = book("Book $again")
+            load(bookId, positionMs = 200_000, startId = 1)
+            listener.restoredPaused(bookId, System.currentTimeMillis() - 3_600_000)
+
+            load(bookId, positionMs = 200_000, startId = again)
+            player.play()
+            eventually { assertEquals(200_000L - ResumeRule.DEFAULT_REWIND_S * 1000, player.currentPosition) }
+            player.pause()
+            idle()
+        }
+    }
+
+    @Test
     fun `a jump outside the cast window ends a long pause too`() = runBlocking {
         val bookId = book(files = 3)
         listener.restoredPaused(bookId, System.currentTimeMillis() - 3_600_000)
@@ -852,6 +887,9 @@ class BookPlaybackListenerTest {
     /** Holds a queue and a position the test sets; plays nothing by itself. */
     private class BookPlayer : SimpleBasePlayer(Looper.getMainLooper()) {
         private var items: List<MediaItem> = emptyList()
+
+        /** Every load brings new entries, also for the same files, as in ExoPlayer and on the receiver. */
+        private var loads = 0
         private var index = 0
         private var positionMs = 0L
         private var playWhenReady = false
@@ -860,6 +898,7 @@ class BookPlaybackListenerTest {
 
         fun load(items: List<MediaItem>, index: Int, positionMs: Long) {
             this.items = items
+            loads++
             this.index = index
             this.positionMs = positionMs
             state = Player.STATE_READY
@@ -897,7 +936,7 @@ class BookPlaybackListenerTest {
 
         override fun getState(): State = State.Builder()
             .setAvailableCommands(Player.Commands.Builder().addAllCommands().build())
-            .setPlaylist(items.map { MediaItemData.Builder(it.mediaId).setMediaItem(it).setDurationUs(FILE_MS * 1_000).build() })
+            .setPlaylist(items.map { MediaItemData.Builder(loads to it.mediaId).setMediaItem(it).setDurationUs(FILE_MS * 1_000).build() })
             .setCurrentMediaItemIndex(if (items.isEmpty()) C.INDEX_UNSET else index)
             .setContentPositionMs(positionMs)
             .setPlayWhenReady(playWhenReady, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)

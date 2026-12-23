@@ -106,6 +106,9 @@ internal class BookPlaybackListener(
     private var pausedBookId: Long? = null
     private var pausedAt = 0L
 
+    /** The last start of the loaded book ([MediaItem.startId]). */
+    private var startId: Long? = null
+
     /** Play came before the book's timeline was loaded (cold start via headphones): apply the rule afterwards. */
     private var rewindWhenLoaded: Long? = null
 
@@ -214,8 +217,13 @@ internal class BookPlaybackListener(
             updateTimers()
             return
         }
+        val newStart = mediaItem.startId?.takeIf { it != startId }
+        if (newStart != null) startId = newStart
         // Within a book (next file) everything stays; for a different book, its speed applies.
         if (timelineBookId == bookId) {
+            // Started again while paused (chapter, bookmark, transcript, "Continue listening"): the start position is chosen or
+            // already has the resume rule applied. The same queue coming again (cast handover, another window) is no start.
+            if (newStart != null) endPause()
             // Back from music to the same book: the music turned off the effects and ended their observer.
             if (effectsJob?.isActive != true) followEffects(bookId)
             if (storedProgressJob?.isActive != true) followStoredProgress(bookId)
@@ -389,8 +397,8 @@ internal class BookPlaybackListener(
     }
 
     /**
-     * The user chose a spot themselves (slider, skip buttons, chapters): playback starts exactly there. The resume rule is about
-     * finding the way back in where one stopped listening.
+     * The user chose a spot themselves (slider, skip buttons, chapters) or started the book again: playback starts exactly there. The
+     * resume rule is about finding the way back in where one stopped listening.
      */
     private fun endPause() {
         pausedBookId = null

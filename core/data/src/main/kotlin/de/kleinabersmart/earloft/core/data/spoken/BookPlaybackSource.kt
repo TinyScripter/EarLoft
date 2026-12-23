@@ -12,6 +12,7 @@ import de.kleinabersmart.earloft.core.network.forAccount
 import kotlinx.coroutines.flow.first
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.File
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -50,6 +51,11 @@ data class PreparedBook(
      * state after loading: another device may have saved a newer one while the book was being prepared.
      */
     val storedAt: Long? = null,
+    /**
+     * Only with [BookPlaybackSource.prepare]: a number of its own for every start (unique while the app runs). The player tells a new
+     * start of the loaded book by it from the same queue coming again (cast handover, another window of a long book).
+     */
+    val startId: Long? = null,
 )
 
 @Singleton
@@ -173,10 +179,14 @@ class BookPlaybackSource @Inject constructor(
                 ?: if (episode) covers.episodeImageUrl(bookId) else repository.coverUrlOf(bookId).takeIf { book.isArdSounds },
             pausedSinceMs = if (forPlayback) null else progress?.takeUnless { it.finished }?.updatedAt,
             storedAt = storedAt,
+            startId = if (forPlayback) startIds.incrementAndGet() else null,
         )
     }
 
     private companion object {
         const val CAST_COVER_PX = 512
+
+        /** Last [PreparedBook.startId]. */
+        val startIds = AtomicLong()
     }
 }
