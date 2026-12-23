@@ -80,7 +80,10 @@ androidComponents {
 /**
  * Pairing a car (concept 18.4a): the "Pair car" row in Sync between devices and the earloft://pair link. Off until the car app
  * (:automotive) is released; on in debug builds for its development. As a constant (`BuildConfig.CAR_PAIRING`), so R8 removes
- * the page and its code scanner library from builds without it, and as a resource (`@bool/car_pairing`) for the manifest.
+ * the page from builds without it, and as a resource (`@bool/car_pairing`) for the manifest. The code scanner library is only a
+ * debug dependency (`PairingCodeScanner.kt` in `src/debug` and `src/release`). To release car pairing: switch it on here, make the
+ * library an `implementation`, move the debug `PairingCodeScanner.kt` to `src/main`, and name the scanner in `PRIVACY.md`,
+ * `PRIVACY.de.md` and Play's data safety form again.
  */
 fun com.android.build.api.dsl.VariantDimension.carPairing(enabled: Boolean) {
     buildConfigField("boolean", "CAR_PAIRING", enabled.toString())
@@ -159,8 +162,8 @@ dependencies {
     // Sync via Google Drive: access to the app's hidden folder (sync_konzept.md 4.1).
     implementation(libs.play.services.auth)
     implementation(libs.kotlinx.coroutines.play.services)
-    // Reads the car's pairing code (concept 18.4a) without the camera permission.
-    implementation(libs.play.services.code.scanner)
+    // Reads the car's pairing code (concept 18.4a) without the camera permission; not in the release, see carPairing above.
+    debugImplementation(libs.play.services.code.scanner)
 
     // ViewModel tests (review A3): real Hilt graph under Robolectric, only playback is faked.
     testImplementation(libs.hilt.android.testing)

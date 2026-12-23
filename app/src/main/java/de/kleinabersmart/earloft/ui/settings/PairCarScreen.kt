@@ -1,6 +1,5 @@
 package de.kleinabersmart.earloft.ui.settings
 
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,10 +25,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.google.mlkit.common.MlKitException
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import de.kleinabersmart.earloft.core.ui.permission.rememberLocalNetworkRequester
 import de.kleinabersmart.earloft.core.ui.settings.SettingsPage
 import de.kleinabersmart.earloft.core.ui.spoken.OpenIdRedirects
@@ -61,19 +56,7 @@ fun PairCarScreen(
     }
     val signIn = rememberLocalNetworkRequester { viewModel.signIn(browser.redirectUri) }
     val context = LocalContext.current
-    // The scanner of Google Play services: its own activity, no camera permission for the app.
-    val scan: () -> Unit = {
-        val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
-        GmsBarcodeScanning.getClient(context, options).startScan()
-            .addOnSuccessListener { viewModel.onScanned(it.rawValue) }
-            .addOnFailureListener { e ->
-                // Closed by the user: nothing to say.
-                if ((e as? MlKitException)?.errorCode != MlKitException.CODE_SCANNER_CANCELLED) {
-                    Log.w("PairCar", "Code scanner failed", e)
-                    viewModel.scannerUnavailable()
-                }
-            }
-    }
+    val scan: () -> Unit = { scanPairingCode(context, viewModel::onScanned, viewModel::scannerUnavailable) }
 
     SettingsPage(stringResource(UiR.string.pairing_phone_title), onBack, modifier) {
         item(key = "content") {

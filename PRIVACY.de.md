@@ -1,6 +1,6 @@
 # Datenschutzerklärung für EarLoft
 
-**Stand:** 22. Dezember 2026  
+**Stand:** 23. Dezember 2026  
 **App-ID:** de.kleinabersmart.earloft (Handy und Wear-OS-Uhr)  
 **Entwickler:** kleinabersmart (Sebastian Walczyk)
 
@@ -29,11 +29,6 @@ und betreibt keinen eigenen Server. Es gibt kein Konto, das du anlegen musst.
   etwa das Finden von Cast-Geräten, Cast-Sitzungen sowie Angaben zum Handy und zur App, um das Casten zu überwachen und
   zu verbessern; Google bewahrt sie nur kurz auf, gibt sie nicht an Dritte weiter und erstellt daraus kein Profil von
   dir. Der Entwickler erhält keine dieser Daten.
-* **Code-Scanner von Google:** Um einen Kopplungscode zu lesen, den EarLoft in einem Auto anzeigt, nutzt EarLoft den
-  Code-Scanner von Google (ML Kit, Teil der Google Play-Dienste). Der Scanner öffnet die Kamera selbst, erkennt den Code
-  auf dem Gerät und gibt EarLoft nur den Text des Codes; EarLoft erhält keinen Kamerazugriff und keine Bilder. Nach
-  Googles Angaben sendet ML Kit Angaben zum Gerät und zur App sowie Fehlercodes und Nutzungsmesswerte zur Diagnose und
-  Auswertung an Google; Google gibt diese Daten nicht an Dritte weiter. Der Entwickler erhält keine dieser Daten.
 
 ---
 
@@ -193,8 +188,7 @@ Der Sleep-Timer von Büchern und Folgen lässt sich durch Schütteln des Handys 
 (Beschleunigungssensor) nur in der letzten Minute des Timers und bis zu zwei Minuten nach seinem Ablauf gelesen. Seine
 Werte verlassen das Gerät nie. Du kannst das in den Einstellungen ausschalten.
 
-EarLoft fragt nicht nach Zugriff auf Standort, Mikrofon, Kamera, Kontakte, Telefon oder Bluetooth. Der Code-Scanner (Abschnitt 1) nutzt die
-Kamera innerhalb der Google Play-Dienste, nicht über EarLoft.
+EarLoft fragt nicht nach Zugriff auf Standort, Mikrofon, Kamera, Kontakte, Telefon oder Bluetooth.
 
 ---
 

@@ -722,7 +722,7 @@ fun EarLoftApp(
                 onPairCar = if (carPairing) { { navigator.navigate(PairCarRoute()) } } else null,
             )
         }
-        // A build constant: without car pairing R8 drops the page and the code scanner with it.
+        // A build constant: without car pairing R8 drops the page.
         if (BuildConfig.CAR_PAIRING) {
             entry<PairCarRoute>(metadata = detailPane()) { route ->
                 PairCarScreen(onBack = { navigator.goBack(route) }, link = route.link)
