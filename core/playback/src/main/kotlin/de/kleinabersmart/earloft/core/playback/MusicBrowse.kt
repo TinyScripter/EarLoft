@@ -172,6 +172,9 @@ internal class MusicBrowse @Inject constructor(
 
     suspend fun albumSongs(albumId: Long): List<Song> = libraryRepository.album(albumId).first()?.songs.orEmpty()
 
+    /** Songs of the genre [name] in random order (voice command). */
+    suspend fun shuffledGenre(name: String, limit: Int): List<Song> = libraryRepository.songsOfGenre(name).shuffled().take(limit)
+
     /** Shuffled favorites; without favorites the whole library shuffled (voice command without a term). */
     suspend fun shuffledFavorites(limit: Int): List<Song> {
         val favorites = favoritesRepository.favorites().first()

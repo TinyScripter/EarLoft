@@ -6,6 +6,7 @@ import de.kleinabersmart.earloft.core.model.Artist
 import de.kleinabersmart.earloft.core.model.Book
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.BookWithProgress
+import de.kleinabersmart.earloft.core.model.Genre
 import de.kleinabersmart.earloft.core.model.PodcastFeed
 import de.kleinabersmart.earloft.core.model.SearchResults
 import de.kleinabersmart.earloft.core.model.Song
@@ -72,6 +73,25 @@ class VoiceTargetTest {
         // Only the whole name; an exact book title still comes first.
         assertEquals(VoiceTarget.None, chooseVoiceTarget("Road", AreaSearchResults.EMPTY, playlists))
         assertEquals(VoiceTarget.Spoken(20), chooseVoiceTarget("Hedwig", hits.copy(books = listOf(book(20, "Hedwig"))), playlists))
+    }
+
+    @Test
+    fun `the exact name of a genre plays it instead of an artist or song that is only called similar`() {
+        val hits = AreaSearchResults(
+            music = SearchResults(
+                songs = listOf(song(1, "Jazz")),
+                albums = listOf(Album(5, "Jazz", "Queen", null, 13)),
+                artists = listOf(Artist(9, "Jazzkantine", 3)),
+                genres = listOf(Genre("Acid Jazz", 1, 8), Genre("Jazz", 4, 40)),
+            ),
+        )
+        assertEquals(VoiceTarget.Genre("Jazz"), chooseVoiceTarget(" jazz ", hits))
+        // A playlist of that name was named so by the user; part of a genre's name is no genre.
+        assertEquals(
+            VoiceTarget.Playlist(MediaIds.playlist(2)),
+            chooseVoiceTarget("Jazz", hits, listOf("Jazz" to MediaIds.playlist(2))),
+        )
+        assertEquals(VoiceTarget.Artist(9), chooseVoiceTarget("Acid", hits))
     }
 
     @Test

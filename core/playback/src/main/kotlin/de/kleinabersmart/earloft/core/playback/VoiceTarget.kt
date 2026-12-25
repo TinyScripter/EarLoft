@@ -14,13 +14,16 @@ internal sealed interface VoiceTarget {
     data class Artist(val artistId: Long) : VoiceTarget
     data class Album(val albumId: Long) : VoiceTarget
 
+    /** A genre in any spelling ([de.kleinabersmart.earloft.core.model.Genre.key]): its songs, shuffled. */
+    data class Genre(val name: String) : VoiceTarget
+
     /** A fixed or dynamic playlist, by its browse folder ([MediaIds.playlist], [MediaIds.smartPlaylist]). */
     data class Playlist(val folderId: String) : VoiceTarget
     data object None : VoiceTarget
 }
 
 /**
- * Picks from the results of the enabled areas: exact titles first (book, podcast, a playlist's name, song, episode), then, as
+ * Picks from the results of the enabled areas: exact titles first (book, podcast, a playlist's name, a genre, song, episode), then, as
  * before for music, the first artist or the first album, then the first podcast, the first book (search also finds books via
  * the author), the first episode, and finally all matching songs. [playlists] are the names and folders of the fixed and dynamic
  * playlists (empty with music off); only an exact name counts, as the user chose it.
@@ -36,6 +39,8 @@ internal fun chooseVoiceTarget(
     hits.books.firstOrNull { it.book.title.isWanted() }?.let { return VoiceTarget.Spoken(it.book.id) }
     hits.feeds.firstOrNull { it.title.isWanted() }?.let { return VoiceTarget.Feed(it.id) }
     playlists.firstOrNull { (name, _) -> name.isWanted() }?.let { (_, folderId) -> return VoiceTarget.Playlist(folderId) }
+    // Before the songs: "Play Jazz" means the genre, not the one song of that name; without this it played the first artist "Jazz …".
+    hits.music.genres.firstOrNull { it.name.isWanted() }?.let { return VoiceTarget.Genre(it.name) }
     hits.music.songs.filter { it.title.isWanted() }.takeIf { it.isNotEmpty() }?.let { return VoiceTarget.Songs(it) }
     hits.episodes.firstOrNull { it.book.title.isWanted() }?.let { return VoiceTarget.Spoken(it.book.id) }
     hits.music.artists.firstOrNull()?.let { return VoiceTarget.Artist(it.id) }

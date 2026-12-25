@@ -123,6 +123,7 @@ internal class BrowseTree @Inject constructor(
         is VoiceTarget.Feed -> podcasts.startEpisodeOf(target.feedId)?.let { VoiceTarget.Spoken(it) } ?: VoiceTarget.Songs(emptyList())
         is VoiceTarget.Artist -> VoiceTarget.Songs(music.artistSongs(target.artistId))
         is VoiceTarget.Album -> VoiceTarget.Songs(music.albumSongs(target.albumId))
+        is VoiceTarget.Genre -> VoiceTarget.Songs(music.shuffledGenre(target.name, VOICE_QUEUE_SIZE))
         VoiceTarget.None -> VoiceTarget.Songs(emptyList())
     }
 
