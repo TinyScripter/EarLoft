@@ -7,6 +7,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.repository.ConnectionResult
 import de.kleinabersmart.earloft.core.data.repository.ServerRepository
 import de.kleinabersmart.earloft.core.data.spoken.SpokenRefresher
@@ -16,6 +17,8 @@ import de.kleinabersmart.earloft.core.data.sync.LongScanState
 import de.kleinabersmart.earloft.core.data.sync.LongScans
 import de.kleinabersmart.earloft.core.data.sync.SyncFailure
 import de.kleinabersmart.earloft.core.model.SourceType
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -119,6 +122,7 @@ class WebDavBookFormViewModel @AssistedInject constructor(
     private val servers: WebDavBookServers,
     private val refresher: SpokenRefresher,
     serverRepository: ServerRepository,
+    @param:ApplicationScope private val applicationScope: CoroutineScope,
     @Assisted private val serverId: String?,
 ) : ViewModel() {
 
@@ -189,11 +193,18 @@ class WebDavBookFormViewModel @AssistedInject constructor(
         }
     }
 
+    /**
+     * Removing waits for a running sync of the share and finishes in the app scope even if the form is left meanwhile, so neither
+     * the share nor its password stays behind (as for an Audiobookshelf server, review H12).
+     */
     fun remove() {
         val id = serverId ?: return
+        if (_state.value.isBusy) return
+        _state.update { it.copy(isBusy = true, result = null) }
+        val removal = applicationScope.launch(Dispatchers.Main.immediate) { servers.remove(id) }
         viewModelScope.launch {
-            servers.remove(id)
-            _state.update { it.copy(done = true) }
+            removal.join()
+            _state.update { it.copy(isBusy = false, done = true) }
         }
     }
 

@@ -19,11 +19,13 @@ import de.kleinabersmart.earloft.core.network.webdav.WebDavClient
 import de.kleinabersmart.earloft.core.network.webdav.WebDavServer
 import de.kleinabersmart.earloft.core.network.webdav.WebDavServerRegistry
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.IOException
@@ -204,14 +206,16 @@ class WebDavBookServers @Inject constructor(
     /**
      * Removes the share with its books, their progress, bookmarks and downloads. Their listening time stays, under the share's
      * address ([SyncKeys.davScope]): so it keeps syncing over Google Drive like that of a share not set up here, instead of being
-     * cleared on the other devices as well.
+     * cleared on the other devices as well. Once begun it is not cancelled halfway, which would leave the password behind.
      */
     suspend fun remove(serverId: String) {
         longScans.cancel(serverId)
         exclusive(serverId) {
-            dao.deleteWebDavServer(serverId, statsGroup = dao.webDavServer(serverId)?.let { SyncKeys.davScope(it.baseUrl) })
-            secretStore.remove(passwordKey(serverId))
-            reload()
+            withContext(NonCancellable) {
+                dao.deleteWebDavServer(serverId, statsGroup = dao.webDavServer(serverId)?.let { SyncKeys.davScope(it.baseUrl) })
+                secretStore.remove(passwordKey(serverId))
+                reload()
+            }
         }
     }
 

@@ -170,12 +170,13 @@ fun AddRow(label: String, onClick: () -> Unit) {
 
 /** "Remove server" at the end of a server's edit form, in red; asks first ([title], [text]). */
 @Composable
-fun RemoveServerButton(title: String, text: String, onRemove: () -> Unit, modifier: Modifier = Modifier) {
+fun RemoveServerButton(title: String, text: String, onRemove: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     var asking by rememberSaveable { mutableStateOf(false) }
     OutlinedButton(
         onClick = { asking = true },
+        enabled = enabled,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+        border = if (enabled) BorderStroke(1.dp, MaterialTheme.colorScheme.error) else ButtonDefaults.outlinedButtonBorder(enabled = false),
         modifier = modifier,
     ) {
         Icon(painterResource(DesignR.drawable.ic_delete), contentDescription = null)

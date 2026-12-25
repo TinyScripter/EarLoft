@@ -210,6 +210,7 @@ private fun WebDavBookFormContent(
                     title = stringResource(R.string.server_remove_title, state.name),
                     text = stringResource(R.string.webdav_books_remove_text),
                     onRemove = onRemove,
+                    enabled = !state.isBusy,
                 )
                 Spacer(Modifier.size(16.dp))
             }
