@@ -109,6 +109,9 @@ class BookPlaybackListenerTest {
     private val persistScope = CoroutineScope(Dispatchers.IO + Job())
 
     private val endedEpisodes = mutableListOf<Long>()
+
+    /** Episodes that reached their outro while casting. */
+    private val remoteOutros = mutableListOf<Long>()
     private val chapters = mutableListOf<BookChapter?>()
 
     /** What storing the file's chapters does (`PodcastRepository.adoptFileChapters`). */
@@ -161,6 +164,7 @@ class BookPlaybackListenerTest {
             holding, books, progressSync, settings, StatsRepository(db.statsDao(), dao, db.podcastDao()),
             sessions, mainScope, persistScope,
             onEpisodeEnded = { endedEpisodes += it },
+            onRemoteOutro = { remoteOutros += it },
             onChapterChanged = { chapters += it },
             effects = effects,
             seekOutsideWindow = { bookId, trackIndex, offsetMs ->
@@ -834,12 +838,38 @@ class BookPlaybackListenerTest {
         // The receiver is still before the outro.
         player.driftTo(FILE_MS - 120_000)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
-        assertEquals(FILE_MS - 120_000, player.currentPosition)
+        assertTrue(remoteOutros.isEmpty())
 
         // Seven minutes of the episode, but the CPU was awake for twelve seconds only.
         player.driftTo(FILE_MS - 55_000)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
-        assertEquals(FILE_MS, player.currentPosition)
+        assertEquals(listOf(episodeId), remoteOutros)
+        // No jump to the end of the file, where the receiver may stall; the episode counts as played nevertheless.
+        assertEquals(FILE_MS - 55_000, player.currentPosition)
+        eventually { assertTrue(runBlocking { progress(episodeId) }?.finished == true) }
+
+        // Nothing follows: the service pauses, and that doesn't take the state back.
+        player.pause()
+        quiet()
+        assertTrue(progress(episodeId)!!.finished)
+        assertEquals(FILE_MS, progress(episodeId)!!.positionMs)
+        assertEquals(listOf(episodeId), remoteOutros)
+        assertTrue(endedEpisodes.isEmpty())
+    }
+
+    @Test
+    fun `on the phone itself the outro is skipped with a jump to the end`() = runBlocking {
+        db.podcastDao().upsertFeed(PodcastFeedEntity("local:podcast", url = "https://example.org/feed", title = "Podcast", skipOutroS = 60))
+        val episodeId = book("Episode", kind = BookKind.EPISODE, files = 1)
+        load(episodeId, positionMs = FILE_MS - 70_000)
+        player.play()
+        quiet()
+
+        player.driftTo(FILE_MS - 60_000)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(11))
+
+        assertTrue("jumped to the end", player.currentPosition >= FILE_MS)
+        assertTrue(remoteOutros.isEmpty())
     }
 
     @Test

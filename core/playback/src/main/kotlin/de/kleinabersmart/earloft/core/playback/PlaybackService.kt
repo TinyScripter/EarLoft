@@ -317,6 +317,7 @@ class PlaybackService : MediaLibraryService() {
         bookListener = BookPlaybackListener(
             player, bookRepository, bookProgressSync, spokenSettings, statsRepository, absSessionReporter, mainScope, applicationScope,
             onEpisodeEnded = { endedId -> continueWithNextEpisode(player, endedId) },
+            onRemoteOutro = { episodeId -> leaveOutro(player, episodeId) },
             onChapterChanged = { chapter ->
                 chapterTitle = chapter?.let { it.title.ifBlank { getString(R.string.spoken_chapter_number, it.index + 1) } }
                 chapterArt = chapter?.imageUrl?.let { image ->
@@ -536,12 +537,7 @@ class PlaybackService : MediaLibraryService() {
      */
     private fun continueWithNextEpisode(player: Player, endedId: Long) {
         mainScope.launch {
-            val prepared = withContext(Dispatchers.IO) {
-                continueListening.nextAfter(endedId)?.let { next ->
-                    continueListening.started(next)
-                    bookPlaybackSource.prepare(next)
-                }
-            } ?: return@launch
+            val prepared = prepareNextAfter(endedId) ?: return@launch
             val stillWaiting = when (player.playbackState) {
                 Player.STATE_ENDED -> player.currentMediaItem?.bookId == endedId
                 // Cast: the receiver stands still after the end and has usually already unloaded the episode.
@@ -554,6 +550,32 @@ class PlaybackService : MediaLibraryService() {
                 autoSleepStart?.followsOn()
                 player.playBook(prepared)
             }
+        }
+    }
+
+    /**
+     * While casting, [episodeId] reached its outro and is still playing: the next episode replaces it; without one (nothing
+     * follows, auto-play off, not castable) the receiver pauses.
+     */
+    private fun leaveOutro(player: Player, episodeId: Long) {
+        mainScope.launch {
+            val prepared = prepareNextAfter(episodeId)
+            // Something else was started or playback was paused (sleep timer) in the meantime: that stays.
+            if (player.currentMediaItem?.bookId != episodeId || !player.playWhenReady) return@launch
+            if (prepared != null && canPlay(prepared)) {
+                autoSleepStart?.followsOn()
+                player.playBook(prepared)
+            } else {
+                player.pause()
+            }
+        }
+    }
+
+    /** The episode that follows [endedId] by itself, ready to play; `null` if nothing follows or auto-play is off. */
+    private suspend fun prepareNextAfter(endedId: Long): PreparedBook? = withContext(Dispatchers.IO) {
+        continueListening.nextAfter(endedId)?.let { next ->
+            continueListening.started(next)
+            bookPlaybackSource.prepare(next)
         }
     }
 

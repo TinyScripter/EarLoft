@@ -59,6 +59,8 @@ internal class BookPlaybackListener(
     private val persistScope: CoroutineScope,
     /** A podcast episode has played to the end and the player is waiting (parameter: book ID of the episode). */
     private val onEpisodeEnded: (Long) -> Unit,
+    /** While casting, an episode reached its outro and counts as played; the receiver plays on until the next one is loaded (book ID). */
+    private val onRemoteOutro: (Long) -> Unit,
     /** The current chapter has changed; `null` for music, without chapters and while the timeline is loading. */
     private val onChapterChanged: (BookChapter?) -> Unit = {},
     private val effects: SpokenEffectsRepository,
@@ -548,6 +550,9 @@ internal class BookPlaybackListener(
     /**
      * Skip outro: when playback reaches the start of the outro, it jumps to the end of the episode; it then counts as
      * played, and things continue as at the end (next episode or pause). Whoever seeks into the outro themselves hears it.
+     *
+     * While casting it doesn't jump: sent to the very end of the file, the receiver may stall there for half a minute before it
+     * reports the end (seen on a device, review11 R11-5). The next episode replaces this one instead ([onRemoteOutro]).
      */
     private fun updateOutro() {
         outroJob?.cancel()
@@ -562,6 +567,13 @@ internal class BookPlaybackListener(
                 val (nowItem, _, nowPosition) = current() ?: return@launch
                 if (nowItem.bookId != item.bookId || !player.isPlaying) return@launch
                 missingMs = start - nowPosition
+            }
+            if (player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE) {
+                val bookId = item.bookId ?: return@launch
+                markFinished(bookId)
+                remoteEnd.reset()
+                onRemoteOutro(bookId)
+                return@launch
             }
             val end = player.duration.takeIf { it != C.TIME_UNSET && it > 0 }
             if (end != null) player.seekTo(player.currentMediaItemIndex, end) else seekInBook(timeline, timeline.durationMs)
