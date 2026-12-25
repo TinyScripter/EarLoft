@@ -39,6 +39,8 @@ import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
 import de.kleinabersmart.earloft.core.data.repository.ArtworkRepository
 import de.kleinabersmart.earloft.core.data.repository.FavoritesRepository
@@ -196,6 +198,7 @@ class PlaybackService : MediaLibraryService() {
     private var bookButtons = BookButtons.SEEK
     private var updateButtons: (() -> Unit)? = null
     private var streamPreloader: StreamPreloader? = null
+    private var remoteQueueGap: RemoteQueueGap? = null
     private val replayGain = ReplayGainProcessor()
 
     override fun onCreate() {
@@ -302,6 +305,7 @@ class PlaybackService : MediaLibraryService() {
         // Phone: cast-capable player around the ExoPlayer; listening history and queue follow whichever player is active.
         val factory = sessionPlayerFactory.orElse(null)
         val player = factory?.create(this, localPlayer) ?: localPlayer
+        remoteQueueGap = RemoteQueueGap(player, mainScope) { triggerNotificationUpdate() }.also(player::addListener)
         playTracker = PlayTracker(player) { songId, playedAt, listenedMs ->
             applicationScope.launch { playbackStateRepository.recordPlay(songId, playedAt, listenedMs) }
         }
@@ -850,6 +854,14 @@ class PlaybackService : MediaLibraryService() {
     private var bookWindowJob: Job? = null
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
+
+    /** Between two episodes on the cast receiver the service stays in the foreground ([RemoteQueueGap]). */
+    override fun onUpdateNotificationAsync(session: MediaSession, startInForegroundRequired: Boolean): ListenableFuture<Void?> =
+        if (remoteQueueGap?.holdsNotification == true) {
+            Futures.immediateFuture(null)
+        } else {
+            super.onUpdateNotificationAsync(session, startInForegroundRequired)
+        }
 
     /**
      * Swiping the app away ends paused playback on the phone. Not while casting: stopping would release the cast player and
