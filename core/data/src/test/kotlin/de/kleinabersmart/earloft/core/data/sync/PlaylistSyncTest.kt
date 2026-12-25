@@ -294,6 +294,29 @@ class PlaylistSyncTest {
     }
 
     @Test
+    fun `a change here to a playlist the server suddenly lists empty waits until its songs are back`() = runTest {
+        val remoteId = nd.putPlaylist("Mix", listOf("a", "b"))
+        syncer.syncAdding(db, nd)
+        val id = playlists.playlists().first().single().id
+        val before = db.playlistDao().getPlaylist(id)!!.remoteUpdatedAt!!
+        playlists.addSongs(id, listOf(songId("c")))
+
+        // The music library is hidden from the account: neither adopted here nor filled up there.
+        nd.putPlaylist("Mix", emptyList(), remoteId)
+        assertTrue(processor().process())
+        assertEquals(listOf("A", "B", "C"), titles(id))
+        assertTrue(nd.calls.isEmpty())
+        assertEquals("still a first attempt", 0, db.syncDao().getActions().single().attempts)
+
+        // Back again as it was (Emby's state is a hash of the songs): now the change goes out.
+        nd.putPlaylist("Mix", listOf("a", "b"), remoteId, changedAt = before)
+        syncer.syncAdding(db, nd)
+        assertTrue(processor().process())
+        assertEquals(listOf("replace pl1 Mix [a, b, c]"), nd.calls)
+        assertEquals(0, db.syncDao().countActions())
+    }
+
+    @Test
     fun `playlist deleted on the server disappears`() = runTest {
         val remoteId = nd.putPlaylist("Mix", listOf("a"))
         syncer.syncAdding(db, nd)

@@ -151,8 +151,7 @@ class SyncQueueProcessor @Inject constructor(
                 continue
             }
             try {
-                execute(action, remote)
-                syncDao.deleteAction(action.actionId)
+                if (execute(action, remote)) syncDao.deleteAction(action.actionId)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -177,11 +176,12 @@ class SyncQueueProcessor @Inject constructor(
         return unreachable.isEmpty()
     }
 
-    private suspend fun execute(action: SyncActionEntity, remote: RemoteLibraryActions) {
+    /** @return `false` if the action has to wait for the next full sync, which starts the queue again ([SyncQueueStarter]). */
+    private suspend fun execute(action: SyncActionEntity, remote: RemoteLibraryActions): Boolean {
         when (action.actionType) {
             SyncActionType.SET_FAVORITE -> {
                 // Song source deleted in the meantime (sync) – nothing more to do.
-                val songSource = syncDao.getSongSource(action.targetKey) ?: return
+                val songSource = syncDao.getSongSource(action.targetKey) ?: return true
                 val favorite = action.payloadJson.toBoolean()
                 remote.setFavorite(songSource.remoteId, favorite)
                 syncDao.setStarredAt(songSource.uid, if (favorite) System.currentTimeMillis() else null)
@@ -189,13 +189,14 @@ class SyncQueueProcessor @Inject constructor(
             SyncActionType.SET_ALBUM_FAVORITE -> setCollectionFavorite(FavoriteKind.ALBUM, action, remote)
             SyncActionType.SET_ARTIST_FAVORITE -> setCollectionFavorite(FavoriteKind.ARTIST, action, remote)
             SyncActionType.SCROBBLE -> {
-                val songSource = syncDao.getSongSource(action.targetKey) ?: return
+                val songSource = syncDao.getSongSource(action.targetKey) ?: return true
                 remote.scrobble(songSource.remoteId, action.payloadJson!!.toLong())
             }
-            SyncActionType.UPSERT_PLAYLIST -> PlaylistSyncLock.mutex.withLock { upsertPlaylist(action, remote) }
+            SyncActionType.UPSERT_PLAYLIST -> return PlaylistSyncLock.mutex.withLock { upsertPlaylist(action, remote) }
             // The local playlist is already deleted, so the remote ID is in the payload.
             SyncActionType.DELETE_PLAYLIST -> PlaylistSyncLock.mutex.withLock { remote.deletePlaylist(action.payloadJson!!) }
         }
+        return true
     }
 
     /** As with songs; `targetKey` is the `remoteId` of the album or artist on this server. */
@@ -212,11 +213,18 @@ class SyncQueueProcessor @Inject constructor(
      * server since the last sync, the server wins (concept 6.4) and nothing is sent –
      * except after a failed attempt: Emby changes in several steps, an aborted attempt leaves a
      * half-applied state there that looks like a change on the server. Then the local version wins.
+     *
+     * A playlist the server suddenly lists empty or with less than half of its songs is left alone, as in the intermediate sync
+     * ([PlaylistSyncer.sync]): with the music library hidden or not mounted, adopting it would lose the songs here, and sending
+     * the local ones would double them once the library is back. The full sync decides: it adopts a playlist really cut down there,
+     * otherwise the change goes out after it.
+     *
+     * @return `false` if the change has to wait for that.
      */
-    private suspend fun upsertPlaylist(action: SyncActionEntity, remote: RemoteLibraryActions) {
+    private suspend fun upsertPlaylist(action: SyncActionEntity, remote: RemoteLibraryActions): Boolean {
         val sourceId = action.sourceId
         val playlistId = action.targetKey.toLong()
-        val local = playlistDao.getPlaylist(playlistId) ?: return
+        val local = playlistDao.getPlaylist(playlistId) ?: return true
         val songs = playlistDao.getRemoteSongIds(playlistId, sourceId)
         val remoteId = local.remotePlaylistId
         val info = if (remoteId == null) {
@@ -224,9 +232,13 @@ class SyncQueueProcessor @Inject constructor(
         } else {
             val current = remote.playlist(remoteId)
             if (current.info.changedAt != local.remoteUpdatedAt && action.attempts == 0) {
+                if (SweepGuard.drops(playlistDao.countEntries(playlistId) + local.unknownSongs, current.songRemoteIds.size)) {
+                    Log.i(TAG, "Playlist ${local.name}: only ${current.songRemoteIds.size} songs listed, change waits for the next full sync")
+                    return false
+                }
                 Log.i(TAG, "Playlist ${local.name} was changed on the server – server wins")
                 database.withTransaction { playlistSyncer.applyRemote(sourceId, playlistId, current) }
-                return
+                return true
             }
             remote.replacePlaylist(current, local.name, songs)
         }
@@ -234,6 +246,7 @@ class SyncQueueProcessor @Inject constructor(
             // Deleted locally during creation: otherwise it would come back on the next sync.
             remote.deletePlaylist(info.remoteId)
         }
+        return true
     }
 
     /** Scrobbles and deleting a playlist that doesn't exist there aren't worth a message to the user. */

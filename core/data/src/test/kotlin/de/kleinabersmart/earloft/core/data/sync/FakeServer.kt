@@ -54,8 +54,8 @@ internal class FakeServer(
     private var nextId = 1
 
     /** Creates or modifies (e.g. "another client"); every change gets a new `changedAt`. */
-    fun putPlaylist(name: String, songRemoteIds: List<String>, remoteId: String = "pl${nextId++}"): String {
-        playlists[remoteId] = RemotePlaylist(RemotePlaylistInfo(remoteId, name, clock++), songRemoteIds)
+    fun putPlaylist(name: String, songRemoteIds: List<String>, remoteId: String = "pl${nextId++}", changedAt: Long = clock++): String {
+        playlists[remoteId] = RemotePlaylist(RemotePlaylistInfo(remoteId, name, changedAt), songRemoteIds)
         return remoteId
     }
 
