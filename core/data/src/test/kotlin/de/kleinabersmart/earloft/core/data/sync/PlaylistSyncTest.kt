@@ -268,6 +268,32 @@ class PlaylistSyncTest {
     }
 
     @Test
+    fun `a playlist the server suddenly lists empty or cut down waits for a full sync`() = runTest {
+        val remoteId = nd.putPlaylist("Mix", listOf("a", "b", "c"))
+        syncer.syncAdding(db, nd)
+        val id = playlists.playlists().first().single().id
+
+        // The music library is hidden from the account: the playlist is still listed, but without its songs.
+        for (rest in listOf(emptyList(), listOf("a"))) {
+            nd.putPlaylist("Mix", rest, remoteId)
+            assertTrue(syncer.quickSync(nd))
+            assertEquals(listOf("A", "B", "C"), titles(id))
+        }
+
+        // Back again: other changes arrive with the intermediate sync as before.
+        nd.putPlaylist("Mix", listOf("c", "a"), remoteId)
+        assertTrue(syncer.quickSync(nd))
+        assertEquals(listOf("C", "A"), titles(id))
+
+        // Really emptied on the server: the full sync, which found the library, adopts it.
+        nd.putPlaylist("Mix", emptyList(), remoteId)
+        assertTrue(syncer.quickSync(nd))
+        assertEquals(listOf("C", "A"), titles(id))
+        syncer.syncAdding(db, nd)
+        assertEquals(emptyList<String>(), titles(id))
+    }
+
+    @Test
     fun `playlist deleted on the server disappears`() = runTest {
         val remoteId = nd.putPlaylist("Mix", listOf("a"))
         syncer.syncAdding(db, nd)

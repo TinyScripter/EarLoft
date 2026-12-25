@@ -101,6 +101,9 @@ class SweepGuard @Inject constructor(
         /** The area of the full scan of the server [sourceId]. */
         fun serverArea(sourceId: String): String = SERVER_AREA_PREFIX + sourceId
 
+        /** Of [known] entries nothing or less than half is [listed]. */
+        internal fun drops(known: Int, listed: Int): Boolean = known > 0 && (listed == 0 || (known - listed) * 2 > known)
+
         /**
          * Whether to sweep, and the start of a pending drop to remember (`null` = none). [lastSeenMs]: the last scan that saw the
          * pending drop; with [maxGapMs] a gap longer than that starts the waiting anew. [background]: a drop to nothing stays
@@ -116,7 +119,7 @@ class SweepGuard @Inject constructor(
             background: Boolean = false,
             expected: Boolean = false,
         ): Pair<Boolean, Long?> {
-            val drops = known > 0 && (listed == 0 || (known - listed) * 2 > known)
+            val drops = drops(known, listed)
             val stale = pendingSince != null && maxGapMs != null && nowMs - (lastSeenMs ?: pendingSince) > maxGapMs
             return when {
                 !drops -> true to null

@@ -98,6 +98,9 @@ interface PlaylistDao {
     @Query("DELETE FROM playlist_entries WHERE playlistId = :playlistId")
     suspend fun deleteEntries(playlistId: Long)
 
+    @Query("SELECT COUNT(*) FROM playlist_entries WHERE playlistId = :playlistId")
+    suspend fun countEntries(playlistId: Long): Int
+
     @Query("SELECT songId FROM playlist_entries WHERE playlistId = :playlistId ORDER BY position, entryId")
     suspend fun getSongIds(playlistId: Long): List<Long>
 

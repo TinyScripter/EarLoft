@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.data.sync
 
+import android.util.Log
 import androidx.room.withTransaction
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.PlaylistDao
@@ -36,7 +37,10 @@ class PlaylistSyncer @Inject constructor(
 ) {
     /**
      * @param afterFullSync whether every song of the server is known now: only then are playlists adopted again that were
-     * stored incomplete ([applyRemote]); after an intermediate sync they would just be incomplete once more.
+     * stored incomplete ([applyRemote]); after an intermediate sync they would just be incomplete once more. Only then, too, is a
+     * playlist adopted that the server suddenly lists with no songs or less than half of them: while its music library is hidden
+     * or not mounted, Emby lists every playlist, but empty (measured with 4.10.3, review11 R11-3). A full sync doesn't get here in
+     * that state ([SweepGuard]); a playlist really cut down on the server arrives with the next one.
      */
     suspend fun sync(sourceId: String, remote: RemoteLibraryActions, afterFullSync: Boolean = true) =
         PlaylistSyncLock.mutex.withLock { syncLocked(sourceId, remote, afterFullSync) }
@@ -52,6 +56,10 @@ class PlaylistSyncer @Inject constructor(
             if (local != null && (local.remoteUpdatedAt == info.changedAt || local.playlistId.toString() in retried)) continue
             if (local != null && local.remoteUpdatedAt == null && !afterFullSync) continue
             val playlist = remote.playlist(info.remoteId)
+            if (local != null && !afterFullSync && SweepGuard.drops(playlistDao.countEntries(local.playlistId) + local.unknownSongs, playlist.songRemoteIds.size)) {
+                Log.i(TAG, "Playlist ${local.name}: only ${playlist.songRemoteIds.size} songs listed, left to the next full sync")
+                continue
+            }
             database.withTransaction {
                 // Server removed during the sync (`ServerRepository.removeServer` doesn't wait for it): a playlist created
                 // now would stay behind without its server, as `boundSourceId` has no foreign key (review2 J22).
@@ -102,5 +110,9 @@ class PlaylistSyncer @Inject constructor(
         val discarded = syncDao.deleteActions(sourceId, SyncActionType.UPSERT_PLAYLIST, id.toString())
         if (discarded > 0) notices.post(SyncNotice.PlaylistReplacedByServer(info.name))
         return id
+    }
+
+    private companion object {
+        const val TAG = "PlaylistSyncer"
     }
 }
