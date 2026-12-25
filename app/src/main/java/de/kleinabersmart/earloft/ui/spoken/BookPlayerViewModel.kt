@@ -156,7 +156,13 @@ class BookPlayerViewModel @javax.inject.Inject constructor(
         return timeline.toBookPosition(entry.trackIndex, playback.currentPositionMs)
     }
 
+    /** A jump of the user's own; the chapter buttons then count from the reported position again. */
     fun seekToBook(positionMs: Long) {
+        lastJump = null
+        seekTo(positionMs)
+    }
+
+    private fun seekTo(positionMs: Long) {
         val target = timeline.value?.locate(positionMs) ?: return
         playback.seekToTrack(target.trackIndex, target.offsetMs)
     }
@@ -178,14 +184,14 @@ class BookPlayerViewModel @javax.inject.Inject constructor(
 
     private fun jumpToChapter(startMs: Long) {
         lastJump = ChapterJump(fromMs = bookPositionMs(), toMs = startMs, atMs = clock())
-        seekToBook(startMs)
+        seekTo(startMs)
     }
 
     /**
      * Position for the chapter buttons. After a jump the player keeps reporting the old position for a while (when casting
      * several seconds, until the receiver has reloaded); a second tap would otherwise start from the old chapter again
      * ("Previous chapter" would get stuck at the chapter start). If the reported position is closer to the old one than to the target,
-     * the target therefore applies – for at most [JUMP_HOLD_MS].
+     * the target therefore applies – for at most [JUMP_HOLD_MS], and only until the user jumps in another way.
      */
     private fun chapterPositionMs(): Long {
         val reported = bookPositionMs()
@@ -216,8 +222,16 @@ class BookPlayerViewModel @javax.inject.Inject constructor(
     }
 
     fun togglePlayPause() = playback.togglePlayPause()
-    fun skipBack() = playback.skipBack()
-    fun skipForward() = playback.skipForward()
+    fun skipBack() {
+        lastJump = null
+        playback.skipBack()
+    }
+
+    fun skipForward() {
+        lastJump = null
+        playback.skipForward()
+    }
+
     /** Speed and effects apply to the book or episode; the player follows them via the database. */
     fun setSpeed(speed: Float) = withBook { effects.setSpeed(it, speed) }
     fun setSkipSilence(enabled: Boolean) = withBook { effects.setSkipSilence(it, enabled) }

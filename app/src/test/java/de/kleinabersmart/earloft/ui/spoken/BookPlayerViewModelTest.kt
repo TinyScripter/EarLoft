@@ -164,6 +164,21 @@ class BookPlayerViewModelTest {
     }
 
     @Test
+    fun `after skipping back from a chapter jump the next chapter is the one just left again`() = runTest {
+        // 79 min = just before "Three" (80 min): on to it, then back to hear the end of "Two" after all.
+        for (back in listOf<BookPlayerViewModel.() -> Unit>({ skipBack() }, { seekToBook(78 * MINUTE_MS) })) {
+            playSecondFileAt(19 * MINUTE_MS)
+            viewModel.nextChapter()
+            viewModel.back()
+            playback.currentPositionMs = 18 * MINUTE_MS + 30_000
+
+            viewModel.nextChapter()
+
+            assertEquals(Command.SeekToTrack(1, 20 * MINUTE_MS), playback.commands.value.last())
+        }
+    }
+
+    @Test
     fun `an old jump no longer counts`() = runTest {
         var now = 1_000_000L
         viewModel.clock = { now }
