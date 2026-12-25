@@ -11,10 +11,12 @@ import de.kleinabersmart.earloft.core.data.repository.UnencryptedProbe
 import de.kleinabersmart.earloft.core.database.dao.SourceDao
 import de.kleinabersmart.earloft.core.download.DownloadRepository
 import de.kleinabersmart.earloft.core.download.DownloadSettings
+import de.kleinabersmart.earloft.core.download.SharedDownloadLimit
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.testing.MainDispatcherRule
 import de.kleinabersmart.earloft.testing.MemorySecretStore
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import mockwebserver3.Dispatcher
@@ -33,6 +35,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.Optional
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -155,20 +158,51 @@ class ServerFormViewModelTest {
         assertEquals(listOf(share.url("/music/").toString()), addedOrResult(viewModel))
     }
 
+    @Test
+    fun `under the car's shared limit whole servers are neither offered nor saved for download`() = runBlocking {
+        answer.countDown()
+        val viewModel = newServerForm(Optional.of(SharedDownloadLimit.CAR))
+        assertFalse(viewModel.state.value.autoDownloadOffered)
+        // Discarding the form and choosing a type again doesn't bring the switch back.
+        viewModel.backToTypeChoice()
+        assertFalse(viewModel.state.value.autoDownloadOffered)
+
+        val saving = newServerForm(Optional.of(SharedDownloadLimit.CAR))
+        saving.onAutoDownloadChange(true)
+        saving.save()
+
+        assertEquals(1, addedOrResult(saving)?.size)
+        assertEquals(emptySet<String>(), downloadSettings.autoDownloadServers.first())
+    }
+
+    @Test
+    fun `without a shared limit the switch is offered and saved`() = runBlocking {
+        answer.countDown()
+        val viewModel = newServerForm()
+        assertTrue(viewModel.state.value.autoDownloadOffered)
+        viewModel.onAutoDownloadChange(true)
+
+        viewModel.save()
+
+        assertEquals(1, addedOrResult(viewModel)?.size)
+        assertEquals(sourceDao.getServers().map { it.sourceId }.toSet(), downloadSettings.autoDownloadServers.first())
+    }
+
     /** The addresses of the servers once the form is done or shows a result; `null` if neither happens in time. */
     private suspend fun addedOrResult(viewModel: ServerFormViewModel): List<String>? = withTimeoutOrNull(TAKEN_OVER_WITHIN) {
         while (!viewModel.state.value.done && viewModel.state.value.result == null) delay(50.milliseconds)
         sourceDao.getServers().mapNotNull { it.baseUrl }
     }
 
-    private fun newServerForm() =
-        ServerFormViewModel(SavedStateHandle(), serverRepository, downloadSettings, downloads, unencryptedProbe, plexSignIn, null).apply {
-            onTypeChange(SourceType.WEBDAV)
-            onUrlChange(share.url("/share/").toString())
-            onUsernameChange("claude")
-            onPasswordChange("secret")
-            onAllowHttpChange(true)
-        }
+    private fun newServerForm(sharedLimit: Optional<SharedDownloadLimit> = Optional.empty()) = ServerFormViewModel(
+        SavedStateHandle(), serverRepository, downloadSettings, downloads, unencryptedProbe, plexSignIn, sharedLimit, null,
+    ).apply {
+        onTypeChange(SourceType.WEBDAV)
+        onUrlChange(share.url("/share/").toString())
+        onUsernameChange("claude")
+        onPasswordChange("secret")
+        onAllowHttpChange(true)
+    }
 
     private companion object {
         val TAKEN_OVER_WITHIN = 5.seconds

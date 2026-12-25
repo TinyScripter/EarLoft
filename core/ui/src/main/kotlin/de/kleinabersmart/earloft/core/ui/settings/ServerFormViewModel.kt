@@ -15,6 +15,7 @@ import de.kleinabersmart.earloft.core.data.repository.ServerRepository
 import de.kleinabersmart.earloft.core.data.repository.UnencryptedProbe
 import de.kleinabersmart.earloft.core.download.DownloadRepository
 import de.kleinabersmart.earloft.core.download.DownloadSettings
+import de.kleinabersmart.earloft.core.download.SharedDownloadLimit
 import de.kleinabersmart.earloft.core.model.ServerInfo
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.network.plex.PlexServer
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
+import java.util.Optional
 
 data class ServerFormUiState(
     /** `true` = edit an existing server, otherwise create a new one. */
@@ -52,6 +54,8 @@ data class ServerFormUiState(
     val onlyHttp: Boolean = false,
     /** Automatically download everything from this server. */
     val autoDownload: Boolean = false,
+    /** `false` under a [SharedDownloadLimit] (car): whole servers never download there, so the form has no switch for it. */
+    val autoDownloadOffered: Boolean = true,
     val isBusy: Boolean = false,
     val result: ConnectionResult? = null,
     /** Saved, or the server no longer exists → close the form. */
@@ -133,11 +137,14 @@ class ServerFormViewModel @AssistedInject constructor(
     private val downloads: DownloadRepository,
     private val unencryptedProbe: UnencryptedProbe,
     private val plexSignIn: PlexSignIn,
+    sharedLimit: Optional<SharedDownloadLimit>,
     @Assisted private val sourceId: String?,
 ) : ViewModel() {
 
+    private val empty = ServerFormUiState(autoDownloadOffered = !sharedLimit.isPresent)
+
     private val _state = MutableStateFlow(
-        ServerFormUiState(isEditing = sourceId != null, isLoading = sourceId != null).let { if (sourceId == null) it.withInitialFields() else it },
+        if (sourceId == null) empty.withInitialFields() else empty.copy(isEditing = true, isLoading = true),
     )
     val state: StateFlow<ServerFormUiState> = _state.asStateFlow()
 
@@ -201,7 +208,7 @@ class ServerFormViewModel @AssistedInject constructor(
         // type list was part of the form, leaving cleared the ViewModel and with it the test.
         submitJob?.cancel()
         plexAccountToken = null
-        _state.value = ServerFormUiState().withInitialFields()
+        _state.value = empty.withInitialFields()
     }
     fun onPlexManualChange(value: Boolean) = _state.update { it.copy(plexManual = value, result = null, plexHttpUrl = null) }
     fun onPlexServerSelect(machineId: String) =
@@ -264,7 +271,7 @@ class ServerFormViewModel @AssistedInject constructor(
             current.onlyLocalOptionsDifferFrom(original)
         ) {
             viewModelScope.launch {
-                downloadSettings.setAutoDownloadServer(sourceId, current.autoDownload)
+                saveAutoDownload(sourceId, current)
                 _state.update { it.copy(done = true) }
             }
             return
@@ -288,13 +295,17 @@ class ServerFormViewModel @AssistedInject constructor(
             }
             if (result is ConnectionResult.Success) {
                 // Order doesn't matter: downloads start when the setting changes and after every sync.
-                (sourceId ?: result.sourceId)?.let { downloadSettings.setAutoDownloadServer(it, s.autoDownload) }
+                (sourceId ?: result.sourceId)?.let { saveAutoDownload(it, s) }
                 // The corrected sign-in retries downloads that failed due to rejected credentials.
                 sourceId?.let { downloads.retryFailedOf(it) }
                 _state.update { it.copy(done = true) }
             }
             result
         }
+    }
+
+    private suspend fun saveAutoDownload(sourceId: String, state: ServerFormUiState) {
+        if (state.autoDownloadOffered) downloadSettings.setAutoDownloadServer(sourceId, state.autoDownload)
     }
 
     /** "Remove server" in the edit form (moved there from the list row, away from the switch). */

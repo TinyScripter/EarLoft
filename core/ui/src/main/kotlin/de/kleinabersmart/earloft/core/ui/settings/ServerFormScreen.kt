@@ -219,22 +219,24 @@ private fun ServerFormContent(
                 modifier = Modifier.fillMaxWidth(),
             )
             HttpConfirmation(state, onAllowHttpChange)
-            // Like the checkbox above: the whole row toggles.
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .toggleable(value = state.autoDownload, role = Role.Switch, onValueChange = onAutoDownloadChange),
-            ) {
-                Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(stringResource(R.string.server_form_auto_download), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(R.string.server_form_auto_download_summary),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            if (state.autoDownloadOffered) {
+                // Like the checkbox above: the whole row toggles.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(value = state.autoDownload, role = Role.Switch, onValueChange = onAutoDownloadChange),
+                ) {
+                    Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                        Text(stringResource(R.string.server_form_auto_download), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(R.string.server_form_auto_download_summary),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(checked = state.autoDownload, onCheckedChange = null)
                 }
-                Switch(checked = state.autoDownload, onCheckedChange = null)
             }
 
             if (!pinned) {

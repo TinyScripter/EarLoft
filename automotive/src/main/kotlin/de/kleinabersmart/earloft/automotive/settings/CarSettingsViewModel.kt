@@ -12,7 +12,6 @@ import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
 import de.kleinabersmart.earloft.core.data.sync.LibrarySyncer
 import de.kleinabersmart.earloft.core.data.sync.LongScans
-import de.kleinabersmart.earloft.core.download.DownloadSettings
 import de.kleinabersmart.earloft.core.model.MobileStreamQuality
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.ui.orOnError
@@ -37,7 +36,6 @@ class CarSettingsViewModel @Inject constructor(
     private val librarySettings: LibrarySettings,
     registry: DataSourceRegistry,
     syncer: LibrarySyncer,
-    downloadSettings: DownloadSettings,
     longScans: LongScans,
 ) : ViewModel() {
 
@@ -59,15 +57,13 @@ class CarSettingsViewModel @Inject constructor(
         serverRepository.servers(),
         syncer.failures,
         registry.unusableServers,
-        downloadSettings.autoDownloadServers,
         longScans.states,
-    ) { servers, failures, unusable, autoServers, scans ->
+    ) { servers, failures, unusable, scans ->
         servers.map {
             ServerItem(
                 server = it,
                 error = failures[it.sourceId],
                 passwordLost = it.sourceId in unusable,
-                autoDownload = it.sourceId in autoServers,
                 longScan = scans[it.sourceId],
             )
         }
