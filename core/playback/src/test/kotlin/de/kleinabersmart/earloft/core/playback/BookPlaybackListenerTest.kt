@@ -3,6 +3,7 @@ package de.kleinabersmart.earloft.core.playback
 import android.content.Context
 import android.os.Looper
 import androidx.media3.common.C
+import androidx.media3.common.DeviceInfo
 import androidx.media3.common.Format
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
@@ -48,6 +49,7 @@ import de.kleinabersmart.earloft.core.database.entity.BookChapterEntity
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
+import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.datasource.local.LocalBookChapter
 import de.kleinabersmart.earloft.core.datasource.local.LocalBookScanner
 import de.kleinabersmart.earloft.core.datasource.tags.RemoteTagReader
@@ -81,6 +83,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import java.time.Duration
 
 /**
  * What the player does with books and episodes beyond playing them: which state it records, when it follows another
@@ -820,6 +823,40 @@ class BookPlaybackListenerTest {
     }
 
     @Test
+    fun `the outro is skipped while casting although the phone slept most of the time`() = runBlocking {
+        db.podcastDao().upsertFeed(PodcastFeedEntity("local:podcast", url = "https://example.org/feed", title = "Podcast", skipOutroS = 60))
+        val episodeId = book("Episode", kind = BookKind.EPISODE, files = 1)
+        player.remote = true
+        load(episodeId, positionMs = 60_000)
+        player.play()
+        quiet()
+
+        // The receiver is still before the outro.
+        player.driftTo(FILE_MS - 120_000)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+        assertEquals(FILE_MS - 120_000, player.currentPosition)
+
+        // Seven minutes of the episode, but the CPU was awake for twelve seconds only.
+        player.driftTo(FILE_MS - 55_000)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+        assertEquals(FILE_MS, player.currentPosition)
+    }
+
+    @Test
+    fun `the chapter changes while casting although the phone slept most of the time`() = runBlocking {
+        val bookId = book()
+        player.remote = true
+        load(bookId, positionMs = 10_000)
+        player.play()
+        eventually { assertEquals("Chapter 1", chapters.lastOrNull()?.title) }
+
+        player.driftTo(CHAPTER_MS + 10_000)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+
+        assertEquals("Chapter 2", chapters.lastOrNull()?.title)
+    }
+
+    @Test
     fun `mark as played stays even when the player pauses afterwards`() = runBlocking {
         val bookId = book()
         load(bookId, positionMs = 60_000)
@@ -932,6 +969,9 @@ class BookPlaybackListenerTest {
         private var state = Player.STATE_IDLE
         private var speed = 1f
 
+        /** Plays on a cast receiver: the position runs on there by itself ([driftTo]). */
+        var remote = false
+
         fun load(items: List<MediaItem>, index: Int, positionMs: Long) {
             this.items = items
             loads++
@@ -947,6 +987,11 @@ class BookPlaybackListenerTest {
             this.positionMs = positionMs
             invalidateState()
             shadowOf(Looper.getMainLooper()).idle()
+        }
+
+        /** The receiver went on to [positionMs]; as with the cast player, that is no event ([remote]). */
+        fun driftTo(positionMs: Long) {
+            this.positionMs = positionMs
         }
 
         /** Waits for data, as a stream does. */
@@ -974,7 +1019,8 @@ class BookPlaybackListenerTest {
             .setAvailableCommands(Player.Commands.Builder().addAllCommands().build())
             .setPlaylist(items.map { MediaItemData.Builder(loads to it.mediaId).setMediaItem(it).setDurationUs(FILE_MS * 1_000).build() })
             .setCurrentMediaItemIndex(if (items.isEmpty()) C.INDEX_UNSET else index)
-            .setContentPositionMs(positionMs)
+            .apply { if (remote) setContentPositionMs { positionMs } else setContentPositionMs(positionMs) }
+            .setDeviceInfo(DeviceInfo.Builder(if (remote) DeviceInfo.PLAYBACK_TYPE_REMOTE else DeviceInfo.PLAYBACK_TYPE_LOCAL).build())
             .setPlayWhenReady(playWhenReady, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
             .setPlaybackState(if (items.isEmpty()) Player.STATE_IDLE else state)
             .setPlaybackParameters(PlaybackParameters(speed))

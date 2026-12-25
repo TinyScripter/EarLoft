@@ -554,19 +554,28 @@ internal class BookPlaybackListener(
         if (!player.isPlaying) return
         val (item, timeline, position) = current() ?: return
         val start = outroStart(item, timeline)?.takeIf { it > position } ?: return
-        val waitMs = ((start - position) / player.playbackParameters.speed.coerceAtLeast(MIN_SPEED)).toLong()
         outroJob = scope.launch {
-            delay(waitMs)
-            val (nowItem, _, nowPosition) = current() ?: return@launch
-            if (nowItem.bookId != item.bookId || !player.isPlaying) return@launch
-            // Silence skipped or buffering: a bit is still missing, so wait once more.
-            if (nowPosition < start - OUTRO_EARLY_MS) {
-                updateOutro()
-                return@launch
+            var missingMs = start - position
+            // Once more if a bit is still missing: silence skipped, buffering or just a step of the way ([alarmDelay]).
+            while (missingMs > OUTRO_EARLY_MS) {
+                delay(alarmDelay(missingMs))
+                val (nowItem, _, nowPosition) = current() ?: return@launch
+                if (nowItem.bookId != item.bookId || !player.isPlaying) return@launch
+                missingMs = start - nowPosition
             }
             val end = player.duration.takeIf { it != C.TIME_UNSET && it > 0 }
             if (end != null) player.seekTo(player.currentMediaItemIndex, end) else seekInBook(timeline, timeline.durationMs)
         }
+    }
+
+    /**
+     * How long an alarm for a spot [distanceMs] ahead waits before it looks at the position again. [delay] only counts while the
+     * CPU is awake. Playing on the phone keeps it awake; while casting it may sleep about half of the time, and one long wait
+     * would end minutes after the spot (measured, review11 R11-5). In short steps it is a few seconds late at most.
+     */
+    private fun alarmDelay(distanceMs: Long): Long {
+        val waitMs = (distanceMs / player.playbackParameters.speed.coerceAtLeast(MIN_SPEED)).toLong()
+        return if (player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE) waitMs.coerceAtMost(REMOTE_ALARM_STEP_MS) else waitMs
     }
 
     /** Reports the current chapter and sets the alarm for the next change (only during playback). */
@@ -582,7 +591,7 @@ internal class BookPlaybackListener(
         reportChapter(chapter?.let { (item.bookId ?: return) to it })
         if (!player.isPlaying) return
         val next = timeline.nextChapter(position) ?: return
-        val waitMs = ((next.startMs - position) / player.playbackParameters.speed.coerceAtLeast(MIN_SPEED)).toLong() + CHAPTER_SLACK_MS
+        val waitMs = alarmDelay(next.startMs - position) + CHAPTER_SLACK_MS
         chapterJob = scope.launch {
             delay(waitMs)
             updateChapter()
@@ -956,6 +965,9 @@ internal class BookPlaybackListener(
 
         /** This close to the outro it already counts as reached (the alarm never hits the exact millisecond). */
         const val OUTRO_EARLY_MS = 300L
+
+        /** Step of the alarms for chapter and outro while casting ([alarmDelay]). */
+        const val REMOTE_ALARM_STEP_MS = 5_000L
         const val MIN_SPEED = 0.1f
         const val TAG = "BookPlaybackListener"
     }
