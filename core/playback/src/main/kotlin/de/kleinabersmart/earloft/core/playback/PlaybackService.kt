@@ -504,7 +504,7 @@ class PlaybackService : MediaLibraryService() {
         restoreJob?.invokeOnCompletion { mainScope.launch { notifyAll() } }
     }
 
-    /** Favorites, new episodes, subscriptions and downloads that change while a car is connected ([BrowseChanges]). */
+    /** Favorites, new episodes, subscriptions, downloads and music servers that change while a car is connected ([BrowseChanges]). */
     private fun notifyLibraryChanges(session: MediaLibrarySession) {
         mainScope.launch {
             carConnected.whileConnected { browseChanges.folders() }.collect { folders ->

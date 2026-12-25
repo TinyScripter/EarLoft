@@ -2,8 +2,10 @@ package de.kleinabersmart.earloft.core.playback
 
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.data.repository.FavoritesRepository
+import de.kleinabersmart.earloft.core.data.repository.ServerRepository
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.download.DownloadRepository
+import de.kleinabersmart.earloft.core.model.ServerInfo
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -20,15 +22,17 @@ import kotlinx.coroutines.flow.merge
 import javax.inject.Inject
 
 /**
- * Folders of the browse tree ([BrowseTree]) whose content changes without the playback: favorites, new episodes, subscriptions and
- * downloads. Android Auto keeps a list, above all a tab, until it is told of a change: a song just given a heart was missing in
- * "Favorites", an episode that arrived on the way in "New episodes".
+ * Folders of the browse tree ([BrowseTree]) whose content changes without the playback: favorites, new episodes, subscriptions,
+ * downloads and the music servers. Android Auto keeps a list, above all a tab, until it is told of a change: a song just given a
+ * heart was missing in "Favorites", an episode that arrived on the way in "New episodes", the albums of a server just switched off
+ * stayed.
  */
 internal class BrowseChanges @Inject constructor(
     private val favoritesRepository: FavoritesRepository,
     private val podcastRepository: PodcastRepository,
     private val bookRepository: BookRepository,
     private val downloadRepository: DownloadRepository,
+    private val serverRepository: ServerRepository,
 ) {
     /** The folders that changed, as soon as they did; collected only while a car shows them ([whileConnected]). */
     fun folders(): Flow<List<String>> = listOf(
@@ -44,8 +48,19 @@ internal class BrowseChanges @Inject constructor(
             .changing(MediaIds.BOOKS_DOWNLOADED),
         downloadRepository.downloadedAlbums().map { albums -> albums.filter { it.downloadedSongs > 0 }.mapTo(HashSet()) { it.album.id } }
             .changing(MediaIds.DOWNLOADED),
+        serverRepository.servers().sourceChanges(),
     ).merge().flowOn(Dispatchers.Default)
 }
+
+/** Music folders whose content depends on which sources are switched on, and the list of the sources itself. */
+internal val SOURCE_FOLDERS = listOf(
+    MediaIds.SOURCES, MediaIds.ALBUMS, MediaIds.ARTISTS, MediaIds.GENRES, MediaIds.PLAYLISTS, MediaIds.FAVORITES, MediaIds.RECENT, MediaIds.HOME,
+    MediaIds.DOWNLOADED,
+)
+
+/** [SOURCE_FOLDERS] whenever a music server is switched on or off, added or removed; a sync alone doesn't count. */
+internal fun Flow<List<ServerInfo>>.sourceChanges(): Flow<List<String>> =
+    map { sources -> sources.associate { it.sourceId to it.enabled } }.changing(*SOURCE_FOLDERS.toTypedArray())
 
 /** [folders] with every change of this content; the first one is what the car fetches itself. Several in a row count as one. */
 @OptIn(FlowPreview::class)
