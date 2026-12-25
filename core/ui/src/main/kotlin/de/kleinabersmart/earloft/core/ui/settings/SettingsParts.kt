@@ -52,11 +52,11 @@ fun SettingsPage(
     }
 }
 
-/** The whole row toggles (larger touch target, one element for screen readers). */
+/** The whole row toggles (larger touch target, one element for screen readers). [summary] `null`: only the title. */
 @Composable
 fun SwitchRow(
     title: String,
-    summary: String,
+    summary: String?,
     icon: Int,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
@@ -64,7 +64,7 @@ fun SwitchRow(
 ) {
     ListItem(
         headlineContent = { Text(title) },
-        supportingContent = { Text(summary) },
+        supportingContent = summary?.let { { Text(it) } },
         leadingContent = { Icon(painterResource(icon), contentDescription = null) },
         trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
         colors = if (enabled) {

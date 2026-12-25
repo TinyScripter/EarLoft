@@ -29,7 +29,6 @@ import de.kleinabersmart.earloft.core.ui.settings.SettingsPage
 import de.kleinabersmart.earloft.core.ui.settings.SwitchRow
 import de.kleinabersmart.earloft.core.ui.settings.WebDavBookRow
 import de.kleinabersmart.earloft.core.ui.settings.areaIcon
-import de.kleinabersmart.earloft.core.ui.settings.areaSummary
 import de.kleinabersmart.earloft.core.ui.settings.areaTitle
 import de.kleinabersmart.earloft.core.ui.settings.streamQualityLabel
 import de.kleinabersmart.earloft.core.ui.spoken.AudiobookshelfViewModel
@@ -191,7 +190,8 @@ fun CarSettingsScreen(
                     val enabled = area in areas
                     SwitchRow(
                         title = stringResource(areaTitle(area)),
-                        summary = stringResource(areaSummary(area)),
+                        // The phone's lines name "on this device", which the car doesn't have.
+                        summary = null,
                         icon = areaIcon(area),
                         checked = enabled,
                         onCheckedChange = { viewModel.setAreaEnabled(area, it) },
