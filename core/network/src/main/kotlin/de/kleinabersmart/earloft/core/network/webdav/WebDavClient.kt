@@ -16,6 +16,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
 import org.xmlpull.v1.XmlPullParserFactory
+import java.io.IOException
 import java.io.InputStream
 import java.time.OffsetDateTime
 import java.time.ZonedDateTime
@@ -176,6 +177,7 @@ class WebDavClient @Inject constructor(private val client: OkHttpClient) {
         const val NEXTCLOUD = "Nextcloud"
         const val WEBDAV = "WebDAV"
         const val MAX_PICTURE_BYTES = 20L * 1024 * 1024
+        private const val TRUNCATED = "Listing is truncated"
         private const val DAV = "DAV:"
         private const val OC = "http://owncloud.org/ns"
         private val XML = "application/xml; charset=utf-8".toMediaType()
@@ -199,6 +201,7 @@ class WebDavClient @Inject constructor(private val client: OkHttpClient) {
                 parser.setInput(guarded, null)
                 readMultistatus(parser, requestUrl, base)
             } catch (e: XmlPullParserException) {
+                if (parser.eventType == XmlPullParser.END_DOCUMENT) throw IOException(TRUNCATED, e)
                 throw NotWebDavException("Listing not readable", e)
             }
         }
@@ -214,14 +217,23 @@ class WebDavClient @Inject constructor(private val client: OkHttpClient) {
                 }
             }
             if (!sawMultistatus) throw NotWebDavException("No multistatus in the answer")
+            // The parsers are lenient: a listing that ends early looks like a complete one, only with elements left open.
+            if (parser.depth != 0) throw IOException(TRUNCATED)
             return entries
         }
+
+        /**
+         * `next()` within an element. At the end of a truncated listing the parsers return `END_DOCUMENT` over and over, so waiting for
+         * the closing tag would never end. An [IOException], as for a lost connection: the scan stops and removes nothing.
+         */
+        private fun XmlPullParser.nextInside(): Int =
+            next().also { if (it == XmlPullParser.END_DOCUMENT) throw IOException(TRUNCATED) }
 
         private fun readResponse(parser: XmlPullParser, requestUrl: HttpUrl, base: HttpUrl): DavEntry? {
             val depth = parser.depth
             var href: String? = null
             var accepted: Props? = null
-            while (!(parser.next() == XmlPullParser.END_TAG && parser.depth == depth)) {
+            while (!(parser.nextInside() == XmlPullParser.END_TAG && parser.depth == depth)) {
                 if (parser.eventType != XmlPullParser.START_TAG || parser.namespace != DAV) continue
                 when (parser.name) {
                     "href" -> href = parser.nextText().trim()
@@ -250,7 +262,7 @@ class WebDavClient @Inject constructor(private val client: OkHttpClient) {
             val depth = parser.depth
             var props = Props()
             var status: String? = null
-            while (!(parser.next() == XmlPullParser.END_TAG && parser.depth == depth)) {
+            while (!(parser.nextInside() == XmlPullParser.END_TAG && parser.depth == depth)) {
                 if (parser.eventType != XmlPullParser.START_TAG) continue
                 val ns = parser.namespace
                 when {
@@ -271,7 +283,7 @@ class WebDavClient @Inject constructor(private val client: OkHttpClient) {
         private fun readCollection(parser: XmlPullParser): Boolean {
             val depth = parser.depth
             var collection = false
-            while (!(parser.next() == XmlPullParser.END_TAG && parser.depth == depth)) {
+            while (!(parser.nextInside() == XmlPullParser.END_TAG && parser.depth == depth)) {
                 if (parser.eventType == XmlPullParser.START_TAG && parser.namespace == DAV && parser.name == "collection") collection = true
             }
             return collection

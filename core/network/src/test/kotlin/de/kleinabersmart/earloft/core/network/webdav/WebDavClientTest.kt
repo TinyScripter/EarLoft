@@ -24,6 +24,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 import java.time.Instant
 
 class WebDavClientTest {
@@ -232,6 +233,33 @@ class WebDavClientTest {
         val bomb = """<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "aaaa">]><D:multistatus xmlns:D="DAV:"/>"""
         mockServer.enqueue(MockResponse.Builder().code(207).body(bomb).build())
         assertNotWebDav { dav.list(share, "") }
+    }
+
+    @Test(timeout = 10_000)
+    fun `a listing that ends early is an error, not a shorter folder`() {
+        val base = "http://nas/share/".toHttpUrl()
+        val first = """<D:response><D:href>/share/a.ogg</D:href><D:propstat><D:prop><D:resourcetype/></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response>"""
+        val complete = """<?xml version="1.0"?><D:multistatus xmlns:D="DAV:">$first<D:response><D:href>/share/B/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/></D:resourcetype></D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multistatus>"""
+        fun parse(xml: String) = WebDavClient.parse(xml.byteInputStream(), base, base)
+        assertEquals(listOf("a.ogg", "B"), parse(complete).map { it.path })
+
+        // Wherever the answer stops: between two entries, inside of one, in a text or in the middle of a tag.
+        for (end in complete.indexOf(first) until complete.length) {
+            try {
+                parse(complete.take(end))
+                fail("Accepted: ${complete.take(end)}")
+            } catch (_: IOException) {
+            }
+        }
+        for (marker in listOf("<D:response><D:href>/share/B/", "/share/B/", "<D:collection/>", "</D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response></D:multi")) {
+            val cut = complete.take(complete.lastIndexOf(marker))
+            try {
+                parse(cut)
+                fail("Accepted: $cut")
+            } catch (e: IOException) {
+                assertFalse(cut, e is NotWebDavException)
+            }
+        }
     }
 
     @Test
