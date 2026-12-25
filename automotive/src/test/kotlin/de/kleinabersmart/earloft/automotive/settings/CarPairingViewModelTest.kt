@@ -39,6 +39,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -174,6 +175,41 @@ class CarPairingViewModelTest {
 
         awaitState<CarPairingState.Done>()
         assertTrue(drive.files.isEmpty())
+    }
+
+    @Test
+    fun `the page rebuilt during the adoption doesn't start a second one`() = runTest {
+        val phonePackage = packageWithServer()
+        showPage()
+        val code = awaitCode()
+        drive.holdRemoval = true
+        upload(code, phonePackage)
+        withContext(Dispatchers.IO) { assertTrue(drive.removalAsked.await(5, TimeUnit.SECONDS)) }
+
+        val rebuilt = showPage()
+        withContext(Dispatchers.Default) { withTimeout(3.seconds) { rebuilt.join() } }
+        assertEquals(CarPairingState.Importing, viewModel.state.value)
+
+        drive.removalAllowed.countDown()
+        awaitState<CarPairingState.Done>()
+    }
+
+    @Test
+    fun `a new code names the Drive account although Drive was out of reach for the first one`() = runTest {
+        drive.down = true
+        showPage()
+        val first = awaitCode()
+        assertNull(first.account)
+        assertNull(PairingCode.parse(first.uri)!!.accountHash)
+
+        drive.down = false
+        assertEquals(first.uri, awaitState<CarPairingState.ShowingCode> { !it.offline }.uri)
+        // The first code has run out.
+        viewModel.clock = { System.currentTimeMillis() + 11 * 60_000 }
+
+        val second = awaitState<CarPairingState.ShowingCode> { it.uri != first.uri }
+        assertEquals("someone@example.org", second.account)
+        assertEquals(PairingCode.accountHash("someone@example.org"), PairingCode.parse(second.uri)!!.accountHash)
     }
 
     @Test

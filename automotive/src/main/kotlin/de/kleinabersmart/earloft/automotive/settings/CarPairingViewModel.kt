@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.automotive.settings
 
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kleinabersmart.earloft.core.data.devicesync.DeviceIdentity
@@ -59,6 +60,9 @@ class CarPairingViewModel @Inject constructor(
     private var current: Pending? = null
     private var account: String? = null
 
+    @VisibleForTesting
+    internal var clock: () -> Long = System::currentTimeMillis
+
     private class Pending(val code: PairingCode, val keyPair: KeyPair, val createdAt: Long)
 
     /**
@@ -66,7 +70,12 @@ class CarPairingViewModel @Inject constructor(
      * with the code that is still valid.
      */
     suspend fun run() {
-        if (_state.value is CarPairingState.Done || _state.value is CarPairingState.Failed) return
+        // The activity rebuilt while a package is being adopted (e.g. day/night): that run finishes on its own, a second one would
+        // import the same package once more beside it.
+        when (_state.value) {
+            is CarPairingState.Done, CarPairingState.Failed, CarPairingState.Importing -> return
+            else -> Unit
+        }
         if (!transfer.driveReady()) {
             _state.value = CarPairingState.DriveOff
             return
@@ -81,10 +90,9 @@ class CarPairingViewModel @Inject constructor(
     }
 
     private suspend fun poll() {
-        if (account == null) account = tryDrive { transfer.accountEmail() }
         tryDrive { transfer.removeStale() }
         while (true) {
-            val pending = current?.takeIf { System.currentTimeMillis() - it.createdAt < CODE_LIFETIME_MS } ?: newCode().also { current = it }
+            val pending = current?.takeIf { clock() - it.createdAt < CODE_LIFETIME_MS } ?: newCode().also { current = it }
             val fetched = try {
                 transfer.fetch(pending.code).also { show(pending, offline = false) }
             } catch (e: CancellationException) {
@@ -129,11 +137,13 @@ class CarPairingViewModel @Inject constructor(
         _state.value = outcome
     }
 
-    private fun newCode(): Pending {
+    /** With the hash of the Drive account; if Drive was out of reach so far, it is asked for again with every new code. */
+    private suspend fun newCode(): Pending {
+        if (account == null) account = tryDrive { transfer.accountEmail() }
         val id = ByteArray(PairingCode.ID_BYTES).also { SecureRandom().nextBytes(it) }
         val keyPair = PairingCrypto.newKeyPair()
         val code = PairingCode(id, keyPair.public.encoded, account?.let(PairingCode::accountHash), identity.deviceName)
-        return Pending(code, keyPair, System.currentTimeMillis())
+        return Pending(code, keyPair, clock())
     }
 
     private fun show(pending: Pending, offline: Boolean) {
