@@ -18,6 +18,7 @@ import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.withLaunchId
 import de.kleinabersmart.earloft.core.data.refresh.NewContent
 import de.kleinabersmart.earloft.core.data.refresh.NewContentNotifier
+import de.kleinabersmart.earloft.core.data.refresh.capped
 import de.kleinabersmart.earloft.core.data.refresh.withUnread
 import de.kleinabersmart.earloft.core.data.repository.ArtworkRepository
 import de.kleinabersmart.earloft.core.data.spoken.BookCovers
@@ -96,7 +97,8 @@ class AppNewContentNotifier @Inject constructor(
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
             .apply { message.actions.forEach(::addAction) }
-            .addExtras(Bundle().apply { putString(EXTRA_CONTENT, NewContentJson.encode(shown)) })
+            // Capped only here: title and numbers count everything that was found.
+            .addExtras(Bundle().apply { putString(EXTRA_CONTENT, NewContentJson.encode(shown.capped())) })
             .build()
         manager.notify(notificationId(mode), notification)
     }

@@ -68,4 +68,20 @@ class NewContentMergeTest {
         assertSame(found, found.withUnread(null))
         assertSame(found, found.withUnread(NewContent.Music(listOf(NewAlbum(1, "X", "Y", 1)))))
     }
+
+    @Test
+    fun `a first notification about very many entries is capped for the extras`() {
+        val music = NewContent.Music((1L..500L).map { NewAlbum(it, "Album $it", "Artist", 1) })
+        val podcasts = NewContent.Podcasts((1..500).map { NewEpisodes("f$it", "Podcast $it", (1L..500L).toList()) }, moved = (1..500).map { "Moved $it" })
+        val books = NewContent.Books((1L..500L).map { NewBook(it, "Book $it", "Author") })
+
+        // Nothing unread: the text still counts all of them.
+        assertEquals(500, (music.withUnread(null) as NewContent.Music).albums.size)
+        assertEquals(music.albums.take(MAX_MERGED), (music.capped() as NewContent.Music).albums)
+        val capped = podcasts.capped() as NewContent.Podcasts
+        assertEquals(MAX_MERGED, capped.episodes.size)
+        assertEquals(MAX_MERGED, capped.moved.size)
+        assertEquals(setOf(MAX_MERGED_EPISODES), capped.episodes.mapTo(HashSet()) { it.episodeIds.size })
+        assertEquals(books.books.take(MAX_MERGED), (books.capped() as NewContent.Books).books)
+    }
 }
