@@ -26,7 +26,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
                 }
                 testOptions.unitTests {
                     isIncludeAndroidResources = true
-                    all { it.jvmArgs(BuildConfig.ROBOLECTRIC_JVM_ARGS) }
+                    all { it.jvmArgs(BuildConfig.UNIT_TEST_JVM_ARGS) }
                 }
             }
 

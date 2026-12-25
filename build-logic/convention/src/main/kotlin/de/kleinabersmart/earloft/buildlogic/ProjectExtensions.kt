@@ -30,8 +30,15 @@ object BuildConfig {
      */
     val APP_LANGUAGES = setOf("en", "de")
 
-    /** Robolectric needs access to internal JDK classes on JDK 25. */
-    const val ROBOLECTRIC_JVM_ARGS = "--add-opens=java.base/jdk.internal.access=ALL-UNNAMED"
+    /**
+     * For the unit tests: Robolectric needs access to internal JDK classes on JDK 25. IPv4 only, because the mock servers
+     * listen on 127.0.0.1 while `localhost` is tried as ::1 first: if another process (e.g. an emulator) happens to have
+     * the same port there, it gets the request and the test times out.
+     */
+    val UNIT_TEST_JVM_ARGS = listOf(
+        "--add-opens=java.base/jdk.internal.access=ALL-UNNAMED",
+        "-Djava.net.preferIPv4Stack=true",
+    )
 }
 
 val Project.libs: VersionCatalog

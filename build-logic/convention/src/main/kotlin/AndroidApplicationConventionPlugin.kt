@@ -39,7 +39,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 }
                 testOptions.unitTests {
                     isIncludeAndroidResources = true
-                    all { it.jvmArgs(BuildConfig.ROBOLECTRIC_JVM_ARGS) }
+                    all { it.jvmArgs(BuildConfig.UNIT_TEST_JVM_ARGS) }
                 }
 
                 // keystore.properties in the project root (not checked in): storeFile, storePassword, keyAlias, keyPassword.
