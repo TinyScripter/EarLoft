@@ -49,6 +49,12 @@ class BrowseFoldersTest {
     }
 
     @Test
+    fun `the music tab leads to albums, artists and genres like library does with music alone`() {
+        val music = areaChildren(MUSIC).map { it.mediaId }
+        assertTrue(music.toString(), music.containsAll(listOf(MediaIds.ALBUMS, MediaIds.ARTISTS, MediaIds.GENRES)))
+    }
+
+    @Test
     fun `music sources only show where entries get switches`() {
         val items = listOf(MediaIds.DOWNLOADED, MediaIds.SOURCES).map { MediaItem.Builder().setMediaId(it).build() }
         assertEquals(listOf(MediaIds.DOWNLOADED), items.withoutSourcesUnless(browseActions = false).map { it.mediaId })

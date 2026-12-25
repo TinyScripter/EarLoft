@@ -90,6 +90,7 @@ internal fun areaChildren(area: SpokenMode): List<BrowseFolder> = when (area) {
         MUSIC_PLAYLISTS,
         BrowseFolder(MediaIds.ALBUMS, R.string.albums, MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS, gridChildren = true, icon = R.drawable.ic_browse_library),
         BrowseFolder(MediaIds.ARTISTS, R.string.artists, MediaMetadata.MEDIA_TYPE_FOLDER_ARTISTS, icon = R.drawable.ic_browse_authors),
+        BrowseFolder(MediaIds.GENRES, R.string.genres, MediaMetadata.MEDIA_TYPE_FOLDER_GENRES, icon = R.drawable.ic_browse_genres),
     ) + musicExtraFolders()
     SpokenMode.PODCASTS -> podcastFolders()
     SpokenMode.BOOKS -> listOf(
