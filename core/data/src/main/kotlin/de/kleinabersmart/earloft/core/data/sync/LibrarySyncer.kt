@@ -230,6 +230,7 @@ class LibrarySyncer @Inject constructor(
                 val removed = mergeDao.deleteStaleSongSources(source.sourceId, generation)
                 mergeDao.deleteStaleAlbumSources(source.sourceId, generation)
                 mergeDao.deleteStaleArtistSources(source.sourceId, generation)
+                mergeDao.alignDownloadSongs()
                 libraryDao.cleanupOrphans()
                 sourceDao.setSyncGeneration(source.sourceId, generation, System.currentTimeMillis())
                 removed

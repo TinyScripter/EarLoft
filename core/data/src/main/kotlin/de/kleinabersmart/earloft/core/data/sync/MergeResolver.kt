@@ -84,6 +84,7 @@ class MergeResolver @Inject constructor(
             resolveSong(albumId, track, sourceId, uid)
         }
         mergeDao.updateSongSource(track.toSongSource(uid, songId, sourceId, generation))
+        if (songId != existing.songId) mergeDao.setDownloadSong(uid, songId)
         // Without sources now; also after a quick sync, which doesn't clean up orphans.
         joined?.let { mergeDao.deleteSongWithoutSources(it.songId) }
         // If the file itself is a different one, a download is re-fetched. Pure metadata changes

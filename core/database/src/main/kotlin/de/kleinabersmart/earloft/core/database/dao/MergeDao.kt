@@ -195,6 +195,19 @@ interface MergeDao {
     )
     suspend fun deleteAutomaticDownloadsIfExcluded(songId: Long): Int
 
+    /** The source [uid] now belongs to the song [songId]; its download goes along. */
+    @Query("UPDATE downloads SET songId = :songId WHERE sourceUid = :uid")
+    suspend fun setDownloadSong(uid: String, songId: Long)
+
+    /** Puts right downloads whose source moved to another song before [setDownloadSong] existed. */
+    @Query(
+        """
+        UPDATE downloads SET songId = (SELECT ss.songId FROM song_sources ss WHERE ss.uid = downloads.sourceUid)
+        WHERE songId != (SELECT ss.songId FROM song_sources ss WHERE ss.uid = downloads.sourceUid)
+        """,
+    )
+    suspend fun alignDownloadSongs(): Int
+
     @Query("UPDATE downloads SET songId = :into WHERE songId = :from")
     suspend fun moveDownloadsOfSong(from: Long, into: Long)
 

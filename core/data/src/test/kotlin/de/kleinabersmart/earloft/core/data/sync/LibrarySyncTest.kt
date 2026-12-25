@@ -352,6 +352,33 @@ class LibrarySyncTest {
     }
 
     @Test
+    fun `a download follows its source when that is retagged into another song`() = runTest {
+        val song = track("x", "Glósóli", track = 2)
+        syncer.syncAdding(db, FakeSource("nd", listOf(song)))
+        syncer.syncAdding(db, FakeSource("plex", listOf(song.copy(remoteId = "p"))))
+        val shared = db.libraryDao().observeSongRows().first().single().songId
+        db.downloadDao().insertIfAbsent(
+            listOf(
+                DownloadEntity("nd:x", shared, DownloadState.DONE, filePath = "/dl/x.flac"),
+                DownloadEntity("plex:p", shared, DownloadState.DONE, filePath = "/dl/p.flac"),
+            ),
+        )
+
+        // Retagged only on the second server: its source moves to a song of its own.
+        val retagged = song.copy(remoteId = "p", title = "Sæglópur", trackNumber = 6, lastModified = 2)
+        syncer.syncAdding(db, FakeSource("plex", listOf(retagged)))
+
+        val own = db.libraryDao().observeSongRows().first().single { it.title == "Sæglópur" }.songId
+        assertEquals(own, db.downloadDao().get("plex:p")!!.songId)
+        assertEquals(shared, db.downloadDao().get("nd:x")!!.songId)
+
+        // One left behind by an earlier version is put right by the next full sync.
+        db.mergeDao().setDownloadSong("plex:p", shared)
+        syncer.syncAdding(db, FakeSource("plex", listOf(retagged)))
+        assertEquals(own, db.downloadDao().get("plex:p")!!.songId)
+    }
+
+    @Test
     fun `a new server id for the same track keeps the removed download removed`() = runTest {
         val gong = track("x", "Gong", track = 4, sizeBytes = 100)
         syncer.syncAdding(db, FakeSource("nd", listOf(gong, track("y", "Hoppípolla", track = 3))))
