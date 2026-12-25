@@ -267,7 +267,41 @@ class PodcastMirrorTest {
 
         mirror.apply(manifest(WearChapterDto("Intro", 0, 90_000), WearChapterDto("Another topic", 90_000, 630_000)))
         assertEquals(listOf("Intro", "Another topic"), db.bookDao().chapters(a).map { it.title })
-        assertEquals(null, db.bookDao().chapterSource(a))
+        assertEquals(ChapterSource.JSON, db.bookDao().chapterSource(a))
+    }
+
+    @Test
+    fun `chapters count as fetched after a manifest, with their images, so playback does not load them again`() = runTest {
+        val sent = listOf(WearChapterDto("Intro", 0, 60_000), WearChapterDto("Topic", 60_000, 600_000))
+        fun manifest(chapters: List<WearChapterDto>) =
+            WearPodcastManifest(listOf(feed), listOf(episode("a").copy(chapters = chapters, chaptersUrl = "https://example.org/a.json")))
+        mirror.apply(manifest(sent))
+        val a = bookId("a")!!
+        assertEquals(ChapterSource.JSON, db.bookDao().chapterSource(a))
+
+        // Fetched by the watch itself, before the phone knew them.
+        val fetched = listOf(
+            BookChapterEntity(a, 0, "Intro", 0, 60_000, imageUrl = "https://example.org/1.jpg"),
+            BookChapterEntity(a, 1, "Topic", 60_000, 600_000, url = "https://example.org/topic"),
+        )
+        db.bookDao().replaceChapters(a, fetched, ChapterSource.JSON)
+        for (chapters in listOf(emptyList(), sent)) {
+            mirror.apply(manifest(chapters))
+            assertEquals(ChapterSource.JSON, db.bookDao().chapterSource(a))
+            assertEquals(fetched, db.bookDao().chapters(a))
+        }
+
+        // Read from the watch's file, for an episode the phone has no chapters of: stays as well.
+        db.bookDao().replaceChapters(a, fetched, ChapterSource.FILE)
+        mirror.apply(manifest(emptyList()))
+        assertEquals(ChapterSource.FILE, db.bookDao().chapterSource(a))
+    }
+
+    @Test
+    fun `an episode without chapters leaves the chapter link to the watch`() = runTest {
+        mirror.apply(WearPodcastManifest(listOf(feed), listOf(episode("a").copy(chaptersUrl = "https://example.org/a.json"))))
+
+        assertNull(db.bookDao().chapterSource(bookId("a")!!))
     }
 
     @Test

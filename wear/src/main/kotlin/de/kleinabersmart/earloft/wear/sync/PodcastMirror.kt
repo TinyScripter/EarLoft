@@ -76,13 +76,18 @@ class PodcastMirror @Inject constructor(
             )
         }
         val episodeIds = manifest.episodes.filter { it.feedId in feeds }.map { dto ->
-            // The watch's own file may contain other advertising than the phone's: the times it learned from it while playing stay
-            // as long as they are the same chapters.
-            val own = bookDao.bookByRemote(dto.feedId, dto.guid)?.takeIf { it.chapterSource == ChapterSource.AUDIO }
-            val keepsChapters = own != null &&
-                (dto.chapters.isEmpty() || bookDao.chapters(own.bookId).map { it.title } == dto.chapters.map { it.title })
-            val entity = dto.toEntity(feedTitle = feeds.getValue(dto.feedId).title, generation)
-            val bookId = bookDao.upsertBook(if (keepsChapters) entity.copy(chapterSource = ChapterSource.AUDIO) else entity)
+            // Without chapters from the phone, the ones the watch fetched or read from its file itself stay. The watch's own file may
+            // contain other advertising than the phone's: the times it learned from it while playing stay as long as they are the
+            // same chapters.
+            val own = bookDao.bookByRemote(dto.feedId, dto.guid)
+            val keepsChapters = dto.chapters.isEmpty() ||
+                (own?.chapterSource == ChapterSource.AUDIO && bookDao.chapters(own.bookId).map { it.title } == dto.chapters.map { it.title })
+            // The phone's list counts as complete ([ChapterSource.JSON]): the watch would otherwise fetch the chapter link again at
+            // every playback, because each manifest took the source away (review11 R11-15).
+            val chapterSource = if (keepsChapters) own?.chapterSource else ChapterSource.JSON
+            val bookId = bookDao.upsertBook(
+                dto.toEntity(feedTitle = feeds.getValue(dto.feedId).title, generation).copy(chapterSource = chapterSource),
+            )
             podcastDao.setTrack(
                 BookTrackEntity(
                     bookId = bookId,
@@ -94,8 +99,7 @@ class PodcastMirror @Inject constructor(
                     mimeType = dto.mimeType,
                 ),
             )
-            // Without chapters from the phone, the ones the watch fetched itself via the chapter link stay.
-            if (dto.chapters.isNotEmpty() && !keepsChapters) applyChapters(bookId, dto.chapters)
+            if (!keepsChapters) applyChapters(bookId, dto.chapters)
             applyProgress(bookId, dto.feedId, dto.guid, dto.progress)
             bookId
         }
@@ -188,7 +192,8 @@ class PodcastMirror @Inject constructor(
 
     private suspend fun applyChapters(bookId: Long, chapters: List<WearChapterDto>) {
         val entities = chapters.mapIndexed { index, chapter -> BookChapterEntity(bookId, index, chapter.title, chapter.startMs, chapter.endMs) }
-        if (bookDao.chapters(bookId) == entities) return
+        // Images and links come only with a list the watch fetched itself: the same chapters keep them.
+        if (bookDao.chapters(bookId).map { it.copy(imageUrl = null, url = null) } == entities) return
         bookDao.deleteChapters(bookId)
         bookDao.insertChapters(entities)
     }
