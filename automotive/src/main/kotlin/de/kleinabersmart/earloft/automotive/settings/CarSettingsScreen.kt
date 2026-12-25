@@ -146,7 +146,7 @@ fun CarSettingsScreen(
             if (!blocked) row("webdav-add") { AddRow(stringResource(UiR.string.webdav_books_add), onAddWebDavBooks) }
         }
         // The car's own downloads under one limit (concept 18.8); the phone's download settings don't apply here.
-        group("downloads") {
+        group("downloads", R.string.car_downloads_title) {
             row("downloads-open") {
                 ClickRow(
                     title = stringResource(R.string.car_downloads_title),

@@ -22,8 +22,6 @@
         android:name="android.hardware.camera"
         android:required="false" />
 
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-
     <!-- Servers on the home network: from Android 17 on reachable only with this permission. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
@@ -60,10 +58,12 @@
             android:resource="@xml/automotive_app_desc" />
 
         <!-- Settings and sign-in (concept 18.4). The car's media app opens it via APPLICATION_PREFERENCES; not
-             distraction-optimized, so the car allows it only while parked (car app quality PE-1). -->
+             distraction-optimized, so the car allows it only while parked (car app quality PE-1). singleTask: a playback hint
+             opens it in its own task, the media app perhaps in its own; there must not be two of them. -->
         <activity
             android:name=".settings.CarSettingsActivity"
             android:exported="true"
+            android:launchMode="singleTask"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
