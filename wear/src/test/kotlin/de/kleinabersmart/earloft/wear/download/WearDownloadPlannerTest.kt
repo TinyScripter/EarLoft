@@ -22,6 +22,7 @@ import de.kleinabersmart.earloft.core.database.entity.WearSelectionEntity
 import de.kleinabersmart.earloft.core.download.DownloadScheduler
 import de.kleinabersmart.earloft.core.download.DownloadStorage
 import de.kleinabersmart.earloft.core.model.BookKind
+import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.core.model.DownloadState
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.model.SourceType
@@ -209,6 +210,62 @@ class WearDownloadPlannerTest {
 
         assertEquals(listOf("nd:t1", "nd:t2"), db.downloadDao().getAll().map { it.sourceUid }.sorted())
         assertEquals(1, state.missingForStorage.value)
+    }
+
+    @Test
+    fun `songs of a server switched off on the phone wait hidden and come again with it`() = runTest {
+        db.sourceDao().upsert(SourceEntity("jf", SourceType.JELLYFIN, "Jellyfin"))
+        val songs = listOf(song("nd:t1"), song("nd:t2"), song("nd:t3"), song("jf:t4", "jf"))
+        select("album:1", songs)
+        planner.plan()
+        db.downloadDao().markRunning("nd:t1")
+        db.downloadDao().markDone("nd:t1", "/x/t1", 100)
+        db.downloadDao().markRunning("nd:t2")
+        db.downloadDao().markFailed("nd:t2", DownloadFailure.NOT_FOUND)
+
+        db.sourceDao().setEnabled("nd", false)
+        planner.plan()
+
+        // The finished file stays; nothing waits or counts as failed, and nothing is requested elsewhere.
+        assertEquals(
+            mapOf("nd:t1" to DownloadState.DONE, "jf:t4" to DownloadState.QUEUED),
+            db.downloadDao().getAll().associate { it.sourceUid to it.state },
+        )
+        val hidden = db.wearDao().observeSelectionProgress().first().single()
+        assertEquals("1/0/0", "${hidden.total}/${hidden.done}/${hidden.failed}")
+        assertEquals(100L, hidden.bytes)
+        assertEquals(emptyList<Long>(), db.downloadDao().getDoneSongIds())
+
+        db.sourceDao().setEnabled("nd", true)
+        planner.plan()
+
+        assertEquals(
+            mapOf(
+                "nd:t1" to DownloadState.DONE, "nd:t2" to DownloadState.QUEUED, "nd:t3" to DownloadState.QUEUED, "jf:t4" to DownloadState.QUEUED,
+            ),
+            db.downloadDao().getAll().associate { it.sourceUid to it.state },
+        )
+        val shown = db.wearDao().observeSelectionProgress().first().single()
+        assertEquals("4/1/0", "${shown.total}/${shown.done}/${shown.failed}")
+    }
+
+    @Test
+    fun `a song loaded from a server switched off since comes from its other server`() = runTest {
+        db.sourceDao().upsert(SourceEntity("jf", SourceType.JELLYFIN, "Jellyfin"))
+        val song = song("nd:t1")
+        db.mergeDao().insertSongSource(
+            SongSourceEntity("jf:x1", song, "jf", "x1", mimeType = "audio/flac", seenInGeneration = 1),
+        )
+        select("album:1", listOf(song))
+        db.downloadDao().insertIfAbsent(listOf(DownloadEntity("nd:t1", song, DownloadState.DONE, filePath = "/x/t1")))
+        planner.plan()
+        assertEquals(listOf("nd:t1"), db.downloadDao().getAll().map { it.sourceUid })
+
+        db.sourceDao().setEnabled("nd", false)
+        planner.plan()
+
+        assertEquals(DownloadState.QUEUED, db.downloadDao().get("jf:x1")?.state)
+        assertEquals(DownloadState.DONE, db.downloadDao().get("nd:t1")?.state)
     }
 
     @Test

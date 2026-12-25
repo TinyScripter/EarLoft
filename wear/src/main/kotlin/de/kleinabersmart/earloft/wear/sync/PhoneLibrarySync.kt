@@ -277,7 +277,7 @@ class PhoneLibrarySync @Inject internal constructor(
             Log.w(TAG, "Server $sourceId: type $type is not supported")
             return null
         }
-        return MirroredServer(sourceId, sourceType, name, baseUrl, username, priority, formPost, credentialsStamp)
+        return MirroredServer(sourceId, sourceType, name, baseUrl, username, priority, formPost, credentialsStamp, enabled)
     }
 
     private companion object {
@@ -306,7 +306,8 @@ class ManifestApplier @Inject constructor(
         val serverSources = sourceDao.getServers()
         val servers = serverSources.mapTo(HashSet()) { it.sourceId }
         val keepPhone = wearDao.doneDownloadRemoteIds(WearManifestSource.PHONE_SOURCE_ID).toSet()
-        val tracks = manifestTracks(manifest, servers, keepPhone)
+        val disabled = serverSources.filterNot { it.enabled }.mapTo(HashSet()) { it.sourceId }
+        val tracks = manifestTracks(manifest, servers, keepPhone, disabled)
         // Sources without tracks too: their sync deletes whatever has dropped out of all selections.
         serverSources.forEach { librarySyncer.sync(WearManifestSource(it.sourceId, it.type, tracks[it.sourceId].orEmpty())) }
         librarySyncer.sync(

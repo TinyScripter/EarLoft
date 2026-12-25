@@ -49,9 +49,15 @@ class WearManifestSource(
 /**
  * The manifest's tracks per source: for each known server one track per server source of the song; songs
  * without a (known) server source once under [WearManifestSource.PHONE_SOURCE_ID] with the phone's `sourceUid`
- * as `remoteId` (e.g. `phone:local:123`).
+ * as `remoteId` (e.g. `phone:local:123`). A song whose servers are all switched off on the phone ([disabled]) but that also lies there
+ * as a file of its own gets both: it stays visible as on the phone, and the files loaded from the server stay for later.
  */
-fun manifestTracks(manifest: WearManifest, servers: Set<String>, keepPhone: Set<String> = emptySet()): Map<String, List<RawTrack>> {
+fun manifestTracks(
+    manifest: WearManifest,
+    servers: Set<String>,
+    keepPhone: Set<String> = emptySet(),
+    disabled: Set<String> = emptySet(),
+): Map<String, List<RawTrack>> {
     val result = HashMap<String, MutableList<RawTrack>>()
     for (song in manifest.songs) {
         val version = song.version()
@@ -60,7 +66,8 @@ fun manifestTracks(manifest: WearManifest, servers: Set<String>, keepPhone: Set<
         // Already downloaded via the phone ([keepPhone]): stays under `phone` even if the watch knows the server by now
         // (update, new server on the phone). Otherwise the sync would take the source along with download and file, and the
         // song would only come from the server again – over Wi-Fi, usually only on the charger.
-        if (known.isEmpty() || phoneId in keepPhone) {
+        val onlyPhoneLeft = known.all { it.sourceId in disabled } && song.hasOwnPhoneFile()
+        if (known.isEmpty() || phoneId in keepPhone || onlyPhoneLeft) {
             result.getOrPut(WearManifestSource.PHONE_SOURCE_ID) { mutableListOf() } += song.toRawTrack(phoneId, null, version)
         }
         known.forEach { result.getOrPut(it.sourceId) { mutableListOf() } += song.toRawTrack(it.remoteId, it, version) }
@@ -72,6 +79,9 @@ fun manifestTracks(manifest: WearManifest, servers: Set<String>, keepPhone: Set<
 fun watchSourceUids(song: WearSongDto, servers: Set<String>): List<String> =
     song.serverSources.filter { it.sourceId in servers }.map { it.uid }
         .ifEmpty { listOf("${WearManifestSource.PHONE_SOURCE_ID}:${phoneRemoteId(song)}") }
+
+/** A file of the phone itself, not its download of a server source. */
+private fun WearSongDto.hasOwnPhoneFile(): Boolean = phoneFile?.let { file -> serverSources.none { it.uid == file.uid } } == true
 
 private fun phoneRemoteId(song: WearSongDto): String = song.phoneFile?.uid ?: song.key
 

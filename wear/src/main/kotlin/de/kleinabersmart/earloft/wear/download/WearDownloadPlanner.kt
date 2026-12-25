@@ -62,7 +62,10 @@ class WearDownloadPlanner @Inject constructor(
         val queued = database.withTransaction {
             val ordered = orderedSongs()
             val songIds = ordered.map { it.first }
-            val alreadyDownloaded = songIds.chunked(MAX_SQL_VARIABLES).flatMapTo(HashSet()) { downloadDao.getSongIdsWithDownload(it) }
+            // Songs of a server switched off on the phone are hidden with it: nothing waits for it, and a finished file of it does not
+            // count as downloaded if the song is also available elsewhere.
+            downloadDao.forgetOpenOfDisabledServers()
+            val alreadyDownloaded = songIds.chunked(MAX_SQL_VARIABLES).flatMapTo(HashSet()) { downloadDao.getSongIdsWithEnabledDownload(it) }
             val candidates = songIds.chunked(MAX_SQL_VARIABLES).flatMap { wearDao.getServerCandidates(it) }.groupBy { it.songId }
             val phoneCandidates = songIds.chunked(MAX_SQL_VARIABLES).flatMap { wearDao.getPhoneCandidates(it) }.groupBy { it.songId }
 

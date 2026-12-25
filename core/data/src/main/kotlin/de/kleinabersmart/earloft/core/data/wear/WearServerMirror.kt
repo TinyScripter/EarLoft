@@ -50,7 +50,8 @@ class WearServerMirror @Inject constructor(
 
     /**
      * Adopts the phone's servers. Servers missing there disappear along with their songs, downloads and
-     * passwords; sync state and songs of the others stay (same `sourceId`, e.g. after editing).
+     * passwords; sync state and songs of the others stay (same `sourceId`, e.g. after editing). One switched off there only hides
+     * its songs, as on the phone and like the audiobook servers (Wear concept 16.2); files and password stay.
      * @return the servers whose credentials were discarded because they changed on the phone or the access (host,
      * user) is a different one: the watch requests them again right away.
      */
@@ -70,6 +71,7 @@ class WearServerMirror @Inject constructor(
                 baseUrl = server.baseUrl,
                 username = server.username,
                 priority = server.priority,
+                enabled = server.enabled,
                 // As on the phone, a JSON list of the extensions; the watch needs no more than `formPost`.
                 serverCapabilities = if (server.formPost) FORM_POST_CAPABILITIES else null,
             )
@@ -139,6 +141,7 @@ class WearServerMirror @Inject constructor(
         priority = priority,
         formPost = serverCapabilities?.contains(FORM_POST) == true,
         credentialsStamp = credentialsStamp,
+        enabled = enabled,
     )
 
     private companion object {

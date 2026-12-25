@@ -24,6 +24,7 @@ import de.kleinabersmart.earloft.core.network.subsonic.SubsonicApi
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServerRegistry
 import de.kleinabersmart.earloft.core.network.webdav.WebDavClient
 import de.kleinabersmart.earloft.core.network.webdav.WebDavServerRegistry
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -87,6 +88,21 @@ class WearServerMirrorTest {
     }
 
     private suspend fun secret() = secrets.get(DataSourceRegistry.passwordKey("px"))
+
+    @Test
+    fun `a server switched off on the phone is switched off here and keeps its password`() = runTest {
+        val on = server(SourceType.SUBSONIC, "https://music.example.org/")
+
+        assertEquals(emptySet<String>(), move(on, on.copy(enabled = false)))
+        assertEquals(false, db.sourceDao().get("px")?.enabled)
+        assertEquals("secret", secret())
+        // What the phone publishes says so too.
+        assertEquals(listOf(false), mirror.servers().first().map { it.enabled })
+
+        mirror.apply(listOf(on))
+        assertEquals(true, db.sourceDao().get("px")?.enabled)
+        assertEquals("secret", secret())
+    }
 
     @Test
     fun `a Plex server keeps its token when the phone moves it to another address`() = runTest {

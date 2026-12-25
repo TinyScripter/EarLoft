@@ -221,7 +221,7 @@ class WearPublisher internal constructor(
 
     private fun WearManifest.withoutPhoneFiles() = copy(songs = songs.map { it.copy(phoneFile = null) })
 
-    private fun MirroredServer.toDto() = WearServerDto(sourceId, type.name, name, baseUrl, username, priority, formPost, credentialsStamp)
+    private fun MirroredServer.toDto() = WearServerDto(sourceId, type.name, name, baseUrl, username, priority, formPost, credentialsStamp, enabled)
 
     /** Only when the content changed – otherwise every sync on the phone would trigger work on the watch. */
     private suspend fun publishManifest(manifest: WearManifest) {

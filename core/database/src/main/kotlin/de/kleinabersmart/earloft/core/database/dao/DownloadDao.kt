@@ -92,6 +92,31 @@ interface DownloadDao {
     )
     suspend fun getSongIdsWithDownload(songIds: List<Long>): List<Long>
 
+    /** Like [getSongIdsWithDownload], only downloads that can be played: one of a disabled server's source is hidden with it (watch). */
+    @Query(
+        """
+        SELECT DISTINCT ss.songId FROM downloads d
+        JOIN song_sources ss ON ss.uid = d.sourceUid
+        JOIN sources src ON src.sourceId = ss.sourceId
+        WHERE ss.songId IN (:songIds) AND src.enabled = 1
+        """,
+    )
+    suspend fun getSongIdsWithEnabledDownload(songIds: List<Long>): List<Long>
+
+    /**
+     * Watch: forgets what is waiting for or failed on servers switched off on the phone, so nothing is asked of them (or of the phone
+     * in their place) and nothing counts as failed; the planner queues it again once the server is back on. Finished files stay, a
+     * running one finishes.
+     */
+    @Query(
+        """
+        DELETE FROM downloads WHERE state IN ('QUEUED', 'FAILED') AND sourceUid IN (
+            SELECT ss.uid FROM song_sources ss JOIN sources src ON src.sourceId = ss.sourceId WHERE src.enabled = 0
+        )
+        """,
+    )
+    suspend fun forgetOpenOfDisabledServers(): Int
+
     /** Oldest waiting download (order of queuing). */
     @Query("SELECT * FROM downloads WHERE state = 'QUEUED' ORDER BY rowid LIMIT 1")
     suspend fun nextQueued(): DownloadEntity?
@@ -446,11 +471,13 @@ interface DownloadDao {
     )
     suspend fun getDoneFilePaths(songId: Long): List<String>
 
-    /** All songs with a finished file (watch: "Shuffle all"). */
+    /** All songs with a finished file of an enabled source (watch: "Shuffle all"). */
     @Query(
         """
-        SELECT DISTINCT ss.songId FROM downloads d JOIN song_sources ss ON ss.uid = d.sourceUid
-        WHERE d.state = 'DONE' AND d.filePath IS NOT NULL
+        SELECT DISTINCT ss.songId FROM downloads d
+        JOIN song_sources ss ON ss.uid = d.sourceUid
+        JOIN sources src ON src.sourceId = ss.sourceId
+        WHERE d.state = 'DONE' AND d.filePath IS NOT NULL AND src.enabled = 1
         """,
     )
     suspend fun getDoneSongIds(): List<Long>

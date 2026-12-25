@@ -157,7 +157,10 @@ data class WearServerDto(
     val formPost: Boolean = false,
     /** Changes with the credentials on the phone (HMAC, reveals nothing about them); `null` if the phone has none. */
     val credentialsStamp: String? = null,
-    /** Only for [WearServersDto.bookShares]: switched off on the phone, its books are hidden on the watch, not removed. */
+    /**
+     * Switched off on the phone: its songs or books are hidden on the watch, not removed. For music servers since the watch app after
+     * 1.1.1; an older one ignores it and goes on playing them.
+     */
     val enabled: Boolean = true,
 )
 

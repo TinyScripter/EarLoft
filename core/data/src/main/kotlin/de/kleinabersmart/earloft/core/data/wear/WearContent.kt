@@ -80,4 +80,6 @@ data class MirroredServer(
      * the phone has none. The watch then requests anew instead of only noticing from a server rejection that its own are outdated.
      */
     val credentialsStamp: String? = null,
+    /** Switched off on the phone: its songs are hidden on the watch as there, not removed. */
+    val enabled: Boolean = true,
 )

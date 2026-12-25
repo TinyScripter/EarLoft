@@ -156,6 +156,32 @@ class ManifestApplierTest {
     }
 
     @Test
+    fun `a song of a server switched off on the phone stays through the phone's own file`() = runTest {
+        val alsoLocal = introA.copy(phoneFile = PhoneFileDto("local:9", 4_000, "audio/mpeg"))
+        // The phone's download of the server's song is hidden there with the server.
+        val downloaded = introB.copy(phoneFile = PhoneFileDto("nd:b1", 4_000, "audio/mpeg"))
+        val content = manifest(listOf("album:1" to listOf(alsoLocal, downloaded)))
+        applier.apply(content)
+        val id = songId("nd:a1")
+        db.downloadDao().insertIfAbsent(listOf(DownloadEntity("nd:a1", id, DownloadState.DONE, filePath = "/x/a.flac")))
+
+        db.sourceDao().setEnabled("nd", false)
+        applier.apply(content)
+
+        assertEquals(id, songId("phone:local:9"))
+        assertEquals(DownloadState.DONE, db.downloadDao().get("nd:a1")?.state)
+        assertNull(db.syncDao().getSongSource("phone:nd:b1"))
+        assertEquals(listOf(id), db.libraryDao().observeSongRows().first().map { it.songId })
+
+        db.sourceDao().setEnabled("nd", true)
+        applier.apply(content)
+
+        assertNull(db.syncDao().getSongSource("phone:local:9"))
+        assertEquals(id, songId("nd:a1"))
+        assertEquals(2, songCount())
+    }
+
+    @Test
     fun `changed song metadata is updated in place`() = runTest {
         applier.apply(manifest(listOf("album:1" to listOf(introA))))
         val id = songId("nd:a1")

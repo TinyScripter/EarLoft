@@ -183,14 +183,14 @@ interface WearDao {
     @Query("SELECT s.albumId FROM song_sources ss JOIN songs s ON s.songId = ss.songId WHERE ss.uid = :uid LIMIT 1")
     suspend fun getAlbumIdOfSource(uid: String): Long?
 
-    /** Server sources the watch can download from directly (not the pseudo source `phone`). Max. ~900 IDs. */
+    /** Enabled server sources the watch can download from directly (not the pseudo source `phone`). Max. ~900 IDs. */
     @Query(
         """
         SELECT ss.uid, ss.songId, src.type AS sourceType, src.priority AS sourcePriority, ss.bitRate, ss.sizeBytes, s.durationMs
         FROM song_sources ss
         JOIN sources src ON src.sourceId = ss.sourceId
         JOIN songs s ON s.songId = ss.songId
-        WHERE ss.songId IN (:songIds) AND src.type NOT IN $NOT_SERVER_TYPES
+        WHERE ss.songId IN (:songIds) AND src.type NOT IN $NOT_SERVER_TYPES AND src.enabled = 1
         """,
     )
     suspend fun getServerCandidates(songIds: List<Long>): List<WearCandidateRow>
@@ -225,14 +225,15 @@ interface WearDao {
 
     /**
      * Done/total/failed, bytes used and the downloaded share of running songs per selection, in their order
-     * (on the watch `refId` points to the device playlist). Songs in several selections count for each.
+     * (on the watch `refId` points to the device playlist). Songs in several selections count for each; those hidden with their
+     * server (switched off on the phone) don't count, only the bytes of their files.
      */
     @Query(
         """
         SELECT w.`key` AS `key`,
-               COUNT(DISTINCT e.songId) AS total,
-               COUNT(DISTINCT CASE WHEN d.state = 'DONE' THEN e.songId END) AS done,
-               COUNT(DISTINCT CASE WHEN d.state = 'FAILED' THEN e.songId END) AS failed,
+               COUNT(DISTINCT CASE WHEN src.enabled = 1 THEN e.songId END) AS total,
+               COUNT(DISTINCT CASE WHEN src.enabled = 1 AND d.state = 'DONE' THEN e.songId END) AS done,
+               COUNT(DISTINCT CASE WHEN src.enabled = 1 AND d.state = 'FAILED' THEN e.songId END) AS failed,
                (SELECT COALESCE(SUM(d2.bytesTotal), 0) FROM downloads d2
                 WHERE d2.state = 'DONE' AND d2.sourceUid IN (SELECT ss2.uid FROM song_sources ss2
                   JOIN playlist_entries e2 ON e2.songId = ss2.songId WHERE e2.playlistId = w.refId)) AS bytes,
@@ -243,6 +244,7 @@ interface WearDao {
         FROM wear_selections w
         LEFT JOIN playlist_entries e ON e.playlistId = w.refId
         LEFT JOIN song_sources ss ON ss.songId = e.songId
+        LEFT JOIN sources src ON src.sourceId = ss.sourceId
         LEFT JOIN downloads d ON d.sourceUid = ss.uid
         GROUP BY w.`key`
         ORDER BY w.addedAt, w.`key`

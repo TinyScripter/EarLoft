@@ -346,6 +346,25 @@ class WearDownloadWorkerTest {
     }
 
     @Test
+    fun `songs of a server switched off during the run are neither asked of it nor of the phone`() = runTest {
+        songs("nd:t1", "nd:t2", "nd:t3")
+        // Switched off on the phone while the first song arrives.
+        edges.songServer = { download ->
+            runBlocking {
+                db.sourceDao().setEnabled("nd", false)
+                db.downloadDao().markDone(download.sourceUid, "/songs/t1.flac", 1)
+            }
+            DownloadOutcome.Done
+        }
+
+        runWorker()
+
+        assertEquals(1, edges.songServerCalls)
+        assertEquals(emptyList<String>(), edges.songPhoneCalls)
+        assertEquals(mapOf("nd:t1" to DownloadState.DONE), db.downloadDao().getAll().associate { it.sourceUid to it.state })
+    }
+
+    @Test
     fun `a run with only downloads from the home network starts no foreground service`() = runTest {
         // Every sync of the phone starts a run; each showed the download notification for nothing (review6 XN13).
         book(files = 2)
@@ -566,7 +585,8 @@ class WearDownloadWorkerTest {
         val songPhoneCalls = mutableListOf<String>()
         var songServerCalls = 0
 
-        override suspend fun knowsSource(uid: String) = true
+        /** Like the watch's `DataSourceRegistry`: a server switched off on the phone is not among its sources. */
+        override suspend fun knowsSource(uid: String) = db.sourceDao().get(uid.substringBefore(':'))?.enabled != false
 
         override suspend fun downloadSong(
             download: DownloadEntity,

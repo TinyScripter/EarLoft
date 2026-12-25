@@ -149,6 +149,7 @@ class WearDownloadWorker internal constructor(
         downloadDao.requeueRunning()
         podcastDao.requeueRunningDownloads()
         bookDao.requeueRunningBookDownloads()
+        downloadDao.forgetOpenOfDisabledServers()
         val coversMissing = downloadDao.getAlbumIdsWithDoneDownload()
             .any { !coverFiles.has(it) && !state.coverRecentlyMissing(WatchState.albumCoverKey(it)) }
         val pending = pendingCount()
@@ -172,6 +173,9 @@ class WearDownloadWorker internal constructor(
             val profile = state.settings.value.quality.toProfile()
             while (true) {
                 if (stoppedForStorage) return finish()
+                // Switched off on the phone during the run: its source is gone here and would count as unknown, so its songs would come
+                // via the phone.
+                downloadDao.forgetOpenOfDisabledServers()
                 val next = downloadDao.nextQueuedFromServers(waitingForServer) ?: break
                 val uid = next.sourceUid
                 if (state.hasServerFailedTooOften(uid)) {

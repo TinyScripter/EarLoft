@@ -37,6 +37,7 @@ import de.kleinabersmart.earloft.core.download.BookStorage
 import de.kleinabersmart.earloft.core.download.DownloadScheduler
 import de.kleinabersmart.earloft.core.download.DownloadStorage
 import de.kleinabersmart.earloft.core.download.EpisodeStorage
+import de.kleinabersmart.earloft.core.model.DownloadState
 import de.kleinabersmart.earloft.core.model.LOCAL_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
@@ -72,6 +73,7 @@ import de.kleinabersmart.earloft.core.wearsync.WearSpokenKeyDto
 import de.kleinabersmart.earloft.core.wearsync.WearSpokenServerDto
 import de.kleinabersmart.earloft.wear.download.WatchState
 import de.kleinabersmart.earloft.wear.download.WearDownloadPlanner
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -97,6 +99,7 @@ class PhoneLibrarySyncTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private lateinit var db: EarLoftDatabase
+    private lateinit var secrets: MemorySecrets
     private lateinit var state: WatchState
     private lateinit var sync: PhoneLibrarySync
     private lateinit var shares: WebDavBookServers
@@ -109,7 +112,7 @@ class PhoneLibrarySyncTest {
     @Before
     fun setUp() = runTest {
         db = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
-        val secrets = MemorySecrets()
+        secrets = MemorySecrets()
         val client = OkHttpClient()
         val stamps = CredentialsStamps(secrets)
         val registry = DataSourceRegistry(
@@ -441,6 +444,35 @@ class PhoneLibrarySyncTest {
         sync.sync()
         assertTrue(ids.all { db.bookDao().isVisible(it) })
         assertEquals("secret", shares.password("dav:1"))
+    }
+
+    @Test
+    fun `a music server switched off on the phone only hides its songs on the watch`() = runTest {
+        publish()
+        sync.sync()
+        secrets.put(DataSourceRegistry.passwordKey("nd"), "secret")
+        val songIds = db.libraryDao().observeSongRows().first().map { it.songId }
+        assertEquals(2, songIds.size)
+        db.downloadDao().markRunning("nd:s1")
+        db.downloadDao().markDone("nd:s1", "/songs/s1.flac", 1_000)
+
+        // Off on the phone, which goes on sending the selection: the file and the password stay, the rest no longer waits.
+        publish(servers = WearServersDto(servers = listOf(navidrome.copy(enabled = false))))
+        sync.sync()
+
+        assertEquals(emptyList<Long>(), db.libraryDao().observeSongRows().first().map { it.songId })
+        assertEquals(mapOf("nd:s1" to DownloadState.DONE), db.downloadDao().getAll().associate { it.sourceUid to it.state })
+        assertEquals("secret", secrets.get(DataSourceRegistry.passwordKey("nd")))
+
+        // On again: back as they were, and the missing one is loaded.
+        publish()
+        sync.sync()
+
+        assertEquals(songIds.toSet(), db.libraryDao().observeSongRows().first().mapTo(HashSet()) { it.songId })
+        assertEquals(
+            mapOf("nd:s1" to DownloadState.DONE, "nd:s2" to DownloadState.QUEUED),
+            db.downloadDao().getAll().associate { it.sourceUid to it.state },
+        )
     }
 
     @Test
