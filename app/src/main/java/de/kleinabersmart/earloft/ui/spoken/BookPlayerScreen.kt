@@ -8,6 +8,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -966,7 +967,8 @@ private fun SpeedDialog(
                         stateDescription = speedValue
                     },
                 )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Wraps with a large font: in one row the last chip was squeezed to a strip.
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(1f, 1.25f, 1.5f, 2f).forEach { preset ->
                         FilterChip(
                             selected = snapSpeed(shown) == preset,
