@@ -56,6 +56,11 @@ internal const val ACTION_CHAPTER_NEXT = "de.kleinabersmart.earloft.CHAPTER_NEXT
 internal const val ACTION_SOURCE_ON = "de.kleinabersmart.earloft.SOURCE_ON"
 internal const val ACTION_SOURCE_OFF = "de.kleinabersmart.earloft.SOURCE_OFF"
 
+/** Music folders whose content depends on which sources are switched on. */
+private val SOURCE_FOLDERS = listOf(
+    MediaIds.ALBUMS, MediaIds.ARTISTS, MediaIds.GENRES, MediaIds.PLAYLISTS, MediaIds.FAVORITES, MediaIds.RECENT, MediaIds.HOME, MediaIds.DOWNLOADED,
+)
+
 /** Result keys of a custom browse action, read by Android Auto (`androidx.media.utils.MediaConstants`, not in Media3). */
 private const val BROWSER_ACTION_RESULT_REFRESH_ITEM = "androidx.media.utils.extras.KEY_CUSTOM_BROWSER_ACTION_RESULT_REFRESH_ITEM"
 private const val BROWSER_ACTION_RESULT_MESSAGE = "androidx.media.utils.extras.KEY_CUSTOM_BROWSER_ACTION_RESULT_MESSAGE"
@@ -512,7 +517,11 @@ internal class LibrarySessionCallback(
      */
     private suspend fun setSource(session: MediaSession, sourceId: String, enabled: Boolean): Bundle? {
         val source = browseTree.setSource(sourceId, enabled) ?: return null
-        (session as? MediaLibrarySession)?.notifyChildrenChanged(MediaIds.SOURCES, browseTree.sourceCount(), null)
+        (session as? MediaLibrarySession)?.let { library ->
+            library.notifyChildrenChanged(MediaIds.SOURCES, browseTree.sourceCount(), null)
+            // The songs of the source disappear from or return to all of them.
+            for (id in SOURCE_FOLDERS) library.notifyChildrenChanged(id, Int.MAX_VALUE, null)
+        }
         val message = context.getString(if (source.enabled) R.string.source_turned_on else R.string.source_turned_off, source.name)
         return Bundle().apply {
             putBoolean(BROWSER_ACTION_RESULT_REFRESH_ITEM, true)

@@ -84,6 +84,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -150,6 +151,7 @@ class PlaybackService : MediaLibraryService() {
     @Inject lateinit var audioEffectSession: AudioEffectSession
     @Inject internal lateinit var browseTree: BrowseTree
     @Inject internal lateinit var podcastBrowse: PodcastBrowse
+    @Inject internal lateinit var browseChanges: BrowseChanges
     @Inject internal lateinit var phoneActionHints: PhoneActionHints
     @Inject lateinit var phoneActionResolutions: PhoneActionResolutions
     @Inject lateinit var dataSources: DataSourceRegistry
@@ -174,6 +176,10 @@ class PlaybackService : MediaLibraryService() {
     private var session: MediaLibrarySession? = null
     private var sessionMix: SessionMix? = null
     private var phoneActions: PhoneActionPresenter? = null
+
+    /** Whether Android Auto or Android Automotive is connected to the session. */
+    private val carConnected = MutableStateFlow(false)
+
     private lateinit var playTracker: PlayTracker
     private lateinit var bookListener: BookPlaybackListener
     private var sessionPlayer: SpokenAwarePlayer? = null
@@ -373,8 +379,15 @@ class PlaybackService : MediaLibraryService() {
             onStartMix = { sessionMix?.start() },
             onRootBrowsed = { phoneActions?.onRootBrowsed() },
             onSpokenNotPlayable = { bookId -> phoneActions?.onSpokenNotPlayable(bookId) },
-            onCarDisconnected = { phoneActions?.onCarDisconnected() },
-            onCarConnected = { autoSleepStart?.onCarConnected() },
+            onCarDisconnected = {
+                phoneActions?.onCarDisconnected()
+                // Another one (the projection and its browser) may still be connected; the list is up to date only afterwards.
+                mainScope.launch { carConnected.value = session?.let { SessionPhoneActionSink(it).carConnected } == true }
+            },
+            onCarConnected = {
+                autoSleepStart?.onCarConnected()
+                carConnected.value = true
+            },
             onSeekBookTrack = { trackIndex, positionMs -> bookListener.seekToTrack(trackIndex, positionMs) },
             // Only the phone's own player has the shuffle order; the cast receiver plays its list in order.
             onMoveInPlayOrder = { index, target ->
@@ -420,6 +433,7 @@ class PlaybackService : MediaLibraryService() {
         session?.let { notifyAreaChanges(it) }
         restoreQueue(player)
         session?.let { notifyContentChanges(it, player) }
+        session?.let { notifyLibraryChanges(it) }
     }
 
     /**
@@ -477,10 +491,6 @@ class PlaybackService : MediaLibraryService() {
     }
 
     /**
-     * Areas toggled: the root tabs and "Recent" change. Android Auto then reloads them
-     * (whether immediately or only on the next connection is up to Auto).
-     */
-    /**
      * "Recent" and the continue-listening folders change with what's playing. Android Auto remembers every answer until the next
      * notification: a query right after the service started (before the restored queue) would otherwise stay empty.
      */
@@ -494,6 +504,19 @@ class PlaybackService : MediaLibraryService() {
         restoreJob?.invokeOnCompletion { mainScope.launch { notifyAll() } }
     }
 
+    /** Favorites, new episodes, subscriptions and downloads that change while a car is connected ([BrowseChanges]). */
+    private fun notifyLibraryChanges(session: MediaLibrarySession) {
+        mainScope.launch {
+            carConnected.whileConnected { browseChanges.folders() }.collect { folders ->
+                for (id in folders) session.notifyChildrenChanged(id, Int.MAX_VALUE, null)
+            }
+        }
+    }
+
+    /**
+     * Areas toggled: the root tabs and "Recent" change. Android Auto then reloads them
+     * (whether immediately or only on the next connection is up to Auto).
+     */
     private fun notifyAreaChanges(session: MediaLibrarySession) {
         mainScope.launch {
             spokenSettings.areas.distinctUntilChanged().drop(1).collect { areas ->

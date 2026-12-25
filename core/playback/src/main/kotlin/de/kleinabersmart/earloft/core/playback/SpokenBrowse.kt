@@ -65,7 +65,8 @@ internal class PodcastBrowse @Inject constructor(
             .mapNotNull { bookRepository.book(it).first() }
             .sortedByDescending { it.book.addedAt }
 
-    private companion object {
+    companion object {
+        /** "New episodes" shows at most this many. */
         const val NEW_LIMIT = 100
     }
 }
