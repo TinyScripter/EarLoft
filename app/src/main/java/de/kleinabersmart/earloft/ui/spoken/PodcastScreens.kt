@@ -922,7 +922,7 @@ private fun FeedNotReady(state: LoadState<PodcastFeed>) {
     }
 }
 
-/** Search within a podcast's episodes: title and summary, with the hint "Search in …" below the field. */
+/** Search within a podcast's episodes: title and summary. */
 @Composable
 fun PodcastSearchScreen(
     feedId: String,
@@ -959,6 +959,11 @@ fun PodcastSearchScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
+                placeholder = {
+                    feed.valueOrNull?.let {
+                        Text(stringResource(R.string.podcast_search_in, it.title), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { query = "" }) {
@@ -972,16 +977,6 @@ fun PodcastSearchScreen(
                 // The hits follow the typing; the search key only closes the keyboard, as in the global search.
                 keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
                 modifier = Modifier.weight(1f).focusRequester(focus),
-            )
-        }
-        feed.valueOrNull?.let {
-            Text(
-                stringResource(R.string.podcast_search_in, it.title),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 68.dp, end = 16.dp, top = 2.dp, bottom = 4.dp),
             )
         }
         val sameDayHits = remember(hits) { episodesSharingDay(hits.map { it.book }) }

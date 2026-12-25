@@ -263,6 +263,7 @@ fun PodcastQueueSearchScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
+                placeholder = { Text(stringResource(R.string.podcast_queue_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { query = "" }) {
@@ -278,14 +279,6 @@ fun PodcastQueueSearchScreen(
                 modifier = Modifier.weight(1f).focusRequester(focus),
             )
         }
-        Text(
-            stringResource(R.string.podcast_queue_search),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 68.dp, end = 16.dp, top = 2.dp, bottom = 4.dp),
-        )
         when {
             trimmed.isEmpty() -> Unit
             hits.isEmpty() -> if (settled) EmptyHint(stringResource(R.string.search_no_results, trimmed))

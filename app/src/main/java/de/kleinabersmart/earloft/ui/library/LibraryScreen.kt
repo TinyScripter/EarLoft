@@ -535,7 +535,12 @@ internal fun LibraryTabRow(labels: List<String>, selected: Int, onSelect: (Int) 
         val fits = style.fontSize.value * scale >= MinTabFontSize.value
         val tabs: @Composable () -> Unit = {
             labels.forEachIndexed { index, label ->
-                Tab(selected = selected == index, onClick = { onSelect(index) }) {
+                Tab(
+                    selected = selected == index,
+                    onClick = { onSelect(index) },
+                    // Compose would give all tabs the accent color; only the line below would show the selected one.
+                    unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ) {
                     if (fits) TabLabel(label, style.fontSize * scale, TabLabelPadding) else TabLabel(label, style.fontSize, ScrollingTabLabelPadding)
                 }
             }

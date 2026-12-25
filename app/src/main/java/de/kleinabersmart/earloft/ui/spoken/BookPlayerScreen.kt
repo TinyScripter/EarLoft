@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.spoken
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -733,11 +734,13 @@ private fun NotesPane(
                 selected = pager.currentPage == NOTES_DESCRIPTION,
                 onClick = { scope.launch { pager.animateScrollToPage(NOTES_DESCRIPTION) } },
                 text = { Text(stringResource(R.string.spoken_description)) },
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Tab(
                 selected = pager.currentPage == NOTES_TRANSCRIPT,
                 onClick = { scope.launch { pager.animateScrollToPage(NOTES_TRANSCRIPT) } },
                 text = { Text(stringResource(R.string.spoken_transcript)) },
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth(), key = { it }, verticalAlignment = Alignment.Top) { page ->
@@ -894,13 +897,21 @@ private fun SeekBackButton(seconds: Int, onClick: () -> Unit) =
 private fun SeekForwardButton(seconds: Int, onClick: () -> Unit) =
     SeekButton(DesignR.drawable.ic_forward, seconds, pluralStringResource(PlaybackR.plurals.spoken_seek_forward, seconds, seconds), onClick)
 
+private val SeekNumberSize = 11.dp
+
 @Composable
 private fun SeekButton(icon: Int, seconds: Int, description: String, onClick: () -> Unit) {
     IconButton(onClick = onClick, modifier = Modifier.size(56.dp)) {
         Box(contentAlignment = Alignment.Center) {
             Icon(painterResource(icon), contentDescription = description, modifier = Modifier.size(40.dp))
             // The number is already in the icon's description; TalkBack shouldn't read it out again.
-            Text(seconds.toString(), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 3.dp).clearAndSetSemantics {})
+            // Its size belongs to the icon, not to the font size of the system: larger, it runs into the arrow.
+            Text(
+                seconds.toString(),
+                style = MaterialTheme.typography.labelSmall,
+                fontSize = with(LocalDensity.current) { SeekNumberSize.toSp() },
+                modifier = Modifier.padding(top = 3.dp).clearAndSetSemantics {},
+            )
         }
     }
 }
@@ -930,8 +941,10 @@ private fun SpeedDialog(
         title = { Text(stringResource(R.string.settings_playback)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                val speedLabel = stringResource(R.string.playback_default_speed)
+                val speedValue = stringResource(R.string.spoken_speed_value, formatSpeed(shown))
                 Text(
-                    stringResource(R.string.spoken_speed_value, formatSpeed(shown)),
+                    speedValue,
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
@@ -947,6 +960,11 @@ private fun SpeedDialog(
                     },
                     onValueChangeFinished = { dragged = null },
                     valueRange = MIN_SPEED..MAX_SPEED,
+                    // Read out as speed, not as a percentage, like the other sliders.
+                    modifier = Modifier.semantics {
+                        contentDescription = speedLabel
+                        stateDescription = speedValue
+                    },
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(1f, 1.25f, 1.5f, 2f).forEach { preset ->

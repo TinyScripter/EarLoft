@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -41,6 +42,7 @@ import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.model.FeedTags
 import de.kleinabersmart.earloft.core.model.PodcastFeed
 import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import de.kleinabersmart.earloft.core.ui.components.minTouchSize
 import de.kleinabersmart.earloft.ui.components.keepHorizontalScroll
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.ui.R as UiR
@@ -89,10 +91,10 @@ internal fun FeedTagsDialog(feed: PodcastFeed, known: List<String>, onConfirm: (
                     Row(
                         Modifier
                             .fillMaxWidth()
+                            .heightIn(min = minTouchSize())
                             .toggleable(checked, role = Role.Checkbox) { on ->
                                 chosenText = FeedTags.encode(if (on) chosen + tag else chosen.filterNot { it.equals(tag, ignoreCase = true) })
-                            }
-                            .padding(vertical = 4.dp),
+                            },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Checkbox(checked = checked, onCheckedChange = null)
@@ -214,6 +216,7 @@ private fun RenameTagDialog(tag: String, onConfirm: (String) -> Unit, onDismiss:
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.replace('\n', ' ') },
+                label = { Text(stringResource(R.string.playlist_name)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { normalized?.let(onConfirm) }),
