@@ -175,6 +175,9 @@ class LibraryRepository @Inject constructor(
         SongSourceInfo(it.sourceId, it.sourceName, it.sourceType, it.mimeType, it.bitRate, it.sizeBytes, it.trackGainDb, it.albumGainDb, it.isDownloaded)
     }
 
+    /** The sources switched off, on every change: [songs] leaves out songs that only they provide. */
+    fun disabledSources(): Flow<Set<String>> = libraryDao.observeDisabledSourceIds().map { it.toSet() }.distinctUntilChanged()
+
     /** Which of the song sources (`sourceUid`) still exist. */
     suspend fun existingSourceUids(uids: Collection<String>): Set<String> =
         uids.chunked(SQLITE_MAX_VARIABLES).flatMapTo(HashSet()) { libraryDao.getExistingSourceUids(it) }

@@ -415,16 +415,16 @@ class QueuePersistence internal constructor(
     }
 
     /**
-     * The saved music queue on every change, as [restore] loads it; `null` while it is empty. Only
-     * observe while spoken content is loaded: with music, the saved title changes with every title change.
+     * The saved music queue on every change (also when a server is switched off or on), as [restore] loads it; `null` while it is
+     * empty. Only observe while spoken content is loaded: with music, the saved title changes with every title change.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     val savedQueue: Flow<SavedMusicQueue?> = combine(
         playbackStateRepository.observeQueue(),
         dataStore.data.map { SavedPlace(it[KEY_INDEX] ?: 0, it[KEY_SHUFFLE] ?: false, it[KEY_SHUFFLE_ORDER], it[KEY_SHUFFLE_ORDER_OF]) }
             .distinctUntilChanged(),
-        ::Pair,
-    ).mapLatest { (songIds, place) ->
+        libraryRepository.disabledSources(),
+    ) { songIds, place, _ -> songIds to place }.mapLatest { (songIds, place) ->
         val songs = libraryRepository.songs(songIds)
         // As [restore] takes it: only for the very queue it was saved with, and only while every song of it is still there.
         val order = if (place.shuffle && songs.size == songIds.size && place.orderOf == songIds.hashCode()) {

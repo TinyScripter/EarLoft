@@ -100,8 +100,8 @@ interface SessionPlayerFactory {
     fun setHeldBackListener(listener: (() -> Unit)?) = Unit
 
     /**
-     * Main thread. [removeFromPlayer] removes titles whose song no longer exists ([isMissing]) from the player. That is no clearing of
-     * the queue by the user: the held-back titles stay, only the missing ones among them go too (review4 8.6 Y9).
+     * Main thread. [removeFromPlayer] removes titles whose song is no longer in the library ([isMissing]) from the player. That is
+     * no clearing of the queue by the user: the held-back titles stay, only the missing ones among them go too (review4 8.6 Y9).
      */
     fun removeMissing(isMissing: (MediaItem) -> Boolean, removeFromPlayer: () -> Unit) = removeFromPlayer()
 

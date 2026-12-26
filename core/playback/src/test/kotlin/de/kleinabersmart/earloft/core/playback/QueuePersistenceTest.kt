@@ -27,9 +27,12 @@ import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.SourceType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import androidx.media3.exoplayer.ExoPlayer
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -214,6 +217,26 @@ class QueuePersistenceTest {
         assertEquals(listOf(MediaIds.song(b)), restored.items.map { it.mediaId })
         assertEquals(0, restored.startIndex)
         assertEquals(0L, restored.startPositionMs)
+    }
+
+    @Test
+    fun `the saved queue leaves out a server's songs while it is switched off`() = runBlocking {
+        db.sourceDao().upsert(SourceEntity(sourceId = "nd", type = SourceType.SUBSONIC, name = "Server"))
+        val (a, b, c) = songs("A", "B", "C")
+        db.openHelper.writableDatabase.execSQL("UPDATE song_sources SET sourceId = 'nd' WHERE songId IN ($a, $b)")
+        db.playbackDao().replaceQueue(listOf(a, b, c))
+        val seen = Channel<List<Long>>(Channel.UNLIMITED)
+        val collecting = launch { persistence.savedQueue.collect { saved -> seen.send(saved?.entries.orEmpty().map { it.songId }) } }
+        suspend fun awaitQueue(vararg ids: Long) = withTimeout(5_000) { while (seen.receive() != ids.toList()) Unit }
+        awaitQueue(a, b, c)
+
+        db.sourceDao().setEnabled("nd", false)
+        awaitQueue(c)
+        assertEquals(listOf(MediaIds.song(c)), persistence.restore()!!.items.map { it.mediaId })
+
+        db.sourceDao().setEnabled("nd", true)
+        awaitQueue(a, b, c)
+        collecting.cancel()
     }
 
     @Test

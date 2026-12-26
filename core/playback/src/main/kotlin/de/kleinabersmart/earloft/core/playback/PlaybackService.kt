@@ -90,6 +90,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.withContext
@@ -346,7 +347,7 @@ class PlaybackService : MediaLibraryService() {
         bindShakeToExtend(player)
         bindAutoSleepTimer(player)
         mainScope.launch {
-            libraryRemovals.removals.collect { removeMissingSongs(player) }
+            merge(libraryRemovals.removals, libraryRepository.disabledSources().switchedOff()).collect { removeMissingSongs(player) }
         }
         mainScope.launch {
             combine(replayGainSettings.mode, replayGainSettings.preAmpDb, ::Pair)
@@ -826,7 +827,7 @@ class PlaybackService : MediaLibraryService() {
         }.also { job -> job.invokeOnCompletion { restoreSettled.complete(Unit) } }
     }
 
-    /** Removes titles from the queue whose song no longer exists (e.g. server removed). */
+    /** Removes titles from the queue whose song is no longer in the library (e.g. server removed or switched off), also the current one. */
     private suspend fun removeMissingSongs(player: Player) {
         val factory = sessionPlayerFactory.orElse(null)
         // While casting, titles held back by the factory count too.

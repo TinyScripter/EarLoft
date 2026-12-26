@@ -654,6 +654,10 @@ abstract class LibraryDao {
     @Query("SELECT rgTrackGainDb, rgTrackPeak, rgAlbumGainDb, rgAlbumPeak FROM song_sources WHERE uid = :uid")
     abstract suspend fun getReplayGain(uid: String): ReplayGainRow?
 
+    /** The sources switched off; their songs are hidden ([SONG_VISIBLE]). */
+    @Query("SELECT sourceId FROM sources WHERE enabled = 0")
+    abstract fun observeDisabledSourceIds(): Flow<List<String>>
+
     @Query("SELECT uid FROM song_sources WHERE uid IN (:uids)")
     abstract suspend fun getExistingSourceUids(uids: List<String>): List<String>
 

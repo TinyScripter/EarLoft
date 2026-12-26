@@ -13,9 +13,11 @@ import dagger.multibindings.IntoSet
 import de.kleinabersmart.earloft.core.data.sync.LibraryChangeListener
 import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -28,6 +30,19 @@ internal class LibraryRemovals @Inject constructor() {
 
     fun notifyRemoved() {
         events.tryEmit(Unit)
+    }
+}
+
+/**
+ * Whenever another source is switched off (from the IDs of those that are); the first set is only the starting point. Its songs stay in
+ * the library, just hidden, so [LibraryRemovals] doesn't report them, but the queue can't play them any more.
+ */
+internal fun Flow<Set<String>>.switchedOff(): Flow<Unit> = flow {
+    var known: Set<String>? = null
+    collect { disabled ->
+        val before = known
+        known = disabled
+        if (before != null && (disabled - before).isNotEmpty()) emit(Unit)
     }
 }
 
