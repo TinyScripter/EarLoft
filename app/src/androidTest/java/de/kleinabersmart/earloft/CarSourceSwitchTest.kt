@@ -25,9 +25,10 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * A music server switched off in the car ("Music sources", the custom browse action Android Auto sends) while its music plays: the
- * titles leave the queue the car shows, also the current one. Needs a music server that is switched on, for the mixed queue also
- * music on the device. Switches the server on again; the queue stays changed.
+ * A music server switched off in the car ("Music sources", the custom browse action Android Automotive sends; Android Auto on the
+ * phone doesn't offer the switches) while its music plays: the titles leave the queue the car shows, also the current one. Needs a
+ * music server that is switched on, for the mixed queue also music on the device. Switches the server on again; the queue stays
+ * changed.
  */
 @RunWith(AndroidJUnit4::class)
 class CarSourceSwitchTest {
@@ -42,7 +43,7 @@ class CarSourceSwitchTest {
     @Before
     fun setUp() {
         val service = ComponentName(context.packageName, "de.kleinabersmart.earloft.core.playback.PlaybackService")
-        // Only a client that shows switches next to entries gets "Music sources", like Android Auto.
+        // Only a client that shows switches next to entries gets "Music sources", like Android Automotive.
         browser = onMain {
             MediaBrowser.Builder(context, SessionToken(context, service)).setMaxCommandsForMediaItems(1).buildAsync()
         }.get(10, TimeUnit.SECONDS)
