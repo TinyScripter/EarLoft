@@ -1607,8 +1607,13 @@
     <!-- Year review as a story, speed and queue -->
     <string name="recap_watch">Jetzt ansehen</string>
     <string name="recap_watch_again">Nochmal ansehen</string>
-    <string name="recap_hide">Nicht mehr anzeigen</string>
-    <string name="recap_hidden">Der Rückblick erscheint hier nicht mehr. Du findest ihn weiterhin in der Statistik.</string>
+    <string name="recap_hide">Ausblenden</string>
+    <string name="recap_hidden">Der Rückblick ist ausgeblendet. Du findest ihn weiterhin in der Statistik.</string>
+    <string name="recap_hide_title">Jahresrückblick ausblenden?</string>
+    <string name="recap_hide_once">Nur dieses Mal</string>
+    <string name="recap_hide_once_summary">Der nächste Rückblick erscheint wieder.</string>
+    <string name="recap_hide_always">Dauerhaft</string>
+    <string name="recap_hide_always_summary">In den Einstellungen unter „Statistik“ kannst du ihn wieder einschalten.</string>
     <string name="recap_page">Seite %1$d von %2$d</string>
     <string name="recap_previous">Vorherige Seite</string>
     <string name="settings_recap">Jahresrückblick auf der Startseite</string>

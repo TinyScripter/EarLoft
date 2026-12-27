@@ -1605,8 +1605,13 @@
     <!-- Year review as a story, speed and queue -->
     <string name="recap_watch">Titta nu</string>
     <string name="recap_watch_again">Titta igen</string>
-    <string name="recap_hide">Visa inte igen</string>
-    <string name="recap_hidden">Återblicken visas inte längre här. Du hittar den fortfarande i statistiken.</string>
+    <string name="recap_hide">Dölj</string>
+    <string name="recap_hidden">Återblicken är dold. Du hittar den fortfarande i statistiken.</string>
+    <string name="recap_hide_title">Dölja årets återblick?</string>
+    <string name="recap_hide_once">Bara den här gången</string>
+    <string name="recap_hide_once_summary">Nästa återblick visas igen.</string>
+    <string name="recap_hide_always">Alltid</string>
+    <string name="recap_hide_always_summary">Du kan slå på den igen i inställningarna under ”Statistik”.</string>
     <string name="recap_page">Sida %1$d av %2$d</string>
     <string name="recap_previous">Föregående sida</string>
     <string name="settings_recap">Årets återblick på Start</string>

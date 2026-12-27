@@ -1605,8 +1605,13 @@
     <!-- Year review as a story, speed and queue -->
     <string name="recap_watch">Katso nyt</string>
     <string name="recap_watch_again">Katso uudelleen</string>
-    <string name="recap_hide">Älä näytä enää</string>
-    <string name="recap_hidden">Katsaus ei enää näy täällä. Löydät sen edelleen tilastoista.</string>
+    <string name="recap_hide">Piilota</string>
+    <string name="recap_hidden">Katsaus on piilotettu. Löydät sen edelleen tilastoista.</string>
+    <string name="recap_hide_title">Piilotetaanko vuosikatsaus?</string>
+    <string name="recap_hide_once">Vain tällä kertaa</string>
+    <string name="recap_hide_once_summary">Seuraava katsaus näytetään taas.</string>
+    <string name="recap_hide_always">Pysyvästi</string>
+    <string name="recap_hide_always_summary">Voit ottaa sen taas käyttöön asetusten kohdassa ”Tilastot”.</string>
     <string name="recap_page">Sivu %1$d/%2$d</string>
     <string name="recap_previous">Edellinen sivu</string>
     <string name="settings_recap">Vuosikatsaus etusivulla</string>

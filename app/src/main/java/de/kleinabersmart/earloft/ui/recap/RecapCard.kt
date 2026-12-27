@@ -18,25 +18,35 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -68,15 +78,14 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
+import de.kleinabersmart.earloft.core.ui.R as UiR
 
 /** A picture of the year review: which one depends on the area. */
 sealed interface RecapCover {
@@ -115,7 +124,7 @@ class RecapCardViewModel @Inject constructor(
     /** The card of [area] for the review of [year]; `null` if it was hidden or there is too little to look back on. */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun card(area: SpokenMode, year: Int): Flow<RecapCardState?> =
-        settings.hiddenAreas.map { area in it }.distinctUntilChanged().flatMapLatest { hidden ->
+        settings.isHidden(area, year).flatMapLatest { hidden ->
             if (hidden) {
                 flowOf(null)
             } else {
@@ -149,6 +158,10 @@ class RecapCardViewModel @Inject constructor(
         viewModelScope.launch { settings.setShown(area, shown) }
     }
 
+    fun hideOnce(area: SpokenMode, year: Int) {
+        viewModelScope.launch { settings.hideOnce(area, year) }
+    }
+
     fun markWatched(area: SpokenMode, year: Int) {
         viewModelScope.launch { settings.markWatched(area, year) }
     }
@@ -175,16 +188,50 @@ fun LazyListScope.recapCard(card: RecapCardState?, onOpen: (SpokenMode, Int) -> 
         val snackbars = LocalSnackbars.current
         val hiddenText = stringResource(R.string.recap_hidden)
         val undoText = stringResource(R.string.action_undo)
+        var choosingHide by rememberSaveable { mutableStateOf(false) }
         RecapCard(
             card = card,
             onOpen = { onOpen(card.area, card.year) },
-            onHide = {
-                viewModel.setShown(card.area, false)
-                snackbars.show(hiddenText, actionLabel = undoText, onAction = { viewModel.setShown(card.area, true) })
-            },
+            onHide = { choosingHide = true },
             modifier = Modifier.animateItem(),
         )
+        if (choosingHide) {
+            HideRecapDialog(
+                onHide = { forGood ->
+                    choosingHide = false
+                    if (forGood) viewModel.setShown(card.area, false) else viewModel.hideOnce(card.area, card.year)
+                    snackbars.show(hiddenText, actionLabel = undoText, onAction = { viewModel.setShown(card.area, true) })
+                },
+                onDismiss = { choosingHide = false },
+            )
+        }
     }
+}
+
+/** Hide the review only this time or for good; a tap on one of the two decides and closes. */
+@Composable
+private fun HideRecapDialog(onHide: (forGood: Boolean) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.recap_hide_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                HideOption(R.string.recap_hide_once, R.string.recap_hide_once_summary) { onHide(false) }
+                HideOption(R.string.recap_hide_always, R.string.recap_hide_always_summary) { onHide(true) }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
+    )
+}
+
+@Composable
+private fun HideOption(@StringRes title: Int, @StringRes summary: Int, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(stringResource(title)) },
+        supportingContent = { Text(stringResource(summary)) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
+    )
 }
 
 /** Key of the card in the Home lists. */

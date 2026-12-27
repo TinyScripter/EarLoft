@@ -1777,8 +1777,13 @@
     <!-- Year review as a story, speed and queue -->
     <string name="recap_watch">Obejrzyj teraz</string>
     <string name="recap_watch_again">Obejrzyj ponownie</string>
-    <string name="recap_hide">Nie pokazuj więcej</string>
-    <string name="recap_hidden">Podsumowanie nie będzie się tu już pojawiać. Nadal znajdziesz je w statystykach.</string>
+    <string name="recap_hide">Ukryj</string>
+    <string name="recap_hidden">Podsumowanie jest ukryte. Nadal znajdziesz je w statystykach.</string>
+    <string name="recap_hide_title">Ukryć podsumowanie roku?</string>
+    <string name="recap_hide_once">Tylko tym razem</string>
+    <string name="recap_hide_once_summary">Następne podsumowanie znowu się pojawi.</string>
+    <string name="recap_hide_always">Na stałe</string>
+    <string name="recap_hide_always_summary">Możesz je ponownie włączyć w ustawieniach w sekcji „Statystyki”.</string>
     <string name="recap_page">Strona %1$d z %2$d</string>
     <string name="recap_previous">Poprzednia strona</string>
     <string name="settings_recap">Podsumowanie roku na stronie głównej</string>

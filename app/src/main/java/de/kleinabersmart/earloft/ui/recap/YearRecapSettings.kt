@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.ui.recap
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -42,34 +43,49 @@ fun recapYear(date: LocalDate): Int? = when {
 class YearRecapSettings internal constructor(private val dataStore: DataStore<Preferences>) {
     @Inject constructor(@ApplicationContext context: Context) : this(context.yearRecapDataStore)
 
-    /** Areas whose review never appears on Home ("Don't show again"); it stays reachable from the statistics. */
+    /** Areas whose review never appears on Home; it stays reachable from the statistics. */
     val hiddenAreas: Flow<Set<SpokenMode>> = dataStore.data
         .map { prefs -> SpokenMode.entries.filterTo(HashSet()) { it.name in prefs[KEY_HIDDEN].orEmpty() } as Set<SpokenMode> }
         .distinctUntilChanged()
 
+    /** Shows the review of [area] on Home every year or never; showing it also takes back a [hideOnce]. */
     suspend fun setShown(area: SpokenMode, shown: Boolean) {
         dataStore.edit { prefs ->
             val hidden = prefs[KEY_HIDDEN].orEmpty()
             prefs[KEY_HIDDEN] = if (shown) hidden - area.name else hidden + area.name
+            if (shown) prefs[KEY_HIDDEN_ONCE] = prefs[KEY_HIDDEN_ONCE].orEmpty().filterTo(HashSet()) { !it.startsWith("${area.name}-") }
         }
     }
 
+    /** Hides only the review of [year]; the next one appears again. */
+    suspend fun hideOnce(area: SpokenMode, year: Int) {
+        dataStore.edit { it.addForYear(KEY_HIDDEN_ONCE, area, year) }
+    }
+
+    /** Whether Home leaves out the review of [year], for this time or for good. */
+    fun isHidden(area: SpokenMode, year: Int): Flow<Boolean> = dataStore.data
+        .map { area.name in it[KEY_HIDDEN].orEmpty() || yearKey(area, year) in it[KEY_HIDDEN_ONCE].orEmpty() }
+        .distinctUntilChanged()
+
     /** Whether the review of [year] has been watched; Home then only offers it in one line. */
     fun isWatched(area: SpokenMode, year: Int): Flow<Boolean> =
-        dataStore.data.map { watchedKey(area, year) in it[KEY_WATCHED].orEmpty() }.distinctUntilChanged()
+        dataStore.data.map { yearKey(area, year) in it[KEY_WATCHED].orEmpty() }.distinctUntilChanged()
 
     suspend fun markWatched(area: SpokenMode, year: Int) {
-        dataStore.edit { prefs ->
-            // Only the current year matters; older entries go.
-            prefs[KEY_WATCHED] = prefs[KEY_WATCHED].orEmpty().filterTo(HashSet()) { it.endsWith("-$year") } + watchedKey(area, year)
-        }
+        dataStore.edit { it.addForYear(KEY_WATCHED, area, year) }
+    }
+
+    /** Only the current year matters; older entries go. */
+    private fun MutablePreferences.addForYear(key: Preferences.Key<Set<String>>, area: SpokenMode, year: Int) {
+        this[key] = this[key].orEmpty().filterTo(HashSet()) { it.endsWith("-$year") } + yearKey(area, year)
     }
 
     private companion object {
         val KEY_HIDDEN = stringSetPreferencesKey("hidden_areas")
+        val KEY_HIDDEN_ONCE = stringSetPreferencesKey("hidden_once")
         val KEY_WATCHED = stringSetPreferencesKey("watched")
 
-        fun watchedKey(area: SpokenMode, year: Int) = "${area.name}-$year"
+        fun yearKey(area: SpokenMode, year: Int) = "${area.name}-$year"
     }
 }
 

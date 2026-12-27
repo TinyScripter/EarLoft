@@ -1616,8 +1616,13 @@
     <!-- Year review as a story, speed and queue -->
     <string name="recap_watch">Watch now</string>
     <string name="recap_watch_again">Watch again</string>
-    <string name="recap_hide">Don’t show again</string>
-    <string name="recap_hidden">The review no longer appears here. You’ll still find it in the statistics.</string>
+    <string name="recap_hide">Hide</string>
+    <string name="recap_hidden">The review is hidden. You’ll still find it in the statistics.</string>
+    <string name="recap_hide_title">Hide the year in review?</string>
+    <string name="recap_hide_once">Just this time</string>
+    <string name="recap_hide_once_summary">The next review will appear again.</string>
+    <string name="recap_hide_always">Always</string>
+    <string name="recap_hide_always_summary">You can turn it back on in the settings under “Statistics”.</string>
     <string name="recap_page">Page %1$d of %2$d</string>
     <string name="recap_previous">Previous page</string>
     <string name="settings_recap">Year in review on Home</string>

@@ -1691,8 +1691,13 @@
     <!-- Year review as a story, speed and queue -->
     <string name="recap_watch">Ver agora</string>
     <string name="recap_watch_again">Ver novamente</string>
-    <string name="recap_hide">Não mostrar mais</string>
-    <string name="recap_hidden">A retrospetiva deixa de aparecer aqui. Continua disponível nas estatísticas.</string>
+    <string name="recap_hide">Ocultar</string>
+    <string name="recap_hidden">A retrospetiva está oculta. Continua disponível nas estatísticas.</string>
+    <string name="recap_hide_title">Ocultar a retrospetiva do ano?</string>
+    <string name="recap_hide_once">Só desta vez</string>
+    <string name="recap_hide_once_summary">A próxima retrospetiva volta a aparecer.</string>
+    <string name="recap_hide_always">Sempre</string>
+    <string name="recap_hide_always_summary">Pode voltar a ativá-la nas definições, em “Estatísticas”.</string>
     <string name="recap_page">Página %1$d de %2$d</string>
     <string name="recap_previous">Página anterior</string>
     <string name="settings_recap">Retrospetiva do ano no Início</string>

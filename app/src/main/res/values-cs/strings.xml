@@ -1777,8 +1777,13 @@
     <!-- Year review as a story, speed and queue -->
     <string name="recap_watch">Přehrát</string>
     <string name="recap_watch_again">Přehrát znovu</string>
-    <string name="recap_hide">Už nezobrazovat</string>
-    <string name="recap_hidden">Ohlédnutí se tu už nebude zobrazovat. Najdete ho dál ve statistikách.</string>
+    <string name="recap_hide">Skrýt</string>
+    <string name="recap_hidden">Ohlédnutí je skryté. Najdete ho dál ve statistikách.</string>
+    <string name="recap_hide_title">Skrýt ohlédnutí za rokem?</string>
+    <string name="recap_hide_once">Jen tentokrát</string>
+    <string name="recap_hide_once_summary">Příští ohlédnutí se zase zobrazí.</string>
+    <string name="recap_hide_always">Natrvalo</string>
+    <string name="recap_hide_always_summary">Znovu ho zapnete v nastavení v části „Statistiky“.</string>
     <string name="recap_page">Stránka %1$d z %2$d</string>
     <string name="recap_previous">Předchozí stránka</string>
     <string name="settings_recap">Ohlédnutí za rokem na domovské stránce</string>

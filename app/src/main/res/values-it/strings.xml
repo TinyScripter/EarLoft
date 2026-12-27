@@ -1691,8 +1691,13 @@
     <!-- Year review as a story, speed and queue -->
     <string name="recap_watch">Guarda ora</string>
     <string name="recap_watch_again">Guarda di nuovo</string>
-    <string name="recap_hide">Non mostrare più</string>
-    <string name="recap_hidden">Il riepilogo non apparirà più qui. Lo trovi sempre nelle statistiche.</string>
+    <string name="recap_hide">Nascondi</string>
+    <string name="recap_hidden">Il riepilogo è nascosto. Lo trovi sempre nelle statistiche.</string>
+    <string name="recap_hide_title">Nascondere il riepilogo dell’anno?</string>
+    <string name="recap_hide_once">Solo questa volta</string>
+    <string name="recap_hide_once_summary">Il prossimo riepilogo apparirà di nuovo.</string>
+    <string name="recap_hide_always">Sempre</string>
+    <string name="recap_hide_always_summary">Puoi riattivarlo nelle impostazioni, in “Statistiche”.</string>
     <string name="recap_page">Pagina %1$d di %2$d</string>
     <string name="recap_previous">Pagina precedente</string>
     <string name="settings_recap">Riepilogo dell’anno nella Home</string>

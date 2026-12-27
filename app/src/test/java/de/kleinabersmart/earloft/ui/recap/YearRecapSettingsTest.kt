@@ -67,5 +67,28 @@ class YearRecapSettingsTest {
         settings.markWatched(SpokenMode.BOOKS, 2027)
 
         assertEquals(setOf(SpokenMode.MUSIC), settings.hiddenAreas.first())
+        assertTrue(settings.isHidden(SpokenMode.MUSIC, 2026).first())
+        assertTrue(settings.isHidden(SpokenMode.MUSIC, 2027).first())
+    }
+
+    @Test
+    fun `hidden once comes back with the next year and leaves the setting on`() = test { settings ->
+        settings.hideOnce(SpokenMode.MUSIC, 2026)
+
+        assertTrue(settings.isHidden(SpokenMode.MUSIC, 2026).first())
+        assertFalse(settings.isHidden(SpokenMode.MUSIC, 2027).first())
+        assertFalse(settings.isHidden(SpokenMode.BOOKS, 2026).first())
+        assertEquals(emptySet<SpokenMode>(), settings.hiddenAreas.first())
+    }
+
+    @Test
+    fun `undo brings back a review hidden once, only in its area`() = test { settings ->
+        settings.hideOnce(SpokenMode.MUSIC, 2026)
+        settings.hideOnce(SpokenMode.BOOKS, 2026)
+
+        settings.setShown(SpokenMode.MUSIC, true)
+
+        assertFalse(settings.isHidden(SpokenMode.MUSIC, 2026).first())
+        assertTrue(settings.isHidden(SpokenMode.BOOKS, 2026).first())
     }
 }

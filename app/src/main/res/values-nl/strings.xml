@@ -1605,8 +1605,13 @@
     <!-- Year review as a story, speed and queue -->
     <string name="recap_watch">Nu bekijken</string>
     <string name="recap_watch_again">Opnieuw bekijken</string>
-    <string name="recap_hide">Niet meer tonen</string>
-    <string name="recap_hidden">De terugblik verschijnt hier niet meer. Je vindt hem nog wel bij de statistieken.</string>
+    <string name="recap_hide">Verbergen</string>
+    <string name="recap_hidden">De terugblik is verborgen. Je vindt hem nog wel bij de statistieken.</string>
+    <string name="recap_hide_title">Jaaroverzicht verbergen?</string>
+    <string name="recap_hide_once">Alleen deze keer</string>
+    <string name="recap_hide_once_summary">De volgende terugblik verschijnt weer.</string>
+    <string name="recap_hide_always">Altijd</string>
+    <string name="recap_hide_always_summary">Je kunt het weer inschakelen in de instellingen onder ‘Statistieken’.</string>
     <string name="recap_page">Pagina %1$d van %2$d</string>
     <string name="recap_previous">Vorige pagina</string>
     <string name="settings_recap">Jaaroverzicht op Home</string>
