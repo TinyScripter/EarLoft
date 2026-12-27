@@ -81,6 +81,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -121,18 +122,27 @@ class RecapCardViewModel @Inject constructor(
 
     private val loaded = ConcurrentHashMap<Pair<SpokenMode, Int>, List<RecapCover>>()
 
+    /** What [card] gave last, without an entry for `null`. */
+    private val shown = ConcurrentHashMap<Pair<SpokenMode, Int>, RecapCardState>()
+
+    /**
+     * The card as Home showed it last. Back on Home it has to be there from the first draw: added a moment later, it would shift the
+     * restored scroll position by one section, every time.
+     */
+    fun lastCard(area: SpokenMode, year: Int): RecapCardState? = shown[area to year]
+
     /** The card of [area] for the review of [year]; `null` if it was hidden or there is too little to look back on. */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun card(area: SpokenMode, year: Int): Flow<RecapCardState?> =
         settings.isHidden(area, year).flatMapLatest { hidden ->
             if (hidden) {
-                flowOf(null)
+                flowOf<RecapCardState?>(null)
             } else {
                 combine(flow { emit(coversOrNull(area, year)) }, settings.isWatched(area, year)) { covers, watched ->
                     covers?.let { RecapCardState(area, year, it, watched) }
                 }
             }
-        }
+        }.onEach { card -> if (card == null) shown.remove(area to year) else shown[area to year] = card }
 
     /** The covers of the card, `null` below [MIN_LISTENED_MS] (for books also with a finished one). Only a yes is remembered. */
     private suspend fun coversOrNull(area: SpokenMode, year: Int): List<RecapCover>? {
@@ -176,7 +186,8 @@ class RecapCardViewModel @Inject constructor(
 @Composable
 fun rememberRecapCard(area: SpokenMode, viewModel: RecapCardViewModel = hiltViewModel()): RecapCardState? {
     val year = recapYear(rememberToday()) ?: return null
-    val card by remember(viewModel, area, year) { viewModel.card(area, year) }.collectAsStateWithLifecycle(initialValue = null)
+    val card by remember(viewModel, area, year) { viewModel.card(area, year) }
+        .collectAsStateWithLifecycle(initialValue = viewModel.lastCard(area, year))
     return card
 }
 

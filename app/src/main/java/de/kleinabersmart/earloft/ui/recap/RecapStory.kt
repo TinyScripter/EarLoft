@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -87,8 +88,8 @@ private val LocalStoryPageActive = compositionLocalOf { true }
 
 /**
  * A story of [pages], dark and full screen: the pages follow on by themselves, a tap goes on (on the left edge back), holding
- * pauses, swiping works too. The last page stays. With TalkBack or without animations nothing moves by itself; buttons at the
- * bottom lead through the pages.
+ * pauses, swiping works too. The last page stays; until then the screen stays on. With TalkBack or without animations nothing
+ * moves by itself; buttons at the bottom lead through the pages.
  */
 @Composable
 fun RecapStory(title: String, pages: List<StoryPage>, onClose: () -> Unit, modifier: Modifier = Modifier) {
@@ -127,8 +128,11 @@ private fun StoryContent(title: String, pages: List<StoryPage>, onClose: () -> U
         goTo(pager.settledPage + 1)
     }
 
+    // Watching takes longer than most screen timeouts, without a touch.
+    val runs = !manual && pager.currentPage < pages.lastIndex
     Box(
         modifier
+            .then(if (runs) Modifier.keepScreenOn() else Modifier)
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
             .pointerInput(pages.size) {
