@@ -653,6 +653,25 @@ class DriveChannelTest {
     }
 
     @Test
+    fun `a month fetched by a run that failed before taking it over is fetched again`() = runTest {
+        val song = phone.song("sigur ros", "takk", 1, "glosoli")
+        phone.play(song, at = NOV_30)
+        phone.engine.run(phone.channel)
+        tablet.song("sigur ros", "takk", 1, "glosoli")
+        tablet.connection.enable()
+        val sql = tablet.db.openHelper.writableDatabase
+        sql.execSQL("CREATE TRIGGER fail BEFORE INSERT ON sync_records WHEN NEW.kind = 'MUSIC_PLAYS' BEGIN SELECT RAISE(ABORT, 'disk'); END")
+        assertTrue(runCatching { tablet.engine.run(tablet.channel) }.isFailure)
+        assertTrue(musicFile(phone, "2026-11") in drive.read)
+        sql.execSQL("DROP TRIGGER fail")
+
+        // Nobody writes the month again: it is over, and the phone finds its file as it left it.
+        tablet.engine.run(tablet.channel)
+
+        assertEquals(listOf(Triple(NOV_30, "glosoli", phone.id)), tablet.plays())
+    }
+
+    @Test
     fun `two files of the same month become one with the plays of both`() = runTest {
         val song = phone.song("sigur ros", "takk", 1, "glosoli")
         phone.play(song, at = DEC_1)

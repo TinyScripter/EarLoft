@@ -54,9 +54,11 @@ class SyncEngine @Inject constructor(
             }
 
             val pulled = channel.pull(cursor.state, firstSync)
+            val adopted = applier.adopt(pulled.records.map { it.copy(origin = it.origin.ifEmpty { channel.id }) }, applyDeletions = !firstSync, now())
+            // Only what is in the ledger counts as read. If the run breaks off before, the next one fetches it again; a file that is
+            // never written again (a month of music that is over) would otherwise be missing here for good.
             cursor = cursor.copy(state = pulled.state)
             dao.upsertCursor(cursor)
-            val adopted = applier.adopt(pulled.records.map { it.copy(origin = it.origin.ifEmpty { channel.id }) }, applyDeletions = !firstSync, now())
             applier.retryPending(now())
 
             val late = channel.afterApply(cursor.state)
