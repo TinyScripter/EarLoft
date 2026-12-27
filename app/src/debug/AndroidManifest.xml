@@ -13,5 +13,25 @@
                 <action android:name="de.kleinabersmart.earloft.debug.EXPIRE_ABS_TOKEN" />
             </intent-filter>
         </receiver>
+
+        <!-- The car's pairing code read by another scanner (concept 18.4a); the app asks before sending anything. An alias of
+             the trampoline, so that the link only opens EarLoft while car pairing is switched on (@bool/car_pairing). Only in
+             debug builds until the car app is released, so that the release has no trace of it. -->
+        <activity-alias
+            android:name="de.kleinabersmart.earloft.PairCarLinkActivity"
+            android:enabled="@bool/car_pairing"
+            android:exported="true"
+            android:targetActivity="de.kleinabersmart.earloft.ShareReceiverActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="pair"
+                    android:scheme="earloft" />
+            </intent-filter>
+        </activity-alias>
     </application>
 </manifest>

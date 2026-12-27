@@ -81,9 +81,10 @@ androidComponents {
  * Pairing a car (concept 18.4a): the "Pair car" row in Sync between devices and the earloft://pair link. Off until the car app
  * (:automotive) is released; on in debug builds for its development. As a constant (`BuildConfig.CAR_PAIRING`), so R8 removes
  * the page from builds without it, and as a resource (`@bool/car_pairing`) for the manifest. The code scanner library is only a
- * debug dependency (`PairingCodeScanner.kt` in `src/debug` and `src/release`). To release car pairing: switch it on here, make the
- * library an `implementation`, move the debug `PairingCodeScanner.kt` to `src/main`, and name the scanner in `PRIVACY.md`,
- * `PRIVACY.de.md` and Play's data safety form again.
+ * debug dependency (`PairingCodeScanner.kt` in `src/debug` and `src/release`), and the link's `PairCarLinkActivity` is only in
+ * `src/debug/AndroidManifest.xml`. To release car pairing: switch it on here, make the library an `implementation`, move the debug
+ * `PairingCodeScanner.kt` and the activity alias to `src/main`, and name the scanner in `PRIVACY.md`, `PRIVACY.de.md` and Play's
+ * data safety form again.
  */
 fun com.android.build.api.dsl.VariantDimension.carPairing(enabled: Boolean) {
     buildConfigField("boolean", "CAR_PAIRING", enabled.toString())
