@@ -6,6 +6,7 @@ import androidx.room.Transaction
 import de.kleinabersmart.earloft.core.database.entity.AlbumArtistCrossRef
 import de.kleinabersmart.earloft.core.database.entity.ArtistEntity
 import de.kleinabersmart.earloft.core.database.entity.SongEntity
+import de.kleinabersmart.earloft.core.database.model.AlbumAddedRow
 import de.kleinabersmart.earloft.core.database.model.AlbumGenreRow
 import de.kleinabersmart.earloft.core.database.model.AlbumLookupRow
 import de.kleinabersmart.earloft.core.database.model.AlbumRow
@@ -418,6 +419,18 @@ abstract class LibraryDao {
         """,
     )
     abstract suspend fun getArtistFirstPlays(from: Long, to: Long): List<ArtistFirstPlayRow>
+
+    /** The visible albums added from [from] (inclusive) to [to] (exclusive); a song added to an album later doesn't make it new. */
+    @Query(
+        """
+        SELECT a.albumId, a.title, a.albumArtistDisplay AS artist, MIN(s.dateAdded) AS addedAt
+        FROM songs s JOIN albums a ON a.albumId = s.albumId
+        WHERE s.dateAdded > 0 AND $SONG_VISIBLE
+        GROUP BY a.albumId
+        HAVING MIN(s.dateAdded) >= :from AND MIN(s.dateAdded) < :to
+        """,
+    )
+    abstract suspend fun getAlbumsAdded(from: Long, to: Long): List<AlbumAddedRow>
 
     /** The songs the source [sourceId] carries under [remoteIds] (at most ~900). */
     @Query("SELECT remoteId, songId FROM song_sources WHERE sourceId = :sourceId AND remoteId IN (:remoteIds)")

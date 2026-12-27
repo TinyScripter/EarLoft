@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.model.DayPart
+import de.kleinabersmart.earloft.core.model.Pace
 import de.kleinabersmart.earloft.core.model.SourceType
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -153,6 +154,32 @@ class MusicStatsRepositoryTest {
         assertFalse(first.historyBeforeYear)
         assertNull(first.previousYearMs)
         assertNull(stats.yearReview(2024, zone, today))
+    }
+
+    @Test
+    fun `the year review measures how soon albums added in the year were first played`() = runTest {
+        db.sourceDao().upsert(SourceEntity(sourceId = "local", type = SourceType.LOCAL, name = "Device"))
+        val library = db.mergeDao()
+        suspend fun played(title: String, added: String, vararg times: String) {
+            val albumId = library.insertAlbum(album(title))
+            val songId = library.insertSong(song(albumId, title).copy(dateAdded = at(added)))
+            library.insertSongSource(SongSourceEntity(uid = "local:$songId", songId = songId, sourceId = "local", remoteId = "$songId", seenInGeneration = 1))
+            times.forEach { db.playbackDao().insertPlayEventIfSongExists(PlayEventEntity(songId = songId, playedAt = at(it), listenedMs = 60_000)) }
+        }
+        // Added before the history began: nobody knows when it was first heard.
+        played("Early", "2026-01-01T10:00:00", "2026-02-01T10:00:00")
+        played("Fast", "2026-03-01T10:00:00", "2026-03-01T12:00:00", "2026-04-01T12:00:00")
+        played("Middle", "2026-03-01T10:00:00", "2026-03-05T10:00:00")
+        played("Never", "2026-03-01T10:00:00")
+        assertNull(stats.yearReview(2026, zone, today)!!.speed)
+        played("Late", "2026-03-01T10:00:00", "2026-06-01T10:00:00")
+
+        val speed = stats.yearReview(2026, zone, today)!!.speed!!
+        assertEquals(3, speed.items)
+        assertEquals(4 * 86_400_000L, speed.medianMs)
+        assertEquals(Pace.QUICK, speed.pace)
+        assertEquals("Fast", speed.fastest.title)
+        assertEquals(2 * 3_600_000L, speed.fastest.tookMs)
     }
 
     @Test

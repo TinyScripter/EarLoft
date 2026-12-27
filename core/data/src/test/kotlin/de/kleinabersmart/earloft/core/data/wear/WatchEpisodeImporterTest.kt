@@ -64,7 +64,7 @@ class WatchEpisodeImporterTest {
         val api = AbsApi(OkHttpClient())
         val servers = testAudiobookshelfServers(db.bookDao(), secrets, api)
         val policy = PlaybackPolicy()
-        val stats = StatsRepository(db.statsDao(), db.bookDao(), db.podcastDao())
+        val stats = StatsRepository(db.statsDao(), db.bookDao(), db.podcastDao(), EpisodeQueue(context, db.bookDao()))
         sessions = AbsSessionReporter(context, db.absSessionDao(), db.bookDao(), servers, api, policy)
         importer = WatchEpisodeImporter(
             context,

@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.playback
 
+import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import android.content.Context
 import android.os.Looper
 import androidx.media3.common.C
@@ -161,7 +162,7 @@ class BookPlaybackListenerTest {
         effects = SpokenEffectsRepository(dao, db.podcastDao(), settings)
         settings.setBookResume(ResumeRule(ResumeRule.DEFAULT_AFTER_S, ResumeRule.DEFAULT_REWIND_S))
         listener = BookPlaybackListener(
-            holding, books, progressSync, settings, StatsRepository(db.statsDao(), dao, db.podcastDao()),
+            holding, books, progressSync, settings, StatsRepository(db.statsDao(), dao, db.podcastDao(), EpisodeQueue(context, dao)),
             sessions, mainScope, persistScope,
             onEpisodeEnded = { endedEpisodes += it },
             onRemoteOutro = { remoteOutros += it },

@@ -14,6 +14,7 @@ import de.kleinabersmart.earloft.core.model.MonthListening
 import de.kleinabersmart.earloft.core.model.MusicStats
 import de.kleinabersmart.earloft.core.model.MusicTopEntry
 import de.kleinabersmart.earloft.core.model.MusicYearReview
+import de.kleinabersmart.earloft.core.model.SpeedEntry
 import de.kleinabersmart.earloft.core.model.WeekdayListening
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -100,6 +101,12 @@ class MusicStatsRepository @Inject constructor(private val libraryDao: LibraryDa
             val (previousFromMs, previousToMs) = millisOf(year - 1, zone)
             val firstPlayOfAlbum = plays.groupBy { it.albumId }.mapValues { (_, rows) -> rows.minOf { it.playedAt } }
             val first = inYear.minBy { it.playedAt }
+            // Only albums added since the history began: how soon the earlier ones were heard is unknown.
+            val historyStartMs = plays.minOf { it.playedAt }
+            val heardAfter = libraryDao.getAlbumsAdded(maxOf(fromMs, historyStartMs), toMs).mapNotNull { album ->
+                firstPlayOfAlbum[album.albumId]?.takeIf { it in album.addedAt until toMs }
+                    ?.let { SpeedEntry(album.albumId, album.title, album.artist, imageUrl = null, tookMs = it - album.addedAt) }
+            }
             val days = inYear.byDay(zone)
             // On a tie the earlier day or month: the one reached first.
             val topDay = days.maxWith(compareBy<DayListeningRow> { it.listenedMs }.thenByDescending { it.day })
@@ -130,6 +137,7 @@ class MusicStatsRepository @Inject constructor(private val libraryDao: LibraryDa
                 longestStreak = longestStreak(days.map { it.day }),
                 dayParts = dayPartsOf(inYear, zone),
                 months = months,
+                speed = YearHabits.speed(heardAfter, YearHabits.MUSIC_LIMITS),
             )
         }
     }

@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.data.stats
 
+import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.dao.DayListeningRow
 import de.kleinabersmart.earloft.core.database.dao.FinishedEpisodeRow
@@ -35,6 +36,7 @@ class StatsRepository @Inject constructor(
     private val statsDao: StatsDao,
     private val bookDao: BookDao,
     private val podcastDao: PodcastDao,
+    private val episodeQueue: EpisodeQueue,
 ) {
     /**
      * Adds [ms] of listened content time of episode [bookId] to its total and to the day of [now]; [savedMs] is the
@@ -226,6 +228,8 @@ class StatsRepository @Inject constructor(
         if (inYear.none { it.listenedMs > 0 }) return null
         val (fromMs, toMs) = millisOf(year, zone)
         val finished = statsDao.finishedEpisodesBetween(fromMs, toMs)
+        val published = statsDao.episodesPublishedBetween(fromMs, toMs)
+        val removed = episodeQueue.hidden.first()
         val titles = statsDao.observeByGroup(BookKind.EPISODE).first().associate { it.groupKey to it.groupTitle }
         // Archived subscriptions keep their image and page, like in the statistics.
         val feedByUrl = podcastDao.keptFeeds().associateBy { it.url }
@@ -245,6 +249,7 @@ class StatsRepository @Inject constructor(
             }.sortedWith(compareByDescending<PodcastYearEntry> { it.listenedMs }.thenBy { it.title.lowercase() })
             val newKeys = podcasts.filter { (firstDayOfGroup[it.key] ?: firstDay) >= firstDay }.mapTo(HashSet()) { it.key }
             val historyBeforeYear = heard.any { it.day < firstDay }
+            val firstHeardMs = firstDayOfGroup.mapValues { (_, day) -> LocalDate.ofEpochDay(day).atStartOfDay(zone).toInstant().toEpochMilli() }
             val days = inYear.groupBy { it.day }.map { (day, rows) -> DayListeningRow(day, rows.sumOf { it.listenedMs }, rows.sumOf { it.savedMs }) }
                 .filter { it.listenedMs > 0 }
             // On a tie the earlier day or month: the one reached first.
@@ -273,6 +278,8 @@ class StatsRepository @Inject constructor(
                 topDayMs = topDay.listenedMs,
                 longestStreak = MusicStatsRepository.longestStreak(days.map { it.day }),
                 months = months,
+                speed = YearHabits.podcastSpeed(published, firstHeardMs, toMs),
+                queue = YearHabits.queue(published, firstHeardMs, removed, toMs),
             )
         }
     }

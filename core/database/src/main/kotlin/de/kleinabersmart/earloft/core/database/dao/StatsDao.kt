@@ -43,6 +43,24 @@ data class FinishedEpisodeRow(
 )
 
 /**
+ * An episode published in a year, for the habits of the podcast year review. [finishedAt] is 0 while it isn't finished,
+ * [listenedMs] the listening time of all sources, [durationMs] 0 if unknown.
+ */
+data class YearEpisodeRow(
+    val bookId: Long,
+    val feedUrl: String,
+    val title: String,
+    val podcast: String,
+    val imageUrl: String?,
+    val publishedAt: Long,
+    val durationMs: Long,
+    val finished: Boolean,
+    val finishedAt: Long,
+    val positionMs: Long,
+    val listenedMs: Long,
+)
+
+/**
  * Listening time of books counts only for groups whose books are shown: a group that is a server (Audiobookshelf or WebDAV)
  * without a shown book, i.e. a switched-off one, is left out, as in the year review of the audiobooks. Other groups (books
  * from the device, imported time) always count.
@@ -182,6 +200,20 @@ abstract class StatsDao {
             "AND COALESCE(p.finishedAt, p.updatedAt) < :toMs ORDER BY finishedAt, b.bookId",
     )
     abstract suspend fun finishedEpisodesBetween(fromMs: Long, toMs: Long): List<FinishedEpisodeRow>
+
+    /** The episodes of all subscriptions (archived ones too, no trial ones) published from [fromMs] (inclusive) to [toMs] (exclusive). */
+    @Query(
+        "SELECT b.bookId AS bookId, f.url AS feedUrl, b.title AS title, f.title AS podcast, COALESCE(b.coverUrl, f.imageUrl) AS imageUrl, " +
+            "b.addedAt AS publishedAt, COALESCE(NULLIF(b.durationMs, 0), p.durationMs, 0) AS durationMs, " +
+            "COALESCE(p.finished, 0) AS finished, " +
+            "CASE WHEN p.finished = 1 THEN COALESCE(p.finishedAt, p.updatedAt) ELSE 0 END AS finishedAt, " +
+            "COALESCE(p.positionMs, 0) AS positionMs, COALESCE(l.listenedMs, 0) AS listenedMs " +
+            "FROM books b JOIN podcast_feeds f ON f.feedId = b.serverId LEFT JOIN book_progress p ON p.bookId = b.bookId " +
+            "LEFT JOIN (SELECT groupKey, itemKey, SUM(listenedMs) AS listenedMs FROM listening_stats WHERE kind = 'EPISODE' " +
+            "GROUP BY groupKey, itemKey) l ON l.groupKey = f.url AND l.itemKey = b.remoteId " +
+            "WHERE b.kind = 'EPISODE' AND (f.subscribed = 1 OR f.archived = 1) AND b.addedAt >= :fromMs AND b.addedAt < :toMs",
+    )
+    abstract suspend fun episodesPublishedBetween(fromMs: Long, toMs: Long): List<YearEpisodeRow>
 
     /** The total per group for the days [fromDay] to [toDay] (both inclusive), most listened first. */
     @Query(

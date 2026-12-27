@@ -7,6 +7,7 @@ import de.kleinabersmart.earloft.core.model.Book
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.BookProgress
 import de.kleinabersmart.earloft.core.model.BookWithProgress
+import de.kleinabersmart.earloft.core.model.Pace
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -48,6 +49,23 @@ class BookYearReviewsTest {
     @Test
     fun `nothing finished or heard in the year is no review`() {
         assertNull(review(listOf(book(1, "A", "2025-05-01"))))
+    }
+
+    @Test
+    fun `the speed covers books added and finished in the year`() {
+        fun added(book: BookWithProgress, on: String) = book.copy(book = book.book.copy(addedAt = at(on)))
+        val books = listOf(
+            added(book(1, "Anna", "2026-03-11"), "2026-03-01"),
+            added(book(2, "Bert", "2026-05-21"), "2026-05-01"),
+            added(book(3, "Carl", "2026-06-01"), "2020-01-01"), // an old library
+            book(4, "Dora", "2026-06-02"), // no date
+        )
+        val speed = review(books)!!.speed!!
+        assertEquals(2, speed.items)
+        assertEquals(15 * 24 * hour, speed.medianMs)
+        assertEquals(Pace.QUICK, speed.pace)
+        assertEquals("Book 1", speed.fastest.title)
+        assertNull(review(books.drop(1))!!.speed)
     }
 
     @Test

@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.model.BookYearReview
 import de.kleinabersmart.earloft.core.model.FinishedBook
 import de.kleinabersmart.earloft.core.model.MonthListening
+import de.kleinabersmart.earloft.core.model.SpeedEntry
 import de.kleinabersmart.earloft.core.model.bookAuthors
 import de.kleinabersmart.earloft.core.model.parsePeople
 import android.util.Log
@@ -42,12 +43,18 @@ class BookYearReviews @Inject constructor(
     /**
      * The review of [year]; `null` if nothing was finished or heard in it. Fetches the statistics of the enabled Audiobookshelf
      * servers first if they are older than a few minutes (as the statistics page does), all at once and for at most
-     * [REFRESH_TIMEOUT_MS]: everything else is stored already. A server out of reach or too slow adds its last state.
+     * [REFRESH_TIMEOUT_MS]: everything else is stored already. A server out of reach or too slow adds its last state. Without
+     * [refresh] only from what is stored, e.g. to see whether there is enough for a review.
      */
-    suspend fun review(year: Int, zone: ZoneId = ZoneId.systemDefault(), today: LocalDate = LocalDate.now(zone)): BookYearReview? {
+    suspend fun review(
+        year: Int,
+        zone: ZoneId = ZoneId.systemDefault(),
+        today: LocalDate = LocalDate.now(zone),
+        refresh: Boolean = true,
+    ): BookYearReview? {
         val servers = bookDao.servers()
         val enabled = servers.filter { it.enabled }.map { it.serverId }
-        withTimeoutOrNull(REFRESH_TIMEOUT_MS) {
+        if (refresh) withTimeoutOrNull(REFRESH_TIMEOUT_MS) {
             coroutineScope { enabled.map { id -> async { refreshOrKeep(id) } }.awaitAll() }
         }
         val serverDays = enabled.mapNotNull { id -> serverStats.cachedDays(id)?.let { id to it } }.toMap()
@@ -126,6 +133,12 @@ class BookYearReviews @Inject constructor(
             val knownAuthors = before.flatMapTo(HashSet()) { it.authors }
             val topAuthors = people(finished) { it.authors }
             val newAuthors = topAuthors.filter { it.name !in knownAuthors }
+            val addedAt = all.associate { it.book.id to it.book.addedAt }
+            // Added in the year as well: a server's library from years ago says nothing about how soon something new is heard.
+            val finishedAfter = finished.mapNotNull { book ->
+                addedAt[book.bookId]?.takeIf { it in yearStartMs..book.finishedAt }
+                    ?.let { SpeedEntry(book.bookId, book.title, book.authors.firstOrNull(), imageUrl = null, tookMs = book.finishedAt - it) }
+            }
             val historyBeforeYear = before.isNotEmpty()
             // On a tie the earlier day or month: the one reached first.
             val topDay = inYear.maxWithOrNull(compareBy<DayListeningRow> { it.listenedMs }.thenByDescending { it.day })
@@ -154,6 +167,7 @@ class BookYearReviews @Inject constructor(
                 topDayMs = topDay?.listenedMs ?: 0,
                 longestStreak = MusicStatsRepository.longestStreak(inYear.map { it.day }),
                 months = months,
+                speed = YearHabits.speed(finishedAfter, YearHabits.BOOK_LIMITS, YearHabits.MIN_BOOKS),
             )
         }
 

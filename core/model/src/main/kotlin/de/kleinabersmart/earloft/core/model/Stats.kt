@@ -45,6 +45,42 @@ data class PodcastStats(
     val isPeriod: Boolean get() = year != null || recentDays != null
 }
 
+/** How soon something new is heard, from the median of a [YearSpeed]; the limits differ per area. */
+enum class Pace { INSTANT, QUICK, RELAXED, SLOW }
+
+/**
+ * Something new in a year and how long it took to be heard ([tookMs]). [id] is the album, episode or book, [subtitle] its artist,
+ * podcast or author; [imageUrl] only for episodes.
+ */
+data class SpeedEntry(val id: Long, val title: String, val subtitle: String?, val imageUrl: String?, val tookMs: Long)
+
+/**
+ * How soon new things were heard in a year review, over [items] of them: albums from being added to their first play, episodes from
+ * publication to their end, books from being added to their end. The median, as one forgotten album would distort an average.
+ */
+data class YearSpeed(val items: Int, val medianMs: Long, val pace: Pace, val fastest: SpeedEntry)
+
+/** How much of the podcast queue is heard: everything, a selection, or less than what is skipped. */
+enum class QueueStyle { COMPLETIST, SELECTIVE, SKIPPER }
+
+/** The order in which episodes are heard compared with their publication. */
+enum class QueueOrder { IN_ORDER, NEWEST_FIRST, MIXED }
+
+/**
+ * What became of a year's new episodes: [heard] to the end, [tickedOff] (marked as played without listening to them), [removed]
+ * from the queue by hand, and [started] ones that are still open. [order] is `null` with too few heard episodes.
+ */
+data class QueueHabit(
+    val heard: Int,
+    val tickedOff: Int,
+    val removed: Int,
+    val started: Int,
+    val style: QueueStyle,
+    val order: QueueOrder?,
+) {
+    val skipped: Int get() = tickedOff + removed
+}
+
 /**
  * A podcast in a year review: its listening time in the year on [days] different days. [feedId] and [imageUrl] are `null` if it is
  * no longer subscribed (archived ones keep both).
@@ -76,7 +112,8 @@ data class FinishedEpisode(
  * [discovery] is the most heard of those; both only mean something if the history began before [year] ([historyBeforeYear]).
  * [finishedEpisodes] counts the episodes finished in the year, [firstFinished] and [longestFinished] are two of them ([longestFinished]
  * `null` if it is the first, or no length is known). [topDay] is
- * the epoch day with the most listening, [longestStreak] the most consecutive days with podcasts.
+ * the epoch day with the most listening, [longestStreak] the most consecutive days with podcasts. [speed] and [queue] are `null`
+ * with too few new episodes.
  */
 data class PodcastYearReview(
     val year: Int,
@@ -97,6 +134,8 @@ data class PodcastYearReview(
     val topDayMs: Long,
     val longestStreak: Int,
     val months: List<MonthListening>,
+    val speed: YearSpeed? = null,
+    val queue: QueueHabit? = null,
 )
 
 /** A book listened to the end at [finishedAt] (Unix ms), in a book year review; [durationMs] 0 if unknown. */
@@ -125,7 +164,7 @@ data class BookPersonEntry(val name: String, val books: Int, val durationMs: Lon
  * [newAuthors] finished a book for the very first time in [year], [discovery] is the first of them in [topAuthors]; both only
  * mean something if a book was finished before [year] ([historyBeforeYear]). [longestFinished] is `null` if it is the first
  * finished book, or no length is known. [topMonth], [topDay] and [longestStreak] come from the listening time and are `null` or 0
- * without any.
+ * without any. [speed] covers the books added and finished in the year, `null` with too few.
  */
 data class BookYearReview(
     val year: Int,
@@ -146,6 +185,7 @@ data class BookYearReview(
     val topDayMs: Long,
     val longestStreak: Int,
     val months: List<MonthListening>,
+    val speed: YearSpeed? = null,
 )
 
 /** Listening time of a book. [bookId] is `null` if the book no longer exists in the app. */
@@ -246,7 +286,7 @@ data class DayPartListening(val part: DayPart, val listenedMs: Long)
  * without plays then. [newArtists] and [newAlbums] were heard for the very first time in [year], [discovery] is the most
  * played of those artists; all three only mean something if the history began before [year] ([historyBeforeYear]).
  * [firstSong] is the song of the year's first play at [firstPlayedAt]. [topDay] is the epoch day with the most listening,
- * [longestStreak] the most consecutive days with music.
+ * [longestStreak] the most consecutive days with music. [speed] covers the albums added in the year, `null` with too few.
  */
 data class MusicYearReview(
     val year: Int,
@@ -273,6 +313,7 @@ data class MusicYearReview(
     val longestStreak: Int,
     val dayParts: List<DayPartListening>,
     val months: List<MonthListening>,
+    val speed: YearSpeed? = null,
 ) {
     /** The part of the day with the most listening. */
     val topDayPart: DayPart get() = dayParts.maxBy { it.listenedMs }.part

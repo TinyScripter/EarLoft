@@ -11,10 +11,13 @@ import de.kleinabersmart.earloft.core.data.podcast.PodcastSettings
 import de.kleinabersmart.earloft.core.data.podcast.SubscribeResult
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.dao.DayListeningRow
+import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookProgressEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningDayEntity
 import de.kleinabersmart.earloft.core.database.entity.ListeningStatEntity
 import de.kleinabersmart.earloft.core.model.BookKind
+import de.kleinabersmart.earloft.core.model.Pace
+import de.kleinabersmart.earloft.core.model.QueueStyle
 import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedApi
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdSoundsApi
 import kotlinx.coroutines.flow.first
@@ -42,6 +45,7 @@ class StatsRepositoryTest {
 
     private lateinit var db: EarLoftDatabase
     private lateinit var stats: StatsRepository
+    private lateinit var queue: EpisodeQueue
     private lateinit var feedId: String
 
     private val today = LocalDate.of(2026, 11, 2)
@@ -61,7 +65,8 @@ class StatsRepositoryTest {
             }
             .build()
         feedId = (PodcastRepository(db, db.podcastDao(), db.bookDao(), PodcastFeedApi(client), ArdSoundsApi(client), PodcastSettings(ApplicationProvider.getApplicationContext()), AudioFileChapters(ApplicationProvider.getApplicationContext()), ChapterImages(ApplicationProvider.getApplicationContext(), db.bookDao(), PodcastFeedApi(OkHttpClient())), { error("no source switch in tests") }, testFeedCredentials(db), EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())).subscribe(FEED_URL) as SubscribeResult.Added).feedId
-        stats = StatsRepository(db.statsDao(), db.bookDao(), db.podcastDao())
+        queue = EpisodeQueue(ApplicationProvider.getApplicationContext(), db.bookDao())
+        stats = StatsRepository(db.statsDao(), db.bookDao(), db.podcastDao(), queue)
     }
 
     @After
@@ -347,6 +352,36 @@ class StatsRepositoryTest {
         // A finished episode alone doesn't make a review.
         db.bookDao().upsertProgress(BookProgressEntity(a, 600_000, 600_000, finished = true, updatedAt = utcNoon("2024-05-01"), finishedAt = utcNoon("2024-05-01")))
         assertNull(stats.podcastYearReview(2024, ZoneOffset.UTC, today))
+    }
+
+    @Test
+    fun `the year review judges speed and queue by the episodes published in the year`() = runTest {
+        suspend fun episode(guid: String, published: String, heardOn: String?, listenedMs: Long = 600_000): Long {
+            val id = db.bookDao().insertBook(
+                BookEntity(serverId = feedId, kind = BookKind.EPISODE, remoteId = guid, title = guid, normTitle = guid, author = "Test-Podcast", durationMs = 600_000, addedAt = utcNoon(published)),
+            )
+            if (heardOn != null) {
+                stats.recordEpisodeListening(id, listenedMs, now = utcNoon(heardOn), zone = ZoneOffset.UTC)
+                db.bookDao().upsertProgress(BookProgressEntity(id, 600_000, 600_000, finished = true, updatedAt = utcNoon(heardOn), finishedAt = utcNoon(heardOn)))
+            }
+            return id
+        }
+        episode("back catalog", "2026-01-10", heardOn = "2026-03-01")
+        episode("one", "2026-03-02", heardOn = "2026-03-03")
+        episode("two", "2026-03-04", heardOn = "2026-03-06")
+        episode("three", "2026-03-08", heardOn = "2026-03-11")
+        episode("ticked off", "2026-03-09", heardOn = "2026-03-09", listenedMs = 1_000)
+        episode("waiting", "2026-03-10", heardOn = null)
+        queue.remove(episode("removed", "2026-03-10", heardOn = null))
+
+        val review = stats.podcastYearReview(2026, ZoneOffset.UTC, today)!!
+
+        assertEquals(3, review.speed?.items)
+        assertEquals(2 * 86_400_000L, review.speed?.medianMs)
+        assertEquals(Pace.QUICK, review.speed?.pace)
+        assertEquals("one", review.speed?.fastest?.title)
+        assertEquals(listOf(3, 1, 1), review.queue?.let { listOf(it.heard, it.tickedOff, it.removed) })
+        assertEquals(QueueStyle.SELECTIVE, review.queue?.style)
     }
 
     @Test
