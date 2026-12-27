@@ -17,7 +17,9 @@ import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
+import de.kleinabersmart.earloft.core.database.entity.SyncCursorEntity
 import de.kleinabersmart.earloft.core.database.entity.SyncRecordEntity
+import de.kleinabersmart.earloft.core.database.entity.UserSongKey
 import de.kleinabersmart.earloft.core.database.entity.WebDavBookServerEntity
 import de.kleinabersmart.earloft.core.model.ARD_BOOK_SERVER_ID
 import de.kleinabersmart.earloft.core.model.BookKind
@@ -68,6 +70,19 @@ class DriveChannelTest {
         var downloads = 0
         var uploads = 0
 
+        /** Names of the files written and read, in this order. */
+        val written = ArrayList<String>()
+        val read = ArrayList<String>()
+
+        val names: Set<String> get() = files.values.map { it.name }.toSet()
+
+        fun put(name: String, bytes: ByteArray, modified: String = "2026-11-30T12:00:00.000Z") {
+            val id = "f${ids.incrementAndGet()}"
+            files[id] = StoredFile(id, name, bytes, emptyMap(), modified = modified)
+        }
+
+        fun records(name: String) = SyncFiles.decode(files.values.single { it.name == name }.bytes).records
+
         /** What `about` answers; `null`: it fails. */
         var account: String? = null
         var accountQuestions = 0
@@ -90,6 +105,7 @@ class DriveChannelTest {
                 )
                 request.method == "GET" -> files[id]?.let {
                     downloads++
+                    read += it.name
                     MockResponse.Builder().body(Buffer().write(it.bytes)).build()
                 } ?: MockResponse.Builder().code(404).build()
                 request.method == "POST" -> {
@@ -102,13 +118,15 @@ class DriveChannelTest {
                     val newId = "f${ids.incrementAndGet()}"
                     val props = meta["appProperties"]!!.jsonObject.mapValues { it.value.jsonPrimitive.content }
                     files[newId] = StoredFile(newId, meta["name"]!!.jsonPrimitive.content, body.copyOfRange(gzipStart, boundary), props)
-                    ok("""{"id":"$newId","name":"${files[newId]!!.name}"}""")
+                    written += files[newId]!!.name
+                    ok("""{"id":"$newId","name":"${files[newId]!!.name}","md5Checksum":"$newId-1"}""")
                 }
                 request.method == "PATCH" && path.startsWith("/upload/") -> files[id]?.let {
                     uploads++
                     it.bytes = request.body!!.toByteArray()
                     it.version++
-                    ok("""{"id":"$id","name":"${it.name}"}""")
+                    written += it.name
+                    ok("""{"id":"$id","name":"${it.name}","md5Checksum":"$id-${it.version}"}""")
                 } ?: MockResponse.Builder().code(404).build()
                 // Metadata only: the app properties are merged.
                 request.method == "PATCH" -> files[id]?.let {
@@ -469,11 +487,8 @@ class DriveChannelTest {
         phone.play(phoneSong, at = DEC_1, ms = 90_000)
         tablet.play(tabletSong, at = DEC_1 + HOUR)
         tablet.connection.enable()
-        // Each file also carries what its device adopted; after that, both have written everything.
-        repeat(2) {
-            phone.engine.run(phone.channel)
-            tablet.engine.run(tablet.channel)
-        }
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
         phone.engine.run(phone.channel)
 
         val expected = listOf(
@@ -494,6 +509,226 @@ class DriveChannelTest {
         tablet.engine.run(tablet.channel)
         assertEquals(uploads, drive.uploads)
         assertEquals(3, tablet.plays().size)
+    }
+
+    private fun musicFile(device: Device, month: String) = DriveChannel.musicFileName(SyncKeys.musicPlays(device.id, month))!!
+
+    private fun FakeDrive.playsIn(name: String): List<Long> =
+        MusicPlaysPayload.serializer().decodeOrNull(records(name).single().payload)!!.plays.map { it.at }
+
+    /** The file of a device with version 1.1.1: all its records, the music among them. */
+    private suspend fun Device.oldFile(): ByteArray =
+        SyncFiles.encode(SyncFile(deviceId = id, writtenAt = DEC_1, records = SyncFiles.of(db.deviceSyncDao().records())))
+
+    @Test
+    fun `a play costs the current month only, and no echo from the other device`() = runTest {
+        val phoneSong = phone.song("element of crime", "damals hinterm mond", 1, "damals hinterm mond")
+        tablet.song("element of crime", "damals hinterm mond", 1, "damals hinterm mond")
+        phone.play(phoneSong, at = NOV_30)
+        phone.play(phoneSong, at = DEC_1)
+        tablet.connection.enable()
+        repeat(2) {
+            phone.engine.run(phone.channel)
+            tablet.engine.run(tablet.channel)
+        }
+        assertEquals(
+            setOf(DriveChannel.fileName(phone.id), DriveChannel.fileName(tablet.id), musicFile(phone, "2026-11"), musicFile(phone, "2026-12")),
+            drive.names,
+        )
+        assertTrue(drive.records(DriveChannel.fileName(phone.id)).none { it.kind == SyncKind.MUSIC_PLAYS.name })
+        assertTrue(drive.records(DriveChannel.fileName(tablet.id)).none { it.kind == SyncKind.MUSIC_PLAYS.name })
+        drive.written.clear()
+        drive.read.clear()
+
+        phone.play(phoneSong, at = DEC_1 + HOUR)
+        repeat(2) {
+            phone.engine.run(phone.channel)
+            tablet.engine.run(tablet.channel)
+        }
+
+        assertEquals(listOf(musicFile(phone, "2026-12")), drive.written)
+        // Only the tablet: the phone knows what it wrote.
+        assertEquals(listOf(musicFile(phone, "2026-12")), drive.read)
+        assertEquals(3, tablet.plays().size)
+    }
+
+    @Test
+    fun `the history of a device that is gone reaches a new one, however old the months are`() = runTest {
+        val song = phone.song("sigur ros", "takk", 1, "glosoli")
+        phone.play(song, at = NOV_30)
+        phone.engine.run(phone.channel)
+        drive.files.values.forEach { it.modified = "2020-01-01T00:00:00.000Z" }
+        tablet.song("sigur ros", "takk", 1, "glosoli")
+        tablet.connection.enable()
+
+        tablet.engine.run(tablet.channel)
+
+        // The file of the device goes after half a year, its music stays.
+        assertEquals(setOf(DriveChannel.fileName(tablet.id), musicFile(phone, "2026-11")), drive.names)
+        assertEquals(listOf(Triple(NOV_30, "glosoli", phone.id)), tablet.plays())
+    }
+
+    @Test
+    fun `the music in the file of an older version is taken over into months`() = runTest {
+        val song = tablet.song("sigur ros", "takk", 1, "glosoli")
+        tablet.play(song, at = NOV_30)
+        tablet.play(song, at = DEC_1)
+        tablet.ledger.refresh()
+        drive.put(DriveChannel.fileName(tablet.id), tablet.oldFile(), modified = java.time.Instant.now().toString())
+        phone.song("sigur ros", "takk", 1, "glosoli")
+
+        phone.engine.run(phone.channel)
+
+        assertEquals(listOf(NOV_30, DEC_1), phone.plays().map { it.first })
+        assertEquals(listOf(NOV_30), drive.playsIn(musicFile(tablet, "2026-11")))
+        assertEquals(listOf(DEC_1), drive.playsIn(musicFile(tablet, "2026-12")))
+
+        // The tablet is updated: its file shrinks, its months are there already.
+        tablet.connection.enable()
+        drive.written.clear()
+        tablet.engine.run(tablet.channel)
+        assertEquals(listOf(DriveChannel.fileName(tablet.id)), drive.written)
+        assertTrue(drive.records(DriveChannel.fileName(tablet.id)).none { it.kind == SyncKind.MUSIC_PLAYS.name })
+    }
+
+    @Test
+    fun `music in a file that an older version had read without understanding it is caught up on`() = runTest {
+        val song = tablet.song("sigur ros", "takk", 1, "glosoli")
+        tablet.play(song, at = DEC_1)
+        tablet.ledger.refresh()
+        drive.put(DriveChannel.fileName(tablet.id), tablet.oldFile(), modified = java.time.Instant.now().toString())
+        val file = drive.files.values.single()
+        phone.song("sigur ros", "takk", 1, "glosoli")
+        // The state 1.1.0 left behind: the file is seen, its music was skipped.
+        phone.db.deviceSyncDao().upsertCursor(
+            SyncCursorEntity(
+                DriveChannel.ID, firstSyncDone = true,
+                state = DriveState.serializer().encode(DriveState(seen = mapOf(file.id to "${file.id}-${file.version}"))),
+            ),
+        )
+
+        phone.engine.run(phone.channel)
+        assertEquals(listOf(DEC_1), phone.plays().map { it.first })
+
+        // Once only.
+        drive.read.clear()
+        phone.engine.run(phone.channel)
+        assertTrue(drive.read.isEmpty())
+    }
+
+    @Test
+    fun `plays overwritten by another device come back, and both settle on the same month`() = runTest {
+        val song = phone.song("sigur ros", "takk", 1, "glosoli")
+        phone.play(song, at = DEC_1)
+        phone.engine.run(phone.channel)
+        val name = musicFile(phone, "2026-12")
+        val before = drive.files.values.single { it.name == name }.bytes
+        phone.play(song, at = DEC_1 + HOUR)
+        phone.engine.run(phone.channel)
+
+        // Another device wrote the month from what it knew: the first play and one the phone never had (its song isn't here either).
+        val old = SyncFiles.decode(before).records.single()
+        val other = MusicPlays.payload(
+            MusicPlays.plays(MusicPlaysPayload.serializer().decodeOrNull(old.payload)!!) +
+                KeyedPlay(UserSongKey("tocotronic", "pure vernunft", 1, 2, "aber hier leben", 0), DEC_1 + 2 * HOUR, 1_000),
+        )
+        drive.files.values.single { it.name == name }.apply {
+            bytes = SyncFiles.encode(SyncFile(deviceId = "other", records = listOf(old.copy(changedAt = DEC_1 + 2 * HOUR, payload = MusicPlaysPayload.serializer().encode(other)))))
+            version++
+        }
+        tablet.connection.enable()
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+
+        val all = listOf(DEC_1, DEC_1 + HOUR, DEC_1 + 2 * HOUR)
+        assertEquals(all, drive.playsIn(name))
+        assertEquals(phone.musicRecords().single().payload, tablet.musicRecords().single().payload)
+
+        val uploads = drive.uploads
+        repeat(2) {
+            phone.engine.run(phone.channel)
+            tablet.engine.run(tablet.channel)
+        }
+        assertEquals(uploads, drive.uploads)
+    }
+
+    @Test
+    fun `two files of the same month become one with the plays of both`() = runTest {
+        val song = phone.song("sigur ros", "takk", 1, "glosoli")
+        phone.play(song, at = DEC_1)
+        phone.engine.run(phone.channel)
+        val name = musicFile(phone, "2026-12")
+        val month = drive.records(name).single()
+        val more = MusicPlays.payload(listOf(KeyedPlay(UserSongKey("sigur ros", "takk", 1, 1, "glosoli", 0), DEC_1 + HOUR, 1_000)))
+        drive.put(name, SyncFiles.encode(SyncFile(deviceId = "other", records = listOf(month.copy(payload = MusicPlaysPayload.serializer().encode(more))))))
+
+        phone.engine.run(phone.channel)
+
+        assertEquals(1, drive.files.values.count { it.name == name })
+        assertEquals(listOf(DEC_1, DEC_1 + HOUR), drive.playsIn(name))
+        assertEquals(listOf(DEC_1, DEC_1 + HOUR), phone.plays().map { it.first })
+    }
+
+    @Test
+    fun `a month of a newer version is left alone, a damaged or deleted one is written anew`() = runTest {
+        val song = phone.song("sigur ros", "takk", 1, "glosoli")
+        phone.play(song, at = NOV_30)
+        phone.play(song, at = DEC_1)
+        phone.engine.run(phone.channel)
+        val november = drive.files.values.single { it.name == musicFile(phone, "2026-11") }
+        val december = drive.files.values.single { it.name == musicFile(phone, "2026-12") }
+        val newer = SyncFiles.encode(SyncFile(format = SyncFile.FORMAT + 1, deviceId = "future"))
+        november.apply { bytes = newer; version++ }
+        december.apply { bytes = byteArrayOf(1, 2, 3); version++ }
+
+        phone.engine.run(phone.channel)
+        assertTrue(newer.contentEquals(november.bytes))
+        assertEquals(listOf(DEC_1), drive.playsIn(december.name))
+
+        drive.files.remove(december.id)
+        phone.engine.run(phone.channel)
+        assertEquals(listOf(DEC_1), drive.playsIn(december.name))
+    }
+
+    @Test
+    fun `turning off with deletion removes the own months, the last device those of all`() = runTest {
+        val phoneSong = phone.song("sigur ros", "takk", 1, "glosoli")
+        val tabletSong = tablet.song("sigur ros", "takk", 1, "glosoli")
+        phone.play(phoneSong, at = DEC_1)
+        tablet.play(tabletSong, at = DEC_1 + HOUR)
+        tablet.connection.enable()
+        phone.engine.run(phone.channel)
+        tablet.engine.run(tablet.channel)
+
+        assertTrue(tablet.connection.disable(deleteOwnFile = true))
+        assertEquals(setOf(DriveChannel.fileName(phone.id), musicFile(phone, "2026-12")), drive.names)
+
+        // The phone never saw the tablet's month; a month of a device long gone is there, too.
+        drive.put(musicFile(tablet, "2026-11"), byteArrayOf(1))
+        assertTrue(phone.connection.disable(deleteOwnFile = true))
+        assertTrue(drive.files.isEmpty())
+    }
+
+    @Test
+    fun `a device that only plays music does not count as gone`() = runTest {
+        val song = phone.song("sigur ros", "takk", 1, "glosoli")
+        phone.play(song, at = DEC_1)
+        phone.engine.run(phone.channel)
+        // The list of devices goes by the newest of its files.
+        drive.files.values.single { it.name == musicFile(phone, "2026-12") }.modified = "2026-12-05T12:00:00.000Z"
+        assertEquals(java.time.Instant.parse("2026-12-05T12:00:00.000Z").toEpochMilli(), phone.connection.devices().single().writtenAt)
+
+        // A month later its own file is written again, though nothing in it changed.
+        drive.written.clear()
+        phone.engine.run(phone.channel)
+        assertTrue(drive.written.isEmpty())
+        val cursor = phone.db.deviceSyncDao().cursor(DriveChannel.ID)!!
+        val state = DriveState.serializer().decodeOrNull(cursor.state)!!
+        phone.db.deviceSyncDao().upsertCursor(
+            cursor.copy(state = DriveState.serializer().encode(state.copy(writtenAt = state.writtenAt - DriveChannel.REWRITE_MS))),
+        )
+        phone.engine.run(phone.channel)
+        assertEquals(listOf(DriveChannel.fileName(phone.id)), drive.written)
     }
 
     @Test

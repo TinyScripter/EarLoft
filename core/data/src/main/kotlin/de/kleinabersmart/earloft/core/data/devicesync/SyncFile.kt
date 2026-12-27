@@ -47,11 +47,12 @@ object SyncFiles {
             .map { SyncFileRecord(it.kind, it.key, it.changedAt, it.deleted, it.origin, it.payload) }
 
     /** A fingerprint of the records alone (not of the time of writing): unchanged → nothing to upload. */
-    fun hash(records: List<SyncFileRecord>): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        digest.update(syncJson.encodeToString(kotlinx.serialization.builtins.ListSerializer(SyncFileRecord.serializer()), records).toByteArray())
-        return digest.digest().joinToString("") { "%02x".format(it) }
-    }
+    fun hash(records: List<SyncFileRecord>): String =
+        hash(syncJson.encodeToString(kotlinx.serialization.builtins.ListSerializer(SyncFileRecord.serializer()), records))
+
+    /** A fingerprint of a payload. */
+    fun hash(text: String): String =
+        MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 
     fun encode(file: SyncFile): ByteArray {
         val out = ByteArrayOutputStream()

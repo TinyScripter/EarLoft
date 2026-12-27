@@ -47,7 +47,8 @@ SDK levels: `minSdk` 26 (phone) and 30 (watch), `compileSdk` / `targetSdk` 37, J
   player service, download workers and "continue listening" logic serve both.
 - **Sync between devices through a ledger.** Everything that syncs is kept in `sync_records` under a key that is the
   same on every device (feed address and episode GUID instead of database IDs). Channels exchange the changes since
-  their last run: Google Drive as one compressed file per device in the app folder, gpodder through its API. The newer
+  their last run: Google Drive as one compressed file per device in the app folder (plus one per device and month for the
+  music listening history, which only ever grows), gpodder through its API. The newer
   change wins, deletions travel as tombstones, and none are applied before a channel's first exchange is complete.
   Listening time is a sum: each device publishes its own share, the others add it up.
 - **Browse tree for Android Auto and the system media controls** comes from one `MediaLibraryService`, split by area

@@ -78,19 +78,47 @@ class SyncApplier @Inject constructor(
 
     /**
      * Adopts those of [remote] that win against the ledger and applies them. [applyDeletions] `false` during the first exchange of a
-     * channel: then nothing is removed here.
+     * channel: then nothing is removed here. Plays of music don't win or lose, they add up ([addUpPlays]).
      */
     suspend fun adopt(remote: List<SyncRecord>, applyDeletions: Boolean, now: Long = System.currentTimeMillis()): AdoptResult {
         if (!applyDeletions) outlastTombstones(remote)
-        val winners = remote
+        val (plays, states) = remote.partition { it.kind == SyncKind.MUSIC_PLAYS }
+        val winners = states
             .groupBy { it.id }
             .mapNotNull { (_, versions) -> versions.maxWithOrNull(compareBy<SyncRecord> { it.changedAt }.thenBy { it.origin }) }
-            .filter { SyncMerge.wins(dao.record(it.kind.name, it.key), it, applyDeletions) }
+            .filter { SyncMerge.wins(dao.record(it.kind.name, it.key), it, applyDeletions) } + addUpPlays(plays)
         if (winners.isEmpty()) return AdoptResult(0, 0, 0)
         dao.write(winners.map { it.toEntity(pending = true, pendingSince = now) })
         val applied = apply(winners.map { it.toEntity() }, now)
         Log.i(TAG, "Adopted ${winners.size} states, applied $applied")
         return AdoptResult(winners.size, applied, winners.size - applied)
+    }
+
+    /**
+     * The months of music in [remote] that bring plays the ledger doesn't have, or a newer version of the same ones. The newest
+     * version names the songs; if others hold plays it lacks (two devices wrote the month without knowing of each other), the result
+     * is a new record with all of them, the same on every device.
+     */
+    private suspend fun addUpPlays(remote: List<SyncRecord>): List<SyncRecord> = remote.groupBy { it.id }.mapNotNull { (id, found) ->
+        val local = dao.record(id.kind.name, id.key)?.toRecord()
+        val versions = (found + listOfNotNull(local))
+            .filter { !it.deleted }
+            .mapNotNull { record -> MusicPlaysPayload.serializer().decodeOrNull(record.payload)?.let { record to it } }
+            .sortedWith(
+                compareByDescending<Pair<SyncRecord, MusicPlaysPayload>> { it.first.changedAt }
+                    .thenByDescending { it.first.origin }
+                    .thenByDescending { it.first.payload },
+            )
+        val newest = versions.firstOrNull()?.first ?: return@mapNotNull null
+        // Normalized like the sum, so that only plays make a difference.
+        val newestPlays = MusicPlays.payload(MusicPlays.plays(versions.first().second))
+        val all = versions.drop(1).fold(newestPlays) { sum, (_, plays) -> MusicPlays.union(sum, plays) }
+        val result = if (all == newestPlays) {
+            newest
+        } else {
+            newest.copy(changedAt = newest.changedAt + 1, origin = identity.deviceId, payload = MusicPlaysPayload.serializer().encode(all))
+        }
+        result.takeIf { local == null || local.deleted || it.payload != local.payload }
     }
 
     /**

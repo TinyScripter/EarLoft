@@ -1,6 +1,6 @@
 # Datenschutzerklärung für EarLoft
 
-**Stand:** 23. Dezember 2026  
+**Stand:** 27. Dezember 2026  
 **App-ID:** de.kleinabersmart.earloft (Handy und Wear-OS-Uhr)  
 **Entwickler:** kleinabersmart (Sebastian Walczyk)
 
@@ -90,8 +90,9 @@ Gerät (bzw. deiner Uhr) zum jeweiligen Dienst:
   Synchronisierung** kannst du mehrere Geräte auf demselben Stand halten. Gesendet wird erst, wenn du dort einen Weg
   einschaltest:
   * **Google Drive:** Nachdem du ein Google-Konto gewählt und den Zugriff erlaubt hast, schreibt jedes deiner Geräte
-    eine Datei in einen versteckten Ordner *deines* Google Drive, den nur EarLoft lesen kann (Berechtigung
-    `drive.appdata`; deine übrigen Dateien sieht EarLoft nicht). Die Datei enthält deine Podcast-Abos (Feed-Adressen)
+    eine Datei und für jeden Monat, in dem du Musik gehört hast, eine weitere in einen versteckten Ordner *deines* Google
+    Drive, den nur EarLoft lesen kann (Berechtigung `drive.appdata`; deine übrigen Dateien sieht EarLoft nicht). Die
+    Dateien enthalten deine Podcast-Abos (Feed-Adressen)
     mit ihren Einstellungen, den Hörfortschritt von Folgen und Büchern mit ihren Kennungen (Feed-Adresse und
     Folgen-ID, Adresse deines Audiobookshelf-Servers und Buch-ID), markierte Folgen, Lesezeichen mit Titel und Notiz,
     die Reihenfolge von „Weiterhören“, die Bücher aus ARD Sounds in deiner Bibliothek, die Podcast-Hörstatistik
@@ -100,11 +101,11 @@ Gerät (bzw. deiner Uhr) zum jeweiligen Dienst:
     Titeln und der Adresse der Freigabe), die Musik, die du gehört hast (je Wiedergabe Album-Künstler, Album, Jahr, CD- und
     Titelnummer und Titel des Songs, Beginn und gehörte Dauer, von diesem Gerät und von den anderen Geräten, die es kennt),
     eine zufällige Geräte-ID und den Gerätenamen. Außerdem fragt EarLoft bei Google Drive die E-Mail-Adresse des Kontos ab und
-    behält sie auf deinem Gerät, nur um dir das verbundene Konto anzuzeigen. Die Datei enthält nie Passwörter, API-Schlüssel oder Anmelde-Tokens. Google speichert die Datei in
-    deinem Konto; sie ist nicht Ende-zu-Ende-verschlüsselt. **Daten in Google Drive löschen** entfernt die Dateien
-    aller Geräte; ein Gerät, auf dem der Abgleich noch an ist, schreibt seine Datei beim nächsten Lauf neu – schalte ihn
-    dort vorher aus. Dateien eines Geräts, das ein halbes Jahr nicht abgeglichen hat, werden automatisch entfernt. Du
-    kannst den Zugriff auch in deinem Google-Konto widerrufen.
+    behält sie auf deinem Gerät, nur um dir das verbundene Konto anzuzeigen. Die Dateien enthalten nie Passwörter, API-Schlüssel oder Anmelde-Tokens. Google speichert sie in
+    deinem Konto; sie sind nicht Ende-zu-Ende-verschlüsselt. **Daten in Google Drive löschen** entfernt die Dateien
+    aller Geräte; ein Gerät, auf dem der Abgleich noch an ist, schreibt seine Dateien beim nächsten Lauf neu – schalte ihn
+    dort vorher aus. Die Datei eines Geräts, das ein halbes Jahr nicht abgeglichen hat, wird automatisch entfernt; der
+    Verlauf der darauf gehörten Musik bleibt erhalten, bis du die Daten in Google Drive löschst. Du kannst den Zugriff auch in deinem Google-Konto widerrufen.
   * **gpodder-Server:** Verbindest du gpodder.net, einen eigenen gpodder-Server oder Nextcloud (GPodder Sync), sendet
     EarLoft deine Podcast-Abos (Feed-Adressen) und zu jeder gespielten Folge die Adressen von Feed und Audiodatei, die
     Folgen-ID, die Position, die Länge und die Zeit, dazu den Gerätenamen „EarLoft (…)“ und eine Geräte-ID (`earloft-`

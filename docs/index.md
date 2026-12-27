@@ -29,7 +29,7 @@ server, or your own Google Drive.
 
 With Google Drive, EarLoft asks only for access to its own hidden app folder in your Drive
 (`drive.appdata`). It cannot see, open or change any other file in your Drive. It stores one small file per device
-there, which only your devices running EarLoft read. The developer never receives this data. Sync is off until you
+and one per month of music you played there, which only your devices running EarLoft read. The developer never receives this data. Sync is off until you
 turn it on in **Settings → General → Sync between devices**, and you can disconnect at any time. Details are in the
 privacy policy.
 

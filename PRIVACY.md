@@ -1,6 +1,6 @@
 # Privacy Policy for EarLoft
 
-**Last updated:** December 23, 2026  
+**Last updated:** December 27, 2026  
 **Application ID:** de.kleinabersmart.earloft (phone and Wear OS watch)  
 **Developer:** kleinabersmart (Sebastian Walczyk)
 
@@ -81,9 +81,9 @@ watch) to the respective service:
   policy applies.
 * **Sync between devices (optional, off by default):** in **Settings → General → Sync between devices** you can
   keep several devices in step. Nothing is sent until you switch a way on there:
-  * **Google Drive:** after you choose a Google account and allow access, each of your devices writes one file into a
-    hidden folder of *your* Google Drive that only EarLoft can read (the `drive.appdata` permission; EarLoft cannot see
-    your other files). The file contains your podcast subscriptions (feed addresses) with their settings, the
+  * **Google Drive:** after you choose a Google account and allow access, each of your devices writes one file, and one more
+    for each month in which you played music, into a hidden folder of *your* Google Drive that only EarLoft can read (the
+    `drive.appdata` permission; EarLoft cannot see your other files). The files contain your podcast subscriptions (feed addresses) with their settings, the
     listening progress of episodes and books with their identifiers (feed address and episode ID, address of your
     Audiobookshelf server and book ID), starred episodes, bookmarks with their titles and notes, the order of
     "Continue listening", the books from ARD Sounds in your library, the podcast listening statistics (listening time per
@@ -92,11 +92,12 @@ watch) to the respective service:
     with the titles and the address of the share), the music you played (for each play the album artist, album, year,
     disc and track number and title of the song, when it started and how long you listened, of this device and of the
     other devices it knows), a random device ID and the device name. EarLoft also asks Google Drive for the email address of the account and keeps it on your device,
-    only to show you which account is connected. The file never
-    contains passwords, API keys or sign-in tokens. The file is stored by Google under your account and is not
+    only to show you which account is connected. The files never
+    contain passwords, API keys or sign-in tokens. They are stored by Google under your account and are not
     end-to-end encrypted. **Delete data in Google Drive** removes the files of all devices; a device on which the sync
-    is still on writes its file again at its next run, so turn it off there first. Files of a device that
-    hasn't synced for half a year are removed automatically. You can also withdraw the access in your Google account.
+    is still on writes its files again at its next run, so turn it off there first. The file of a device that
+    hasn't synced for half a year is removed automatically; the history of the music played on it stays until you delete
+    the data in Google Drive. You can also withdraw the access in your Google account.
   * **gpodder server:** if you connect gpodder.net, your own gpodder server or Nextcloud (GPodder Sync), EarLoft sends
     your podcast subscriptions (feed addresses) and, for each episode you played, the addresses of the feed and the
     audio file, the episode ID, the position, the length and the time, together with the device name "EarLoft
