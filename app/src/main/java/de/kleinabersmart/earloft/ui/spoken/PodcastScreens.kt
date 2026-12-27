@@ -159,6 +159,9 @@ import de.kleinabersmart.earloft.core.ui.settings.SwitchRow
 import de.kleinabersmart.earloft.core.ui.components.CardGap
 import de.kleinabersmart.earloft.core.ui.components.SectionHeader
 import de.kleinabersmart.earloft.core.ui.components.cardItems
+import de.kleinabersmart.earloft.ui.recap.RECAP_KEY
+import de.kleinabersmart.earloft.ui.recap.recapCard
+import de.kleinabersmart.earloft.ui.recap.rememberRecapCard
 
 /**
  * Start in "Podcasts" mode: Continue listening (started episodes, the most recently played on the left, new ones at the end), recently
@@ -171,9 +174,11 @@ fun PodcastHomeScreen(
     onFeedSettings: (String) -> Unit,
     onOpenQueue: () -> Unit,
     onAddPodcast: () -> Unit,
+    onOpenRecap: (SpokenMode, Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PodcastViewModel = hiltViewModel(),
 ) {
+    val recap = rememberRecapCard(SpokenMode.PODCASTS)
     val episodes by viewModel.continueListening.collectAsStateWithLifecycle()
     val recent by viewModel.recent.collectAsStateWithLifecycle()
     val playingId by viewModel.playingBookId.collectAsStateWithLifecycle()
@@ -188,9 +193,15 @@ fun PodcastHomeScreen(
     ScrollToTopEffect(listState)
     // A shelf that appears above the first one ("Recently added" or "Continue listening" after loading, a refresh or the first
     // started episode) comes into view if the list showed its start, instead of lying above the edge.
-    val shelves = listOfNotNull("continue".takeIf { episodes.isNotEmpty() }, "recent".takeIf { recent.isNotEmpty() }, "subscriptions")
+    val shelves = listOfNotNull(
+        RECAP_KEY.takeIf { recap != null },
+        "continue".takeIf { episodes.isNotEmpty() },
+        "recent".takeIf { recent.isNotEmpty() },
+        "subscriptions",
+    )
     ShowStartOnNewFront(shelves, listState, { it }, announce = false)
     LazyColumn(modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(top = 6.dp, bottom = 16.dp)) {
+        recapCard(recap, onOpenRecap)
         if (episodes.isNotEmpty()) {
             item(key = "continue") {
                 Shelf(

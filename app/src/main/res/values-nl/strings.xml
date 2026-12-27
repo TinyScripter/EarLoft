@@ -1601,4 +1601,47 @@
         <item quantity="other">Hoogstens %1$d nummers</item>
     </plurals>
     <string name="smart_limit_custom">Ander aantal</string>
+
+    <!-- Year review as a story, speed and queue -->
+    <string name="recap_watch">Nu bekijken</string>
+    <string name="recap_watch_again">Opnieuw bekijken</string>
+    <string name="recap_hide">Niet meer tonen</string>
+    <string name="recap_hidden">De terugblik verschijnt hier niet meer. Je vindt hem nog wel bij de statistieken.</string>
+    <string name="recap_page">Pagina %1$d van %2$d</string>
+    <string name="recap_previous">Vorige pagina</string>
+    <string name="settings_recap">Jaaroverzicht op Home</string>
+    <string name="settings_recap_summary">Van 25 december tot en met 6 januari</string>
+    <string name="recap_story_open">Als story bekijken</string>
+    <string name="recap_intro">Tijd voor een terugblik</string>
+    <string name="recap_runners_up">Vlak erachter</string>
+    <string name="recap_details">Details bekijken</string>
+    <string name="recap_end">Dit is jouw %1$d</string>
+    <string name="speed_title">Snelheid</string>
+    <string name="speed_fastest">Snelst</string>
+    <string name="speed_music_explanation">Zo lang wachten nieuwe albums meestal tot je ze voor het eerst luistert.</string>
+    <string name="speed_podcast_explanation">Zo lang duurt het meestal vanaf het verschijnen van een aflevering tot je die hebt uitgeluisterd.</string>
+    <string name="speed_book_explanation">Zo lang duurt het meestal vanaf het toevoegen van een luisterboek tot je het hebt uitgeluisterd.</string>
+    <string name="speed_music_instant">Altijd er als eerste bij</string>
+    <string name="speed_music_quick">Nieuwsgierige oren</string>
+    <string name="speed_music_relaxed">Alles op zijn tijd</string>
+    <string name="speed_music_slow">Het beste voor het laatst</string>
+    <string name="speed_podcast_instant">Podcastjunkie</string>
+    <string name="speed_podcast_quick">Altijd bij</string>
+    <string name="speed_podcast_relaxed">Ontspannen luisteraar</string>
+    <string name="speed_podcast_slow">Je neemt de tijd</string>
+    <string name="speed_book_instant">Luisterboekverslinder</string>
+    <string name="speed_book_quick">Niet te stoppen</string>
+    <string name="speed_book_relaxed">In een rustig tempo</string>
+    <string name="speed_book_slow">Geniet van elk hoofdstuk</string>
+    <string name="queue_habit_title">Jouw podcastwachtrij</string>
+    <string name="queue_habit_completist">Je mist niets</string>
+    <string name="queue_habit_selective">Je pikt de krenten uit de pap</string>
+    <string name="queue_habit_skipper">Meester in overslaan</string>
+    <string name="queue_habit_in_order">Netjes op volgorde, oudste eerst</string>
+    <string name="queue_habit_newest_first">De nieuwste eerst</string>
+    <string name="queue_habit_mixed">Kriskras, waar je zin in hebt</string>
+    <string name="queue_habit_heard">Beluisterd</string>
+    <string name="queue_habit_ticked_off">Afgevinkt zonder te luisteren</string>
+    <string name="queue_habit_removed">Uit de wachtrij verwijderd</string>
+    <string name="queue_habit_started">Begonnen, niet uitgeluisterd</string>
 </resources>

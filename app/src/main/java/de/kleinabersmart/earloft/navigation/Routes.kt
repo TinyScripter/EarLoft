@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.navigation
 
 import androidx.navigation3.runtime.NavKey
 import de.kleinabersmart.earloft.core.model.BookKind
+import de.kleinabersmart.earloft.core.model.SpokenMode
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -222,6 +223,15 @@ data class BookYearReviewRoute(
     @EncodeDefault val instanceId: String = newInstanceId(),
 ) : NavKey
 
+/** The year review of [area] for [year] as a story over the whole screen (from Home or the review page). */
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class YearRecapRoute(
+    val area: SpokenMode,
+    val year: Int,
+    @EncodeDefault val instanceId: String = newInstanceId(),
+) : NavKey
+
 /** Collected bookmarks of books and episodes (from the library header). */
 @Serializable
 data class BookmarksRoute(val kind: BookKind) : NavKey
@@ -304,6 +314,7 @@ private fun NavKey.withoutInstance(): NavKey = when (this) {
     is MusicYearReviewRoute -> copy(instanceId = "")
     is PodcastYearReviewRoute -> copy(instanceId = "")
     is BookYearReviewRoute -> copy(instanceId = "")
+    is YearRecapRoute -> copy(instanceId = "")
     is EpisodeTranscriptRoute -> copy(instanceId = "")
     is PlaylistRoute -> copy(instanceId = "")
     is SmartPlaylistRoute -> copy(instanceId = "")

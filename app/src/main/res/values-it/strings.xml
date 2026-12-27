@@ -1687,4 +1687,47 @@
         <item quantity="other">Al massimo %1$d brani</item>
     </plurals>
     <string name="smart_limit_custom">Altro numero</string>
+
+    <!-- Year review as a story, speed and queue -->
+    <string name="recap_watch">Guarda ora</string>
+    <string name="recap_watch_again">Guarda di nuovo</string>
+    <string name="recap_hide">Non mostrare più</string>
+    <string name="recap_hidden">Il riepilogo non apparirà più qui. Lo trovi sempre nelle statistiche.</string>
+    <string name="recap_page">Pagina %1$d di %2$d</string>
+    <string name="recap_previous">Pagina precedente</string>
+    <string name="settings_recap">Riepilogo dell’anno nella Home</string>
+    <string name="settings_recap_summary">Dal 25 dicembre al 6 gennaio</string>
+    <string name="recap_story_open">Guarda come storia</string>
+    <string name="recap_intro">È ora di guardarsi indietro</string>
+    <string name="recap_runners_up">Subito dietro</string>
+    <string name="recap_details">Vedi i dettagli</string>
+    <string name="recap_end">Questo è il tuo %1$d</string>
+    <string name="speed_title">Velocità</string>
+    <string name="speed_fastest">Il più veloce</string>
+    <string name="speed_music_explanation">È quanto aspettano di solito i nuovi album prima del tuo primo ascolto.</string>
+    <string name="speed_podcast_explanation">È quanto passa di solito dall’uscita di un episodio a quando lo finisci.</string>
+    <string name="speed_book_explanation">È quanto passa di solito dall’aggiunta di un audiolibro a quando lo finisci.</string>
+    <string name="speed_music_instant">Sempre in prima fila</string>
+    <string name="speed_music_quick">Orecchie curiose</string>
+    <string name="speed_music_relaxed">Ogni cosa a suo tempo</string>
+    <string name="speed_music_slow">Il meglio per ultimo</string>
+    <string name="speed_podcast_instant">Podcast-dipendente</string>
+    <string name="speed_podcast_quick">Sempre al passo</string>
+    <string name="speed_podcast_relaxed">Ascolto rilassato</string>
+    <string name="speed_podcast_slow">Te la prendi comoda</string>
+    <string name="speed_book_instant">Divori gli audiolibri</string>
+    <string name="speed_book_quick">Inarrestabile</string>
+    <string name="speed_book_relaxed">A ritmo tranquillo</string>
+    <string name="speed_book_slow">Assapori ogni capitolo</string>
+    <string name="queue_habit_title">La tua coda dei podcast</string>
+    <string name="queue_habit_completist">Non ti perdi nulla</string>
+    <string name="queue_habit_selective">Scegli il meglio</string>
+    <string name="queue_habit_skipper">Maestria nel saltare</string>
+    <string name="queue_habit_in_order">Ben in ordine, dai più vecchi</string>
+    <string name="queue_habit_newest_first">Prima i più recenti</string>
+    <string name="queue_habit_mixed">Come capita, in ordine sparso</string>
+    <string name="queue_habit_heard">Ascoltati</string>
+    <string name="queue_habit_ticked_off">Segnati come completati senza ascolto</string>
+    <string name="queue_habit_removed">Rimossi dalla coda</string>
+    <string name="queue_habit_started">Iniziati, non finiti</string>
 </resources>

@@ -1601,4 +1601,47 @@
         <item quantity="other">Enintään %1$d kappaletta</item>
     </plurals>
     <string name="smart_limit_custom">Muu määrä</string>
+
+    <!-- Year review as a story, speed and queue -->
+    <string name="recap_watch">Katso nyt</string>
+    <string name="recap_watch_again">Katso uudelleen</string>
+    <string name="recap_hide">Älä näytä enää</string>
+    <string name="recap_hidden">Katsaus ei enää näy täällä. Löydät sen edelleen tilastoista.</string>
+    <string name="recap_page">Sivu %1$d/%2$d</string>
+    <string name="recap_previous">Edellinen sivu</string>
+    <string name="settings_recap">Vuosikatsaus etusivulla</string>
+    <string name="settings_recap_summary">25. joulukuuta – 6. tammikuuta</string>
+    <string name="recap_story_open">Katso tarinana</string>
+    <string name="recap_intro">On aika katsoa taaksepäin</string>
+    <string name="recap_runners_up">Heti perässä</string>
+    <string name="recap_details">Näytä tiedot</string>
+    <string name="recap_end">Tämä oli sinun vuotesi %1$d</string>
+    <string name="speed_title">Nopeus</string>
+    <string name="speed_fastest">Nopein</string>
+    <string name="speed_music_explanation">Näin kauan uudet albumit yleensä odottavat ensimmäistä kuuntelua.</string>
+    <string name="speed_podcast_explanation">Näin kauan jakson julkaisusta yleensä kuluu siihen, että olet kuunnellut sen loppuun.</string>
+    <string name="speed_book_explanation">Näin kauan äänikirjan lisäämisestä yleensä kuluu siihen, että olet kuunnellut sen loppuun.</string>
+    <string name="speed_music_instant">Aina ensimmäisten joukossa</string>
+    <string name="speed_music_quick">Uteliaat korvat</string>
+    <string name="speed_music_relaxed">Kaikki ajallaan</string>
+    <string name="speed_music_slow">Paras säästetään viimeiseksi</string>
+    <string name="speed_podcast_instant">Podcast-addikti</string>
+    <string name="speed_podcast_quick">Aina ajan tasalla</string>
+    <string name="speed_podcast_relaxed">Rento kuuntelija</string>
+    <string name="speed_podcast_slow">Ei kiirettä minnekään</string>
+    <string name="speed_book_instant">Äänikirjojen ahmija</string>
+    <string name="speed_book_quick">Pysäyttämätön</string>
+    <string name="speed_book_relaxed">Rauhallista tahtia</string>
+    <string name="speed_book_slow">Nautit joka luvusta</string>
+    <string name="queue_habit_title">Podcast-jonosi</string>
+    <string name="queue_habit_completist">Mikään ei mene ohi</string>
+    <string name="queue_habit_selective">Poimit parhaat palat</string>
+    <string name="queue_habit_skipper">Ohittamisen mestari</string>
+    <string name="queue_habit_in_order">Siististi järjestyksessä, vanhin ensin</string>
+    <string name="queue_habit_newest_first">Uusimmat ensin</string>
+    <string name="queue_habit_mixed">Fiiliksen mukaan sekaisin</string>
+    <string name="queue_habit_heard">Kuunneltu</string>
+    <string name="queue_habit_ticked_off">Merkitty kuunnelluksi kuuntelematta</string>
+    <string name="queue_habit_removed">Poistettu jonosta</string>
+    <string name="queue_habit_started">Aloitettu, kesken</string>
 </resources>

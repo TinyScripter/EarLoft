@@ -57,8 +57,11 @@ import de.kleinabersmart.earloft.core.ui.LoadState
 import de.kleinabersmart.earloft.core.ui.components.TwoColumnMinWidth
 import de.kleinabersmart.earloft.core.ui.components.readableWidth
 import androidx.compose.runtime.getValue
+import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.ui.components.SectionHeader
 import de.kleinabersmart.earloft.core.ui.components.groupedItemsIndexed
+import de.kleinabersmart.earloft.ui.recap.reviewSpeed
+import de.kleinabersmart.earloft.ui.spoken.reviewStoryButton
 
 /**
  * The year review of the music statistics (concept 8 "Music statistics"): one year at a glance with the artist, song and album
@@ -69,6 +72,7 @@ import de.kleinabersmart.earloft.core.ui.components.groupedItemsIndexed
 fun MusicYearReviewScreen(
     year: Int,
     onBack: () -> Unit,
+    onOpenStory: () -> Unit,
     onAlbumClick: (Long) -> Unit,
     onArtistClick: (Long) -> Unit,
     onGenreClick: (String) -> Unit,
@@ -89,6 +93,7 @@ fun MusicYearReviewScreen(
             LoadState.Missing -> EmptyHint(stringResource(R.string.stats_year_empty, year), Modifier.padding(16.dp))
             is LoadState.Ready -> ReviewList(
                 review = current.value,
+                onOpenStory = onOpenStory,
                 onAlbumClick = onAlbumClick,
                 onArtistClick = onArtistClick,
                 onGenreClick = onGenreClick,
@@ -102,6 +107,7 @@ fun MusicYearReviewScreen(
 @Composable
 private fun ReviewList(
     review: MusicYearReview,
+    onOpenStory: () -> Unit,
     onAlbumClick: (Long) -> Unit,
     onArtistClick: (Long) -> Unit,
     onGenreClick: (String) -> Unit,
@@ -123,6 +129,7 @@ private fun ReviewList(
                 ),
             )
         }
+        reviewStoryButton(onOpenStory)
 
         musicRanking(
             key = "artists",
@@ -150,6 +157,7 @@ private fun ReviewList(
         )
         genres(review, onGenreClick)
         discoveries(review, onArtistClick)
+        reviewSpeed(SpokenMode.MUSIC, review.speed, onAlbumClick)
         moments(review, onPlaySong)
         reviewMonths(review.months)
         item(key = "end") { Box(Modifier.height(16.dp)) }
@@ -271,10 +279,10 @@ private fun LazyListScope.moments(review: MusicYearReview, onPlaySong: (Long) ->
 }
 
 @Composable
-private fun playsAndTime(entry: MusicTopEntry): String =
+internal fun playsAndTime(entry: MusicTopEntry): String =
     pluralStringResource(R.plurals.music_stats_plays, entry.plays, entry.plays) + " · " + formatListened(entry.listenedMs)
 
-private val DayPart.label: Int
+internal val DayPart.label: Int
     get() = when (this) {
         DayPart.MORNING -> R.string.music_review_morning
         DayPart.AFTERNOON -> R.string.music_review_afternoon

@@ -91,6 +91,7 @@ import de.kleinabersmart.earloft.core.ui.settings.areaSummary
 import de.kleinabersmart.earloft.core.ui.settings.areaIcon
 import de.kleinabersmart.earloft.core.ui.settings.SwitchRow
 import de.kleinabersmart.earloft.core.ui.settings.SettingsPage
+import de.kleinabersmart.earloft.ui.recap.RecapSwitchRow
 
 // Music, podcasts and books are structured the same way: sources · refresh · images · playback · downloads.
 // Sections without content are omitted (concept 6).
@@ -606,6 +607,10 @@ fun MusicSettingsScreen(
                 )
             }
         }
+
+        group("stats", R.string.settings_section_stats) {
+            row("recap") { RecapSwitchRow(SpokenMode.MUSIC) }
+        }
     }
 
     if (choosingSyncInterval) {
@@ -996,6 +1001,7 @@ fun PodcastsSettingsScreen(
         }
 
         group("stats", R.string.settings_section_stats) {
+            row("recap") { RecapSwitchRow(SpokenMode.PODCASTS) }
             row("stats-reset") {
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.settings_stats_reset)) },
@@ -1427,6 +1433,7 @@ fun AudiobookSettingsScreen(
         }
 
         group("stats", R.string.settings_section_stats) {
+            row("recap") { RecapSwitchRow(SpokenMode.BOOKS) }
             row("stats-reset") {
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.settings_book_stats_reset)) },

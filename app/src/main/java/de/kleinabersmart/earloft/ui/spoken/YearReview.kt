@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -111,21 +113,39 @@ internal fun ReviewHero(
             color = onHero,
         )
         Text(facts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = onHero, modifier = Modifier.padding(top = 8.dp))
-        previousYearMs?.let { previous ->
-            val previousYear = year - 1
-            val text = when {
-                // A running year against a whole one says little in percent: the previous year's total instead.
-                !complete -> stringResource(R.string.review_previous_total, previousYear, formatListened(previous))
-                totalMs >= previous -> stringResource(
-                    R.string.review_more_than,
-                    formatPercent((totalMs - previous).toDouble() / previous, locale, max = Double.MAX_VALUE),
-                    previousYear,
-                )
-                else -> stringResource(R.string.review_less_than, formatPercent((previous - totalMs).toDouble() / previous, locale), previousYear)
-            }
-            Text(text, style = MaterialTheme.typography.bodyMedium, color = onHero)
+        reviewComparison(year, complete, totalMs, previousYearMs)?.let {
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = onHero)
         }
         extra()
+    }
+}
+
+/** The listening time compared with the previous year's in percent; while the year is running, the previous year's total. */
+@Composable
+internal fun reviewComparison(year: Int, complete: Boolean, totalMs: Long, previousYearMs: Long?): String? {
+    val previous = previousYearMs ?: return null
+    val previousYear = year - 1
+    val locale = LocalConfiguration.current.locales[0]
+    return when {
+        // A running year against a whole one says little in percent.
+        !complete -> stringResource(R.string.review_previous_total, previousYear, formatListened(previous))
+        totalMs >= previous -> stringResource(
+            R.string.review_more_than,
+            formatPercent((totalMs - previous).toDouble() / previous, locale, max = Double.MAX_VALUE),
+            previousYear,
+        )
+        else -> stringResource(R.string.review_less_than, formatPercent((previous - totalMs).toDouble() / previous, locale), previousYear)
+    }
+}
+
+/** The button that shows the review as a story, all year round. */
+internal fun LazyListScope.reviewStoryButton(onClick: () -> Unit) {
+    item(key = "story") {
+        FilledTonalButton(onClick = onClick, modifier = Modifier.padding(horizontal = GroupMargin, vertical = 4.dp)) {
+            Icon(painterResource(DesignR.drawable.ic_view_carousel), contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.recap_story_open))
+        }
     }
 }
 

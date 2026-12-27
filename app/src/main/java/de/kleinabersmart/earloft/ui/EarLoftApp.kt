@@ -236,6 +236,8 @@ import de.kleinabersmart.earloft.core.ui.settings.ServerFormScreen
 import de.kleinabersmart.earloft.core.ui.components.TabResetGuard
 import androidx.compose.runtime.setValue
 import de.kleinabersmart.earloft.core.ui.spoken.WebDavBookFormScreen
+import de.kleinabersmart.earloft.navigation.YearRecapRoute
+import de.kleinabersmart.earloft.ui.recap.YearRecapScreen
 
 @Composable
 fun EarLoftApp(
@@ -377,6 +379,8 @@ fun EarLoftApp(
         navigator.navigate(SettingsGeneralRoute)
     }
 
+    val openRecap: (SpokenMode, Int) -> Unit = { area, year -> navigator.navigate(YearRecapRoute(area, year)) }
+
     // Reselecting a tab on its start page scrolls the lists there back to the top.
     val scrollToTop = remember { TOP_LEVEL_ROUTES.associateWith { ScrollToTopRequests() } }
 
@@ -390,6 +394,7 @@ fun EarLoftApp(
                             onArtistClick = openArtist,
                             onOpenQueue = { navigator.navigate(QueueRoute(overPlayer = false)) },
                             onAddServer = addMusicServer,
+                            onOpenRecap = openRecap,
                         )
                     },
                     podcasts = { PodcastHomeScreen(
@@ -398,6 +403,7 @@ fun EarLoftApp(
                             onFeedSettings = openPodcastSettings,
                             onOpenQueue = { navigator.navigate(PodcastQueueRoute) },
                             onAddPodcast = openAddPodcast,
+                            onOpenRecap = openRecap,
                         ) },
                     books = {
                         SpokenHomeScreen(
@@ -406,6 +412,7 @@ fun EarLoftApp(
                             onSetup = setupAudiobookshelf,
                             onEditServer = editAudiobookshelf,
                             onOpenArdSounds = openArdSounds,
+                            onOpenRecap = openRecap,
                         )
                     },
                     onModeChange = closeDetail,
@@ -580,10 +587,29 @@ fun EarLoftApp(
         entry<PodcastHistoryRoute>(metadata = detailPane()) { route ->
             PodcastHistoryScreen(onBack = { navigator.goBack(route) }, onEpisodeClick = openBook, onFeedClick = openPodcast)
         }
+        entry<YearRecapRoute> { route ->
+            YearRecapScreen(
+                area = route.area,
+                year = route.year,
+                onClose = { navigator.goBack(route) },
+                // In place of the story: back leads to where it was opened.
+                onDetails = {
+                    navigator.goBack(route)
+                    navigator.navigate(
+                        when (route.area) {
+                            SpokenMode.MUSIC -> MusicYearReviewRoute(route.year)
+                            SpokenMode.PODCASTS -> PodcastYearReviewRoute(route.year)
+                            SpokenMode.BOOKS -> BookYearReviewRoute(route.year)
+                        },
+                    )
+                },
+            )
+        }
         entry<PodcastYearReviewRoute>(metadata = detailPane()) { route ->
             PodcastYearReviewScreen(
                 year = route.year,
                 onBack = { navigator.goBack(route) },
+                onOpenStory = { openRecap(SpokenMode.PODCASTS, route.year) },
                 onFeedClick = openPodcast,
                 onEpisodeClick = openBook,
             )
@@ -592,6 +618,7 @@ fun EarLoftApp(
             BookYearReviewScreen(
                 year = route.year,
                 onBack = { navigator.goBack(route) },
+                onOpenStory = { openRecap(SpokenMode.BOOKS, route.year) },
                 onBookClick = openBook,
                 onGroupClick = { kind, name -> navigator.navigate(BookGroupRoute(kind, name)) },
             )
@@ -650,6 +677,7 @@ fun EarLoftApp(
             MusicYearReviewScreen(
                 year = route.year,
                 onBack = { navigator.goBack(route) },
+                onOpenStory = { openRecap(SpokenMode.MUSIC, route.year) },
                 onAlbumClick = openAlbum,
                 onArtistClick = openArtist,
                 onGenreClick = openGenre,
@@ -791,8 +819,10 @@ fun EarLoftApp(
 
     // Navigation bar (bottom or as a rail on the left) optionally stays visible in the player too; the mini player is always omitted there.
     // Neither of them in the wizard, not even in the forms opened from it; it only ends via its buttons.
-    val showMiniPlayer = !navigator.currentRoute.isFullScreenPlayer && !navigator.inSetup
-    val showNavigation = !navigator.inSetup && (alwaysShowNavigationBar || showMiniPlayer)
+    // The story of a year review has the whole screen, whatever the setting.
+    val inStory = navigator.currentRoute is YearRecapRoute
+    val showMiniPlayer = !navigator.currentRoute.isFullScreenPlayer && !navigator.inSetup && !inStory
+    val showNavigation = !navigator.inSetup && !inStory && (alwaysShowNavigationBar || showMiniPlayer)
     val navigationSuiteState = rememberNavigationSuiteScaffoldState()
     LaunchedEffect(showNavigation) {
         if (showNavigation) navigationSuiteState.show() else navigationSuiteState.hide()

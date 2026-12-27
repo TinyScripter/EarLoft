@@ -1601,4 +1601,47 @@
         <item quantity="other">Høyst %1$d sanger</item>
     </plurals>
     <string name="smart_limit_custom">Annet antall</string>
+
+    <!-- Year review as a story, speed and queue -->
+    <string name="recap_watch">Se nå</string>
+    <string name="recap_watch_again">Se på nytt</string>
+    <string name="recap_hide">Ikke vis igjen</string>
+    <string name="recap_hidden">Tilbakeblikket vises ikke lenger her. Du finner det fortsatt i statistikken.</string>
+    <string name="recap_page">Side %1$d av %2$d</string>
+    <string name="recap_previous">Forrige side</string>
+    <string name="settings_recap">Årets tilbakeblikk på Hjem</string>
+    <string name="settings_recap_summary">Fra 25. desember til 6. januar</string>
+    <string name="recap_story_open">Se som historie</string>
+    <string name="recap_intro">Tid for et tilbakeblikk</string>
+    <string name="recap_runners_up">Like bak</string>
+    <string name="recap_details">Se detaljer</string>
+    <string name="recap_end">Dette er ditt %1$d</string>
+    <string name="speed_title">Hurtighet</string>
+    <string name="speed_fastest">Raskest</string>
+    <string name="speed_music_explanation">Så lenge venter nye album vanligvis på å bli hørt første gang.</string>
+    <string name="speed_podcast_explanation">Så lang tid går det vanligvis fra en episode kommer ut til du har hørt den ferdig.</string>
+    <string name="speed_book_explanation">Så lang tid går det vanligvis fra du legger til en lydbok til du har hørt den ferdig.</string>
+    <string name="speed_music_instant">Alltid først ute</string>
+    <string name="speed_music_quick">Nysgjerrige ører</string>
+    <string name="speed_music_relaxed">Alt til sin tid</string>
+    <string name="speed_music_slow">Det beste til slutt</string>
+    <string name="speed_podcast_instant">Podkastjunkie</string>
+    <string name="speed_podcast_quick">Alltid oppdatert</string>
+    <string name="speed_podcast_relaxed">Avslappet lytter</string>
+    <string name="speed_podcast_slow">Du tar deg god tid</string>
+    <string name="speed_book_instant">Lydboksluker</string>
+    <string name="speed_book_quick">Ikke til å stoppe</string>
+    <string name="speed_book_relaxed">I rolig tempo</string>
+    <string name="speed_book_slow">Nyter hvert kapittel</string>
+    <string name="queue_habit_title">Podkastkøen din</string>
+    <string name="queue_habit_completist">Du går ikke glipp av noe</string>
+    <string name="queue_habit_selective">Du plukker ut det beste</string>
+    <string name="queue_habit_skipper">Mester i å hoppe over</string>
+    <string name="queue_habit_in_order">Pent i rekkefølge, eldste først</string>
+    <string name="queue_habit_newest_first">Det nyeste først</string>
+    <string name="queue_habit_mixed">Hulter til bulter etter humøret</string>
+    <string name="queue_habit_heard">Hørt</string>
+    <string name="queue_habit_ticked_off">Merket som fullført uten å være hørt</string>
+    <string name="queue_habit_removed">Fjernet fra køen</string>
+    <string name="queue_habit_started">Begynt, ikke fullført</string>
 </resources>

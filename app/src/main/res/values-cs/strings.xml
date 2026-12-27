@@ -1773,4 +1773,47 @@
         <item quantity="other">Nejvýše %1$d skladeb</item>
     </plurals>
     <string name="smart_limit_custom">Jiný počet</string>
+
+    <!-- Year review as a story, speed and queue -->
+    <string name="recap_watch">Přehrát</string>
+    <string name="recap_watch_again">Přehrát znovu</string>
+    <string name="recap_hide">Už nezobrazovat</string>
+    <string name="recap_hidden">Ohlédnutí se tu už nebude zobrazovat. Najdete ho dál ve statistikách.</string>
+    <string name="recap_page">Stránka %1$d z %2$d</string>
+    <string name="recap_previous">Předchozí stránka</string>
+    <string name="settings_recap">Ohlédnutí za rokem na domovské stránce</string>
+    <string name="settings_recap_summary">Od 25. prosince do 6. ledna</string>
+    <string name="recap_story_open">Zobrazit jako příběh</string>
+    <string name="recap_intro">Je čas se ohlédnout</string>
+    <string name="recap_runners_up">Hned v závěsu</string>
+    <string name="recap_details">Zobrazit podrobnosti</string>
+    <string name="recap_end">To je váš rok %1$d</string>
+    <string name="speed_title">Rychlost</string>
+    <string name="speed_fastest">Nejrychleji</string>
+    <string name="speed_music_explanation">Tak dlouho obvykle čekají nová alba na první přehrání.</string>
+    <string name="speed_podcast_explanation">Tak dlouho obvykle trvá od vydání epizody, než ji doposloucháte.</string>
+    <string name="speed_book_explanation">Tak dlouho obvykle trvá od přidání audioknihy, než ji doposloucháte.</string>
+    <string name="speed_music_instant">Vždy mezi prvními</string>
+    <string name="speed_music_quick">Zvědavé uši</string>
+    <string name="speed_music_relaxed">Všechno má svůj čas</string>
+    <string name="speed_music_slow">To nejlepší nakonec</string>
+    <string name="speed_podcast_instant">Podcastový závislák</string>
+    <string name="speed_podcast_quick">Stále v obraze</string>
+    <string name="speed_podcast_relaxed">Pohodový posluchač</string>
+    <string name="speed_podcast_slow">Dáváte si na čas</string>
+    <string name="speed_book_instant">Hltač audioknih</string>
+    <string name="speed_book_quick">K nezastavení</string>
+    <string name="speed_book_relaxed">Pohodovým tempem</string>
+    <string name="speed_book_slow">Vychutnáváte každou kapitolu</string>
+    <string name="queue_habit_title">Vaše podcastová fronta</string>
+    <string name="queue_habit_completist">Neunikne vám nic</string>
+    <string name="queue_habit_selective">Vybíráte si to nejlepší</string>
+    <string name="queue_habit_skipper">Mistr přeskakování</string>
+    <string name="queue_habit_in_order">Pěkně popořadě, od nejstarší</string>
+    <string name="queue_habit_newest_first">Nejnovější napřed</string>
+    <string name="queue_habit_mixed">Podle nálady, na přeskáčku</string>
+    <string name="queue_habit_heard">Poslechnuto</string>
+    <string name="queue_habit_ticked_off">Odškrtnuto bez poslechu</string>
+    <string name="queue_habit_removed">Odebráno z fronty</string>
+    <string name="queue_habit_started">Začato, nedokončeno</string>
 </resources>

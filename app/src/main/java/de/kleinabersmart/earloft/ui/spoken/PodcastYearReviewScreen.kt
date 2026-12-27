@@ -40,8 +40,11 @@ import de.kleinabersmart.earloft.core.ui.LoadState
 import de.kleinabersmart.earloft.core.ui.components.TwoColumnMinWidth
 import de.kleinabersmart.earloft.core.ui.components.readableWidth
 import androidx.compose.runtime.getValue
+import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.ui.components.GroupMargin
 import de.kleinabersmart.earloft.core.ui.components.SectionHeader
+import de.kleinabersmart.earloft.ui.recap.reviewQueue
+import de.kleinabersmart.earloft.ui.recap.reviewSpeed
 
 /**
  * The year review of the podcast statistics (concept 12.2 "Statistics"): one year at a glance with the podcast of the year,
@@ -53,6 +56,7 @@ import de.kleinabersmart.earloft.core.ui.components.SectionHeader
 fun PodcastYearReviewScreen(
     year: Int,
     onBack: () -> Unit,
+    onOpenStory: () -> Unit,
     onFeedClick: (String) -> Unit,
     onEpisodeClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
@@ -70,13 +74,18 @@ fun PodcastYearReviewScreen(
             LoadState.Loading -> LoadingIndicator()
             LoadState.Failed -> LoadFailedHint()
             LoadState.Missing -> EmptyHint(stringResource(R.string.stats_year_empty, year), Modifier.padding(16.dp))
-            is LoadState.Ready -> ReviewList(current.value, onFeedClick, onEpisodeClick)
+            is LoadState.Ready -> ReviewList(current.value, onOpenStory, onFeedClick, onEpisodeClick)
         }
     }
 }
 
 @Composable
-private fun ReviewList(review: PodcastYearReview, onFeedClick: (String) -> Unit, onEpisodeClick: (Long) -> Unit) {
+private fun ReviewList(
+    review: PodcastYearReview,
+    onOpenStory: () -> Unit,
+    onFeedClick: (String) -> Unit,
+    onEpisodeClick: (Long) -> Unit,
+) {
     LazyColumn(Modifier.fillMaxSize().readableWidth(TwoColumnMinWidth)) {
         item(key = "hero") {
             ReviewHero(
@@ -99,6 +108,7 @@ private fun ReviewList(review: PodcastYearReview, onFeedClick: (String) -> Unit,
                 }
             }
         }
+        reviewStoryButton(onOpenStory)
         reviewRanking(
             key = "podcasts",
             title = R.string.podcast_review_podcast_of_year,
@@ -111,6 +121,8 @@ private fun ReviewList(review: PodcastYearReview, onFeedClick: (String) -> Unit,
             onClick = { entry -> entry.feedId?.let { feedId -> { onFeedClick(feedId) } } },
         )
         discoveries(review, onFeedClick)
+        reviewSpeed(SpokenMode.PODCASTS, review.speed, onEpisodeClick)
+        reviewQueue(review.queue)
         moments(review, onEpisodeClick)
         reviewMonths(review.months)
         item(key = "note") {
@@ -127,7 +139,7 @@ private fun ReviewList(review: PodcastYearReview, onFeedClick: (String) -> Unit,
 
 /** Listening time, number of days and share of the year's listening time of a podcast. */
 @Composable
-private fun podcastDetail(entry: PodcastYearEntry, totalMs: Long): String = listOf(
+internal fun podcastDetail(entry: PodcastYearEntry, totalMs: Long): String = listOf(
     formatListened(entry.listenedMs),
     pluralStringResource(R.plurals.podcast_review_days, entry.days, entry.days),
     formatPercent(entry.listenedMs.toDouble() / totalMs.coerceAtLeast(1), LocalConfiguration.current.locales[0]),

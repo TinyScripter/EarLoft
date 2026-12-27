@@ -45,6 +45,7 @@ import de.kleinabersmart.earloft.core.model.AppUris
 import de.kleinabersmart.earloft.core.model.BookPersonEntry
 import de.kleinabersmart.earloft.core.model.BookYearReview
 import de.kleinabersmart.earloft.core.model.FinishedBook
+import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.ui.LoadState
 import de.kleinabersmart.earloft.core.ui.components.BackButton
 import de.kleinabersmart.earloft.core.ui.components.EmptyHint
@@ -57,6 +58,7 @@ import de.kleinabersmart.earloft.core.ui.components.readableWidth
 import de.kleinabersmart.earloft.navigation.BookGroupKind
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
 import de.kleinabersmart.earloft.ui.components.keepHorizontalScroll
+import de.kleinabersmart.earloft.ui.recap.reviewSpeed
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 
 /**
@@ -68,6 +70,7 @@ import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 fun BookYearReviewScreen(
     year: Int,
     onBack: () -> Unit,
+    onOpenStory: () -> Unit,
     onBookClick: (Long) -> Unit,
     onGroupClick: (BookGroupKind, String) -> Unit,
     modifier: Modifier = Modifier,
@@ -85,13 +88,18 @@ fun BookYearReviewScreen(
             LoadState.Loading -> LoadingIndicator()
             LoadState.Failed -> LoadFailedHint()
             LoadState.Missing -> EmptyHint(stringResource(R.string.stats_year_empty, year), Modifier.padding(16.dp))
-            is LoadState.Ready -> ReviewList(current.value, onBookClick, onGroupClick)
+            is LoadState.Ready -> ReviewList(current.value, onOpenStory, onBookClick, onGroupClick)
         }
     }
 }
 
 @Composable
-private fun ReviewList(review: BookYearReview, onBookClick: (Long) -> Unit, onGroupClick: (BookGroupKind, String) -> Unit) {
+private fun ReviewList(
+    review: BookYearReview,
+    onOpenStory: () -> Unit,
+    onBookClick: (Long) -> Unit,
+    onGroupClick: (BookGroupKind, String) -> Unit,
+) {
     LazyColumn(Modifier.fillMaxSize().readableWidth(TwoColumnMinWidth)) {
         item(key = "hero") {
             val finished = review.finishedBooks.size
@@ -115,6 +123,7 @@ private fun ReviewList(review: BookYearReview, onBookClick: (Long) -> Unit, onGr
                 }
             }
         }
+        reviewStoryButton(onOpenStory)
         finishedShelf(review, onBookClick)
         reviewRanking(
             key = "authors",
@@ -139,6 +148,7 @@ private fun ReviewList(review: BookYearReview, onBookClick: (Long) -> Unit, onGr
             onClick = { entry -> { onGroupClick(BookGroupKind.NARRATOR, entry.name) } },
         )
         discoveries(review, onGroupClick)
+        reviewSpeed(SpokenMode.BOOKS, review.speed, onBookClick)
         moments(review, onBookClick)
         reviewMonths(review.months)
         item(key = "note") {
@@ -155,14 +165,14 @@ private fun ReviewList(review: BookYearReview, onBookClick: (Long) -> Unit, onGr
 
 /** Number of finished books and their length together. */
 @Composable
-private fun personDetail(entry: BookPersonEntry): String = listOfNotNull(
+internal fun personDetail(entry: BookPersonEntry): String = listOfNotNull(
     pluralStringResource(R.plurals.book_review_books, entry.books, entry.books),
     entry.durationMs.takeIf { it > 0 }?.let { formatListened(it) },
 ).joinToString(" · ")
 
 /** The author's picture if there is one, otherwise the cover of their most recently finished book. */
 @Composable
-private fun AuthorArt(entry: BookPersonEntry, size: Dp) {
+internal fun AuthorArt(entry: BookPersonEntry, size: Dp) {
     Box(Modifier.size(size)) {
         BookArt(entry.bookId, Modifier.size(size))
         var hasImage by remember(entry.name) { mutableStateOf(true) }

@@ -1612,4 +1612,47 @@
         <item quantity="other">At most %1$d songs</item>
     </plurals>
     <string name="smart_limit_custom">Other number</string>
+
+    <!-- Year review as a story, speed and queue -->
+    <string name="recap_watch">Watch now</string>
+    <string name="recap_watch_again">Watch again</string>
+    <string name="recap_hide">Don’t show again</string>
+    <string name="recap_hidden">The review no longer appears here. You’ll still find it in the statistics.</string>
+    <string name="recap_page">Page %1$d of %2$d</string>
+    <string name="recap_previous">Previous page</string>
+    <string name="settings_recap">Year in review on Home</string>
+    <string name="settings_recap_summary">From December 25 to January 6</string>
+    <string name="recap_story_open">Watch as a story</string>
+    <string name="recap_intro">Time for a look back</string>
+    <string name="recap_runners_up">Next in line</string>
+    <string name="recap_details">View details</string>
+    <string name="recap_end">That’s your %1$d</string>
+    <string name="speed_title">Speed</string>
+    <string name="speed_fastest">Fastest</string>
+    <string name="speed_music_explanation">That’s how long new albums usually wait for their first play.</string>
+    <string name="speed_podcast_explanation">That’s how long it usually takes from the release until you’ve finished an episode.</string>
+    <string name="speed_book_explanation">That’s how long it usually takes from adding an audiobook until you’ve finished it.</string>
+    <string name="speed_music_instant">First in line</string>
+    <string name="speed_music_quick">Curious ears</string>
+    <string name="speed_music_relaxed">All in good time</string>
+    <string name="speed_music_slow">Saving the best for later</string>
+    <string name="speed_podcast_instant">Podcast junkie</string>
+    <string name="speed_podcast_quick">Always up to date</string>
+    <string name="speed_podcast_relaxed">Relaxed listener</string>
+    <string name="speed_podcast_slow">Podcasts keep, right?</string>
+    <string name="speed_book_instant">Book devourer</string>
+    <string name="speed_book_quick">Page-turner</string>
+    <string name="speed_book_relaxed">Leisurely listener</string>
+    <string name="speed_book_slow">Slow and savoring</string>
+    <string name="queue_habit_title">Your podcast queue</string>
+    <string name="queue_habit_completist">You don’t miss a thing</string>
+    <string name="queue_habit_selective">You pick the best bits</string>
+    <string name="queue_habit_skipper">Master of skipping</string>
+    <string name="queue_habit_in_order">Neatly in order, oldest first</string>
+    <string name="queue_habit_newest_first">The newest first</string>
+    <string name="queue_habit_mixed">Whatever you feel like, in any order</string>
+    <string name="queue_habit_heard">Heard</string>
+    <string name="queue_habit_ticked_off">Checked off without listening</string>
+    <string name="queue_habit_removed">Removed from the queue</string>
+    <string name="queue_habit_started">Started, not finished</string>
 </resources>

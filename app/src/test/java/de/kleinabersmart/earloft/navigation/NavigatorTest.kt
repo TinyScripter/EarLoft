@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.navigation
 
+import de.kleinabersmart.earloft.core.model.SpokenMode
 import androidx.compose.runtime.mutableStateOf
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -212,6 +213,16 @@ class NavigatorTest {
     fun `the queue is full screen only above the player`() {
         assertTrue(QueueRoute(overPlayer = true).isFullScreenPlayer)
         assertFalse(QueueRoute(overPlayer = false).isFullScreenPlayer)
+    }
+
+    @Test
+    fun `opening the same story twice doesn't stack it, another area's does`() {
+        navigator.navigate(YearRecapRoute(SpokenMode.MUSIC, 2026))
+        navigator.navigate(YearRecapRoute(SpokenMode.MUSIC, 2026))
+        assertEquals(2, state.backStacks.getValue(HomeRoute).size)
+
+        navigator.navigate(YearRecapRoute(SpokenMode.BOOKS, 2026))
+        assertEquals(3, state.backStacks.getValue(HomeRoute).size)
     }
 
     @Test

@@ -37,6 +37,20 @@ fun formatPercent(fraction: Double, locale: Locale = Locale.getDefault(), max: D
     return synchronized(format) { format.format(fraction.coerceIn(0.0, max)) }
 }
 
+/**
+ * A span of time as one whole number the way [locale] writes it: minutes below an hour, hours below two days, then days
+ * ("45 minutes", "30 hours", "3 days").
+ */
+fun formatSpan(ms: Long, locale: Locale = Locale.getDefault()): String {
+    val minutes = (ms / 60_000).coerceAtLeast(1)
+    val measure = when {
+        minutes < 60 -> Measure(minutes, MeasureUnit.MINUTE)
+        minutes < 2 * 24 * 60 -> Measure(minutes / 60, MeasureUnit.HOUR)
+        else -> Measure(minutes / (24 * 60), MeasureUnit.DAY)
+    }
+    return MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.WIDE).format(measure)
+}
+
 // Formatters are built once per locale (download rows format several times a second). MeasureFormat is immutable and
 // thread-safe; it copies the NumberFormat it gets.
 private val measureFormats = ConcurrentHashMap<Pair<Locale, Int>, MeasureFormat>()

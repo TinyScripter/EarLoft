@@ -65,6 +65,9 @@ import de.kleinabersmart.earloft.ui.components.keepHorizontalScroll
 import de.kleinabersmart.earloft.core.ui.components.EmptyHint
 import de.kleinabersmart.earloft.core.ui.components.LoadFailedHint
 import androidx.compose.runtime.getValue
+import de.kleinabersmart.earloft.ui.recap.RecapCardState
+import de.kleinabersmart.earloft.ui.recap.recapCard
+import de.kleinabersmart.earloft.ui.recap.rememberRecapCard
 
 @Composable
 fun HomeScreen(
@@ -72,6 +75,7 @@ fun HomeScreen(
     onArtistClick: (Long) -> Unit,
     onOpenQueue: () -> Unit,
     onAddServer: () -> Unit,
+    onOpenRecap: (SpokenMode, Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
     playerViewModel: PlayerViewModel = hiltViewModel(),
@@ -116,6 +120,8 @@ fun HomeScreen(
         playingAlbumId = playingAlbumId,
         onPlayAlbum = playControl::playOrPauseAlbum,
         queue = queue,
+        recap = rememberRecapCard(SpokenMode.MUSIC),
+        onOpenRecap = onOpenRecap,
         modifier = modifier,
     )
 }
@@ -163,6 +169,8 @@ private fun HomeContent(
     playingAlbumId: Long? = null,
     onPlayAlbum: ((Long) -> Unit)? = null,
     queue: QueueRowState? = null,
+    recap: RecapCardState? = null,
+    onOpenRecap: (SpokenMode, Int) -> Unit = { _, _ -> },
 ) {
     Column(modifier.fillMaxSize()) {
         if (state.isSyncing) {
@@ -189,12 +197,14 @@ private fun HomeContent(
         ScrollToTopEffect(listState)
         val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 } }
         val hasQueue = queue != null && queue.entries.isNotEmpty()
-        // If the "Queue" row is added while the list is at the top, it should be visible; otherwise the list would
+        val hasRecap = recap != null
+        // If the "Queue" row or the year review is added while the list is at the top, it should be visible; otherwise the list would
         // keep the previous top section anchored and the new row would sit invisibly above it. "At the top" refers to the state
         // before insertion; in the effect the list has already shifted to the previous section.
         val wasAtTop = atTop
-        LaunchedEffect(hasQueue) { if (hasQueue && wasAtTop) listState.scrollToItem(0) }
+        LaunchedEffect(hasQueue, hasRecap) { if ((hasQueue || hasRecap) && wasAtTop) listState.scrollToItem(0) }
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(vertical = 6.dp)) {
+            recapCard(recap, onOpenRecap)
             if (hasQueue) queueSection(queue)
             albumSection("added", R.string.home_recently_added, state.recentlyAdded, onAlbumClick, playingAlbumId, onPlayAlbum, frontRow = true)
             albumSection("rediscover", R.string.home_rediscover, state.rediscover, onAlbumClick, playingAlbumId, onPlayAlbum)

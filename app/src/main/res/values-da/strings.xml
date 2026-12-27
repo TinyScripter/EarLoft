@@ -1601,4 +1601,47 @@
         <item quantity="other">Højst %1$d sange</item>
     </plurals>
     <string name="smart_limit_custom">Andet antal</string>
+
+    <!-- Year review as a story, speed and queue -->
+    <string name="recap_watch">Se nu</string>
+    <string name="recap_watch_again">Se igen</string>
+    <string name="recap_hide">Vis ikke igen</string>
+    <string name="recap_hidden">Tilbageblikket vises ikke længere her. Du finder det stadig i statistikken.</string>
+    <string name="recap_page">Side %1$d af %2$d</string>
+    <string name="recap_previous">Forrige side</string>
+    <string name="settings_recap">Årets tilbageblik på startsiden</string>
+    <string name="settings_recap_summary">Fra 25. december til 6. januar</string>
+    <string name="recap_story_open">Se som historie</string>
+    <string name="recap_intro">Tid til et tilbageblik</string>
+    <string name="recap_runners_up">Lige i hælene</string>
+    <string name="recap_details">Se detaljer</string>
+    <string name="recap_end">Det er dit %1$d</string>
+    <string name="speed_title">Hurtighed</string>
+    <string name="speed_fastest">Hurtigst</string>
+    <string name="speed_music_explanation">Så længe venter nye album som regel på at blive hørt første gang.</string>
+    <string name="speed_podcast_explanation">Så længe går der som regel, fra et afsnit udkommer, til du har hørt det færdigt.</string>
+    <string name="speed_book_explanation">Så længe går der som regel, fra du tilføjer en lydbog, til du har hørt den færdig.</string>
+    <string name="speed_music_instant">Altid først til fadet</string>
+    <string name="speed_music_quick">Nysgerrige ører</string>
+    <string name="speed_music_relaxed">Alt til sin tid</string>
+    <string name="speed_music_slow">Det bedste til sidst</string>
+    <string name="speed_podcast_instant">Podcastjunkie</string>
+    <string name="speed_podcast_quick">Altid opdateret</string>
+    <string name="speed_podcast_relaxed">Afslappet lytter</string>
+    <string name="speed_podcast_slow">Du giver dig god tid</string>
+    <string name="speed_book_instant">Lydbogssluger</string>
+    <string name="speed_book_quick">Ikke til at stoppe</string>
+    <string name="speed_book_relaxed">I roligt tempo</string>
+    <string name="speed_book_slow">Nyder hvert kapitel</string>
+    <string name="queue_habit_title">Din podcastkø</string>
+    <string name="queue_habit_completist">Du går ikke glip af noget</string>
+    <string name="queue_habit_selective">Du vælger det bedste ud</string>
+    <string name="queue_habit_skipper">Mester i at springe over</string>
+    <string name="queue_habit_in_order">Pænt i rækkefølge, ældste først</string>
+    <string name="queue_habit_newest_first">Det nyeste først</string>
+    <string name="queue_habit_mixed">Hulter til bulter efter humør</string>
+    <string name="queue_habit_heard">Hørt</string>
+    <string name="queue_habit_ticked_off">Markeret som færdig uden at være hørt</string>
+    <string name="queue_habit_removed">Fjernet fra køen</string>
+    <string name="queue_habit_started">Begyndt, ikke færdig</string>
 </resources>

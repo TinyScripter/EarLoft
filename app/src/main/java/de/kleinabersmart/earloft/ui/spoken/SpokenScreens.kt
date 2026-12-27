@@ -149,6 +149,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import de.kleinabersmart.earloft.core.ui.R as UiR
 import de.kleinabersmart.earloft.core.ui.components.groupedItems
+import de.kleinabersmart.earloft.ui.recap.RECAP_KEY
+import de.kleinabersmart.earloft.ui.recap.recapCard
+import de.kleinabersmart.earloft.ui.recap.rememberRecapCard
 
 fun List<BookWithProgress>.groups(kind: BookGroupKind): List<BookGroup> = when (kind) {
     BookGroupKind.SERIES -> seriesGroups()
@@ -165,9 +168,11 @@ fun SpokenHomeScreen(
     onSetup: () -> Unit,
     onEditServer: (String) -> Unit,
     onOpenArdSounds: () -> Unit,
+    onOpenRecap: (SpokenMode, Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SpokenLibraryViewModel = hiltViewModel(),
 ) {
+    val recap = rememberRecapCard(SpokenMode.BOOKS)
     val ardSounds by viewModel.ardSounds.collectAsStateWithLifecycle()
     val continueState by viewModel.continueListening.collectAsStateWithLifecycle()
     val recentState by viewModel.recentlyAdded.collectAsStateWithLifecycle()
@@ -195,6 +200,7 @@ fun SpokenHomeScreen(
                 // A shelf that appears above the first one (e.g. "Continue listening" after loading or the first started book)
                 // comes into view if the list showed its start, instead of lying above the edge.
                 val shelves = listOfNotNull(
+                    RECAP_KEY.takeIf { recap != null },
                     "continue".takeIf { continueListening.isNotEmpty() },
                     "series".takeIf { continueSeries.isNotEmpty() },
                     "recent".takeIf { recent.isNotEmpty() },
@@ -203,6 +209,7 @@ fun SpokenHomeScreen(
                 )
                 ShowStartOnNewFront(shelves, listState, { it }, announce = false)
                 LazyColumn(state = listState, contentPadding = PaddingValues(top = 6.dp, bottom = 16.dp)) {
+                    recapCard(recap, onOpenRecap)
                     if (continueListening.isNotEmpty()) {
                         item(key = "continue") {
                             Shelf(

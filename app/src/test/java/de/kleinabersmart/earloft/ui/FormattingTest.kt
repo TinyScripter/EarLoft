@@ -51,4 +51,16 @@ class FormattingTest {
         assertEquals("42 %", formatPercent(0.42, Locale.GERMANY).plainSpaces())
         assertEquals("100%", formatPercent(1.7, Locale.US).plainSpaces())
     }
+
+    @Test
+    fun `a span is one whole number in the fitting unit`() {
+        val minute = 60_000L
+        val hour = 60 * minute
+        assertEquals("1 minute", formatSpan(0, Locale.US).plainSpaces())
+        assertEquals("59 minutes", formatSpan(hour - 1, Locale.US).plainSpaces())
+        assertEquals("1 hour", formatSpan(hour, Locale.US).plainSpaces())
+        assertEquals("47 hours", formatSpan(48 * hour - 1, Locale.US).plainSpaces())
+        assertEquals("2 days", formatSpan(48 * hour, Locale.US).plainSpaces())
+        assertEquals("30 Tage", formatSpan(30 * 24 * hour, Locale.GERMANY).plainSpaces())
+    }
 }
