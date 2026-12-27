@@ -1,0 +1,8 @@
+• New: your year as a story on Home (Dec 25 – Jan 6)
+• Music: progress bar as bars, waveform or plain; mixes from playlists; listening history via Google Drive
+• Podcasts: tags, clips, chapter images
+• Audiobooks: statistics via Google Drive
+• Automatic sleep timer, storage limits for downloads
+• New widgets: queue, podcast, artist, author
+• Android Auto: Play, Shuffle, genres, Downloaded
+• Many fixes, also for Chromecast

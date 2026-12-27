@@ -1,0 +1,6 @@
+• Better fit on small round watches and with large fonts
+• Episodes and audiobooks without chapters: all buttons on one player page
+• Servers switched off on the phone: their songs are hidden on the watch
+• Fixed: chapters of podcast episodes
+• Fixed: seeking and skipping right after the app starts
+• Fixed: after a long pause, playback resumes exactly where you seeked to

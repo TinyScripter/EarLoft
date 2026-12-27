@@ -1,0 +1,6 @@
+• Passt besser auf kleine runde Uhren und zu großer Schrift
+• Folgen und Hörbücher ohne Kapitel: alle Knöpfe auf einer Player-Seite
+• Am Handy ausgeschaltete Server: Ihre Titel werden auf der Uhr ausgeblendet
+• Behoben: Kapitel von Podcast-Folgen
+• Behoben: Spulen und Springen direkt nach dem App-Start
+• Behoben: Nach langer Pause geht es genau an der Stelle weiter, zu der du gespult hast

@@ -1,0 +1,8 @@
+• Neu: Jahresrückblick als Story auf „Start“ (25.12.–6.1.)
+• Musik: Fortschrittsbalken als Balken, Wellenform oder schlicht; Mix aus Playlists; Hörverlauf über Google Drive
+• Podcasts: Tags, Clips, Kapitelbilder
+• Hörbücher: Statistik über Google Drive
+• Automatischer Einschlaf-Timer, Speichergrenzen für Downloads
+• Neue Widgets: Warteschlange, Podcast, Künstler, Autor
+• Android Auto: Abspielen, Zufall, Genres, Heruntergeladen
+• Viele Fehlerbehebungen, auch bei Chromecast
