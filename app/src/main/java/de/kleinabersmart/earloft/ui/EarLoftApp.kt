@@ -280,14 +280,14 @@ fun EarLoftApp(
             onDeviceSyncOpened()
         }
     }
-    // A shared podcast address opens the preview like a directory hit; until the feed is loaded, the
-    // address serves as the title.
     LaunchedEffect(pairingLink) {
         if (pairingLink != null && BuildConfig.CAR_PAIRING) {
             navigator.navigate(PairCarRoute(pairingLink))
             onPairingLinkOpened()
         }
     }
+    // A shared podcast address opens the preview like a directory hit; until the feed is loaded, the
+    // address serves as the title.
     LaunchedEffect(sharedFeedUrl) {
         if (sharedFeedUrl != null) {
             navigator.navigate(PodcastPreviewRoute(sharedFeedUrl, title = sharedFeedUrl, author = "", imageUrl = null))

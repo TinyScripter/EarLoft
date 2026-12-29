@@ -500,10 +500,6 @@ private fun SamePodcastDialog(
 }
 
 /**
- * Choice of where a result comes from that both ARD Sounds and its RSS feed provide (concept 12.10): the feed (as in
- * other apps, with the directories that know it) or ARD Sounds (own images and episode list).
- */
-/**
  * Turn directories on and off directly on the page, without a detour through the settings (the same setting as
  * Settings → Podcasts → Directories). The country for Apple is only available there.
  */
@@ -547,6 +543,10 @@ private fun DirectoriesDialog(
     )
 }
 
+/**
+ * Choice of where a result comes from that both ARD Sounds and its RSS feed provide (concept 12.10): the feed (as in
+ * other apps, with the directories that know it) or ARD Sounds (own images and episode list).
+ */
 @Composable
 private fun SourceDialog(hit: DirectoryPodcast, onChoose: (String) -> Unit, onDismiss: () -> Unit) {
     val resources = LocalResources.current

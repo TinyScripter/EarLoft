@@ -230,8 +230,8 @@ class OfflineAndFavoritesUndoTest {
 
         offlineViewModel.removeDownload(songId, "Inní mér syngur vitleysingur", downloaded = true)
         awaitReal { messages.receive() }.onDismissed!!.invoke()
-        awaitReal { while (downloadDao.get("home:$songId") != null) delay(10.milliseconds) }
-        assertFalse(file.exists())
+        // The file goes after the entry.
+        awaitReal { while (downloadDao.get("home:$songId") != null || file.exists()) delay(10.milliseconds) }
 
         val noted = context.getSharedPreferences("deferred_removals", Context.MODE_PRIVATE)
         awaitReal { while (noted.all.isNotEmpty()) delay(10.milliseconds) }

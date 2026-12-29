@@ -60,8 +60,7 @@ class SubsonicApi @Inject constructor(
         get(server, "getAlbum") { addQueryParameter("id", albumId) }.album
             ?: throw NotSubsonicException("getAlbum without album")
 
-    /** All favorited songs of the account. */
-    /** Favorited songs, albums and artists. */
+    /** Favorited songs, albums and artists of the account. */
     suspend fun starred(server: SubsonicServer): Starred2Dto =
         get(server, "getStarred2").starred2 ?: Starred2Dto()
 

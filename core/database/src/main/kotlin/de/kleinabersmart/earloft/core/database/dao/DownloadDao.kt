@@ -17,12 +17,6 @@ import de.kleinabersmart.earloft.core.model.DownloadState
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Access to the `downloads` table (concept 5.3).
- *
- * Downloads are always linked to songs via `song_sources`, not via the stored
- * `songId`: a sync can assign a source to a different song.
- */
-/**
  * The song (alias `s`) is wanted by the favorites automation: a favorite itself, from a favorited album or – with
  * `:withArtists` – by a favorited artist (all of their albums and the songs they sing or play on other albums,
  * as on the artist page).
@@ -70,6 +64,12 @@ private const val SONG_SIZE_COLUMNS = """
     (SELECT MAX(zss.bitRate) FROM song_sources zss WHERE zss.songId = s.songId) AS bitRate
 """
 
+/**
+ * Access to the `downloads` table (concept 5.3).
+ *
+ * Downloads are always linked to songs via `song_sources`, not via the stored
+ * `songId`: a sync can assign a source to a different song.
+ */
 @Dao
 interface DownloadDao {
 

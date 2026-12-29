@@ -53,9 +53,9 @@ class BookStatsViewModel internal constructor(
      */
     val synced: StateFlow<Boolean> = driveSync.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
-    /** What this app counted itself; `null` while loading. */
     private val yearFlow = MutableStateFlow<Int?>(null)
 
+    /** What this app counted itself; `null` while loading. */
     val device: StateFlow<DeviceBookStats?> =
         yearFlow.flatMapLatest { stats.bookStats(it) }.orOnError(null).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

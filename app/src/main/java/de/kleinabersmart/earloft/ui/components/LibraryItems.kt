@@ -616,7 +616,7 @@ private fun SongListItemPreview() {
     }
 }
 
-/** Round artist placeholder; with the option enabled, the image from the internet is laid on top. */
+/** Artist placeholder; with the option enabled, the image from the internet is laid on top. */
 @Composable
 fun ArtistAvatar(
     artistId: Long,

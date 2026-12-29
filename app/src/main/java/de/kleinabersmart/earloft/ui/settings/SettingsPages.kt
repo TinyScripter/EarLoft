@@ -99,7 +99,6 @@ import de.kleinabersmart.earloft.ui.recap.RecapSwitchRow
 // Music, podcasts and books are structured the same way: sources · refresh · images · playback · downloads.
 // Sections without content are omitted (concept 6).
 
-/** "Sync now" or similar as a row of the "Refresh" section. */
 /** The two automatic options for albums in the download settings. */
 private enum class AutoAlbums(val title: Int, val summary: Int) {
     NEWEST(R.string.settings_auto_download_newest_albums, R.string.settings_auto_download_newest_albums_summary),

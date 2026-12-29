@@ -39,8 +39,10 @@ sealed interface UploadState {
     /** No server on which the account may upload. */
     data object NoTarget : UploadState
 
-    /** Question: where to? With a single target, only the confirmation. [bytes]: size of the package, 0 = not loaded yet. */
-    /** [missingParts]: parts that ARD Sounds no longer carries and that were never downloaded; they will be missing on the server. */
+    /**
+     * Question: where to? With a single target, only the confirmation. [bytes]: size of the package, 0 = not loaded yet.
+     * [missingParts]: parts that ARD Sounds no longer carries and that were never downloaded; they will be missing on the server.
+     */
     data class Choosing(val targets: List<UploadTarget>, val bytes: Long, val missingParts: Int = 0) : UploadState
 
     /** The book is downloaded first (its progress shows on the book page). */

@@ -255,7 +255,6 @@ class AudiobookshelfViewModel @Inject constructor(
         }
     }
 
-    /** Typing again clears the last connection error, as in the music server form. */
     /** The form's fields as last seen; only in memory, they contain the API key. */
     private var lastFields: List<String>? = null
 

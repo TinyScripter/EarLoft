@@ -102,7 +102,6 @@ class LibraryRepository @Inject constructor(
     fun appearsOn(artistId: Long): Flow<List<Album>> =
         libraryDao.observeAppearsOnAlbumRows(artistId).map { rows -> rows.map { it.toAlbum() } }
 
-    /** All songs of the artist: their albums and their songs on other albums, by year. */
     /** The artists of an album, for "go to artist". */
     suspend fun artistsOfAlbum(albumId: Long): List<Artist> = libraryDao.getArtistRowsOfAlbum(albumId).map { it.toArtist() }
 
@@ -114,6 +113,7 @@ class LibraryRepository @Inject constructor(
         libraryDao.getPageArtistRowsOfSong(songId).ifEmpty { albumId?.let { libraryDao.getArtistRowsOfAlbum(it) }.orEmpty() }
             .map { it.toArtist() }
 
+    /** All songs of the artist: their albums and their songs on other albums, by year. */
     suspend fun songsOfArtist(artistId: Long): List<Song> = libraryDao.getSongRowsOfArtist(artistId).map { it.toSong() }
 
     fun topSongsOfArtist(artistId: Long, limit: Int = 5): Flow<List<Song>> =

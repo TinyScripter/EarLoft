@@ -945,7 +945,6 @@ internal class BookPlaybackListener(
         return loading == bookId && windowLoad != null
     }
 
-    /** A state this device saved: book, position in the book, wall-clock time of the save (as `updatedAt` of the row). */
     /** See [heldAdoption]; [until] in elapsed realtime. */
     private class HeldAdoption(val bookId: Long, val trackIndex: Int, val offsetMs: Long, val until: Long) {
         fun matches(bookId: Long, trackIndex: Int, positionMs: Long): Boolean =
@@ -953,6 +952,7 @@ internal class BookPlaybackListener(
                 SystemClock.elapsedRealtime() <= until
     }
 
+    /** A state this device saved: book, position in the book, wall-clock time of the save (as `updatedAt` of the row). */
     private class OwnSave(val bookId: Long, val positionMs: Long, val at: Long) {
         /** Is [stored] the row of this save: same book, same spot, written right after it? */
         fun matches(bookId: Long, stored: BookProgress): Boolean =

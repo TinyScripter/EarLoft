@@ -318,9 +318,8 @@ fun relativeAge(ageMs: Long): String = when {
     else -> (ageMs / DAY_MS).toInt().let { pluralStringResource(R.plurals.age_days, it, it) }
 }
 
-/** The same texts as for the connection test in the server form. */
+/** The same texts as for the connection test in the server form. [type] `null`: an Audiobookshelf server. */
 @Composable
-/** [type] `null`: an Audiobookshelf server. */
 private fun syncFailureText(failure: SyncFailure, type: SourceType?): String = when (failure) {
     SyncFailure.WrongCredentials -> stringResource(R.string.add_server_wrong_credentials)
     SyncFailure.UnexpectedServer -> stringResource(if (type == null) R.string.spoken_abs_error_unreachable else notServerText(type))

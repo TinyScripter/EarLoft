@@ -248,13 +248,6 @@ internal class CastRejoin @Inject constructor(@param:ApplicationContext private 
 }
 
 /**
- * [find] once; if that started while the app was in the background and found nothing, once more as soon as it is opened. Route
- * discovery found nothing within 15 s for an app restarted in the background (sticky playback service, no activity), but did
- * within 2 s in the foreground (seen on the device, 2026-11-28). Forgetting the session then would have lost the rejoin for good.
- * Whether it was in the background counts from the start: opened only during the last seconds of the search, it may not have had
- * enough time in the foreground.
- */
-/**
  * Waits until the app is [opened]; `false` if the phone starts playing itself first, or [timeoutMs] pass (the remembered session is
  * then probably over). Hours may pass before the app is opened: by then the user may be listening on the phone, and rejoining
  * would take that over (review5 8.16 C2).
@@ -295,6 +288,13 @@ internal fun Player.isPlayingChanges(): Flow<Boolean> = callbackFlow {
     awaitClose { removeListener(listener) }
 }
 
+/**
+ * [find] once; if that started while the app was in the background and found nothing, once more as soon as it is opened. Route
+ * discovery found nothing within 15 s for an app restarted in the background (sticky playback service, no activity), but did
+ * within 2 s in the foreground (seen on the device, 2026-11-28). Forgetting the session then would have lost the rejoin for good.
+ * Whether it was in the background counts from the start: opened only during the last seconds of the search, it may not have had
+ * enough time in the foreground.
+ */
 internal suspend fun <T : Any> findNowOrInForeground(
     inForeground: () -> Boolean,
     awaitForeground: suspend () -> Unit,

@@ -43,7 +43,8 @@ import java.io.File
  * 18 books from ARD Sounds; 19 their parts; 20 album year in the keys of songs, albums and the watch selection; 21 "Keep up to date"
  * per subscription; 22 the watch's individually selected episodes and books; 23 the source of the listening time per day, and the
  * device in the source of own listening time (`app@<device>`, device sync); 24 download exclusions (songs whose download the user
- * removed); 25 dynamic playlists; 26 WebDAV shares with audiobooks; 27 own title per subscription; 28 tags per subscription.
+ * removed); 25 dynamic playlists; 26 WebDAV shares with audiobooks; 27 own title per subscription; 28 tags per subscription;
+ * 29 the device a song was heard on in the listening history (device sync).
  */
 @Database(
     entities = [

@@ -242,8 +242,8 @@ data object SettingsRoute : NavKey
 @Serializable
 data object AddServerRoute : NavKey
 
-@Serializable
 /** [alreadySetUp]: opened instead of creating the same server a second time (review H23); the form says so. */
+@Serializable
 data class EditServerRoute(val sourceId: String, val alreadySetUp: Boolean = false) : NavKey
 
 @Serializable

@@ -118,7 +118,6 @@ class DownloadWorker internal constructor(
 
     override suspend fun getForegroundInfo(): ForegroundInfo = foregroundInfo(buildNotification(pending = 0, progress = null))
 
-    /** Without foreground permission (started from the background) downloading simply continues normally. */
     /**
      * From the background (e.g. retry after backoff) the system refuses the foreground service; then downloading
      * continues normally and this run doesn't ask again (otherwise an exception plus stack trace at every percent).
