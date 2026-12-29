@@ -11,6 +11,7 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
+import de.kleinabersmart.earloft.core.data.podcast.AdoptedChapters
 import de.kleinabersmart.earloft.core.data.spoken.AbsSessionReporter
 import de.kleinabersmart.earloft.core.data.spoken.BookProgressSync
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
@@ -78,8 +79,8 @@ internal class BookPlaybackListener(
      * (review4 rest, A3). `true` if one was stopped.
      */
     private val cancelWindowLoad: () -> Boolean = { false },
-    /** Stores the chapters of the playing episode's file (book ID, chapters); `true` if the episode's chapters changed. */
-    private val adoptFileChapters: suspend (bookId: Long, chapters: List<LocalBookChapter>) -> Boolean = { _, _ -> false },
+    /** Stores the chapters of the playing episode's file (book ID, chapters); `null` if the episode's chapters stay as they are. */
+    private val adoptFileChapters: suspend (bookId: Long, chapters: List<LocalBookChapter>) -> AdoptedChapters? = { _, _ -> null },
 ) : Player.Listener {
 
     private var timelineBookId: Long? = null
@@ -89,6 +90,9 @@ internal class BookPlaybackListener(
     /** Loads the timeline of a new book, and loads it again once the file told more ([reloadTimeline]). */
     private var timelineJob: Job? = null
     private var reloadJob: Job? = null
+
+    /** Stores the chapters of the playing file ([onTracksChanged]). */
+    private var adoptJob: Job? = null
 
     /** Last reported chapter (with book) and the alarm for the next chapter change. */
     private var reportedChapter: Pair<Long, BookChapter>? = null
@@ -801,7 +805,10 @@ internal class BookPlaybackListener(
     private fun learnDuration() {
         val bookId = player.currentMediaItem?.bookId ?: return
         val duration = player.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: return
+        val adopting = adoptJob
         scope.launch {
+            // The chapters first: whether the saved position belongs to the previous file shows in the previous length.
+            adopting?.join()
             if (books.learnEpisodeDuration(bookId, duration)) reloadTimeline(bookId)
         }
     }
@@ -809,30 +816,51 @@ internal class BookPlaybackListener(
     /**
      * The player has read the file's tags: the episode gets the chapters as they are in this file, with their pictures. The feed's
      * times are off by the advertising the server put into it. The cast receiver reports no tags.
+     *
+     * The player was sent to its position by the previous times. If this is another version of the file (streamed again days later, or
+     * downloaded meanwhile), it goes to the same spot in this one.
      */
     override fun onTracksChanged(tracks: Tracks) {
         val item = player.currentMediaItem?.takeIf { it.isEpisode } ?: return
         val bookId = item.bookId ?: return
         val metadata = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO && it.length > 0 }.mapNotNull { it.getTrackFormat(0).metadata }
         if (metadata.isEmpty()) return
-        scope.launch {
+        adoptJob = scope.launch {
             val chapters = withContext(Dispatchers.Default) { fileChaptersOf(metadata) }
-            if (adoptFileChapters(bookId, chapters)) reloadTimeline(bookId)
+            val adopted = adoptFileChapters(bookId, chapters) ?: return@launch
+            // First: buffering after the jump saves the position, and that has to come with the length of this file.
+            reloadTimeline(bookId)?.join()
+            if (player.currentMediaItem?.bookId != bookId) return@launch
+            val position = player.currentPosition
+            val target = adopted.positionOf(position)
+            if (abs(target - position) > ADOPT_TOLERANCE_MS) relocate(bookId, target)
         }
     }
 
+    /** The same spot in another version of the file: no seek of the user, and nothing to save (the saved state has moved as well). */
+    private fun relocate(bookId: Long, positionMs: Long) {
+        val wasTouched = bookId in touched
+        adopting = true
+        try {
+            player.seekTo(positionMs)
+        } finally {
+            adopting = false
+        }
+        if (!wasTouched) touched -= bookId
+    }
+
     /** Duration or chapters of [bookId] have changed in the database; the last call wins, it reads the newest state. */
-    private fun reloadTimeline(bookId: Long) {
-        if (timelineBookId != bookId) return
+    private fun reloadTimeline(bookId: Long): Job? {
+        if (timelineBookId != bookId) return null
         reloadJob?.cancel()
-        reloadJob = scope.launch {
+        return scope.launch {
             // The first load may still be running with what it read before the change.
             timelineJob?.join()
             val loaded = books.timeline(bookId) ?: return@launch
             if (timelineBookId != bookId) return@launch
             timeline = loaded
             updateTimers()
-        }
+        }.also { reloadJob = it }
     }
 
     /** Call when the service ends. */

@@ -593,6 +593,13 @@ abstract class BookDao {
     ): Int
 
     /** Several states in one go (one change notification instead of one per row). */
+    /**
+     * The same spot in another version of the file: no new state, so `updatedAt` and `dirty` stay and nothing is reported to other
+     * devices.
+     */
+    @Query("UPDATE book_progress SET positionMs = :positionMs, durationMs = :durationMs WHERE bookId = :bookId")
+    abstract suspend fun relocateProgress(bookId: Long, positionMs: Long, durationMs: Long)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun upsertAllProgress(progress: List<BookProgressEntity>)
 

@@ -57,12 +57,13 @@ internal fun PreparedBook.toMediaItems(): List<MediaItem> {
     SpokenCastSources.put(book.id, trackUrls.indices.map { index ->
         castUrls.getOrNull(index)?.let { SpokenCastSource(it, timeline.tracks[index].mimeType, castCoverUrl, absServerId, book.id, castRelayedFrom) }
     })
+    val cacheKeyPrefix = if (book.kind == BookKind.EPISODE) EPISODE_CACHE_KEY_PREFIX else BOOK_CACHE_KEY_PREFIX
     return trackUrls.mapIndexed { index, url ->
         MediaItem.Builder()
             .setMediaId(BookIds.mediaId(book.id, index))
             .setUri(url)
-            // Same cache key for the same file, whether server URL or a proxy in front of it.
-            .setCustomCacheKey("$BOOK_CACHE_KEY_PREFIX${book.serverId}:${book.remoteId}:${timeline.tracks[index].remoteFileId}")
+            // Same cache key for the same file, whether server URL or a proxy in front of it. Episodes: see [EpisodeStreams].
+            .setCustomCacheKey("$cacheKeyPrefix${book.serverId}:${book.remoteId}:${timeline.tracks[index].remoteFileId}")
             .setMediaMetadata(
                 MediaMetadata.Builder()
                     .setTitle(book.title)

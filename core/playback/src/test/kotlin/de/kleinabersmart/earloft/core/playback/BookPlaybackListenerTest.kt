@@ -24,6 +24,7 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import de.kleinabersmart.earloft.core.data.repository.PlaybackPolicy
 import de.kleinabersmart.earloft.core.data.security.SecretStore
+import de.kleinabersmart.earloft.core.data.podcast.AdoptedChapters
 import de.kleinabersmart.earloft.core.data.spoken.AbsSessionReporter
 import de.kleinabersmart.earloft.core.data.spoken.AbsTokenRenewal
 import de.kleinabersmart.earloft.core.data.spoken.ArdBooks
@@ -116,7 +117,7 @@ class BookPlaybackListenerTest {
     private val chapters = mutableListOf<BookChapter?>()
 
     /** What storing the file's chapters does (`PodcastRepository.adoptFileChapters`). */
-    private var adopt: suspend (Long, List<LocalBookChapter>) -> Boolean = { _, _ -> false }
+    private var adopt: suspend (Long, List<LocalBookChapter>) -> AdoptedChapters? = { _, _ -> null }
 
     /** Jumps to a file outside the player's window (book, track index, offset). */
     private val outsideWindow = mutableListOf<Triple<Long, Int, Long>>()
@@ -272,19 +273,68 @@ class BookPlaybackListenerTest {
             db.bookDao().replaceChapters(
                 id, found.mapIndexed { index, it -> BookChapterEntity(id, index, it.title, it.startMs, it.endMs) }, ChapterSource.FILE,
             )
-            true
+            AdoptedChapters()
         }
         load(bookId, positionMs = 90_000)
-        fun chapter(id: String, start: Int, end: Int, title: String) =
-            ChapterFrame(id, start, end, 0, 0, arrayOf<Id3Frame>(TextInformationFrame("TIT2", null, listOf(title))))
-        val format = Format.Builder().setSampleMimeType(MimeTypes.AUDIO_MPEG)
-            .setMetadata(Metadata(chapter("a", 0, 60_000, "Intro"), chapter("b", 60_000, 600_000, "Topic"))).build()
 
-        listener.onTracksChanged(Tracks(listOf(Tracks.Group(TrackGroup(format), false, intArrayOf(C.FORMAT_HANDLED), booleanArrayOf(true)))))
+        listener.onTracksChanged(tracksWithChapters())
 
         eventually { assertEquals("Topic", chapters.lastOrNull()?.title) }
         assertTrue(listener.skipChapter(forward = false))
         assertEquals(60_000L, player.currentPosition)
+    }
+
+    /** What the player reports for a file with the chapters "Intro" and, from 1:00, "Topic". */
+    private fun tracksWithChapters(): Tracks {
+        fun chapter(id: String, start: Int, end: Int, title: String) =
+            ChapterFrame(id, start, end, 0, 0, arrayOf<Id3Frame>(TextInformationFrame("TIT2", null, listOf(title))))
+        val format = Format.Builder().setSampleMimeType(MimeTypes.AUDIO_MPEG)
+            .setMetadata(Metadata(chapter("a", 0, 60_000, "Intro"), chapter("b", 60_000, 600_000, "Topic"))).build()
+        return Tracks(listOf(Tracks.Group(TrackGroup(format), false, intArrayOf(C.FORMAT_HANDLED), booleanArrayOf(true))))
+    }
+
+    @Test
+    fun `in another version of the file the player goes to the same spot`() = runBlocking {
+        val bookId = book("Episode", BookKind.EPISODE, files = 1)
+        adopt = { _, _ -> AdoptedChapters(shift = { it + 70_000 }) }
+        load(bookId, positionMs = 90_000)
+
+        listener.onTracksChanged(tracksWithChapters())
+
+        eventually { assertEquals(160_000L, player.currentPosition) }
+        // Paused, that is no state of this device: the repository has moved the saved one, with its time.
+        quiet()
+        assertNull(progress(bookId))
+
+        // Playing on, it is saved from there.
+        adopt = { _, _ -> null }
+        player.play()
+        idle()
+        player.pause()
+        eventually { assertEquals(160_000L, runBlocking { progress(bookId) }?.positionMs) }
+    }
+
+    @Test
+    fun `while playing the corrected position is saved with the length of this file`() = runBlocking {
+        val bookId = book("Episode", BookKind.EPISODE, files = 1)
+        adopt = { id, _ ->
+            db.bookDao().setSingleFileDuration(id, FILE_MS + 70_000)
+            AdoptedChapters(shift = { it + 70_000 })
+        }
+        load(bookId, positionMs = 90_000)
+        player.play()
+        idle()
+        // The jump interrupts playback at once (buffering), which saves the state.
+        player.addListener(object : Player.Listener {
+            override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) = player.pause()
+        })
+
+        listener.onTracksChanged(tracksWithChapters())
+
+        eventually {
+            val saved = runBlocking { progress(bookId) }
+            assertEquals(160_000L to FILE_MS + 70_000, saved?.positionMs to saved?.durationMs)
+        }
     }
 
     @Test

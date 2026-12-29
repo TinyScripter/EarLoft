@@ -59,4 +59,21 @@ class ChapterMergeTest {
         // The unmatched "Two" would end up behind "Three".
         assertNull(placeInFile(known, file("One" to 90_000, "Three" to 110_000)))
     }
+
+    @Test
+    fun `advertising within the current chapter lets something be heard twice rather than missed`() {
+        // Chapters end where the next one starts, as the repository stores them.
+        fun timed(vararg starts: Long) = starts.toList().zipWithNext().mapIndexed { index, (start, end) -> BookChapterEntity(1, index, "Topic $index", start, end) }
+        fun placed(vararg starts: Long) = starts.map { PlacedChapter(it, null) }
+        val known = timed(0, 100_000, 300_000, 400_000)
+
+        // 50 s more somewhere in the second chapter: 80 s into it is still 80 s into it, or 130 s.
+        assertEquals(180_000L, shiftedPosition(180_000, known, placed(0, 100_000, 350_000), fileEndMs = 450_000))
+        // 50 s less: 80 s into it, or only 30 s.
+        assertEquals(130_000L, shiftedPosition(180_000, known, placed(0, 100_000, 250_000), fileEndMs = 350_000))
+        // Never back into the chapter before.
+        assertEquals(100_000L, shiftedPosition(110_000, known, placed(0, 100_000, 250_000), fileEndMs = 350_000))
+        // In the last chapter the end of the file counts.
+        assertEquals(330_000L, shiftedPosition(380_000, known, placed(0, 100_000, 300_000), fileEndMs = 350_000))
+    }
 }

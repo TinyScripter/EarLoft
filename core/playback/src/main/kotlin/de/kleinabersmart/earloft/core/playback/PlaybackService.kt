@@ -22,6 +22,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.SimpleCache
@@ -211,16 +212,21 @@ class PlaybackService : MediaLibraryService() {
         // Own user agent: some podcast hosters reject OkHttp's with 403 (downloads already send it).
         // no-store: the stream cache below already holds the audio; without it a stream starting at 0 (answered with
         // 200) ran through the shared HTTP cache as well and pushed covers and images out of it (review2 J8).
-        fun cachedStreams(httpFactory: OkHttpDataSource.Factory) = CacheDataSource.Factory()
+        fun cachedStreams(httpFactory: OkHttpDataSource.Factory, network: (DataSource.Factory) -> DataSource.Factory = { it }) = CacheDataSource.Factory()
             .setCache(streamCache)
             .setUpstreamDataSourceFactory(
-                httpFactory.setUserAgent(PODCAST_USER_AGENT).setCacheControl(CacheControl.Builder().noStore().build()),
+                network(httpFactory.setUserAgent(PODCAST_USER_AGENT).setCacheControl(CacheControl.Builder().noStore().build())),
             )
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
         // Only song streams reject API answers (Subsonic errors come as JSON/XML with 200); books and episodes are
         // played whatever type their host declares.
         val streamFactory = cachedStreams(OkHttpDataSource.Factory(okHttpClient).setContentTypePredicate(::isPlayableContentType))
-        val spokenStreamFactory = cachedStreams(OkHttpDataSource.Factory(okHttpClient))
+        // Episodes stay with the version of the file they were started with (advertising inserted by the server).
+        val episodeStreams = EpisodeStreams(streamCache)
+        val spokenStreamFactory = EpisodeStreamSource.Factory(
+            episodeStreams,
+            cachedStreams(OkHttpDataSource.Factory(okHttpClient)) { PinnedStreamSource.Factory(episodeStreams, it) },
+        )
         val sourceHealth = SourceHealth()
         val dataSourceFactory = SongDataSource.Factory(
             DefaultDataSource.Factory(this, streamFactory),

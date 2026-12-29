@@ -1014,18 +1014,18 @@ class PodcastRepositoryTest {
 
         // Without advertising the file says nothing new: the feed's list keeps its rank.
         val plain = listOf(LocalBookChapter("Intro", 0, 60_000), LocalBookChapter("Thema", 60_000, 590_000), LocalBookChapter("Ende", 590_000, 600_000))
-        assertEquals(false, repository.adoptFileChapters(id, plain))
+        assertEquals(null, repository.adoptFileChapters(id, plain))
         assertEquals(ChapterSource.FEED, db.bookDao().chapterSource(id))
 
         // 70 s of advertising after the intro.
         val shifted = listOf(LocalBookChapter("Intro", 0, 130_000), LocalBookChapter("Thema", 130_000, 660_000), LocalBookChapter("Ende", 660_000, 670_000))
         db.bookDao().setSingleFileDuration(id, 670_000)
-        assertEquals(true, repository.adoptFileChapters(id, shifted))
+        assertNotNull(repository.adoptFileChapters(id, shifted))
         val adopted = listOf(Triple("Intro", 0L, 130_000L), Triple("Thema", 130_000L, 660_000L), Triple("Ende", 660_000L, 670_000L))
         assertEquals(adopted, chapters())
         assertEquals("https://example.com/quelle", db.bookDao().chapters(id)[1].url)
         assertEquals(ChapterSource.AUDIO, db.bookDao().chapterSource(id))
-        assertEquals(false, repository.adoptFileChapters(id, shifted))
+        assertEquals(null, repository.adoptFileChapters(id, shifted))
 
         // Neither the sync nor a chapter list brings the feed's times back, and the last chapter stays within the episode.
         repository.refresh(feedId)
@@ -1035,8 +1035,87 @@ class PodcastRepositoryTest {
         assertEquals(670_000L, db.bookDao().tracks(id).single().durationMs)
 
         // Another day, another advertisement.
-        assertEquals(true, repository.adoptFileChapters(id, plain))
+        assertNotNull(repository.adoptFileChapters(id, plain))
         assertEquals(listOf(0L, 60_000L, 590_000L), chapters().map { it.second })
+    }
+
+    /** An episode of 10 minutes in the feed: "Intro", from 1:00 "Topic", from 9:50 "End". */
+    private suspend fun episodeWithChapters(): Long {
+        served = """<rss version="2.0" xmlns:psc="http://podlove.org/simple-chapters" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+            <channel><title>Lage</title><item><title>LdN</title><guid>ldn</guid>
+            <enclosure url="https://example.com/ldn.mp3" type="audio/mpeg"/><itunes:duration>10:00</itunes:duration>
+            <psc:chapters><psc:chapter start="0" title="Intro"/><psc:chapter start="00:01:00" title="Topic"/>
+            <psc:chapter start="00:09:50" title="End"/></psc:chapters></item></channel></rss>"""
+        return idOf(subscribe(), "LdN")
+    }
+
+    /** The chapters of that episode in a file with [adMs] of advertising within the intro. */
+    private fun withAdvertising(adMs: Long) = listOf(
+        LocalBookChapter("Intro", 0, 60_000 + adMs), LocalBookChapter("Topic", 60_000 + adMs, 590_000 + adMs),
+        LocalBookChapter("End", 590_000 + adMs, 600_000 + adMs),
+    )
+
+    private suspend fun listenedTo(id: Long, positionMs: Long, durationMs: Long) =
+        db.bookDao().upsertProgress(BookProgressEntity(id, positionMs, durationMs, updatedAt = 1_000))
+
+    @Test
+    fun `the saved position moves with the chapters of another version of the file`() = runTest {
+        val id = episodeWithChapters()
+        repository.adoptFileChapters(id, withAdvertising(70_000))
+        db.bookDao().setSingleFileDuration(id, 670_000)
+        listenedTo(id, positionMs = 200_000, durationMs = 670_000)
+
+        val adopted = repository.adoptFileChapters(id, withAdvertising(30_000))!!
+
+        // 1:10 into the topic in both versions. The state is no new one: other devices don't hear of it.
+        assertEquals(BookProgressEntity(id, 160_000, 630_000, updatedAt = 1_000), db.bookDao().progress(id))
+        assertEquals(630_000L, db.bookDao().book(id)!!.durationMs)
+        assertEquals(630_000L, db.bookDao().chapters(id).last().endMs)
+        assertEquals(150_000L, adopted.positionOf(190_000))
+    }
+
+    @Test
+    fun `a position from a file without advertising moves as well`() = runTest {
+        val id = episodeWithChapters()
+        listenedTo(id, positionMs = 100_000, durationMs = 600_000)
+
+        assertEquals(170_000L, repository.adoptFileChapters(id, withAdvertising(70_000))!!.positionOf(100_000))
+
+        assertEquals(170_000L, db.bookDao().progress(id)!!.positionMs)
+    }
+
+    @Test
+    fun `a position that was saved in this very file stays although the feed's times were shown`() = runTest {
+        val id = episodeWithChapters()
+        listenedTo(id, positionMs = 170_000, durationMs = 670_000)
+
+        val adopted = repository.adoptFileChapters(id, withAdvertising(70_000))!!
+
+        assertEquals(170_000L, db.bookDao().progress(id)!!.positionMs)
+        // Resumed there, 10 s earlier by the resume rule.
+        assertEquals(160_000L, adopted.positionOf(160_000))
+        // Not resumed but chosen in the chapter list, which still had the feed's times.
+        assertEquals(660_000L, adopted.positionOf(590_000))
+    }
+
+    @Test
+    fun `a chapter chosen before the first start is found in the file`() = runTest {
+        val id = episodeWithChapters()
+
+        assertEquals(130_000L, repository.adoptFileChapters(id, withAdvertising(70_000))!!.positionOf(60_000))
+
+        assertEquals(null, db.bookDao().progress(id))
+    }
+
+    @Test
+    fun `a finished episode stays finished`() = runTest {
+        val id = episodeWithChapters()
+        val finished = BookProgressEntity(id, 600_000, 600_000, finished = true, updatedAt = 1_000, finishedAt = 1_000)
+        db.bookDao().upsertProgress(finished)
+
+        repository.adoptFileChapters(id, withAdvertising(70_000))
+
+        assertEquals(finished, db.bookDao().progress(id))
     }
 
     @Test
@@ -1045,7 +1124,7 @@ class PodcastRepositoryTest {
         val id = idOf(feedId, "A")
         db.bookDao().insertChapters(listOf(BookChapterEntity(id, 0, "Intro", 0, 60_000), BookChapterEntity(id, 1, "Topic", 60_000, 600_000, url = "https://example.com/t")))
 
-        assertEquals(true, repository.adoptFileChapters(id, listOf(LocalBookChapter("Intro", 0, 90_000), LocalBookChapter("Topic", 90_000, 630_000))))
+        assertNotNull(repository.adoptFileChapters(id, listOf(LocalBookChapter("Intro", 0, 90_000), LocalBookChapter("Topic", 90_000, 630_000))))
 
         assertEquals(listOf(0L to null, 90_000L to "https://example.com/t"), db.bookDao().chapters(id).map { it.startMs to it.url })
         assertEquals(ChapterSource.AUDIO, db.bookDao().chapterSource(id))
@@ -1080,7 +1159,7 @@ class PodcastRepositoryTest {
         val feedId = subscribe()
         val id = idOf(feedId, "A")
 
-        assertEquals(true, repository.adoptFileChapters(id, listOf(LocalBookChapter("Intro", 0, 60_000), LocalBookChapter("Topic", 60_000, 600_000))))
+        assertNotNull(repository.adoptFileChapters(id, listOf(LocalBookChapter("Intro", 0, 60_000), LocalBookChapter("Topic", 60_000, 600_000))))
 
         assertEquals(listOf("Intro", "Topic"), db.bookDao().chapters(id).map { it.title })
         assertEquals(ChapterSource.FILE, db.bookDao().chapterSource(id))

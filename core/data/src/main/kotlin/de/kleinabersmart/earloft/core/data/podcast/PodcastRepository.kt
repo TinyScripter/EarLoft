@@ -1383,9 +1383,13 @@ class PodcastRepository @Inject constructor(
     /**
      * Chapters from the episode's downloaded file (ID3 `CHAP`, MP4), see [adoptFileChapters]; after the download, and before playback
      * if it has none from another source. A file without chapters is also noted so it isn't read every time.
+     *
+     * Once the episode was started, its chapters and its progress belong to the version of the file that was streamed, and the player may
+     * still be playing it. They stay until the downloaded file plays; then both move to it together.
      */
     suspend fun chaptersFromFile(bookId: Long) {
         val book = bookDao.book(bookId)?.takeIf { it.kind == BookKind.EPISODE } ?: return
+        if (belongsToStream(book)) return
         val track = bookDao.tracks(bookId).firstOrNull { it.downloadState == TrackDownload.DONE } ?: return
         val file = track.filePath?.let(::File)?.takeIf { it.isFile } ?: return
         val chapters = fileChapters.read(file, track.mimeType, book.durationMs)
@@ -1401,18 +1405,27 @@ class PodcastRepository @Inject constructor(
         }
     }
 
+    private suspend fun belongsToStream(book: BookEntity): Boolean {
+        if (bookDao.chapters(book.bookId).isEmpty()) return false
+        if (book.chapterSource == ChapterSource.AUDIO || book.chapterSource == ChapterSource.FILE) return true
+        return bookDao.progress(book.bookId)?.let { !it.finished && it.positionMs > 0 } == true
+    }
+
     /**
      * Adopts the chapters of the audio file being played or just downloaded. If the feed names chapters, they stay (titles, links) and
      * get the file's times and pictures ([ChapterSource.AUDIO]), provided both lists describe the same ([placeInFile]); otherwise
-     * the file's own are the episode's chapters. `true` if something changed.
+     * the file's own are the episode's chapters. If the chapters move, the saved position moves with them ([shiftedPosition]).
+     * `null` if nothing changed.
      */
-    suspend fun adoptFileChapters(bookId: Long, chapters: List<LocalBookChapter>): Boolean {
-        if (chapters.isEmpty() || bookDao.book(bookId)?.kind != BookKind.EPISODE) return false
+    suspend fun adoptFileChapters(bookId: Long, chapters: List<LocalBookChapter>): AdoptedChapters? {
+        if (chapters.isEmpty() || bookDao.book(bookId)?.kind != BookKind.EPISODE) return null
         // Before the transaction: it must not wait for files. Stored again even if known, the cache may have been cleared.
         val images = chapters.associateWith { chapter -> chapter.picture?.let { chapterImages.store(it.bytes) } }
         return database.withTransaction {
-            val book = bookDao.book(bookId) ?: return@withTransaction false
+            val book = bookDao.book(bookId) ?: return@withTransaction null
             val known = bookDao.chapters(bookId)
+            val placed = placeInFile(known, chapters)
+            val moved = placed != null && placed.zip(known).any { (place, chapter) -> abs(place.startMs - chapter.startMs) > SAME_START_MS }
             // Chapters without a noted source are from the feed, too (see [ensureChapters]).
             val fromFeed = known.isNotEmpty() && book.chapterSource != ChapterSource.FILE
             val entities = if (!fromFeed) {
@@ -1420,10 +1433,9 @@ class PodcastRepository @Inject constructor(
                     BookChapterEntity(bookId, index, chapter.title, chapter.startMs, chapter.endMs, imageUrl = images[chapter])
                 }
             } else {
-                val placed = placeInFile(known, chapters) ?: return@withTransaction false
+                if (placed == null) return@withTransaction null
                 // Nothing the feed's list doesn't already say: it keeps its rank.
-                val moved = placed.zip(known).any { (place, chapter) -> abs(place.startMs - chapter.startMs) > SAME_START_MS }
-                if (!moved && placed.none { place -> place.inFile?.let(images::get) != null }) return@withTransaction false
+                if (!moved && placed.none { place -> place.inFile?.let(images::get) != null }) return@withTransaction null
                 val end = maxOf(book.durationMs, chapters.last().endMs, placed.last().startMs + 1)
                 known.mapIndexed { index, chapter ->
                     chapter.copy(
@@ -1433,9 +1445,20 @@ class PodcastRepository @Inject constructor(
                     )
                 }
             }
-            if (entities == known) return@withTransaction false
+            if (entities == known) return@withTransaction null
             bookDao.replaceChapters(bookId, entities, if (fromFeed) ChapterSource.AUDIO else ChapterSource.FILE)
-            true
+            if (placed == null || !moved) return@withTransaction AdoptedChapters()
+            val fileEndMs = chapters.last().endMs
+            // The episode is as long as this file now. The player learns the exact length later, but saves the position before.
+            bookDao.setSingleFileDuration(bookId, fileEndMs)
+            val shift = { positionMs: Long -> shiftedPosition(positionMs, known, placed, fileEndMs) }
+            val progress = bookDao.progress(bookId)?.takeIf { !it.finished && it.positionMs > 0 } ?: return@withTransaction AdoptedChapters(shift)
+            val ofPlayedFile = book.chapterSource == ChapterSource.AUDIO || book.chapterSource == ChapterSource.FILE
+            if (!isPositionIn(known, ofPlayedFile, progress.durationMs, placed, fileEndMs)) {
+                return@withTransaction AdoptedChapters(shift, otherVersionAtMs = progress.positionMs)
+            }
+            bookDao.relocateProgress(bookId, shift(progress.positionMs), fileEndMs)
+            AdoptedChapters(shift)
         }
     }
 
