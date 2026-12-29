@@ -209,6 +209,7 @@ class WearRemotePublisher @Inject constructor(
                 bookmarksSupported = true,
                 mixSupported = true,
                 protocolVersion = WEAR_REMOTE_PROTOCOL,
+                playFailed = state.playFailed,
             )
         dataClient.putPayload(WearPaths.REMOTE_STATE, WearCodec.encode(dto))
         publishedState = dto

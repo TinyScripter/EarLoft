@@ -536,6 +536,8 @@ data class WearRemoteStateDto(
      * with a `requestId` with a [WearRemoteCommandResult]; before, the watch would wait for an answer that never comes (review7 O11).
      */
     val protocolVersion: Int = 0,
+    /** The phone could not play the title and stands still with an error; older phones report nothing. */
+    val playFailed: Boolean = false,
 ) {
     val isSpoken: Boolean get() = kind != WearRemoteMediaKind.MUSIC
 

@@ -77,6 +77,7 @@ class FakePlaybackConnection @Inject constructor() : PlaybackConnection {
     }
     override fun togglePlayPause() = record(Command.Simple("togglePlayPause"))
     override fun retryFailedStart() = record(Command.Simple("retryFailedStart"))
+    override fun retry() = record(Command.Simple("retry"))
     override fun pause() = record(Command.Simple("pause"))
     override fun next() = record(Command.Simple("next"))
     override fun previous() = record(Command.Simple("previous"))

@@ -28,6 +28,8 @@
         <item quantity="other">%d audioknih</item>
     </plurals>
     <string name="song_unavailable">Skladba není k dispozici: server je nedostupný a skladba není stažená</string>
+    <string name="playback_failed">„%1$s“ nelze přehrát</string>
+    <string name="playback_failed_unreachable">„%1$s“ nelze přehrát: server je nedostupný</string>
     <string name="favorite_add">Přidat do oblíbených</string>
     <string name="favorite_remove">Odebrat z oblíbených</string>
     <plurals name="spoken_seek_back">

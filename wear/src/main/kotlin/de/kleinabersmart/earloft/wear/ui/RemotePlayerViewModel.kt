@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.wear.ui
 
 import android.graphics.Bitmap
 import android.os.SystemClock
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -93,10 +94,6 @@ class RemotePlayerViewModel @Inject constructor(
     private val sendFailed = MutableStateFlow(false)
     private var sendFailedJob: Job? = null
 
-    override val notice: StateFlow<Int?> = combine(phoneReachable, sendFailed) { reachable, failed ->
-        if (!reachable || failed) R.string.remote_unreachable else null
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
     private val remoteState: StateFlow<WearRemoteStateDto?> =
         // The side effects hang on the flow, not on a separate collector: a permanent collector would keep the subscription
         // at the phone open (and with it its writing) even when the view is not visible.
@@ -111,6 +108,10 @@ class RemotePlayerViewModel @Inject constructor(
                 if (dto != null) recheckIfAway()
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    override val notice: StateFlow<Int?> = combine(phoneReachable, sendFailed, remoteState) { reachable, failed, dto ->
+        remoteNotice(reachable && !failed, dto)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val pendingPlaying = MutableStateFlow<Boolean?>(null)
     private val pendingShuffle = MutableStateFlow<Boolean?>(null)
@@ -376,6 +377,14 @@ class RemotePlayerViewModel @Inject constructor(
         /** How often the phone's status is checked again while it counts as away. */
         const val RECHECK_MS = 10_000L
     }
+}
+
+/** The hint in place of the artist: the phone is away, or it could not play the title (review12 R12-16). */
+@StringRes
+internal fun remoteNotice(reachable: Boolean, state: WearRemoteStateDto?): Int? = when {
+    !reachable -> R.string.remote_unreachable
+    state?.playFailed == true && !state.isPlaying -> R.string.play_failed
+    else -> null
 }
 
 /** Whether the phone that reported [state] answers commands; an older one (no report of the version) doesn't. */

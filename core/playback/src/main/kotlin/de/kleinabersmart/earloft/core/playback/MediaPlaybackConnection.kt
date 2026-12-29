@@ -402,6 +402,12 @@ class MediaPlaybackConnection @Inject constructor(
         }
     }
 
+    override fun retry() = withController {
+        if (playerError == null || mediaItemCount == 0) return@withController
+        prepare()
+        play()
+    }
+
     override fun pause() = withController { pause() }
 
     override fun next() = withController { seekToNext() }
@@ -491,6 +497,7 @@ class MediaPlaybackConnection @Inject constructor(
             isRemote = deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE,
             deviceVolume = deviceVolume,
             maxDeviceVolume = deviceInfo.maxVolume,
+            playFailed = playerError != null,
         )
     }
 

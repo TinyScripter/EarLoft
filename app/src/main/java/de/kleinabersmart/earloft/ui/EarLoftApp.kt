@@ -877,6 +877,7 @@ fun EarLoftApp(
     ) {
         SyncNoticeEffect()
         QueuedForMusicEffect()
+        PlaybackFailureEffect()
         RefreshEventEffect()
         // In the wizard without "Enter": it lists the servers itself, and switching to the settings would close it.
         RestoreNoticeEffect(

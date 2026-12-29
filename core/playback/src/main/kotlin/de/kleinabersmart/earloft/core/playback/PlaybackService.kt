@@ -48,6 +48,7 @@ import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
 import de.kleinabersmart.earloft.core.data.repository.PlaybackPolicy
 import de.kleinabersmart.earloft.core.data.repository.MobileStreaming
 import de.kleinabersmart.earloft.core.data.repository.PlaybackSourceResolver
+import de.kleinabersmart.earloft.core.data.repository.ResolvedPlayback
 import de.kleinabersmart.earloft.core.data.repository.PlaybackStateRepository
 import de.kleinabersmart.earloft.core.data.podcast.ChapterImages
 import de.kleinabersmart.earloft.core.data.podcast.ContinueListening
@@ -121,6 +122,7 @@ class PlaybackService : MediaLibraryService() {
     @Inject lateinit var sourceResolver: PlaybackSourceResolver
     @Inject lateinit var libraryRepository: LibraryRepository
     @Inject lateinit var queueLimitNotices: QueueLimitNotices
+    @Inject lateinit var playbackFailures: PlaybackFailures
     @Inject lateinit var favoritesRepository: FavoritesRepository
     @Inject lateinit var artworkRepository: ArtworkRepository
     @Inject lateinit var playbackStateRepository: PlaybackStateRepository
@@ -274,9 +276,16 @@ class PlaybackService : MediaLibraryService() {
             shuffleArranger.onReady()
         }
         localPlayer.addListener(
-            SourceErrorRecovery(localPlayer, mainScope) { songId ->
-                withContext(Dispatchers.IO) { streamCache.dropUnreadableStream(songId, sourceHealth) }
-            },
+            SourceErrorRecovery(
+                localPlayer,
+                mainScope,
+                dropUnreadableStream = { songId -> withContext(Dispatchers.IO) { streamCache.dropUnreadableStream(songId, sourceHealth) } },
+                canStream = { playbackPolicy.allowStreaming && hasNetwork() },
+                isOnDevice = { songId -> withContext(Dispatchers.IO) { sourceResolver.candidates(songId).any(::playsWithoutNetwork) } },
+                needsUser = { item, error -> phoneActionHints.forError(item, error) != null },
+                onPlaying = playbackFailures::clear,
+                onFailure = ::onPlaybackFailure,
+            ),
         )
         audioEffectSession.attach(this, localPlayer)
         val audioEffects = SpokenAudioEffects(localPlayer).also { this.audioEffects = it }
@@ -487,6 +496,27 @@ class PlaybackService : MediaLibraryService() {
      * (the watch plays only what was loaded onto it, Wear concept 7.3).
      */
     private fun mixOfflineOnly(): Boolean = !playbackPolicy.allowStreaming || !hasInternet()
+
+    /**
+     * A title could not be played: the app says so ([PlaybackFailures]). In the car a skipped title is named in a message; if playback
+     * stopped, the car shows the player's error itself.
+     */
+    private fun onPlaybackFailure(failure: PlaybackFailure) {
+        playbackFailures.post(failure)
+        val session = session ?: return
+        if (!failure.stopped && carConnected.value) {
+            session.sendError(SessionError(SessionError.ERROR_UNKNOWN, failure.message(resources)))
+        }
+    }
+
+    /** A file on the device, or a stream that is completely in the cache. */
+    private fun playsWithoutNetwork(playback: ResolvedPlayback): Boolean = when (val location = playback.location) {
+        is PlaybackLocation.LocalFile -> true
+        is PlaybackLocation.Remote -> streamCache.isFullyCached(location.cacheKey)
+    }
+
+    /** Any network; unlike [hasInternet] also the Wi-Fi at home without internet, where the own server still answers. */
+    private fun hasNetwork(): Boolean = getSystemService(ConnectivityManager::class.java)?.activeNetwork != null
 
     /** A network with validated internet access (not merely connected, e.g. Wi-Fi without captive portal sign-in). */
     private fun hasInternet(): Boolean {
@@ -945,59 +975,6 @@ class PlaybackService : MediaLibraryService() {
 
     private fun notifyObservers(nowPlaying: NowPlaying?) {
         nowPlayingObservers.forEach { it.onNowPlayingChanged(nowPlaying) }
-    }
-
-    /**
-     * If a source drops out mid-title, ExoPlayer reports an error after its own
-     * retries. A new `prepare()` reloads the title from the current position, and
-     * [SongDataSource] can fall back to another source. Once per title, so that there is no endless loop
-     * when the network is completely gone.
-     *
-     * A song whose cached stream isn't audio ([dropUnreadableStream]) would fail the same way forever: without the cached
-     * copy it loads anew from the server.
-     */
-    private class SourceErrorRecovery(
-        private val player: Player,
-        private val scope: CoroutineScope,
-        /** Removes the unreadable cached stream of the song; whether there was one. */
-        private val dropUnreadableStream: suspend (songId: Long) -> Boolean,
-    ) : Player.Listener {
-        private var retriedItem: Int? = null
-
-        override fun onPlayerError(error: PlaybackException) {
-            val item = player.currentMediaItemIndex
-            if (retriedItem == item) return
-            when (error.errorCode) {
-                in IO_ERROR_CODES -> {
-                    retriedItem = item
-                    Log.w(TAG, "Source failed, retrying", error)
-                    player.prepare()
-                }
-                in PARSING_ERROR_CODES -> {
-                    val songId = player.currentMediaItem?.localConfiguration?.uri?.let { AppUris.parseSongId(it.toString()) } ?: return
-                    scope.launch {
-                        if (!dropUnreadableStream(songId)) return@launch
-                        if (player.currentMediaItemIndex != item || player.playerError == null) return@launch
-                        // Only now: without a cached stream to drop nothing is retried, and a later network error of the
-                        // song still gets its retry.
-                        retriedItem = item
-                        Log.w(TAG, "Song $songId: cached stream is not audio, removed, retrying", error)
-                        player.prepare()
-                    }
-                }
-            }
-        }
-
-        override fun onIsPlayingChanged(isPlaying: Boolean) {
-            if (isPlaying) retriedItem = null
-        }
-
-        private companion object {
-            const val TAG = "PlaybackService"
-            val IO_ERROR_CODES = PlaybackException.ERROR_CODE_IO_UNSPECIFIED..PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE
-            val PARSING_ERROR_CODES =
-                PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED..PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED
-        }
     }
 
     /**

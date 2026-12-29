@@ -26,6 +26,8 @@
         <item quantity="other">%d luisterboeken</item>
     </plurals>
     <string name="song_unavailable">Nummer niet beschikbaar: server niet bereikbaar en niet gedownload</string>
+    <string name="playback_failed">‘%1$s’ kan niet worden afgespeeld</string>
+    <string name="playback_failed_unreachable">‘%1$s’ kan niet worden afgespeeld: server niet bereikbaar</string>
     <string name="favorite_add">Toevoegen aan favorieten</string>
     <string name="favorite_remove">Verwijderen uit favorieten</string>
     <plurals name="spoken_seek_back">

@@ -27,6 +27,8 @@
         <item quantity="other">%d audiobooks</item>
     </plurals>
     <string name="song_unavailable">Song unavailable: server not reachable and not downloaded</string>
+    <string name="playback_failed">“%1$s” could not be played</string>
+    <string name="playback_failed_unreachable">“%1$s” could not be played: server not reachable</string>
     <string name="favorite_add">Add to favorites</string>
     <string name="favorite_remove">Remove from favorites</string>
     <plurals name="spoken_seek_back">

@@ -31,7 +31,7 @@ interface NowPlayingModel {
     /** Remaining time of the sleep timer; `null` as long as none is running (or it cannot be set here). */
     val sleepTimerRemainingMs: StateFlow<Long?>
 
-    /** A hint in place of the artist (string resource), e.g. that the phone is not reachable; `null`: none. */
+    /** A hint in place of the artist (string resource), e.g. that the phone is not reachable or the title could not be played; `null`: none. */
     val notice: StateFlow<Int?> get() = NO_NOTICE
 
     fun togglePlayPause()

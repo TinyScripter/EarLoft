@@ -26,6 +26,8 @@
         <item quantity="other">%d äänikirjaa</item>
     </plurals>
     <string name="song_unavailable">Kappale ei ole saatavilla: palvelimeen ei saada yhteyttä, eikä kappaletta ole ladattu</string>
+    <string name="playback_failed">”%1$s” ei voitu toistaa</string>
+    <string name="playback_failed_unreachable">”%1$s” ei voitu toistaa: palvelimeen ei saada yhteyttä</string>
     <string name="favorite_add">Lisää suosikkeihin</string>
     <string name="favorite_remove">Poista suosikeista</string>
     <plurals name="spoken_seek_back">

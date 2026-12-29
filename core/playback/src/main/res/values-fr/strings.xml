@@ -27,6 +27,8 @@
         <item quantity="other">%d livres audio</item>
     </plurals>
     <string name="song_unavailable">Morceau indisponible : serveur inaccessible et morceau non téléchargé</string>
+    <string name="playback_failed">Impossible de lire « %1$s »</string>
+    <string name="playback_failed_unreachable">Impossible de lire « %1$s » : serveur inaccessible</string>
     <string name="favorite_add">Ajouter aux favoris</string>
     <string name="favorite_remove">Retirer des favoris</string>
     <plurals name="spoken_seek_back">

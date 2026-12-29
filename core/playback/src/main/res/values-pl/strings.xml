@@ -28,6 +28,8 @@
         <item quantity="other">%d audiobooków</item>
     </plurals>
     <string name="song_unavailable">Utwór niedostępny: serwer jest nieosiągalny, a utwór nie został pobrany</string>
+    <string name="playback_failed">Nie udało się odtworzyć „%1$s”</string>
+    <string name="playback_failed_unreachable">Nie udało się odtworzyć „%1$s”: serwer jest nieosiągalny</string>
     <string name="favorite_add">Dodaj do ulubionych</string>
     <string name="favorite_remove">Usuń z ulubionych</string>
     <plurals name="spoken_seek_back">

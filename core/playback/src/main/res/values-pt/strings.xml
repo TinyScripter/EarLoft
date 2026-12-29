@@ -27,6 +27,8 @@
         <item quantity="other">%d audiolivros</item>
     </plurals>
     <string name="song_unavailable">Música indisponível: o servidor não está acessível e ela não foi baixada</string>
+    <string name="playback_failed">Não foi possível reproduzir “%1$s”</string>
+    <string name="playback_failed_unreachable">Não foi possível reproduzir “%1$s”: o servidor não está acessível</string>
     <string name="favorite_add">Adicionar aos favoritos</string>
     <string name="favorite_remove">Remover dos favoritos</string>
     <plurals name="spoken_seek_back">

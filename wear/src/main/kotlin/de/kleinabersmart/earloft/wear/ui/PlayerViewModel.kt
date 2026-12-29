@@ -19,6 +19,7 @@ import de.kleinabersmart.earloft.core.model.BookTimeline
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.SpokenEntry
+import de.kleinabersmart.earloft.wear.R
 import de.kleinabersmart.earloft.wear.sync.WatchBookmarks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -80,6 +81,10 @@ class PlayerViewModel @Inject constructor(
         val length = timeline.of(state.spoken)?.durationMs?.takeIf { it > 0 }
         if (length != null) state.copy(durationMs = length) else state
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), playback.state.value)
+
+    /** The title could not be played, e.g. a broken file: without the hint playback would just stand still (review12 R12-16). */
+    override val notice: StateFlow<Int?> = playback.state.map { if (it.playFailed) R.string.play_failed else null }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /**
      * Position in milliseconds, for spoken content within the whole book; polled regularly only while the screen is visible

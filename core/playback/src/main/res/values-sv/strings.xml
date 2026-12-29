@@ -26,6 +26,8 @@
         <item quantity="other">%d ljudböcker</item>
     </plurals>
     <string name="song_unavailable">Låten är inte tillgänglig: servern går inte att nå och låten är inte nedladdad</string>
+    <string name="playback_failed">”%1$s” kunde inte spelas upp</string>
+    <string name="playback_failed_unreachable">”%1$s” kunde inte spelas upp: servern går inte att nå</string>
     <string name="favorite_add">Lägg till i favoriter</string>
     <string name="favorite_remove">Ta bort från favoriter</string>
     <plurals name="spoken_seek_back">

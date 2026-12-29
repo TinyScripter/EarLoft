@@ -87,6 +87,8 @@ data class PlayerState(
     /** Volume of the cast device in steps from 0 to [maxDeviceVolume]; only meaningful if [isRemote]. */
     val deviceVolume: Int = 0,
     val maxDeviceVolume: Int = 0,
+    /** The current title could not be played, playback stands still with an error ([PlaybackFailures] has the reason). */
+    val playFailed: Boolean = false,
 ) {
     val hasMedia: Boolean get() = current != null || spoken != null
 
@@ -228,6 +230,9 @@ interface PlaybackConnection {
      * and holds titles; a paused queue stays paused.
      */
     fun retryFailedStart()
+
+    /** "Try again" after a title could not be played ([PlaybackFailures]): loads it again and plays; nothing if there is no error anymore. */
+    fun retry()
 
     fun pause()
 
