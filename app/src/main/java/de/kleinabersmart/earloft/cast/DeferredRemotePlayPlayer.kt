@@ -229,6 +229,11 @@ internal class DeferredRemotePlayPlayer(
         held.forEach { it() }
     }
 
+    /** Main thread, while seeks are held: a seek in the current title that goes out before the collected ones. */
+    fun seekBeforeHeld(positionMs: Long) {
+        heldSeeks.add(0) { super.seekTo(positionMs) }
+    }
+
     private fun seek(action: () -> Unit) {
         lastSeekAtMs = SystemClock.elapsedRealtime()
         if (seeksHeld) heldSeeks += action else action()

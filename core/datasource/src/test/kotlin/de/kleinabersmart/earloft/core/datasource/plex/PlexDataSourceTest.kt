@@ -207,6 +207,7 @@ class PlexDataSourceTest {
 
         assertTrue(original.contains("/plex/library/parts/11/file?X-Plex-Token=tok"))
         assertEquals("audio/mpeg", converted.mimeType)
+        assertFalse(converted.reloadable)
         val url = converted.url.toHttpUrl()
         assertTrue(url.encodedPath.endsWith("music/:/transcode/universal/start.mp3"))
         assertEquals("/library/metadata/t1", url.queryParameter("path"))

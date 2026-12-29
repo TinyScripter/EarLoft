@@ -2,11 +2,13 @@ package de.kleinabersmart.earloft.cast
 
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.media3.common.MediaItem
 import androidx.test.core.app.ApplicationProvider
-import com.google.android.gms.cast.MediaError
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import de.kleinabersmart.earloft.core.data.repository.CastConversion
+import de.kleinabersmart.earloft.core.data.repository.CastMedia
 import de.kleinabersmart.earloft.core.data.repository.CastMediaResolver
 import de.kleinabersmart.earloft.core.data.repository.PhoneCastServer
 import de.kleinabersmart.earloft.core.data.source.MusicDataSources
@@ -27,6 +29,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -120,13 +123,51 @@ class OggBreakOffTest {
     }
 
     @Test
-    fun `only a decoding error of an Ogg file is a break-off`() {
-        assertTrue(isOggBreakOff(MediaError.DetailedErrorCode.MEDIA_DECODE, "audio/ogg"))
-        assertTrue(isOggBreakOff(MediaError.DetailedErrorCode.MEDIA_DECODE, "audio/Opus"))
-        assertFalse(isOggBreakOff(MediaError.DetailedErrorCode.MEDIA_DECODE, "audio/mpeg"))
-        assertFalse(isOggBreakOff(MediaError.DetailedErrorCode.MEDIA_NETWORK, "audio/ogg"))
-        assertFalse(isOggBreakOff(null, "audio/ogg"))
-        assertFalse(isOggBreakOff(MediaError.DetailedErrorCode.MEDIA_DECODE, null))
+    fun `only a decoding error of an Ogg file says something about Ogg`() {
+        assertTrue(isOggBreakOff("audio/ogg"))
+        assertTrue(isOggBreakOff("audio/Opus"))
+        assertFalse(isOggBreakOff("audio/mpeg"))
+        assertFalse(isOggBreakOff(null))
+    }
+
+    @Test
+    fun `a converted song is loaded again, then as the original`() {
+        val opus = ExternalStream("http://nd/1", "audio/opus")
+        fun converted(reloadable: Boolean, original: ExternalStream?) =
+            CastMedia("http://nd/1?mp3", "audio/mpeg", null, conversion = CastConversion(reloadable, original))
+
+        assertEquals(BreakOffRetry.CONVERTED, retryAfterBreakOff(converted(true, opus), "audio/mpeg", again = false, fromStart = false))
+        assertEquals(BreakOffRetry.ORIGINAL, retryAfterBreakOff(converted(true, opus), "audio/mpeg", again = true, fromStart = false))
+        // A server that always sends the converted song from its beginning.
+        assertEquals(BreakOffRetry.ORIGINAL, retryAfterBreakOff(converted(false, opus), "audio/mpeg", again = false, fromStart = false))
+        // But from there it works, unless it just failed.
+        assertEquals(BreakOffRetry.CONVERTED, retryAfterBreakOff(converted(false, opus), "audio/mpeg", again = false, fromStart = true))
+        assertEquals(BreakOffRetry.ORIGINAL, retryAfterBreakOff(converted(false, opus), "audio/mpeg", again = true, fromStart = true))
+        // Nothing left to try: the receiver can't play the original.
+        assertNull(retryAfterBreakOff(converted(true, null), "audio/mpeg", again = true, fromStart = false))
+        assertNull(retryAfterBreakOff(converted(false, null), "audio/mpeg", again = false, fromStart = false))
+        // The receiver plays the original already, or the song isn't converted at all.
+        assertNull(retryAfterBreakOff(converted(true, opus), "audio/opus", again = false, fromStart = false))
+        assertNull(retryAfterBreakOff(CastMedia("http://nd/2", "audio/mpeg", null), "audio/mpeg", again = false, fromStart = false))
+        assertNull(retryAfterBreakOff(null, "audio/mpeg", again = false, fromStart = false))
+    }
+
+    @Test
+    fun `the original goes out only for that song and only once`() = runBlocking {
+        val opus = song("nd", "1", "audio/opus")
+        val other = song("nd", "2", "audio/opus")
+        val wma = song("nd", "3", "audio/x-ms-wma")
+        fun url(songId: Long) = cache.get(MediaItem.Builder().setMediaId("song:$songId").build())?.streamUrl
+        cache.startSession("Google Home")
+        cache.prepare(listOf(opus, other, wma))
+
+        cache.withOriginal(opus) {
+            assertEquals("http://nd/1", url(opus))
+            assertEquals("http://nd/2?mp3", url(other))
+        }
+        assertEquals("http://nd/1?mp3", url(opus))
+        // The receiver can't play the original of this one.
+        cache.withOriginal(wma) { assertEquals("http://nd/3?mp3", url(wma)) }
     }
 
     private suspend fun song(sourceId: String, remoteId: String, mimeType: String): Long {

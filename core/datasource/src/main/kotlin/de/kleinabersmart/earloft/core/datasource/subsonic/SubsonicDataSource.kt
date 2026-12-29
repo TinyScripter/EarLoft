@@ -155,6 +155,7 @@ class SubsonicDataSource internal constructor(
     override fun externalStreamUrl(remoteId: String): String =
         server.authenticatedUrl(api.streamUrl(server, remoteId)).toString()
 
+    /** The first fetch has no byte ranges yet; once converted, the server sends the song from its cache with them. */
     override fun externalMp3Stream(remoteId: String, maxKbps: Int) = ExternalStream(
         server.authenticatedUrl(api.transcodedStreamUrl(server, remoteId, "mp3", maxKbps)).toString(),
         "audio/mpeg",

@@ -1,6 +1,7 @@
 package de.kleinabersmart.earloft.core.playback
 
 import android.os.SystemClock
+import androidx.media3.common.DeviceInfo
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 
@@ -41,13 +42,17 @@ internal class PlayTracker(
     }
 
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-        if (mediaItem == null && player.awaitsRemoteQueue) {
+        // While loading a queue, the receiver first reports no title, then one it hasn't described yet (an empty `MediaItem`, seen on
+        // the device, 2026-12-29); the title itself follows as another transition.
+        val undescribed = mediaItem?.mediaId?.isEmpty() == true && reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED &&
+            player.deviceInfo.playbackType == DeviceInfo.PLAYBACK_TYPE_REMOTE
+        if (undescribed || mediaItem == null && player.awaitsRemoteQueue) {
             accumulate()
             handingOver = true
             return
         }
-        // When switching between phone and cast device, the same title comes back as a new queue: keep counting, otherwise
-        // it would appear twice in the listening history.
+        // When switching between phone and cast device, or when the receiver loads a title again, the same title comes back as a
+        // new queue: keep counting, otherwise it would appear twice in the listening history.
         val type = player.deviceInfo.playbackType
         val continues = mediaItem?.songId != null && mediaItem.songId == songId &&
             reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED && (handingOver || type != playbackType)

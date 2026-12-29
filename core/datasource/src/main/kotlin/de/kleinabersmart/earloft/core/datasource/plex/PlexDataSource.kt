@@ -179,6 +179,7 @@ class PlexDataSource internal constructor(
     /**
      * Always the same session for a song: Plex answers 400 when the song it converted last is requested again under another one
      * (measured 2026-12-29), and a receiver can't send the decision that would lift this. So casting a song twice failed.
+     * A converted song never has a length or byte ranges, however often it is fetched.
      */
     override fun externalMp3Stream(remoteId: String, maxKbps: Int): ExternalStream {
         val ratingKey = PlexIds.ratingKey(remoteId)
@@ -186,6 +187,7 @@ class PlexDataSource internal constructor(
         return ExternalStream(
             api.withToken(server, api.transcodeUrl(server, ratingKey, "mp3", maxKbps, session)).toString(),
             "audio/mpeg",
+            reloadable = false,
         )
     }
 

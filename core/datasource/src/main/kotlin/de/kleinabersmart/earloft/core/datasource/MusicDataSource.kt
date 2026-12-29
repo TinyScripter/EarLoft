@@ -125,8 +125,11 @@ interface ExternalPlayback {
     fun externalCoverUrl(coverRemoteId: String, sizePx: Int): String
 }
 
-/** A stream for another device; [url] contains credentials. [mimeType]: how the stream is delivered (the audio itself or a playlist). */
-class ExternalStream(val url: String, val mimeType: String) {
+/**
+ * A stream for another device; [url] contains credentials. [mimeType]: how the stream is delivered (the audio itself or a playlist).
+ * [reloadable]: fetched again, it can start anywhere; `false` if the server always sends it whole from the beginning.
+ */
+class ExternalStream(val url: String, val mimeType: String, val reloadable: Boolean = true) {
     override fun toString() = "ExternalStream(mimeType=$mimeType)"
 }
 

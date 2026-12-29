@@ -20,7 +20,8 @@ import javax.inject.Singleton
  * What a cast receiver needs to play a song. [streamUrl] and [coverUrl] contain
  * credentials – don't store, don't log. [sourceId]: the server the receiver loads from ([PhoneCastServer.SOURCE_ID] for files
  * from the phone, the share for a stream the phone relays, `null` for books and episodes from servers and feeds). [viaPhone]: the
- * receiver loads from the phone (its own file or a relayed stream), so a VPN on the phone can be what blocks it.
+ * receiver loads from the phone (its own file or a relayed stream), so a VPN on the phone can be what blocks it. [conversion]: set
+ * if [streamUrl] is converted by the server.
  */
 class CastMedia(
     val streamUrl: String,
@@ -28,9 +29,20 @@ class CastMedia(
     val coverUrl: String?,
     val sourceId: String? = null,
     val viaPhone: Boolean = false,
+    val conversion: CastConversion? = null,
 ) {
+    /** The same song as the server's own file; `null` if it isn't converted or the receiver can't play that file. */
+    fun asOriginal(): CastMedia? =
+        conversion?.original?.let { CastMedia(it.url, it.mimeType, coverUrl, sourceId, viaPhone) }
+
     override fun toString() = "CastMedia(mimeType=$mimeType, sourceId=$sourceId, viaPhone=$viaPhone)"
 }
+
+/**
+ * What helps when the receiver can't jump in a converted song: [reloadable] as in [ExternalStream.reloadable], [original] the file
+ * itself if the receiver can play it (perhaps not to its end).
+ */
+class CastConversion(val reloadable: Boolean, val original: ExternalStream?)
 
 /**
  * Resolves songs for a cast receiver. The receiver loads by itself and doesn't know `earloft://`; therefore server
@@ -81,19 +93,17 @@ class CastMediaResolver @Inject constructor(
     private suspend fun castMedia(row: PlayableSourceRow, transcodeOgg: Boolean): CastMedia? {
         val source = registry[row.sourceId] as? ExternalPlayback ?: return null
         // Via Plex' relay only transcoded streams pass.
-        val playable = CastFormats.playableMimeType(row.mimeType)
+        val original = CastFormats.playableMimeType(row.mimeType)
             .takeUnless { (source as? RemoteTranscoding)?.onlyTranscoded == true }
-            .takeUnless { transcodeOgg && CastFormats.isOgg(it) }
-        val stream = if (playable == null) {
-            source.externalMp3Stream(row.remoteId, CastFormats.TRANSCODE_KBPS)
-        } else {
-            ExternalStream(source.externalStreamUrl(row.remoteId), playable)
-        }
+            ?.let { ExternalStream(source.externalStreamUrl(row.remoteId), it) }
+        val direct = original?.takeUnless { transcodeOgg && CastFormats.isOgg(it.mimeType) }
+        val stream = direct ?: source.externalMp3Stream(row.remoteId, CastFormats.TRANSCODE_KBPS)
         return CastMedia(
             streamUrl = stream.url,
             mimeType = stream.mimeType,
             coverUrl = source.externalCoverUrl(row.coverRemoteId ?: row.remoteId, COVER_SIZE_PX),
             sourceId = row.sourceId,
+            conversion = if (direct == null) CastConversion(stream.reloadable, original) else null,
         )
     }
 

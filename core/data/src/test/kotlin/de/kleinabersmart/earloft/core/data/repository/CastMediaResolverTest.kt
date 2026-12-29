@@ -24,6 +24,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -160,6 +161,25 @@ class CastMediaResolverTest {
         val wma = song("nd2" to "1", mimeType = "audio/x-ms-wma")
 
         assertEquals(HLS, resolver.resolve(listOf(wma))[wma]?.mimeType)
+    }
+
+    @Test
+    fun `a converted song knows its original if the receiver can play it`() = runTest {
+        val opus = song("nd" to "1", mimeType = "audio/opus")
+        val wma = song("nd" to "2", mimeType = "audio/x-ms-wma")
+        val mp3 = song("nd" to "3")
+
+        val media = resolver.resolve(listOf(opus, wma, mp3), transcodeOgg = true)
+
+        val original = media[opus]?.asOriginal()
+        assertEquals("http://nd/stream/1", original?.streamUrl)
+        assertEquals("audio/opus", original?.mimeType)
+        assertEquals("http://nd/cover/1", original?.coverUrl)
+        assertEquals("nd", original?.sourceId)
+        assertNull(original?.conversion)
+        assertNotNull(media[wma]?.conversion)
+        assertNull(media[wma]?.asOriginal())
+        assertNull(media[mp3]?.conversion)
     }
 
     @Test

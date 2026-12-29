@@ -104,6 +104,22 @@ class CastMediaCache @Inject constructor(
         return true
     }
 
+    /** Main thread. The song [withOriginal] sends as its own file. */
+    private var originalSong: Long? = null
+
+    /**
+     * Main thread. While [send] runs, [songId] goes out as the server's own file instead of converted ([CastMedia.asOriginal]). Only
+     * then: the next time it is sent, it is converted again and plays to its end.
+     */
+    fun withOriginal(songId: Long, send: () -> Unit) {
+        originalSong = songId
+        try {
+            send()
+        } finally {
+            originalSong = null
+        }
+    }
+
     /** Synchronous for Media3; anything not prepared is loaded blocking (should be rare). */
     fun prepareBlocking(songIds: Collection<Long>) {
         if (songIds.all(entries::containsKey)) return
@@ -119,8 +135,11 @@ class CastMediaCache @Inject constructor(
     fun isCastable(songId: Long): Boolean = get(songId) != null
 
     /** Song or book/episode; `null` if the receiver can't load it (e.g. only on the phone). */
-    fun get(item: MediaItem): CastMedia? =
-        item.songId?.let(::get) ?: item.spokenCastSource?.let(::spoken)
+    fun get(item: MediaItem): CastMedia? {
+        val songId = item.songId ?: return item.spokenCastSource?.let(::spoken)
+        val media = get(songId)
+        return media?.takeIf { songId == originalSong }?.asOriginal() ?: media
+    }
 
     fun isCastable(item: MediaItem): Boolean = get(item) != null
 
@@ -217,6 +236,6 @@ class CastMediaCache @Inject constructor(
  * Whether the receiver [modelName] breaks off Ogg files (Opus, Vorbis) about 5 s before their end with a decoding error and goes on
  * with the next title: measured on a "Google Home" on 2026-12-29, whatever the file's encoder and tags; the same Opus audio in WebM
  * or MP4 and MP3 play to the end there, and a "Google Home Mini" plays Ogg to the end as well. A group doesn't say which speakers
- * belong to it, so it counts as affected. A model missing here is noticed at the first Ogg title it breaks off ([OggBreakOffWatch]).
+ * belong to it, so it counts as affected. A model missing here is noticed at the first Ogg title it breaks off ([BreakOffWatch]).
  */
 internal fun breaksOffOgg(modelName: String?): Boolean = modelName?.trim()?.lowercase() in setOf("google home", "google cast group")

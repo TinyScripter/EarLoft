@@ -36,6 +36,9 @@ class PlayTrackerTest {
         // The receiver only reports the queue after loading.
         player.update(items = emptyList(), remote = true, playing = false)
         listen(6)
+        // It lists its titles before it describes them.
+        player.update(items = listOf("undescribed" to ""), remote = true, playing = false)
+        listen(1)
         player.update(items = listOf("remote" to "song:1"), remote = true, playing = true)
         listen(40)
         player.update(items = listOf("next" to "song:2"), remote = true, playing = true)
@@ -53,6 +56,32 @@ class PlayTrackerTest {
         player.update(items = listOf("next" to "song:2"), playing = true)
 
         assertEquals(listOf(1L to 80_000L), plays)
+    }
+
+    @Test
+    fun `a song the receiver loads again is recorded once`() {
+        player.update(items = listOf("first" to "song:1"), remote = true, playing = true)
+        listen(40)
+        player.update(items = emptyList(), remote = true, playing = false)
+        player.update(items = listOf("undescribed" to ""), remote = true, playing = true)
+        listen(1)
+        player.update(items = listOf("again" to "song:1"), remote = true, playing = true)
+        listen(40)
+        player.update(items = listOf("next" to "song:2"), remote = true, playing = true)
+
+        assertEquals(listOf(1L), plays.map { it.first })
+    }
+
+    @Test
+    fun `another song after the receiver's undescribed title finishes the first`() {
+        player.update(items = listOf("first" to "song:1"), remote = true, playing = true)
+        listen(40)
+        player.update(items = listOf("undescribed" to ""), remote = true, playing = true)
+        player.update(items = listOf("next" to "song:2"), remote = true, playing = true)
+        listen(40)
+        player.update(items = listOf("last" to "song:3"), remote = true, playing = true)
+
+        assertEquals(listOf(1L, 2L), plays.map { it.first })
     }
 
     @Test

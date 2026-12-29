@@ -8,7 +8,7 @@ import javax.inject.Singleton
 import kotlin.time.Duration.Companion.days
 
 /**
- * Receiver models that broke off an Ogg file on this phone's sessions ([OggBreakOffWatch]), so the next session with one of them gets
+ * Receiver models that broke off an Ogg file on this phone's sessions ([BreakOffWatch]), so the next session with one of them gets
  * Ogg transcoded from the first title on. By model, as all receivers of one run the same software. Each entry holds for [KEEP_MS];
  * then Ogg is tried again, since an update of the receiver may have fixed it. Not part of the backup.
  */
