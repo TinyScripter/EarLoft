@@ -130,7 +130,7 @@ class OfflineImages @Inject constructor(
             if (artworkSettings.artistImages.first()) libraryDao.getAllArtistIds().forEach { artwork.artistImage(it) }
             if (!unreachable.none()) complete = false
         }
-        val removed = bookCovers.retainKnown() + artwork.retainAlbumCoverFiles()
+        val removed = bookCovers.retainKnown() + artwork.retainLibraryImageFiles()
         if (removed > 0) Log.i(TAG, "Removed $removed images without an entry")
         return complete
     }

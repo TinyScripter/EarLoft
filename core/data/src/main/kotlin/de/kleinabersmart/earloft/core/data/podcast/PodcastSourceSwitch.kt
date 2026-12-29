@@ -258,7 +258,8 @@ internal data class KnownEpisode(val bookId: Long, val guid: String, val audioUr
 
 /**
  * Matches the episodes [known] of a subscription to their counterparts in [fresh]: first by ID, then by the URL of the
- * audio file (without scheme and query), finally by title if the date differs by at most [MAX_DATE_DIFF_MS]. Each
+ * audio file (without scheme; also without query if that is unique on both sides, as some feeds tell their episodes apart by the
+ * query alone), finally by title if the date differs by at most [MAX_DATE_DIFF_MS]. Each
  * episode in [fresh] belongs to at most one known episode; a duplicate ID only counts the first time, as during a sync.
  */
 internal fun matchEpisodes(known: List<KnownEpisode>, fresh: List<ParsedEpisode>): Map<Long, ParsedEpisode> {
@@ -274,7 +275,9 @@ internal fun matchEpisodes(known: List<KnownEpisode>, fresh: List<ParsedEpisode>
         }
     }
     pass({ it.guid }, { it.guid })
-    pass({ it.audioUrl?.let(::audioKey) }, { audioKey(it.audioUrl) })
+    pass({ it.audioUrl?.let(::audioAddress) }, { audioAddress(it.audioUrl) })
+    val uniquePaths = known.mapNotNull { it.audioUrl?.let(::audioKey) }.unique() intersect fresh.map { audioKey(it.audioUrl) }.unique()
+    pass({ it.audioUrl?.let(::audioKey)?.takeIf(uniquePaths::contains) }, { audioKey(it.audioUrl) })
     pass(
         { it.title.normalizeForMerge().ifEmpty { null } },
         { it.title.normalizeForMerge().ifEmpty { null } },
@@ -282,6 +285,13 @@ internal fun matchEpisodes(known: List<KnownEpisode>, fresh: List<ParsedEpisode>
     )
     return result
 }
+
+/** The values that occur exactly once. */
+private fun List<String>.unique(): Set<String> = groupingBy { it }.eachCount().filterValues { it == 1 }.keys
+
+/** URL of an audio file without scheme and host case, with its query. */
+private fun audioAddress(url: String): String =
+    normalizeFeedUrl(url)?.let { it.host + it.encodedPath + it.encodedQuery?.let { query -> "?$query" }.orEmpty() } ?: url.trim()
 
 /** URL of an audio file without scheme, query and host case; feeds often append tracking parameters. */
 private fun audioKey(url: String): String = normalizeFeedUrl(url)?.let { it.host + it.encodedPath } ?: url.trim()

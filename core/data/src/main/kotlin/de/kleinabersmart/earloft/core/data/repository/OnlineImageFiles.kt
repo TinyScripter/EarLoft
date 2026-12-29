@@ -24,7 +24,10 @@ class OnlineImageFiles @Inject constructor(
     @ApplicationContext context: Context,
 ) {
     // On first use, not on injection: `noBackupFilesDir` checks the disk (StrictMode).
-    private val root by lazy { File(context.noBackupFilesDir, "online") }
+    private val directories by lazy {
+        val root = File(context.noBackupFilesDir, "online")
+        OnlineImageKind.entries.associateWith { forgetIdFilesOfOtherDatabase(context, File(root, it.directory)) }
+    }
 
     fun read(kind: OnlineImageKind, id: Long): Bitmap? =
         file(kind, id, "jpg").takeIf { it.isFile }?.let { BitmapFactory.decodeFile(it.path) }
@@ -51,10 +54,18 @@ class OnlineImageFiles @Inject constructor(
 
     /** Removes all images and negative entries of a kind, e.g. after switching the option off. */
     fun clear(kind: OnlineImageKind) {
-        File(root, kind.directory).deleteRecursively()
+        filesOf(kind).forEach { it.delete() }
     }
 
-    private fun file(kind: OnlineImageKind, id: Long, extension: String) = File(File(root, kind.directory), "$id.$extension")
+    /** Deletes the images and negative entries of all albums or artists not in [ids]. */
+    fun retainOnly(kind: OnlineImageKind, ids: Set<Long>): Int =
+        filesOf(kind).count { it.name.substringBefore('.').toLongOrNull() !in ids && it.delete() }
+
+    /** Without the note of the database they belong to ([DATABASE_NOTE]). */
+    private fun filesOf(kind: OnlineImageKind): List<File> =
+        directories.getValue(kind).listFiles { file -> file.name != DATABASE_NOTE }.orEmpty().asList()
+
+    private fun file(kind: OnlineImageKind, id: Long, extension: String) = File(directories.getValue(kind), "$id.$extension")
 
     private companion object {
         const val RETRY_AFTER_MS = 30L * 24 * 60 * 60 * 1000

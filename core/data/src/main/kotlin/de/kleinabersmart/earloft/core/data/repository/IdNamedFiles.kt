@@ -7,7 +7,7 @@ import java.io.File
 import java.io.IOException
 
 /**
- * Covers of albums and books are files named after IDs of the main database, and they outlive it. A main database created anew
+ * Covers of albums and books and images from the internet are files named after IDs of the main database, and they outlive it. A main database created anew
  * hands the IDs out again: an album or book would show another one's cover and colors (review5 P29). Each such [directory]
  * remembers the main database it was filled for; if that is not the current one, its ID-named files go. A directory without
  * that note (filled before this check existed) is taken to belong to the current one. A database older than its creation marker
@@ -36,5 +36,5 @@ private const val UNMARKED = "unmarked"
 /** Kept by every clean-up of these directories. */
 internal const val DATABASE_NOTE = ".database"
 
-/** `42.jpg`, `42.img`, `42.old` and their `.part` files; covers stored by address (`u….img`) stay. */
-private val ID_NAME = Regex("""\d+\.(jpg|img|old)(\.part)?""")
+/** `42.jpg`, `42.img`, `42.old`, `42.none` (nothing found on the internet) and their `.part` files; covers stored by address (`u….img`) stay. */
+private val ID_NAME = Regex("""\d+\.(jpg|img|old|none)(\.part)?""")

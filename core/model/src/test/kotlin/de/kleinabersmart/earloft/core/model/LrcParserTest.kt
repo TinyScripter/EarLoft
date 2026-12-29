@@ -25,6 +25,14 @@ class LrcParserTest {
     }
 
     @Test
+    fun `timestamps of single words are removed`() {
+        assertEquals(
+            Lyrics.Synced(listOf(LyricLine(5_000, "Hold me now"), LyricLine(8_000, "a <3 b  c"))),
+            LrcParser.parse("[00:05.00] <00:05.00> Hold <00:05.40> me <00:06:10>now <00:07>\n[00:08.00]a <3 b  c"),
+        )
+    }
+
+    @Test
     fun `offset tag shifts all lines`() {
         assertEquals(
             Lyrics.Synced(listOf(LyricLine(0, "one"), LyricLine(1_500, "two"))),

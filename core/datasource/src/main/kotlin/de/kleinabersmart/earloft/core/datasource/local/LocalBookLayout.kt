@@ -212,9 +212,10 @@ internal object LocalBookLayout {
 
     /**
      * 1: ID3 chapters of single MP3s, subtitle and year from the tags (stage 4). 2: folder names, companion files, series and
-     * description from the tags (`books_improvements.md` M7). 3: volumes with letters in the folder name ("2a – Titel").
+     * description from the tags (`books_improvements.md` M7). 3: volumes with letters in the folder name ("2a – Titel"). 4: years from dates
+     * without separators ("20160520").
      */
-    private const val READ_VERSION = 3
+    private const val READ_VERSION = 4
 
     fun bookAuthor(book: LocalBookFiles): String =
         commonValue(book.files.map { it.albumArtist }) ?: commonValue(book.files.map { it.artist }).orEmpty()

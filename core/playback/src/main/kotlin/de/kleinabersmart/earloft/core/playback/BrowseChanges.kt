@@ -1,10 +1,16 @@
 package de.kleinabersmart.earloft.core.playback
 
+import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.data.repository.FavoritesRepository
+import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
+import de.kleinabersmart.earloft.core.data.repository.PlaylistRepository
 import de.kleinabersmart.earloft.core.data.repository.ServerRepository
+import de.kleinabersmart.earloft.core.data.smart.SmartPlaylistRepository
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.download.DownloadRepository
+import de.kleinabersmart.earloft.core.model.Album
+import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.model.ServerInfo
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import kotlinx.coroutines.Dispatchers
@@ -22,13 +28,17 @@ import kotlinx.coroutines.flow.merge
 import javax.inject.Inject
 
 /**
- * Folders of the browse tree ([BrowseTree]) whose content changes without the playback: favorites, new episodes, subscriptions,
- * downloads and the music servers. Android Auto keeps a list, above all a tab, until it is told of a change: a song just given a
+ * Folders of the browse tree ([BrowseTree]) whose content changes without the playback: favorites, playlists, the library, books,
+ * new episodes, subscriptions, downloads and the music servers. Android Auto keeps a list, above all a tab, until it is told of a change: a song just given a
  * heart was missing in "Favorites", an episode that arrived on the way in "New episodes", the albums of a server just switched off
  * stayed.
  */
 internal class BrowseChanges @Inject constructor(
     private val favoritesRepository: FavoritesRepository,
+    private val libraryRepository: LibraryRepository,
+    private val playlistRepository: PlaylistRepository,
+    private val smartPlaylistRepository: SmartPlaylistRepository,
+    private val episodeQueue: EpisodeQueue,
     private val podcastRepository: PodcastRepository,
     private val bookRepository: BookRepository,
     private val downloadRepository: DownloadRepository,
@@ -40,6 +50,13 @@ internal class BrowseChanges @Inject constructor(
         // With the list above: the folders of the favorite albums and artists come and go there.
         favoritesRepository.favoriteAlbums().map { albums -> albums.map { it.id } }.changing(MediaIds.FAVORITE_ALBUMS, MediaIds.FAVORITES),
         favoritesRepository.favoriteArtists().map { artists -> artists.map { it.id } }.changing(MediaIds.FAVORITE_ARTISTS, MediaIds.FAVORITES),
+        // What the lists show, not their songs: a playlist is read anew when it is opened.
+        playlistRepository.playlists().map { playlists -> playlists.map { it.id to it.name } }.changing(MediaIds.PLAYLISTS),
+        smartPlaylistRepository.observeAll().map { playlists -> playlists.map { it.id to it.name } }.changing(MediaIds.PLAYLISTS),
+        libraryRepository.albums().libraryChanges(),
+        bookRepository.books().bookChanges(),
+        // The queue rearranged on the phone.
+        episodeQueue.order.changing(MediaIds.EPISODES_CONTINUE),
         podcastRepository.newestOpenEpisodes(PodcastBrowse.NEW_LIMIT).map { episodes -> episodes.map { it.book.id } }.changing(MediaIds.EPISODES_NEW),
         podcastRepository.feeds.map { feeds -> feeds.map { it.id to it.title } }.changing(MediaIds.FEEDS),
         // The entries of the new episodes carry a mark for the download.
@@ -51,6 +68,20 @@ internal class BrowseChanges @Inject constructor(
         serverRepository.servers().sourceChanges(),
     ).merge().flowOn(Dispatchers.Default)
 }
+
+/** Music folders made from the albums of the library. */
+internal val LIBRARY_FOLDERS = listOf(MediaIds.ALBUMS, MediaIds.ARTISTS, MediaIds.GENRES)
+
+/** Folders made from the list of books. */
+internal val BOOK_FOLDERS = listOf(MediaIds.BOOKS_ALL, MediaIds.BOOKS_RECENT, MediaIds.AUTHORS, MediaIds.SERIES)
+
+/** [LIBRARY_FOLDERS] whenever albums came, went or were renamed, mostly with a sync; plays and favorites don't count. */
+internal fun Flow<List<Album>>.libraryChanges(): Flow<List<String>> =
+    map { albums -> albums.map { it.id to it.title } }.changing(*LIBRARY_FOLDERS.toTypedArray())
+
+/** [BOOK_FOLDERS] whenever books came, went or were renamed; the progress doesn't count, it changes all the time while listening. */
+internal fun Flow<List<BookWithProgress>>.bookChanges(): Flow<List<String>> =
+    map { books -> books.map { it.book.id to it.book.title }.sortedBy { it.first } }.changing(*BOOK_FOLDERS.toTypedArray())
 
 /** Music folders whose content depends on which sources are switched on, and the list of the sources itself. */
 internal val SOURCE_FOLDERS = listOf(

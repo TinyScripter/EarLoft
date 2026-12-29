@@ -1,5 +1,10 @@
 package de.kleinabersmart.earloft.core.playback
 
+import de.kleinabersmart.earloft.core.model.Album
+import de.kleinabersmart.earloft.core.model.Book
+import de.kleinabersmart.earloft.core.model.BookKind
+import de.kleinabersmart.earloft.core.model.BookProgress
+import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.model.ServerInfo
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -83,6 +88,28 @@ class BrowseChangesTest {
         servers.value = listOf(server("b"), server("c"))
         advanceTimeBy(2 * CHANGE_DEBOUNCE_MS)
         assertEquals(3, told.size)
+    }
+
+    @Test
+    fun `a new book or album tells its folders, listening doesn't`() = runTest {
+        val book = Book(1, "srv", BookKind.BOOK, "One", "Author", durationMs = 1_000, remoteId = "1")
+        val books = MutableStateFlow(listOf(BookWithProgress(book, null)))
+        val albums = MutableStateFlow(listOf(Album(1, "One", "Artist", year = null, songCount = 9)))
+        backgroundScope.launch { merge(books.bookChanges(), albums.libraryChanges()).collect(told::add) }
+        advanceTimeBy(2 * CHANGE_DEBOUNCE_MS)
+
+        books.value = listOf(BookWithProgress(book, BookProgress(positionMs = 500, durationMs = 1_000, finished = false, updatedAt = 1)))
+        albums.value = albums.value.map { it.copy(lastPlayedAt = 5) }
+        advanceTimeBy(2 * CHANGE_DEBOUNCE_MS)
+        assertEquals("only listened", emptyList<List<String>>(), told)
+
+        books.value += BookWithProgress(book.copy(id = 2, title = "Two"), null)
+        advanceTimeBy(2 * CHANGE_DEBOUNCE_MS)
+        assertEquals(listOf(MediaIds.BOOKS_ALL, MediaIds.BOOKS_RECENT, MediaIds.AUTHORS, MediaIds.SERIES), told.single())
+
+        albums.value += Album(2, "Two", "Artist", year = null, songCount = 9)
+        advanceTimeBy(2 * CHANGE_DEBOUNCE_MS)
+        assertEquals(listOf(MediaIds.ALBUMS, MediaIds.ARTISTS, MediaIds.GENRES), told.last())
     }
 
     private fun server(id: String, enabled: Boolean = true, syncedAt: Long = 0) =

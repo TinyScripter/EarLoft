@@ -281,6 +281,24 @@ class PodcastSourceSwitchTest {
     }
 
     @Test
+    fun `episodes that differ only in the query of their address are not mixed up`() {
+        val day = 24 * 60 * 60 * 1000L
+        val known = listOf(
+            KnownEpisode(1, "old-1", "https://a.example/play?id=1", "One", 10 * day),
+            KnownEpisode(2, "old-2", "https://a.example/play?id=2", "Two", 11 * day),
+            KnownEpisode(3, "old-3", "https://a.example/play?id=3", "Three", 12 * day),
+        )
+        val fresh = listOf(
+            // Same address, new title; same title, new address; a new episode.
+            episode("new-3", "http://a.example/play?id=3", "Three (updated)", 12 * day),
+            episode("new-2", "https://a.example/play?id=2&token=x", "Two", 11 * day),
+            episode("new-4", "https://a.example/play?id=4", "Four", 13 * day),
+        )
+
+        assertEquals(mapOf(3L to "new-3", 2L to "new-2"), matchEpisodes(known, fresh).mapValues { it.value.guid })
+    }
+
+    @Test
     fun `statistics move to the new group and add up where entries meet`() {
         fun stat(source: String, group: String, item: String, ms: Long, at: Long) =
             ListeningStatEntity(statId = 7, source = source, kind = BookKind.EPISODE, groupKey = group, groupTitle = "T",

@@ -8,6 +8,7 @@ import androidx.media3.extractor.metadata.id3.ChapterFrame
 import androidx.media3.extractor.metadata.id3.InternalFrame
 import androidx.media3.extractor.metadata.id3.TextInformationFrame
 import androidx.media3.extractor.metadata.vorbis.VorbisComment
+import de.kleinabersmart.earloft.core.datasource.tags.FileTags
 
 /**
  * What an episode or book says about itself that MediaStore doesn't provide (concept 12.1): publication date,
@@ -22,8 +23,8 @@ data class SpokenTags(
     val series: String? = null,
     val seriesPart: String? = null,
 ) {
-    /** The year at the start of [date] ("2024", "2024-05-01"). */
-    val year: Int? get() = date?.let { YEAR.find(it.trim())?.value?.toIntOrNull() }
+    /** The year of [date] ("2024", "2024-05-01", "20240501"). */
+    val year: Int? get() = date?.let(FileTags::yearOf)
 
     companion object {
         /** Shorter than this is not a chapter but a cut mark (the jingle marks of some broadcasters). */
@@ -39,7 +40,6 @@ data class SpokenTags(
             return "$year-$month-$day"
         }
         private val DESCRIPTION_FRAMES = listOf("TDES")
-        private val YEAR = Regex("""^\d{4}(?!\d)""")
 
         /** [pictures]: also the pictures of the chapters; without, a scan doesn't keep the images of a whole library in memory. */
         @OptIn(UnstableApi::class)

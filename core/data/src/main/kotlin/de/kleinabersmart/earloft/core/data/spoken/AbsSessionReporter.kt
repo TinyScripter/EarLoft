@@ -60,6 +60,9 @@ class AbsSessionReporter @Inject constructor(
     private val userIds = ConcurrentHashMap<String, Pair<String, String>>()
     private val lastPush = ConcurrentHashMap<String, Long>()
 
+    /** Reports of one session wait for each other ([send]). */
+    private val sendLocks = ConcurrentHashMap<String, Mutex>()
+
     /**
      * Books [listenedMs] of listened content time into the running session of the book [bookId], which is now at [positionMs]
      * (`null`: unknown, the previous position stays). Sent at most every [PUSH_INTERVAL_MS], with [force] (pause, switch, end) immediately.
@@ -111,7 +114,13 @@ class AbsSessionReporter @Inject constructor(
 
     private enum class Sent { DONE, FAILED, UNREACHABLE }
 
-    private suspend fun send(sessionId: String): Sent {
+    /**
+     * One report of a session at a time, with its state read only then: the server replaces the totals, so an older state arriving after a
+     * newer one would take listening time away again.
+     */
+    private suspend fun send(sessionId: String): Sent = sendLocks.computeIfAbsent(sessionId) { Mutex() }.withLock { sendNow(sessionId) }
+
+    private suspend fun sendNow(sessionId: String): Sent {
         val session = dao.session(sessionId) ?: return Sent.DONE
         if (!session.dirty) return Sent.DONE
         val book = bookDao.book(session.bookId) ?: return Sent.DONE

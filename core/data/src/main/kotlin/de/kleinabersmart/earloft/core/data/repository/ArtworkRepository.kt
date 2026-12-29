@@ -123,8 +123,16 @@ class ArtworkRepository @Inject constructor(
         if (longestSide < sizePx) originalSides[albumId] = longestSide
     }
 
-    /** Deletes the cover files of albums that no longer exist (phone; the watch only keeps those of its downloads). */
-    suspend fun retainAlbumCoverFiles(): Int = coverFiles.retainOnly(libraryDao.getAllAlbumIds().toSet())
+    /**
+     * Deletes the cover files of albums that no longer exist, and the images from the internet of such albums and artists (phone; the
+     * watch only keeps the covers of its downloads).
+     */
+    suspend fun retainLibraryImageFiles(): Int {
+        val albumIds = libraryDao.getAllAlbumIds().toSet()
+        val artistIds = libraryDao.getAllArtistIds().toSet()
+        return coverFiles.retainOnly(albumIds) +
+            onlineFiles.retainOnly(OnlineImageKind.ALBUM, albumIds) + onlineFiles.retainOnly(OnlineImageKind.ARTIST, artistIds)
+    }
 
     private suspend fun loadFromSource(albumId: Long, sizePx: Int): Bitmap? {
         val source = libraryDao.getCoverSource(albumId) ?: return null

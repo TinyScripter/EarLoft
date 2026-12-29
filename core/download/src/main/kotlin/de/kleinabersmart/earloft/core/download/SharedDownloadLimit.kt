@@ -165,10 +165,10 @@ internal fun sizesToRemember(
     .filter { it.id !in planned && downloadedBytes(it.id) > 0 && it.bytes > (known[it.id] ?: 0) }
     .associate { it.id to it.bytes }
 
-/** Bytes a song's download takes: the size the server gave, otherwise from its bit rate, otherwise at [SONG_FALLBACK_KBPS]. */
-internal fun songBytes(durationMs: Long, sizeBytes: Long?, bitRateKbps: Int?): Long = when {
+/** Bytes a song's download takes: the size the server gave, otherwise from its [bitRate] (bit/s), otherwise at [SONG_FALLBACK_KBPS]. */
+internal fun songBytes(durationMs: Long, sizeBytes: Long?, bitRate: Int?): Long = when {
     sizeBytes != null && sizeBytes > 0 -> sizeBytes
-    bitRateKbps != null && bitRateKbps > 0 -> estimatedBytes(durationMs, bitRateKbps)
+    bitRate != null && bitRate > 0 -> durationMs.coerceAtLeast(0) * bitRate / BITS_PER_BYTE / MS_PER_SECOND
     else -> estimatedBytes(durationMs, SONG_FALLBACK_KBPS)
 }
 
@@ -182,3 +182,6 @@ internal const val SPOKEN_KBPS = 128
 internal const val SONG_FALLBACK_KBPS = 320
 
 internal const val BYTES_PER_GB = 1_000_000_000L
+
+private const val BITS_PER_BYTE = 8
+private const val MS_PER_SECOND = 1000

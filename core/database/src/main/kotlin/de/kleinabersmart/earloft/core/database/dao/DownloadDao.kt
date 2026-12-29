@@ -39,7 +39,7 @@ private const val FAVORITE_WANTED = """(
 )"""
 
 /**
- * A song for a download limit (the car's shared one, the phone's music limit): [sizeBytes] and [bitRate] (kbit/s) of its largest
+ * A song for a download limit (the car's shared one, the phone's music limit): [sizeBytes] and [bitRate] (bit/s) of its largest
  * source, if the server said.
  */
 data class FavoriteSizeRow(val songId: Long, val durationMs: Long, val sizeBytes: Long?, val bitRate: Int?)

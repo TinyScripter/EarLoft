@@ -332,9 +332,9 @@ class WebDavBookScanner internal constructor(private val share: DavBookShare) {
 
         /**
          * Version of the reading, in the fingerprint: whoever adopts more from the files or changes the rules increments it, and every
-         * book is read once more.
+         * book is read once more. 2: years from dates without separators ("20160520").
          */
-        private const val READ_VERSION = 1
+        private const val READ_VERSION = 2
 
         /**
          * The unit a stored book belongs to: a disc folder's book ("A/T/CD 1/", kept apart because its album names another book) is

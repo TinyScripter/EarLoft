@@ -196,6 +196,9 @@ class LocalPodcastLayoutTest {
         val mp4 = SpokenTags.from(listOf(Metadata(InternalFrame("com.apple.iTunes", "SUBTITLE", "Crime novel"))))
         val none = SpokenTags.from(listOf(Metadata(TextInformationFrame("TDRC", null, listOf("20190")))))
 
+        val compact = SpokenTags.from(listOf(Metadata(TextInformationFrame("TDRC", null, listOf("20190501")))))
+
+        assertEquals(2019, compact.year)
         assertEquals("A novel", id3.subtitle)
         assertEquals(2019, id3.year)
         assertEquals("Part 2", vorbis.subtitle)

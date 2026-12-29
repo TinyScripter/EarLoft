@@ -140,9 +140,9 @@ class SharedLimitTest {
         // Partly done: at least what is there.
         assertEquals(70_000_000L, spokenBytes(hour, files = 2, done = 1, doneBytes = 70_000_000))
 
-        assertEquals(9_000_000L, songBytes(hour, sizeBytes = 9_000_000, bitRateKbps = 320))
-        assertEquals(144_000_000L, songBytes(hour, sizeBytes = null, bitRateKbps = 320))
-        assertEquals(144_000_000L, songBytes(hour, sizeBytes = 0, bitRateKbps = null))
+        assertEquals(9_000_000L, songBytes(hour, sizeBytes = 9_000_000, bitRate = 320_000))
+        assertEquals(144_000_000L, songBytes(hour, sizeBytes = null, bitRate = 320_000))
+        assertEquals(144_000_000L, songBytes(hour, sizeBytes = 0, bitRate = null))
     }
 
     @Test

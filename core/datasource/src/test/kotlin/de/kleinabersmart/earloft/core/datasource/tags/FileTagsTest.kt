@@ -128,6 +128,8 @@ class FileTagsTest {
         assertNull(FileTags.leadingNumber("A1"))
         assertEquals(12, FileTags.leadingNumber(" 12 "))
         assertEquals(2016, FileTags.yearOf("20.05.2016"))
+        assertEquals(2016, FileTags.yearOf("20160520"))
+        assertNull("no date", FileTags.yearOf("20161399"))
         assertNull(FileTags.yearOf("unknown"))
         assertEquals("Rock", FileTags.genreName("(17)Rock"))
         assertNull(FileTags.genreName("(17)"))

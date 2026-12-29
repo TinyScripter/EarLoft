@@ -29,6 +29,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import java.io.FileNotFoundException
+import java.time.Duration
 import java.util.Collections
 
 /** With a real ExoPlayer whose titles all fail to load: what it keeps (error, position, play state) decides what the recovery may do. */
@@ -183,14 +184,17 @@ class SourceErrorRecoveryTest {
         settle()
     }
 
-    /** Until the player has stood still with its error for a while; the loads run on threads of their own. */
+    /**
+     * Until the player has stood still with its error for a while; the loads run on threads of their own. Robolectric's clock only moves
+     * when told to, and the player looks for a failed load in delayed steps: without moving it, that depended on which thread was faster.
+     */
     private fun settle() {
         val main = shadowOf(Looper.getMainLooper())
-        val deadline = System.currentTimeMillis() + 10_000
+        val deadline = System.currentTimeMillis() + 30_000
         var quietSince = System.currentTimeMillis()
         while (System.currentTimeMillis() - quietSince < 300) {
             check(System.currentTimeMillis() < deadline) { "The player did not come to rest" }
-            main.idle()
+            main.idleFor(Duration.ofMillis(10))
             if (player.playbackState != Player.STATE_IDLE || player.playerError == null) quietSince = System.currentTimeMillis()
             Thread.sleep(5)
         }

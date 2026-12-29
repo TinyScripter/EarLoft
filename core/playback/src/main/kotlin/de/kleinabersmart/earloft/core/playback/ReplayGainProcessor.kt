@@ -103,6 +103,8 @@ internal class ReplayGainProcessor : BaseAudioProcessor() {
         if (timeline.getIndexOfPeriod(periodUid) == C.INDEX_UNSET) return null
         val windowIndex = timeline.getPeriodByUid(periodUid, Timeline.Period()).windowIndex
         val item = timeline.getWindow(windowIndex, Timeline.Window()).mediaItem
+        // Spoken content plays unadjusted (concept 12.4), even if a file carries values.
+        if (item.isSpoken) return CurrentTrack(songId = null, replayGain = null, inAlbum = false)
         val songId = item.songId
         val replayGain = songId?.let { databaseValues[it] } ?: tagValues[periodUid]
         fun neighbour(index: Int) =

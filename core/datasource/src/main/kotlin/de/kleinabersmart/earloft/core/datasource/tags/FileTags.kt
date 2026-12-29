@@ -108,14 +108,18 @@ data class FileTags(
 
         private val LEADING_NUMBER = Regex("""^\s*(\d+)""")
         private val YEAR = Regex("""(?<!\d)(\d{4})(?!\d)""")
+
+        /** `20160520`, as some download tools write it. */
+        private val COMPACT_DATE = Regex("""(?<!\d)(\d{4})(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?!\d)""")
         private val ID3V1_GENRE = Regex("""^\((\d+)\)(.*)$""")
 
         /** `"3/12"` → 3; 0 counts as missing. */
         internal fun leadingNumber(value: String): Int? =
             LEADING_NUMBER.find(value)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 }
 
-        /** `"2016-05-20"`, `"2016"` or `"20.05.2016"` → 2016. */
-        internal fun yearOf(value: String): Int? = YEAR.find(value)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 }
+        /** `"2016-05-20"`, `"2016"`, `"20160520"` or `"20.05.2016"` → 2016. */
+        internal fun yearOf(value: String): Int? =
+            (YEAR.find(value) ?: COMPACT_DATE.find(value))?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 }
 
         /**
          * An ID3v1 reference such as `"(17)Rock"` keeps its text; one without text (`"(17)"`, `"17"`) is dropped rather than shown

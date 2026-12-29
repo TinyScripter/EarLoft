@@ -106,6 +106,21 @@ class ReplayGainProcessorTest {
         assertFalse(pcm24.isActive)
     }
 
+    @Test
+    fun `books and episodes play unadjusted even with tags in the file`() {
+        val queue = QueueTimeline(MediaItem.Builder().setMediaId(BookIds.mediaId(3, 0)).build(), song(1, albumId = 7, track = 1))
+        val processor = pcm16Processor()
+        processor.setSettings(ReplayGainMode.TRACK, preAmpDb = 0f)
+        val tags = Metadata(VorbisComment("REPLAYGAIN_TRACK_GAIN", "-6.0206 dB"))
+        processor.onFormat(queue.getUidOfPeriod(0), tags)
+        processor.onFormat(queue.getUidOfPeriod(1), tags)
+
+        processor.flushTo(queue, 0)
+        assertEquals(listOf<Short>(1000), processor.process(1000))
+        processor.flushTo(queue, 1)
+        assertEquals(listOf<Short>(500), processor.process(1000))
+    }
+
     private fun pcm16Processor() = ReplayGainProcessor().apply {
         configure(AudioFormat(44_100, 1, C.ENCODING_PCM_16BIT))
         flush(StreamMetadata.DEFAULT)

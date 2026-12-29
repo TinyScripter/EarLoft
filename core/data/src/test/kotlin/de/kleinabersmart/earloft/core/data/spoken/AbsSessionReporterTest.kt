@@ -15,7 +15,11 @@ import de.kleinabersmart.earloft.core.database.entity.SpokenServerEntity
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsApi
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -31,6 +35,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 class AbsSessionReporterTest {
@@ -40,6 +46,9 @@ class AbsSessionReporterTest {
     private val requests = mutableListOf<Pair<String, String>>()
     private var failSessions = false
     private var unreachable = false
+
+    /** Runs once while the first session is on its way to the server. */
+    private var whileSending: (() -> Unit)? = null
     private var bookId = 0L
     private val registry = AbsServerRegistry()
 
@@ -58,6 +67,7 @@ class AbsSessionReporterTest {
                 val request = chain.request()
                 val body = Buffer().also { request.body?.writeTo(it) }.readUtf8()
                 requests += request.method + " " + request.url.encodedPath to body
+                if (request.url.encodedPath.endsWith("/session/local")) whileSending?.also { whileSending = null }?.invoke()
                 if (unreachable && request.url.encodedPath.endsWith("/session/local")) throw java.io.IOException("timeout")
                 val (code, json) = when {
                     request.url.encodedPath.endsWith("/api/me") ->
@@ -135,6 +145,28 @@ class AbsSessionReporterTest {
         reporter.record(bookId, 60_000, positionMs = 35_900_000, durationMs = 36_000_000, force = true, now = 1_000_010)
 
         assertEquals(36_000.0, sessions().single().getDouble("currentTime"), 0.001)
+    }
+
+    @Test
+    fun `a newer state waits for the older one that is still on its way`() = runTest {
+        val sending = CountDownLatch(1)
+        val answer = CountDownLatch(1)
+        whileSending = {
+            sending.countDown()
+            answer.await(10, TimeUnit.SECONDS)
+        }
+        val first = launch(Dispatchers.IO) { reporter.record(bookId, 60_000, 600_000, 36_000_000, force = true, now = 1_000_000) }
+        withContext(Dispatchers.IO) { sending.await(10, TimeUnit.SECONDS) }
+        val second = launch(Dispatchers.IO) { reporter.record(bookId, 30_000, 640_000, 36_000_000, force = true, now = 1_100_000) }
+        withContext(Dispatchers.IO) { while (db.absSessionDao().dirty().singleOrNull()?.timeListeningMs != 90_000L) delay(10) }
+        withContext(Dispatchers.IO) { delay(200) }
+        assertEquals("the second report waits", 1, sessions().size)
+
+        answer.countDown()
+        first.join()
+        second.join()
+        assertEquals(listOf(60.0, 90.0), sessions().map { it.getDouble("timeListening") })
+        assertTrue(db.absSessionDao().dirty().isEmpty())
     }
 
     @Test
