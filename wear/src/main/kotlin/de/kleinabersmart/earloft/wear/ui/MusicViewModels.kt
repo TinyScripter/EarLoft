@@ -65,6 +65,10 @@ class PhoneMusicViewModel @Inject constructor(private val remote: PhoneRemote) :
     val favorites: StateFlow<PhoneFavorites> = remote.favorites()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PhoneFavorites())
 
+    /** `false` once the phone's library is known to have no music. */
+    val canShuffleAll: StateFlow<Boolean> = remote.library.map { it?.albums?.isEmpty() != true }.orOnError(true)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
     /** [onStarted] then switches to the phone's now playing view; [onFailed] if the phone can't be reached (review H48). */
     fun shuffleAll(onStarted: () -> Unit, onFailed: () -> Unit) {
         viewModelScope.launch {

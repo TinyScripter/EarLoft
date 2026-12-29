@@ -52,7 +52,10 @@ sealed interface TrackListState {
         val items: List<TrackItem>,
         val truncated: Boolean = false,
     ) : TrackListState {
-        val canPlay: Boolean get() = loadedCount == null || loadedCount > 0
+        val canPlay: Boolean get() = if (loadedCount == null) songCount > 0 else loadedCount > 0
+
+        /** An empty list of the phone: nothing to play or to download. */
+        val isEmptyOnPhone: Boolean get() = loadedCount == null && songCount == 0
     }
 }
 
@@ -113,7 +116,9 @@ fun TrackListContent(
             item {
                 val loaded = state.loadedCount
                 ListText(
-                    if (loaded == null || loaded >= state.songCount) {
+                    if (state.isEmptyOnPhone) {
+                        stringResource(R.string.list_empty_phone)
+                    } else if (loaded == null || loaded >= state.songCount) {
                         pluralStringResource(R.plurals.song_count, state.songCount, state.songCount)
                     } else {
                         stringResource(R.string.selection_progress, loaded, state.songCount)
@@ -146,7 +151,8 @@ fun TrackListContent(
                     )
                 }
             }
-            if (onWatch != null) onWatchButton(onWatch, { onToggleWatch(true) }, { confirmRemove = true }, transformationSpec)
+            // An empty list that is on the watch can still be removed from there.
+            if (onWatch != null && !(state.isEmptyOnPhone && onWatch.status == OnWatchStatus.NOT_ON_WATCH)) onWatchButton(onWatch, { onToggleWatch(true) }, { confirmRemove = true }, transformationSpec)
             items(state.items, key = { it.key }) { track ->
                 Button(
                     onClick = { onPlay(track.key, false) },

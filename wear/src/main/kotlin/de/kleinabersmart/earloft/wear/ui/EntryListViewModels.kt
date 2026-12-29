@@ -263,11 +263,14 @@ private fun WearRemoteBookDto.toEntry() = ListEntry(
  */
 @HiltViewModel
 class RemotePodcastsViewModel @Inject constructor(remote: PhoneRemote) : ViewModel() {
-    private val library = remote.library
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_SUBSCRIPTION_MS), null)
+    /** The subscriptions as last shown, for [feedAt]. */
+    @Volatile
+    private var shownFeeds: List<WearRemotePodcastDto> = emptyList()
 
-    val state: StateFlow<EntryListState> = library.map { library ->
+    // Straight from the library: with a `null` of its own to start with, "no library" flashed up while it was only being read.
+    val state: StateFlow<EntryListState> = remote.library.map { library ->
         val feeds = library?.podcasts
+        shownFeeds = feeds.orEmpty()
         when {
             feeds == null -> EntryListState.Message(R.string.remote_no_library)
             else -> EntryListState.Ready(
@@ -279,7 +282,7 @@ class RemotePodcastsViewModel @Inject constructor(remote: PhoneRemote) : ViewMod
         }
     }.orOnError(LoadFailed).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_SUBSCRIPTION_MS), EntryListState.Loading)
 
-    fun feedAt(key: Long): WearRemotePodcastDto? = library.value?.podcasts?.getOrNull(key.toInt())
+    fun feedAt(key: Long): WearRemotePodcastDto? = shownFeeds.getOrNull(key.toInt())
 
     companion object {
         const val QUEUE_KEY = -1L
@@ -289,10 +292,14 @@ class RemotePodcastsViewModel @Inject constructor(remote: PhoneRemote) : ViewMod
 /** The phone's audiobooks, started ones first (Wear concept 17). */
 @HiltViewModel
 class RemoteBooksViewModel @Inject constructor(remote: PhoneRemote) : ViewModel() {
-    private val books = remote.library.map { it?.books }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_SUBSCRIPTION_MS), null)
+    /** The books as last shown, for [bookOf]. */
+    @Volatile
+    private var shownBooks: List<WearRemoteBookDto> = emptyList()
 
-    val state: StateFlow<EntryListState> = books.map { list ->
+    // Straight from the library, as in [RemotePodcastsViewModel].
+    val state: StateFlow<EntryListState> = remote.library.map { library ->
+        val list = library?.books
+        shownBooks = list.orEmpty()
         when {
             list == null -> EntryListState.Message(R.string.remote_no_library)
             list.isEmpty() -> EntryListState.Message(R.string.list_empty_phone)
@@ -300,7 +307,7 @@ class RemoteBooksViewModel @Inject constructor(remote: PhoneRemote) : ViewModel(
         }
     }.orOnError(LoadFailed).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STATE_SUBSCRIPTION_MS), EntryListState.Loading)
 
-    fun bookOf(key: Long): WearRemoteBookDto? = books.value?.firstOrNull { it.id == key }
+    fun bookOf(key: Long): WearRemoteBookDto? = shownBooks.firstOrNull { it.id == key }
 }
 
 /** The episodes of a subscription on the phone, queried on opening (again once the phone is back): started ones first, then the newest (Wear concept 17). */

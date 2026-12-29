@@ -506,7 +506,7 @@ class WearDownloadWorker internal constructor(
             is DownloadOutcome.Failed -> {
                 state.clearPhoneUnreachable()
                 Log.w(TAG, "Episode ${track.bookId} not loaded from the phone: ${outcome.reason}")
-                if (denied) state.setLastError(WearDownloadError.SERVER_DENIED)
+                state.setLastError(noPhoneCopyError(phoneOnly = track.isPhoneOnly, denied))
                 true
             }
             is DownloadOutcome.NoSpace -> {
@@ -538,7 +538,7 @@ class WearDownloadWorker internal constructor(
             is DownloadOutcome.Failed -> {
                 state.clearPhoneUnreachable()
                 Log.w(TAG, "Book ${track.bookId} file ${track.trackIndex} not loaded from the phone: ${outcome.reason}")
-                if (denied) state.setLastError(WearDownloadError.SERVER_DENIED)
+                state.setLastError(noPhoneCopyError(phoneOnly = track.isPhoneOnlyBook, denied))
                 true
             }
             is DownloadOutcome.NoSpace -> {
@@ -737,11 +737,7 @@ class WearDownloadWorker internal constructor(
             is DownloadOutcome.Failed -> {
                 state.clearPhoneUnreachable()
                 Log.w(TAG, "$uid not loaded from the phone: ${outcome.reason}")
-                when {
-                    serverFailed && denied -> state.setLastError(WearDownloadError.SERVER_DENIED)
-                    serverFailed -> state.setLastError(WearDownloadError.SERVER_NO_PHONE_COPY)
-                    else -> state.setLastError(WearDownloadError.PHONE_NO_COPY)
-                }
+                state.setLastError(noPhoneCopyError(phoneOnly = !serverFailed, denied))
                 true
             }
             is DownloadOutcome.NoSpace -> {
@@ -952,6 +948,16 @@ internal fun phoneWaitStep(runs: Int, pluggedIn: Boolean): PhoneWaitStep = when 
     runs < WatchState.PHONE_ATTEMPTS -> PhoneWaitStep.RETRY
     pluggedIn -> PhoneWaitStep.RETRY_ON_CHARGER
     else -> PhoneWaitStep.WAIT_FOR_CHARGER
+}
+
+/**
+ * Why a file is missing that the phone had no copy of either: only the phone could have it ([phoneOnly]), the server refused the login
+ * or access before ([denied], A3), or it was not reachable.
+ */
+internal fun noPhoneCopyError(phoneOnly: Boolean, denied: Boolean): WearDownloadError = when {
+    phoneOnly -> WearDownloadError.PHONE_NO_COPY
+    denied -> WearDownloadError.SERVER_DENIED
+    else -> WearDownloadError.SERVER_NO_PHONE_COPY
 }
 
 /** Failed attempts of episodes are stored next to those of songs ([WatchState]); own key so they do not mix. */

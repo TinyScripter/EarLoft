@@ -180,7 +180,7 @@ class WearDownloadWorkerTest {
         repeat(3) { runWorker() }
 
         assertEquals(listOf(0), edges.phoneCalls)
-        assertNull(state.lastError.value)
+        assertEquals(WearDownloadError.SERVER_NO_PHONE_COPY, state.lastError.value)
     }
 
     @Test
