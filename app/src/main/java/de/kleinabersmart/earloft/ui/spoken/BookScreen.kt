@@ -79,10 +79,8 @@ import de.kleinabersmart.earloft.core.model.DownloadFailure
 import androidx.annotation.StringRes
 import de.kleinabersmart.earloft.ui.formatBytes
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import de.kleinabersmart.earloft.core.ui.R as UiR
 import de.kleinabersmart.earloft.core.ui.components.BackButton
@@ -301,6 +299,7 @@ private fun BookHeader(
         Text(
             book.title,
             style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 12.dp),
         )
         // Many subtitles only name the series and volume ("Carl Mørck 10"), which appear below anyway, or are already in the title.
@@ -321,7 +320,7 @@ private fun BookHeader(
                 onClick = { onOpenGroup(BookGroupKind.AUTHOR, it) },
             )
         } else {
-            Text(book.author, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(book.author, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
         if (isBook) {
             parseSeries(book.series).forEach { series ->
@@ -388,7 +387,8 @@ private fun BookHeader(
         }
         // Books from ARD Sounds are often only available for a limited time (`books_improvements.md` M9).
         if (book.isArdSounds) book.availableUntil?.let { AvailabilityText(it, downloaded = download == TrackDownload.DONE) }
-        if (progress != null && progress.positionMs > 0) {
+        // Marked as listened without ever starting it and without a known length, the position is 0.
+        if (progress != null && (progress.positionMs > 0 || progress.finished)) {
             LinearProgressIndicator(
                 progress = { if (progress.finished) 1f else progress.fraction },
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),

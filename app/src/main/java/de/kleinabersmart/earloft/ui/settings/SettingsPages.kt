@@ -28,12 +28,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.text.input.KeyboardType
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.DEFAULT_RSS_BRIDGE
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -47,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kleinabersmart.earloft.R
+import de.kleinabersmart.earloft.core.common.foldedSortKey
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.data.spoken.BookButtons
 import de.kleinabersmart.earloft.core.data.spoken.SeekSteps
@@ -1094,7 +1097,7 @@ fun PodcastsSettingsScreen(
     if (choosingCountry) {
         val choices = remember(state.appleCountry) {
             (PodcastSettings.APPLE_COUNTRY_CHOICES + state.appleCountry).distinct()
-                .sortedBy { countryName(it) }
+                .sortedBy { countryName(it).foldedSortKey() }
         }
         ChoiceDialog(
             title = stringResource(R.string.settings_directory_apple_country),
@@ -1174,7 +1177,7 @@ private fun RssBridgeDialog(current: String, onSave: (String) -> Unit, onDismiss
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.settings_rss_bridge)) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.settings_rss_bridge_message), modifier = Modifier.padding(bottom = 12.dp))
                 OutlinedTextField(
                     value = url,

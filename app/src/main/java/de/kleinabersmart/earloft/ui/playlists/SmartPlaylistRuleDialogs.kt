@@ -326,7 +326,7 @@ private fun RangeRuleDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     NumberField(from, { from = it }, fromLabel, Modifier.weight(1f))
                     NumberField(to, { to = it }, toLabel, Modifier.weight(1f))
@@ -361,7 +361,7 @@ private fun AgeRuleDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 NumberField(days, { days = it }, stringResource(R.string.smart_rule_days), Modifier.fillMaxWidth())
                 Column(Modifier.selectableGroup()) {
                     RadioRow(withinLabel(shown), mode == AgeMode.WITHIN_DAYS) { mode = AgeMode.WITHIN_DAYS }

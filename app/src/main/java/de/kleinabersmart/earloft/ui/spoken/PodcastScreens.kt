@@ -748,6 +748,10 @@ private val HEADER_ART_SIZE = 144.dp
 
 /** Cover size of the compact header: two lines of the smaller title still fit next to it. */
 private val HEADER_ART_SIZE_COMPACT = 56.dp
+private val HEADER_BUTTON_SIZE = 40.dp
+
+/** Above this font size two lines of title and the author no longer fit above the buttons. */
+private const val TWO_LINE_TITLE_MAX_FONT_SCALE = 1.3f
 
 /** From this collapse fraction on, the buttons below the title are gone (they would otherwise overlap the shrinking title). */
 private const val HEADER_BUTTONS_GONE_AT = 0.25f
@@ -764,9 +768,9 @@ private fun FeedHeaderRow(current: PodcastFeed, fraction: () -> Float, onInfo: (
             PodcastArt(current.imageUrl, Modifier.sharedPageCover().fillMaxSize())
             if (current.isPaused) FeedPausedBadge(Modifier.align(Alignment.TopStart).padding(4.dp))
         }
-        // Title and author centered relative to the image height, the buttons flush with the image's bottom edge.
+        // The buttons flush with the image's bottom edge, title and author centered in the height above them.
         Box(Modifier.weight(1f).collapsingHeight(HEADER_ART_SIZE, HEADER_ART_SIZE_COMPACT, fraction).padding(start = 16.dp)) {
-            Column(Modifier.align(Alignment.Center).fillMaxWidth()) {
+            Column(Modifier.align(Alignment.Center).fillMaxWidth().collapsingSpaceBelow(HEADER_BUTTON_SIZE, fraction)) {
                 FeedHeaderTitle(current.title, fraction)
                 // A podcast the feed marks as explicit gets the mark in front of its author.
                 if (current.author.isNotBlank() || current.explicit) {
@@ -793,17 +797,17 @@ private fun FeedHeaderRow(current: PodcastFeed, fraction: () -> Float, onInfo: (
                         .graphicsLayer { alpha = (1f - fraction() / HEADER_BUTTONS_GONE_AT).coerceIn(0f, 1f) },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(onClick = onInfo, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = onInfo, modifier = Modifier.size(HEADER_BUTTON_SIZE)) {
                         Icon(painterResource(DesignR.drawable.ic_info), contentDescription = stringResource(R.string.podcast_info))
                     }
                     // A trial subscription has no settings; it applies only as long as its episodes are in the queue.
                     if (current.subscribed) {
-                        IconButton(onClick = onSettings, modifier = Modifier.size(40.dp)) {
+                        IconButton(onClick = onSettings, modifier = Modifier.size(HEADER_BUTTON_SIZE)) {
                             Icon(painterResource(DesignR.drawable.ic_settings), contentDescription = stringResource(R.string.podcast_settings))
                         }
                     }
                     // If the feed names a page for support (`podcast:funding`), it is shown here.
-                    current.fundingUrl?.let { FundingButton(it, current.fundingLabel, 40.dp) }
+                    current.fundingUrl?.let { FundingButton(it, current.fundingLabel, HEADER_BUTTON_SIZE) }
                 }
             }
         }
@@ -814,7 +818,8 @@ private fun FeedHeaderRow(current: PodcastFeed, fraction: () -> Float, onInfo: (
 @Composable
 private fun FeedHeaderTitle(title: String, fraction: () -> Float) {
     val style = lerp(MaterialTheme.typography.titleLarge, MaterialTheme.typography.titleMedium, fraction())
-    Text(title, style = style, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    val maxLines = if (LocalDensity.current.fontScale <= TWO_LINE_TITLE_MAX_FONT_SCALE) 2 else 1
+    Text(title, style = style, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 }
 
 /** Sorting of the subscriptions (start and "Subscriptions" tab share it). */

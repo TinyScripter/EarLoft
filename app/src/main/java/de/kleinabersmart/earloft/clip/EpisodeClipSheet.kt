@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.clip
 
 import android.content.Context
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,6 +70,13 @@ fun EpisodeClipSheet(
     val close = {
         viewModel.close()
         onDismiss()
+    }
+    val latestClose by rememberUpdatedState(close)
+    LaunchedEffect(viewModel, context) {
+        viewModel.gone.collect {
+            Toast.makeText(context, R.string.clip_failed, Toast.LENGTH_LONG).show()
+            latestClose()
+        }
     }
     ModalBottomSheet(onDismissRequest = close) {
         val current = state

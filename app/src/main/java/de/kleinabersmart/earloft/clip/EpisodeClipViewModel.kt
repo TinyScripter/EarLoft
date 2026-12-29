@@ -78,6 +78,10 @@ class EpisodeClipViewModel @Inject constructor(
     private val _shares = Channel<ClipShare>(Channel.BUFFERED)
     val shareRequests: Flow<ClipShare> = _shares.receiveAsFlow()
 
+    /** The episode to clip is gone, e.g. removed from the feed since. */
+    private val _gone = Channel<Unit>(Channel.CONFLATED)
+    val gone: Flow<Unit> = _gone.receiveAsFlow()
+
     private var preview: ExoPlayer? = null
     private var export: Job? = null
 
@@ -88,7 +92,11 @@ class EpisodeClipViewModel @Inject constructor(
     fun open(bookId: Long, positionMs: Long, durationMs: Long) {
         if (_state.value?.bookId == bookId) return
         viewModelScope.launch {
-            val source = shares.clipSource(bookId) ?: return@launch
+            val source = shares.clipSource(bookId)
+            if (source == null) {
+                _gone.send(Unit)
+                return@launch
+            }
             val duration = maxOf(source.durationMs, durationMs)
             _state.value = ClipUiState(bookId, source, ClipRange.from(positionMs, duration), source.linkable)
         }

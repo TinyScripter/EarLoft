@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.lerp
+import androidx.compose.ui.unit.offset
 import kotlin.math.roundToInt
 
 /**
@@ -81,6 +82,13 @@ internal fun Modifier.collapsingHeight(expanded: Dp, collapsed: Dp, fraction: ()
     val height = lerp(expanded, collapsed, fraction()).roundToPx()
     val placeable = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
     layout(placeable.width, height) { placeable.place(0, 0) }
+}
+
+/** Room of [size] below the content that closes while [fraction] goes to 1. */
+internal fun Modifier.collapsingSpaceBelow(size: Dp, fraction: () -> Float): Modifier = layout { measurable, constraints ->
+    val space = (size.toPx() * (1f - fraction())).roundToInt().coerceAtLeast(0)
+    val placeable = measurable.measure(constraints.offset(vertical = -space))
+    layout(placeable.width, placeable.height + space) { placeable.place(0, 0) }
 }
 
 /**

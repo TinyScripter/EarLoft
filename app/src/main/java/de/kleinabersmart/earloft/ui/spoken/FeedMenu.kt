@@ -3,9 +3,11 @@ package de.kleinabersmart.earloft.ui.spoken
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
@@ -62,7 +64,7 @@ private fun FeedTitleDialog(feed: PodcastFeed, onConfirm: (String?) -> Unit, onD
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.podcast_rename)) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
