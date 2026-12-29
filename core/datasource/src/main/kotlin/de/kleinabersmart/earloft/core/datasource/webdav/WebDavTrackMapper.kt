@@ -17,7 +17,8 @@ internal object WebDavTrackMapper {
 
     /**
      * Version of the tag reading, in the last two digits of `lastModified` (like `MediaStoreTrackMapper.TAGS_VERSION`): whoever adopts
-     * more from the tags or changes the rules below increments it, and every file is read once more. 2: years from dates without separators ("20160520").
+     * more from the tags or changes the rules below increments it, and every file is read once more.
+     * 2: years from dates without separators ("20160520").
      */
     const val TAGS_VERSION = 2L
 

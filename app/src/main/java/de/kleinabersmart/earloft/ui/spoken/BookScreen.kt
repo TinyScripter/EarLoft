@@ -320,7 +320,12 @@ private fun BookHeader(
                 onClick = { onOpenGroup(BookGroupKind.AUTHOR, it) },
             )
         } else {
-            Text(book.author, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            Text(
+                book.author,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
         }
         if (isBook) {
             parseSeries(book.series).forEach { series ->

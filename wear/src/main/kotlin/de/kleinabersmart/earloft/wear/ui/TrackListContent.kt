@@ -152,7 +152,9 @@ fun TrackListContent(
                 }
             }
             // An empty list that is on the watch can still be removed from there.
-            if (onWatch != null && !(state.isEmptyOnPhone && onWatch.status == OnWatchStatus.NOT_ON_WATCH)) onWatchButton(onWatch, { onToggleWatch(true) }, { confirmRemove = true }, transformationSpec)
+            if (onWatch != null && !(state.isEmptyOnPhone && onWatch.status == OnWatchStatus.NOT_ON_WATCH)) {
+                onWatchButton(onWatch, { onToggleWatch(true) }, { confirmRemove = true }, transformationSpec)
+            }
             items(state.items, key = { it.key }) { track ->
                 Button(
                     onClick = { onPlay(track.key, false) },

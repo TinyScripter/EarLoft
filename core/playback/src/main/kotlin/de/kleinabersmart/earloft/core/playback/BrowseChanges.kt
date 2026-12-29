@@ -29,8 +29,8 @@ import javax.inject.Inject
 
 /**
  * Folders of the browse tree ([BrowseTree]) whose content changes without the playback: favorites, playlists, the library, books,
- * new episodes, subscriptions, downloads and the music servers. Android Auto keeps a list, above all a tab, until it is told of a change: a song just given a
- * heart was missing in "Favorites", an episode that arrived on the way in "New episodes", the albums of a server just switched off
+ * new episodes, subscriptions, downloads and the music servers. Android Auto keeps a list, above all a tab, until it is told of a
+ * change: a song just given a heart was missing in "Favorites", an episode that arrived on the way in "New episodes", the albums of a server just switched off
  * stayed.
  */
 internal class BrowseChanges @Inject constructor(

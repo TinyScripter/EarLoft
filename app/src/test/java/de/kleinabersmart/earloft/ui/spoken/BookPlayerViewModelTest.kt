@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.spoken
 
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -19,11 +20,14 @@ import de.kleinabersmart.earloft.core.playback.SpokenEntry
 import de.kleinabersmart.earloft.testing.FakePlaybackConnection
 import de.kleinabersmart.earloft.testing.FakePlaybackConnection.Command
 import de.kleinabersmart.earloft.testing.MainDispatcherRule
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import de.kleinabersmart.earloft.testing.awaitReal
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -89,6 +93,12 @@ class BookPlayerViewModelTest {
                 BookChapterEntity(bookId, chapterIndex = 2, title = "Three", startMs = 80 * MINUTE_MS, endMs = 2 * HOUR_MS),
             ),
         )
+    }
+
+    /** Its flows would otherwise still use `Dispatchers.Main` while the rule resets it, which fails this test or the next one. */
+    @After
+    fun tearDown() = runTest {
+        awaitReal { viewModel.viewModelScope.coroutineContext.job.cancelAndJoin() }
     }
 
     /** Plays the second file at [offsetMs] and waits until the ViewModel has loaded the timeline. */

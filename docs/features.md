@@ -28,6 +28,9 @@ library.
 - **Chromecast** (see [Known limitations](../limitations/)).
 - **Sleep timer** with a duration or to the end of the chapter or episode. For audiobooks and podcasts, shake the phone to
   extend it.
+- **Your year as a story:** from December 25 to January 6, the home view of each area offers a look back at your year, page by
+  page: listening time, favorites, discoveries and habits. Hide it for this time or for good. The year in review in the
+  statistics is there all year.
 - **Notifications about new content:** new albums, episodes and audiobooks, each area with its own notification (and
   notification channel). Tapping it opens the album, podcast or audiobook directly.
 - **Share** songs, albums, artists, podcasts and audiobooks as links to open sources (MusicBrainz, the podcast's
