@@ -48,9 +48,14 @@ class CastMediaResolver @Inject constructor(
 ) {
     /**
      * Songs without a usable source are missing from the result. [excludedSources]: servers the receiver couldn't reach
-     * in this session (including [PhoneCastServer.SOURCE_ID]); songs fall back to the next one.
+     * in this session (including [PhoneCastServer.SOURCE_ID]); songs fall back to the next one. [transcodeOgg]: the receiver breaks
+     * off Ogg files before their end, so servers transcode them. The phone can't, its own Ogg files go out as they are.
      */
-    suspend fun resolve(songIds: Collection<Long>, excludedSources: Set<String> = emptySet()): Map<Long, CastMedia> {
+    suspend fun resolve(
+        songIds: Collection<Long>,
+        excludedSources: Set<String> = emptySet(),
+        transcodeOgg: Boolean = false,
+    ): Map<Long, CastMedia> {
         val result = HashMap<Long, CastMedia>()
         val forPhone = HashMap<Long, List<PlayableSourceRow>>()
         songIds.distinct().chunked(SQLITE_MAX_VARIABLES).forEach { chunk ->
@@ -59,7 +64,7 @@ class CastMediaResolver @Inject constructor(
                 .forEach { (songId, rows) ->
                     val server = rows.filter { it.sourceType.isServer && it.sourceId !in excludedSources }
                         .sortedWith(SourcePreference)
-                        .firstNotNullOfOrNull { castMedia(it) }
+                        .firstNotNullOfOrNull { castMedia(it, transcodeOgg) }
                     if (server != null) result[songId] = server else forPhone[songId] = rows
                 }
         }
@@ -72,10 +77,12 @@ class CastMediaResolver @Inject constructor(
         return result
     }
 
-    private suspend fun castMedia(row: PlayableSourceRow): CastMedia? {
+    private suspend fun castMedia(row: PlayableSourceRow, transcodeOgg: Boolean): CastMedia? {
         val source = registry[row.sourceId] as? ExternalPlayback ?: return null
         // Via Plex' relay only transcoded streams pass.
-        val playable = CastFormats.playableMimeType(row.mimeType).takeUnless { (source as? RemoteTranscoding)?.onlyTranscoded == true }
+        val playable = CastFormats.playableMimeType(row.mimeType)
+            .takeUnless { (source as? RemoteTranscoding)?.onlyTranscoded == true }
+            .takeUnless { transcodeOgg && CastFormats.isOgg(it) }
         return CastMedia(
             streamUrl = source.externalStreamUrl(row.remoteId, if (playable == null) CastFormats.TRANSCODE_TARGET else null),
             mimeType = playable ?: CastFormats.TRANSCODED_MIME_TYPE,
@@ -160,9 +167,14 @@ object CastFormats {
         "audio/wav", "audio/x-wav", "audio/wave",
     )
 
+    private val OGG = setOf("audio/ogg", "audio/opus", "audio/vorbis")
+
     /** The MIME type for the receiver, `null` = must be transcoded (also for an unknown type). */
     fun playableMimeType(mimeType: String?): String? =
         mimeType?.lowercase()?.substringBefore(';')?.trim()?.takeIf { it in PLAYABLE }
+
+    /** Whether [mimeType] stands for an Ogg file; servers and scanners name Opus and Vorbis files by the container or the codec. */
+    fun isOgg(mimeType: String?): Boolean = mimeType in OGG
 
     /** The MIME type of a download by its extension (see `DownloadStorage.extensionFor`); `null` if unknown. */
     fun mimeTypeOfFileName(fileName: String): String? = when (fileName.substringAfterLast('.', "").lowercase()) {

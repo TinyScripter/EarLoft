@@ -40,6 +40,10 @@ class CastMediaCache @Inject constructor(
     /** Servers the receiver couldn't reach in this session. */
     private val excluded: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
+    /** The session's receiver breaks off Ogg files ([breaksOffOgg]). */
+    @Volatile
+    private var transcodeOgg = false
+
     /** Key per Audiobookshelf server; `null` until loaded. */
     @Volatile
     private var serverKeys: Map<String, String>? = null
@@ -59,7 +63,7 @@ class CastMediaCache @Inject constructor(
         val missing = songIds.filterNot(entries::containsKey).distinct()
         if (missing.isEmpty()) return
         val started = generation.get()
-        val resolved = resolver.resolve(missing, excluded.toSet())
+        val resolved = resolver.resolve(missing, excluded.toSet(), transcodeOgg)
         if (generation.get() != started) return
         missing.forEach { entries[it] = Entry(resolved[it]) }
     }
@@ -166,8 +170,12 @@ class CastMediaCache @Inject constructor(
         else -> "audio/mpeg"
     }
 
-    /** At the start of every session: servers or passwords may have changed since the last one. */
-    fun clear() {
+    /**
+     * At the start of every session: servers or passwords may have changed since the last one, and the receiver may be another
+     * ([receiverModel]: its model name).
+     */
+    fun startSession(receiverModel: String?) {
+        transcodeOgg = breaksOffOgg(receiverModel)
         generation.incrementAndGet()
         entries.clear()
         excluded.clear()
@@ -178,3 +186,11 @@ class CastMediaCache @Inject constructor(
         const val TAG = "CastMediaCache"
     }
 }
+
+/**
+ * Whether the receiver [modelName] breaks off Ogg files (Opus, Vorbis) about 5 s before their end with a decoding error and goes on
+ * with the next title: measured on a "Google Home" on 2026-12-29, whatever the file's encoder and tags; the same Opus audio in WebM
+ * or MP4 and MP3 play to the end there, and a "Google Home Mini" plays Ogg to the end as well. A group doesn't say which speakers
+ * belong to it, so it counts as affected.
+ */
+internal fun breaksOffOgg(modelName: String?): Boolean = modelName?.trim()?.lowercase() in setOf("google home", "google cast group")

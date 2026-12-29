@@ -998,12 +998,12 @@ internal class CastSessionPlayerFactory @Inject constructor(
                 handOver.rejected = false
                 // Before resolving: addresses served by the phone are valid only in this session.
                 phone.newSession(session.castDevice?.inetAddress)
-                prepareQueue()
+                prepareQueue(session)
             }
 
             override fun onSessionResuming(session: CastSession, sessionId: String) {
                 phone.resumeSession(session.castDevice?.inetAddress)
-                prepareQueue()
+                prepareQueue(session)
             }
 
             override fun onSessionStarted(session: CastSession, sessionId: String) {
@@ -1047,8 +1047,8 @@ internal class CastSessionPlayerFactory @Inject constructor(
             override fun onSessionResumeFailed(session: CastSession, error: Int) = Unit
             override fun onSessionSuspended(session: CastSession, reason: Int) = Unit
 
-            private fun prepareQueue() {
-                cache.clear()
+            private fun prepareQueue(session: CastSession) {
+                cache.startSession(session.castDevice?.modelName)
                 val songIds = (0 until player.mediaItemCount).mapNotNull { player.getMediaItemAt(it).songId }
                 // In parallel: the songs must not wait for a token renewal of an unreachable OpenID server, or the receiver
                 // would ask for them first and they were resolved blocking on the main thread (review2 J79).

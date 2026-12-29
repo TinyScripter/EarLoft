@@ -137,6 +137,24 @@ class CastMediaResolverTest {
     }
 
     @Test
+    fun `for a receiver that breaks off Ogg files the server transcodes them, and only them`() = runTest {
+        val opus = song("nd" to "1", mimeType = "audio/ogg")
+        val named = song("nd" to "2", mimeType = "audio/opus")
+        val mp3 = song("nd" to "3")
+        val onPhone = song("local" to "9", mimeType = "audio/ogg")
+
+        assertEquals("http://nd/stream/1", resolver.resolve(listOf(opus))[opus]?.streamUrl)
+        val media = resolver.resolve(listOf(opus, named, mp3, onPhone), transcodeOgg = true)
+
+        assertEquals("http://nd/stream/1?format=mp3&maxBitRate=320", media[opus]?.streamUrl)
+        assertEquals("audio/mpeg", media[opus]?.mimeType)
+        assertEquals("http://nd/stream/2?format=mp3&maxBitRate=320", media[named]?.streamUrl)
+        assertEquals("http://nd/stream/3", media[mp3]?.streamUrl)
+        // The phone can't transcode: better without the last seconds than not at all.
+        assertEquals("phone:content://media/9 audio/ogg", media[onPhone]?.streamUrl)
+    }
+
+    @Test
     fun `a share's song is relayed by the phone under the share`() = runTest {
         val songId = song("dav" to "Album/1.flac", mimeType = "audio/flac")
 
