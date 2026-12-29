@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.datasource.ExternalPlayback
+import de.kleinabersmart.earloft.core.datasource.ExternalStream
 import de.kleinabersmart.earloft.core.datasource.IncompleteScanException
 import de.kleinabersmart.earloft.core.datasource.MusicDataSource
 import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
@@ -37,6 +38,7 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.security.MessageDigest
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -171,13 +173,20 @@ class PlexDataSource internal constructor(
             cacheKey = "$sourceId:$remoteId:$codec-$maxKbps",
         )
 
-    override fun externalStreamUrl(remoteId: String, transcodeTo: Pair<String, Int>?): String {
-        val url = if (transcodeTo == null) {
-            api.streamUrl(server, partId(remoteId))
-        } else {
-            api.transcodeUrl(server, PlexIds.ratingKey(remoteId), transcodeTo.first, transcodeTo.second)
-        }
-        return api.withToken(server, url).toString()
+    override fun externalStreamUrl(remoteId: String): String =
+        api.withToken(server, api.streamUrl(server, partId(remoteId))).toString()
+
+    /**
+     * Always the same session for a song: Plex answers 400 when the song it converted last is requested again under another one
+     * (measured 2026-12-29), and a receiver can't send the decision that would lift this. So casting a song twice failed.
+     */
+    override fun externalMp3Stream(remoteId: String, maxKbps: Int): ExternalStream {
+        val ratingKey = PlexIds.ratingKey(remoteId)
+        val session = UUID.nameUUIDFromBytes("cast:$sourceId:$ratingKey".toByteArray()).toString()
+        return ExternalStream(
+            api.withToken(server, api.transcodeUrl(server, ratingKey, "mp3", maxKbps, session)).toString(),
+            "audio/mpeg",
+        )
     }
 
     /** Plex only scales images with the token; the receiver gets it in the URL like the stream. */

@@ -17,6 +17,7 @@ import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.datasource.ExternalPlayback
+import de.kleinabersmart.earloft.core.datasource.ExternalStream
 import de.kleinabersmart.earloft.core.datasource.MusicDataSource
 import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
 import de.kleinabersmart.earloft.core.datasource.SourceBatch
@@ -158,8 +159,8 @@ class OggBreakOffTest {
         }
 
         private class Server : Source("nd", SourceType.SUBSONIC), ExternalPlayback {
-            override fun externalStreamUrl(remoteId: String, transcodeTo: Pair<String, Int>?) =
-                "http://nd/$remoteId" + transcodeTo?.let { "?${it.first}" }.orEmpty()
+            override fun externalStreamUrl(remoteId: String) = "http://nd/$remoteId"
+            override fun externalMp3Stream(remoteId: String, maxKbps: Int) = ExternalStream("http://nd/$remoteId?mp3", "audio/mpeg")
             override fun externalCoverUrl(coverRemoteId: String, sizePx: Int) = "http://nd/cover/$coverRemoteId"
         }
 

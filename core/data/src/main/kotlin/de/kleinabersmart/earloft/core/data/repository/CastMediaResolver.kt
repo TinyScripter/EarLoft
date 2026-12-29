@@ -7,6 +7,7 @@ import de.kleinabersmart.earloft.core.database.dao.DownloadDao
 import de.kleinabersmart.earloft.core.database.dao.LibraryDao
 import de.kleinabersmart.earloft.core.database.model.PlayableSourceRow
 import de.kleinabersmart.earloft.core.datasource.ExternalPlayback
+import de.kleinabersmart.earloft.core.datasource.ExternalStream
 import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
 import de.kleinabersmart.earloft.core.datasource.RemoteTranscoding
 import de.kleinabersmart.earloft.core.model.SourceType
@@ -83,9 +84,14 @@ class CastMediaResolver @Inject constructor(
         val playable = CastFormats.playableMimeType(row.mimeType)
             .takeUnless { (source as? RemoteTranscoding)?.onlyTranscoded == true }
             .takeUnless { transcodeOgg && CastFormats.isOgg(it) }
+        val stream = if (playable == null) {
+            source.externalMp3Stream(row.remoteId, CastFormats.TRANSCODE_KBPS)
+        } else {
+            ExternalStream(source.externalStreamUrl(row.remoteId), playable)
+        }
         return CastMedia(
-            streamUrl = source.externalStreamUrl(row.remoteId, if (playable == null) CastFormats.TRANSCODE_TARGET else null),
-            mimeType = playable ?: CastFormats.TRANSCODED_MIME_TYPE,
+            streamUrl = stream.url,
+            mimeType = stream.mimeType,
             coverUrl = source.externalCoverUrl(row.coverRemoteId ?: row.remoteId, COVER_SIZE_PX),
             sourceId = row.sourceId,
         )
@@ -156,8 +162,8 @@ class CastMediaResolver @Inject constructor(
 
 /** Formats that cast receivers play themselves (Google Cast "Supported Media"); the server transcodes everything else. */
 object CastFormats {
-    val TRANSCODE_TARGET = "mp3" to 320
-    const val TRANSCODED_MIME_TYPE = "audio/mpeg"
+    /** Bitrate of the MP3 a server converts to. */
+    const val TRANSCODE_KBPS = 320
 
     private val PLAYABLE = setOf(
         "audio/mpeg", "audio/mp3",

@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.core.datasource.ExternalPlayback
+import de.kleinabersmart.earloft.core.datasource.ExternalStream
 import de.kleinabersmart.earloft.core.datasource.IncompleteScanException
 import de.kleinabersmart.earloft.core.datasource.MusicDataSource
 import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
@@ -144,14 +145,14 @@ class JellyfinDataSource internal constructor(
             cacheKey = "$sourceId:$remoteId:$codec-$maxKbps",
         )
 
-    override fun externalStreamUrl(remoteId: String, transcodeTo: Pair<String, Int>?): String {
-        val url = if (transcodeTo == null) {
-            api.streamUrl(server, remoteId)
-        } else {
-            api.transcodedStreamUrl(server, remoteId, transcodeTo.first, transcodeTo.second)
-        }
-        return api.withToken(server, url).toString()
-    }
+    override fun externalStreamUrl(remoteId: String): String =
+        api.withToken(server, api.streamUrl(server, remoteId)).toString()
+
+    /** As HLS: in the plain converted stream the receiver can't jump ([JellyfinApi.hlsStreamUrl]). */
+    override fun externalMp3Stream(remoteId: String, maxKbps: Int) = ExternalStream(
+        api.withToken(server, api.hlsStreamUrl(server, remoteId, maxKbps)).toString(),
+        "application/vnd.apple.mpegurl",
+    )
 
     /** Jellyfin and Emby deliver images without authentication; the token stays out of the URL for the receiver. */
     override fun externalCoverUrl(coverRemoteId: String, sizePx: Int): String =

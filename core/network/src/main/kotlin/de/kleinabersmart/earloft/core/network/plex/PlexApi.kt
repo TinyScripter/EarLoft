@@ -159,15 +159,20 @@ class PlexApi @Inject constructor(
      * Converted by the server (Opus in Ogg or MP3); [maxKbps] in kbit/s. The profile must be in the URL (without it Plex answers
      * 400); then a cast receiver can fetch it alone. Our own client sends the decision first ([PlexTranscodeInterceptor]).
      * The size isn't known in advance, and the answer doesn't support `Range`. A new session per URL, so two conversions of the
-     * same track (player and download) don't take each other's place.
+     * same track (player and download) don't take each other's place; [session] sets a fixed one.
      */
-    fun transcodeUrl(server: PlexServer, ratingKey: String, codec: String, maxKbps: Int): HttpUrl {
+    fun transcodeUrl(
+        server: PlexServer,
+        ratingKey: String,
+        codec: String,
+        maxKbps: Int,
+        session: String = UUID.randomUUID().toString(),
+    ): HttpUrl {
         val (container, extension) = when (codec.lowercase()) {
             "mp3" -> "mp3" to "mp3"
             else -> "ogg" to "ogg"
         }
         val audioCodec = if (container == "mp3") "mp3" else "opus"
-        val session = UUID.randomUUID().toString()
         return server.endpoint("music/:/transcode/universal/start.$extension")
             .addQueryParameter("path", "/library/metadata/$ratingKey")
             .addQueryParameter("mediaIndex", "0")

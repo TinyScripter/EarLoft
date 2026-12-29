@@ -17,6 +17,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -202,14 +203,25 @@ class PlexDataSourceTest {
     @Test
     fun `the cast URL names the file or the item and carries the token`() {
         val original = source.externalStreamUrl("t1.11")
-        val converted = source.externalStreamUrl("t1.11", "opus" to 128)
+        val converted = source.externalMp3Stream("t1.11", 320)
 
         assertTrue(original.contains("/plex/library/parts/11/file?X-Plex-Token=tok"))
-        val url = converted.toHttpUrl()
-        assertTrue(url.encodedPath.endsWith("music/:/transcode/universal/start.ogg"))
+        assertEquals("audio/mpeg", converted.mimeType)
+        val url = converted.url.toHttpUrl()
+        assertTrue(url.encodedPath.endsWith("music/:/transcode/universal/start.mp3"))
         assertEquals("/library/metadata/t1", url.queryParameter("path"))
-        assertEquals("128", url.queryParameter("musicBitrate"))
+        assertEquals("320", url.queryParameter("musicBitrate"))
         assertEquals("tok", url.queryParameter("X-Plex-Token"))
+    }
+
+    @Test
+    fun `a song keeps its session when it is cast again`() {
+        fun session(remoteId: String) =
+            source.externalMp3Stream(remoteId, 320).url.toHttpUrl().queryParameter("X-Plex-Session-Identifier")
+
+        // Plex answers 400 to the song it converted last under another session.
+        assertEquals(session("t1.11"), session("t1.11"))
+        assertNotEquals(session("t1.11"), session("t2.12"))
     }
 
     private fun uriOf(request: String): String? = "http://x/${request.substringAfter(' ')}".toHttpUrl().queryParameter("uri")

@@ -116,10 +116,18 @@ interface LocalLyrics {
  * credentials and must neither be stored nor logged.
  */
 interface ExternalPlayback {
-    /** Original file, or converted by the server with [transcodeTo] (format, bitrate in kbit/s). */
-    fun externalStreamUrl(remoteId: String, transcodeTo: Pair<String, Int>? = null): String
+    /** The original file. */
+    fun externalStreamUrl(remoteId: String): String
+
+    /** Converted by the server to MP3 with up to [maxKbps] kbit/s, for formats the device can't play. */
+    fun externalMp3Stream(remoteId: String, maxKbps: Int): ExternalStream
 
     fun externalCoverUrl(coverRemoteId: String, sizePx: Int): String
+}
+
+/** A stream for another device; [url] contains credentials. [mimeType]: how the stream is delivered (the audio itself or a playlist). */
+class ExternalStream(val url: String, val mimeType: String) {
+    override fun toString() = "ExternalStream(mimeType=$mimeType)"
 }
 
 /**

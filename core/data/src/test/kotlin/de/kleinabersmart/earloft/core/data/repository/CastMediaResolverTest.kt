@@ -12,6 +12,7 @@ import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.datasource.ExternalPlayback
+import de.kleinabersmart.earloft.core.datasource.ExternalStream
 import de.kleinabersmart.earloft.core.datasource.MusicDataSource
 import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
 import de.kleinabersmart.earloft.core.datasource.SourceBatch
@@ -155,6 +156,13 @@ class CastMediaResolverTest {
     }
 
     @Test
+    fun `a converted song has the type its server delivers it in`() = runTest {
+        val wma = song("nd2" to "1", mimeType = "audio/x-ms-wma")
+
+        assertEquals(HLS, resolver.resolve(listOf(wma))[wma]?.mimeType)
+    }
+
+    @Test
     fun `a share's song is relayed by the phone under the share`() = runTest {
         val songId = song("dav" to "Album/1.flac", mimeType = "audio/flac")
 
@@ -229,6 +237,10 @@ class CastMediaResolverTest {
         override fun bookCoverUrl(bookId: Long) = null
     }
 
+    private companion object {
+        const val HLS = "application/vnd.apple.mpegurl"
+    }
+
     private object Sources : MusicDataSources {
         private fun local() = object : MusicDataSource {
             override val sourceId = "local"
@@ -246,8 +258,11 @@ class CastMediaResolverTest {
             override suspend fun resolvePlayback(remoteId: String) =
                 PlaybackLocation.Remote(Uri.parse("http://$sourceId/stream/$remoteId"), "$sourceId:$remoteId")
             override suspend fun loadArtwork(remoteId: String, sizePx: Int): Bitmap? = null
-            override fun externalStreamUrl(remoteId: String, transcodeTo: Pair<String, Int>?) =
-                "http://$sourceId/stream/$remoteId" + transcodeTo?.let { (format, kbps) -> "?format=$format&maxBitRate=$kbps" }.orEmpty()
+            override fun externalStreamUrl(remoteId: String) = "http://$sourceId/stream/$remoteId"
+            override fun externalMp3Stream(remoteId: String, maxKbps: Int) = ExternalStream(
+                "http://$sourceId/stream/$remoteId?format=mp3&maxBitRate=$maxKbps",
+                if (sourceId == "nd2") HLS else "audio/mpeg",
+            )
             override fun externalCoverUrl(coverRemoteId: String, sizePx: Int) = "http://$sourceId/cover/$coverRemoteId"
         }
 

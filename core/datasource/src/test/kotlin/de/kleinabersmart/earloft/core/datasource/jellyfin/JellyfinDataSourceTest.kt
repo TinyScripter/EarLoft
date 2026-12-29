@@ -12,10 +12,12 @@ import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
@@ -157,7 +159,22 @@ class JellyfinDataSourceTest {
     @Test
     fun `cast cover url carries no token, the stream url does`() {
         assertFalse("ApiKey" in source.externalCoverUrl("al1:t1", 300))
-        assertTrue("ApiKey=tok" in source.externalStreamUrl("s1", null))
+        assertTrue("ApiKey=tok" in source.externalStreamUrl("s1"))
+    }
+
+    @Test
+    fun `a converted song is cast as a playlist, each time with its own play session`() {
+        val stream = source.externalMp3Stream("s1", 320)
+        val url = stream.url.toHttpUrl()
+
+        assertEquals("application/vnd.apple.mpegurl", stream.mimeType)
+        assertTrue(url.encodedPath.endsWith("/jf/Audio/s1/main.m3u8"))
+        assertEquals("mp3", url.queryParameter("audioCodec"))
+        assertEquals("320000", url.queryParameter("audioBitRate"))
+        assertEquals("tok", url.queryParameter("ApiKey"))
+        assertFalse("tok" in stream.toString())
+        val next = source.externalMp3Stream("s1", 320).url.toHttpUrl()
+        assertNotEquals(url.queryParameter("playSessionId"), next.queryParameter("playSessionId"))
     }
 
     private fun page(ids: List<String>, total: Int): String =

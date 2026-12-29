@@ -159,6 +159,20 @@ class JellyfinApi @Inject constructor(
             .addQueryParameter("audioBitRate", (maxKbps * 1000).toString())
             .build()
 
+    /**
+     * Converted to MP3 by the server, as an HLS playlist for cast receivers: with it they can jump anywhere and know the duration. In
+     * the stream of [transcodedStreamUrl], without length and `Range`, a jump beyond what is loaded ends the song with a decoding
+     * error (measured on a "Google Home", 2026-12-29). Emby only serves the segments with a play session; a new one per URL, so
+     * the next song, which the receiver loads early, doesn't take the place of the current one.
+     */
+    fun hlsStreamUrl(server: JellyfinServer, itemId: String, maxKbps: Int): HttpUrl =
+        server.endpoint("Audio/$itemId/main.m3u8")
+            .addQueryParameter("audioCodec", "mp3")
+            .addQueryParameter("segmentContainer", "ts")
+            .addQueryParameter("audioBitRate", (maxKbps * 1000).toString())
+            .addQueryParameter("playSessionId", UUID.randomUUID().toString())
+            .build()
+
     /** [coverId] from [JellyfinCover.id] or a plain item ID. */
     fun imageUrl(server: JellyfinServer, coverId: String, sizePx: Int): HttpUrl {
         val tag = JellyfinCover.tag(coverId)
