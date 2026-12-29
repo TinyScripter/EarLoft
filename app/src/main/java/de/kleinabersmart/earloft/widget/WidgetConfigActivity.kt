@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -26,6 +27,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -167,16 +169,20 @@ private fun WidgetConfigScreen(
     val shownAreas = areas.filter { it in availableAreas }
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.widget_config_title)) }) },
+        // Above the navigation bar (the activity draws edge to edge, and the Scaffold doesn't inset a bottom bar of its own), on a
+        // surface: with a large font the options scroll beneath it.
         bottomBar = {
-            Row(
-                Modifier.fillMaxWidth().padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-            ) {
-                TextButton(onClick = onCancel) { Text(stringResource(UiR.string.action_cancel)) }
-                Button(
-                    onClick = { onDone(WidgetConfig(areas.toSet(), colors)) },
-                    enabled = shownAreas.isNotEmpty(),
-                ) { Text(stringResource(R.string.widget_config_done)) }
+            Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+                Row(
+                    Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                ) {
+                    TextButton(onClick = onCancel) { Text(stringResource(UiR.string.action_cancel)) }
+                    Button(
+                        onClick = { onDone(WidgetConfig(areas.toSet(), colors)) },
+                        enabled = shownAreas.isNotEmpty(),
+                    ) { Text(stringResource(R.string.widget_config_done)) }
+                }
             }
         },
     ) { padding ->
