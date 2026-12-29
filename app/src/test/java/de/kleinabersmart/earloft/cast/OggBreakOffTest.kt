@@ -2,6 +2,7 @@ package de.kleinabersmart.earloft.cast
 
 import android.graphics.Bitmap
 import android.net.Uri
+import androidx.test.core.app.ApplicationProvider
 import com.google.android.gms.cast.MediaError
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -46,13 +47,15 @@ class OggBreakOffTest {
     @Inject lateinit var db: EarLoftDatabase
     @Inject lateinit var audiobookshelf: AudiobookshelfServers
 
+    private lateinit var models: OggBreakOffModels
     private lateinit var cache: CastMediaCache
     private var albumId = 0L
 
     @Before
     fun setUp() = runBlocking {
         hilt.inject()
-        cache = CastMediaCache(CastMediaResolver(db.libraryDao(), db.downloadDao(), Sources, Phone), audiobookshelf, Phone)
+        models = OggBreakOffModels(ApplicationProvider.getApplicationContext())
+        cache = CastMediaCache(CastMediaResolver(db.libraryDao(), db.downloadDao(), Sources, Phone), audiobookshelf, Phone, models)
         db.sourceDao().upsert(SourceEntity("local", SourceType.LOCAL, "local"))
         db.sourceDao().upsert(SourceEntity("nd", SourceType.SUBSONIC, "nd"))
         albumId = db.mergeDao().insertAlbum(
@@ -79,17 +82,40 @@ class OggBreakOffTest {
     }
 
     @Test
-    fun `only the first break-off of a session changes something`() {
+    fun `a model that broke off once gets Ogg transcoded from the start of the next session`() = runBlocking {
+        val opus = song("nd", "1", "audio/opus")
         cache.startSession("Some Speaker")
         assertTrue(cache.avoidOgg())
         assertFalse(cache.avoidOgg())
 
-        cache.startSession("Some Speaker")
-        assertTrue(cache.avoidOgg())
+        cache.startSession("Another Speaker")
+        cache.prepare(listOf(opus))
+        assertEquals("audio/opus", cache.get(opus)?.mimeType)
 
-        // Known from the start.
+        cache.startSession("some speaker ")
+        cache.prepare(listOf(opus))
+        assertEquals("audio/mpeg", cache.get(opus)?.mimeType)
+        assertFalse(cache.avoidOgg())
+
+        // Known without ever having broken off here.
         cache.startSession("Google Home")
         assertFalse(cache.avoidOgg())
+        assertFalse(models.contains("Google Home"))
+    }
+
+    @Test
+    fun `a remembered model is tried with Ogg again after 90 days`() {
+        val start = 1_800_000_000_000L
+        models.remember("Some Speaker", start)
+
+        assertTrue(models.contains("Some Speaker", start + OggBreakOffModels.KEEP_MS - 1))
+        // The clock went back behind the entry, or the time is up.
+        assertFalse(models.contains("Some Speaker", start + OggBreakOffModels.KEEP_MS))
+        models.remember("Some Speaker", start)
+        assertFalse(models.contains("Some Speaker", start - 1))
+
+        models.remember(null, start)
+        assertFalse(models.contains(null, start))
     }
 
     @Test

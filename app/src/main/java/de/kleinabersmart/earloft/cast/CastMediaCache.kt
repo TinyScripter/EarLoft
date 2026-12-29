@@ -31,6 +31,7 @@ class CastMediaCache @Inject constructor(
     private val resolver: CastMediaResolver,
     private val audiobookshelf: AudiobookshelfServers,
     private val phone: PhoneCastServer,
+    private val oggModels: OggBreakOffModels,
 ) {
     /** `media == null`: the song can't be cast (only on the phone). */
     private class Entry(val media: CastMedia?)
@@ -40,7 +41,14 @@ class CastMediaCache @Inject constructor(
     /** Servers the receiver couldn't reach in this session. */
     private val excluded: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
-    /** The session's receiver breaks off Ogg files: known from its model ([breaksOffOgg]) or seen in this session ([avoidOgg]). */
+    /** Model name of the session's receiver. */
+    @Volatile
+    private var receiverModel: String? = null
+
+    /**
+     * The session's receiver breaks off Ogg files: known from its model ([breaksOffOgg]), or seen in this session ([avoidOgg]) or an
+     * earlier one ([OggBreakOffModels]).
+     */
     @Volatile
     private var transcodeOgg = false
 
@@ -83,13 +91,14 @@ class CastMediaCache @Inject constructor(
     }
 
     /**
-     * The receiver broke off an Ogg file although its model isn't known for it ([breaksOffOgg]): for the rest of the session servers
-     * transcode Ogg, and [prepare] re-resolves the songs they would have sent as Ogg. The phone's own files stay as they are.
+     * The receiver broke off an Ogg file although its model isn't known for it ([breaksOffOgg]): for the rest of the session, and in
+     * later ones with this model ([OggBreakOffModels]), servers transcode Ogg, and [prepare] re-resolves the songs they would have sent as Ogg. The phone's own files stay as they are.
      * @return `false` if servers already transcode it.
      */
     fun avoidOgg(): Boolean {
         if (transcodeOgg) return false
         transcodeOgg = true
+        oggModels.remember(receiverModel)
         generation.incrementAndGet()
         entries.entries.removeIf { entry -> entry.value.media?.let { CastFormats.isOgg(it.mimeType) && !it.viaPhone } == true }
         return true
@@ -191,7 +200,8 @@ class CastMediaCache @Inject constructor(
      * ([receiverModel]: its model name).
      */
     fun startSession(receiverModel: String?) {
-        transcodeOgg = breaksOffOgg(receiverModel)
+        this.receiverModel = receiverModel
+        transcodeOgg = breaksOffOgg(receiverModel) || oggModels.contains(receiverModel)
         generation.incrementAndGet()
         entries.clear()
         excluded.clear()

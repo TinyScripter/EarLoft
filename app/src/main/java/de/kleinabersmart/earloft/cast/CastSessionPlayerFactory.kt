@@ -83,7 +83,7 @@ import javax.inject.Singleton
  * ("Invalid Request"), and a book started afterwards would go nowhere.
  *
  * Some receivers break off every Ogg file shortly before its end. If one does whose model isn't known for it, servers transcode Ogg for
- * the rest of the session, and the receiver's titles go out once more with the new addresses, from the next one on ([resendWithoutOgg]).
+ * the rest of the session (and in later ones with that model, [OggBreakOffModels]), and the receiver's titles go out once more with the new addresses, from the next one on ([resendWithoutOgg]).
  *
  * If a session was running when the process last ended, the player rejoins it on start ([CastRejoin]) and takes over
  * the receiver's state. The [reserve] is stored with every change ([CastRejoin.keepReserve]) and comes back once the rejoined

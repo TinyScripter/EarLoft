@@ -18,6 +18,7 @@
         <exclude domain="sharedpref" path="local_volumes.xml" />
         <exclude domain="sharedpref" path="sweep_guard.xml" />
         <exclude domain="sharedpref" path="cast_rejoin.xml" />
+        <exclude domain="sharedpref" path="cast_ogg_models.xml" />
         <exclude domain="sharedpref" path="cast_debug.xml" />
         <exclude domain="sharedpref" path="download_space.xml" />
         <exclude domain="sharedpref" path="deferred_removals.xml" />
@@ -39,6 +40,7 @@
         <exclude domain="sharedpref" path="local_volumes.xml" />
         <exclude domain="sharedpref" path="sweep_guard.xml" />
         <exclude domain="sharedpref" path="cast_rejoin.xml" />
+        <exclude domain="sharedpref" path="cast_ogg_models.xml" />
         <exclude domain="sharedpref" path="cast_debug.xml" />
         <exclude domain="sharedpref" path="download_space.xml" />
         <exclude domain="sharedpref" path="deferred_removals.xml" />
