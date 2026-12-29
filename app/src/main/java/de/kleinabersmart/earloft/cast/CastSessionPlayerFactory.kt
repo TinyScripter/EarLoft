@@ -82,6 +82,9 @@ import javax.inject.Singleton
  * queue returns to the phone paused. A receiver without a queue would otherwise reject everything else as well
  * ("Invalid Request"), and a book started afterwards would go nowhere.
  *
+ * Some receivers break off every Ogg file shortly before its end. If one does whose model isn't known for it, servers transcode Ogg for
+ * the rest of the session, and the receiver's titles go out once more with the new addresses, from the next one on ([resendWithoutOgg]).
+ *
  * If a session was running when the process last ended, the player rejoins it on start ([CastRejoin]) and takes over
  * the receiver's state. The [reserve] is stored with every change ([CastRejoin.keepReserve]) and comes back once the rejoined
  * receiver has reported its window ([restoreRejoinedReserve]); until 2026-12-15 it was lost, and a queue of 450 titles ended
@@ -147,6 +150,15 @@ internal class CastSessionPlayerFactory @Inject constructor(
     /** A chunk that went out twice and was reported once: if the receiver took both, the second copy leaves it again. */
     private var resentChunk: ResentChunk? = null
     private val resentWatchOver = Runnable { resentChunk = null }
+
+    /** The receiver still holds titles from before [CastMediaCache.avoidOgg]; they go out again after the next one it breaks off. */
+    private var oggSent = false
+
+    /** The receiver's titles on their way to it again ([resendWithoutOgg]), until it plays the first of them. */
+    private var resending: Resend? = null
+    private val resendTimeout = Runnable { endResend() }
+    private val oggWatch = OggBreakOffWatch(onBrokenOff = ::onOggBrokenOff, onStatus = ::confirmResend)
+
     private var sessionPlayer: DeferredRemotePlayPlayer? = null
     private var refillHandler: Handler? = null
     private val removalTimeout = Runnable { removalTimedOut() }
@@ -170,6 +182,9 @@ internal class CastSessionPlayerFactory @Inject constructor(
 
     /** Starts the [watchRemoteLoad] check for a queue set during the session. */
     private var watchQueue: (PlayerTransferState) -> Unit = {}
+
+    /** Ends that check: the receiver has taken the queue. */
+    private var stopQueueWatch: () -> Unit = {}
 
     /** Whether any player of this process has played on the phone; the rejoin listens to this, not to one player (review6 X16). */
     private val playedOnPhone = PlayedOnPhone()
@@ -276,6 +291,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
         endRemoval()
         endInsertion()
         endResentWatch()
+        dropResend()
         // Held back from the queue before the restart, which this one replaces: restored, they would follow the new titles.
         rejoinedReserve = null
         reserve.reset(before, after)
@@ -492,6 +508,10 @@ internal class CastSessionPlayerFactory @Inject constructor(
         castPlayer = null
         sessionPlayer = null
         watchQueue = {}
+        stopQueueWatch = {}
+        oggWatch.stop()
+        resending = null
+        oggSent = false
         generation++
         switchPending = false
         switchFrom = null
@@ -665,6 +685,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
                 endRemoval()
                 endInsertion()
                 endResentWatch()
+                dropResend()
                 // Off the receiver before it reported its window: the held-back titles belong to that session, not to the next one.
                 if (deviceInfo.playbackType != DeviceInfo.PLAYBACK_TYPE_REMOTE) rejoinedReserve = null
                 restoreRejoinedReserve(player)
@@ -674,8 +695,87 @@ internal class CastSessionPlayerFactory @Inject constructor(
         })
     }
 
-    /** Main thread. Whether a removal or a chunk is on its way to the receiver; then no other queue change may follow yet. */
-    private fun changePending(): Boolean = removing?.timedOut == false || inserting?.timedOut == false
+    /**
+     * Main thread. Whether a removal, a chunk or the whole window is on its way to the receiver; then no other queue change may
+     * follow yet.
+     */
+    private fun changePending(): Boolean = removing?.timedOut == false || inserting?.timedOut == false || resending != null
+
+    /** Main thread. The receiver ended an Ogg file with a decoding error; it is about to start the next title. */
+    private fun onOggBrokenOff() {
+        if (cache.avoidOgg()) {
+            Log.w(TAG, "Receiver broke off an Ogg file, servers transcode them from now on")
+            oggSent = true
+        }
+        if (oggSent) castPlayer?.let(::resendWithoutOgg)
+    }
+
+    /**
+     * Main thread. The receiver's titles go to it once more, now without Ogg from servers, starting with the one after the title it has
+     * just broken off: between the two is the only moment at which loading interrupts nothing. The [reserve] stays as it is, its titles
+     * get their new addresses with the refill. If another change is on its way, the next title breaks off too and it is tried again.
+     */
+    private fun resendWithoutOgg(player: Player) {
+        if (refilling || changePending() || reordering != null || rejoinedReserve != null || !isRemoteMusic(player)) return
+        val timeline = player.currentTimeline
+        if (timeline.isEmpty) return
+        val next = timeline.getNextWindowIndex(player.currentMediaItemIndex, player.repeatMode, false)
+        if (next == C.INDEX_UNSET) return
+        val nextUid = timeline.getWindow(next, Timeline.Window()).uid
+        val songIds = List(player.mediaItemCount, player::getMediaItemAt).mapNotNull { it.songId }
+        val expected = generation
+        val resend = Resend()
+        resending = resend
+        sessionPlayer?.holdSeeks()
+        refillHandler?.postDelayed(resendTimeout, RESEND_TIMEOUT_MS)
+        scope.launch {
+            cache.prepare(songIds)
+            withContext(Dispatchers.Main) {
+                if (resending !== resend) return@withContext
+                val items = List(player.mediaItemCount, player::getMediaItemAt)
+                val start = player.currentTimeline.getIndexOfPeriod(nextUid)
+                val valid = expected == generation && isRemoteMusic(player) && start != C.INDEX_UNSET && items.all { it.songId != null }
+                if (!valid) {
+                    endResend()
+                    return@withContext
+                }
+                oggSent = false
+                val first = cache.get(items[start])
+                resend.sent = items[start].mediaId to first?.mimeType
+                // The receiver reports no titles for a moment; the watch would take that for a discarded queue.
+                stopQueueWatch()
+                Log.i(TAG, "Sending ${items.size} titles again without Ogg, from ${start + 1} on")
+                player.setMediaItems(items, start, 0)
+            }
+        }
+    }
+
+    /** Main thread. Whether the receiver plays the first title of [resending] in its new format; then the resend is over. */
+    private fun confirmResend(contentId: String?, contentType: String?) {
+        val resend = resending ?: return
+        if (resend.sent != null && resend.sent == contentId to contentType) refillHandler?.post { if (resending === resend) endResend() }
+    }
+
+    /** Main thread. [resending] is over (reported, given up or unreported for too long): held-back seeks and changes go out now. */
+    private fun endResend() {
+        if (resending == null) return
+        resending = null
+        refillHandler?.removeCallbacks(resendTimeout)
+        sessionPlayer?.releaseSeeks()
+        val player = castPlayer ?: return
+        applyShuffleSwitch(player)
+        endRoundsIfNeeded(player)
+        refillIfNeeded(player)
+    }
+
+    /** Main thread. A new queue or a device change: nothing has to go out again. */
+    private fun dropResend() {
+        oggSent = false
+        if (resending == null) return
+        resending = null
+        refillHandler?.removeCallbacks(resendTimeout)
+        sessionPlayer?.releaseSeeks()
+    }
 
     /**
      * Main thread. Once the receiver reports the titles of [removing] gone, the played ones belong before the window in the reserve;
@@ -1023,6 +1123,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
                     return
                 }
                 rejoin.remember(session, sessionId)
+                oggWatch.follow(session.remoteMediaClient)
                 if (checkRejoin) rejoin.takeReserve()?.let(::awaitRejoinedReserve)
             }
 
@@ -1035,11 +1136,13 @@ internal class CastSessionPlayerFactory @Inject constructor(
 
             override fun onSessionEnding(session: CastSession) = rejoin.forget()
             override fun onSessionEnded(session: CastSession, error: Int) {
+                oggWatch.stop()
                 rejoin.failed()
                 rejoin.forget()
                 phone.stop()
             }
             override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) {
+                oggWatch.follow(session.remoteMediaClient)
                 val sessionId = session.sessionId ?: return
                 rejoin.remember(session, sessionId)
             }
@@ -1058,6 +1161,8 @@ internal class CastSessionPlayerFactory @Inject constructor(
         }
         cast.addSessionManagerListener(listener)
         sessionListener = listener
+        // The service was created again while a session went on: no start of it is reported.
+        oggWatch.follow(cast.currentCastSession?.remoteMediaClient)
     }
 
     /**
@@ -1124,6 +1229,7 @@ internal class CastSessionPlayerFactory @Inject constructor(
                 rescue(handedOver, behindVpn)
             }
         }
+        stopQueueWatch = queueWatch::stop
         val timeout = Runnable { if (queueWatch.onTimeout(player.mediaItemCount) && isRemote()) onLoadFailed() }
         watch = { state ->
             handler.removeCallbacks(timeout)
@@ -1203,6 +1309,9 @@ internal class CastSessionPlayerFactory @Inject constructor(
 
         /** Without a report of a chunk by then, it goes again (the receiver reports one within half a second, measured 2026-12-15). */
         private const val INSERTION_TIMEOUT_MS = 5_000L
+
+        /** At the latest then, seeks and queue changes run again after the receiver's titles went out once more. */
+        private const val RESEND_TIMEOUT_MS = 8_000L
 
         /** For this long after a chunk sent twice was reported, a second copy of it may still show up. */
         private const val RESENT_WATCH_MS = 30_000L
@@ -1380,6 +1489,11 @@ private class Removal(val uids: List<Any>, val played: List<MediaItem>) {
  */
 private class Insertion(val items: List<MediaItem>, val known: Set<Any>, val resent: Boolean = false) {
     var timedOut = false
+}
+
+/** The receiver's titles going to it once more; [sent]: media ID and format of the one it starts with, once they are out. */
+private class Resend {
+    var sent: Pair<String, String?>? = null
 }
 
 /** The receiver's queue as it reported it. */

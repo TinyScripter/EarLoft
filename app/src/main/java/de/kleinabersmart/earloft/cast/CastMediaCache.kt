@@ -40,7 +40,7 @@ class CastMediaCache @Inject constructor(
     /** Servers the receiver couldn't reach in this session. */
     private val excluded: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
-    /** The session's receiver breaks off Ogg files ([breaksOffOgg]). */
+    /** The session's receiver breaks off Ogg files: known from its model ([breaksOffOgg]) or seen in this session ([avoidOgg]). */
     @Volatile
     private var transcodeOgg = false
 
@@ -56,7 +56,10 @@ class CastMediaCache @Inject constructor(
         serverKeys = audiobookshelf.allIncludingDisabled().associate { it.serverId to (audiobookshelf.freshToken(it.serverId) ?: it.token) }
     }
 
-    /** Changes with [clear] and [exclude]: a [prepare] that started before must not write its stale result afterwards (review2 J78). */
+    /**
+     * Changes with [startSession], [exclude] and [avoidOgg]: a [prepare] that started before must not write its stale result
+     * afterwards (review2 J78).
+     */
     private val generation = AtomicInteger()
 
     suspend fun prepare(songIds: Collection<Long>) {
@@ -76,6 +79,19 @@ class CastMediaCache @Inject constructor(
         if (!excluded.add(sourceId)) return false
         generation.incrementAndGet()
         entries.entries.removeIf { it.value.media?.sourceId == sourceId }
+        return true
+    }
+
+    /**
+     * The receiver broke off an Ogg file although its model isn't known for it ([breaksOffOgg]): for the rest of the session servers
+     * transcode Ogg, and [prepare] re-resolves the songs they would have sent as Ogg. The phone's own files stay as they are.
+     * @return `false` if servers already transcode it.
+     */
+    fun avoidOgg(): Boolean {
+        if (transcodeOgg) return false
+        transcodeOgg = true
+        generation.incrementAndGet()
+        entries.entries.removeIf { entry -> entry.value.media?.let { CastFormats.isOgg(it.mimeType) && !it.viaPhone } == true }
         return true
     }
 
@@ -191,6 +207,6 @@ class CastMediaCache @Inject constructor(
  * Whether the receiver [modelName] breaks off Ogg files (Opus, Vorbis) about 5 s before their end with a decoding error and goes on
  * with the next title: measured on a "Google Home" on 2026-12-29, whatever the file's encoder and tags; the same Opus audio in WebM
  * or MP4 and MP3 play to the end there, and a "Google Home Mini" plays Ogg to the end as well. A group doesn't say which speakers
- * belong to it, so it counts as affected.
+ * belong to it, so it counts as affected. A model missing here is noticed at the first Ogg title it breaks off ([OggBreakOffWatch]).
  */
 internal fun breaksOffOgg(modelName: String?): Boolean = modelName?.trim()?.lowercase() in setOf("google home", "google cast group")

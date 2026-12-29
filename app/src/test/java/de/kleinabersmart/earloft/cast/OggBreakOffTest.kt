@@ -1,0 +1,145 @@
+package de.kleinabersmart.earloft.cast
+
+import android.graphics.Bitmap
+import android.net.Uri
+import com.google.android.gms.cast.MediaError
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import dagger.hilt.android.testing.HiltTestApplication
+import de.kleinabersmart.earloft.core.data.repository.CastMediaResolver
+import de.kleinabersmart.earloft.core.data.repository.PhoneCastServer
+import de.kleinabersmart.earloft.core.data.source.MusicDataSources
+import de.kleinabersmart.earloft.core.data.spoken.AudiobookshelfServers
+import de.kleinabersmart.earloft.core.database.EarLoftDatabase
+import de.kleinabersmart.earloft.core.database.entity.AlbumEntity
+import de.kleinabersmart.earloft.core.database.entity.SongEntity
+import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
+import de.kleinabersmart.earloft.core.database.entity.SourceEntity
+import de.kleinabersmart.earloft.core.datasource.ExternalPlayback
+import de.kleinabersmart.earloft.core.datasource.MusicDataSource
+import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
+import de.kleinabersmart.earloft.core.datasource.SourceBatch
+import de.kleinabersmart.earloft.core.model.SourceType
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import javax.inject.Inject
+
+/** A receiver whose model isn't known to break off Ogg files does it anyway. */
+@HiltAndroidTest
+@Config(application = HiltTestApplication::class)
+@RunWith(RobolectricTestRunner::class)
+class OggBreakOffTest {
+
+    @get:Rule
+    val hilt = HiltAndroidRule(this)
+
+    @Inject lateinit var db: EarLoftDatabase
+    @Inject lateinit var audiobookshelf: AudiobookshelfServers
+
+    private lateinit var cache: CastMediaCache
+    private var albumId = 0L
+
+    @Before
+    fun setUp() = runBlocking {
+        hilt.inject()
+        cache = CastMediaCache(CastMediaResolver(db.libraryDao(), db.downloadDao(), Sources, Phone), audiobookshelf, Phone)
+        db.sourceDao().upsert(SourceEntity("local", SourceType.LOCAL, "local"))
+        db.sourceDao().upsert(SourceEntity("nd", SourceType.SUBSONIC, "nd"))
+        albumId = db.mergeDao().insertAlbum(
+            AlbumEntity(title = "A", sortTitle = "A", normTitle = "a", albumArtistDisplay = "B", normAlbumArtist = "b"),
+        )
+    }
+
+    @Test
+    fun `after a break-off servers transcode Ogg, everything else stays`() = runBlocking {
+        val opus = song("nd", "1", "audio/opus")
+        val flac = song("nd", "2", "audio/flac")
+        val onPhone = song("local", "3", "audio/ogg")
+        cache.startSession("Some Speaker")
+        cache.prepare(listOf(opus, flac, onPhone))
+        assertEquals("audio/opus", cache.get(opus)?.mimeType)
+
+        assertTrue(cache.avoidOgg())
+        cache.prepare(listOf(opus, flac, onPhone))
+
+        assertEquals("audio/mpeg", cache.get(opus)?.mimeType)
+        assertEquals("http://nd/1?mp3", cache.get(opus)?.streamUrl)
+        assertEquals("http://nd/2", cache.get(flac)?.streamUrl)
+        assertEquals("audio/ogg", cache.get(onPhone)?.mimeType)
+    }
+
+    @Test
+    fun `only the first break-off of a session changes something`() {
+        cache.startSession("Some Speaker")
+        assertTrue(cache.avoidOgg())
+        assertFalse(cache.avoidOgg())
+
+        cache.startSession("Some Speaker")
+        assertTrue(cache.avoidOgg())
+
+        // Known from the start.
+        cache.startSession("Google Home")
+        assertFalse(cache.avoidOgg())
+    }
+
+    @Test
+    fun `only a decoding error of an Ogg file is a break-off`() {
+        assertTrue(isOggBreakOff(MediaError.DetailedErrorCode.MEDIA_DECODE, "audio/ogg"))
+        assertTrue(isOggBreakOff(MediaError.DetailedErrorCode.MEDIA_DECODE, "audio/Opus"))
+        assertFalse(isOggBreakOff(MediaError.DetailedErrorCode.MEDIA_DECODE, "audio/mpeg"))
+        assertFalse(isOggBreakOff(MediaError.DetailedErrorCode.MEDIA_NETWORK, "audio/ogg"))
+        assertFalse(isOggBreakOff(null, "audio/ogg"))
+        assertFalse(isOggBreakOff(MediaError.DetailedErrorCode.MEDIA_DECODE, null))
+    }
+
+    private suspend fun song(sourceId: String, remoteId: String, mimeType: String): Long {
+        val songId = db.mergeDao().insertSong(
+            SongEntity(albumId = albumId, title = "S", normTitle = "s", artistDisplay = "B", durationMs = 1, dateAdded = 0),
+        )
+        db.mergeDao().insertSongSource(
+            SongSourceEntity(
+                uid = "$sourceId:$remoteId", songId = songId, sourceId = sourceId, remoteId = remoteId,
+                mimeType = mimeType, seenInGeneration = 1,
+            ),
+        )
+        return songId
+    }
+
+    private object Phone : PhoneCastServer {
+        override fun fileUrl(uri: Uri, mimeType: String) = "phone:$uri"
+        override fun relayUrl(url: Uri, mimeType: String) = null
+        override fun albumCoverUrl(albumId: Long) = null
+        override fun bookCoverUrl(bookId: Long) = null
+    }
+
+    private object Sources : MusicDataSources {
+        private open class Source(override val sourceId: String, override val type: SourceType) : MusicDataSource {
+            override val displayName = sourceId
+            override fun fullScan(): Flow<SourceBatch> = emptyFlow()
+            override suspend fun resolvePlayback(remoteId: String): PlaybackLocation =
+                PlaybackLocation.LocalFile(Uri.parse("content://media/$remoteId"))
+            override suspend fun loadArtwork(remoteId: String, sizePx: Int): Bitmap? = null
+        }
+
+        private class Server : Source("nd", SourceType.SUBSONIC), ExternalPlayback {
+            override fun externalStreamUrl(remoteId: String, transcodeTo: Pair<String, Int>?) =
+                "http://nd/$remoteId" + transcodeTo?.let { "?${it.first}" }.orEmpty()
+            override fun externalCoverUrl(coverRemoteId: String, sizePx: Int) = "http://nd/cover/$coverRemoteId"
+        }
+
+        private val all = listOf(Source("local", SourceType.LOCAL), Server())
+
+        override suspend fun all() = all
+        override suspend fun get(sourceId: String) = all.firstOrNull { it.sourceId == sourceId }
+    }
+}
