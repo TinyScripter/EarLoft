@@ -20,6 +20,7 @@ import de.kleinabersmart.earloft.core.network.keepsCredentialsOf
 import de.kleinabersmart.earloft.core.model.SpokenLibrary
 import de.kleinabersmart.earloft.core.model.SpokenServer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.util.UUID
 import javax.inject.Inject
@@ -295,45 +297,51 @@ class AudiobookshelfServers @Inject constructor(
         val library = libraries.firstOrNull { it.id !in existing?.hiddenLibraryIds.orEmpty() } ?: libraries.firstOrNull()
             ?: return AddServerResult.NoBookLibrary
 
-        val serverId = candidate.serverId
-        try {
-            when (credentials) {
-                // When keeping, write nothing: an access token may have been renewed during the check.
-                is Credentials.ApiKey -> if (!keep) {
-                    secretStore.put(tokenKey(serverId), key)
-                    secretStore.remove(AbsSecrets.refresh(serverId))
-                    secretStore.remove(AbsSecrets.login(serverId))
+        // Once begun it is not cancelled halfway (the form closed): new credentials would be left with the old address, or without a server.
+        return withContext(NonCancellable) {
+            val serverId = candidate.serverId
+            try {
+                when (credentials) {
+                    // When keeping, write nothing: an access token may have been renewed during the check.
+                    is Credentials.ApiKey -> if (!keep) {
+                        secretStore.put(tokenKey(serverId), key)
+                        secretStore.remove(AbsSecrets.refresh(serverId))
+                        secretStore.remove(AbsSecrets.login(serverId))
+                    }
+                    is Credentials.OpenId -> {
+                        secretStore.put(tokenKey(serverId), key)
+                        credentials.refreshToken?.let { secretStore.put(AbsSecrets.refresh(serverId), it) }
+                            ?: secretStore.remove(AbsSecrets.refresh(serverId))
+                        secretStore.put(AbsSecrets.login(serverId), UUID.randomUUID().toString())
+                        renewal.forget(serverId)
+                    }
                 }
-                is Credentials.OpenId -> {
-                    secretStore.put(tokenKey(serverId), key)
-                    credentials.refreshToken?.let { secretStore.put(AbsSecrets.refresh(serverId), it) }
-                        ?: secretStore.remove(AbsSecrets.refresh(serverId))
-                    secretStore.put(AbsSecrets.login(serverId), UUID.randomUUID().toString())
-                    renewal.forget(serverId)
-                }
+            } catch (e: SecretNotStoredException) {
+                // Before the entry below, which is then neither created nor changed.
+                Log.e(TAG, "Credentials of ${baseUrl.host} not stored", e)
+                return@withContext AddServerResult.SecretNotStored
             }
-        } catch (e: SecretNotStoredException) {
-            // Before the entry below, which is then neither created nor changed.
-            Log.e(TAG, "Credentials of ${baseUrl.host} not stored", e)
-            return AddServerResult.SecretNotStored
+            // Sync generation, timestamp and switch stay, otherwise mark-and-sweep would consider everything new.
+            bookDao.upsertServer(
+                (existing ?: SpokenServerEntity(serverId, name, baseUrl.toString())).copy(
+                    name = name.trim().ifEmpty { baseUrl.host },
+                    baseUrl = baseUrl.toString(),
+                    libraryId = library.id,
+                    openId = if (keep) existing?.openId == true else credentials is Credentials.OpenId,
+                ),
+            )
+            // All book libraries; with none deselected, all are included (M3). The selection is in the settings afterwards.
+            bookDao.replaceLibraries(serverId, libraries.mapIndexed { index, it -> SpokenLibraryEntity(serverId, it.id, it.name, index) })
+            registry.register(candidate.copy(token = secretStore.get(tokenKey(serverId)) ?: key))
+            AddServerResult.Added(serverId)
         }
-        // Sync generation, timestamp and switch stay, otherwise mark-and-sweep would consider everything new.
-        bookDao.upsertServer(
-            (existing ?: SpokenServerEntity(serverId, name, baseUrl.toString())).copy(
-                name = name.trim().ifEmpty { baseUrl.host },
-                baseUrl = baseUrl.toString(),
-                libraryId = library.id,
-                openId = if (keep) existing?.openId == true else credentials is Credentials.OpenId,
-            ),
-        )
-        // All book libraries; with none deselected, all are included (M3). The selection is in the settings afterwards.
-        bookDao.replaceLibraries(serverId, libraries.mapIndexed { index, it -> SpokenLibraryEntity(serverId, it.id, it.name, index) })
-        registry.register(candidate.copy(token = secretStore.get(tokenKey(serverId)) ?: key))
-        return AddServerResult.Added(serverId)
     }
 
-    /** Removes the server along with books, chapters and progress. The progress on the server stays. */
-    suspend fun remove(serverId: String) {
+    /**
+     * Removes the server along with books, chapters and progress. The progress on the server stays. Once begun it is not cancelled
+     * halfway, which would leave the credentials behind.
+     */
+    suspend fun remove(serverId: String) = withContext(NonCancellable) {
         bookDao.deleteServer(serverId)
         secretStore.remove(tokenKey(serverId))
         secretStore.remove(AbsSecrets.refresh(serverId))

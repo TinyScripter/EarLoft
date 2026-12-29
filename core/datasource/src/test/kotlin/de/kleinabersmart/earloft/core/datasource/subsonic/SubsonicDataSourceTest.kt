@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.datasource.subsonic
 
+import de.kleinabersmart.earloft.core.datasource.RemotePlaylistInfo
 import de.kleinabersmart.earloft.core.datasource.local.FallbackNames
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicApi
 import de.kleinabersmart.earloft.core.network.subsonic.SubsonicCredentials
@@ -35,13 +36,23 @@ class SubsonicDataSourceTest {
     /** Song count the album list announces. */
     private var albumSongCount = 0
 
+    /** Endpoints that answer with an error. */
+    private val failing = mutableSetOf<String>()
+    private val called = mutableListOf<String>()
+
     @Before
     fun setUp() {
         mockServer = MockWebServer().apply {
             dispatcher = object : Dispatcher() {
                 override fun dispatch(request: RecordedRequest): MockResponse {
                     val url = request.url
+                    val endpoint = url.pathSegments.last().removeSuffix(".view")
+                    synchronized(called) { called += endpoint }
+                    if (endpoint in failing) return MockResponse.Builder().code(500).build()
                     val body = when {
+                        endpoint == "createPlaylist" || endpoint == "getPlaylist" ->
+                            """"playlist":{"id":"p1","name":"Mix","changed":"2026-01-02T03:04:05Z"}"""
+                        endpoint == "updatePlaylist" || endpoint == "deletePlaylist" -> """"x":1"""
                         url.encodedPath.endsWith("/getAlbumList2") ->
                             if (url.queryParameter("offset") == "0") {
                                 """"albumList2":{"album":[{"id":"al","name":"Takk","songCount":$albumSongCount}]}"""
@@ -103,6 +114,27 @@ class SubsonicDataSourceTest {
             fail("The scan must abort, otherwise the sync would delete the missing songs")
         } catch (_: IOException) {
         }
+    }
+
+    @Test
+    fun `a playlist whose later chunk fails is deleted again`() = runTest {
+        failing += "updatePlaylist"
+        try {
+            source.createPlaylist("Mix", List(201) { "s$it" })
+            fail("The failure must reach the queue, which tries again later")
+        } catch (_: IOException) {
+        }
+
+        // Otherwise the next attempt would create a second one next to the half one.
+        assertEquals(listOf("createPlaylist", "updatePlaylist", "deletePlaylist"), called)
+    }
+
+    @Test
+    fun `a new playlist that can not be read back counts as created`() = runTest {
+        failing += "getPlaylist"
+
+        assertEquals(RemotePlaylistInfo("p1", "Mix", changedAt = 0), source.createPlaylist("Mix", listOf("s1")))
+        assertEquals(listOf("createPlaylist", "getPlaylist"), called)
     }
 
     private suspend fun scannedIds() = source.fullScan().toList().flatMap { batch -> batch.tracks.map { it.remoteId } }

@@ -50,6 +50,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
@@ -93,6 +94,7 @@ import de.kleinabersmart.earloft.core.ui.components.GroupMargin
 import de.kleinabersmart.earloft.core.ui.components.CardGap
 import de.kleinabersmart.earloft.core.ui.components.SectionHeader
 import de.kleinabersmart.earloft.core.ui.components.cardItems
+import de.kleinabersmart.earloft.core.ui.components.launchOrHint
 
 /**
  * "Add podcast" page (concept 12.10): one field at the top, for a search in the enabled directories or a feed address
@@ -123,6 +125,7 @@ fun AddPodcastScreen(
     /** Result (by [feedKey]) for which the user is currently choosing whether the subscription runs via the feed or via ARD Sounds. */
     var choosingSource by rememberSaveable { mutableStateOf<String?>(null) }
     var choosingDirectories by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { opmlToImport = it }
     val focus = LocalFocusManager.current
     val snackbars = LocalSnackbars.current
@@ -179,7 +182,7 @@ fun AddPodcastScreen(
                             leadingIcon = { Icon(painterResource(DesignR.drawable.ic_download), contentDescription = null) },
                             onClick = {
                                 menuOpen = false
-                                importLauncher.launch(arrayOf("*/*"))
+                                importLauncher.launchOrHint(arrayOf("*/*"), context)
                             },
                         )
                     }

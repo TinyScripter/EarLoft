@@ -42,6 +42,9 @@ class PlexApiTest {
     private lateinit var server: PlexServer
     private val recorded = mutableListOf<RecordedRequest>()
 
+    /** Appending to a playlist fails. */
+    private var playlistFull = false
+
     @Before
     fun setUp() {
         mockServer = MockWebServer().apply {
@@ -60,6 +63,9 @@ class PlexApiTest {
                             json("""{"MediaContainer":{"Directory":[{"key":"1","type":"artist","title":"Musik"},{"key":"2","type":"photo"}]}}""")
                         path.endsWith("/library/streams/684") ->
                             if (request.headers["Accept"] == "application/json") json("{}") else MockResponse.Builder().body("[00:01.00] Hello").build()
+                        path.endsWith("/plex/playlists") -> json("""{"MediaContainer":{"Metadata":[{"ratingKey":"77","title":"Mix"}]}}""")
+                        path.endsWith("/playlists/77") -> json("{}")
+                        path.endsWith("/playlists/77/items") -> MockResponse.Builder().code(if (playlistFull) 500 else 200).build()
                         path.endsWith("/library/metadata/404") -> MockResponse.Builder().code(404).build()
                         else -> MockResponse.Builder().code(404).build()
                     }
@@ -228,6 +234,28 @@ class PlexApiTest {
     @Test
     fun `lyrics come as the file itself, not as JSON`() = runTest {
         assertEquals("[00:01.00] Hello", api.lyricsText(server, "/library/streams/684"))
+    }
+
+    @Test
+    fun `a long playlist is created in chunks`() = runTest {
+        val created = api.createPlaylist(server, "Mix", List(PlexApi.IDS_PER_REQUEST + 1) { "$it" })
+
+        assertEquals("77", created.ratingKey)
+        assertEquals(listOf("POST /plex/playlists", "PUT /plex/playlists/77/items"), recorded.map { "${it.method} ${it.url.encodedPath}" })
+    }
+
+    @Test
+    fun `a playlist whose later chunk fails is deleted again`() = runTest {
+        playlistFull = true
+        try {
+            api.createPlaylist(server, "Mix", List(PlexApi.IDS_PER_REQUEST + 1) { "$it" })
+            fail("Expected HttpStatusException")
+        } catch (e: HttpStatusException) {
+            assertEquals(500, e.status)
+        }
+
+        // Otherwise the next attempt would create a second one next to the half one.
+        assertEquals("DELETE /plex/playlists/77", recorded.last().let { "${it.method} ${it.url.encodedPath}" })
     }
 
     @Test

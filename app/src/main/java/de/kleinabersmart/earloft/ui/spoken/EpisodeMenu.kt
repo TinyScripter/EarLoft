@@ -254,9 +254,9 @@ fun EpisodeMenu(
         )
     }
     if (confirmDeleteDownload) {
-        val size by remember(id) { viewModel.bookDownloadSize(id) }.collectAsStateWithLifecycle(null)
+        val removal by remember(id) { viewModel.bookDownloadRemoval(id) }.collectAsStateWithLifecycle(null)
         // The dialog once the size is known; with nothing on disk yet (only waiting) there is nothing to ask about (review6 X60).
-        size?.let { bytes ->
+        removal?.let { (bytes, partlyGone) ->
             if (!bookRemovalNeedsConfirmation(item.book.kind, bytes)) {
                 LaunchedEffect(id) {
                     confirmDeleteDownload = false
@@ -266,7 +266,7 @@ fun EpisodeMenu(
                 AlertDialog(
                     onDismissRequest = { confirmDeleteDownload = false },
                     title = { Text(stringResource(R.string.book_download_delete_title)) },
-                    text = { BookDownloadDeleteText(item.book, bytes) },
+                    text = { BookDownloadDeleteText(item.book, bytes, partlyGone) },
                     confirmButton = {
                         DestructiveTextButton(onClick = {
                             confirmDeleteDownload = false

@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -186,11 +187,27 @@ class SubsonicDataSource internal constructor(
         return RemotePlaylist(SubsonicTrackMapper.playlistInfo(playlist), playlist.entry.map { it.id })
     }
 
+    /** If a later chunk fails, the half-created playlist is deleted again: the next attempt creates it anew. */
     override suspend fun createPlaylist(name: String, songRemoteIds: List<String>): RemotePlaylistInfo {
         val chunks = songRemoteIds.chunked(chunkSize)
         val remoteId = api.createPlaylist(server, name, chunks.firstOrNull().orEmpty())
-        chunks.drop(1).forEach { api.updatePlaylist(server, remoteId, null, emptyList(), it) }
-        return SubsonicTrackMapper.playlistInfo(api.playlist(server, remoteId))
+        try {
+            chunks.drop(1).forEach { api.updatePlaylist(server, remoteId, null, emptyList(), it) }
+        } catch (e: IOException) {
+            try {
+                api.deletePlaylist(server, remoteId)
+            } catch (e2: IOException) {
+                e.addSuppressed(e2)
+            }
+            throw e
+        }
+        return try {
+            SubsonicTrackMapper.playlistInfo(api.playlist(server, remoteId))
+        } catch (_: IOException) {
+            // Complete on the server: a failure here would make the next attempt create a second one. Without the time of the
+            // change, the next sync fetches its state.
+            RemotePlaylistInfo(remoteId, name, changedAt = 0)
+        }
     }
 
     override suspend fun replacePlaylist(current: RemotePlaylist, name: String, songRemoteIds: List<String>): RemotePlaylistInfo {

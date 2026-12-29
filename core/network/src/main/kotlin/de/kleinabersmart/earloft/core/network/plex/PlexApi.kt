@@ -17,6 +17,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.IOException
 import java.net.URLEncoder
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -238,7 +239,10 @@ class PlexApi @Inject constructor(
     suspend fun playlistItems(server: PlexServer, playlistId: String): List<PlexMetadata> =
         get<PlexEnvelope>(server, server.endpoint("playlists/$playlistId/items").build()).container.metadata
 
-    /** Plex keeps the order of [ratingKeys] but drops duplicates. @return the new playlist. */
+    /**
+     * Plex keeps the order of [ratingKeys] but drops duplicates. If a later chunk fails, the half-created playlist is deleted again –
+     * the next attempt creates it anew. @return the new playlist.
+     */
     suspend fun createPlaylist(server: PlexServer, title: String, ratingKeys: List<String>): PlexMetadata {
         val url = server.endpoint("playlists")
             .addQueryParameter("type", "audio")
@@ -248,7 +252,16 @@ class PlexApi @Inject constructor(
             .build()
         val created = decode<PlexEnvelope>(execute(request(server, url).post(EMPTY_BODY).build()), "playlists").container.metadata.firstOrNull()
             ?: throw NotPlexException("No playlist in the answer")
-        ratingKeys.drop(IDS_PER_REQUEST).chunked(IDS_PER_REQUEST).forEach { addToPlaylist(server, created.ratingKey, it) }
+        try {
+            addToPlaylist(server, created.ratingKey, ratingKeys.drop(IDS_PER_REQUEST))
+        } catch (e: IOException) {
+            try {
+                deletePlaylist(server, created.ratingKey)
+            } catch (e2: IOException) {
+                e.addSuppressed(e2)
+            }
+            throw e
+        }
         return created
     }
 

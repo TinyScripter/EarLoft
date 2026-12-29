@@ -31,6 +31,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -151,8 +152,11 @@ class BookDownloads @Inject constructor(
      */
     suspend fun partialBytes(bookId: Long): Long = withContext(Dispatchers.IO) { storage.partBytes(bookId) }
 
-    /** Deletes all files of the book (including a waiting or running download). */
-    suspend fun remove(bookId: Long) {
+    /**
+     * Deletes all files of the book (including a waiting or running download). Not cancellable, like [EpisodeDownloads.remove]:
+     * otherwise the entry could say "removed" while the files stay.
+     */
+    suspend fun remove(bookId: Long) = withContext(NonCancellable) {
         dao.markBookDownloadRemoved(bookId)
         storage.delete(bookId)
     }

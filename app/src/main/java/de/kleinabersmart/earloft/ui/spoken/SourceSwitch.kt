@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -42,6 +43,7 @@ import de.kleinabersmart.earloft.ui.settings.databaseExportMessage
 import kotlinx.coroutines.launch
 import de.kleinabersmart.earloft.core.ui.R as UiR
 import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import de.kleinabersmart.earloft.core.ui.components.launchOrHint
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
@@ -62,6 +64,7 @@ fun SourceSwitchDialog(
     val export by viewModel.export.collectAsStateWithLifecycle()
     val exporting by viewModel.exporting.collectAsStateWithLifecycle()
     var input by rememberSaveable { mutableStateOf(suggestedSource(feed.url)) }
+    val context = LocalContext.current
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) viewModel.exportDatabase(uri)
     }
@@ -137,7 +140,7 @@ fun SourceSwitchDialog(
                         Column(Modifier.padding(12.dp)) {
                             Text(stringResource(R.string.podcast_source_switch_warning), style = MaterialTheme.typography.bodyMedium)
                             TextButton(
-                                onClick = { exportLauncher.launch("earloft-podcasts.db") },
+                                onClick = { exportLauncher.launchOrHint("earloft-podcasts.db", context) },
                                 enabled = !exporting,
                                 modifier = Modifier.align(Alignment.End),
                             ) { Text(stringResource(R.string.settings_db_export)) }

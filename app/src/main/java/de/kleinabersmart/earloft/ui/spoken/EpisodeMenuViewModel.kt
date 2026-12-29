@@ -30,6 +30,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import de.kleinabersmart.earloft.core.ui.orOnError
 
+/** What deleting a book's download frees ([bytes]) and whether the source no longer has parts of it ([partlyGone]). */
+data class BookDownloadRemoval(val bytes: Long, val partlyGone: Boolean)
+
 @HiltViewModel
 class EpisodeMenuViewModel @Inject constructor(
     private val podcasts: PodcastRepository,
@@ -59,10 +62,11 @@ class EpisodeMenuViewModel @Inject constructor(
 
     /**
      * What deleting a book's download frees, for the question before it (review G61): finished files and partial ones, as on the book
-     * page (review6 X60: a 3 GB file at 90 % showed 0 B).
+     * page (review6 X60: a 3 GB file at 90 % showed 0 B); likewise whether parts of it are only left here.
      */
-    fun bookDownloadSize(bookId: Long): Flow<Long> = books.download(bookId).map { download ->
-        bookDownloadBytes(download, null, if (download.state == TrackDownload.NONE) 0L else bookDownloads.partialBytes(bookId))
+    fun bookDownloadRemoval(bookId: Long): Flow<BookDownloadRemoval> = books.download(bookId).map { download ->
+        val partial = if (download.state == TrackDownload.NONE) 0L else bookDownloads.partialBytes(bookId)
+        BookDownloadRemoval(bookDownloadBytes(download, null, partial), partlyGone = download.onlyHereFiles > 0)
     }
 
     /** The player is playing right now (not: paused); for the hint when swiping the loaded episode (review G60). */

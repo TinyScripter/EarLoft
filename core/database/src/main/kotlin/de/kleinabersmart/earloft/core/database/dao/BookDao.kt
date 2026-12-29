@@ -220,13 +220,21 @@ abstract class BookDao {
         "UPDATE book_tracks SET remoteFileId = :newBase || substr(remoteFileId, length(:oldBase) + 1) " +
             "WHERE substr(remoteFileId, 1, length(:oldBase)) = :oldBase AND bookId IN (SELECT bookId FROM books WHERE serverId = :serverId)",
     )
-    abstract suspend fun moveWebDavTracks(serverId: String, oldBase: String, newBase: String)
+    protected abstract suspend fun moveWebDavTracks(serverId: String, oldBase: String, newBase: String)
 
     @Query(
         "UPDATE books SET coverUrl = :newBase || substr(coverUrl, length(:oldBase) + 1) " +
             "WHERE serverId = :serverId AND substr(coverUrl, 1, length(:oldBase)) = :oldBase",
     )
-    abstract suspend fun moveWebDavCovers(serverId: String, oldBase: String, newBase: String)
+    protected abstract suspend fun moveWebDavCovers(serverId: String, oldBase: String, newBase: String)
+
+    /** Stores [server] with its new address and moves the file addresses of its books along from [oldBase], all or nothing. */
+    @Transaction
+    open suspend fun moveWebDavServer(server: WebDavBookServerEntity, oldBase: String) {
+        upsertWebDavServer(server)
+        moveWebDavTracks(server.serverId, oldBase, server.baseUrl)
+        moveWebDavCovers(server.serverId, oldBase, server.baseUrl)
+    }
 
     // --- Books ---
 

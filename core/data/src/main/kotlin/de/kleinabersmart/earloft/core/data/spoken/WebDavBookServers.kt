@@ -164,9 +164,12 @@ class WebDavBookServers @Inject constructor(
         if (result !is ConnectionResult.Success) return@storing result
         if (baseUrl != typed) existing(baseUrl, username)?.let { return@storing ConnectionResult.AlreadySetUp(it) }
         val serverId = WEBDAV_BOOK_PREFIX + UUID.randomUUID()
-        secretStore.put(passwordKey(serverId), secret)
-        dao.upsertWebDavServer(WebDavBookServerEntity(serverId, name.trim().ifEmpty { defaultName(baseUrl) }, baseUrl.toString(), username))
-        reload()
+        // Not cancelled halfway: the password would be left without a share.
+        withContext(NonCancellable) {
+            secretStore.put(passwordKey(serverId), secret)
+            dao.upsertWebDavServer(WebDavBookServerEntity(serverId, name.trim().ifEmpty { defaultName(baseUrl) }, baseUrl.toString(), username))
+            reload()
+        }
         result.copy(sourceId = serverId)
     }
 
@@ -175,7 +178,8 @@ class WebDavBookServers @Inject constructor(
      * needs it typed again (it would go to a server it was not meant for). Another place of the same folder (host, port, path): the
      * books keep their IDs and their stored file addresses move along. A parent or child folder of the old one: the files stay
      * where they are, only their paths below the share change; the next sync gives the books their new paths and keeps their
-     * progress ([adoptMovedBooks], review8 I4/I5).
+     * progress ([adoptMovedBooks], review8 I4/I5). Once begun it is not cancelled halfway: the new password would be left with the
+     * old address, or the new address with files at the old one.
      */
     suspend fun update(serverId: String, name: String, url: String, username: String, newPassword: String?): ConnectionResult = storing {
         val entity = dao.webDavServer(serverId) ?: return@storing ConnectionResult.InvalidUrl
@@ -186,20 +190,21 @@ class WebDavBookServers @Inject constructor(
         if (result !is ConnectionResult.Success) return@storing result
         val newBase = baseUrl.toString()
         exclusive(serverId) {
-            if (newPassword != null) secretStore.put(passwordKey(serverId), newPassword)
-            dao.upsertWebDavServer(entity.copy(name = name.trim().ifEmpty { defaultName(baseUrl) }, baseUrl = newBase, username = username))
-            if (newBase != entity.baseUrl) {
-                if (!nested(entity.baseUrl, newBase)) {
-                    dao.moveWebDavTracks(serverId, entity.baseUrl, newBase)
-                    dao.moveWebDavCovers(serverId, entity.baseUrl, newBase)
+            withContext(NonCancellable) {
+                if (newPassword != null) secretStore.put(passwordKey(serverId), newPassword)
+                val changed = entity.copy(name = name.trim().ifEmpty { defaultName(baseUrl) }, baseUrl = newBase, username = username)
+                if (newBase != entity.baseUrl && !nested(entity.baseUrl, newBase)) {
+                    dao.moveWebDavServer(changed, oldBase = entity.baseUrl)
+                } else {
+                    dao.upsertWebDavServer(changed)
                 }
                 // Another folder: what isn't below it is no longer part of the share (as with a music share).
-                sweepGuard.expectChange(SweepGuard.serverArea(serverId))
+                if (newBase != entity.baseUrl) sweepGuard.expectChange(SweepGuard.serverArea(serverId))
+                reload()
+                // A long scan holds the share it started with: stopped, the next sync hands the new folder to a new one.
+                if (newBase != entity.baseUrl || username != entity.username || newPassword != null) longScans.cancel(serverId)
             }
-            reload()
         }
-        // A long scan holds the share it started with: stopped, the next sync hands the new folder to a new one.
-        if (newBase != entity.baseUrl || username != entity.username || newPassword != null) longScans.cancel(serverId)
         result
     }
 
