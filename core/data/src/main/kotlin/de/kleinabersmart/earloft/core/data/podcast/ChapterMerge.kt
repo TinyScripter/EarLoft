@@ -73,9 +73,12 @@ class AdoptedChapters(
 /**
  * The spot [positionMs] of the chapters [known] in a file that has them at [placed] and ends at [fileEndMs]: as far into the same
  * chapter. If the chapter itself became longer or shorter, advertising was inserted or removed somewhere in it, before or after the
- * spot; of the two possible positions the earlier one applies, so that something is heard twice rather than missed.
+ * spot; of the two possible positions the earlier one applies, so that something is heard twice rather than missed. For the same reason
+ * the beginning stays the beginning if the first chapter starts later in the file: an episode just started isn't sent past what the
+ * server put before it.
  */
 internal fun shiftedPosition(positionMs: Long, known: List<BookChapterEntity>, placed: List<PlacedChapter>, fileEndMs: Long): Long {
+    if (positionMs < BEGINNING_MS && positionMs < placed.first().startMs) return positionMs
     val index = known.indexOfLast { it.startMs <= positionMs }
     if (index < 0) return positionMs.coerceAtMost(placed.first().startMs)
     val start = placed[index].startMs
@@ -101,6 +104,9 @@ internal fun isPositionIn(
     val moved = placed.last().startMs - known.last().startMs
     return abs(fileEndMs - savedLengthMs - moved) <= SAME_LENGTH_MS
 }
+
+/** Up to here an episode counts as just started: the player may already be playing when it knows the chapters of the file. */
+private const val BEGINNING_MS = 5_000L
 
 /** Feeds round the length to seconds, and the last chapter may end shortly before the file; no advertisement is this short. */
 private const val SAME_LENGTH_MS = 3_000L

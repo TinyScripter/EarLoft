@@ -1108,6 +1108,19 @@ class PodcastRepositoryTest {
     }
 
     @Test
+    fun `an episode started from the beginning also plays what the server put before the first chapter`() = runTest {
+        val id = episodeWithChapters()
+        val behindAdvertising = withAdvertising(0).map { LocalBookChapter(it.title, it.startMs + 30_000, it.endMs + 30_000) }
+
+        val adopted = repository.adoptFileChapters(id, behindAdvertising)!!
+
+        assertEquals(0L, adopted.positionOf(0))
+        // Already playing when the chapters are known.
+        assertEquals(1_500L, adopted.positionOf(1_500))
+        assertEquals(50_000L, adopted.positionOf(20_000))
+    }
+
+    @Test
     fun `a finished episode stays finished`() = runTest {
         val id = episodeWithChapters()
         val finished = BookProgressEntity(id, 600_000, 600_000, finished = true, updatedAt = 1_000, finishedAt = 1_000)

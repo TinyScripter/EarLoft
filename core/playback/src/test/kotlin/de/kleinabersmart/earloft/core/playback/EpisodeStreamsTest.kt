@@ -174,16 +174,16 @@ class EpisodeStreamsTest {
 
     @Test
     fun `what was cached without a version is not used`() {
-        // The app's previous version cached under the episode's key alone.
+        // The app's previous version cached episodes like books.
         CacheDataSource.Factory().setCache(cache).setUpstreamDataSourceFactory { server.Connection() }.createDataSource().apply {
-            open(DataSpec.Builder().setUri(FEED).setKey(KEY).build())
+            open(DataSpec.Builder().setUri(FEED).setKey(UNVERSIONED_KEY).build())
             read(ByteArray(20), 0, 20)
             close()
         }
         server.offer("v2", "B".repeat(130))
 
         assertEquals("B".repeat(130), read())
-        assertTrue(KEY !in cache.keys)
+        assertTrue(UNVERSIONED_KEY !in cache.keys)
     }
 
     @Test
@@ -251,5 +251,6 @@ class EpisodeStreamsTest {
     private companion object {
         const val FEED = "https://podcast.example.com/episode.mp3"
         const val KEY = "book:episode:feed:guid:https://podcast.example.com/episode.mp3"
+        const val UNVERSIONED_KEY = "book:feed:guid:https://podcast.example.com/episode.mp3"
     }
 }

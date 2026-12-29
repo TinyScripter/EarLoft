@@ -62,9 +62,10 @@ internal class EpisodeStreams(private val cache: Cache) {
             )
         }
 
-    /** Also removes what was cached before the versions were told apart (under [episodeKey] itself). */
+    /** Also removes what was cached before the versions were told apart (under the key of a book). */
     private fun startNew(episodeKey: String): Version {
-        cache.keys.filter { it == episodeKey || it.startsWith(episodeKey + VERSION_MARK) }.forEach { key ->
+        val unversioned = BOOK_CACHE_KEY_PREFIX + episodeKey.removePrefix(EPISODE_CACHE_KEY_PREFIX)
+        cache.keys.filter { it == unversioned || it.startsWith(episodeKey + VERSION_MARK) }.forEach { key ->
             runCatching { cache.removeResource(key) }.onFailure { Log.w(TAG, "Cache of an old version not deleted", it) }
         }
         return Version(episodeKey, episodeKey + VERSION_MARK + UUID.randomUUID())
