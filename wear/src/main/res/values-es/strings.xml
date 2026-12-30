@@ -196,4 +196,8 @@
     <string name="setup_opened_on_phone">Continúa en el teléfono</string>
     <string name="setup_open_failed">No se pudo abrir</string>
     <string name="setup_retry">Volver a comprobar</string>
+
+    <!-- Playback tile -->
+    <string name="tile_description">Controlar la reproducción en el reloj</string>
+    <string name="tile_library">Biblioteca</string>
 </resources>

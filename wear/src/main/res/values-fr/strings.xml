@@ -196,4 +196,8 @@
     <string name="setup_opened_on_phone">Continuez sur le téléphone</string>
     <string name="setup_open_failed">Ouverture impossible</string>
     <string name="setup_retry">Vérifier à nouveau</string>
+
+    <!-- Playback tile -->
+    <string name="tile_description">Contrôler la lecture sur la montre</string>
+    <string name="tile_library">Bibliothèque</string>
 </resources>

@@ -73,7 +73,8 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Screen the launch intent should open directly: the now playing view (chip of the running music on the
-     * watch face) or Storage & downloads (icon of the running downloads, [EXTRA_OPEN_STORAGE]).
+     * watch face, title in the playback tile), Storage & downloads (icon of the running downloads, [EXTRA_OPEN_STORAGE]) or the
+     * start screen ("Library" in the playback tile, [EXTRA_OPEN_START]).
      */
     private var openRoute by mutableStateOf<NavKey?>(null)
 
@@ -126,6 +127,7 @@ class MainActivity : ComponentActivity() {
     private fun routeOf(intent: Intent): NavKey? = when {
         intent.getBooleanExtra(EXTRA_OPEN_NOW_PLAYING, false) -> NowPlayingRoute()
         intent.getBooleanExtra(EXTRA_OPEN_STORAGE, false) -> StorageRoute
+        intent.getBooleanExtra(EXTRA_OPEN_START, false) -> StartRoute
         else -> null
     }
 }
@@ -135,6 +137,9 @@ data object StartRoute : NavKey
 
 /** Extra on the launch intent: open Storage & downloads directly (tap on the icon of the running downloads). */
 const val EXTRA_OPEN_STORAGE = "de.kleinabersmart.earloft.wear.OPEN_STORAGE"
+
+/** Extra on the launch intent: back to the start screen, whatever the open app shows ("Library" in the playback tile). */
+const val EXTRA_OPEN_START = "de.kleinabersmart.earloft.wear.OPEN_START"
 
 /** A selection from the phone; [playlistId] is its device playlist on the watch (Wear concept 7.2). */
 @Serializable
@@ -240,7 +245,12 @@ fun WearApp(openRoute: NavKey? = null, onRouteOpened: () -> Unit = {}) {
             val backStack = rememberNavBackStack(StartRoute)
             LaunchedEffect(openRoute) {
                 if (openRoute != null) {
-                    backStack.openOnce(openRoute)
+                    // The start screen is always at the bottom of the stack.
+                    if (openRoute == StartRoute) {
+                        while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+                    } else {
+                        backStack.openOnce(openRoute)
+                    }
                     onRouteOpened()
                 }
             }

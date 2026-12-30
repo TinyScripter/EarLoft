@@ -82,6 +82,10 @@ dependencies {
     implementation(libs.androidx.wear)
     implementation(libs.androidx.wear.remote.interactions)
     implementation(libs.androidx.wear.ongoing)
+    // The playback tile (Wear concept 18).
+    implementation(libs.androidx.wear.tiles)
+    implementation(libs.androidx.wear.protolayout)
+    implementation(libs.androidx.wear.protolayout.material3)
     implementation(libs.androidx.wear.tooling.preview)
     implementation(libs.kotlinx.coroutines.guava)
     // The preview annotations (WearPreviewDevices etc.) live here and are needed in the release sources too.

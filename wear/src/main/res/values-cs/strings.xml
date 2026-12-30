@@ -206,4 +206,8 @@
     <string name="setup_opened_on_phone">Pokračujte v telefonu</string>
     <string name="setup_open_failed">Nepodařilo se otevřít</string>
     <string name="setup_retry">Zkontrolovat znovu</string>
+
+    <!-- Playback tile -->
+    <string name="tile_description">Ovládání přehrávání na hodinkách</string>
+    <string name="tile_library">Knihovna</string>
 </resources>

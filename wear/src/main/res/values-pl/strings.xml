@@ -206,4 +206,8 @@
     <string name="setup_opened_on_phone">Kontynuuj na telefonie</string>
     <string name="setup_open_failed">Nie udało się otworzyć</string>
     <string name="setup_retry">Sprawdź ponownie</string>
+
+    <!-- Playback tile -->
+    <string name="tile_description">Sterowanie odtwarzaniem na zegarku</string>
+    <string name="tile_library">Biblioteka</string>
 </resources>

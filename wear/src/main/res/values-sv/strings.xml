@@ -186,4 +186,8 @@
     <string name="setup_opened_on_phone">Fortsätt på telefonen</string>
     <string name="setup_open_failed">Kunde inte öppnas</string>
     <string name="setup_retry">Kontrollera igen</string>
+
+    <!-- Playback tile -->
+    <string name="tile_description">Styr uppspelningen på klockan</string>
+    <string name="tile_library">Bibliotek</string>
 </resources>

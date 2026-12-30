@@ -186,4 +186,8 @@
     <string name="setup_opened_on_phone">Ga verder op de telefoon</string>
     <string name="setup_open_failed">Kan niet worden geopend</string>
     <string name="setup_retry">Opnieuw controleren</string>
+
+    <!-- Playback tile -->
+    <string name="tile_description">Afspelen op het horloge bedienen</string>
+    <string name="tile_library">Bibliotheek</string>
 </resources>

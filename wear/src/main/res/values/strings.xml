@@ -187,4 +187,8 @@
     <string name="setup_opened_on_phone">Continue on the phone</string>
     <string name="setup_open_failed">Could not be opened</string>
     <string name="setup_retry">Check again</string>
+
+    <!-- Playback tile -->
+    <string name="tile_description">Control playback on the watch</string>
+    <string name="tile_library">Library</string>
 </resources>

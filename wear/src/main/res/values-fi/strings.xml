@@ -186,4 +186,8 @@
     <string name="setup_opened_on_phone">Jatka puhelimessa</string>
     <string name="setup_open_failed">Avaaminen epäonnistui</string>
     <string name="setup_retry">Tarkista uudelleen</string>
+
+    <!-- Playback tile -->
+    <string name="tile_description">Ohjaa toistoa kellossa</string>
+    <string name="tile_library">Kirjasto</string>
 </resources>

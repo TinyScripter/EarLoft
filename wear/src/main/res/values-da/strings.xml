@@ -186,4 +186,8 @@
     <string name="setup_opened_on_phone">Fortsæt på telefonen</string>
     <string name="setup_open_failed">Kunne ikke åbnes</string>
     <string name="setup_retry">Tjek igen</string>
+
+    <!-- Playback tile -->
+    <string name="tile_description">Styr afspilningen på uret</string>
+    <string name="tile_library">Bibliotek</string>
 </resources>

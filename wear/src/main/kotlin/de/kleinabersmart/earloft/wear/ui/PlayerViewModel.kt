@@ -3,7 +3,6 @@ package de.kleinabersmart.earloft.wear.ui
 import android.content.Context
 import android.graphics.Bitmap
 import android.media.AudioManager
-import androidx.core.graphics.scale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -270,19 +269,10 @@ class PlayerViewModel @Inject constructor(
         return if (max > 0) audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) / max.toFloat() else 0f
     }
 
-    /** Episode images come with up to 800 px; the watch shows them blurred in the background, as large as album covers. */
-    private fun Bitmap.scaledTo(maxPx: Int): Bitmap {
-        val longest = maxOf(width, height)
-        if (longest <= maxPx) return this
-        val factor = maxPx.toFloat() / longest
-        return scale((width * factor).toInt().coerceAtLeast(1), (height * factor).toInt().coerceAtLeast(1))
-    }
-
     private companion object {
         const val POSITION_INTERVAL_MS = 500L
         /** Just below a slow detent (around 34 px) so that every detent gives exactly one step. */
         const val CROWN_PX_PER_STEP = 30f
         const val VOLUME_VISIBLE_MS = 1_500L
-        const val COVER_SIZE_PX = 400
     }
 }
