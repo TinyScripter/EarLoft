@@ -3,7 +3,7 @@ package de.kleinabersmart.earloft.wear.ui
 import android.graphics.Bitmap
 import androidx.core.graphics.scale
 
-/** Side length of the covers behind the now playing view and the playback tile. */
+/** Side length of the cover behind the now playing view. */
 internal const val COVER_SIZE_PX = 400
 
 /** Episode images come with up to 800 px; the watch shows them blurred in the background, as large as album covers. */

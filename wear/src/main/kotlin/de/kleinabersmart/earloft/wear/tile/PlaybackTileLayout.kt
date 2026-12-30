@@ -9,8 +9,6 @@ import androidx.wear.protolayout.ActionBuilders.booleanExtra
 import androidx.wear.protolayout.ActionBuilders.launchAction
 import androidx.wear.protolayout.DeviceParametersBuilders.DeviceParameters
 import androidx.wear.protolayout.DimensionBuilders.dp
-import androidx.wear.protolayout.DimensionBuilders.expand
-import androidx.wear.protolayout.LayoutElementBuilders.CONTENT_SCALE_MODE_CROP
 import androidx.wear.protolayout.LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER
 import androidx.wear.protolayout.LayoutElementBuilders.LayoutElement
 import androidx.wear.protolayout.LayoutElementBuilders.TEXT_ALIGN_START
@@ -18,11 +16,9 @@ import androidx.wear.protolayout.LayoutElementBuilders.VERTICAL_ALIGN_CENTER
 import androidx.wear.protolayout.ModifiersBuilders.Clickable
 import androidx.wear.protolayout.ProtoLayoutScope
 import androidx.wear.protolayout.layout.androidImageResource
-import androidx.wear.protolayout.layout.basicImage
 import androidx.wear.protolayout.layout.box
 import androidx.wear.protolayout.layout.column
 import androidx.wear.protolayout.layout.imageResource
-import androidx.wear.protolayout.layout.inlineImageResource
 import androidx.wear.protolayout.layout.row
 import androidx.wear.protolayout.layout.spacer
 import androidx.wear.protolayout.material3.ButtonColors
@@ -55,11 +51,12 @@ import de.kleinabersmart.earloft.wear.ui.playerButtonSizes
 import androidx.wear.compose.material3.ColorScheme as WearColorScheme
 
 /** Everything the tile shows; without [playback] nothing has been played on the watch yet. */
-internal class TileContent(val playback: TilePlayback?, val seek: SeekSteps, val image: TileImage?)
+internal class TileContent(val playback: TilePlayback?, val seek: SeekSteps, val seedColor: Int?)
 
 /**
- * Title and artist (tap: now playing view), the player's three main buttons and "Library" (tap: start screen) at the bottom, over
- * the darkened cover and in the album's colors like the now playing view.
+ * Title and artist, the player's three main buttons and "Library" (tap: start screen) at the bottom, in the album's colors like the now
+ * playing view. A tap anywhere else opens the now playing view: the lines of text alone would be too low to hit (48 dp, WO-V2). The
+ * background stays black, without the cover: Wear OS asks for that on tiles (WO-V13).
  */
 internal fun playbackTileLayout(
     context: Context,
@@ -72,14 +69,14 @@ internal fun playbackTileLayout(
     deviceConfiguration = device,
     // The album's colors, as in the app, instead of those of the watch face.
     allowDynamicTheme = false,
-    defaultColorScheme = tileColorScheme(content.image?.seedColor),
+    defaultColorScheme = tileColorScheme(content.seedColor),
 ) {
     val playback = content.playback
-    val foreground = primaryLayout(
+    primaryLayout(
         titleSlot = {
             text(
                 (playback?.title ?: context.getString(R.string.app_name)).layoutString,
-                modifier = if (playback == null) LayoutModifier else LayoutModifier.clickable(openClickable(OPEN_PLAYER_ID, EXTRA_OPEN_NOW_PLAYING)),
+                modifier = LayoutModifier.padding(horizontal = TITLE_PADDING_DP, vertical = 0f),
                 maxLines = 1,
                 alignment = SINGLE_LINE_ALIGNMENT,
             )
@@ -98,17 +95,8 @@ internal fun playbackTileLayout(
                 labelContent = { text(context.getString(R.string.tile_library).layoutString) },
             )
         },
+        onClick = openClickable(OPEN_APP_ID, if (playback == null) EXTRA_OPEN_START else EXTRA_OPEN_NOW_PLAYING),
     )
-    val background = content.image?.background?.let { jpeg ->
-        scope.basicImage(
-            resource = imageResource(inlineImage = inlineImageResource(jpeg, content.image.sizePx, content.image.sizePx)),
-            width = expand(),
-            height = expand(),
-            modifier = LayoutModifier.clearSemantics(),
-            contentScaleMode = CONTENT_SCALE_MODE_CROP,
-        )
-    }
-    box(*listOfNotNull(background, foreground).toTypedArray(), width = expand(), height = expand())
 }
 
 private fun MaterialScope.playbackControls(playback: TilePlayback, seek: SeekSteps): LayoutElement {
@@ -138,7 +126,6 @@ private fun MaterialScope.playbackControls(playback: TilePlayback, seek: SeekSte
     )
     val line = text(
         secondLine.layoutString,
-        modifier = LayoutModifier.clickable(openClickable(OPEN_PLAYER_DETAIL_ID, EXTRA_OPEN_NOW_PLAYING)),
         typography = Typography.BODY_SMALL,
         color = colorScheme.onBackground,
         maxLines = 1,
@@ -241,8 +228,10 @@ private fun tileColorScheme(seedColor: Int?): ColorScheme {
  */
 private const val SINGLE_LINE_ALIGNMENT = TEXT_ALIGN_START
 
-private const val OPEN_PLAYER_ID = "open_player"
-private const val OPEN_PLAYER_DETAIL_ID = "open_player_detail"
+/** On a large watch the title's slot reaches beyond the round edge at its upper corners. */
+private const val TITLE_PADDING_DP = 6f
+
+private const val OPEN_APP_ID = "open_app"
 private const val OPEN_START_ID = "open_start"
 private const val SEEK_ICON_DP = 38f
 

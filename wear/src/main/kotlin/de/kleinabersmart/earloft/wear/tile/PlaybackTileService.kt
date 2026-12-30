@@ -20,7 +20,7 @@ internal class PlaybackTileService : TileService() {
 
     @Inject lateinit var updater: PlaybackTileUpdater
     @Inject lateinit var commands: PlaybackTileCommands
-    @Inject lateinit var artwork: TileArtwork
+    @Inject lateinit var colors: TileColors
     @Inject lateinit var spokenSettings: SpokenSettings
     @Inject @ApplicationScope lateinit var scope: CoroutineScope
 
@@ -35,7 +35,7 @@ internal class PlaybackTileService : TileService() {
                 playback.isEpisode -> spokenSettings.podcastSeek.first()
                 else -> spokenSettings.bookSeek.first()
             },
-            image = playback?.let { artwork.of(it, onLate = updater::redraw) },
+            seedColor = playback?.let { colors.of(it, onLate = updater::redraw) },
         )
         val layout = playbackTileLayout(this@PlaybackTileService, requestParams.scope, requestParams.deviceConfiguration, content)
         Tile.Builder()

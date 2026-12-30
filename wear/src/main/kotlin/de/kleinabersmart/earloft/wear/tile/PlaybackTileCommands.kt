@@ -125,8 +125,8 @@ internal class PlaybackTileCommands(
     private companion object {
         const val TAG = "PlaybackTile"
 
-        // The system waits ten seconds for the tile, and the report and the cover may take another 2.5 s. A cold start of the service
-        // takes one to two seconds.
+        // The system waits ten seconds for the tile, and the report and the cover's color may take another 2.5 s. A cold start of the
+        // service takes one to two seconds.
         const val LOAD_TIMEOUT_MS = 4_000L
         const val OUTCOME_TIMEOUT_MS = 3_000L
     }
