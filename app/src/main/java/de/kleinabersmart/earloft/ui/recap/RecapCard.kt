@@ -25,7 +25,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -67,6 +66,7 @@ import de.kleinabersmart.earloft.core.model.BookYearReview
 import de.kleinabersmart.earloft.core.model.MusicYearReview
 import de.kleinabersmart.earloft.core.model.PodcastYearReview
 import de.kleinabersmart.earloft.core.model.SpokenMode
+import de.kleinabersmart.earloft.core.ui.components.ListItem
 import de.kleinabersmart.earloft.core.ui.settings.SwitchRow
 import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.ui.components.AlbumArt

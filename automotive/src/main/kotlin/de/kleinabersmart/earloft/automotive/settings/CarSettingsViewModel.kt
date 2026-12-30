@@ -30,7 +30,7 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class CarSettingsViewModel @Inject constructor(
-    @param:ApplicationContext context: Context,
+    @ApplicationContext context: Context,
     private val serverRepository: ServerRepository,
     private val spokenSettings: SpokenSettings,
     private val librarySettings: LibrarySettings,
