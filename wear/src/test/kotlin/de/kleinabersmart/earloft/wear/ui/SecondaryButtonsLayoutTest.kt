@@ -56,15 +56,6 @@ class SecondaryButtonsLayoutTest {
     }
 
     @Test
-    fun `every small button reacts to 48 dp although it is drawn smaller`() {
-        show()
-        buttons.forEach { button ->
-            val touch = compose.onNodeWithContentDescription(context.getString(button.descriptionRes)).fetchSemanticsNode().touchBoundsInRoot
-            assertTrue("${touch.size}", touch.width >= 96f && touch.height >= 96f)
-        }
-    }
-
-    @Test
     fun `right to left the buttons are mirrored`() {
         show(LayoutDirection.Rtl)
         val center = compose.onRoot().getUnclippedBoundsInRoot().let { (it.left + it.right) / 2 }

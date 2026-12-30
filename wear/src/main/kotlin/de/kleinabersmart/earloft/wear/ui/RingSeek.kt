@@ -4,14 +4,27 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
+import androidx.compose.ui.geometry.toRect
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.min
 
 /** The progress ring starts at 295° (Compose: 0° = three o'clock, clockwise) and leaves a gap at the top. */
 internal const val RING_START_ANGLE = 295f
@@ -65,7 +78,13 @@ internal fun Modifier.ringSeek(
 ): Modifier {
     val preview by rememberUpdatedState(onPreview)
     val seek by rememberUpdatedState(onSeek)
-    return pointerInput(enabled) {
+    // Only the band takes touches. The ring lies under the buttons and fills the screen: without this it would be hit directly right beside
+    // a small button, and Compose then no longer extends that button's touch area to 48 dp.
+    val bandShape = remember(bandWidth) { RingBandShape(bandWidth) }
+    return graphicsLayer {
+        shape = bandShape
+        clip = true
+    }.pointerInput(enabled) {
         if (!enabled) return@pointerInput
         val slop = viewConfiguration.touchSlop
         val band = bandWidth.toPx()
@@ -112,6 +131,19 @@ internal fun Modifier.ringSeek(
  * seeking. Not in the lower half of the ring: there it is rewinding along the ring (review4 8.6 Y31).
  */
 internal fun isBackSwipe(moved: Offset, from: Offset): Boolean = from.y <= 0f && moved.x > 0f && moved.x > abs(moved.y)
+
+/** Everything outside the circle that ends [width] before the edge. */
+private class RingBandShape(private val width: Dp) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val radius = min(size.width, size.height) / 2 - with(density) { width.toPx() }
+        val path = Path().apply {
+            fillType = PathFillType.EvenOdd
+            addRect(size.toRect())
+            addOval(Rect(size.center, radius))
+        }
+        return Outline.Generic(path)
+    }
+}
 
 private fun angleOf(fromCenter: Offset): Float {
     val degrees = Math.toDegrees(atan2(fromCenter.y, fromCenter.x).toDouble()).toFloat()

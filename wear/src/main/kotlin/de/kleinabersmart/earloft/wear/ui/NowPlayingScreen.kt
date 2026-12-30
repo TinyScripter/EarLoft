@@ -69,6 +69,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -78,7 +80,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -379,7 +383,7 @@ internal fun mixToast(context: Context, start: WatchMixStart): String? = when (s
 }
 
 @Composable
-private fun NowPlayingContent(
+internal fun NowPlayingContent(
     state: PlayerState,
     positionMs: () -> Long,
     cover: android.graphics.Bitmap?,
@@ -477,14 +481,30 @@ private fun NowPlayingContent(
             ) {
                 // Equal space above and below (weight 1 each): this way the controls, and with them play/pause, sit exactly in the center of the circle.
                 val chapterLine = chapterTitle?.takeIf { spoken != null }
+                val titleLine = current?.title ?: spoken?.title ?: stringResource(R.string.player_nothing)
+                val lastLine = when {
+                    notice != null -> stringResource(notice)
+                    state.outputSuppressed -> stringResource(R.string.player_no_output)
+                    else -> current?.artist ?: spoken?.author.orEmpty()
+                }
+                // Children: [chapter,] title, artist or hint. Without output the hint is the most important, otherwise the title.
+                val priority = when {
+                    chapterLine == null -> if (state.outputSuppressed || notice != null) listOf(1, 0) else listOf(0, 1)
+                    state.outputSuppressed || notice != null -> listOf(2, 1, 0)
+                    else -> listOf(1, 0, 2)
+                }
+                val chapterStyle = MaterialTheme.typography.labelSmall
+                val lastLineStyle = MaterialTheme.typography.bodySmall
+                val large = TitleLook(MaterialTheme.typography.titleMedium, sizes.textGap)
+                val small = TitleLook(MaterialTheme.typography.titleSmall, TIGHT_TEXT_GAP)
+                val title = titleLook(large, small) { look ->
+                    val styles = listOfNotNull(chapterStyle.takeIf { chapterLine != null }, look.style, lastLineStyle)
+                    val texts = listOfNotNull(chapterLine, titleLine, lastLine)
+                    TextStackPlan(styles, priority.filter { texts[it].isNotEmpty() }.ifEmpty { priority.take(1) }, sizes.play / 2 + look.gap)
+                }
                 RoundTextStack(
-                    bottomToCenter = sizes.play / 2 + sizes.textGap,
-                    // Children: [chapter,] title, artist or hint. Without output the hint is the most important, otherwise the title.
-                    priority = when {
-                        chapterLine == null -> if (state.outputSuppressed || notice != null) listOf(1, 0) else listOf(0, 1)
-                        state.outputSuppressed || notice != null -> listOf(2, 1, 0)
-                        else -> listOf(1, 0, 2)
-                    },
+                    bottomToCenter = sizes.play / 2 + title.gap,
+                    priority = priority,
                     // Without output the whole text area opens the Bluetooth settings, not just the one-line hint: the hint alone was
                     // only 14 to 18 dp high, the area is at least 50 dp even on a 192 dp watch (WO-V2: 48 dp touch targets).
                     modifier = Modifier.weight(1f).fillMaxWidth()
@@ -496,7 +516,7 @@ private fun NowPlayingContent(
                             },
                         )
                         .padding(horizontal = TEXT_PADDING)
-                        .padding(bottom = sizes.textGap),
+                        .padding(bottom = title.gap),
                 ) {
                     if (chapterLine != null) {
                         Text(
@@ -504,27 +524,23 @@ private fun NowPlayingContent(
                             textAlign = TextAlign.Center,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = chapterStyle,
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
                     Text(
-                        current?.title ?: spoken?.title ?: stringResource(R.string.player_nothing),
+                        titleLine,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = title.style,
                     )
                     Text(
-                        when {
-                            notice != null -> stringResource(notice)
-                            state.outputSuppressed -> stringResource(R.string.player_no_output)
-                            else -> current?.artist ?: spoken?.author.orEmpty()
-                        },
+                        lastLine,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = lastLineStyle,
                     )
                 }
                 PlaybackLeftToRight {
@@ -679,6 +695,49 @@ internal fun SecondaryButtons(
     }
 }
 
+/** The title's text style and the space between the lines and the controls. */
+private data class TitleLook(val style: TextStyle, val gap: Dp)
+
+/** The styles of the lines above the controls from top to bottom, which of them matter most, and where the lowest one ends. */
+private data class TextStackPlan(val styles: List<TextStyle>, val priority: List<Int>, val bottomToCenter: Dp)
+
+/** [large], unless [small] keeps a line on the screen that would otherwise have no room (small watch or large font). */
+@Composable
+private fun titleLook(large: TitleLook, small: TitleLook, plan: (TitleLook) -> TextStackPlan): TitleLook {
+    val screen = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val (largePlan, smallPlan) = plan(large) to plan(small)
+    val fitsLarge = remember(largePlan, smallPlan, screen, density, measurer) {
+        fun lines(plan: TextStackPlan): Set<Int> {
+            val heights = plan.styles.map { measurer.measure("X", it, maxLines = 1).size.height }
+            return density.shownLines(heights, plan.priority, plan.bottomToCenter, screen)
+        }
+        lines(largePlan) == lines(smallPlan)
+    }
+    return if (fitsLarge) large else small
+}
+
+/** Width of the cover circle at the distance [fromCenter] above its center. */
+private fun Density.coverWidthAt(fromCenter: Float, screen: IntSize): Int {
+    val radius = min(screen.width, screen.height) / 2f - COVER_INSET.toPx()
+    return (2 * sqrt((radius * radius - fromCenter * fromCenter).coerceAtLeast(0f))).toInt()
+}
+
+/** Which of the lines with [heights] fit above the controls; see [RoundTextStack]. */
+private fun Density.shownLines(heights: List<Int>, priority: List<Int>, bottomToCenter: Dp, screen: IntSize): Set<Int> {
+    // The top line is the narrowest; if it fits, all below it fit.
+    fun fits(lines: Collection<Int>): Boolean {
+        val top = bottomToCenter.toPx() + lines.sumOf { heights[it] }
+        return screen.height / 2f - top >= TIME_TEXT_RESERVE.toPx() && coverWidthAt(top, screen) >= MIN_LINE_WIDTH.roundToPx()
+    }
+    val shown = mutableSetOf(priority.first())
+    for (index in priority.drop(1)) {
+        if (fits(shown + index)) shown += index
+    }
+    return shown
+}
+
 /**
  * The lines above the controls, stacked from bottom to top; the lowest ends [bottomToCenter] above the screen center.
  * Each line only gets the width the round cover allows at its height, whatever the configuration says about the screen (see
@@ -695,33 +754,14 @@ private fun RoundTextStack(
 ) {
     val screen = LocalWindowInfo.current.containerSize
     Layout(content, modifier) { measurables, constraints ->
-        val centerY = screen.height / 2f
-        val textRadius = min(screen.width, screen.height) / 2f - COVER_INSET.toPx()
-        val toCenter = bottomToCenter.toPx()
         val heights = measurables.map { it.maxIntrinsicHeight(constraints.maxWidth) }
-        // Width at distance d from the center: the chord of the cover circle.
-        fun widthAt(d: Float): Int {
-            val half = sqrt((textRadius * textRadius - d * d).coerceAtLeast(0f))
-            return (2 * half).toInt().coerceAtMost(constraints.maxWidth)
-        }
-        // The top line is the narrowest; if it fits, all below it fit.
-        fun fits(lines: Collection<Int>): Boolean {
-            val total = lines.sumOf { heights[it] }
-            val topDistance = toCenter + total
-            return total <= constraints.maxHeight &&
-                centerY - topDistance >= TIME_TEXT_RESERVE.toPx() &&
-                widthAt(topDistance) >= MIN_LINE_WIDTH.roundToPx()
-        }
         val lines = priority.filter { measurables[it].maxIntrinsicWidth(Constraints.Infinity) > 0 }.ifEmpty { priority.take(1) }
-        val shown = mutableSetOf(lines.first())
-        for (index in lines.drop(1)) {
-            if (fits(shown + index)) shown += index
-        }
+        val shown = shownLines(heights, lines, bottomToCenter, screen)
         val height = if (constraints.hasBoundedHeight) constraints.maxHeight else shown.sumOf { heights[it] }
         var stacked = 0
         val placed = shown.sortedDescending().map { index ->
             stacked += heights[index]
-            val width = widthAt(toCenter + stacked).coerceAtLeast(MIN_LINE_WIDTH.roundToPx()).coerceAtMost(constraints.maxWidth)
+            val width = coverWidthAt(bottomToCenter.toPx() + stacked, screen).coerceAtLeast(MIN_LINE_WIDTH.roundToPx()).coerceAtMost(constraints.maxWidth)
             measurables[index].measure(Constraints(maxWidth = width)) to height - stacked
         }
         layout(constraints.maxWidth, height) {
@@ -842,6 +882,9 @@ private val COVER_BLUR = 3.dp
 /** From this fraction of the radius on, the gradient to black begins (at the edge it is fully black). */
 private const val COVER_FADE_START = 0.6f
 private val TEXT_PADDING = 12.dp
+
+/** Space between the lines and the controls where a larger one would cost a line ([titleLook]). */
+private val TIGHT_TEXT_GAP = 2.dp
 
 /** Space for the clock digits at the top; in sp because they grow with the font size. */
 private val TIME_TEXT_RESERVE = 20.sp
