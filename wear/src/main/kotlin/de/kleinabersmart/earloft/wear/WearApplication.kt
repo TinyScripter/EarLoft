@@ -6,10 +6,10 @@ import android.content.pm.ApplicationInfo
 import android.os.StrictMode
 import android.util.Log
 import com.google.android.gms.security.ProviderInstaller
+import dagger.Lazy
 import dagger.hilt.android.HiltAndroidApp
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.repository.PlaybackPolicy
-import de.kleinabersmart.earloft.core.data.spoken.SeekSteps
 import de.kleinabersmart.earloft.core.model.SpokenEffects
 import de.kleinabersmart.earloft.core.network.ApiCachePurge
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
@@ -20,6 +20,8 @@ import de.kleinabersmart.earloft.wear.sync.PhoneSyncWorker
 import de.kleinabersmart.earloft.wear.sync.WatchEpisodeReporter
 import de.kleinabersmart.earloft.wear.sync.WatchInfoPublisher
 import de.kleinabersmart.earloft.wear.sync.WatchStatusPublisher
+import de.kleinabersmart.earloft.wear.sync.followPhoneSeekSteps
+import de.kleinabersmart.earloft.wear.tile.PlaybackTileUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -40,6 +42,7 @@ class WearApplication : Application() {
     @Inject lateinit var replayGainSettings: ReplayGainSettings
     @Inject lateinit var watchState: WatchState
     @Inject lateinit var spokenSettings: SpokenSettings
+    @Inject internal lateinit var tileUpdater: Lazy<PlaybackTileUpdater>
     @Inject lateinit var apiCachePurge: ApiCachePurge
     @Inject lateinit var streamCacheWarmUp: StreamCacheWarmUp
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
@@ -61,15 +64,9 @@ class WearApplication : Application() {
                 replayGainSettings.setPreAmpDb(preAmp)
             }
         }
-        // Skip intervals as on the phone; playback service and player read them from SpokenSettings.
+        // Skip intervals as on the phone; the tile shows the seconds on its buttons.
         applicationScope.launch {
-            watchState.settings.map {
-                SeekSteps(it.bookSeekBackSeconds, it.bookSeekForwardSeconds) to
-                    SeekSteps(it.podcastSeekBackSeconds, it.podcastSeekForwardSeconds)
-            }.distinctUntilChanged().collect { (book, podcast) ->
-                spokenSettings.setBookSeek(book)
-                spokenSettings.setPodcastSeek(podcast)
-            }
+            spokenSettings.followPhoneSeekSteps(watchState.settings) { tileUpdater.get().redraw() }
         }
         // Defaults for speed and effects as on the phone (concept 12.4); subscriptions and episodes bring their own.
         applicationScope.launch {

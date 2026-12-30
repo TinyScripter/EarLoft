@@ -88,7 +88,7 @@ internal class PlaybackTileUpdater(
         }
     }
 
-    /** Has the tile drawn anew, e.g. for a cover that came too late; the system may take up to half a minute. */
+    /** Has the tile drawn anew, e.g. for a cover that came too late or new skip intervals; the system may take up to half a minute. */
     fun redraw() = requestUpdate()
 
     /** "Play" found nothing to resume, e.g. because the phone has removed it from the watch. */
