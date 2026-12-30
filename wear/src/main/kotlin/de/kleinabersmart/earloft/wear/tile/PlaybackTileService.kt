@@ -35,7 +35,7 @@ internal class PlaybackTileService : TileService() {
                 playback.isEpisode -> spokenSettings.podcastSeek.first()
                 else -> spokenSettings.bookSeek.first()
             },
-            image = playback?.let { artwork.of(it) },
+            image = playback?.let { artwork.of(it, onLate = updater::redraw) },
         )
         val layout = playbackTileLayout(this@PlaybackTileService, requestParams.scope, requestParams.deviceConfiguration, content)
         Tile.Builder()

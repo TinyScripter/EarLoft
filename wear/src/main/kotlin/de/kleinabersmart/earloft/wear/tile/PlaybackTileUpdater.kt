@@ -83,16 +83,13 @@ internal class PlaybackTileUpdater(
                 // Service ended or queue emptied: the last item stays, paused.
                 previous?.copy(playback = previous.playback?.copy(isPlaying = false, needsOutput = false))
             } else {
-                val playback = nowPlaying.toTilePlayback()
-                // Still waiting for headphones as long as the same item doesn't play.
-                val waiting = previous?.playback?.let { it.needsOutput && it.copy(needsOutput = false) == playback } ?: false
-                Reported(playback.copy(needsOutput = waiting))
+                Reported(nowPlaying.toTilePlayback())
             }
         }
     }
 
-    /** "Play" waits for headphones. */
-    fun onOutputMissing() = reported.update { it?.copy(playback = it.playback?.copy(isPlaying = false, needsOutput = true)) }
+    /** Has the tile drawn anew, e.g. for a cover that came too late; the system may take up to half a minute. */
+    fun redraw() = requestUpdate()
 
     /** "Play" found nothing to resume, e.g. because the phone has removed it from the watch. */
     fun onNothingToResume() {

@@ -22,6 +22,8 @@ data class NowPlaying(
     val chapter: String? = null,
     /** Not playing yet or for a moment, but goes on by itself once loaded (e.g. between two songs). */
     val isLoading: Boolean = false,
+    /** Should play, but there are no headphones (only on the watch); goes on by itself once they are connected. */
+    val waitsForOutput: Boolean = false,
 ) {
     val isBook: Boolean get() = bookId != null
 }

@@ -1181,6 +1181,8 @@ class PlaybackService : MediaLibraryService() {
                     // For [NowPlaying.isLoading]: loading can also end without playing (error, paused meanwhile).
                     Player.EVENT_PLAYBACK_STATE_CHANGED,
                     Player.EVENT_PLAY_WHEN_READY_CHANGED,
+                    // For [NowPlaying.waitsForOutput].
+                    Player.EVENT_PLAYBACK_SUPPRESSION_REASON_CHANGED,
                     Player.EVENT_MEDIA_METADATA_CHANGED,
                     Player.EVENT_DEVICE_INFO_CHANGED,
                 )
@@ -1206,6 +1208,8 @@ class PlaybackService : MediaLibraryService() {
             chapter = chapterTitle.takeIf { bookId != null },
             isLoading = player.playWhenReady && player.playbackState == Player.STATE_BUFFERING &&
                 player.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE,
+            waitsForOutput = player.playWhenReady &&
+                player.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_UNSUITABLE_AUDIO_OUTPUT,
         )
     }
 }

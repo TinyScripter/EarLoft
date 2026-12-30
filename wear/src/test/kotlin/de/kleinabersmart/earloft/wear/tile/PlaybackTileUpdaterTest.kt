@@ -52,22 +52,20 @@ class PlaybackTileUpdaterTest {
     }
 
     @Test
-    fun `the headphones hint stays until something plays`() = runTest {
+    fun `the headphones hint goes when the player no longer waits for them`() = runTest {
         val updater = updater()
-        updater.onNowPlayingChanged(song.copy(isPlaying = false))
-        updater.onOutputMissing()
-        updater.onNowPlayingChanged(song.copy(isPlaying = false))
+        updater.onNowPlayingChanged(song.copy(isPlaying = false, waitsForOutput = true))
         assertEquals(true, updater.current()?.needsOutput)
-        updater.onNowPlayingChanged(song)
+        // Paused in the app instead of connecting headphones.
+        updater.onNowPlayingChanged(song.copy(isPlaying = false))
         assertEquals(false, updater.current()?.needsOutput)
     }
 
     @Test
-    fun `the headphones hint doesn't move on to the next song`() = runTest {
+    fun `the headphones hint doesn't outlive the service`() = runTest {
         val updater = updater()
-        updater.onNowPlayingChanged(song.copy(isPlaying = false))
-        updater.onOutputMissing()
-        updater.onNowPlayingChanged(song.copy(songId = 2, title = "Moss Protocol", isPlaying = false))
+        updater.onNowPlayingChanged(song.copy(isPlaying = false, waitsForOutput = true))
+        updater.onNowPlayingChanged(null)
         assertEquals(false, updater.current()?.needsOutput)
     }
 

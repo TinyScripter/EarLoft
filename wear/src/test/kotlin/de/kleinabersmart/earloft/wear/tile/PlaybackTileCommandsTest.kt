@@ -98,7 +98,10 @@ class PlaybackTileCommandsTest {
     @Test
     fun `without headphones the player opens and the tile says why`() = test {
         val fake = FakePlayer()
-        val commands = commands(fake) { fake.state.value = fake.state.value.copy(outputSuppressed = true) }
+        val commands = commands(fake) {
+            fake.state.value = fake.state.value.copy(outputSuppressed = true)
+            updater.onNowPlayingChanged(NowPlaying(0, songs[0], "Orbit & Oak", albumId = 7, isPlaying = false, waitsForOutput = true))
+        }
         fake.report(isPlaying = false)
         commands.run(TileCommand.PLAY)
         assertEquals(listOf("start", "open"), calls)

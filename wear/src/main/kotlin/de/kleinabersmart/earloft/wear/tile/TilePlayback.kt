@@ -26,7 +26,7 @@ internal data class TilePlayback(
     /** The current chapter of a book or episode. */
     val chapter: String? = null,
     val isPlaying: Boolean = false,
-    /** "Play" was tapped without headphones: the tile says so instead of seeming to do nothing. */
+    /** Waits for headphones: the tile says so instead of seeming to do nothing. */
     val needsOutput: Boolean = false,
 ) {
     val isSpoken: Boolean get() = bookId != null
@@ -41,6 +41,7 @@ internal fun NowPlaying.toTilePlayback() = TilePlayback(
     chapter = chapter,
     // Otherwise the tile would offer "Play" between two songs, and the system draws it anew only half a minute later.
     isPlaying = isPlaying || isLoading,
+    needsOutput = waitsForOutput,
 )
 
 /**

@@ -115,7 +115,7 @@ internal class PlaybackTileCommands(
             outcome == null -> Unit
             outcome.isPlaying -> updater.awaitReported { it?.isPlaying == true }
             else -> {
-                if (outcome.outputSuppressed) updater.onOutputMissing()
+                if (outcome.outputSuppressed) updater.awaitReported { it?.needsOutput == true }
                 // The now playing view says what is wrong and leads to the Bluetooth settings.
                 openPlayer()
             }
@@ -125,8 +125,9 @@ internal class PlaybackTileCommands(
     private companion object {
         const val TAG = "PlaybackTile"
 
-        /** The system doesn't wait forever for the tile; a cold start of the service takes one to two seconds. */
+        // The system waits ten seconds for the tile, and the report and the cover may take another 2.5 s. A cold start of the service
+        // takes one to two seconds.
         const val LOAD_TIMEOUT_MS = 4_000L
-        const val OUTCOME_TIMEOUT_MS = 4_000L
+        const val OUTCOME_TIMEOUT_MS = 3_000L
     }
 }

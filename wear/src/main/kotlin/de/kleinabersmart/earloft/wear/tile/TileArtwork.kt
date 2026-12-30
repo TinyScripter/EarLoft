@@ -7,8 +7,10 @@ import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.Shader
+import android.os.SystemClock
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
+import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.repository.AlbumColorRepository
 import de.kleinabersmart.earloft.core.data.repository.ArtworkRepository
 import de.kleinabersmart.earloft.core.data.repository.seedColorOf
@@ -17,9 +19,8 @@ import de.kleinabersmart.earloft.wear.ui.COVER_SIZE_PX
 import de.kleinabersmart.earloft.wear.ui.brightestBandLuminance
 import de.kleinabersmart.earloft.wear.ui.coverDimFor
 import de.kleinabersmart.earloft.wear.ui.scaledTo
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import javax.inject.Inject
@@ -36,26 +37,26 @@ internal class TileArtwork @Inject constructor(
     private val artwork: ArtworkRepository,
     private val albumColors: AlbumColorRepository,
     private val bookCovers: BookCovers,
+    @ApplicationScope scope: CoroutineScope,
 ) {
     private data class Key(val albumId: Long?, val bookId: Long?)
 
-    private val mutex = Mutex()
-    private var last: Pair<Key, TileImage>? = null
+    private val images = PatientLoader(scope, SystemClock::elapsedRealtime, ::load)
 
-    suspend fun of(playback: TilePlayback): TileImage? = mutex.withLock {
-        val key = Key(playback.albumId.takeIf { playback.bookId == null }, playback.bookId)
-        last?.takeIf { it.first == key }?.let { return it.second }
+    /** `null` without a cover, or if it isn't there in time; [onLate] is called if it still comes. */
+    suspend fun of(playback: TilePlayback, onLate: () -> Unit): TileImage? =
+        images.get(Key(playback.albumId.takeIf { playback.bookId == null }, playback.bookId), onLate)
+
+    private suspend fun load(key: Key): TileImage? {
         val cover = when {
             key.bookId != null -> withContext(Dispatchers.Default) { bookCovers.cover(key.bookId)?.scaledTo(COVER_SIZE_PX) }
             key.albumId != null -> withContext(Dispatchers.IO) { artwork.albumCover(key.albumId, COVER_SIZE_PX) }
             else -> null
-        } ?: return null // Not kept: the cover may still be loading.
-        val image = withContext(Dispatchers.Default) {
+        } ?: return null
+        return withContext(Dispatchers.Default) {
             val seed = if (key.bookId != null) seedColorOf(cover) else key.albumId?.let { albumColors.seedColorNow(it) }
             TileImage(darkened(cover), IMAGE_SIZE_PX, seed)
         }
-        last = key to image
-        image
     }
 
     /** The middle square of [cover], soft like in the now playing view and dark enough for white text on it. */
