@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -68,17 +67,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
@@ -91,9 +86,6 @@ import androidx.core.graphics.createBitmap
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
-import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.IconButton
-import androidx.wear.compose.material3.IconButtonDefaults
 import androidx.wear.compose.material3.LocalContentColor
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
@@ -478,6 +470,7 @@ private fun NowPlayingContent(
                 modifier = Modifier.fillMaxSize(),
             )
             val current = state.current
+            val sizes = rememberPlayerButtonSizes()
             Column(
                 modifier = Modifier.fillMaxSize().padding(COVER_INSET),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -485,7 +478,7 @@ private fun NowPlayingContent(
                 // Equal space above and below (weight 1 each): this way the controls, and with them play/pause, sit exactly in the center of the circle.
                 val chapterLine = chapterTitle?.takeIf { spoken != null }
                 RoundTextStack(
-                    bottomToCenter = PLAY_BUTTON_SIZE / 2,
+                    bottomToCenter = sizes.play / 2 + sizes.textGap,
                     // Children: [chapter,] title, artist or hint. Without output the hint is the most important, otherwise the title.
                     priority = when {
                         chapterLine == null -> if (state.outputSuppressed || notice != null) listOf(1, 0) else listOf(0, 1)
@@ -502,7 +495,8 @@ private fun NowPlayingContent(
                                 Modifier
                             },
                         )
-                        .padding(horizontal = TEXT_PADDING),
+                        .padding(horizontal = TEXT_PADDING)
+                        .padding(bottom = sizes.textGap),
                 ) {
                     if (chapterLine != null) {
                         Text(
@@ -519,7 +513,7 @@ private fun NowPlayingContent(
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
                         when {
@@ -535,32 +529,31 @@ private fun NowPlayingContent(
                 }
                 PlaybackLeftToRight {
                     Row(
-                        // May be wider than the column: 172 dp do not fit into the cover of a 192 dp watch (164 dp), but inside the ring.
-                        // Otherwise the right button is squeezed and play/pause leaves the center (WO-V16).
+                        // May be wider than the column (the cover), as long as it stays inside the ring. Otherwise the right button is
+                        // squeezed and play/pause leaves the center (WO-V16).
                         modifier = Modifier.wrapContentWidth(unbounded = true),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(CONTROL_SPACING),
+                        horizontalArrangement = Arrangement.spacedBy(sizes.gap),
                     ) {
                         if (spoken != null) {
                             val back = spoken.seek.backSeconds
-                            SeekButton(R.drawable.ic_replay, back, pluralStringResource(R.plurals.player_skip_back, back, back), onSkipBack)
+                            SeekButton(R.drawable.ic_replay, back, pluralStringResource(R.plurals.player_skip_back, back, back), sizes.skip, onSkipBack)
                         } else {
-                            ControlButton(R.drawable.ic_skip_previous, R.string.player_previous, SKIP_BUTTON_SIZE, onPrevious)
+                            SkipButton(R.drawable.ic_skip_previous, R.string.player_previous, sizes.skip, onPrevious)
                         }
                         // Waiting for headphones is a start that can be called off: pause, not play (review4 T60).
-                        val playing = state.isPlaying || state.outputSuppressed
-                        ControlButton(
-                            if (playing) R.drawable.ic_pause else R.drawable.ic_play,
-                            if (playing) R.string.player_pause else R.string.player_play,
-                            PLAY_BUTTON_SIZE,
-                            onPlayPause,
-                            active = true,
-                        )
+                        PlayPauseButton(playing = state.isPlaying || state.outputSuppressed, sizes.play, onPlayPause)
                         if (spoken != null) {
                             val forward = spoken.seek.forwardSeconds
-                            SeekButton(R.drawable.ic_forward, forward, pluralStringResource(R.plurals.player_skip_forward, forward, forward), onSkipForward)
+                            SeekButton(
+                                R.drawable.ic_forward,
+                                forward,
+                                pluralStringResource(R.plurals.player_skip_forward, forward, forward),
+                                sizes.skip,
+                                onSkipForward,
+                            )
                         } else {
-                            ControlButton(R.drawable.ic_skip_next, R.string.player_next, SKIP_BUTTON_SIZE, onNext)
+                            SkipButton(R.drawable.ic_skip_next, R.string.player_next, sizes.skip, onNext)
                         }
                     }
                 }
@@ -603,7 +596,7 @@ private fun NowPlayingContent(
     }
 }
 
-/** A small button below play/pause; [sleepTimer] marks the one that can show the timer's remaining minutes. */
+/** A small button below play/pause ([PillButton]); [sleepTimer] marks the one that shows the timer's remaining minutes. */
 internal data class SmallButton(
     val iconRes: Int,
     val descriptionRes: Int,
@@ -613,11 +606,18 @@ internal data class SmallButton(
     val sleepTimer: Boolean = false,
 )
 
+/** The button sizes for this watch ([playerButtonSizes]). */
+@Composable
+private fun rememberPlayerButtonSizes(): PlayerButtonSizes {
+    val screen = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current
+    return remember(screen, density) { playerButtonSizes(with(density) { min(screen.width, screen.height).toDp() }) }
+}
+
 /**
- * The small buttons below play/pause over the whole screen, placed by [placeSecondaryButtons]: a straight row where it fits inside the
- * cover, on small watches an arc along its edge. The remaining minutes of a running sleep timer ([sleepTimerMinutes]) stand below
- * the buttons; where there is no room for them inside the ring and above the [pageIndicator], the sleep timer button shows the number
- * instead of its icon.
+ * The small buttons below play/pause over the whole screen, placed by [placeSecondaryButtons] on an arc along the lower edge. While a
+ * sleep timer is running, its button shows the remaining minutes ([sleepTimerMinutes]) instead of its icon. With [pageIndicator]
+ * they stay above its dots.
  */
 @Composable
 internal fun SecondaryButtons(
@@ -628,56 +628,37 @@ internal fun SecondaryButtons(
 ) {
     val screen = LocalWindowInfo.current.containerSize
     val density = LocalDensity.current
-    val badge = sleepTimerMinutes?.let { stringResource(R.string.sleep_timer_badge, it) }
-    val badgeStyle = MaterialTheme.typography.labelSmall
-    val measurer = rememberTextMeasurer()
-    val badgeSize = badge?.let { measurer.measure(it, badgeStyle).size }
-    val placement = remember(buttons.size, screen, density, badgeSize, pageIndicator) {
+    val sizes = rememberPlayerButtonSizes()
+    val centers = remember(buttons.size, screen, density, sizes, pageIndicator) {
         with(density) {
             val radius = min(screen.width, screen.height) / 2f
             placeSecondaryButtons(
                 count = buttons.size,
                 geometry = SecondaryGeometry(
-                    coverRadius = radius - COVER_INSET.toPx(),
-                    badgeRadius = radius - RING_STROKE.toPx() - BADGE_RING_GAP.toPx(),
-                    badgeBottom = if (pageIndicator) radius - PAGE_INDICATOR_HEIGHT.toPx() else radius,
-                    playHalf = PLAY_BUTTON_SIZE.toPx() / 2,
-                    skipCenterX = (PLAY_BUTTON_SIZE / 2 + CONTROL_SPACING + SKIP_BUTTON_SIZE / 2).toPx(),
-                    skipHalf = SKIP_BUTTON_SIZE.toPx() / 2,
-                    rowGap = SECONDARY_ROW_GAP.toPx(),
-                    spacing = SECONDARY_SPACING.toPx(),
-                    clearance = SECONDARY_CLEARANCE.toPx(),
-                    maxSize = SECONDARY_BUTTON_SIZE.toPx(),
-                    minSize = SECONDARY_BUTTON_MIN_SIZE.toPx(),
-                    sizeStep = SECONDARY_SIZE_STEP.toPx(),
+                    ringRadius = radius - RING_STROKE.toPx() - SECONDARY_RING_GAP.toPx(),
+                    bottom = if (pageIndicator) radius - PAGE_INDICATOR_HEIGHT.toPx() else radius,
+                    playHalf = sizes.play.toPx() / 2,
+                    skipCenterX = sizes.skipCenterX.toPx(),
+                    skipHalfWidth = sizes.skip.width.toPx() / 2,
+                    skipHalfHeight = sizes.skip.height.toPx() / 2,
+                    width = sizes.pill.width.toPx(),
+                    height = sizes.pill.height.toPx(),
                     touchSize = SECONDARY_TOUCH_SIZE.toPx(),
+                    arcDrop = SECONDARY_ARC_DROP.toPx(),
                 ),
-                badgeHeight = badgeSize?.height?.toFloat() ?: 0f,
-                badgeWidth = badgeSize?.width?.toFloat() ?: 0f,
             )
         }
     }
-    val size = with(density) { placement.size.toDp() }
-    val badgeBelow = badge != null && placement.badgeBelow
-    val shown = shownButtons(buttons, placement.centers.size) { it.sleepTimer }
+    val minutesLabel = sleepTimerMinutes?.let { stringResource(R.string.sleep_timer_badge, it) }
     Layout(
         content = {
-            shown.forEach { button ->
-                ControlButton(
-                    button.iconRes,
-                    button.descriptionRes,
-                    size,
-                    button.onClick,
-                    active = button.active,
-                    toggle = button.toggle,
-                    // No room below: the minutes take the icon's place, the description keeps naming the button.
-                    number = sleepTimerMinutes.takeIf { button.sleepTimer && badge != null && !badgeBelow },
-                    stateText = badge.takeIf { button.sleepTimer },
+            shownButtons(buttons, centers.size) { it.sleepTimer }.forEach { button ->
+                PillButton(
+                    button,
+                    sizes,
+                    minutes = sleepTimerMinutes.takeIf { button.sleepTimer },
+                    minutesLabel = minutesLabel.takeIf { button.sleepTimer },
                 )
-            }
-            if (badgeBelow) {
-                // The sleep timer button already says it (stateText); TalkBack read the minutes twice (review6 9.19 R15).
-                Text(badge, style = badgeStyle, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clearAndSetSemantics {})
             }
         },
         modifier = modifier,
@@ -687,16 +668,12 @@ internal fun SecondaryButtons(
         val centerY = constraints.maxHeight / 2f
         // Relative: in right-to-left languages the buttons are mirrored like a row would be (review6 9.19 R15).
         layout(constraints.maxWidth, constraints.maxHeight) {
-            placement.centers.forEachIndexed { index, center ->
-                val placeable = placeables[index]
+            placeables.forEachIndexed { index, placeable ->
+                val center = centers[index]
                 placeable.placeRelative(
                     (centerX + center.x - placeable.width / 2f).roundToInt(),
                     (centerY + center.y - placeable.height / 2f).roundToInt(),
                 )
-            }
-            if (badgeBelow) {
-                val placeable = placeables.last()
-                placeable.placeRelative((centerX - placeable.width / 2f).roundToInt(), (centerY + placement.badgeTop).roundToInt())
             }
         }
     }
@@ -813,7 +790,8 @@ private fun ProgressRing(progress: () -> Float, modifier: Modifier = Modifier) {
 
 /**
  * The cover as background: large, only slightly blurred, darkened and fading softly to black toward the edge, with a gap to the ring.
- * Bright covers are darkened further, so that the title lines (white and in the accent color) keep 4.5:1 ([coverDimFor], W1).
+ * Bright covers are darkened further, so that the title lines (white and in the accent color) keep 4.5:1 and the icons of the
+ * translucent small buttons 3:1 ([coverDimFor], W1).
  */
 @Composable
 private fun CoverBackground(cover: android.graphics.Bitmap?, modifier: Modifier = Modifier) {
@@ -821,7 +799,7 @@ private fun CoverBackground(cover: android.graphics.Bitmap?, modifier: Modifier 
     val textLuminance = min(colors.primary.luminance(), colors.onBackground.luminance())
     // Computed right away, not in the background: otherwise a bright cover would flash up undarkened for a moment. A 40 px
     // sample once per cover.
-    val coverLuminance = remember(cover) { cover?.let(::textBandLuminance) }
+    val coverLuminance = remember(cover) { cover?.let(::brightestBandLuminance) }
     val dim = coverLuminance?.let { coverDimFor(it, textLuminance) } ?: MIN_COVER_DIM
     Box(modifier.fillMaxSize().padding(COVER_INSET).clip(CircleShape)) {
         if (cover != null) {
@@ -873,32 +851,15 @@ private val TIME_TEXT_RESERVE = 20.sp
  * to the top line: another line below it should not shorten the title down to a few letters.
  */
 private val MIN_LINE_WIDTH = 96.dp
-private val PLAY_BUTTON_SIZE = 64.dp
-private val SKIP_BUTTON_SIZE = 52.dp
-private val SEEK_ICON_SIZE = 38.dp
-
-/** The seconds inside the arrow of [SEEK_ICON_SIZE]: below its tip and clear of the circle. */
-private val SEEK_NUMBER_SIZE = 11.dp
-private val SEEK_NUMBER_OFFSET = 3.25.dp
-private val CONTROL_SPACING = 2.dp
-
-/** Shuffle, sleep timer, bookmark and chapters: smaller than the main controls and clearly set apart from them. */
-private val SECONDARY_BUTTON_SIZE = 40.dp
-
-/** On a small round watch they get smaller only as far as needed to keep [SECONDARY_CLEARANCE] to the skip buttons, not below this. */
-private val SECONDARY_BUTTON_MIN_SIZE = 32.dp
-private val SECONDARY_SIZE_STEP = 2.dp
-private val SECONDARY_ROW_GAP = 10.dp
-private val SECONDARY_SPACING = 8.dp
-
-/** Air between the small buttons and play/pause or the skip buttons when they follow the arc. */
-private val SECONDARY_CLEARANCE = 4.dp
 
 /** The area a small button reacts to (WO-V2, minimum interactive size of the icon buttons). */
 private val SECONDARY_TOUCH_SIZE = 48.dp
 
-/** The sleep timer's remaining time below the buttons keeps this distance to the ring. */
-private val BADGE_RING_GAP = 2.dp
+/** The small buttons keep this distance to the ring. */
+private val SECONDARY_RING_GAP = 2.dp
+
+/** The middle one of the small buttons stands this much lower than the outer ones. */
+private val SECONDARY_ARC_DROP = 10.dp
 
 /** From the screen edge to the top of [HorizontalPageIndicator]: its edge padding (2 dp) and the dots with their background (12 dp). */
 private val PAGE_INDICATOR_HEIGHT = 14.dp
@@ -973,91 +934,6 @@ private fun PositionIndicator(positionMs: () -> Long, durationMs: Long, modifier
 private val POSITION_MIN_FONT = 12.sp
 private val VOLUME_BAR_WIDTH = 110.dp
 private val VOLUME_BAR_HEIGHT = 8.dp
-
-/**
- * The sleep timer minutes in place of the icon: a little room to the edge, never smaller than this (WO-V14: important text at
- * least 10 sp). If they don't fit even then, the button keeps its icon; the minutes stay in its state description (W2).
- */
-private val NUMBER_PADDING = 2.dp
-private val NUMBER_MIN_FONT = 10.sp
-
-/** [active]: filled in the accent color, otherwise muted on the cover. */
-@Composable
-private fun ControlButton(
-    iconRes: Int,
-    descriptionRes: Int,
-    size: Dp,
-    onClick: () -> Unit,
-    active: Boolean = false,
-    toggle: Boolean = false,
-    number: Int? = null,
-    stateText: String? = null,
-) {
-    val description = stringResource(descriptionRes)
-    val numberStyle = MaterialTheme.typography.titleSmall
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val shownNumber = number?.takeIf {
-        val smallest = measurer.measure(it.toString(), numberStyle.copy(fontSize = NUMBER_MIN_FONT), maxLines = 1)
-        smallest.size.width <= with(density) { (size - NUMBER_PADDING * 2).roundToPx() }
-    }
-    IconButton(
-        onClick = onClick,
-        // Otherwise the active state is only recognizable by color; screen readers get it as "selected".
-        modifier = Modifier.size(size)
-            .then(if (toggle) Modifier.semantics { selected = active } else Modifier)
-            .then(if (stateText != null) Modifier.semantics { stateDescription = stateText } else Modifier),
-        colors = if (active) IconButtonDefaults.filledIconButtonColors() else IconButtonDefaults.filledTonalIconButtonColors(),
-    ) {
-        if (shownNumber != null) {
-            val style = numberStyle
-            BasicText(
-                shownNumber.toString(),
-                // Read as the button's name; the minutes come with the state description.
-                modifier = Modifier.padding(horizontal = NUMBER_PADDING).clearAndSetSemantics { contentDescription = description },
-                style = style.copy(color = LocalContentColor.current, textAlign = TextAlign.Center),
-                maxLines = 1,
-                // Three digits (up to SleepTimer.MAX_MINUTES) in a button of 32 dp were cut off (review6 9.19 R15).
-                autoSize = TextAutoSize.StepBased(minFontSize = NUMBER_MIN_FONT, maxFontSize = style.fontSize),
-            )
-        } else {
-            Icon(
-                painterResource(iconRes),
-                contentDescription = description,
-                modifier = Modifier.size(IconButtonDefaults.iconSizeFor(size)),
-            )
-        }
-    }
-}
-
-/**
- * Skip back or forward with the number of seconds in the arrow (like in the book player on the phone). The number is part of the icon:
- * it does not grow with the font size, otherwise it runs into the arrow (WO-V1).
- */
-@Composable
-private fun SeekButton(iconRes: Int, seconds: Int, description: String, onClick: () -> Unit) {
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier.size(SKIP_BUTTON_SIZE),
-        colors = IconButtonDefaults.filledTonalIconButtonColors(),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                painterResource(iconRes),
-                contentDescription = description,
-                // Larger than the other icons: the number has to fit into the arrow's circle.
-                modifier = Modifier.size(SEEK_ICON_SIZE),
-            )
-            val numberSize = with(LocalDensity.current) { SEEK_NUMBER_SIZE.toSp() }
-            Text(
-                seconds.toString(),
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = numberSize, lineHeight = numberSize),
-                // The number is already in the icon's description; TalkBack should not read it out again.
-                modifier = Modifier.offset(y = SEEK_NUMBER_OFFSET).clearAndSetSemantics {},
-            )
-        }
-    }
-}
 
 /** Colorful sample cover for the preview (gradient with a bright spot, as real covers often have). */
 private fun previewCover(): android.graphics.Bitmap {

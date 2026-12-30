@@ -35,22 +35,30 @@ private fun srgbValue(luminance: Float): Float =
     if (luminance <= 0.0031308f) luminance * 12.92f else 1.055f * luminance.pow(1f / 2.4f) - 0.055f
 
 /**
- * The relative luminance of the bright parts of the cover where the title lines lie: the band above the controls, where the
- * radial fade to black has not started yet. The scaled-down image stands in for the blur; a high percentile instead of the
- * maximum, so that a single bright pixel does not darken the whole cover.
+ * The relative luminance of the bright parts of the cover where the title lines lie (the band above the controls) or the translucent
+ * small buttons (the band below them), whichever is brighter. The radial fade to black has not started there yet or is weak. The
+ * scaled-down image stands in for the blur; a high percentile instead of the maximum, so that a single bright pixel does not darken
+ * the whole cover.
  */
-internal fun textBandLuminance(cover: Bitmap): Float {
+internal fun brightestBandLuminance(cover: Bitmap): Float {
     val source = if (cover.config == Bitmap.Config.HARDWARE) cover.copy(Bitmap.Config.ARGB_8888, false) else cover
     val small = source.scale(SAMPLE_SIZE, SAMPLE_SIZE)
-    val top = (SAMPLE_SIZE * TEXT_BAND_TOP).toInt()
-    val bottom = (SAMPLE_SIZE * TEXT_BAND_BOTTOM).toInt()
-    val left = (SAMPLE_SIZE * TEXT_BAND_SIDE).toInt()
-    val right = SAMPLE_SIZE - left
-    val luminances = buildList {
-        for (y in top until bottom) for (x in left until right) add(ColorUtils.calculateLuminance(small[x, y]).toFloat())
-    }.sorted()
+    val luminance = maxOf(
+        bandLuminance(small, TEXT_BAND_TOP, TEXT_BAND_BOTTOM),
+        bandLuminance(small, BUTTON_BAND_TOP, BUTTON_BAND_BOTTOM),
+    )
     if (small !== source) small.recycle()
     if (source !== cover) source.recycle()
+    return luminance
+}
+
+private fun bandLuminance(small: Bitmap, topFraction: Float, bottomFraction: Float): Float {
+    val left = (SAMPLE_SIZE * BAND_SIDE).toInt()
+    val luminances = buildList {
+        for (y in (SAMPLE_SIZE * topFraction).toInt() until (SAMPLE_SIZE * bottomFraction).toInt()) {
+            for (x in left until SAMPLE_SIZE - left) add(ColorUtils.calculateLuminance(small[x, y]).toFloat())
+        }
+    }.sorted()
     return luminances[((luminances.size - 1) * BRIGHT_PERCENTILE).toInt()]
 }
 
@@ -59,5 +67,9 @@ private const val SAMPLE_SIZE = 40
 /** The title lines between the clock and play/pause, as fractions of the cover (it fills the circle inside the ring). */
 private const val TEXT_BAND_TOP = 0.12f
 private const val TEXT_BAND_BOTTOM = 0.45f
-private const val TEXT_BAND_SIDE = 0.15f
+
+/** The small buttons below the controls. */
+private const val BUTTON_BAND_TOP = 0.68f
+private const val BUTTON_BAND_BOTTOM = 0.9f
+private const val BAND_SIDE = 0.15f
 private const val BRIGHT_PERCENTILE = 0.95f

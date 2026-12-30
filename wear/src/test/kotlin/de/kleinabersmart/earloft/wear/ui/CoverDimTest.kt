@@ -37,6 +37,14 @@ class CoverDimTest {
     }
 
     @Test
+    fun `white icons on a translucent small button keep 3 to 1 on a white cover`() {
+        // Accent colors darken further, white text is the brightest case.
+        val cover = 1f - coverDimFor(coverLuminance = 1f, textLuminance = 1f)
+        val button = grayLuminance(cover * (1f - PILL_ALPHA) + PILL_ALPHA)
+        assertTrue("contrast ${contrast(1f, button)}", contrast(1f, button) >= 3f)
+    }
+
+    @Test
     fun `the darkening never hides the cover completely`() {
         assertEquals(MAX_COVER_DIM, coverDimFor(coverLuminance = 1f, textLuminance = 0.01f), 0f)
     }
