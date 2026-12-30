@@ -20,6 +20,8 @@ data class NowPlaying(
     val isEpisode: Boolean = false,
     /** With [bookId]: the current chapter; `null` without chapters. */
     val chapter: String? = null,
+    /** Not playing yet or for a moment, but goes on by itself once loaded (e.g. between two songs). */
+    val isLoading: Boolean = false,
 ) {
     val isBook: Boolean get() = bookId != null
 }

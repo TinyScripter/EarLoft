@@ -81,6 +81,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -914,6 +915,21 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = session
 
+    /** A play key gets the service into the foreground before it is handled ([enterForegroundForPlayKey]). */
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val session = session
+        val entered = intent?.isPlayKey() == true && session != null && enterForegroundForPlayKey(session)
+        val result = super.onStartCommand(intent, flags, startId)
+        if (entered) {
+            mainScope.launch {
+                delay(PLAY_KEY_TIMEOUT_MS)
+                // Nothing to resume or the start was refused: Media3 decides again whether to stay in the foreground.
+                if (!session.player.playWhenReady) triggerNotificationUpdate()
+            }
+        }
+        return result
+    }
+
     /** Between two episodes on the cast receiver the service stays in the foreground ([RemoteQueueGap]). */
     override fun onUpdateNotificationAsync(session: MediaSession, startInForegroundRequired: Boolean): ListenableFuture<Void?> =
         if (remoteQueueGap?.holdsNotification == true) {
@@ -1162,6 +1178,9 @@ class PlaybackService : MediaLibraryService() {
             if (events.containsAny(
                     Player.EVENT_MEDIA_ITEM_TRANSITION,
                     Player.EVENT_IS_PLAYING_CHANGED,
+                    // For [NowPlaying.isLoading]: loading can also end without playing (error, paused meanwhile).
+                    Player.EVENT_PLAYBACK_STATE_CHANGED,
+                    Player.EVENT_PLAY_WHEN_READY_CHANGED,
                     Player.EVENT_MEDIA_METADATA_CHANGED,
                     Player.EVENT_DEVICE_INFO_CHANGED,
                 )
@@ -1185,6 +1204,8 @@ class PlaybackService : MediaLibraryService() {
             bookId = bookId,
             isEpisode = bookId != null && item.isEpisode,
             chapter = chapterTitle.takeIf { bookId != null },
+            isLoading = player.playWhenReady && player.playbackState == Player.STATE_BUFFERING &&
+                player.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE,
         )
     }
 }
@@ -1206,6 +1227,9 @@ private const val REJOIN_WAIT_MS = 45_000L
 
 /** How long resuming playback waits for the receiver of a reattached cast session to report its titles (review5 P15). */
 private const val RECEIVER_QUEUE_WAIT_MS = 3_000L
+
+/** After a play key, playback has started by then at the latest, or nothing will play. */
+private const val PLAY_KEY_TIMEOUT_MS = 10_000L
 
 /**
  * Main thread. While [player] casts to a reattached session, waits up to [queueWaitMs] for the receiver's titles, then calls

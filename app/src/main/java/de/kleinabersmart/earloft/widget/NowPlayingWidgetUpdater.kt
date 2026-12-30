@@ -434,7 +434,8 @@ class NowPlayingWidgetUpdater internal constructor(
 
     override fun onNowPlayingChanged(nowPlaying: NowPlaying?) {
         // If the service ends or the queue empties, the last state stays, just paused.
-        this.nowPlaying.value = nowPlaying ?: this.nowPlaying.value?.copy(isPlaying = false)
+        // The widgets don't show loading; without it they aren't redrawn for nothing.
+        this.nowPlaying.value = nowPlaying?.copy(isLoading = false) ?: this.nowPlaying.value?.copy(isPlaying = false)
     }
 
     private suspend fun update(nowPlaying: NowPlaying?) {
