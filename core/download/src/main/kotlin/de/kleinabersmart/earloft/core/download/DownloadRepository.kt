@@ -109,10 +109,13 @@ class DownloadRepository @Inject constructor(
         return retried
     }
 
-    /** What downloading [songIds] roughly takes, without those that have a file on the device (local or already downloaded). */
+    /**
+     * What an automation downloading [songIds] roughly fetches: without those that have a file on the device (local or already
+     * downloaded) and those whose download the user removed.
+     */
     suspend fun estimate(songIds: List<Long>): DownloadEstimate {
-        val downloaded = downloadDao.getDownloadSizes().filter { it.state == DownloadState.DONE }.mapTo(HashSet()) { it.songId }
-        val rows = songIds.distinct().filter { it !in downloaded }.chunked(SQLITE_MAX_VARIABLES).flatMap { downloadDao.getSizesOfSongs(it) }
+        val left = downloadDao.getDownloadSizes().filter { it.state == DownloadState.DONE }.mapTo(HashSet()) { it.songId } + downloadDao.getAllExcluded()
+        val rows = songIds.distinct().filter { it !in left }.chunked(SQLITE_MAX_VARIABLES).flatMap { downloadDao.getSizesOfSongs(it) }
         return DownloadEstimate(rows.size, rows.sumOf { plannedSongBytes(it) })
     }
 
@@ -348,9 +351,10 @@ class DownloadRepository @Inject constructor(
             downloadDao.repinAll(PINNED_FAVORITES, PINNED_MANUAL)
             return
         }
-        remove(downloadDao.getPinnedByWithoutFavorite(PINNED_FAVORITES, withArtists))
         dropExcludedAutomatic()
+        // Under the music limit the plan removes what nobody wants anymore, except songs of the stored queue.
         if (applyMusicLimit()) return
+        remove(downloadDao.getPinnedByWithoutFavorite(PINNED_FAVORITES, withArtists))
         // Don't retry failed ones on every change: otherwise a broken song slows down every reconcile.
         enqueue(downloadDao.getFavoriteSongIds(withArtists), PINNED_FAVORITES, retryFailed = false)
     }
@@ -548,9 +552,10 @@ class DownloadRepository @Inject constructor(
             return
         }
         if (keepFavorites) downloadDao.repinFavoritesOutsideAlbums(PINNED_AUTO_ALBUMS, PINNED_FAVORITES, albumIds, favoriteArtists)
-        remove(downloadDao.getPinnedByOutsideAlbums(PINNED_AUTO_ALBUMS, albumIds))
         dropExcludedAutomatic()
+        // As with favorites: under the music limit the plan removes the albums that dropped out.
         if (applyMusicLimit()) return
+        remove(downloadDao.getPinnedByOutsideAlbums(PINNED_AUTO_ALBUMS, albumIds))
         // As with favorites: don't retry failed ones on every reconcile.
         enqueue(albumIds.flatMap { libraryDao.getSongIdsOfAlbum(it) }, PINNED_AUTO_ALBUMS, retryFailed = false)
     }

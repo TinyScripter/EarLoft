@@ -958,6 +958,10 @@ class DownloadRepositoryTest {
         )
 
         assertEquals(DownloadEstimate(songCount = 2, bytes = 16_000_000), repository.estimate(songs))
+
+        // An automation wouldn't fetch what the user removed.
+        repository.removeSongs(listOf(songs[1]))
+        assertEquals(DownloadEstimate(songCount = 1, bytes = 9_000_000), repository.estimate(songs))
     }
 
     @Test
@@ -1240,6 +1244,41 @@ class DownloadRepositoryTest {
         } finally {
             settings.setMusicLimitGb(0)
             settings.setAutoDownloadServer("home", false)
+        }
+    }
+
+    @Test
+    fun `under the music limit a queued song outlives its favorite and its automatic album`() = runTest {
+        val settings = DownloadSettings(ApplicationProvider.getApplicationContext())
+        try {
+            settings.setAutoDownloadFavorites(true)
+            settings.setAutoDownloadNewestAlbums(1)
+            settings.setMusicLimitGb(1)
+            val old = library.album("Takk")
+            val liked = library.song(old, "Liked", "home" to "a", dateAdded = 1, sizeBytes = 1_000_000)
+            val ofAlbum = library.song(old, "Album", "home" to "b", dateAdded = 1, sizeBytes = 1_000_000)
+            val new = library.album("Valtari")
+            library.song(new, "New", "home" to "c", dateAdded = 9, sizeBytes = 1_000_000)
+            library.db.downloadDao().insertIfAbsent(
+                listOf(
+                    DownloadEntity("home:a", liked, DownloadState.DONE, pinnedBy = "favorites", bytesTotal = 1_000_000),
+                    DownloadEntity("home:b", ofAlbum, DownloadState.DONE, pinnedBy = "auto-albums", bytesTotal = 1_000_000),
+                ),
+            )
+            library.db.playbackDao().replaceQueue(listOf(liked, ofAlbum))
+
+            repository.reconcileFavoriteDownloads(enabled = true)
+            repository.reconcileAlbumDownloads(listOf(new), keepFavorites = true)
+            assertEquals(setOf("home:a", "home:b", "home:c"), pins().keys)
+
+            library.db.playbackDao().replaceQueue(emptyList())
+            repository.reconcileFavoriteDownloads(enabled = true)
+            repository.reconcileAlbumDownloads(listOf(new), keepFavorites = true)
+            assertEquals(setOf("home:c"), pins().keys)
+        } finally {
+            settings.setMusicLimitGb(0)
+            settings.setAutoDownloadNewestAlbums(0)
+            settings.setAutoDownloadFavorites(false)
         }
     }
 
