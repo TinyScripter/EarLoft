@@ -3,12 +3,15 @@ package de.kleinabersmart.earloft.ui.layout
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -20,12 +23,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -48,6 +48,8 @@ import de.kleinabersmart.earloft.ui.components.reorderActions
 import de.kleinabersmart.earloft.ui.components.reorderHandle
 import de.kleinabersmart.earloft.ui.components.reorderableItem
 import de.kleinabersmart.earloft.ui.library.LibraryTabRow
+import de.kleinabersmart.earloft.ui.player.ShowMiniPlayerOnPageChange
+import kotlinx.coroutines.launch
 
 /**
  * Order and visibility of the shelves on Home and the tabs of the library of [area], opened from its settings or by a long press
@@ -63,7 +65,9 @@ fun CustomizeLayoutScreen(
     viewModel: CustomizeLayoutViewModel = hiltViewModel(),
 ) {
     val layouts by viewModel.layouts.collectAsStateWithLifecycle()
-    var shownPage by rememberSaveable { mutableStateOf(page) }
+    // Tapping and swiping between Home and Library, as in the library itself.
+    val pagerState = rememberPagerState(initialPage = page.ordinal) { LayoutPage.entries.size }
+    val scope = rememberCoroutineScope()
     Column(modifier.fillMaxSize().readableWidth()) {
         TopAppBar(
             title = {
@@ -80,12 +84,14 @@ fun CustomizeLayoutScreen(
         )
         LibraryTabRow(
             labels = listOf(stringResource(R.string.nav_home), stringResource(R.string.nav_library)),
-            selected = shownPage.ordinal,
-            onSelect = { shownPage = LayoutPage.entries[it] },
+            selected = pagerState.currentPage,
+            onSelect = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
         )
+        ShowMiniPlayerOnPageChange(pagerState.currentPage)
         layouts?.let { loaded ->
-            val list = LayoutList.of(area, shownPage)
-            key(list) {
+            HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth(), key = { LayoutPage.entries[it].name }) { index ->
+                val shownPage = LayoutPage.entries[index]
+                val list = LayoutList.of(area, shownPage)
                 LayoutEntryList(
                     layout = loaded[list],
                     hint = if (shownPage == LayoutPage.HOME) R.string.customize_home_hint else R.string.customize_library_hint,
