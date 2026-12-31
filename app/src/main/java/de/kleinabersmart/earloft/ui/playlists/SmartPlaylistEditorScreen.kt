@@ -84,6 +84,7 @@ fun SmartPlaylistEditorScreen(
     val preview by viewModel.preview.collectAsStateWithLifecycle()
     val restricted by viewModel.restricted.collectAsStateWithLifecycle()
     val saving by viewModel.saving.collectAsStateWithLifecycle()
+    val keepConfirmation by viewModel.keepConfirmation.collectAsStateWithLifecycle()
     val resources = LocalResources.current
     SmartPlaylistEditorContent(
         isNew = viewModel.isNew,
@@ -118,6 +119,7 @@ fun SmartPlaylistEditorScreen(
         },
         modifier = modifier,
     )
+    keepConfirmation?.let { estimate -> KeepDownloadedDialog(estimate, onAnswer = { viewModel.answerKeepConfirmation(it, onSaved) }) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)

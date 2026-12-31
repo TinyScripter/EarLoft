@@ -12,6 +12,8 @@ import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.repository.LibraryRepository
 import de.kleinabersmart.earloft.core.data.smart.SmartPlaylistRepository
 import de.kleinabersmart.earloft.core.data.smart.SmartPlaylistSpecJson
+import de.kleinabersmart.earloft.core.download.DownloadEstimate
+import de.kleinabersmart.earloft.core.download.DownloadRepository
 import de.kleinabersmart.earloft.core.model.AgeMode
 import de.kleinabersmart.earloft.core.model.Genre
 import de.kleinabersmart.earloft.core.model.SmartMatchMode
@@ -81,6 +83,7 @@ class SmartPlaylistEditorViewModel @AssistedInject constructor(
     @Assisted private val smartPlaylistId: Long?,
     private val repository: SmartPlaylistRepository,
     libraryRepository: LibraryRepository,
+    private val downloadRepository: DownloadRepository,
     @param:ApplicationScope private val applicationScope: CoroutineScope,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
@@ -107,6 +110,11 @@ class SmartPlaylistEditorViewModel @AssistedInject constructor(
     /** Saving has started; it stays so, as the page leaves afterwards (a second tap, also during the exit animation, does nothing). */
     private val _saving = MutableStateFlow(false)
     val saving: StateFlow<Boolean> = _saving.asStateFlow()
+
+    private val _keepConfirmation = MutableStateFlow<DownloadEstimate?>(null)
+
+    /** Set while saving asks first ([save]): what the playlist kept up to date downloads without its limit. */
+    val keepConfirmation: StateFlow<DownloadEstimate?> = _keepConfirmation.asStateFlow()
 
     /**
      * Songs and duration of the draft right now; `null` while counting or without a rule. Counted again when the servers that can
@@ -175,12 +183,27 @@ class SmartPlaylistEditorViewModel @AssistedInject constructor(
 
     /**
      * Saves and reports the playlist's ID ([onSaved]); in the app scope so leaving the page right away doesn't cancel it. A playlist
-     * deleted meanwhile reports `null`.
+     * deleted meanwhile reports `null`. Without the limit it had, a playlist kept up to date can download the whole library: then
+     * this only asks ([keepConfirmation]), like switching that on.
      */
-    fun save(onSaved: (Long?) -> Unit) {
+    fun save(onSaved: (Long?) -> Unit) = save(ask = true, onSaved)
+
+    /** The answer to [keepConfirmation]; without [keep] nothing is saved and the draft stays. */
+    fun answerKeepConfirmation(keep: Boolean, onSaved: (Long?) -> Unit) {
+        _keepConfirmation.value = null
+        if (keep) save(ask = false, onSaved)
+    }
+
+    private fun save(ask: Boolean, onSaved: (Long?) -> Unit) {
         val draft = _draft.value?.takeIf { it.canSave } ?: return
         if (!_saving.compareAndSet(expect = false, update = true)) return
         applicationScope.launch(Dispatchers.Main.immediate) {
+            val estimate = if (ask) downloadsWithoutLimit(draft.spec) else null
+            if (estimate != null) {
+                _keepConfirmation.value = estimate
+                _saving.value = false
+                return@launch
+            }
             val id = if (smartPlaylistId == null) {
                 repository.create(draft.name, draft.spec)
             } else {
@@ -189,6 +212,13 @@ class SmartPlaylistEditorViewModel @AssistedInject constructor(
             setOriginal(draft)
             onSaved(id)
         }
+    }
+
+    /** What saving [spec] downloads because the limit is gone from a playlist kept up to date; `null` if it isn't, or nothing is left. */
+    private suspend fun downloadsWithoutLimit(spec: SmartPlaylistSpec): DownloadEstimate? {
+        val saved = smartPlaylistId?.let { repository.get(it) } ?: return null
+        if (!saved.keepDownloaded || saved.spec.limit == null || spec.limit != null || spec.hasUnknownRules) return null
+        return repository.songIdsToDownload(spec)?.let { downloadRepository.estimate(it) }?.takeIf { it.songCount > 0 }
     }
 
     private fun edit(change: (SmartPlaylistDraft) -> SmartPlaylistDraft) {

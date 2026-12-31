@@ -398,9 +398,9 @@ private fun SaveAsFixedDialog(
     )
 }
 
-/** Asks before keeping a playlist without a limit downloaded: how much that is right now. */
+/** Asks before keeping a playlist without a limit downloaded (switched on, or its limit removed): how much that is right now. */
 @Composable
-private fun KeepDownloadedDialog(estimate: DownloadEstimate, onAnswer: (Boolean) -> Unit) {
+internal fun KeepDownloadedDialog(estimate: DownloadEstimate, onAnswer: (Boolean) -> Unit) {
     AlertDialog(
         onDismissRequest = { onAnswer(false) },
         title = { Text(stringResource(R.string.smart_playlist_keep_confirm_title)) },

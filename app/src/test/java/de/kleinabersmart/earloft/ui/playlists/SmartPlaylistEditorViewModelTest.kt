@@ -13,6 +13,8 @@ import de.kleinabersmart.earloft.core.database.entity.AlbumEntity
 import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
+import de.kleinabersmart.earloft.core.download.DownloadEstimate
+import de.kleinabersmart.earloft.core.download.DownloadRepository
 import de.kleinabersmart.earloft.core.model.AgeMode
 import de.kleinabersmart.earloft.core.model.SmartMatchMode
 import de.kleinabersmart.earloft.core.model.SmartPlaylistRule
@@ -60,6 +62,7 @@ class SmartPlaylistEditorViewModelTest {
 
     @Inject lateinit var repository: SmartPlaylistRepository
     @Inject lateinit var libraryRepository: LibraryRepository
+    @Inject lateinit var downloadRepository: DownloadRepository
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
     @Inject lateinit var mergeDao: MergeDao
     @Inject lateinit var sourceDao: SourceDao
@@ -70,7 +73,7 @@ class SmartPlaylistEditorViewModelTest {
     }
 
     private fun viewModel(id: Long?, state: SavedStateHandle = SavedStateHandle()) =
-        SmartPlaylistEditorViewModel(id, repository, libraryRepository, applicationScope, state)
+        SmartPlaylistEditorViewModel(id, repository, libraryRepository, downloadRepository, applicationScope, state)
 
     private suspend fun SmartPlaylistEditorViewModel.loaded(): SmartPlaylistDraft = awaitReal { draft.first { it != null }!! }
 
@@ -201,6 +204,53 @@ class SmartPlaylistEditorViewModelTest {
     }
 
     @Test
+    fun `removing the limit of a playlist kept up to date asks before saving`() = runTest {
+        song("Liked", favorite = true, durationMs = 1_000, sourceType = SourceType.SUBSONIC, sizeBytes = 5_000_000)
+        val limited = FAVORITES.copy(limit = 25)
+        val id = repository.create("Faves", limited)
+        repository.setKeepDownloaded(id, true)
+        val editor = viewModel(id)
+        editor.loaded()
+        editor.setLimit(null)
+
+        editor.save { error("must ask first") }
+        assertEquals(DownloadEstimate(songCount = 1, bytes = 5_000_000), awaitReal { editor.keepConfirmation.first { it != null } })
+        awaitReal { editor.saving.first { !it } }
+        editor.answerKeepConfirmation(false) { error("must not be saved") }
+        assertNull(editor.keepConfirmation.value)
+        assertEquals(limited, repository.get(id)!!.spec)
+        assertEquals(FAVORITES, editor.draft.value!!.spec)
+
+        editor.save { error("must ask again") }
+        awaitReal { editor.keepConfirmation.first { it != null } }
+        awaitReal { editor.saving.first { !it } }
+        val saved = CompletableDeferred<Long?>()
+        editor.answerKeepConfirmation(true) { saved.complete(it) }
+        assertEquals(id, awaitReal { saved.await() })
+        assertNull(editor.keepConfirmation.value)
+        assertEquals(FAVORITES, repository.get(id)!!.spec)
+        assertTrue(repository.get(id)!!.keepDownloaded)
+    }
+
+    @Test
+    fun `saving doesn't ask if the playlist isn't kept, had no limit or nothing is left to download`() = runTest {
+        song("Here", favorite = true, durationMs = 1_000)
+        val local = repository.create("Local", FAVORITES.copy(limit = 25))
+        repository.setKeepDownloaded(local, true)
+        suspend fun saveWithoutLimit(id: Long) = viewModel(id).run {
+            loaded()
+            setName("Renamed")
+            setLimit(null)
+            assertEquals(id, saved())
+        }
+        saveWithoutLimit(local)
+
+        song("Liked", favorite = true, durationMs = 1_000, sourceType = SourceType.SUBSONIC, sizeBytes = 5_000_000)
+        saveWithoutLimit(repository.create("Not kept", FAVORITES.copy(limit = 25)))
+        saveWithoutLimit(repository.create("Never limited", FAVORITES).also { repository.setKeepDownloaded(it, true) })
+    }
+
+    @Test
     fun `the preview counts the songs of the draft`() = runTest {
         song("Liked", favorite = true, durationMs = 1_000)
         song("Other", favorite = false, durationMs = 2_000)
@@ -237,9 +287,10 @@ class SmartPlaylistEditorViewModelTest {
         awaitReal { list.playlists.first { items -> items.any { it.playlist.id == faves && it.summary?.songCount == 0 } } }
     }
 
-    /** On the device: it can always play, whatever the test's network says. */
-    private suspend fun song(title: String, favorite: Boolean, durationMs: Long) {
-        sourceDao.upsert(SourceEntity("local", SourceType.LOCAL, "Device"))
+    /** On the device unless [sourceType] says otherwise: there it can always play, whatever the test's network says. */
+    private suspend fun song(title: String, favorite: Boolean, durationMs: Long, sourceType: SourceType = SourceType.LOCAL, sizeBytes: Long? = null) {
+        val sourceId = if (sourceType == SourceType.LOCAL) "local" else "home"
+        sourceDao.upsert(SourceEntity(sourceId, sourceType, sourceId))
         val albumId = mergeDao.insertAlbum(
             AlbumEntity(title = title, sortTitle = title, normTitle = title.lowercase(), albumArtistDisplay = "A", normAlbumArtist = "a"),
         )
@@ -249,7 +300,11 @@ class SmartPlaylistEditorViewModelTest {
                 isFavorite = favorite, dateAdded = 0,
             ),
         )
-        mergeDao.insertSongSource(SongSourceEntity(uid = "local:$songId", songId = songId, sourceId = "local", remoteId = "$songId", seenInGeneration = 1))
+        mergeDao.insertSongSource(
+            SongSourceEntity(
+                uid = "$sourceId:$songId", songId = songId, sourceId = sourceId, remoteId = "$songId", seenInGeneration = 1, sizeBytes = sizeBytes,
+            ),
+        )
     }
 
     private companion object {

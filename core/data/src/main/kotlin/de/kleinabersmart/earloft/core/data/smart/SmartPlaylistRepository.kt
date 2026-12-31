@@ -242,7 +242,13 @@ class SmartPlaylistRepository @Inject constructor(
      * the download is for). `null` for a random order (decision E6) or if it doesn't exist.
      */
     suspend fun songIdsToDownload(id: Long): List<Long>? {
-        val spec = get(id)?.spec?.takeIf { it.isComplete && it.canDownload } ?: return null
+        val spec = get(id)?.spec ?: return null
+        return songIdsToDownload(spec)
+    }
+
+    /** Like above, for rules that aren't saved yet. */
+    suspend fun songIdsToDownload(spec: SmartPlaylistSpec): List<Long>? {
+        if (!spec.isComplete || !spec.canDownload) return null
         return withContext(Dispatchers.IO) { dao.candidates(SmartPlaylistQueryBuilder.candidates(spec, clock())).map { it.songId } }
     }
 
