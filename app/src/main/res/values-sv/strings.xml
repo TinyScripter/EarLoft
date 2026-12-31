@@ -1146,7 +1146,7 @@
     <string name="settings_book_limit">Lagring för ljudböcker</string>
     <string name="settings_book_limit_summary">Över gränsen raderas nedladdningar av avslutade ljudböcker först, den som avslutades för längst sedan först. Automatiska nedladdningar startar bara en ljudbok som får plats; ljudböcker du själv laddar ned laddas alltid ned. Ljudböcker som inte är avslutade raderas aldrig.</string>
     <string name="settings_music_limit">Lagring för musik</string>
-    <string name="settings_music_limit_summary">Automatiska nedladdningar fyller den i den här ordningen: favoriter (senast tillagda först), nyaste och mest spelade album, hela servrar (nyaste låtar först). Det som inte längre får plats raderas bakifrån. Låtar du själv laddar ned laddas alltid ned och räknas in i gränsen.</string>
+    <string name="settings_music_limit_summary">Automatiska nedladdningar fyller den i den här ordningen: favoriter (senast tillagda först), dynamiska spellistor som hålls uppdaterade, nyaste och mest spelade album, hela servrar (nyaste låtar först). Det som inte längre får plats raderas bakifrån. Låtar du själv laddar ned laddas alltid ned och räknas in i gränsen. Nedladdade låtar i kön finns kvar tills de inte längre står där.</string>
     <string name="settings_podcast_auto_new">Automatisk nedladdning för nya prenumerationer</string>
     <string name="settings_podcast_auto_new_summary">Standard för poddar som du prenumererar på från och med nu. Befintliga prenumerationer behåller sin egen inställning.</string>
     <string name="settings_podcast_auto_count">Avsnitt som automatiskt hålls redo</string>
@@ -1510,6 +1510,11 @@
     <string name="smart_playlist_delete_title">Vill du radera den dynamiska spellistan?</string>
     <string name="smart_playlist_delete_text">”%1$s” raderas. Nedladdade låtar finns kvar på enheten.</string>
     <string name="smart_playlist_download_remove_text">Låtarna som laddats ned för ”%1$s” raderas från enheten. Låtar som laddats ned med ett album eller en spellista finns kvar. Alla låtar kan fortfarande streamas.</string>
+    <string name="smart_playlist_keep">Håll uppdaterad automatiskt</string>
+    <string name="smart_playlist_keep_summary">Laddar ned nya träffar och raderar det som inte längre passar. Högst en gång om dagen.</string>
+    <string name="smart_playlist_keep_confirm_title">Hålla uppdaterad automatiskt?</string>
+    <string name="smart_playlist_keep_confirm_text">Reglerna har ingen gräns. Inte på enheten än: %1$s, cirka %2$s. Det kan bli mer med tiden. Gränsen under ”Lagring för musik” gäller även här.</string>
+    <string name="smart_playlist_keep_remove_text">Låtarna som laddats ned för ”%1$s” raderas från enheten, och spellistan hålls inte längre uppdaterad. Låtar som laddats ned med ett album eller en spellista finns kvar. Alla låtar kan fortfarande streamas.</string>
     <string name="smart_editor_templates">Börja med</string>
     <string name="smart_template_not_played">Inte hörda på länge</string>
     <string name="smart_template_never_played">Aldrig hörda</string>

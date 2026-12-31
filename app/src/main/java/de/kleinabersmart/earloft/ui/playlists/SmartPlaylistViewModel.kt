@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.repository.FavoritesRepository
 import de.kleinabersmart.earloft.core.data.repository.PlaylistRepository
 import de.kleinabersmart.earloft.core.data.smart.SmartPlaylistRepository
+import de.kleinabersmart.earloft.core.download.DownloadEstimate
 import de.kleinabersmart.earloft.core.download.DownloadRepository
 import de.kleinabersmart.earloft.core.model.AlbumOfflineStatus
 import de.kleinabersmart.earloft.core.model.SmartPlaylist
@@ -20,8 +21,10 @@ import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.ui.components.SongActions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -65,10 +68,22 @@ class SmartPlaylistViewModel @AssistedInject constructor(
         .flatMapLatest { repository.contents(it, seed) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** Against all current matches: that's what a download fetches (concept 1.6). */
-    val offline: StateFlow<AlbumOfflineStatus> = combine(contents.filterNotNull(), downloadRepository.songStatuses()) { contents, lookup ->
-        lookup.statusOf(contents.matchingSongIds)
+    /**
+     * Against all current matches: that's what a download fetches (concept 1.6). While the playlist is kept up to date, against the
+     * songs chosen for that: the matches already change when one of them is played, the downloads only about once a day.
+     */
+    val offline: StateFlow<AlbumOfflineStatus> = combine(
+        contents.filterNotNull(),
+        repository.observeSelection(smartPlaylistId),
+        downloadRepository.songStatuses(),
+    ) { contents, kept, lookup ->
+        lookup.statusOf(kept ?: contents.matchingSongIds)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AlbumOfflineStatus.EMPTY)
+
+    private val _keepConfirmation = MutableStateFlow<DownloadEstimate?>(null)
+
+    /** Set while the page asks whether to keep a playlist without a limit downloaded: what that takes right now. */
+    val keepConfirmation: StateFlow<DownloadEstimate?> = _keepConfirmation.asStateFlow()
 
     fun play(startIndex: Int = 0) {
         songs()?.let { playbackConnection.play(it, startIndex) }
@@ -92,6 +107,28 @@ class SmartPlaylistViewModel @AssistedInject constructor(
 
     fun removeDownload() {
         viewModelScope.launch { downloadRepository.removeSmartPlaylist(smartPlaylistId) }
+    }
+
+    /**
+     * Keeps the playlist downloaded and up to date, or no longer. Without a limit in its rules that can be the whole library, so
+     * this asks first ([keepConfirmation]), unless nothing has to be downloaded.
+     */
+    fun setKeepDownloaded(keep: Boolean) {
+        viewModelScope.launch {
+            val unlimited = keep && repository.get(smartPlaylistId)?.spec?.limit == null
+            val estimate = if (unlimited) repository.songIdsToDownload(smartPlaylistId)?.let { downloadRepository.estimate(it) } else null
+            if (estimate != null && estimate.songCount > 0) {
+                _keepConfirmation.value = estimate
+            } else {
+                repository.setKeepDownloaded(smartPlaylistId, keep)
+            }
+        }
+    }
+
+    /** The answer to [keepConfirmation]. */
+    fun answerKeepConfirmation(keep: Boolean) {
+        _keepConfirmation.value = null
+        if (keep) viewModelScope.launch { repository.setKeepDownloaded(smartPlaylistId, true) }
     }
 
     fun rename(name: String) {

@@ -1148,7 +1148,7 @@
     <string name="settings_book_limit">Speicher für Hörbücher</string>
     <string name="settings_book_limit_summary">Über der Grenze werden zuerst die Downloads beendeter Hörbücher gelöscht, das am längsten beendete zuerst. Automatische Downloads starten nur ein Hörbuch, das noch hineinpasst; Hörbücher, die du selbst lädst, werden immer geladen. Nicht beendete Hörbücher werden nie gelöscht.</string>
     <string name="settings_music_limit">Speicher für Musik</string>
-    <string name="settings_music_limit_summary">Die automatischen Downloads füllen ihn in dieser Reihenfolge: Favoriten (zuletzt hinzugefügte zuerst), neueste und meistgehörte Alben, ganze Server (neueste Songs zuerst). Was nicht mehr hineinpasst, wird von hinten her gelöscht. Songs, die du selbst lädst, werden immer geladen und zählen mit.</string>
+    <string name="settings_music_limit_summary">Die automatischen Downloads füllen ihn in dieser Reihenfolge: Favoriten (zuletzt hinzugefügte zuerst), aktuell gehaltene dynamische Playlists, neueste und meistgehörte Alben, ganze Server (neueste Songs zuerst). Was nicht mehr hineinpasst, wird von hinten her gelöscht. Songs, die du selbst lädst, werden immer geladen und zählen mit. Heruntergeladene Songs in der Warteschlange bleiben, bis sie dort nicht mehr stehen.</string>
     <string name="settings_podcast_auto_new">Neue Abos laden automatisch</string>
     <string name="settings_podcast_auto_new_summary">Vorgabe für Podcasts, die du ab jetzt abonnierst. Bestehende Abos behalten ihre eigene Einstellung.</string>
     <string name="settings_podcast_auto_count">Automatisch bereitgehaltene Folgen</string>
@@ -1512,6 +1512,11 @@
     <string name="smart_playlist_delete_title">Dynamische Playlist löschen?</string>
     <string name="smart_playlist_delete_text">„%1$s“ wird gelöscht. Heruntergeladene Songs bleiben auf dem Gerät.</string>
     <string name="smart_playlist_download_remove_text">Die für „%1$s“ heruntergeladenen Songs werden vom Gerät gelöscht. Songs, die mit einem Album oder einer Playlist geladen wurden, bleiben. Streamen lassen sich weiterhin alle.</string>
+    <string name="smart_playlist_keep">Automatisch aktuell halten</string>
+    <string name="smart_playlist_keep_summary">Lädt neue Treffer und löscht, was nicht mehr passt. Höchstens einmal am Tag.</string>
+    <string name="smart_playlist_keep_confirm_title">Automatisch aktuell halten?</string>
+    <string name="smart_playlist_keep_confirm_text">Die Regeln haben keine Begrenzung. Noch nicht auf dem Gerät: %1$s, etwa %2$s. Das kann mit der Zeit mehr werden. Die Grenze unter „Speicher für Musik“ gilt auch hier.</string>
+    <string name="smart_playlist_keep_remove_text">Die für „%1$s“ heruntergeladenen Songs werden vom Gerät gelöscht, und die Playlist wird nicht mehr aktuell gehalten. Songs, die mit einem Album oder einer Playlist geladen wurden, bleiben. Streamen lassen sich weiterhin alle.</string>
     <string name="smart_editor_templates">Vorlage</string>
     <string name="smart_template_not_played">Lange nicht gehört</string>
     <string name="smart_template_never_played">Noch nie gehört</string>

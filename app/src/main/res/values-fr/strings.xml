@@ -1200,7 +1200,7 @@
     <string name="settings_book_limit">Stockage pour les livres audio</string>
     <string name="settings_book_limit_summary">Au-delà de la limite, les téléchargements des livres audio terminés sont supprimés en premier, en commençant par celui terminé il y a le plus longtemps. Les téléchargements automatiques ne commencent qu’un livre audio qui tient encore ; les livres audio que vous téléchargez vous-même sont toujours téléchargés. Les livres audio non terminés ne sont jamais supprimés.</string>
     <string name="settings_music_limit">Stockage pour la musique</string>
-    <string name="settings_music_limit_summary">Les téléchargements automatiques le remplissent dans cet ordre : favoris (les plus récemment ajoutés d’abord), albums les plus récents et les plus écoutés, serveurs entiers (titres les plus récents d’abord). Ce qui ne tient plus est supprimé en partant de la fin. Les titres que vous téléchargez vous-même sont toujours téléchargés et comptent dans la limite.</string>
+    <string name="settings_music_limit_summary">Les téléchargements automatiques le remplissent dans cet ordre : favoris (les plus récemment ajoutés d’abord), playlists dynamiques tenues à jour, albums les plus récents et les plus écoutés, serveurs entiers (titres les plus récents d’abord). Ce qui ne tient plus est supprimé en partant de la fin. Les titres que vous téléchargez vous-même sont toujours téléchargés et comptent dans la limite. Les titres téléchargés présents dans la file d’attente restent jusqu’à ce qu’ils la quittent.</string>
     <string name="settings_podcast_auto_new">Téléchargements automatiques pour les nouveaux abonnements</string>
     <string name="settings_podcast_auto_new_summary">Valeur par défaut pour les podcasts auxquels vous vous abonnerez désormais. Les abonnements existants conservent leur propre réglage.</string>
     <string name="settings_podcast_auto_count">Épisodes gardés prêts automatiquement</string>
@@ -1588,6 +1588,11 @@
     <string name="smart_playlist_delete_title">Supprimer la playlist dynamique ?</string>
     <string name="smart_playlist_delete_text">« %1$s » sera supprimée. Les morceaux téléchargés restent sur l’appareil.</string>
     <string name="smart_playlist_download_remove_text">Les morceaux téléchargés pour « %1$s » seront supprimés de l’appareil. Ceux téléchargés avec un album ou une playlist restent. Tous peuvent toujours être lus en streaming.</string>
+    <string name="smart_playlist_keep">Tenir à jour automatiquement</string>
+    <string name="smart_playlist_keep_summary">Télécharge les nouveaux titres correspondants et supprime ceux qui ne correspondent plus. Au plus une fois par jour.</string>
+    <string name="smart_playlist_keep_confirm_title">Tenir à jour automatiquement ?</string>
+    <string name="smart_playlist_keep_confirm_text">Les règles n’ont pas de limite. Pas encore sur l’appareil : %1$s, environ %2$s. Cela peut augmenter avec le temps. La limite sous « Stockage pour la musique » s’applique aussi ici.</string>
+    <string name="smart_playlist_keep_remove_text">Les morceaux téléchargés pour « %1$s » seront supprimés de l’appareil et la playlist ne sera plus tenue à jour. Ceux téléchargés avec un album ou une playlist restent. Tous peuvent toujours être lus en streaming.</string>
     <string name="smart_editor_templates">Partir d’un modèle</string>
     <string name="smart_template_not_played">Pas écoutés depuis longtemps</string>
     <string name="smart_template_never_played">Jamais écoutés</string>

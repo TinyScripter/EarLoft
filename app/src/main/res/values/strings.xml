@@ -1154,7 +1154,7 @@
     <string name="settings_book_limit">Storage for audiobooks</string>
     <string name="settings_book_limit_summary">Above the limit, the downloads of finished audiobooks go first, the one finished longest ago first. Automatic downloads only start an audiobook that fits; audiobooks you download yourself always load. Unfinished audiobooks are never deleted.</string>
     <string name="settings_music_limit">Storage for music</string>
-    <string name="settings_music_limit_summary">Automatic downloads fill it in this order: favorites (newest favorites first), newest and most played albums, whole servers (newest songs first). What no longer fits is deleted from the end. Songs you download yourself always load and count towards the limit.</string>
+    <string name="settings_music_limit_summary">Automatic downloads fill it in this order: favorites (newest favorites first), dynamic playlists that are kept up to date, newest and most played albums, whole servers (newest songs first). What no longer fits is deleted from the end. Songs you download yourself always load and count towards the limit. Downloaded songs in the queue stay until they leave it.</string>
     <string name="settings_podcast_auto_new">Automatic downloads for new subscriptions</string>
     <string name="settings_podcast_auto_new_summary">Default for podcasts you subscribe to from now on. Existing subscriptions keep their own setting.</string>
     <string name="settings_podcast_auto_count">Episodes kept ready automatically</string>
@@ -1520,6 +1520,11 @@
     <string name="smart_playlist_delete_title">Delete dynamic playlist?</string>
     <string name="smart_playlist_delete_text">“%1$s” will be deleted. Downloaded songs stay on this device.</string>
     <string name="smart_playlist_download_remove_text">The songs downloaded for “%1$s” will be deleted from this device. Songs downloaded with an album or playlist stay. All songs can still be streamed.</string>
+    <string name="smart_playlist_keep">Keep up to date automatically</string>
+    <string name="smart_playlist_keep_summary">Downloads new matches and deletes what no longer matches. At most once a day.</string>
+    <string name="smart_playlist_keep_confirm_title">Keep up to date automatically?</string>
+    <string name="smart_playlist_keep_confirm_text">The rules have no limit. Not on this device yet: %1$s, about %2$s. This can grow over time. The limit under “Storage for music” also applies here.</string>
+    <string name="smart_playlist_keep_remove_text">The songs downloaded for “%1$s” will be deleted from this device, and the playlist is no longer kept up to date. Songs downloaded with an album or playlist stay. All songs can still be streamed.</string>
     <string name="smart_editor_templates">Start from</string>
     <string name="smart_template_not_played">Not played for a long time</string>
     <string name="smart_template_never_played">Never played</string>

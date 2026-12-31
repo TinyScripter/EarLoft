@@ -1146,7 +1146,7 @@
     <string name="settings_book_limit">Tallennustila äänikirjoille</string>
     <string name="settings_book_limit_summary">Rajan ylittyessä poistetaan ensin kuunneltujen äänikirjojen lataukset, kauimmin sitten kuunneltu ensin. Automaattiset lataukset aloittavat vain äänikirjan, joka mahtuu; itse lataamasi äänikirjat ladataan aina. Keskeneräisiä äänikirjoja ei koskaan poisteta.</string>
     <string name="settings_music_limit">Tallennustila musiikille</string>
-    <string name="settings_music_limit_summary">Automaattiset lataukset täyttävät sen tässä järjestyksessä: suosikit (viimeksi lisätyt ensin), uusimmat ja kuunnelluimmat albumit, kokonaiset palvelimet (uusimmat kappaleet ensin). Mikä ei enää mahdu, poistetaan lopusta alkaen. Itse lataamasi kappaleet ladataan aina, ja ne lasketaan rajaan.</string>
+    <string name="settings_music_limit_summary">Automaattiset lataukset täyttävät sen tässä järjestyksessä: suosikit (viimeksi lisätyt ensin), ajan tasalla pidettävät dynaamiset soittolistat, uusimmat ja kuunnelluimmat albumit, kokonaiset palvelimet (uusimmat kappaleet ensin). Mikä ei enää mahdu, poistetaan lopusta alkaen. Itse lataamasi kappaleet ladataan aina, ja ne lasketaan rajaan. Jonossa olevat ladatut kappaleet säilyvät, kunnes ne poistuvat jonosta.</string>
     <string name="settings_podcast_auto_new">Automaattiset lataukset uusille tilauksille</string>
     <string name="settings_podcast_auto_new_summary">Oletus tästä lähtien tilattaville podcasteille. Nykyiset tilaukset säilyttävät oman asetuksensa.</string>
     <string name="settings_podcast_auto_count">Automaattisesti valmiina pidettävät jaksot</string>
@@ -1510,6 +1510,11 @@
     <string name="smart_playlist_delete_title">Poistetaanko dynaaminen soittolista?</string>
     <string name="smart_playlist_delete_text">”%1$s” poistetaan. Ladatut kappaleet jäävät laitteelle.</string>
     <string name="smart_playlist_download_remove_text">Soittolistaa ”%1$s” varten ladatut kappaleet poistetaan laitteelta. Albumin tai soittolistan mukana ladatut jäävät. Kaikkia kappaleita voi edelleen suoratoistaa.</string>
+    <string name="smart_playlist_keep">Pidä ajan tasalla automaattisesti</string>
+    <string name="smart_playlist_keep_summary">Lataa uudet osumat ja poistaa ne, jotka eivät enää täsmää. Enintään kerran päivässä.</string>
+    <string name="smart_playlist_keep_confirm_title">Pidetäänkö ajan tasalla automaattisesti?</string>
+    <string name="smart_playlist_keep_confirm_text">Säännöissä ei ole rajaa. Ei vielä laitteella: %1$s, noin %2$s. Määrä voi kasvaa ajan myötä. Asetuksen ”Tallennustila musiikille” raja koskee myös tätä.</string>
+    <string name="smart_playlist_keep_remove_text">Soittolistaa ”%1$s” varten ladatut kappaleet poistetaan laitteelta, eikä soittolistaa enää pidetä ajan tasalla. Albumin tai soittolistan mukana ladatut jäävät. Kaikkia kappaleita voi edelleen suoratoistaa.</string>
     <string name="smart_editor_templates">Aloita pohjasta</string>
     <string name="smart_template_not_played">Pitkään kuuntelematta</string>
     <string name="smart_template_never_played">Ei koskaan kuunneltu</string>

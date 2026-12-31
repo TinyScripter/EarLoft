@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -47,6 +48,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
+import de.kleinabersmart.earloft.core.download.DownloadEstimate
 import de.kleinabersmart.earloft.core.model.AlbumOfflineStatus
 import de.kleinabersmart.earloft.core.model.InclusionOperator
 import de.kleinabersmart.earloft.core.model.SmartPlaylist
@@ -55,6 +57,8 @@ import de.kleinabersmart.earloft.core.model.SmartPlaylistRule
 import de.kleinabersmart.earloft.core.model.SmartPlaylistSort
 import de.kleinabersmart.earloft.core.model.SmartPlaylistSpec
 import de.kleinabersmart.earloft.core.model.SmartPlaylistSummary
+import de.kleinabersmart.earloft.core.model.SongOfflineState
+import de.kleinabersmart.earloft.core.model.SongOfflineStatus
 import de.kleinabersmart.earloft.ui.components.LazyListFastScroller
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
 import de.kleinabersmart.earloft.ui.components.NoSongActions
@@ -74,6 +78,9 @@ import de.kleinabersmart.earloft.core.ui.LoadState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import de.kleinabersmart.earloft.core.ui.components.GroupMargin
+import de.kleinabersmart.earloft.core.ui.components.GroupedItem
+import de.kleinabersmart.earloft.core.ui.settings.SwitchRow
+import de.kleinabersmart.earloft.ui.formatBytes
 import de.kleinabersmart.earloft.core.ui.components.groupedItemsIndexed
 
 /** Page of a dynamic playlist (concept `music_additions.md` 1.5): built like a playlist's, without editing the songs. */
@@ -88,6 +95,7 @@ fun SmartPlaylistScreen(
     val playlist by viewModel.playlist.collectAsStateWithLifecycle()
     val contents by viewModel.contents.collectAsStateWithLifecycle()
     val offline by viewModel.offline.collectAsStateWithLifecycle()
+    val keepConfirmation by viewModel.keepConfirmation.collectAsStateWithLifecycle()
     val snackbars = LocalSnackbars.current
     val resources = LocalResources.current
     SmartPlaylistContent(
@@ -102,6 +110,7 @@ fun SmartPlaylistScreen(
         onAddToQueue = viewModel::addToQueue,
         onDownload = viewModel::download,
         onRemoveDownload = viewModel::removeDownload,
+        onKeepDownloaded = viewModel::setKeepDownloaded,
         onRename = viewModel::rename,
         onDelete = { viewModel.delete(onDeleted = onBack) },
         onSaveAsFixed = { name, serverSourceId ->
@@ -111,6 +120,7 @@ fun SmartPlaylistScreen(
         actions = viewModel,
         modifier = modifier,
     )
+    keepConfirmation?.let { KeepDownloadedDialog(it, onAnswer = viewModel::answerKeepConfirmation) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -127,6 +137,7 @@ private fun SmartPlaylistContent(
     onAddToQueue: () -> Unit,
     onDownload: () -> Unit,
     onRemoveDownload: () -> Unit,
+    onKeepDownloaded: (Boolean) -> Unit,
     onRename: (String) -> Unit,
     onDelete: () -> Unit,
     onSaveAsFixed: (name: String, serverSourceId: String?) -> Unit,
@@ -169,6 +180,7 @@ private fun SmartPlaylistContent(
                 onShuffle = onShuffle,
                 onDownload = onDownload,
                 onRemoveDownload = onRemoveDownload,
+                onKeepDownloaded = onKeepDownloaded,
                 actions = actions,
             )
         }
@@ -186,10 +198,14 @@ private fun SmartPlaylistSongs(
     onShuffle: () -> Unit,
     onDownload: () -> Unit,
     onRemoveDownload: () -> Unit,
+    onKeepDownloaded: (Boolean) -> Unit,
     actions: SongActions,
 ) {
     val listState = rememberLazyListState()
     val songs = contents?.songs.orEmpty()
+    // Not for a random order (it would never be complete), nor if everything is on the device anyway. Also when nothing can play
+    // right now (mobile data without the setting): that is when downloading helps.
+    val downloadable = playlist.spec.canDownload && offline.downloadableCount > 0
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
             item(key = "header") {
@@ -212,9 +228,6 @@ private fun SmartPlaylistSongs(
                             AssistChip(onClick = onEdit, label = { Text(chip, maxLines = 1, overflow = TextOverflow.Ellipsis) })
                         }
                     }
-                    // Not for a random order (it would never be complete), nor if everything is on the device anyway. Also when
-                    // nothing can play right now (mobile data without the setting): that is when downloading helps.
-                    val downloadable = playlist.spec.canDownload && offline.downloadableCount > 0
                     if (songs.isNotEmpty() || downloadable) {
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -233,7 +246,10 @@ private fun SmartPlaylistSongs(
                             if (downloadable) {
                                 DownloadButton(
                                     removeTitle = stringResource(R.string.download_album_remove_title),
-                                    removeText = stringResource(R.string.smart_playlist_download_remove_text, playlist.name),
+                                    removeText = stringResource(
+                                        if (playlist.keepDownloaded) R.string.smart_playlist_keep_remove_text else R.string.smart_playlist_download_remove_text,
+                                        playlist.name,
+                                    ),
                                     offline = offline,
                                     onDownload = onDownload,
                                     onRemoveDownload = onRemoveDownload,
@@ -243,6 +259,20 @@ private fun SmartPlaylistSongs(
                         if (playlist.spec.canDownload) DownloadStatusLine(offline)
                     }
                     Spacer(Modifier.height(8.dp))
+                }
+            }
+            // Switched on it stays, also while no song matches: otherwise it couldn't be switched off.
+            if (downloadable || playlist.keepDownloaded) {
+                item(key = "keep") {
+                    GroupedItem(index = 0, count = 1, modifier = Modifier.padding(bottom = 8.dp)) {
+                        SwitchRow(
+                            title = stringResource(R.string.smart_playlist_keep),
+                            summary = stringResource(R.string.smart_playlist_keep_summary),
+                            icon = DesignR.drawable.ic_sync,
+                            checked = playlist.keepDownloaded,
+                            onCheckedChange = onKeepDownloaded,
+                        )
+                    }
                 }
             }
             when {
@@ -368,6 +398,26 @@ private fun SaveAsFixedDialog(
     )
 }
 
+/** Asks before keeping a playlist without a limit downloaded: how much that is right now. */
+@Composable
+private fun KeepDownloadedDialog(estimate: DownloadEstimate, onAnswer: (Boolean) -> Unit) {
+    AlertDialog(
+        onDismissRequest = { onAnswer(false) },
+        title = { Text(stringResource(R.string.smart_playlist_keep_confirm_title)) },
+        text = {
+            Text(
+                stringResource(
+                    R.string.smart_playlist_keep_confirm_text,
+                    pluralStringResource(R.plurals.song_count, estimate.songCount, estimate.songCount),
+                    formatBytes(estimate.bytes),
+                ),
+            )
+        },
+        confirmButton = { TextButton(onClick = { onAnswer(true) }) { Text(stringResource(R.string.action_download)) } },
+        dismissButton = { TextButton(onClick = { onAnswer(false) }) { Text(stringResource(UiR.string.action_cancel)) } },
+    )
+}
+
 /** Asks before deleting; what its download fetched stays on the device (as manual downloads). */
 @Composable
 internal fun SmartPlaylistDeleteDialog(playlist: SmartPlaylist, onConfirm: () -> Unit, onDismiss: () -> Unit) {
@@ -396,9 +446,9 @@ private fun SmartPlaylistContentPreview() {
     )
     EarLoftTheme {
         SmartPlaylistContent(
-            state = LoadState.Ready(SmartPlaylist(1, "90s Rock", spec, 0)),
+            state = LoadState.Ready(SmartPlaylist(1, "90s Rock", spec, 0, keepDownloaded = true)),
             contents = SmartPlaylistContents(songs, songs.map { it.id }),
-            offline = AlbumOfflineStatus.EMPTY,
+            offline = AlbumOfflineStatus(songs.associate { it.id to SongOfflineStatus(SongOfflineState.DOWNLOADED) }),
             onBack = {},
             onEdit = {},
             onPlay = {},
@@ -407,6 +457,7 @@ private fun SmartPlaylistContentPreview() {
             onAddToQueue = {},
             onDownload = {},
             onRemoveDownload = {},
+            onKeepDownloaded = {},
             onRename = {},
             onDelete = {},
             onSaveAsFixed = { _, _ -> },

@@ -1200,7 +1200,7 @@
     <string name="settings_book_limit">Spazio per gli audiolibri</string>
     <string name="settings_book_limit_summary">Oltre il limite vengono eliminati prima i download degli audiolibri finiti, a partire da quello finito più tempo fa. I download automatici iniziano solo un audiolibro che ci sta ancora; gli audiolibri che scarichi tu vengono sempre scaricati. Gli audiolibri non finiti non vengono mai eliminati.</string>
     <string name="settings_music_limit">Spazio per la musica</string>
-    <string name="settings_music_limit_summary">I download automatici lo riempiono in questo ordine: preferiti (prima quelli aggiunti più di recente), album più recenti e più ascoltati, server interi (prima i brani più recenti). Ciò che non ci sta più viene eliminato partendo dalla fine. I brani che scarichi tu vengono sempre scaricati e contano nel limite.</string>
+    <string name="settings_music_limit_summary">I download automatici lo riempiono in questo ordine: preferiti (prima quelli aggiunti più di recente), playlist dinamiche mantenute aggiornate, album più recenti e più ascoltati, server interi (prima i brani più recenti). Ciò che non ci sta più viene eliminato partendo dalla fine. I brani che scarichi tu vengono sempre scaricati e contano nel limite. I brani scaricati presenti nella coda restano finché non ne escono.</string>
     <string name="settings_podcast_auto_new">Download automatici per le nuove iscrizioni</string>
     <string name="settings_podcast_auto_new_summary">Predefinito per i podcast a cui ti iscrivi d’ora in poi. Le iscrizioni esistenti mantengono la propria impostazione.</string>
     <string name="settings_podcast_auto_count">Episodi tenuti pronti automaticamente</string>
@@ -1588,6 +1588,11 @@
     <string name="smart_playlist_delete_title">Eliminare la playlist dinamica?</string>
     <string name="smart_playlist_delete_text">“%1$s” verrà eliminata. I brani scaricati restano sul dispositivo.</string>
     <string name="smart_playlist_download_remove_text">I brani scaricati per “%1$s” verranno eliminati dal dispositivo. Quelli scaricati con un album o una playlist restano. Tutti si possono ancora ascoltare in streaming.</string>
+    <string name="smart_playlist_keep">Mantieni aggiornata automaticamente</string>
+    <string name="smart_playlist_keep_summary">Scarica i nuovi brani corrispondenti ed elimina quelli che non corrispondono più. Al massimo una volta al giorno.</string>
+    <string name="smart_playlist_keep_confirm_title">Mantenere aggiornata automaticamente?</string>
+    <string name="smart_playlist_keep_confirm_text">Le regole non hanno un limite. Non ancora sul dispositivo: %1$s, circa %2$s. Con il tempo possono aumentare. Il limite in “Spazio per la musica” vale anche qui.</string>
+    <string name="smart_playlist_keep_remove_text">I brani scaricati per “%1$s” verranno eliminati dal dispositivo e la playlist non verrà più mantenuta aggiornata. Quelli scaricati con un album o una playlist restano. Tutti si possono ancora ascoltare in streaming.</string>
     <string name="smart_editor_templates">Parti da</string>
     <string name="smart_template_not_played">Non ascoltati da tempo</string>
     <string name="smart_template_never_played">Mai ascoltati</string>

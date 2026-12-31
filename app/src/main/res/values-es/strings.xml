@@ -1200,7 +1200,7 @@
     <string name="settings_book_limit">Almacenamiento para audiolibros</string>
     <string name="settings_book_limit_summary">Por encima del límite se eliminan primero las descargas de audiolibros terminados, empezando por el que se terminó hace más tiempo. Las descargas automáticas solo empiezan un audiolibro que quepa; los audiolibros que descargas tú siempre se descargan. Los audiolibros sin terminar nunca se eliminan.</string>
     <string name="settings_music_limit">Almacenamiento para música</string>
-    <string name="settings_music_limit_summary">Las descargas automáticas lo llenan en este orden: favoritos (los añadidos más recientemente primero), álbumes más nuevos y más escuchados, servidores completos (canciones más nuevas primero). Lo que ya no cabe se elimina empezando por el final. Las canciones que descargas tú siempre se descargan y cuentan para el límite.</string>
+    <string name="settings_music_limit_summary">Las descargas automáticas lo llenan en este orden: favoritos (los añadidos más recientemente primero), listas dinámicas que se mantienen al día, álbumes más nuevos y más escuchados, servidores completos (canciones más nuevas primero). Lo que ya no cabe se elimina empezando por el final. Las canciones que descargas tú siempre se descargan y cuentan para el límite. Las canciones descargadas que están en la cola se quedan hasta que salgan de ella.</string>
     <string name="settings_podcast_auto_new">Descargas automáticas para nuevas suscripciones</string>
     <string name="settings_podcast_auto_new_summary">Valor predeterminado para los podcasts a los que te suscribas a partir de ahora. Las suscripciones existentes mantienen su propio ajuste.</string>
     <string name="settings_podcast_auto_count">Episodios listos automáticamente</string>
@@ -1588,6 +1588,11 @@
     <string name="smart_playlist_delete_title">¿Eliminar lista de reproducción dinámica?</string>
     <string name="smart_playlist_delete_text">Se eliminará «%1$s». Las canciones descargadas se quedan en el dispositivo.</string>
     <string name="smart_playlist_download_remove_text">Se eliminarán del dispositivo las canciones descargadas para «%1$s». Las descargadas con un álbum o una lista se quedan. Todas se pueden seguir reproduciendo en streaming.</string>
+    <string name="smart_playlist_keep">Mantener al día automáticamente</string>
+    <string name="smart_playlist_keep_summary">Descarga las coincidencias nuevas y elimina lo que ya no coincide. Como máximo una vez al día.</string>
+    <string name="smart_playlist_keep_confirm_title">¿Mantener al día automáticamente?</string>
+    <string name="smart_playlist_keep_confirm_text">Las reglas no tienen límite. Aún no están en el dispositivo: %1$s, unos %2$s. Con el tiempo pueden ser más. El límite de «Almacenamiento para música» también se aplica aquí.</string>
+    <string name="smart_playlist_keep_remove_text">Se eliminarán del dispositivo las canciones descargadas para «%1$s» y la lista dejará de mantenerse al día. Las descargadas con un álbum o una lista se quedan. Todas se pueden seguir reproduciendo en streaming.</string>
     <string name="smart_editor_templates">Empezar con</string>
     <string name="smart_template_not_played">Sin escuchar hace tiempo</string>
     <string name="smart_template_never_played">Nunca escuchadas</string>

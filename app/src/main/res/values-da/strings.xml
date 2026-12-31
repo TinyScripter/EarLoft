@@ -1146,7 +1146,7 @@
     <string name="settings_book_limit">Lagerplads til lydbøger</string>
     <string name="settings_book_limit_summary">Over grænsen slettes downloads af færdige lydbøger først, den, der blev færdig for længst siden, først. Automatiske downloads starter kun en lydbog, der er plads til; lydbøger, du selv downloader, hentes altid. Lydbøger, der ikke er færdige, slettes aldrig.</string>
     <string name="settings_music_limit">Lagerplads til musik</string>
-    <string name="settings_music_limit_summary">Automatiske downloads fylder den i denne rækkefølge: favoritter (senest tilføjede først), nyeste og mest afspillede albums, hele servere (nyeste numre først). Det, der ikke længere er plads til, slettes bagfra. Numre, du selv downloader, hentes altid og tæller med i grænsen.</string>
+    <string name="settings_music_limit_summary">Automatiske downloads fylder den i denne rækkefølge: favoritter (senest tilføjede først), dynamiske playlister som holdes opdateret, nyeste og mest afspillede albums, hele servere (nyeste numre først). Det, der ikke længere er plads til, slettes bagfra. Numre, du selv downloader, hentes altid og tæller med i grænsen. Downloadede numre i køen bliver, indtil de ikke længere er i den.</string>
     <string name="settings_podcast_auto_new">Automatiske downloads for nye abonnementer</string>
     <string name="settings_podcast_auto_new_summary">Standard for podcasts, du abonnerer på fremover. Eksisterende abonnementer beholder deres egen indstilling.</string>
     <string name="settings_podcast_auto_count">Afsnit, der automatisk holdes klar</string>
@@ -1510,6 +1510,11 @@
     <string name="smart_playlist_delete_title">Vil du slette den dynamiske playliste?</string>
     <string name="smart_playlist_delete_text">»%1$s« slettes. Downloadede sange bliver på enheden.</string>
     <string name="smart_playlist_download_remove_text">De sange, der er downloadet til »%1$s«, slettes fra enheden. Sange, der er downloadet med et album eller en playliste, bliver. Alle sange kan stadig streames.</string>
+    <string name="smart_playlist_keep">Hold automatisk opdateret</string>
+    <string name="smart_playlist_keep_summary">Downloader nye match og sletter det, der ikke længere passer. Højst én gang om dagen.</string>
+    <string name="smart_playlist_keep_confirm_title">Hold automatisk opdateret?</string>
+    <string name="smart_playlist_keep_confirm_text">Reglerne har ingen grænse. Endnu ikke på enheden: %1$s, ca. %2$s. Det kan blive til mere med tiden. Grænsen under »Lagerplads til musik« gælder også her.</string>
+    <string name="smart_playlist_keep_remove_text">De sange, der er downloadet til »%1$s«, slettes fra enheden, og playlisten holdes ikke længere opdateret. Sange, der er downloadet med et album eller en playliste, bliver. Alle sange kan stadig streames.</string>
     <string name="smart_editor_templates">Start med</string>
     <string name="smart_template_not_played">Ikke hørt længe</string>
     <string name="smart_template_never_played">Aldrig hørt</string>

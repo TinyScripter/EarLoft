@@ -1200,7 +1200,7 @@
     <string name="settings_book_limit">Armazenamento para audiolivros</string>
     <string name="settings_book_limit_summary">Acima do limite, os downloads de audiolivros concluídos são excluídos primeiro, começando pelo concluído há mais tempo. Os downloads automáticos só começam um audiolivro que ainda caiba; os audiolivros que você baixa sempre são baixados. Audiolivros não concluídos nunca são excluídos.</string>
     <string name="settings_music_limit">Armazenamento para música</string>
-    <string name="settings_music_limit_summary">Os downloads automáticos o preenchem nesta ordem: favoritos (os adicionados mais recentemente primeiro), álbuns mais recentes e mais ouvidos, servidores inteiros (músicas mais recentes primeiro). O que não cabe mais é excluído a partir do fim. As músicas que você baixa sempre são baixadas e contam para o limite.</string>
+    <string name="settings_music_limit_summary">Os downloads automáticos o preenchem nesta ordem: favoritos (os adicionados mais recentemente primeiro), playlists dinâmicas mantidas atualizadas, álbuns mais recentes e mais ouvidos, servidores inteiros (músicas mais recentes primeiro). O que não cabe mais é excluído a partir do fim. As músicas que você baixa sempre são baixadas e contam para o limite. As músicas baixadas que estão na fila ficam até saírem dela.</string>
     <string name="settings_podcast_auto_new">Downloads automáticos para novas inscrições</string>
     <string name="settings_podcast_auto_new_summary">Padrão para os podcasts em que você se inscrever a partir de agora. As inscrições existentes mantêm a própria configuração.</string>
     <string name="settings_podcast_auto_count">Episódios mantidos prontos automaticamente</string>
@@ -1588,6 +1588,11 @@
     <string name="smart_playlist_delete_title">Excluir playlist dinâmica?</string>
     <string name="smart_playlist_delete_text">“%1$s” será excluída. As músicas baixadas ficam no dispositivo.</string>
     <string name="smart_playlist_download_remove_text">As músicas baixadas para “%1$s” serão excluídas do dispositivo. As baixadas com um álbum ou uma playlist ficam. Todas ainda podem ser reproduzidas por streaming.</string>
+    <string name="smart_playlist_keep">Manter atualizada automaticamente</string>
+    <string name="smart_playlist_keep_summary">Baixa as novas músicas que correspondem e exclui as que não correspondem mais. No máximo uma vez por dia.</string>
+    <string name="smart_playlist_keep_confirm_title">Manter atualizada automaticamente?</string>
+    <string name="smart_playlist_keep_confirm_text">As regras não têm limite. Ainda não estão no dispositivo: %1$s, cerca de %2$s. Com o tempo, pode aumentar. O limite em “Armazenamento para música” também vale aqui.</string>
+    <string name="smart_playlist_keep_remove_text">As músicas baixadas para “%1$s” serão excluídas do dispositivo, e a playlist não será mais mantida atualizada. As baixadas com um álbum ou uma playlist ficam. Todas ainda podem ser reproduzidas por streaming.</string>
     <string name="smart_editor_templates">Começar com</string>
     <string name="smart_template_not_played">Sem ouvir há muito tempo</string>
     <string name="smart_template_never_played">Nunca ouvidas</string>
