@@ -147,7 +147,7 @@ fun SpokenModeHost(
     onModeChange: () -> Unit,
     onSearch: () -> Unit,
     /** To the setting that hides areas (Appearance and sections); offered in empty areas ([EmptyAreaHint]). */
-    onOpenAreaSettings: () -> Unit,
+    onOpenAreaSettings: (SpokenMode) -> Unit,
     /** To the page for customizing this page (Home or Library) of the given area ([LocalCustomizeLayout]). */
     onCustomize: (SpokenMode) -> Unit,
     modifier: Modifier = Modifier,
@@ -167,7 +167,7 @@ fun SpokenModeHost(
 private fun SpokenModeScaffold(
     onModeChange: () -> Unit,
     onSearch: () -> Unit,
-    onOpenAreaSettings: () -> Unit,
+    onOpenAreaSettings: (SpokenMode) -> Unit,
     onCustomize: (SpokenMode) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SpokenModeViewModel = hiltViewModel(),

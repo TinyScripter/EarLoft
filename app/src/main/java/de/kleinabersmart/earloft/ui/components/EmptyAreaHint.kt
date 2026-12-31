@@ -19,10 +19,10 @@ import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
 import de.kleinabersmart.earloft.core.model.SpokenMode
 
 /**
- * Opens the setting that hides an area (Appearance and sections). `null` if only one area
+ * Opens the page with the switch of an area, at that switch (Appearance and sections). `null` if only one area
  * is enabled – it can't be disabled – or outside Home and Library.
  */
-val LocalOpenAreaSettings = staticCompositionLocalOf<(() -> Unit)?> { null }
+val LocalOpenAreaSettings = staticCompositionLocalOf<((SpokenMode) -> Unit)?> { null }
 
 /**
  * Area without content: the hint [text], first the setup ([setupLabel], [onSetup]; omitted without them),
@@ -45,7 +45,7 @@ fun EmptyAreaHint(
             }
         }
         if (openAreaSettings != null) {
-            OutlinedButton(onClick = openAreaSettings, modifier = Modifier.padding(top = 8.dp)) {
+            OutlinedButton(onClick = { openAreaSettings(area) }, modifier = Modifier.padding(top = 8.dp)) {
                 Text(stringResource(hideAreaLabel(area)))
             }
         }

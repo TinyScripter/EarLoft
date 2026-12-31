@@ -387,10 +387,10 @@ fun EarLoftApp(
     val addMusicServer: () -> Unit = { navigator.navigate(AddServerRoute) }
     // Opens a settings page at one of its rows (settings search, empty area).
     val settingsHighlight = remember { SettingsHighlight() }
-    // From an empty area directly to the area switches (Settings → Appearance and sections).
-    val openAreaSettings: () -> Unit = {
+    // From an empty area directly to its switch (Settings → Appearance and sections).
+    val openAreaSettings: (SpokenMode) -> Unit = { area ->
         navigator.navigate(SettingsRoute)
-        settingsHighlight.request(areaRowKey(SpokenMode.entries.first()))
+        settingsHighlight.request(areaRowKey(area))
         navigator.navigate(AppearanceSettingsRoute)
     }
 
