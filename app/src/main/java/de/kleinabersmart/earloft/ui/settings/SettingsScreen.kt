@@ -8,12 +8,15 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,6 +42,7 @@ import de.kleinabersmart.earloft.core.ui.R as UiR
  */
 @Composable
 fun SettingsScreen(
+    onSearch: () -> Unit,
     onOpenArea: (SpokenMode) -> Unit,
     onOpenWatch: () -> Unit,
     onOpenAppearance: () -> Unit,
@@ -53,6 +57,7 @@ fun SettingsScreen(
     SettingsContent(
         state = state,
         watchAvailable = LocalWatchController.current?.isAvailable == true,
+        onSearch = onSearch,
         onOpenArea = onOpenArea,
         onOpenWatch = onOpenWatch,
         onOpenAppearance = onOpenAppearance,
@@ -69,6 +74,7 @@ fun SettingsScreen(
 private fun SettingsContent(
     state: SettingsUiState,
     watchAvailable: Boolean,
+    onSearch: () -> Unit,
     onOpenArea: (SpokenMode) -> Unit,
     onOpenWatch: () -> Unit,
     onOpenAppearance: () -> Unit,
@@ -79,7 +85,14 @@ private fun SettingsContent(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize().readableWidth()) {
-        TopAppBar(title = { Text(stringResource(UiR.string.settings_title)) })
+        TopAppBar(
+            title = { Text(stringResource(UiR.string.settings_title)) },
+            actions = {
+                IconButton(onClick = onSearch) {
+                    Icon(painterResource(DesignR.drawable.ic_search), contentDescription = stringResource(R.string.settings_search))
+                }
+            },
+        )
         if (state.isSyncing) LinearProgressIndicator(Modifier.fillMaxWidth())
 
         val listState = rememberLazyListState()
@@ -170,6 +183,7 @@ private fun SettingsContentPreview() {
         SettingsContent(
             state = SettingsUiState(audiobookServerCount = 1),
             watchAvailable = true,
+            onSearch = {},
             onOpenArea = {},
             onOpenWatch = {},
             onOpenAppearance = {},

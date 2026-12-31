@@ -121,11 +121,13 @@ import de.kleinabersmart.earloft.navigation.ArtistRoute
 import de.kleinabersmart.earloft.navigation.MusicYearReviewRoute
 import de.kleinabersmart.earloft.navigation.AppearanceSettingsRoute
 import de.kleinabersmart.earloft.navigation.SettingsAreaRoute
+import de.kleinabersmart.earloft.navigation.SettingsSearchRoute
 import de.kleinabersmart.earloft.navigation.SettingsTopicRoute
 import de.kleinabersmart.earloft.navigation.SleepTimerSettingsRoute
 import de.kleinabersmart.earloft.navigation.SyncBackupSettingsRoute
 import de.kleinabersmart.earloft.ui.settings.AppearanceSettingsScreen
 import de.kleinabersmart.earloft.ui.settings.AreaSettingsScreen
+import de.kleinabersmart.earloft.ui.settings.SettingsSearchScreen
 import de.kleinabersmart.earloft.ui.settings.SettingsTopic
 import de.kleinabersmart.earloft.ui.settings.SettingsTopicActions
 import de.kleinabersmart.earloft.ui.settings.SleepTimerSettingsScreen
@@ -735,6 +737,7 @@ fun EarLoftApp(
         entry<SettingsRoute>(metadata = listPane()) {
             CompositionLocalProvider(LocalScrollToTop provides scrollToTop.getValue(SettingsRoute).events) {
                 SettingsScreen(
+                    onSearch = { navigator.navigate(SettingsSearchRoute) },
                     onOpenArea = { navigator.navigate(SettingsAreaRoute(it)) },
                     onOpenWatch = { navigator.navigate(WatchSettingsRoute) },
                     onOpenAppearance = { navigator.navigate(AppearanceSettingsRoute) },
@@ -744,6 +747,15 @@ fun EarLoftApp(
                     onOpenAbout = { navigator.navigate(AboutRoute) },
                 )
             }
+        }
+        entry<SettingsSearchRoute>(metadata = detailPane()) { route ->
+            SettingsSearchScreen(
+                onBack = { navigator.goBack(route) },
+                onOpen = {
+                    settingsHighlight.request(it.key)
+                    navigator.navigate(it.route)
+                },
+            )
         }
         entry<AppearanceSettingsRoute>(metadata = detailPane()) { route -> AppearanceSettingsScreen(onBack = { navigator.goBack(route) }) }
         entry<SyncBackupSettingsRoute>(metadata = detailPane()) { route ->

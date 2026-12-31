@@ -260,6 +260,10 @@ data class SettingsTopicRoute(val area: SpokenMode, val topic: SettingsTopic) : 
 @Serializable
 data object SleepTimerSettingsRoute : NavKey
 
+/** Search in the settings, from their overview. */
+@Serializable
+data object SettingsSearchRoute : NavKey
+
 /** Settings → Appearance and sections. */
 @Serializable
 data object AppearanceSettingsRoute : NavKey
