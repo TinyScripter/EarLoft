@@ -8,7 +8,7 @@ The store listing exists in English and German, like the app. The listings of th
 | Screenshots | Folder | Size |
 |---|---|---|
 | Phone: `1_library`, `2_player`, `3_podcasts`, `4_audiobooks`, `5_watch` – headline and subline above the app (`promo.py`) | `phoneScreenshots` | 1440×2560 |
-| Watch: `1_watch_home`, `2_book_player`, `3_chapters`, `4_phone_playback`, `5_phone_albums` (`capture.py wear`) | `wearScreenshots` | 454×454 |
+| Watch: `1_watch_home`, `2_book_player`, `3_chapters`, `4_phone_playback`, `5_phone_albums`, `6_tile` (`capture.py wear`) | `wearScreenshots` | 454×454 |
 | 7" tablet: `1_library`, `2_player`, `3_podcasts`, `4_audiobooks` (`PROFILE=tablet7`) | `sevenInchScreenshots` | 1440×2560 |
 | 10" tablet: the same four (`PROFILE=tablet10`) | `tenInchScreenshots` | 2560×1600 |
 
@@ -49,6 +49,8 @@ or the lyrics next to the player.
   and nothing else is selected for the watch; a held removal on the watch ("The phone removed …") is deleted there.
 - The watch plays its own copy of "How to build the EarLoft app" (`WATCH_BOOK`), **paused** in the chapter
   "The watch learns to wait" at about half; the phone has `TRACK` paused at about 1:16 (shown under **Phone**).
+- The tile (`6_tile`, always last) shows what the watch played last, i.e. `WATCH_BOOK` as above. `capture.py wear` adds
+  it to the watch, reinstalls the debug APK so that it is drawn in the current language (`WATCH_APK`) and shows it.
 - Do not run another `uiautomator` against the emulators while capturing, the dumps get in each other's way.
 - Python 3 with Pillow; the Lato font (`fonts-lato`), otherwise DejaVu.
 

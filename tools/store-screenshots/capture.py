@@ -5,12 +5,13 @@ Usage: capture.py <phone|wear> <outdir> [fastlane-locale ...]
 Run prepare.sh first (phone display size, status bar) and see README.md for the required emulator state.
 
 Phone (1080x1920, demo-mode status bar):  1_music_home, 2_playback, 3_podcast_library, 4_audiobook
-Watch (454x454):                          1_watch_home, 2_book_player, 3_chapters, 4_phone_playback, 5_phone_albums
+Watch (454x454):                          1_watch_home, 2_book_player, 3_chapters, 4_phone_playback, 5_phone_albums, 6_tile
 Files land in <outdir>/<fastlane-locale>/<kind>/<name>.png as RGB PNG (Play rejects alpha).
 The screens show the made-up demo library (tools/demo-library), never real artists, shows or books.
 """
 import io
 import os
+import re
 import sys
 import time
 import xml.etree.ElementTree as ET
@@ -28,6 +29,8 @@ TRACK = "Gapless (Finally)"
 BOOK = "Ashes of the Ninth Moon"
 # The book the watch plays itself (loaded onto the watch, paused in the chapter "The watch learns to wait").
 WATCH_BOOK = "How to build the EarLoft app"
+TILE = f"{PKG}/de.kleinabersmart.earloft.wear.tile.PlaybackTileService"
+WATCH_APK = os.environ.get("WATCH_APK", f"{REPO}/wear/build/outputs/apk/debug/wear-debug.apk")
 
 # (fastlane locale, locale tag for the app, values-qualifier; None = default English)
 LANGS = [
@@ -181,6 +184,27 @@ def wear_section_entry(header, entry):
     return below[0] if below else None
 
 
+def wear_tile(path):
+    """Saves the playback tile. The system only draws it anew after a reinstall, e.g. in another language."""
+    ui.adb(WATCH, "install", "-r", WATCH_APK)
+    time.sleep(4)
+    # Adding a tile that is already there just answers with its position.
+    added = ui.adb(WATCH, "shell", "am", "broadcast", "-a", "com.google.android.wearable.app.DEBUG_SURFACE",
+                   "--es", "operation", "add-tile", "--ecn", "component", TILE)
+    index = re.search(r"Index=\[(\d+)\]", added)
+    if not index:
+        log("WARN tile could not be added")
+        return None
+    ui.adb(WATCH, "shell", "am", "broadcast", "-a", "com.google.android.wearable.app.DEBUG_SYSUI",
+           "--es", "operation", "show-tile", "--ei", "index", index.group(1))
+    time.sleep(5)
+    if not has_text(ui.dump(WATCH), WATCH_BOOK[:16], contains=True):
+        log(f"WARN tile: '{WATCH_BOOK}' is not on it")
+    size = save(WATCH, path)
+    ui.adb(WATCH, "shell", "input", "keyevent", "KEYCODE_HOME")
+    return size
+
+
 def wear(out, only):
     keys = ("start_section_watch", "start_section_phone", "start_current_playback", "player_chapters", "player_pause",
             "list_music", "list_albums")
@@ -242,6 +266,8 @@ def wear(out, only):
             wear_back()
         else:
             log(f"WARN {fl}: phone music entry not found")
+
+        log(f"{fl} tile {wear_tile(f'{d}/6_tile.png')}")
 
 
 if __name__ == "__main__":
