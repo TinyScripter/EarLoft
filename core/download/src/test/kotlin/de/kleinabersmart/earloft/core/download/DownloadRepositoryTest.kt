@@ -1175,6 +1175,11 @@ class DownloadRepositoryTest {
         kept.pass(hours = 24)
         kept.downloads.reconcileSmartPlaylists()
         assertEquals(setOf("home:a", "office:b"), pins().keys)
+
+        // Turned on again: the choice made without the server must not delete its downloads now.
+        library.db.sourceDao().setEnabled("home", true)
+        kept.downloads.reconcileSmartPlaylists()
+        assertEquals(setOf("home:a", "office:b"), pins().keys)
     }
 
     @Test

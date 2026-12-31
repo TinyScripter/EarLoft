@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
 import de.kleinabersmart.earloft.core.model.SourceType
@@ -50,8 +51,22 @@ interface SourceDao {
     @Query("UPDATE sources SET syncGeneration = :generation, lastFullSyncAt = :syncedAt WHERE sourceId = :sourceId")
     suspend fun setSyncGeneration(sourceId: String, generation: Long, syncedAt: Long)
 
+    /**
+     * Turned on again its songs match smart playlists again: those kept downloaded choose anew. Their choice may have been made while
+     * the source was off, and would delete its downloads now.
+     */
+    @Transaction
+    suspend fun setEnabled(sourceId: String, enabled: Boolean) {
+        updateEnabled(sourceId, enabled)
+        if (enabled) resetSmartSelections()
+    }
+
     @Query("UPDATE sources SET enabled = :enabled WHERE sourceId = :sourceId")
-    suspend fun setEnabled(sourceId: String, enabled: Boolean)
+    suspend fun updateEnabled(sourceId: String, enabled: Boolean)
+
+    /** The smart playlists kept downloaded choose their songs at the next reconcile, because a source brought a whole library at once. */
+    @Query("UPDATE smart_playlists SET selectedAt = 0 WHERE keepDownloaded = 1")
+    suspend fun resetSmartSelections()
 
     /** Also removes all `song_sources` via CASCADE; call [LibraryDao.cleanupOrphans] afterwards. */
     @Query("DELETE FROM sources WHERE sourceId = :sourceId")

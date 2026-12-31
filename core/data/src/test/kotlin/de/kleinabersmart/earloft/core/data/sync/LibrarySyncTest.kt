@@ -81,6 +81,20 @@ class LibrarySyncTest {
     }
 
     @Test
+    fun `only the first import of a source lets kept smart playlists choose their songs anew`() = runTest {
+        // As after restoring a backup: chosen from a library that is still empty.
+        val id = db.smartPlaylistDao().insert(SmartPlaylistEntity(name = "Kept", specJson = "{}", updatedAt = 1, backupKey = "k", keepDownloaded = true))
+        db.smartPlaylistDao().replaceSelection(id, emptyList(), selectedAt = 5)
+
+        syncer.syncAdding(db, FakeSource("navidrome", listOf(track("x", "Glósóli", track = 2))))
+        assertEquals(0L, db.smartPlaylistDao().get(id)!!.selectedAt)
+
+        db.smartPlaylistDao().replaceSelection(id, emptyList(), selectedAt = 5)
+        syncer.syncAdding(db, FakeSource("navidrome", listOf(track("x", "Glósóli", track = 2), track("y", "Hoppípolla", track = 3))))
+        assertEquals(5L, db.smartPlaylistDao().get(id)!!.selectedAt)
+    }
+
+    @Test
     fun `albums with the same name but different years stay separate`() = runTest {
         syncer.syncAdding(db,
             FakeSource(

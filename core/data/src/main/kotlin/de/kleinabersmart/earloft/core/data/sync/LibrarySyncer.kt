@@ -232,6 +232,8 @@ class LibrarySyncer @Inject constructor(
                 mergeDao.deleteStaleArtistSources(source.sourceId, generation)
                 mergeDao.alignDownloadSongs()
                 libraryDao.cleanupOrphans()
+                // The first import: after restoring a backup the smart playlists chose from a library that was still empty.
+                if (sourceDao.get(source.sourceId)?.lastFullSyncAt == 0L) sourceDao.resetSmartSelections()
                 sourceDao.setSyncGeneration(source.sourceId, generation, System.currentTimeMillis())
                 removed
             }
