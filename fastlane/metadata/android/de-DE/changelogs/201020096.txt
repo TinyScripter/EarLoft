@@ -1,0 +1,6 @@
+• Neu: Kachel „EarLoft“ steuert die Wiedergabe auf der Uhr
+• Neue Bedientasten im Player, kleine Knöpfe reagieren zuverlässig
+• Hinweis, wenn sich ein Titel nicht abspielen lässt; Musik überspringt ihn
+• Podcasts: Die Hörstelle bleibt auch bei wechselnder Werbung
+• Android 17: Die Play-Taste startet auch bei geschlossener App
+• Behoben: kurz „leere“ Listen bei Podcasts und Büchern

@@ -1,0 +1,7 @@
+• Wear OS: neue Kachel für die Wiedergabe, neue Bedientasten
+• Meldung mit „Erneut versuchen“, wenn sich etwas nicht abspielen lässt; Musik überspringt solche Titel
+• Chromecast: Ogg-Songs spielen bis zum Ende, Springen in umgewandelten Songs klappt
+• Podcasts: Die Hörstelle bleibt auch bei wechselnder Werbung
+• Android 17: Die Play-Taste startet auch bei geschlossener App
+• Bessere Darstellung im Querformat und mit großer Schrift
+• Viele weitere Fehlerbehebungen

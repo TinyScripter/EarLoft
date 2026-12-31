@@ -1,0 +1,7 @@
+• Wear OS: new playback tile and new player buttons
+• A message with “Try again” when something can't be played; music skips such songs
+• Chromecast: Ogg songs play to the end, seeking in converted songs works
+• Podcasts: your position holds even when the ads in an episode change
+• Android 17: the play key also works while the app is closed
+• Better layout in landscape and with large fonts
+• Many more bug fixes

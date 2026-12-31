@@ -1,0 +1,6 @@
+• New: the “EarLoft” tile controls playback on the watch
+• New player buttons; the small buttons respond reliably
+• A hint when a song can't be played; music skips it
+• Podcasts: your position holds even when the ads in an episode change
+• Android 17: the play key also works while the app is closed
+• Fixed: podcast and book lists no longer flash as empty
