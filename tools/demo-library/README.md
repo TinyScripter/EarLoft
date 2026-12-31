@@ -2,7 +2,8 @@
 
 A made-up library for store screenshots and demos: 11 albums, 5 podcast subscriptions and 5 audiobooks. Every name,
 text and cover is invented (`catalog.py`); the covers are drawn by `covers.py`, and the audio is silence with
-realistic durations; "Gapless (Finally)" carries made-up synchronized lyrics (`LYRICS`). Nothing here comes from real
+realistic durations; "Gapless (Finally)" carries made-up synchronized lyrics (`LYRICS`) and, as the player screenshot
+shows its waveform, a generated tone with the dynamics of a song. Nothing here comes from real
 artists, shows or books, so screenshots can be published.
 
 | | Where on the device | Read by the app as |

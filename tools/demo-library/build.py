@@ -11,13 +11,18 @@ Output:
   <outdir>/feeds/<slug>/feed.xml, cover.jpg, NN.mp3            RSS feeds served by serve.py
   <outdir>/feeds/demo-podcasts.opml                            all feeds for the OPML import
 
-The audio is silence with realistic durations (mono, low bitrate), so the whole library stays small.
+The audio is silence with realistic durations (mono, low bitrate), so the whole library stays small. The exception are
+the tracks in catalog.LYRICS, which the player screenshot shows: they get a made-up tone with the dynamics of a song,
+so that the waveform of the progress bar looks like that of real music.
 Podcast release dates count back from the moment the feeds are built (the newest episode is from today).
 Existing files are kept; delete <outdir> to rebuild everything.
 """
+import array
 import datetime as dt
 import email.utils
+import math
 import os
+import random
 import re
 import subprocess
 import sys
@@ -45,11 +50,47 @@ def ffmpeg(*args):
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args], check=True)
 
 
-def silent_mp3(path, seconds, cover_path, tags):
-    """Silent MP3 (mono, 22.05 kHz, lowest VBR quality) with ID3v2.3 tags and the cover as attached picture."""
+SONG_RATE = 22050
+# Share of the song and loudness of each part: intro, verse, chorus, verse, chorus, bridge, chorus, outro.
+SONG_PARTS = [(0.07, 0.30), (0.17, 0.52), (0.13, 0.84), (0.16, 0.55), (0.13, 0.88), (0.11, 0.36), (0.16, 0.95), (0.07, 0.40)]
+
+
+def song_pcm(path, seconds):
+    """Writes a made-up song as raw 16 bit mono samples: a quiet chord with beats whose loudness follows SONG_PARTS."""
+    rng = random.Random(seconds)
+    total = seconds * SONG_RATE
+    beat = SONG_RATE // 2  # 120 bpm
+    bounds, end = [], 0.0
+    for share, level in SONG_PARTS:
+        end += share
+        bounds.append((end * total, level))
+    samples = array.array("h")
+    part, gain = 0, 1.0
+    for i in range(total):
+        if i >= bounds[part][0] and part < len(bounds) - 1:
+            part += 1
+        if i % (beat * 4) == 0:
+            gain = rng.uniform(0.7, 1.1)  # bars differ, else the parts would be flat blocks
+        t = i / SONG_RATE
+        chord = sum(math.sin(2 * math.pi * f * t) for f in (220.0, 277.2, 329.6)) / 3
+        kick = math.exp(-(i % beat) / (SONG_RATE * 0.06)) * rng.uniform(-1, 1)
+        fade = min(1.0, t / 4, (seconds - t) / 8)
+        value = bounds[part][1] * gain * fade * (0.55 * chord + 0.45 * kick)
+        samples.append(int(max(-1.0, min(1.0, value)) * 26000))
+    with open(path, "wb") as out:
+        samples.tofile(out)
+
+
+def track_mp3(path, seconds, cover_path, tags, audible=False):
+    """MP3 (mono, 22.05 kHz) with ID3v2.3 tags and the cover as attached picture, silent unless [audible]."""
     if os.path.exists(path):
         return
-    args = ["-f", "lavfi", "-t", str(seconds), "-i", "anullsrc=r=22050:cl=mono"]
+    pcm = path + ".part.pcm"
+    if audible:
+        song_pcm(pcm, seconds)
+        args = ["-f", "s16le", "-ar", str(SONG_RATE), "-ac", "1", "-i", pcm]
+    else:
+        args = ["-f", "lavfi", "-t", str(seconds), "-i", f"anullsrc=r={SONG_RATE}:cl=mono"]
     if cover_path:
         args += ["-i", cover_path, "-map", "0:a", "-map", "1:v", "-c:v", "copy", "-disposition:v", "attached_pic",
                  "-metadata:s:v", "title=Album cover", "-metadata:s:v", "comment=Cover (front)"]
@@ -59,6 +100,8 @@ def silent_mp3(path, seconds, cover_path, tags):
     tmp = path + ".part.mp3"
     ffmpeg(*args, tmp)
     os.replace(tmp, path)
+    if audible:
+        os.remove(pcm)
 
 
 def silent_m4b(path, chapters, cover_path, tags):
@@ -99,13 +142,13 @@ def build_music(out):
                              album["motif"], "album") if not os.path.exists(f"{folder}/cover.jpg") else f"{folder}/cover.jpg"
         count = len(album["tracks"])
         for n, (title, seconds) in enumerate(album["tracks"], start=1):
-            silent_mp3(f"{folder}/{n:02d} - {safe(title)}.mp3", seconds, cover, {
+            track_mp3(f"{folder}/{n:02d} - {safe(title)}.mp3", seconds, cover, {
                 "title": title, "artist": album["artist"], "album_artist": album["artist"],
                 "album": album["title"], "date": album["year"], "genre": album["genre"], "track": f"{n}/{count}",
                 "disc": "1/1",
                 # ffmpeg turns a "lyrics" key into TXXX:USLT; TXXX:UNSYNCEDLYRICS is a key the app reads.
                 **({"UNSYNCEDLYRICS": catalog.LYRICS[title]} if title in catalog.LYRICS else {}),
-            })
+            }, audible=title in catalog.LYRICS)
         log(f"album  {album['artist']} – {album['title']} ({count} tracks)")
 
 
@@ -159,7 +202,7 @@ def build_books(out):
         else:
             count = len(book["chapters"])
             for n, (title, seconds) in enumerate(book["chapters"], start=1):
-                silent_mp3(f"{folder}/{n:02d} - {safe(title)}.mp3", seconds, cover,
+                track_mp3(f"{folder}/{n:02d} - {safe(title)}.mp3", seconds, cover,
                            {**tags, "title": title, "track": f"{n}/{count}"})
         hours = sum(d for _, d in book["chapters"]) / 3600
         log(f"book   {book['author']} – {book['title']} ({book['layout']}, {len(book['chapters'])} chapters, {hours:.1f} h)")
@@ -184,7 +227,7 @@ def build_podcasts(out):
         for k, (title, seconds, description) in enumerate(pod["episodes"]):
             number = count - k
             file_name = f"{number:02d}.mp3"
-            silent_mp3(f"{folder}/{file_name}", seconds, None,
+            track_mp3(f"{folder}/{file_name}", seconds, None,
                        {"title": title, "artist": pod["author"], "album": pod["title"], "genre": "Podcast"})
             # Staggered by podcast so that the "new" list mixes shows; the first two podcasts have today's episode.
             published = now - dt.timedelta(days=k * pod["every_days"] + (i // 2), hours=3 * i + 2)
