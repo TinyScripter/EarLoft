@@ -2,7 +2,6 @@ package de.kleinabersmart.earloft.ui.home
 
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
 import de.kleinabersmart.earloft.ui.components.ScrollToTopEffect
-import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
@@ -14,8 +13,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -29,6 +26,7 @@ import de.kleinabersmart.earloft.ui.components.AlbumArt
 import de.kleinabersmart.earloft.ui.components.PlayPauseButton
 import de.kleinabersmart.earloft.ui.player.PlayerViewModel
 import de.kleinabersmart.earloft.ui.spoken.AwayFromStart
+import de.kleinabersmart.earloft.ui.spoken.ShowStartOnNewFront
 import de.kleinabersmart.earloft.ui.spoken.rememberFrontRow
 import de.kleinabersmart.earloft.ui.spoken.rowItemAnimation
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
@@ -65,6 +63,12 @@ import de.kleinabersmart.earloft.ui.components.keepHorizontalScroll
 import de.kleinabersmart.earloft.core.ui.components.EmptyHint
 import de.kleinabersmart.earloft.core.ui.components.LoadFailedHint
 import androidx.compose.runtime.getValue
+import de.kleinabersmart.earloft.ui.layout.LayoutList
+import de.kleinabersmart.earloft.ui.layout.LocalAreaLayouts
+import de.kleinabersmart.earloft.ui.layout.LocalCustomizeLayout
+import de.kleinabersmart.earloft.ui.layout.MusicShelf
+import de.kleinabersmart.earloft.ui.layout.NothingShownHint
+import de.kleinabersmart.earloft.ui.recap.RECAP_KEY
 import de.kleinabersmart.earloft.ui.recap.RecapCardState
 import de.kleinabersmart.earloft.ui.recap.recapCard
 import de.kleinabersmart.earloft.ui.recap.rememberRecapCard
@@ -195,51 +199,65 @@ private fun HomeContent(
         }
         val listState = rememberLazyListState()
         ScrollToTopEffect(listState)
-        val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 } }
-        val hasQueue = queue != null && queue.entries.isNotEmpty()
-        val hasRecap = recap != null
-        // If the "Queue" row or the year review is added while the list is at the top, it should be visible; otherwise the list would
-        // keep the previous top section anchored and the new row would sit invisibly above it. "At the top" refers to the state
-        // before insertion; in the effect the list has already shifted to the previous section.
-        val wasAtTop = atTop
-        LaunchedEffect(hasQueue, hasRecap) { if ((hasQueue || hasRecap) && wasAtTop) listState.scrollToItem(0) }
+        val customize = LocalCustomizeLayout.current
+        val shelves = LocalAreaLayouts.current[LayoutList.MusicHome].visible.filter {
+            if (it == MusicShelf.QUEUE) !queue?.entries.isNullOrEmpty() else state.has(it)
+        }
+        // A shelf that appears above the first one (the queue, the year review) comes into view if the list showed its start; otherwise
+        // the list would keep the previous top shelf anchored and the new one would sit invisibly above it.
+        ShowStartOnNewFront(listOfNotNull(RECAP_KEY.takeIf { recap != null }) + shelves.map { it.name }, listState, { it }, announce = false)
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(vertical = 6.dp)) {
             recapCard(recap, onOpenRecap)
-            if (hasQueue) queueSection(queue)
-            albumSection("added", R.string.home_recently_added, state.recentlyAdded, onAlbumClick, playingAlbumId, onPlayAlbum, frontRow = true)
-            albumSection("rediscover", R.string.home_rediscover, state.rediscover, onAlbumClick, playingAlbumId, onPlayAlbum)
-            albumSection("played", R.string.home_recently_played, state.recentlyPlayed, onAlbumClick, playingAlbumId, onPlayAlbum, frontRow = true)
-            albumSection("most", R.string.home_most_played, state.mostPlayed, onAlbumClick, playingAlbumId, onPlayAlbum, frontRow = true)
-            if (state.randomArtists.isNotEmpty()) {
-                item(key = "artists") {
-                    Shelf(stringResource(R.string.home_random_artists)) {
-                        val rowState = rememberLazyListState()
-                        LazyRow(
-                            state = rowState,
-                            modifier = Modifier.keepHorizontalScroll(rowState),
-                            contentPadding = PaddingValues(horizontal = ShelfInset - CardInset),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            items(state.randomArtists, key = { it.id }) { artist ->
-                                ArtistCard(artist = artist, onClick = { onArtistClick(artist.id) })
+            shelves.forEach { shelf ->
+                when (shelf) {
+                    MusicShelf.QUEUE -> queue?.let { queueSection(it, customize) }
+                    MusicShelf.ADDED -> albumSection(shelf, state.recentlyAdded, onAlbumClick, playingAlbumId, onPlayAlbum, customize, frontRow = true)
+                    MusicShelf.REDISCOVER -> albumSection(shelf, state.rediscover, onAlbumClick, playingAlbumId, onPlayAlbum, customize)
+                    MusicShelf.PLAYED -> albumSection(shelf, state.recentlyPlayed, onAlbumClick, playingAlbumId, onPlayAlbum, customize, frontRow = true)
+                    MusicShelf.MOST_PLAYED -> albumSection(shelf, state.mostPlayed, onAlbumClick, playingAlbumId, onPlayAlbum, customize, frontRow = true)
+                    MusicShelf.RANDOM_ARTISTS -> item(key = shelf.name) {
+                        Shelf(stringResource(shelf.label), onCustomize = customize) {
+                            val rowState = rememberLazyListState()
+                            LazyRow(
+                                state = rowState,
+                                modifier = Modifier.keepHorizontalScroll(rowState),
+                                contentPadding = PaddingValues(horizontal = ShelfInset - CardInset),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                items(state.randomArtists, key = { it.id }) { artist ->
+                                    ArtistCard(artist = artist, onClick = { onArtistClick(artist.id) })
+                                }
                             }
                         }
                     }
+                    MusicShelf.RANDOM_ALBUMS -> albumSection(shelf, state.randomAlbums, onAlbumClick, playingAlbumId, onPlayAlbum, customize)
                 }
             }
-            albumSection("random", R.string.home_random_albums, state.randomAlbums, onAlbumClick, playingAlbumId, onPlayAlbum)
+            if (shelves.isEmpty()) item(key = "nothing-shown") { NothingShownHint() }
         }
     }
+}
+
+/** Whether [shelf] has something to show; the queue isn't part of this state. */
+private fun HomeUiState.has(shelf: MusicShelf): Boolean = when (shelf) {
+    MusicShelf.QUEUE -> false
+    MusicShelf.ADDED -> recentlyAdded.isNotEmpty()
+    MusicShelf.REDISCOVER -> rediscover.isNotEmpty()
+    MusicShelf.PLAYED -> recentlyPlayed.isNotEmpty()
+    MusicShelf.MOST_PLAYED -> mostPlayed.isNotEmpty()
+    MusicShelf.RANDOM_ARTISTS -> randomArtists.isNotEmpty()
+    MusicShelf.RANDOM_ALBUMS -> randomAlbums.isNotEmpty()
 }
 
 /**
  * Like "Continue listening" for podcasts: header with the queue icon on the right, below it the current title
  * and the following ones. When a title is finished, it dissolves and the row moves up.
  */
-private fun LazyListScope.queueSection(queue: QueueRowState) {
-    item(key = "queue") {
+private fun LazyListScope.queueSection(queue: QueueRowState, onCustomize: (() -> Unit)?) {
+    item(key = MusicShelf.QUEUE.name) {
         Shelf(
             stringResource(R.string.player_queue),
+            onCustomize = onCustomize,
             action = queue.onOpen?.let { open ->
                 {
                     IconButton(onClick = open) {
@@ -299,22 +317,21 @@ private fun QueueCard(entry: QueueEntry, onClick: () -> Unit, modifier: Modifier
 }
 
 /**
- * Section with a header and a horizontally scrolling album row; empty lists are omitted. With [frontRow] new entries
+ * Section with a header and a horizontally scrolling album row. With [frontRow] new entries
  * appear at the front ([rememberFrontRow]): otherwise the lazy row would hold on to the previous first album, and an album
  * found by a sync would lie invisibly outside on the left until the app is restarted.
  */
 private fun LazyListScope.albumSection(
-    key: String,
-    @StringRes title: Int,
+    shelf: MusicShelf,
     albums: List<Album>,
     onAlbumClick: (Long) -> Unit,
     playingAlbumId: Long?,
     onPlayAlbum: ((Long) -> Unit)?,
+    onCustomize: (() -> Unit)?,
     frontRow: Boolean = false,
 ) {
-    if (albums.isEmpty()) return
-    item(key = key) {
-        Shelf(stringResource(title)) {
+    item(key = shelf.name) {
+        Shelf(stringResource(shelf.label), onCustomize = onCustomize) {
             val (rowState, shown) = if (frontRow) {
                 rememberFrontRow(albums) { it.id }.let { it.state to it.items }
             } else {

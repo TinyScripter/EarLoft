@@ -133,6 +133,8 @@ import de.kleinabersmart.earloft.ui.player.LocalMiniPlayerScrollHide
 import de.kleinabersmart.earloft.ui.layout.LayoutList
 import de.kleinabersmart.earloft.ui.layout.LocalAreaLayouts
 import de.kleinabersmart.earloft.ui.layout.LocalCustomizeLayout
+import de.kleinabersmart.earloft.ui.layout.NothingShownHint
+import de.kleinabersmart.earloft.ui.layout.PodcastShelf
 import de.kleinabersmart.earloft.ui.layout.PodcastTab
 import de.kleinabersmart.earloft.ui.layout.pageKey
 import de.kleinabersmart.earloft.ui.layout.rememberTabPagerState
@@ -194,97 +196,107 @@ fun PodcastHomeScreen(
     val recentRow = rememberFrontRow(recent) { it.book.id }
     val listState = rememberLazyListState()
     ScrollToTopEffect(listState)
+    val noFeeds = feeds.valueOrNull?.isEmpty() == true
+    val customize = LocalCustomizeLayout.current
+    val shelves = LocalAreaLayouts.current[LayoutList.PodcastHome].visible.filter {
+        when (it) {
+            PodcastShelf.CONTINUE -> episodes.isNotEmpty()
+            PodcastShelf.RECENT -> recent.isNotEmpty()
+            PodcastShelf.SUBSCRIPTIONS -> !noFeeds
+        }
+    }
     // A shelf that appears above the first one ("Recently added" or "Continue listening" after loading, a refresh or the first
     // started episode) comes into view if the list showed its start, instead of lying above the edge.
-    val shelves = listOfNotNull(
-        RECAP_KEY.takeIf { recap != null },
-        "continue".takeIf { episodes.isNotEmpty() },
-        "recent".takeIf { recent.isNotEmpty() },
-        "subscriptions",
-    )
-    ShowStartOnNewFront(shelves, listState, { it }, announce = false)
+    ShowStartOnNewFront(listOfNotNull(RECAP_KEY.takeIf { recap != null }) + shelves.map { it.name }, listState, { it }, announce = false)
     LazyColumn(modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(top = 6.dp, bottom = 16.dp)) {
         recapCard(recap, onOpenRecap)
-        if (episodes.isNotEmpty()) {
-            item(key = "continue") {
-                Shelf(
-                    stringResource(R.string.spoken_continue),
-                    action = {
-                        IconButton(onClick = onOpenQueue) {
-                            Icon(painterResource(DesignR.drawable.ic_list), contentDescription = stringResource(R.string.player_queue))
-                        }
-                    },
-                ) {
-                    val sameDay = remember(continueRow.items) { episodesSharingDay(continueRow.items.map { it.book }) }
-                    LazyRow(
-                        state = continueRow.state,
-                        modifier = Modifier.keepHorizontalScroll(continueRow.state),
-                        contentPadding = PaddingValues(horizontal = ShelfInset),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        shelves.forEach { shelf ->
+            when (shelf) {
+                PodcastShelf.CONTINUE -> item(key = shelf.name) {
+                    Shelf(
+                        stringResource(shelf.label),
+                        onCustomize = customize,
+                        action = {
+                            IconButton(onClick = onOpenQueue) {
+                                Icon(painterResource(DesignR.drawable.ic_list), contentDescription = stringResource(R.string.player_queue))
+                            }
+                        },
                     ) {
-                        items(continueRow.items, key = { it.book.id }) { item ->
-                            BookCard(
-                                item,
-                                onClick = { onEpisodeClick(item.book.id) },
-                                modifier = Modifier.width(140.dp).rowItemAnimation(this),
-                                onPlay = { viewModel.playOrPause(item.book.id) },
-                                playing = item.book.id == playingId,
-                                withTime = item.book.id in sameDay,
-                            )
+                        val sameDay = remember(continueRow.items) { episodesSharingDay(continueRow.items.map { it.book }) }
+                        LazyRow(
+                            state = continueRow.state,
+                            modifier = Modifier.keepHorizontalScroll(continueRow.state),
+                            contentPadding = PaddingValues(horizontal = ShelfInset),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            items(continueRow.items, key = { it.book.id }) { item ->
+                                BookCard(
+                                    item,
+                                    onClick = { onEpisodeClick(item.book.id) },
+                                    modifier = Modifier.width(140.dp).rowItemAnimation(this),
+                                    onPlay = { viewModel.playOrPause(item.book.id) },
+                                    playing = item.book.id == playingId,
+                                    withTime = item.book.id in sameDay,
+                                )
+                            }
+                        }
+                    }
+                }
+                PodcastShelf.RECENT -> item(key = shelf.name) {
+                    Shelf(stringResource(shelf.label), onCustomize = customize, action = { ClearRecentButton(viewModel::clearRecent) }) {
+                        BookRow(
+                            recentRow.items,
+                            onEpisodeClick,
+                            state = recentRow.state,
+                            playingId = playingId,
+                            onPlay = viewModel::playOrPause,
+                            inRecent = true,
+                        )
+                    }
+                }
+                PodcastShelf.SUBSCRIPTIONS -> item(key = shelf.name) {
+                    Shelf(stringResource(shelf.label), onCustomize = customize, action = { FeedSortButton(feedSort, viewModel::setFeedSort) }) {
+                        val list = feeds.valueOrNull
+                        if (feeds == LoadState.Failed) {
+                            LoadFailedHint()
+                        } else {
+                            // The same filter as in the "Subscriptions" tab.
+                            FeedTagFilter(tags, feedTag, viewModel::setFeedTag, viewModel::renameTag, viewModel::removeTag, horizontalPadding = ShelfInset)
+                            val rowState = rememberLazyListState()
+                            ShowStartOnNewFront(list.orEmpty(), rowState, { it.id }, resetKey = feedSort to feedTag)
+                            LazyRow(
+                                state = rowState,
+                                modifier = Modifier.keepHorizontalScroll(rowState),
+                                contentPadding = PaddingValues(horizontal = ShelfInset),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                items(list.orEmpty(), key = { it.id }) { feed ->
+                                    FeedCard(
+                                        feed,
+                                        onClick = { onFeedClick(feed.id) },
+                                        onSettings = { onFeedSettings(feed.id) },
+                                        modifier = Modifier.width(140.dp).animateItem(),
+                                        newEpisodes = newEpisodeCounts[feed.id] ?: 0,
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             }
         }
-        if (recent.isNotEmpty()) {
-            item(key = "recent") {
-                Shelf(stringResource(R.string.spoken_recent), action = { ClearRecentButton(viewModel::clearRecent) }) {
-                    BookRow(
-                        recentRow.items,
-                        onEpisodeClick,
-                        state = recentRow.state,
-                        playingId = playingId,
-                        onPlay = viewModel::playOrPause,
-                        inRecent = true,
-                    )
-                }
-            }
-        }
         // Without subscriptions: "Add podcast" first, below it the way to hide the area.
-        if (feeds.valueOrNull?.isEmpty() == true) {
+        if (noFeeds) {
             item(key = "empty") {
                 EmptyAreaHint(SpokenMode.PODCASTS, stringResource(R.string.podcast_none), stringResource(R.string.podcast_add), onAddPodcast)
             }
             return@LazyColumn
         }
-        item(key = "subscriptions") {
-            Shelf(stringResource(R.string.podcast_subscriptions), action = { FeedSortButton(feedSort, viewModel::setFeedSort) }) {
-                val list = feeds.valueOrNull
-                if (feeds == LoadState.Failed) {
-                    LoadFailedHint()
-                } else {
-                    // The same filter as in the "Subscriptions" tab.
-                    FeedTagFilter(tags, feedTag, viewModel::setFeedTag, viewModel::renameTag, viewModel::removeTag, horizontalPadding = ShelfInset)
-                    val rowState = rememberLazyListState()
-                    ShowStartOnNewFront(list.orEmpty(), rowState, { it.id }, resetKey = feedSort to feedTag)
-                    LazyRow(
-                        state = rowState,
-                        modifier = Modifier.keepHorizontalScroll(rowState),
-                        contentPadding = PaddingValues(horizontal = ShelfInset),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        items(list.orEmpty(), key = { it.id }) { feed ->
-                            FeedCard(
-                                feed,
-                                onClick = { onFeedClick(feed.id) },
-                                onSettings = { onFeedSettings(feed.id) },
-                                modifier = Modifier.width(140.dp).animateItem(),
-                                newEpisodes = newEpisodeCounts[feed.id] ?: 0,
-                            )
-                        }
-                    }
-                }
-            }
+        // The subscriptions say so themselves; hidden, the page would otherwise stay empty without a reason.
+        if (feeds == LoadState.Failed && PodcastShelf.SUBSCRIPTIONS !in shelves) {
+            item(key = "failed") { LoadFailedHint() }
+        } else if (shelves.isEmpty()) {
+            item(key = "nothing-shown") { NothingShownHint() }
         }
         item(key = "add") {
             FilledTonalButton(onClick = onAddPodcast, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {

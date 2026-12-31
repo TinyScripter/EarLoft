@@ -1,9 +1,11 @@
 package de.kleinabersmart.earloft.ui.spoken
 
+import de.kleinabersmart.earloft.ui.layout.BookShelf
 import de.kleinabersmart.earloft.ui.layout.BookTab
 import de.kleinabersmart.earloft.ui.layout.LayoutList
 import de.kleinabersmart.earloft.ui.layout.LocalAreaLayouts
 import de.kleinabersmart.earloft.ui.layout.LocalCustomizeLayout
+import de.kleinabersmart.earloft.ui.layout.NothingShownHint
 import de.kleinabersmart.earloft.ui.layout.pageKey
 import de.kleinabersmart.earloft.ui.layout.rememberTabPagerState
 import de.kleinabersmart.earloft.ui.library.LibraryTabRow
@@ -201,67 +203,64 @@ fun SpokenHomeScreen(
             else -> {
                 val listState = rememberLazyListState()
                 ScrollToTopEffect(listState)
+                val customize = LocalCustomizeLayout.current
+                val shelves = LocalAreaLayouts.current[LayoutList.BookHome].visible.filter {
+                    when (it) {
+                        BookShelf.CONTINUE -> continueListening.isNotEmpty()
+                        BookShelf.SERIES -> continueSeries.isNotEmpty()
+                        BookShelf.RECENT -> recent.isNotEmpty()
+                        BookShelf.DOWNLOADED -> downloaded.isNotEmpty()
+                        BookShelf.FINISHED -> finished.isNotEmpty()
+                    }
+                }
                 // A shelf that appears above the first one (e.g. "Continue listening" after loading or the first started book)
                 // comes into view if the list showed its start, instead of lying above the edge.
-                val shelves = listOfNotNull(
-                    RECAP_KEY.takeIf { recap != null },
-                    "continue".takeIf { continueListening.isNotEmpty() },
-                    "series".takeIf { continueSeries.isNotEmpty() },
-                    "recent".takeIf { recent.isNotEmpty() },
-                    "downloaded".takeIf { downloaded.isNotEmpty() },
-                    "finished".takeIf { finished.isNotEmpty() },
-                )
-                ShowStartOnNewFront(shelves, listState, { it }, announce = false)
+                ShowStartOnNewFront(listOfNotNull(RECAP_KEY.takeIf { recap != null }) + shelves.map { it.name }, listState, { it }, announce = false)
                 LazyColumn(state = listState, contentPadding = PaddingValues(top = 6.dp, bottom = 16.dp)) {
                     recapCard(recap, onOpenRecap)
-                    if (continueListening.isNotEmpty()) {
-                        item(key = "continue") {
-                            Shelf(
-                                stringResource(R.string.spoken_continue),
-                                action = {
-                                    IconButton(onClick = onOpenQueue) {
-                                        Icon(painterResource(DesignR.drawable.ic_list), contentDescription = stringResource(R.string.player_queue))
-                                    }
-                                },
-                            ) {
-                                BookRow(continueRow.items, onBookClick, state = continueRow.state, playingId = playingId, onPlay = viewModel::playOrPause)
+                    shelves.forEach { shelf ->
+                        when (shelf) {
+                            BookShelf.CONTINUE -> item(key = shelf.name) {
+                                Shelf(
+                                    stringResource(shelf.label),
+                                    onCustomize = customize,
+                                    action = {
+                                        IconButton(onClick = onOpenQueue) {
+                                            Icon(painterResource(DesignR.drawable.ic_list), contentDescription = stringResource(R.string.player_queue))
+                                        }
+                                    },
+                                ) {
+                                    BookRow(continueRow.items, onBookClick, state = continueRow.state, playingId = playingId, onPlay = viewModel::playOrPause)
+                                }
                             }
-                        }
-                    }
-                    // Next volume of series in which one was recently finished (books_improvements M2).
-                    if (continueSeries.isNotEmpty()) {
-                        item(key = "series") {
-                            Shelf(stringResource(R.string.spoken_continue_series)) {
-                                BookRow(
-                                    seriesRow.items.map { it.first },
-                                    onBookClick,
-                                    state = seriesRow.state,
-                                    playingId = playingId,
-                                    onPlay = viewModel::playOrPause,
-                                    volumes = seriesRow.items.mapNotNull { (item, volume) -> volume?.let { item.book.id to volumeNumber(it) } }.toMap(),
-                                )
+                            // Next volume of series in which one was recently finished (books_improvements M2).
+                            BookShelf.SERIES -> item(key = shelf.name) {
+                                Shelf(stringResource(shelf.label), onCustomize = customize) {
+                                    BookRow(
+                                        seriesRow.items.map { it.first },
+                                        onBookClick,
+                                        state = seriesRow.state,
+                                        playingId = playingId,
+                                        onPlay = viewModel::playOrPause,
+                                        volumes = seriesRow.items.mapNotNull { (item, volume) -> volume?.let { item.book.id to volumeNumber(it) } }.toMap(),
+                                    )
+                                }
                             }
-                        }
-                    }
-                    if (recent.isNotEmpty()) {
-                        item(key = "recent") {
-                            Shelf(stringResource(R.string.spoken_recent)) {
-                                BookRow(recentRow.items, onBookClick, state = recentRow.state, playingId = playingId, onPlay = viewModel::playOrPause)
+                            BookShelf.RECENT -> item(key = shelf.name) {
+                                Shelf(stringResource(shelf.label), onCustomize = customize) {
+                                    BookRow(recentRow.items, onBookClick, state = recentRow.state, playingId = playingId, onPlay = viewModel::playOrPause)
+                                }
                             }
-                        }
-                    }
-                    // What plays without a network, and what was finished last (concept 12.5).
-                    if (downloaded.isNotEmpty()) {
-                        item(key = "downloaded") {
-                            Shelf(stringResource(R.string.spoken_downloaded)) {
-                                BookRow(downloadedRow.items, onBookClick, state = downloadedRow.state, playingId = playingId, onPlay = viewModel::playOrPause)
+                            // What plays without a network, and what was finished last (concept 12.5).
+                            BookShelf.DOWNLOADED -> item(key = shelf.name) {
+                                Shelf(stringResource(shelf.label), onCustomize = customize) {
+                                    BookRow(downloadedRow.items, onBookClick, state = downloadedRow.state, playingId = playingId, onPlay = viewModel::playOrPause)
+                                }
                             }
-                        }
-                    }
-                    if (finished.isNotEmpty()) {
-                        item(key = "finished") {
-                            Shelf(stringResource(R.string.spoken_recently_finished)) {
-                                BookRow(finishedRow.items, onBookClick, state = finishedRow.state, playingId = playingId, onPlay = viewModel::playOrPause)
+                            BookShelf.FINISHED -> item(key = shelf.name) {
+                                Shelf(stringResource(shelf.label), onCustomize = customize) {
+                                    BookRow(finishedRow.items, onBookClick, state = finishedRow.state, playingId = playingId, onPlay = viewModel::playOrPause)
+                                }
                             }
                         }
                     }
@@ -269,6 +268,8 @@ fun SpokenHomeScreen(
                         item(key = "failed") { LoadFailedHint() }
                     } else if (showsNoBooksHint(continueState, recentState, hasBooks, hasServer)) {
                         item(key = "empty") { NoBooksHint(signInNeeded, onEditServer, viewModel::syncNow) }
+                    } else if (shelves.isEmpty() && hasBooks.valueOrNull == true) {
+                        item(key = "nothing-shown") { NothingShownHint() }
                     }
                     // Audiobooks and radio plays from ARD Sounds (books_improvements M9), like "Add podcast" below the shelves.
                     if (ardSounds) {
