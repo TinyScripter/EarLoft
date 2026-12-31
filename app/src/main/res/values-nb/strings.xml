@@ -1657,7 +1657,7 @@
     <string name="customize_title">Tilpass Hjem og Bibliotek</string>
     <string name="customize_summary">Endre rekkefølgen, vis og skjul</string>
     <string name="customize_action">Tilpass</string>
-    <string name="customize_home_hint">En rad vises på Hjem så snart det er noget i den. Én er alltid slått på.</string>
+    <string name="customize_home_hint">En rad vises på Hjem så snart det er noe i den. Én er alltid slått på.</string>
     <string name="customize_library_hint">Biblioteket åpnes med den første fanen. Én er alltid slått på.</string>
     <string name="customize_note_favorites">Her er også favorittene dine</string>
     <string name="customize_note_history">Her er også lyttehistorikken</string>

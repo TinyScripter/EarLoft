@@ -171,7 +171,10 @@ fun LibraryScreen(
     val tabs = layout.visibleWith(MusicTab.GENRES.takeIf { genresForOnce })
     // Tabs and pages share the pager state: tapping and swiping lead to the same result.
     val pagerState = rememberTabPagerState(tabs)
-    LaunchedEffect(Unit) { if (tabs.getOrNull(pagerState.currentPage) != MusicTab.GENRES) genresForOnce = false }
+    LaunchedEffect(Unit) {
+        // Not while another genre waits to be shown: taking the tab away would cancel its request below.
+        if (genreRequests.pending == null && tabs.getOrNull(pagerState.currentPage) != MusicTab.GENRES) genresForOnce = false
+    }
     val scope = rememberCoroutineScope()
     // Without music: setting up a server first, below it the way to hide the area.
     val empty: @Composable () -> Unit = {
