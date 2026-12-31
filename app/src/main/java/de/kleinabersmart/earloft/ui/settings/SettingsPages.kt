@@ -148,6 +148,17 @@ private fun rememberHasMobileData(): Boolean {
     return remember(context) { context.hasMobileData() }
 }
 
+/** Way to the order and visibility of the shelves on Home and the tabs of the library. */
+@Composable
+private fun CustomizeRow(onClick: () -> Unit) {
+    ClickRow(
+        title = stringResource(R.string.customize_title),
+        value = stringResource(R.string.customize_summary),
+        icon = DesignR.drawable.ic_view_agenda,
+        onClick = onClick,
+    )
+}
+
 @Composable
 private fun RefreshRow(title: String, onClick: () -> Unit) {
     ListItem(
@@ -381,6 +392,7 @@ fun MusicSettingsScreen(
     onBack: () -> Unit,
     onAddServer: () -> Unit,
     onEditServer: (sourceId: String) -> Unit,
+    onCustomize: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -440,6 +452,10 @@ fun MusicSettingsScreen(
                 )
             }
             row("refresh-music") { RefreshRow(stringResource(R.string.settings_refresh_music), viewModel::refreshMusic) }
+        }
+
+        group("appearance", R.string.settings_section_appearance) {
+            row("customize") { CustomizeRow(onCustomize) }
         }
 
         group("playback", R.string.settings_playback) {
@@ -718,6 +734,7 @@ fun MusicSettingsScreen(
 fun PodcastsSettingsScreen(
     onBack: () -> Unit,
     onOpenFeed: (String) -> Unit,
+    onCustomize: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -825,6 +842,10 @@ fun PodcastsSettingsScreen(
                     }
                 }
             }
+        }
+
+        group("appearance", R.string.settings_section_appearance) {
+            row("customize") { CustomizeRow(onCustomize) }
         }
 
         group("playback", R.string.settings_playback) {
@@ -1207,6 +1228,7 @@ fun AudiobookSettingsScreen(
     onEditServer: (serverId: String) -> Unit,
     onAddWebDav: () -> Unit,
     onEditWebDav: (serverId: String) -> Unit,
+    onCustomize: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -1307,6 +1329,10 @@ fun AudiobookSettingsScreen(
 
         group("refresh", R.string.settings_section_refresh) {
             row("refresh-audiobooks") { RefreshRow(stringResource(R.string.settings_refresh_audiobooks), viewModel::refreshAudiobooks) }
+        }
+
+        group("appearance", R.string.settings_section_appearance) {
+            row("customize") { CustomizeRow(onCustomize) }
         }
 
         group("playback", R.string.settings_playback) {

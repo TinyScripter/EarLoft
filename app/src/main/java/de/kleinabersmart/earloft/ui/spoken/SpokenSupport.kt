@@ -125,6 +125,8 @@ import de.kleinabersmart.earloft.ui.components.EmptyAreaHint
 import de.kleinabersmart.earloft.ui.components.HeaderActions
 import de.kleinabersmart.earloft.ui.components.LocalHeaderActions
 import de.kleinabersmart.earloft.ui.components.LocalOpenAreaSettings
+import de.kleinabersmart.earloft.ui.layout.LocalAreaLayouts
+import de.kleinabersmart.earloft.ui.layout.LocalCustomizeLayout
 import de.kleinabersmart.earloft.ui.components.PlayfulAppLogo
 import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
@@ -146,9 +148,11 @@ fun SpokenModeHost(
     onSearch: () -> Unit,
     /** To the setting that hides areas (General → Areas); offered in empty areas ([EmptyAreaHint]). */
     onOpenAreaSettings: () -> Unit,
+    /** To the page for customizing this page (Home or Library) of the given area ([LocalCustomizeLayout]). */
+    onCustomize: (SpokenMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    SpokenModeScaffold(onModeChange, onSearch, onOpenAreaSettings, modifier) { mode ->
+    SpokenModeScaffold(onModeChange, onSearch, onOpenAreaSettings, onCustomize, modifier) { mode ->
         when (mode) {
             SpokenMode.MUSIC -> music()
             SpokenMode.PODCASTS -> podcasts()
@@ -164,12 +168,14 @@ private fun SpokenModeScaffold(
     onModeChange: () -> Unit,
     onSearch: () -> Unit,
     onOpenAreaSettings: () -> Unit,
+    onCustomize: (SpokenMode) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SpokenModeViewModel = hiltViewModel(),
     content: @Composable (SpokenMode) -> Unit,
 ) {
     val loaded by viewModel.loaded.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
+    val layouts by viewModel.layouts.collectAsStateWithLifecycle()
     // The enabled areas lie side by side as if on rails: tapping the switch and swiping travel there.
     // The pager is only created with the stored area, so it starts on the correct page without travel, and is then
     // authoritative. If an area is enabled or disabled (General → Areas), it is recreated on the shown area.
@@ -318,7 +324,8 @@ private fun SpokenModeScaffold(
             onRefresh = onRefresh,
             modifier = Modifier.weight(1f).fillMaxWidth().background(MaterialTheme.colorScheme.background),
         ) {
-            if (pagerState != null && pages != null) {
+            val areaLayouts = layouts
+            if (pagerState != null && pages != null && areaLayouts != null) {
                 val minFlingVelocity = with(LocalDensity.current) { MinFlingVelocity.toPx() }
                 val handoff = remember(pagerState, minFlingVelocity) { ModeFlingHandoff(pagerState, minFlingVelocity) }
                 // The key is the area, not the page: after enabling or disabling an area the others keep
@@ -332,6 +339,8 @@ private fun SpokenModeScaffold(
                             CompositionLocalProvider(
                                 LocalHeaderActions provides headerActions.getValue(pages[page]),
                                 LocalAppHeaderCollapsed provides collapse.collapsed,
+                                LocalAreaLayouts provides areaLayouts,
+                                LocalCustomizeLayout provides { onCustomize(pages[page]) },
                             ) {
                                 content(pages[page])
                             }

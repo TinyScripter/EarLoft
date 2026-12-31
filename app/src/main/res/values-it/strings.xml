@@ -1740,4 +1740,14 @@
     <string name="queue_habit_ticked_off">Segnati come completati senza ascolto</string>
     <string name="queue_habit_removed">Rimossi dalla coda</string>
     <string name="queue_habit_started">Iniziati, non finiti</string>
+    <string name="customize_title">Personalizza Home e Libreria</string>
+    <string name="customize_summary">Cambia l’ordine, mostra e nascondi</string>
+    <string name="customize_action">Personalizza</string>
+    <string name="customize_home_hint">Una sezione compare nella Home non appena contiene qualcosa. Una resta sempre attiva.</string>
+    <string name="customize_library_hint">La libreria si apre con la prima scheda. Una resta sempre attiva.</string>
+    <string name="customize_note_favorites">Qui trovi anche i tuoi preferiti</string>
+    <string name="customize_note_history">Qui trovi anche la cronologia di ascolto</string>
+    <string name="customize_note_queue">Da qui si arriva anche alla coda</string>
+    <string name="customize_reset">Ripristina predefiniti</string>
+    <string name="customize_nothing_shown">Al momento le sezioni mostrate sono vuote.</string>
 </resources>

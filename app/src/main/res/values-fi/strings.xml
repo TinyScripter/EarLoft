@@ -1654,4 +1654,14 @@
     <string name="queue_habit_ticked_off">Merkitty kuunnelluksi kuuntelematta</string>
     <string name="queue_habit_removed">Poistettu jonosta</string>
     <string name="queue_habit_started">Aloitettu, kesken</string>
+    <string name="customize_title">Mukauta etusivua ja kirjastoa</string>
+    <string name="customize_summary">Muuta järjestystä, näytä ja piilota</string>
+    <string name="customize_action">Mukauta</string>
+    <string name="customize_home_hint">Rivi näkyy etusivulla heti, kun siinä on sisältöä. Yksi on aina käytössä.</string>
+    <string name="customize_library_hint">Kirjasto avautuu ensimmäiseen välilehteen. Yksi on aina käytössä.</string>
+    <string name="customize_note_favorites">Myös suosikkisi ovat täällä</string>
+    <string name="customize_note_history">Myös kuunteluhistoria on täällä</string>
+    <string name="customize_note_queue">Täältä pääset myös jonoon</string>
+    <string name="customize_reset">Palauta oletus</string>
+    <string name="customize_nothing_shown">Näytetyissä riveissä ei ole juuri nyt mitään.</string>
 </resources>

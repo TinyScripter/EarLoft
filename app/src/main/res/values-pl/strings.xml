@@ -1826,4 +1826,14 @@
     <string name="queue_habit_ticked_off">Odhaczone bez słuchania</string>
     <string name="queue_habit_removed">Usunięte z kolejki</string>
     <string name="queue_habit_started">Zaczęte, nieukończone</string>
+    <string name="customize_title">Dostosuj karty Główna i Biblioteka</string>
+    <string name="customize_summary">Zmień kolejność, pokaż i ukryj</string>
+    <string name="customize_action">Dostosuj</string>
+    <string name="customize_home_hint">Półka pojawia się na karcie Główna, gdy tylko coś zawiera. Jedna zawsze pozostaje włączona.</string>
+    <string name="customize_library_hint">Biblioteka otwiera się na pierwszej karcie. Jedna zawsze pozostaje włączona.</string>
+    <string name="customize_note_favorites">Tu są też ulubione</string>
+    <string name="customize_note_history">Tu jest też historia słuchania</string>
+    <string name="customize_note_queue">Stąd przejdziesz też do kolejki</string>
+    <string name="customize_reset">Przywróć domyślne</string>
+    <string name="customize_nothing_shown">W pokazanych półkach nic teraz nie ma.</string>
 </resources>

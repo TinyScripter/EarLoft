@@ -15,7 +15,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.AnnotatedString
 import android.content.ClipData
-import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,7 +50,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.FilterChip
@@ -85,7 +83,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -133,6 +130,12 @@ import de.kleinabersmart.earloft.ui.components.gridTile
 import de.kleinabersmart.earloft.ui.components.ShelfInset
 import de.kleinabersmart.earloft.ui.components.keepHorizontalScroll
 import de.kleinabersmart.earloft.ui.player.LocalMiniPlayerScrollHide
+import de.kleinabersmart.earloft.ui.layout.LayoutList
+import de.kleinabersmart.earloft.ui.layout.LocalAreaLayouts
+import de.kleinabersmart.earloft.ui.layout.LocalCustomizeLayout
+import de.kleinabersmart.earloft.ui.layout.PodcastTab
+import de.kleinabersmart.earloft.ui.layout.pageKey
+import de.kleinabersmart.earloft.ui.layout.rememberTabPagerState
 import de.kleinabersmart.earloft.ui.library.LibraryTabRow
 import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import kotlinx.coroutines.launch
@@ -337,13 +340,6 @@ fun FeedCard(
     }
 }
 
-private enum class PodcastTab(@StringRes val label: Int) {
-    NEW(R.string.podcast_tab_new),
-    FEEDS(R.string.podcast_tab_feeds),
-    STARRED(R.string.podcast_tab_starred),
-    STATS(R.string.podcast_tab_stats),
-}
-
 /**
  * Library in "Podcasts" mode: tabs New (the newest episodes of all subscriptions), Subscriptions (grid with floating "+"), Starred
  * and Statistics (with the way to the history in it, [onOpenHistory], and from a year to its review, [onYearReviewClick]); in the
@@ -370,15 +366,17 @@ fun PodcastLibraryScreen(
     val feedTag by viewModel.feedTag.collectAsStateWithLifecycle()
     val newEpisodeCounts by viewModel.newEpisodeCounts.collectAsStateWithLifecycle()
     val starred by starredViewModel.starred.collectAsStateWithLifecycle()
-    val pagerState = rememberPagerState { PodcastTab.entries.size }
+    val tabs = LocalAreaLayouts.current[LayoutList.PodcastLibrary].visible
+    val pagerState = rememberTabPagerState(tabs)
     val scope = rememberCoroutineScope()
     // Multi-selection in the "New" and "Starred" tabs; it ends when the tab is left.
     val selection = rememberEpisodeSelection()
     // Only on a change, not on the first composition: after rotating, the selection stays.
-    var selectionPage by rememberSaveable { mutableIntStateOf(pagerState.currentPage) }
-    LaunchedEffect(pagerState.currentPage) {
-        if (pagerState.currentPage != selectionPage) selection.clear()
-        selectionPage = pagerState.currentPage
+    val currentTab = tabs.getOrNull(pagerState.currentPage)
+    var selectionTab by rememberSaveable { mutableStateOf(currentTab) }
+    LaunchedEffect(currentTab) {
+        if (currentTab != selectionTab) selection.clear()
+        selectionTab = currentTab
     }
     val empty: @Composable () -> Unit = {
         EmptyAreaHint(SpokenMode.PODCASTS, stringResource(R.string.podcast_none), stringResource(R.string.podcast_add), onAddPodcast)
@@ -387,22 +385,23 @@ fun PodcastLibraryScreen(
     // As in the music library, the sorting of the "Subscriptions" tab is in the app header left of the magnifier, preceded by the bookmarks.
     HeaderAction {
         BookmarksHeaderButton(BookKind.EPISODE, onOpenBookmarks)
-        if (PodcastTab.entries[pagerState.targetPage] == PodcastTab.FEEDS) FeedSortButton(feedSort, viewModel::setFeedSort)
+        if (tabs.getOrNull(pagerState.targetPage) == PodcastTab.FEEDS) FeedSortButton(feedSort, viewModel::setFeedSort)
     }
 
     Column(modifier.fillMaxSize()) {
         // During the selection its bar takes the place of the tabs, and the pager stays still.
         if (selection.active) {
-            val starredTab = PodcastTab.entries[pagerState.currentPage] == PodcastTab.STARRED
+            val starredTab = currentTab == PodcastTab.STARRED
             // "Select all" takes what the tab shows, in "New" after its filter.
             val shown = (if (starredTab) starred else latestShown).valueOrNull.orEmpty()
             val loaded = (if (starredTab) starred else latestShown) is LoadState.Ready
             EpisodeSelectionBar(selection, shown, loaded = loaded, windowInsets = WindowInsets(0))
-        } else {
+        } else if (tabs.size > 1) {
             // Four tabs: as in the music library, smaller font instead of wrapping ("Subscriptions").
             LibraryTabRow(
-                labels = PodcastTab.entries.map { stringResource(it.label) },
+                labels = tabs.map { stringResource(it.label) },
                 selected = pagerState.currentPage,
+                onCustomize = LocalCustomizeLayout.current,
                 onSelect = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
             )
         }
@@ -416,9 +415,9 @@ fun PodcastLibraryScreen(
                 // still active but out of sight (review4 T40).
                 .then(if (selection.active) Modifier.pointerInput(Unit) { detectHorizontalDragGestures { change, _ -> change.consume() } } else Modifier),
             userScrollEnabled = !selection.active,
-            key = { it },
+            key = tabs::pageKey,
         ) { page ->
-            when (PodcastTab.entries[page]) {
+            when (tabs.getOrNull(page)) {
                 // Without subscriptions, New and Subscriptions show the same as the start: add and hide.
                 PodcastTab.NEW -> if (feeds.valueOrNull?.isEmpty() == true) empty() else NewEpisodes(onEpisodeClick, selection, newViewModel)
                 PodcastTab.FEEDS -> FeedGrid(
@@ -437,6 +436,7 @@ fun PodcastLibraryScreen(
                 )
                 PodcastTab.STARRED -> if (feeds.valueOrNull?.isEmpty() == true) empty() else StarredEpisodes(onEpisodeClick, selection, starredViewModel)
                 PodcastTab.STATS -> PodcastStatsScreen(onFeedClick, onEpisodeClick, onOpenHistory, onYearReviewClick)
+                null -> Unit
             }
         }
     }

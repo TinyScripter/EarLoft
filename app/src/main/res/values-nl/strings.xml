@@ -1654,4 +1654,14 @@
     <string name="queue_habit_ticked_off">Afgevinkt zonder te luisteren</string>
     <string name="queue_habit_removed">Uit de wachtrij verwijderd</string>
     <string name="queue_habit_started">Begonnen, niet uitgeluisterd</string>
+    <string name="customize_title">Home en Bibliotheek aanpassen</string>
+    <string name="customize_summary">Volgorde wijzigen, tonen en verbergen</string>
+    <string name="customize_action">Aanpassen</string>
+    <string name="customize_home_hint">Een rij verschijnt op Home zodra er iets in staat. Eén blijft altijd aan.</string>
+    <string name="customize_library_hint">De bibliotheek opent met het eerste tabblad. Eén blijft altijd aan.</string>
+    <string name="customize_note_favorites">Hier staan ook je favorieten</string>
+    <string name="customize_note_history">Hier staat ook de luistergeschiedenis</string>
+    <string name="customize_note_queue">Hier kom je ook bij de wachtrij</string>
+    <string name="customize_reset">Standaard herstellen</string>
+    <string name="customize_nothing_shown">Er staat nu niets in de getoonde rijen.</string>
 </resources>

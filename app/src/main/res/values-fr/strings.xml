@@ -1740,4 +1740,14 @@
     <string name="queue_habit_ticked_off">Marqués comme terminés sans écoute</string>
     <string name="queue_habit_removed">Retirés de la file d’attente</string>
     <string name="queue_habit_started">Commencés, non terminés</string>
+    <string name="customize_title">Personnaliser l’accueil et la bibliothèque</string>
+    <string name="customize_summary">Changer l’ordre, afficher et masquer</string>
+    <string name="customize_action">Personnaliser</string>
+    <string name="customize_home_hint">Une rangée apparaît sur l’accueil dès qu’elle contient quelque chose. Il en reste toujours une activée.</string>
+    <string name="customize_library_hint">La bibliothèque s’ouvre sur le premier onglet. Il en reste toujours un activé.</string>
+    <string name="customize_note_favorites">Vos favoris se trouvent aussi ici</string>
+    <string name="customize_note_history">L’historique d’écoute se trouve aussi ici</string>
+    <string name="customize_note_queue">L’accès à la file d’attente se trouve aussi ici</string>
+    <string name="customize_reset">Rétablir les valeurs par défaut</string>
+    <string name="customize_nothing_shown">Les rangées affichées sont vides pour le moment.</string>
 </resources>

@@ -1665,4 +1665,15 @@
     <string name="queue_habit_ticked_off">Checked off without listening</string>
     <string name="queue_habit_removed">Removed from the queue</string>
     <string name="queue_habit_started">Started, not finished</string>
+    <!-- Customizing the shelves of Home and the tabs of the library -->
+    <string name="customize_title">Customize Home and Library</string>
+    <string name="customize_summary">Change the order, show and hide</string>
+    <string name="customize_action">Customize</string>
+    <string name="customize_home_hint">A shelf appears on Home as soon as there is something in it. One always stays on.</string>
+    <string name="customize_library_hint">The library opens with the first tab. One always stays on.</string>
+    <string name="customize_note_favorites">Your favorites are here too</string>
+    <string name="customize_note_history">The listening history is here too</string>
+    <string name="customize_note_queue">The way to the queue is here too</string>
+    <string name="customize_reset">Restore default</string>
+    <string name="customize_nothing_shown">There is nothing in the shown shelves right now.</string>
 </resources>

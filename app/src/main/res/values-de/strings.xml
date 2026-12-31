@@ -1656,4 +1656,14 @@
     <string name="queue_habit_ticked_off">Ungehört abgehakt</string>
     <string name="queue_habit_removed">Aus der Warteschlange entfernt</string>
     <string name="queue_habit_started">Angefangen, nicht beendet</string>
+    <string name="customize_title">Start und Bibliothek anpassen</string>
+    <string name="customize_summary">Reihenfolge ändern, ein- und ausblenden</string>
+    <string name="customize_action">Anpassen</string>
+    <string name="customize_home_hint">Ein Regal erscheint auf dem Start, sobald etwas darin ist. Eines bleibt immer eingeschaltet.</string>
+    <string name="customize_library_hint">Die Bibliothek öffnet mit dem ersten Reiter. Einer bleibt immer eingeschaltet.</string>
+    <string name="customize_note_favorites">Hier sind auch deine Favoriten</string>
+    <string name="customize_note_history">Hier ist auch der Hörverlauf</string>
+    <string name="customize_note_queue">Hier geht es auch zur Warteschlange</string>
+    <string name="customize_reset">Standard wiederherstellen</string>
+    <string name="customize_nothing_shown">In den eingeblendeten Regalen ist gerade nichts.</string>
 </resources>

@@ -1654,4 +1654,14 @@
     <string name="queue_habit_ticked_off">Markeret som færdig uden at være hørt</string>
     <string name="queue_habit_removed">Fjernet fra køen</string>
     <string name="queue_habit_started">Begyndt, ikke færdig</string>
+    <string name="customize_title">Tilpas Start og Bibliotek</string>
+    <string name="customize_summary">Skift rækkefølge, vis og skjul</string>
+    <string name="customize_action">Tilpas</string>
+    <string name="customize_home_hint">En række vises på Start, så snart der er noget i den. Én forbliver altid slået til.</string>
+    <string name="customize_library_hint">Biblioteket åbner med den første fane. Én forbliver altid slået til.</string>
+    <string name="customize_note_favorites">Her er også dine favoritter</string>
+    <string name="customize_note_history">Her er også lyttehistorikken</string>
+    <string name="customize_note_queue">Herfra kommer du også til køen</string>
+    <string name="customize_reset">Gendan standard</string>
+    <string name="customize_nothing_shown">Der er ikke noget i de viste rækker lige nu.</string>
 </resources>

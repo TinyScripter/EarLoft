@@ -1654,4 +1654,14 @@
     <string name="queue_habit_ticked_off">Avbockade utan att ha lyssnat</string>
     <string name="queue_habit_removed">Borttagna från kön</string>
     <string name="queue_habit_started">Påbörjade, inte avslutade</string>
+    <string name="customize_title">Anpassa Start och Bibliotek</string>
+    <string name="customize_summary">Ändra ordning, visa och dölj</string>
+    <string name="customize_action">Anpassa</string>
+    <string name="customize_home_hint">En rad visas på Start så snart det finns något i den. En är alltid på.</string>
+    <string name="customize_library_hint">Biblioteket öppnas med den första fliken. En är alltid på.</string>
+    <string name="customize_note_favorites">Här finns även dina favoriter</string>
+    <string name="customize_note_history">Här finns även lyssningshistoriken</string>
+    <string name="customize_note_queue">Härifrån når du även kön</string>
+    <string name="customize_reset">Återställ standard</string>
+    <string name="customize_nothing_shown">Det finns inget i de rader som visas just nu.</string>
 </resources>

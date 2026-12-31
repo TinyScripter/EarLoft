@@ -1740,4 +1740,14 @@
     <string name="queue_habit_ticked_off">Marcados como concluídos sem ouvir</string>
     <string name="queue_habit_removed">Removidos da fila</string>
     <string name="queue_habit_started">Começados, não concluídos</string>
+    <string name="customize_title">Personalizar Início e Biblioteca</string>
+    <string name="customize_summary">Alterar a ordem, mostrar e ocultar</string>
+    <string name="customize_action">Personalizar</string>
+    <string name="customize_home_hint">Uma secção aparece no Início assim que tiver conteúdo. Fica sempre uma ativada.</string>
+    <string name="customize_library_hint">A biblioteca abre no primeiro separador. Fica sempre um ativado.</string>
+    <string name="customize_note_favorites">Os seus favoritos também estão aqui</string>
+    <string name="customize_note_history">O histórico de reprodução também está aqui</string>
+    <string name="customize_note_queue">O acesso à fila também está aqui</string>
+    <string name="customize_reset">Repor predefinição</string>
+    <string name="customize_nothing_shown">De momento, não há nada nas secções mostradas.</string>
 </resources>

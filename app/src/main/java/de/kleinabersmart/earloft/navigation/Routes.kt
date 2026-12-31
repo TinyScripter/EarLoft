@@ -3,6 +3,7 @@ package de.kleinabersmart.earloft.navigation
 import androidx.navigation3.runtime.NavKey
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.SpokenMode
+import de.kleinabersmart.earloft.ui.layout.LayoutPage
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -257,6 +258,10 @@ data object SettingsPodcastsRoute : NavKey
 
 @Serializable
 data object SettingsAudiobooksRoute : NavKey
+
+/** Order and visibility of the shelves on Home and the tabs of the library of [area]; [page] is shown first. */
+@Serializable
+data class CustomizeLayoutRoute(val area: SpokenMode, val page: LayoutPage) : NavKey
 
 @Serializable
 data object WatchSettingsRoute : NavKey

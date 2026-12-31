@@ -1826,4 +1826,14 @@
     <string name="queue_habit_ticked_off">Odškrtnuto bez poslechu</string>
     <string name="queue_habit_removed">Odebráno z fronty</string>
     <string name="queue_habit_started">Začato, nedokončeno</string>
+    <string name="customize_title">Přizpůsobit karty Domů a Knihovna</string>
+    <string name="customize_summary">Změnit pořadí, zobrazit a skrýt</string>
+    <string name="customize_action">Přizpůsobit</string>
+    <string name="customize_home_hint">Řada se na kartě Domů objeví, jakmile v ní něco je. Jedna zůstane vždy zapnutá.</string>
+    <string name="customize_library_hint">Knihovna se otevře na první kartě. Jedna zůstane vždy zapnutá.</string>
+    <string name="customize_note_favorites">Jsou tu i vaše oblíbené</string>
+    <string name="customize_note_history">Je tu i historie poslechu</string>
+    <string name="customize_note_queue">Odtud se dostanete i do fronty</string>
+    <string name="customize_reset">Obnovit výchozí</string>
+    <string name="customize_nothing_shown">V zobrazených řadách teď nic není.</string>
 </resources>

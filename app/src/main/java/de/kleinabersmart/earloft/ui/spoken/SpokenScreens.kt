@@ -1,5 +1,11 @@
 package de.kleinabersmart.earloft.ui.spoken
 
+import de.kleinabersmart.earloft.ui.layout.BookTab
+import de.kleinabersmart.earloft.ui.layout.LayoutList
+import de.kleinabersmart.earloft.ui.layout.LocalAreaLayouts
+import de.kleinabersmart.earloft.ui.layout.LocalCustomizeLayout
+import de.kleinabersmart.earloft.ui.layout.pageKey
+import de.kleinabersmart.earloft.ui.layout.rememberTabPagerState
 import de.kleinabersmart.earloft.ui.library.LibraryTabRow
 import de.kleinabersmart.earloft.ui.player.ShowMiniPlayerOnPageChange
 import de.kleinabersmart.earloft.ui.components.ScrollToTopEffect
@@ -10,7 +16,6 @@ import androidx.compose.material3.TextButton
 import de.kleinabersmart.earloft.core.data.spoken.SeriesSection
 import de.kleinabersmart.earloft.core.data.spoken.seriesSections
 import kotlinx.coroutines.flow.flowOf
-import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.runtime.mutableStateOf
@@ -19,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.res.pluralStringResource
@@ -295,13 +299,6 @@ internal fun showsNoBooksHint(
     recentlyAdded.valueOrNull?.isEmpty() == true &&
     hasBooks.valueOrNull == false
 
-private enum class BookTab(@StringRes val label: Int) {
-    ALL(R.string.spoken_tab_all),
-    SERIES(R.string.spoken_tab_series),
-    AUTHORS(R.string.spoken_tab_authors),
-    STATS(R.string.spoken_tab_stats),
-}
-
 /**
  * Library in "Books" mode: All (grid), Series and Authors (lists) as with music, plus the statistics; in the header the
  * way to the collected bookmarks ([onOpenBookmarks]); from a year of the statistics to its review ([onYearReviewClick]).
@@ -333,18 +330,19 @@ fun SpokenLibraryScreen(
     val authorSort by viewModel.authorSort.collectAsStateWithLifecycle()
     val series by viewModel.seriesGroups.collectAsStateWithLifecycle()
     val authors by viewModel.authorGroups.collectAsStateWithLifecycle()
-    val pagerState = rememberPagerState { BookTab.entries.size }
+    val tabs = LocalAreaLayouts.current[LayoutList.BookLibrary].visible
+    val pagerState = rememberTabPagerState(tabs)
     val scope = rememberCoroutineScope()
 
     // As in the music library, the tab's sorting is in the app header left of the magnifier, preceded by the bookmarks.
     HeaderAction {
         BookmarksHeaderButton(BookKind.BOOK, onOpenBookmarks)
         if (!booksState.valueOrNull.isNullOrEmpty()) {
-            when (BookTab.entries[pagerState.targetPage]) {
+            when (tabs.getOrNull(pagerState.targetPage)) {
                 BookTab.ALL -> SortButton(bookSort, BookSort.entries, { stringResource(it.label) }, viewModel::setBookSort)
                 BookTab.SERIES -> SortButton(seriesSort, SeriesSort.entries, { stringResource(it.label) }, viewModel::setSeriesSort)
                 BookTab.AUTHORS -> SortButton(authorSort, AuthorSort.entries, { stringResource(it.label) }, viewModel::setAuthorSort)
-                BookTab.STATS -> Unit
+                BookTab.STATS, null -> Unit
             }
         }
     }
@@ -357,14 +355,15 @@ fun SpokenLibraryScreen(
             booksState.valueOrNull.isNullOrEmpty() -> NoBooksHint(signInNeeded, onEditServer, viewModel::syncNow)
             else -> {
                 val all = booksState.valueOrNull.orEmpty()
-                LibraryTabRow(
-                    labels = BookTab.entries.map { stringResource(it.label) },
+                if (tabs.size > 1) LibraryTabRow(
+                    labels = tabs.map { stringResource(it.label) },
                     selected = pagerState.currentPage,
+                    onCustomize = LocalCustomizeLayout.current,
                     onSelect = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
                 )
                 ShowMiniPlayerOnPageChange(pagerState.currentPage)
-                HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth(), key = { it }) { page ->
-                    when (BookTab.entries[page]) {
+                HorizontalPager(state = pagerState, modifier = Modifier.weight(1f).fillMaxWidth(), key = tabs::pageKey) { page ->
+                    when (tabs.getOrNull(page)) {
                         BookTab.ALL -> {
                             val shown = shownBooks ?: all
                             BookGrid(
@@ -404,6 +403,7 @@ fun SpokenLibraryScreen(
                             onGroupClick(BookGroupKind.AUTHOR, it)
                         }
                         BookTab.STATS -> BookStatsScreen(onBookClick, onYearReviewClick)
+                        null -> Unit
                     }
                 }
             }

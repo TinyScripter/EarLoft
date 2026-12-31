@@ -8,6 +8,8 @@ import de.kleinabersmart.earloft.core.data.spoken.SpokenRefresher
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.data.sync.LibraryRefresher
 import de.kleinabersmart.earloft.core.model.SpokenMode
+import de.kleinabersmart.earloft.ui.layout.AreaLayouts
+import de.kleinabersmart.earloft.ui.layout.LayoutSettings
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -21,6 +23,7 @@ class SpokenModeViewModel @Inject constructor(
     private val refresher: SpokenRefresher,
     private val podcastRefresher: PodcastRefresher,
     private val libraryRefresher: LibraryRefresher,
+    layoutSettings: LayoutSettings,
 ) : ViewModel() {
     val mode: StateFlow<SpokenMode> = settings.mode.stateIn(viewModelScope, SharingStarted.Eagerly, SpokenMode.MUSIC)
 
@@ -33,6 +36,9 @@ class SpokenModeViewModel @Inject constructor(
      */
     val loaded: StateFlow<LoadedModes?> = combine(settings.mode, settings.areas, ::LoadedModes)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Shelves of Home and tabs of the library as the user arranged them; `null` until read, so nothing is drawn in another order first. */
+    val layouts: StateFlow<AreaLayouts?> = layoutSettings.layouts.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** "Search everywhere" instead of only in the selected area (switch on the search page, stays stored). */
     val searchAll: StateFlow<Boolean> = settings.searchAll.stateIn(viewModelScope, SharingStarted.Eagerly, false)

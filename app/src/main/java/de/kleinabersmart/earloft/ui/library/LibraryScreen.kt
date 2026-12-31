@@ -36,7 +36,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -103,6 +102,13 @@ import de.kleinabersmart.earloft.ui.playlists.PlaylistNameDialog
 import de.kleinabersmart.earloft.ui.playlists.playlistLocation
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
 import kotlinx.coroutines.launch
+import de.kleinabersmart.earloft.ui.layout.LayoutList
+import de.kleinabersmart.earloft.ui.layout.LocalAreaLayouts
+import de.kleinabersmart.earloft.ui.layout.LocalCustomizeLayout
+import de.kleinabersmart.earloft.ui.layout.MusicTab
+import de.kleinabersmart.earloft.ui.layout.customizeOnLongPress
+import de.kleinabersmart.earloft.ui.layout.pageKey
+import de.kleinabersmart.earloft.ui.layout.rememberTabPagerState
 import de.kleinabersmart.earloft.ui.player.ShowMiniPlayerOnPageChange
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.ui.components.EmptyHint
@@ -114,15 +120,6 @@ import androidx.compose.runtime.getValue
 import de.kleinabersmart.earloft.core.ui.components.group
 import de.kleinabersmart.earloft.core.ui.components.GroupMargin
 import de.kleinabersmart.earloft.core.ui.components.groupedItemsIndexed
-
-private enum class LibraryTab(val label: Int) {
-    ALBUMS(R.string.library_albums),
-    ARTISTS(R.string.library_artists),
-    SONGS(R.string.library_songs),
-    GENRES(R.string.library_genres),
-    PLAYLISTS(R.string.library_playlists),
-    STATS(R.string.library_stats),
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -168,8 +165,13 @@ fun LibraryScreen(
     }
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val servers by viewModel.servers.collectAsStateWithLifecycle()
+    val layout = LocalAreaLayouts.current[LayoutList.MusicLibrary]
+    // "Open genre" shows the "Genres" tab even if the user has hidden it, until the library is left from another tab.
+    var genresForOnce by rememberSaveable { mutableStateOf(false) }
+    val tabs = layout.visibleWith(MusicTab.GENRES.takeIf { genresForOnce })
     // Tabs and pages share the pager state: tapping and swiping lead to the same result.
-    val pagerState = rememberPagerState { LibraryTab.entries.size }
+    val pagerState = rememberTabPagerState(tabs)
+    LaunchedEffect(Unit) { if (tabs.getOrNull(pagerState.currentPage) != MusicTab.GENRES) genresForOnce = false }
     val scope = rememberCoroutineScope()
     // Without music: setting up a server first, below it the way to hide the area.
     val empty: @Composable () -> Unit = {
@@ -178,14 +180,14 @@ fun LibraryScreen(
 
     // The sort of the shown tab sits in the app header left of the magnifier; genres show albums, hence their sort.
     HeaderAction {
-        when (LibraryTab.entries[pagerState.targetPage]) {
-            LibraryTab.ALBUMS, LibraryTab.GENRES -> {
+        when (tabs.getOrNull(pagerState.targetPage)) {
+            MusicTab.ALBUMS, MusicTab.GENRES -> {
                 AlbumViewButton()
                 SortButton(albumSort, AlbumSort.entries, { stringResource(it.label) }, viewModel::setAlbumSort)
             }
-            LibraryTab.ARTISTS -> SortButton(artistSort, ArtistSort.entries, { stringResource(it.label) }, viewModel::setArtistSort)
-            LibraryTab.SONGS -> SortButton(songSort, SongSort.entries, { stringResource(it.label) }, viewModel::setSongSort)
-            LibraryTab.PLAYLISTS, LibraryTab.STATS -> {}
+            MusicTab.ARTISTS -> SortButton(artistSort, ArtistSort.entries, { stringResource(it.label) }, viewModel::setArtistSort)
+            MusicTab.SONGS -> SortButton(songSort, SongSort.entries, { stringResource(it.label) }, viewModel::setSongSort)
+            MusicTab.PLAYLISTS, MusicTab.STATS, null -> {}
         }
     }
 
@@ -195,34 +197,41 @@ fun LibraryScreen(
     val requestedGenre = genreRequests.pending
     // Its chip scrolls into view once shown: it may lie far to the right.
     var revealGenre by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(requestedGenre) {
+    LaunchedEffect(requestedGenre, tabs) {
         val name = requestedGenre ?: return@LaunchedEffect
+        val page = tabs.indexOf(MusicTab.GENRES)
+        if (page < 0) {
+            // Hidden: the effect runs again with the tab.
+            genresForOnce = true
+            return@LaunchedEffect
+        }
         viewModel.showOnlyGenre(name)
         revealGenre = Genre.key(name)
         // Handled only afterwards: the request is this effect's key, clearing it first cancelled the scroll.
         try {
-            pagerState.animateScrollToPage(LibraryTab.GENRES.ordinal)
+            pagerState.animateScrollToPage(page)
         } finally {
             genreRequests.handled(name)
         }
     }
 
     Column(modifier.fillMaxSize()) {
-        LibraryTabRow(
-            labels = LibraryTab.entries.map { stringResource(it.label) },
+        if (tabs.size > 1) LibraryTabRow(
+            labels = tabs.map { stringResource(it.label) },
             selected = pagerState.currentPage,
+            onCustomize = LocalCustomizeLayout.current,
             onSelect = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
         )
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            key = { it },
+            key = tabs::pageKey,
         ) { page ->
-            when (LibraryTab.entries[page]) {
+            when (tabs.getOrNull(page)) {
                 // Empty means: no albums at all. If the selection leaves nothing, the chips stay so they can be cleared.
                 // The header row is always there (empty if need be): if it only appeared with the first favorite, the grid would
                 // keep the first tile anchored and push the chips out of view at the top.
-                LibraryTab.ALBUMS -> LoadableList(albums, empty) { all ->
+                MusicTab.ALBUMS -> LoadableList(albums, empty) { all ->
                     val shown = albumsOfDecades.shownOr(all)
                     if (shown == null) {
                         LoadingIndicator()
@@ -255,7 +264,7 @@ fun LibraryScreen(
                         },
                     )
                 }
-                LibraryTab.ARTISTS -> LoadableList(artists, empty) { all ->
+                MusicTab.ARTISTS -> LoadableList(artists, empty) { all ->
                     val shown = artistsShown.shownOr(all)
                     if (shown == null) {
                         LoadingIndicator()
@@ -280,7 +289,7 @@ fun LibraryScreen(
                         },
                     )
                 }
-                LibraryTab.SONGS -> LoadableList(songs, empty) { all ->
+                MusicTab.SONGS -> LoadableList(songs, empty) { all ->
                     // The "Favorites" chip as on albums and artists (the song itself carries whether it is a favorite).
                     val favorites = favoritesChip(FavoritesChip.SONGS, if (favoriteCount > 0) setOf(0L) else emptySet())
                     val shown = songsShown.shownOr(all)
@@ -302,7 +311,7 @@ fun LibraryScreen(
                         },
                     )
                 }
-                LibraryTab.GENRES -> LoadableList(
+                MusicTab.GENRES -> LoadableList(
                     genres,
                     // Music without genre tags: a dedicated hint; with no music at all, like the other tabs. While the songs
                     // are still loading, both are open (review D36).
@@ -350,7 +359,7 @@ fun LibraryScreen(
                         )
                     }
                 }
-                LibraryTab.PLAYLISTS -> PlaylistList(
+                MusicTab.PLAYLISTS -> PlaylistList(
                     favoriteCount = favoriteCount,
                     favoriteAlbumCount = favoriteAlbumIds.size,
                     favoriteArtistCount = favoriteArtistIds.size,
@@ -363,7 +372,8 @@ fun LibraryScreen(
                     onEditSmartPlaylist = onEditSmartPlaylist,
                     onCreate = { name, serverSourceId -> viewModel.createPlaylist(name, serverSourceId, onPlaylistClick) },
                 )
-                LibraryTab.STATS -> MusicStatsScreen(onAlbumClick, onArtistClick, onGenreClick, onYearReviewClick)
+                MusicTab.STATS -> MusicStatsScreen(onAlbumClick, onArtistClick, onGenreClick, onYearReviewClick)
+                null -> Unit
             }
         }
     }
@@ -520,11 +530,11 @@ private fun PlaylistList(
  * The six tabs of the music library (also the tabs of the podcast library). All tabs share one font size: the largest with
  * which the longest label fits its tab, with less padding than `Tab(text = …)` (16 dp per side) so "Playlists" fits even on
  * narrow phones. If that got smaller than [MinTabFontSize] (large font, long words), the row keeps the full size and can be
- * swiped sideways instead.
+ * swiped sideways instead. A long press on a tab opens the page for customizing the library ([onCustomize]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun LibraryTabRow(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+internal fun LibraryTabRow(labels: List<String>, selected: Int, onCustomize: (() -> Unit)? = null, onSelect: (Int) -> Unit) {
     val style = MaterialTheme.typography.titleSmall
     val measurer = rememberTextMeasurer()
     val widest = remember(labels, style, measurer) { labels.maxOfOrNull { measurer.measure(it, style, maxLines = 1).size.width } ?: 0 }
@@ -538,6 +548,7 @@ internal fun LibraryTabRow(labels: List<String>, selected: Int, onSelect: (Int) 
                 Tab(
                     selected = selected == index,
                     onClick = { onSelect(index) },
+                    modifier = Modifier.customizeOnLongPress(onCustomize),
                     // Compose would give all tabs the accent color; only the line below would show the selected one.
                     unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ) {

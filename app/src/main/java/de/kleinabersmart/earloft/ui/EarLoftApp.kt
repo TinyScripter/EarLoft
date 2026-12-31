@@ -151,6 +151,7 @@ import de.kleinabersmart.earloft.navigation.SettingsPodcastsRoute
 import de.kleinabersmart.earloft.navigation.SettingsRoute
 import de.kleinabersmart.earloft.navigation.SetupRoute
 import de.kleinabersmart.earloft.navigation.WatchSettingsRoute
+import de.kleinabersmart.earloft.navigation.CustomizeLayoutRoute
 import de.kleinabersmart.earloft.navigation.DeviceSyncRoute
 import de.kleinabersmart.earloft.navigation.PairCarRoute
 import de.kleinabersmart.earloft.navigation.NotificationSettingsRoute
@@ -178,6 +179,8 @@ import de.kleinabersmart.earloft.ui.library.ArtistScreen
 import de.kleinabersmart.earloft.ui.library.GenreRequests
 import de.kleinabersmart.earloft.ui.library.MusicYearReviewScreen
 import de.kleinabersmart.earloft.ui.library.FavoritesScreen
+import de.kleinabersmart.earloft.ui.layout.CustomizeLayoutScreen
+import de.kleinabersmart.earloft.ui.layout.LayoutPage
 import de.kleinabersmart.earloft.ui.library.LibraryScreen
 import de.kleinabersmart.earloft.BuildConfig
 import de.kleinabersmart.earloft.R
@@ -379,6 +382,7 @@ fun EarLoftApp(
         navigator.navigate(SettingsGeneralRoute)
     }
 
+    val customize: (SpokenMode, LayoutPage) -> Unit = { area, page -> navigator.navigate(CustomizeLayoutRoute(area, page)) }
     val openRecap: (SpokenMode, Int) -> Unit = { area, year -> navigator.navigate(YearRecapRoute(area, year)) }
 
     // Reselecting a tab on its start page scrolls the lists there back to the top.
@@ -418,6 +422,7 @@ fun EarLoftApp(
                     onModeChange = closeDetail,
                     onSearch = openSearch,
                     onOpenAreaSettings = openAreaSettings,
+                    onCustomize = { customize(it, LayoutPage.HOME) },
                 )
             }
         }
@@ -462,6 +467,7 @@ fun EarLoftApp(
                     onModeChange = closeDetail,
                     onSearch = openSearch,
                     onOpenAreaSettings = openAreaSettings,
+                    onCustomize = { customize(it, LayoutPage.LIBRARY) },
                 )
             }
         }
@@ -764,9 +770,16 @@ fun EarLoftApp(
                 onBack = { navigator.goBack(route) },
                 onAddServer = { navigator.navigate(AddServerRoute) },
                 onEditServer = { navigator.navigate(EditServerRoute(it)) },
+                onCustomize = { customize(SpokenMode.MUSIC, LayoutPage.HOME) },
             )
         }
-        entry<SettingsPodcastsRoute>(metadata = detailPane()) { route -> PodcastsSettingsScreen(onBack = { navigator.goBack(route) }, onOpenFeed = openPodcast) }
+        entry<SettingsPodcastsRoute>(metadata = detailPane()) { route ->
+            PodcastsSettingsScreen(
+                onBack = { navigator.goBack(route) },
+                onOpenFeed = openPodcast,
+                onCustomize = { customize(SpokenMode.PODCASTS, LayoutPage.HOME) },
+            )
+        }
         entry<SettingsAudiobooksRoute>(metadata = detailPane()) { route ->
             AudiobookSettingsScreen(
                 onBack = { navigator.goBack(route) },
@@ -774,7 +787,11 @@ fun EarLoftApp(
                 onEditServer = { navigator.navigate(EditAudiobookshelfRoute(it)) },
                 onAddWebDav = { navigator.navigate(WebDavBooksRoute()) },
                 onEditWebDav = { navigator.navigate(WebDavBooksRoute(it)) },
+                onCustomize = { customize(SpokenMode.BOOKS, LayoutPage.HOME) },
             )
+        }
+        entry<CustomizeLayoutRoute>(metadata = detailPane()) { route ->
+            CustomizeLayoutScreen(area = route.area, page = route.page, onBack = { navigator.goBack(route) })
         }
         entry<WatchSettingsRoute>(metadata = detailPane()) { route -> WatchSettingsScreen(onBack = { navigator.goBack(route) }) }
         entry<AboutRoute>(metadata = detailPane()) { route ->

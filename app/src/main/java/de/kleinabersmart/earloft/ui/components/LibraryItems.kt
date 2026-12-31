@@ -47,6 +47,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.kleinabersmart.earloft.R
+import de.kleinabersmart.earloft.ui.layout.customizeOnLongPress
 import de.kleinabersmart.earloft.core.data.mix.MixSeed
 import de.kleinabersmart.earloft.core.data.share.ShareTarget
 import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
@@ -492,7 +493,8 @@ private val ShelfShape = RoundedCornerShape(24.dp)
 
 /**
  * Section as a "shelf": raised surface with a header (optionally [action] to its right) and [content] below,
- * usually a horizontal row. With [onTitleClick] the header is tappable. Its covers fly back into this shelf, even if the same
+ * usually a horizontal row. With [onTitleClick] the header is tappable, with [onCustomize] a long press on it opens the page for
+ * customizing Home. Its covers fly back into this shelf, even if the same
  * album, book or podcast is in another one ([LocalCoverOrigin]).
  */
 @Composable
@@ -500,6 +502,7 @@ fun Shelf(
     title: String,
     modifier: Modifier = Modifier,
     onTitleClick: (() -> Unit)? = null,
+    onCustomize: (() -> Unit)? = null,
     action: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
@@ -519,6 +522,7 @@ fun Shelf(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .weight(1f)
+                    .customizeOnLongPress(onCustomize)
                     .then(if (onTitleClick != null) Modifier.clickable(onClick = onTitleClick) else Modifier)
                     .padding(horizontal = ShelfInset + 4.dp, vertical = 12.dp),
             )

@@ -1740,4 +1740,14 @@
     <string name="queue_habit_ticked_off">Marcados como terminados sin escuchar</string>
     <string name="queue_habit_removed">Quitados de la cola</string>
     <string name="queue_habit_started">Empezados, sin terminar</string>
+    <string name="customize_title">Personalizar Inicio y Biblioteca</string>
+    <string name="customize_summary">Cambiar el orden, mostrar y ocultar</string>
+    <string name="customize_action">Personalizar</string>
+    <string name="customize_home_hint">Una fila aparece en Inicio en cuanto contiene algo. Siempre queda al menos una activada.</string>
+    <string name="customize_library_hint">La biblioteca se abre con la primera pestaña. Siempre queda al menos una activada.</string>
+    <string name="customize_note_favorites">Aquí también están tus favoritos</string>
+    <string name="customize_note_history">Aquí también está el historial de escucha</string>
+    <string name="customize_note_queue">Desde aquí también se llega a la cola</string>
+    <string name="customize_reset">Restablecer valores predeterminados</string>
+    <string name="customize_nothing_shown">Ahora mismo no hay nada en las filas mostradas.</string>
 </resources>
