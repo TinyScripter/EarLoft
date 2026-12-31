@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Checkbox
 import de.kleinabersmart.earloft.core.model.SpokenServer
 import androidx.compose.foundation.clickable
+import de.kleinabersmart.earloft.core.data.repository.hasMobileData
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -379,7 +380,7 @@ internal fun EffectRows(effects: SpokenEffects, keyPrefix: String, onChange: (Sp
 
 /**
  * The automatic sleep timer for books and episodes ([AutoSleepTimer]): a switch, and while it is on the window (from, until) and the
- * duration. One setting for both sections, shown under Books and under Podcasts like shaking to extend.
+ * duration. One setting for both sections, on the shared page of the sleep timer.
  */
 @Composable
 internal fun AutoSleepRows(timer: AutoSleepTimer, keyPrefix: String, onChange: (AutoSleepTimer) -> Unit) {
@@ -488,3 +489,60 @@ private const val MINUTES_PER_HOUR = 60
 
 /** Below this window height the time dialog shows input fields instead of the dial. */
 private val TIME_DIAL_MIN_WINDOW_HEIGHT = 600.dp
+
+/**
+ * Whether the device has mobile data. Without (most tablets) the settings for it are hidden: metered networks count as Wi-Fi
+ * there ([hasMobileData]).
+ */
+@Composable
+internal fun rememberHasMobileData(): Boolean {
+    val context = LocalContext.current
+    return remember(context) { context.hasMobileData() }
+}
+
+/** Way to the order and visibility of the shelves on Home and the tabs of the library. */
+@Composable
+internal fun CustomizeRow(onClick: () -> Unit) {
+    ClickRow(
+        title = stringResource(R.string.customize_title),
+        value = stringResource(R.string.customize_summary),
+        icon = DesignR.drawable.ic_view_agenda,
+        onClick = onClick,
+    )
+}
+
+@Composable
+internal fun RefreshRow(title: String, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(title) },
+        leadingContent = { Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = null) },
+        modifier = Modifier.clickable(onClick = onClick),
+    )
+}
+
+/** Asking before streaming concerns podcasts and audiobooks alike, so the switch is on the download page of both. */
+@Composable
+internal fun AskMobileStreamRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    SwitchRow(
+        title = stringResource(R.string.settings_ask_mobile_stream),
+        summary = stringResource(R.string.settings_ask_mobile_stream_summary),
+        icon = DesignR.drawable.ic_signal_cellular,
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+    )
+}
+
+/** Way to the sleep timer's settings, which podcasts and audiobooks share. */
+@Composable
+internal fun SleepTimerRow(timer: AutoSleepTimer, onClick: () -> Unit) {
+    ClickRow(
+        title = stringResource(R.string.sleep_timer_title),
+        value = if (timer.enabled) {
+            stringResource(R.string.settings_sleep_timer_automatic, timeOfDayLabel(timer.fromMinute), timeOfDayLabel(timer.untilMinute))
+        } else {
+            stringResource(R.string.settings_sleep_timer_summary)
+        },
+        icon = DesignR.drawable.ic_bedtime,
+        onClick = onClick,
+    )
+}

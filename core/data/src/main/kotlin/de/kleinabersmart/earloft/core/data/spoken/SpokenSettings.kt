@@ -77,7 +77,7 @@ class SpokenSettings @Inject constructor(
         context.spokenSettingsDataStore.edit { it[KEY_MODE] = mode.name }
     }
 
-    /** Enabled sections in the order of the switch (General → Sections); never empty, default: all three. */
+    /** Enabled sections in the order of the switch (Appearance and sections); never empty, default: all three. */
     val areas: Flow<List<SpokenMode>> = context.spokenSettingsDataStore.data.map { enabledAreas(it[KEY_HIDDEN_AREAS]) }
         .onEach { lastAreas = it }
 
@@ -289,8 +289,8 @@ class SpokenSettings @Inject constructor(
     }
 
     /**
-     * Shaking extends the sleep timer for books and episodes (default: on); one switch for both sections, found
-     * under Books and under Podcasts → Playback.
+     * Shaking extends the sleep timer for books and episodes (default: on); one switch for both sections, on the page
+     * "Sleep timer" that Podcasts → Playback and Audiobooks → Playback share.
      */
     val shakeToExtend: Flow<Boolean> = context.spokenSettingsDataStore.data.map { it[KEY_SLEEP_SHAKE] ?: true }
 
@@ -300,7 +300,7 @@ class SpokenSettings @Inject constructor(
 
     /**
      * Automatic sleep timer for books and episodes ([AutoSleepTimer], default: off); like [shakeToExtend] one setting for both
-     * sections, found under Books and under Podcasts → Playback.
+     * sections, on the same page.
      */
     val autoSleepTimer: Flow<AutoSleepTimer> = context.spokenSettingsDataStore.data.map { prefs ->
         AutoSleepTimer(

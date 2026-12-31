@@ -90,7 +90,7 @@ class DownloadsViewModel @Inject constructor(
             isLoading = false,
         )
     }.combine(spokenSettings.areas) { state, areas ->
-        // Hidden areas (General → Areas) aren't shown in the overview; "used" still counts everything.
+        // Hidden areas (Appearance and sections) aren't shown in the overview; "used" still counts everything.
         val bookBytes = state.books.sumOf { it.download.bytes }
         val podcastBytes = state.podcasts.sumOf { it.bytes }
         val musicBytes = state.overview.usedBytes - bookBytes - podcastBytes

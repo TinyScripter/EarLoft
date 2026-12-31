@@ -146,7 +146,7 @@ fun SpokenModeHost(
     /** After switching to another mode; e.g. closes the previous mode's detail pane. */
     onModeChange: () -> Unit,
     onSearch: () -> Unit,
-    /** To the setting that hides areas (General → Areas); offered in empty areas ([EmptyAreaHint]). */
+    /** To the setting that hides areas (Appearance and sections); offered in empty areas ([EmptyAreaHint]). */
     onOpenAreaSettings: () -> Unit,
     /** To the page for customizing this page (Home or Library) of the given area ([LocalCustomizeLayout]). */
     onCustomize: (SpokenMode) -> Unit,
@@ -178,7 +178,7 @@ private fun SpokenModeScaffold(
     val layouts by viewModel.layouts.collectAsStateWithLifecycle()
     // The enabled areas lie side by side as if on rails: tapping the switch and swiping travel there.
     // The pager is only created with the stored area, so it starts on the correct page without travel, and is then
-    // authoritative. If an area is enabled or disabled (General → Areas), it is recreated on the shown area.
+    // authoritative. If an area is enabled or disabled (Appearance and sections), it is recreated on the shown area.
     val pages = loaded?.areas
     val pagerState = loaded?.let { (initial, areas) ->
         remember(areas) { PagerState(currentPage = areas.indexOf(initial).coerceAtLeast(0)) { areas.size } }

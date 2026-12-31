@@ -32,7 +32,7 @@ import de.kleinabersmart.earloft.core.ui.spoken.rememberOpenIdBrowser
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.ui.R as UiR
 
-/** Settings → Sync between devices → "Pair car" (concept 18.4a). */
+/** Settings → Sync and backup → Sync between devices → "Pair car" (concept 18.4a). */
 @Composable
 fun PairCarScreen(
     onBack: () -> Unit,

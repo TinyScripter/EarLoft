@@ -35,7 +35,7 @@ data class NotificationSettingsUiState(
 )
 
 /**
- * Settings → General → Notifications: which notifications there are and how each is set. The app doesn't store anything of its
+ * Settings → Notifications: which notifications there are and how each is set. The app doesn't store anything of its
  * own; Android keeps the setting of every channel, and the page links there (decision of the user, 2026-12-10). Read again
  * whenever the page comes back ([refresh]), since the user changes the channels outside the app.
  */

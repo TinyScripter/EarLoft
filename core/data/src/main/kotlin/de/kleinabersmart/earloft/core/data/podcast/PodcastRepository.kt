@@ -242,7 +242,7 @@ class PodcastRepository @Inject constructor(
 
     fun feed(feedId: String): Flow<PodcastFeed?> = dao.observeFeed(feedId).map { it?.toModel() }
 
-    /** Archived subscriptions by title (Settings → Podcasts). */
+    /** Archived subscriptions by title (Settings → Podcasts → Sources). */
     val archivedFeeds: Flow<List<PodcastFeed>> = dao.observeArchivedFeeds().map { list -> list.map { it.toModel() } }
 
     /**

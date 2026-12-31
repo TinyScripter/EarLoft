@@ -47,9 +47,9 @@ class NavigatorTest {
         navigator.navigate(HomeRoute)
 
         navigator.navigate(SettingsRoute)
-        navigator.navigate(SettingsGeneralRoute)
+        navigator.navigate(AppearanceSettingsRoute)
 
-        assertEquals(listOf(SettingsRoute, AddServerRoute, SettingsGeneralRoute), state.backStacks.getValue(SettingsRoute).toList())
+        assertEquals(listOf(SettingsRoute, AddServerRoute, AppearanceSettingsRoute), state.backStacks.getValue(SettingsRoute).toList())
     }
 
     @Test
@@ -340,14 +340,14 @@ class NavigatorTest {
     @Test
     fun `closing setup removes it with everything above and keeps what was below`() {
         navigator.navigate(SettingsRoute)
-        navigator.navigate(SettingsGeneralRoute)
+        navigator.navigate(AppearanceSettingsRoute)
         navigator.showSetup()
         navigator.navigate(SetupRoute(SetupPage.NOTIFICATIONS))
         navigator.navigate(AddServerRoute)
 
         navigator.closeSetup()
 
-        assertEquals(listOf(SettingsRoute, SettingsGeneralRoute), state.backStacks.getValue(SettingsRoute).toList())
+        assertEquals(listOf(SettingsRoute, AppearanceSettingsRoute), state.backStacks.getValue(SettingsRoute).toList())
         assertFalse(navigator.inSetup)
     }
 

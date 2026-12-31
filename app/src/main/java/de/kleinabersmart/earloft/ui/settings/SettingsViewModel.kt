@@ -112,7 +112,7 @@ data class SettingsUiState(
     val isFailed: Boolean = false,
     val audiobookServerCount: Int = 0,
     val podcastFeedCount: Int = 0,
-    /** Archived subscriptions, by title; can be reactivated under Settings → Podcasts. */
+    /** Archived subscriptions, by title; can be reactivated under Settings → Podcasts → Sources. */
     val archivedPodcasts: List<PodcastFeed> = emptyList(),
     /** Subscriptions whose sync has been failing for several attempts (concept 12.10). */
     val problemPodcasts: List<PodcastFeed> = emptyList(),
@@ -176,7 +176,7 @@ data class SettingsUiState(
     val appleCountry: String = "",
     /** RSS bridge for ARD Sounds shows in the OPML export; empty = they are missing there. */
     val rssBridge: String = "",
-    /** Enabled areas (General → Areas); the subpages of the others are omitted. */
+    /** Enabled areas (Appearance and sections); the subpages of the others are omitted. */
     val areas: List<SpokenMode> = SpokenMode.entries,
 )
 

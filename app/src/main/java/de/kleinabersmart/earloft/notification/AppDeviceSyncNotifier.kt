@@ -19,7 +19,7 @@ import de.kleinabersmart.earloft.core.ui.R as UiR
 
 /**
  * "Sign in again" for the sync between devices (`sync_konzept.md` 4.1, 6): one notification per channel; a tap opens Settings →
- * General → Sync between devices, where the status row asks Google for the consent or shows the gpodder account.
+ * Sync and backup → Sync between devices, where the status row asks Google for the consent or shows the gpodder account.
  */
 @Singleton
 class AppDeviceSyncNotifier @Inject constructor(
@@ -60,7 +60,7 @@ class AppDeviceSyncNotifier @Inject constructor(
     private fun notificationId(channelId: String): Int = NOTIFICATION_ID_BASE + if (channelId == DriveChannel.ID) 0 else 1
 
     companion object {
-        /** Opens Settings → General → Sync between devices. */
+        /** Opens Settings → Sync and backup → Sync between devices. */
         const val EXTRA_OPEN_DEVICE_SYNC = "de.kleinabersmart.earloft.OPEN_DEVICE_SYNC"
         const val CHANNEL_ID = "device_sync"
         private const val NOTIFICATION_ID_BASE = 0x4453

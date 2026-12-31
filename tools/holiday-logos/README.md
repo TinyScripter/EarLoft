@@ -18,4 +18,4 @@ Only the Python standard library is needed. To look at the SVG copies as PNGs, f
 Edit the decorations in `generate.py` and run it again; never edit the generated drawables by hand. If the base logo
 changes, check the constants for the "o" (`O_BOX`), the emblem and the roof, which are measured from the artwork.
 
-Which variant is shown when: `HolidayLogo.kt` (`holidayOn`), switchable under Settings → General → Appearance.
+Which variant is shown when: `HolidayLogo.kt` (`holidayOn`), switchable under Settings → Appearance and sections.

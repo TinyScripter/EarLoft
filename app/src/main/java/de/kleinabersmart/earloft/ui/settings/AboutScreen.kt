@@ -57,10 +57,16 @@ import de.kleinabersmart.earloft.core.ui.components.readableWidth
 /**
  * Info page about the app with links to the help pages, the project and the issue tracker, plus "Rate app" (only for
  * installs from Google Play; GitHub builds keep the issue tracker as their way to give feedback) and "Share app"
- * (always, with the Play Store link).
+ * (always, with the Play Store link). Showing the setup wizard again sits here too, as it is rarely needed.
  */
 @Composable
-fun AboutScreen(onBack: () -> Unit, onOpenLicenses: () -> Unit, onOpenPrivacy: () -> Unit, modifier: Modifier = Modifier) {
+fun AboutScreen(
+    onBack: () -> Unit,
+    onOpenLicenses: () -> Unit,
+    onOpenPrivacy: () -> Unit,
+    onOpenSetup: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val versionName = remember(context) { context.versionName() }
     val fromPlayStore = remember(context) { context.installerPackage() == PLAY_STORE_PACKAGE }
@@ -77,6 +83,7 @@ fun AboutScreen(onBack: () -> Unit, onOpenLicenses: () -> Unit, onOpenPrivacy: (
         onShare = { context.shareText(APP_NAME, shareText) },
         onOpenLicenses = onOpenLicenses,
         onOpenPrivacy = onOpenPrivacy,
+        onOpenSetup = onOpenSetup,
         modifier = modifier,
     )
 }
@@ -90,6 +97,7 @@ private fun AboutContent(
     onShare: () -> Unit,
     onOpenLicenses: () -> Unit,
     onOpenPrivacy: () -> Unit,
+    onOpenSetup: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize().readableWidth()) {
@@ -135,6 +143,7 @@ private fun AboutContent(
             ) {
                 if (onRate != null) IconTextButton(DesignR.drawable.ic_star, R.string.about_rate, onRate)
                 IconTextButton(DesignR.drawable.ic_share, R.string.about_share, onShare)
+                IconTextButton(DesignR.drawable.ic_restart, R.string.settings_setup_again, onOpenSetup)
             }
             // Documents to read rather than actions: plain text links below the two buttons.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
@@ -220,6 +229,6 @@ private const val RELEASE_APPLICATION_ID = "de.kleinabersmart.earloft"
 @Composable
 private fun AboutContentPreview() {
     EarLoftTheme {
-        AboutContent(versionName = "1.0", onBack = {}, onRate = {}, onShare = {}, onOpenLicenses = {}, onOpenPrivacy = {})
+        AboutContent(versionName = "1.0", onBack = {}, onRate = {}, onShare = {}, onOpenLicenses = {}, onOpenPrivacy = {}, onOpenSetup = {})
     }
 }

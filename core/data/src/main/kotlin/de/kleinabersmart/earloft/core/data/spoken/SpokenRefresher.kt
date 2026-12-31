@@ -156,7 +156,7 @@ class SpokenRefresher @Inject constructor(
     }
 
     private suspend fun syncServersQuick(books: Boolean, now: Long) {
-        // Hidden books (General → Sections): no contact with Audiobookshelf.
+        // Hidden books (Appearance and sections): no contact with Audiobookshelf.
         if (!books) return
         progressSync.pushPending()
         bookmarks.pushPending()
@@ -243,7 +243,7 @@ class BookRefreshWorker(
 
     override suspend fun doWork(): Result {
         val entryPoint = EntryPointAccessors.fromApplication(applicationContext, RefreshEntryPoint::class.java)
-        // Hidden books (General → Sections): no sync with Audiobookshelf.
+        // Hidden books (Appearance and sections): no sync with Audiobookshelf.
         if (SpokenMode.BOOKS !in entryPoint.spokenSettings().areas.first()) return Result.success()
         val servers = entryPoint.bookServers().all()
         val shares = entryPoint.webDavBookServers().all()

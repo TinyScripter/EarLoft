@@ -18,7 +18,7 @@ import de.kleinabersmart.earloft.core.ui.R as UiR
 enum class ChannelGroup { NEW_CONTENT, PROBLEMS, PROGRESS }
 
 /**
- * Every notification channel of the phone app the user can set (Settings → General → Notifications); [title] is the channel's
+ * Every notification channel of the phone app the user can set (Settings → Notifications); [title] is the channel's
  * name in the Android settings. Not here: the playback notification (Media3's own channel), which Android requires for playing
  * in the background, and the watch app's download channel.
  */

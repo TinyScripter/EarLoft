@@ -141,7 +141,7 @@ private fun StartContent(
                 if (state.phoneConnected) {
                     header(R.string.start_section_phone, transformationSpec)
                     action(R.string.start_current_playback, transformationSpec, onClick = { onNowPlayingClick(true) }, secondary = state.phoneNowPlaying)
-                    // Only the sections enabled on the phone (General → Sections).
+                    // Only the sections enabled on the phone (Appearance and sections).
                     if (SpokenMode.MUSIC in state.areas) action(R.string.list_music, transformationSpec, onClick = { onClick(StartTarget.PHONE_MUSIC) })
                     if (SpokenMode.PODCASTS in state.areas) action(R.string.list_podcasts, transformationSpec, onClick = { onClick(StartTarget.PHONE_PODCASTS) })
                     if (SpokenMode.BOOKS in state.areas) action(R.string.list_books, transformationSpec, onClick = { onClick(StartTarget.PHONE_BOOKS) })

@@ -111,7 +111,7 @@ class MainActivity : ComponentActivity() {
     /** The car's pairing code opened as `earloft://pair?…` link (concept 18.4a); the UI asks before sending. */
     private var pairingLink by mutableStateOf<String?>(null)
 
-    /** Tap on the sync notification ([AppDeviceSyncNotifier]): Settings → General → Sync between devices. */
+    /** Tap on the sync notification ([AppDeviceSyncNotifier]): Settings → Sync and backup → Sync between devices. */
     private var openDeviceSync by mutableStateOf(false)
 
     /** Tap on a new-content notification; only set once the area is stored (see [openNewContent]). */

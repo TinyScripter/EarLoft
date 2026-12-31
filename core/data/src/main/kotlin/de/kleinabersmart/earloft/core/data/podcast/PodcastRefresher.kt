@@ -227,7 +227,7 @@ class PodcastRefreshWorker internal constructor(
         this(context, params, EntryPointAccessors.fromApplication(context, RefreshEntryPoint::class.java))
 
     override suspend fun doWork(): Result {
-        // Hidden podcasts (General → Sections): no fetches, no downloads, no notifications.
+        // Hidden podcasts (Appearance and sections): no fetches, no downloads, no notifications.
         if (SpokenMode.PODCASTS !in entryPoint.spokenSettings().areas.first()) return Result.success()
         val summary = entryPoint.repository().refreshAll()
         // Podcasts for which the user doesn't want notifications are missing here.

@@ -202,7 +202,7 @@ data class WearSettingsDto(
     /** As on the phone (W2). */
     val replayGainMode: ReplayGainMode = ReplayGainMode.AUTO,
     val preAmpDb: Float = 0f,
-    /** Enabled areas as on the phone (General → Areas); the watch only shows these. */
+    /** Enabled areas as on the phone (Appearance and sections); the watch only shows these. */
     @Serializable(with = AreasSerializer::class)
     val areas: List<SpokenMode> = SpokenMode.entries,
     /** Skip distances of the seek buttons as on the phone (concept 12.4), in seconds; defaults as there. */

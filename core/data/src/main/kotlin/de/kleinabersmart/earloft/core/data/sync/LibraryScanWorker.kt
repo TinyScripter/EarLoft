@@ -64,7 +64,7 @@ class LibraryScanWorker(
         val sourceId = sourceId ?: return Result.failure()
         val entryPoint = EntryPointAccessors.fromApplication(applicationContext, ScanEntryPoint::class.java)
         val books = isWebDavBook(sourceId)
-        // Hidden music or books (General → Sections), a source removed or turned off: nothing to read.
+        // Hidden music or books (Appearance and sections), a source removed or turned off: nothing to read.
         if ((if (books) SpokenMode.BOOKS else SpokenMode.MUSIC) !in entryPoint.spokenSettings().areas.first()) return Result.success()
         val sync: suspend () -> Boolean = if (books) {
             val share = entryPoint.bookDao().webDavServer(sourceId)?.takeIf { it.enabled } ?: return Result.success()

@@ -33,7 +33,7 @@ import de.kleinabersmart.earloft.core.ui.components.group
 import de.kleinabersmart.earloft.core.ui.settings.SettingsPage
 
 /**
- * Settings → General → Notifications: one row per notification channel with its current setting; a tap opens the channel in
+ * Settings → Notifications: one row per notification channel with its current setting; a tap opens the channel in
  * the Android settings, where the user turns it off or chooses silent, with sound or pop-up.
  */
 @Composable

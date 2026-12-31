@@ -32,8 +32,8 @@ an emulator. Then, in the setup that the cleared app shows:
 1. **Music**: switch on *Use music on this device* and allow access to audio. Leave the online services (artist
    images, missing covers, lyrics) off: they would look up the made-up names and could bring real photos.
 2. **Podcasts → Add podcast → ⋮ → Import subscriptions (OPML)**: pick `Download/demo-podcasts.opml`, then *Add*.
-3. **Books**: switch on *Use books on this device*; leave ARD Sounds off. Afterwards, under **Settings → Books →
-   Covers and texts from book folders**, allow the `Audiobooks` folder (descriptions, series, genres from
+3. **Books**: switch on *Use books on this device*; leave ARD Sounds off. Afterwards, under **Settings → Audiobooks →
+   Sources → Covers and texts from book folders**, allow the `Audiobooks` folder (descriptions, series, genres from
    `metadata.opf`) and tap *Sync books now*.
 4. Play a few things so that "Continue listening", the queue and the progress bars have content.
 

@@ -73,7 +73,7 @@ internal fun LazyListScope.areasPage(state: SettingsUiState, actions: SetupActio
                     icon = areaIcon(area),
                     checked = enabled,
                     onCheckedChange = { actions.setArea(area, it) },
-                    // The last enabled area stays on (as under Settings → General).
+                    // The last enabled area stays on (as under Settings → Appearance and sections).
                     enabled = !enabled || state.areas.size > 1,
                 )
             }
@@ -161,7 +161,7 @@ internal fun LazyListScope.podcastsPage(state: SettingsUiState, actions: SetupAc
             }
         }
         row("add-podcast") { AddRow(stringResource(R.string.podcast_add), actions.onAddPodcast) }
-        // Subscriptions including progress from another podcast app (as in Settings → Podcasts).
+        // Subscriptions including progress from another podcast app (as in Settings → Podcasts → Data).
         row("import-database") {
             ActionRow(
                 stringResource(R.string.settings_db_import),

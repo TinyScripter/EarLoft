@@ -184,7 +184,6 @@
         <item quantity="many">%d iscrizioni</item>
         <item quantity="other">%d iscrizioni</item>
     </plurals>
-    <string name="settings_general_summary">Download, aspetto, backup, sezioni</string>
     <string name="settings_music_summary_local">%1$s · musica locale</string>
     <string name="settings_books_on_device">audiolibri sul dispositivo</string>
     <string name="summary_joined">%1$s · %2$s</string>
@@ -1302,7 +1301,6 @@
     <string name="episode_select">Seleziona</string>
     <string name="episode_select_all">Seleziona tutto</string>
     <string name="episode_selection_end">Termina selezione</string>
-    <string name="settings_section_episode_lists">Elenchi di episodi</string>
     <string name="settings_podcast_swipe">Scorrimento sugli episodi</string>
     <string name="settings_podcast_swipe_summary">Verso destra: aggiungi alla coda o rimuovi · verso sinistra: segna come riprodotto o non riprodotto</string>
     <plurals name="episodes_selected">
@@ -1412,10 +1410,9 @@
     <string name="setup_done_title">Tutto pronto</string>
     <string name="setup_done_text">Tutto ciò che hai configurato qui si può modificare nelle impostazioni. Lì puoi anche riaprire questa configurazione. Domande sull’uso? Trovi aiuto e domande frequenti in Impostazioni → Informazioni.</string>
     <string name="setup_exit_title">Terminare la configurazione?</string>
-    <string name="setup_exit_text">Tutto ciò che hai configurato finora viene mantenuto. Puoi riaprire la configurazione in qualsiasi momento in Impostazioni → Generali.</string>
+    <string name="setup_exit_text">Tutto ciò che hai configurato finora viene mantenuto. Puoi riaprire la configurazione in qualsiasi momento in Impostazioni → Informazioni.</string>
     <string name="setup_exit_confirm">Termina</string>
     <string name="setup_exit_continue">Continua configurazione</string>
-    <string name="settings_section_setup">Configurazione</string>
     <string name="settings_setup_again">Mostra di nuovo la configurazione</string>
     <string name="settings_setup_again_summary">Passo passo attraverso le impostazioni principali</string>
     <string name="settings_section_backup">Backup</string>
@@ -1702,7 +1699,7 @@
     <string name="recap_hide_once">Solo questa volta</string>
     <string name="recap_hide_once_summary">Il prossimo riepilogo apparirà di nuovo.</string>
     <string name="recap_hide_always">Sempre</string>
-    <string name="recap_hide_always_summary">Puoi riattivarlo nelle impostazioni, in “Statistiche”.</string>
+    <string name="recap_hide_always_summary">Puoi riattivarlo nelle impostazioni, in “Aspetto”.</string>
     <string name="recap_page">Pagina %1$d di %2$d</string>
     <string name="recap_previous">Pagina precedente</string>
     <string name="settings_recap">Riepilogo dell’anno nella Home</string>
@@ -1750,4 +1747,27 @@
     <string name="customize_note_queue">Da qui si arriva anche alla coda</string>
     <string name="customize_reset">Ripristina predefiniti</string>
     <string name="customize_nothing_shown">Al momento le sezioni mostrate sono vuote.</string>
+
+    <!-- Settings by area and topic -->
+    <string name="settings_data">Dati</string>
+    <string name="settings_downloads_mobile">Download e dati mobili</string>
+    <string name="settings_section_mobile_data">Dati mobili</string>
+    <string name="settings_section_auto_downloads">Download automatici</string>
+    <string name="settings_section_storage">Spazio di archiviazione</string>
+    <string name="settings_section_on_device">Su questo dispositivo</string>
+    <string name="settings_music_appearance_summary">Home e Libreria, barra di avanzamento, testi</string>
+    <string name="settings_podcast_appearance_summary">Home e Libreria, scorrimento sugli episodi</string>
+    <string name="settings_book_appearance_summary">Home e Libreria, riepilogo dell’anno</string>
+    <string name="settings_podcast_data_summary">Importazione, esportazione, statistiche</string>
+    <string name="settings_spoken_downloads_summary">Download automatici, eliminazione, spazio</string>
+    <string name="settings_status_no_auto_downloads">Nessun download automatico</string>
+    <string name="settings_sleep_timer_summary">Avvio automatico, prolunga scuotendo</string>
+    <string name="settings_sleep_timer_automatic">Automatico dalle %1$s alle %2$s</string>
+    <string name="settings_appearance_sections">Aspetto e sezioni</string>
+    <string name="settings_sync_backup">Sincronizzazione e backup</string>
+    <string name="settings_sync_backup_summary">Tra dispositivi, tutte le fonti, file di backup</string>
+    <string name="settings_section_app">App</string>
+    <string name="settings_search">Cerca nelle impostazioni</string>
+    <string name="settings_search_empty">Cerca per nome o descrizione, ad es. “velocità” o “spazio”.</string>
+    <string name="settings_status_value">%1$s: %2$s</string>
 </resources>

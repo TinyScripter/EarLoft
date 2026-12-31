@@ -195,7 +195,6 @@
         <item quantity="many">%d odběrů</item>
         <item quantity="other">%d odběrů</item>
     </plurals>
-    <string name="settings_general_summary">Stahování, vzhled, záloha, sekce</string>
     <string name="settings_music_summary_local">%1$s · místní hudba</string>
     <string name="settings_books_on_device">audioknihy v zařízení</string>
     <string name="summary_joined">%1$s · %2$s</string>
@@ -1363,7 +1362,6 @@
     <string name="episode_select">Vybrat</string>
     <string name="episode_select_all">Vybrat vše</string>
     <string name="episode_selection_end">Ukončit výběr</string>
-    <string name="settings_section_episode_lists">Seznamy epizod</string>
     <string name="settings_podcast_swipe">Přejetí po epizodách</string>
     <string name="settings_podcast_swipe_summary">Doprava: přidat do fronty nebo z ní odebrat · doleva: označit jako přehrané nebo nepřehrané</string>
     <plurals name="episodes_selected">
@@ -1486,10 +1484,9 @@
     <string name="setup_done_title">Hotovo</string>
     <string name="setup_done_text">Vše, co jste tu nastavili, můžete změnit v nastavení. Tam také můžete průvodce nastavením spustit znovu. Máte otázky k ovládání? Nápovědu a časté otázky najdete v Nastavení → O aplikaci.</string>
     <string name="setup_exit_title">Ukončit průvodce nastavením?</string>
-    <string name="setup_exit_text">Vše, co jste dosud nastavili, zůstane zachováno. Průvodce můžete kdykoli znovu spustit v Nastavení → Obecné.</string>
+    <string name="setup_exit_text">Vše, co jste dosud nastavili, zůstane zachováno. Průvodce můžete kdykoli znovu spustit v Nastavení → O aplikaci.</string>
     <string name="setup_exit_confirm">Ukončit</string>
     <string name="setup_exit_continue">Pokračovat v nastavení</string>
-    <string name="settings_section_setup">Průvodce nastavením</string>
     <string name="settings_setup_again">Znovu zobrazit průvodce nastavením</string>
     <string name="settings_setup_again_summary">Krok za krokem nejdůležitějšími nastaveními</string>
     <string name="settings_section_backup">Záloha</string>
@@ -1788,7 +1785,7 @@
     <string name="recap_hide_once">Jen tentokrát</string>
     <string name="recap_hide_once_summary">Příští ohlédnutí se zase zobrazí.</string>
     <string name="recap_hide_always">Natrvalo</string>
-    <string name="recap_hide_always_summary">Znovu ho zapnete v nastavení v části „Statistiky“.</string>
+    <string name="recap_hide_always_summary">Znovu ho zapnete v nastavení v části „Vzhled“.</string>
     <string name="recap_page">Stránka %1$d z %2$d</string>
     <string name="recap_previous">Předchozí stránka</string>
     <string name="settings_recap">Ohlédnutí za rokem na domovské stránce</string>
@@ -1836,4 +1833,27 @@
     <string name="customize_note_queue">Odtud se dostanete i do fronty</string>
     <string name="customize_reset">Obnovit výchozí</string>
     <string name="customize_nothing_shown">V zobrazených řadách teď nic není.</string>
+
+    <!-- Settings by area and topic -->
+    <string name="settings_data">Data</string>
+    <string name="settings_downloads_mobile">Stahování a mobilní data</string>
+    <string name="settings_section_mobile_data">Mobilní data</string>
+    <string name="settings_section_auto_downloads">Automatické stahování</string>
+    <string name="settings_section_storage">Úložiště</string>
+    <string name="settings_section_on_device">V tomto zařízení</string>
+    <string name="settings_music_appearance_summary">Domů a Knihovna, ukazatel průběhu, texty</string>
+    <string name="settings_podcast_appearance_summary">Domů a Knihovna, přejetí po epizodách</string>
+    <string name="settings_book_appearance_summary">Domů a Knihovna, ohlédnutí za rokem</string>
+    <string name="settings_podcast_data_summary">Import, export, statistiky</string>
+    <string name="settings_spoken_downloads_summary">Automatické stahování, mazání, úložiště</string>
+    <string name="settings_status_no_auto_downloads">Žádné automatické stahování</string>
+    <string name="settings_sleep_timer_summary">Automatické spuštění, prodloužení zatřesením</string>
+    <string name="settings_sleep_timer_automatic">Automaticky od %1$s do %2$s</string>
+    <string name="settings_appearance_sections">Vzhled a sekce</string>
+    <string name="settings_sync_backup">Synchronizace a záloha</string>
+    <string name="settings_sync_backup_summary">Mezi zařízeními, všechny zdroje, soubor zálohy</string>
+    <string name="settings_section_app">Aplikace</string>
+    <string name="settings_search">Hledat v nastavení</string>
+    <string name="settings_search_empty">Hledejte podle názvu nebo popisu, např. „rychlost“ nebo „úložiště“.</string>
+    <string name="settings_status_value">%1$s: %2$s</string>
 </resources>

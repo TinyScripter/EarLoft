@@ -17,7 +17,7 @@ import javax.inject.Inject
 
 /**
  * The browse tree for Android Auto, the watch and the system (concept 7.1): music, podcasts and books, as far as they are
- * enabled under General → Areas. Disabled areas are missing from the tabs, from "Recent", from search and from
+ * enabled under Appearance and sections. Disabled areas are missing from the tabs, from "Recent", from search and from
  * voice commands; IDs from them (Android Auto remembers lists) count as hidden ([isHidden]).
  */
 internal class BrowseTree @Inject constructor(

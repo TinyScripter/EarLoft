@@ -19,7 +19,7 @@ python3 tools/load-library/subsonic_server.py --songs 60000 --port 8790   # --de
 adb -s <serial> reverse tcp:8790 tcp:8790
 ```
 
-In the app: Settings → Music → Add server → Navidrome, `http://127.0.0.1:8790`, any user name and password, "Connect
+In the app: Settings → Music → Sources → Add server → Navidrome, `http://127.0.0.1:8790`, any user name and password, "Connect
 unencrypted anyway"; leave "Download everything automatically" off. The app logs each full sync (`LibrarySyncer`, tag
 `Full sync of …`) with its durations. Every request is logged with milliseconds (`LOAD_SERVER_QUIET=1` turns that off).
 

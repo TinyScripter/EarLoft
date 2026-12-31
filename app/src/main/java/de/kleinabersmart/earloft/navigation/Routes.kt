@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.NavKey
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.ui.layout.LayoutPage
+import de.kleinabersmart.earloft.ui.settings.SettingsTopic
 import kotlinx.serialization.EncodeDefault
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -247,17 +248,25 @@ data object AddServerRoute : NavKey
 @Serializable
 data class EditServerRoute(val sourceId: String, val alreadySetUp: Boolean = false) : NavKey
 
+/** Settings → Music, Podcasts or Audiobooks: the overview of the area's subpages ([SettingsTopicRoute]). */
 @Serializable
-data object SettingsGeneralRoute : NavKey
+data class SettingsAreaRoute(val area: SpokenMode) : NavKey
 
+/** A subpage of an area's settings, e.g. Music → Playback. */
 @Serializable
-data object SettingsMusicRoute : NavKey
+data class SettingsTopicRoute(val area: SpokenMode, val topic: SettingsTopic) : NavKey
 
+/** Podcasts or Audiobooks → Playback → Sleep timer, shared by both. */
 @Serializable
-data object SettingsPodcastsRoute : NavKey
+data object SleepTimerSettingsRoute : NavKey
 
+/** Settings → Appearance and sections. */
 @Serializable
-data object SettingsAudiobooksRoute : NavKey
+data object AppearanceSettingsRoute : NavKey
+
+/** Settings → Sync and backup. */
+@Serializable
+data object SyncBackupSettingsRoute : NavKey
 
 /** Order and visibility of the shelves on Home and the tabs of the library of [area]; [page] is shown first. */
 @Serializable
@@ -266,7 +275,7 @@ data class CustomizeLayoutRoute(val area: SpokenMode, val page: LayoutPage) : Na
 @Serializable
 data object WatchSettingsRoute : NavKey
 
-/** Settings → General → Sync between devices. */
+/** Settings → Sync and backup → Sync between devices. */
 @Serializable
 data object DeviceSyncRoute : NavKey
 
@@ -274,7 +283,7 @@ data object DeviceSyncRoute : NavKey
 @Serializable
 data class PairCarRoute(val link: String? = null) : NavKey
 
-/** Settings → General → Notifications. */
+/** Settings → Notifications. */
 @Serializable
 data object NotificationSettingsRoute : NavKey
 

@@ -501,7 +501,7 @@ private fun SamePodcastDialog(
 
 /**
  * Turn directories on and off directly on the page, without a detour through the settings (the same setting as
- * Settings → Podcasts → Directories). The country for Apple is only available there.
+ * Settings → Podcasts → Sources). The country for Apple is only available there.
  */
 @Composable
 private fun DirectoriesDialog(

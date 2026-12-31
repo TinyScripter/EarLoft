@@ -212,7 +212,7 @@ class PlayerViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     /**
-     * Synced lyrics of the current song for the mini player, if switched on there (Settings → Music → Playback); `null` without (also
+     * Synced lyrics of the current song for the mini player, if switched on there (Settings → Music → Appearance); `null` without (also
      * while loading). Never asks LRCLIB ([LyricsRepository.songLyrics] without `askOnline`), but uses what the player found there:
      * whenever the song's stored lyrics change, they are read again (the full player has its own instance of this view model, so
      * the store is what they share). The lines carry their song: after a pause the last value may still belong to the previous one.

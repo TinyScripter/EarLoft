@@ -40,7 +40,7 @@ class FullBackupException(val newerVersion: Boolean, message: String, cause: Thr
 class FullBackupInterruptedException(cause: Throwable) : IOException("Restore interrupted", cause)
 
 /**
- * Full backup as a file (Settings → General → Backup, concept 10 "Security"): the user data as in
+ * Full backup as a file (Settings → Sync and backup, concept 10 "Security"): the user data as in
  * `user.db` and the settings, **without** passwords, API keys and logins – the `secrets` DataStore is never included.
  * Feed addresses come along unchanged, even if a provider writes a personal key into them (review D34).
  * A ZIP with `earloft-backup.json` (format, timestamp, schema version), `user.db` (own copy; older versions are

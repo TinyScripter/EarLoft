@@ -35,7 +35,7 @@ data class AreaSearchResults(
 }
 
 /**
- * The single search for the app, Android Auto and voice commands (concept 7.1/12.5). Disabled sections (General → Sections)
+ * The single search for the app, Android Auto and voice commands (concept 7.1/12.5). Disabled sections (Appearance and sections)
  * are never searched, even if the caller requests them.
  */
 @Singleton

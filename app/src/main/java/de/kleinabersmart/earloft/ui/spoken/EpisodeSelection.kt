@@ -293,7 +293,7 @@ fun SelectedMark(selected: Boolean, shape: Shape, modifier: Modifier = Modifier)
 }
 
 /**
- * Swiping on an episode row (concept 12.5, can be turned off under Settings → Podcasts): to the right into the
+ * Swiping on an episode row (concept 12.5, can be turned off under Settings → Podcasts → Appearance): to the right into the
  * queue (if it is already in it: out), to the left "played" (if it already is: "unplayed"). The row slides
  * back afterwards; "Played" can be undone in the snackbar. The episode loaded in the player would pause, without
  * that being reversible; for it the snackbar asks first.

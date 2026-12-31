@@ -119,6 +119,21 @@ import de.kleinabersmart.earloft.navigation.AlbumRoute
 import de.kleinabersmart.earloft.navigation.LocalCoverTaps
 import de.kleinabersmart.earloft.navigation.ArtistRoute
 import de.kleinabersmart.earloft.navigation.MusicYearReviewRoute
+import de.kleinabersmart.earloft.navigation.AppearanceSettingsRoute
+import de.kleinabersmart.earloft.navigation.SettingsAreaRoute
+import de.kleinabersmart.earloft.navigation.SettingsTopicRoute
+import de.kleinabersmart.earloft.navigation.SleepTimerSettingsRoute
+import de.kleinabersmart.earloft.navigation.SyncBackupSettingsRoute
+import de.kleinabersmart.earloft.ui.settings.AppearanceSettingsScreen
+import de.kleinabersmart.earloft.ui.settings.AreaSettingsScreen
+import de.kleinabersmart.earloft.ui.settings.SettingsTopic
+import de.kleinabersmart.earloft.ui.settings.SettingsTopicActions
+import de.kleinabersmart.earloft.ui.settings.SleepTimerSettingsScreen
+import de.kleinabersmart.earloft.ui.settings.SyncBackupSettingsScreen
+import de.kleinabersmart.earloft.ui.settings.TopicSettingsScreen
+import de.kleinabersmart.earloft.ui.settings.areaRowKey
+import de.kleinabersmart.earloft.core.ui.settings.LocalSettingsHighlight
+import de.kleinabersmart.earloft.core.ui.settings.SettingsHighlight
 import de.kleinabersmart.earloft.navigation.DownloadsRoute
 import de.kleinabersmart.earloft.navigation.EditAudiobookshelfRoute
 import de.kleinabersmart.earloft.navigation.WebDavBooksRoute
@@ -144,10 +159,6 @@ import de.kleinabersmart.earloft.ui.playlists.SmartPlaylistEditorScreen
 import de.kleinabersmart.earloft.ui.playlists.SmartPlaylistScreen
 import de.kleinabersmart.earloft.navigation.QueueRoute
 import de.kleinabersmart.earloft.navigation.SearchRoute
-import de.kleinabersmart.earloft.navigation.SettingsAudiobooksRoute
-import de.kleinabersmart.earloft.navigation.SettingsGeneralRoute
-import de.kleinabersmart.earloft.navigation.SettingsMusicRoute
-import de.kleinabersmart.earloft.navigation.SettingsPodcastsRoute
 import de.kleinabersmart.earloft.navigation.SettingsRoute
 import de.kleinabersmart.earloft.navigation.SetupRoute
 import de.kleinabersmart.earloft.navigation.WatchSettingsRoute
@@ -194,10 +205,6 @@ import de.kleinabersmart.earloft.ui.search.SearchScreen
 import de.kleinabersmart.earloft.ui.settings.AboutScreen
 import de.kleinabersmart.earloft.ui.settings.LicensesScreen
 import de.kleinabersmart.earloft.ui.settings.PrivacyScreen
-import de.kleinabersmart.earloft.ui.settings.AudiobookSettingsScreen
-import de.kleinabersmart.earloft.ui.settings.GeneralSettingsScreen
-import de.kleinabersmart.earloft.ui.settings.MusicSettingsScreen
-import de.kleinabersmart.earloft.ui.settings.PodcastsSettingsScreen
 import de.kleinabersmart.earloft.ui.settings.SettingsScreen
 import de.kleinabersmart.earloft.ui.settings.WatchSettingsScreen
 import de.kleinabersmart.earloft.ui.setup.SetupExitDialog
@@ -274,11 +281,11 @@ fun EarLoftApp(
             onNowPlayingOpened()
         }
     }
-    // Tap on the sync notification (sign in again): Settings → General → Sync between devices.
+    // Tap on the sync notification (sign in again): Settings → Sync and backup → Sync between devices.
     LaunchedEffect(openDeviceSync) {
         if (openDeviceSync) {
             navigator.navigate(SettingsRoute)
-            navigator.navigate(SettingsGeneralRoute)
+            navigator.navigate(SyncBackupSettingsRoute)
             navigator.navigate(DeviceSyncRoute)
             onDeviceSyncOpened()
         }
@@ -376,10 +383,13 @@ fun EarLoftApp(
     val closeDetail: () -> Unit = navigator::closeAreaPages
     val openSearch: () -> Unit = { navigator.navigate(SearchRoute()) }
     val addMusicServer: () -> Unit = { navigator.navigate(AddServerRoute) }
-    // From an empty area directly to the area switches (Settings → General).
+    // Opens a settings page at one of its rows (settings search, empty area).
+    val settingsHighlight = remember { SettingsHighlight() }
+    // From an empty area directly to the area switches (Settings → Appearance and sections).
     val openAreaSettings: () -> Unit = {
         navigator.navigate(SettingsRoute)
-        navigator.navigate(SettingsGeneralRoute)
+        settingsHighlight.request(areaRowKey(SpokenMode.entries.first()))
+        navigator.navigate(AppearanceSettingsRoute)
     }
 
     val customize: (SpokenMode, LayoutPage) -> Unit = { area, page -> navigator.navigate(CustomizeLayoutRoute(area, page)) }
@@ -538,7 +548,7 @@ fun EarLoftApp(
                 onFeedAdded = navigator::showAddedFeed,
                 onOpenFeed = openPodcast,
                 onPreview = { navigator.navigate(PodcastPreviewRoute(it.feedUrl, it.title, it.author, it.imageUrl)) },
-                onOpenSettings = { navigator.navigate(SettingsPodcastsRoute) },
+                onOpenSettings = { navigator.navigate(SettingsTopicRoute(SpokenMode.PODCASTS, SettingsTopic.SOURCES)) },
             )
         }
         entry<PodcastPreviewRoute>(metadata = nestedDetailPane()) { route ->
@@ -725,24 +735,21 @@ fun EarLoftApp(
         entry<SettingsRoute>(metadata = listPane()) {
             CompositionLocalProvider(LocalScrollToTop provides scrollToTop.getValue(SettingsRoute).events) {
                 SettingsScreen(
-                    onOpenGeneral = { navigator.navigate(SettingsGeneralRoute) },
-                    onOpenMusic = { navigator.navigate(SettingsMusicRoute) },
-                    onOpenPodcasts = { navigator.navigate(SettingsPodcastsRoute) },
-                    onOpenAudiobooks = { navigator.navigate(SettingsAudiobooksRoute) },
+                    onOpenArea = { navigator.navigate(SettingsAreaRoute(it)) },
                     onOpenWatch = { navigator.navigate(WatchSettingsRoute) },
+                    onOpenAppearance = { navigator.navigate(AppearanceSettingsRoute) },
+                    onOpenDownloads = { navigator.navigate(DownloadsRoute) },
+                    onOpenNotifications = { navigator.navigate(NotificationSettingsRoute) },
+                    onOpenSyncBackup = { navigator.navigate(SyncBackupSettingsRoute) },
                     onOpenAbout = { navigator.navigate(AboutRoute) },
                 )
             }
         }
-        entry<SettingsGeneralRoute>(metadata = detailPane()) { route ->
-            GeneralSettingsScreen(
-                onBack = { navigator.goBack(route) },
-                onOpenDownloads = { navigator.navigate(DownloadsRoute) },
-                onOpenDeviceSync = { navigator.navigate(DeviceSyncRoute) },
-                onOpenNotifications = { navigator.navigate(NotificationSettingsRoute) },
-                onOpenSetup = navigator::showSetup,
-            )
+        entry<AppearanceSettingsRoute>(metadata = detailPane()) { route -> AppearanceSettingsScreen(onBack = { navigator.goBack(route) }) }
+        entry<SyncBackupSettingsRoute>(metadata = detailPane()) { route ->
+            SyncBackupSettingsScreen(onBack = { navigator.goBack(route) }, onOpenDeviceSync = { navigator.navigate(DeviceSyncRoute) })
         }
+        entry<SleepTimerSettingsRoute>(metadata = detailPane()) { route -> SleepTimerSettingsScreen(onBack = { navigator.goBack(route) }) }
         entry<NotificationSettingsRoute>(metadata = detailPane()) { route ->
             NotificationSettingsScreen(onBack = { navigator.goBack(route) })
         }
@@ -765,29 +772,29 @@ fun EarLoftApp(
         entry<GpodderConnectRoute>(metadata = detailPane()) { route ->
             GpodderConnectScreen(onBack = { navigator.goBack(route) }, onDone = { navigator.goBack(route) }, reconnect = route.reconnect)
         }
-        entry<SettingsMusicRoute>(metadata = detailPane()) { route ->
-            MusicSettingsScreen(
+        entry<SettingsAreaRoute>(metadata = detailPane()) { route ->
+            AreaSettingsScreen(
+                area = route.area,
                 onBack = { navigator.goBack(route) },
-                onAddServer = { navigator.navigate(AddServerRoute) },
-                onEditServer = { navigator.navigate(EditServerRoute(it)) },
-                onCustomize = { customize(SpokenMode.MUSIC, LayoutPage.HOME) },
-            )
-        }
-        entry<SettingsPodcastsRoute>(metadata = detailPane()) { route ->
-            PodcastsSettingsScreen(
-                onBack = { navigator.goBack(route) },
+                onOpenTopic = { navigator.navigate(SettingsTopicRoute(route.area, it)) },
                 onOpenFeed = openPodcast,
-                onCustomize = { customize(SpokenMode.PODCASTS, LayoutPage.HOME) },
             )
         }
-        entry<SettingsAudiobooksRoute>(metadata = detailPane()) { route ->
-            AudiobookSettingsScreen(
+        entry<SettingsTopicRoute>(metadata = detailPane()) { route ->
+            TopicSettingsScreen(
+                area = route.area,
+                topic = route.topic,
                 onBack = { navigator.goBack(route) },
-                onAddServer = setupAudiobookshelf,
-                onEditServer = { navigator.navigate(EditAudiobookshelfRoute(it)) },
-                onAddWebDav = { navigator.navigate(WebDavBooksRoute()) },
-                onEditWebDav = { navigator.navigate(WebDavBooksRoute(it)) },
-                onCustomize = { customize(SpokenMode.BOOKS, LayoutPage.HOME) },
+                actions = SettingsTopicActions(
+                    onAddMusicServer = addMusicServer,
+                    onEditMusicServer = { navigator.navigate(EditServerRoute(it)) },
+                    onAddBookServer = setupAudiobookshelf,
+                    onEditBookServer = editAudiobookshelf,
+                    onAddWebDav = { navigator.navigate(WebDavBooksRoute()) },
+                    onEditWebDav = { navigator.navigate(WebDavBooksRoute(it)) },
+                    onCustomize = { customize(it, LayoutPage.HOME) },
+                    onOpenSleepTimer = { navigator.navigate(SleepTimerSettingsRoute) },
+                ),
             )
         }
         entry<CustomizeLayoutRoute>(metadata = detailPane()) { route ->
@@ -799,6 +806,7 @@ fun EarLoftApp(
                 onBack = { navigator.goBack(route) },
                 onOpenLicenses = { navigator.navigate(LicensesRoute) },
                 onOpenPrivacy = { navigator.navigate(PrivacyRoute) },
+                onOpenSetup = navigator::showSetup,
             )
         }
         entry<LicensesRoute>(metadata = detailPane()) { route -> LicensesScreen(onBack = { navigator.goBack(route) }) }
@@ -877,6 +885,7 @@ fun EarLoftApp(
         LocalFeedDownloads provides rememberFeedDownloads(),
         LocalMiniPlayerScrollHide provides miniPlayerScrollHide,
         LocalTabResetGuard provides tabResetGuard,
+        LocalSettingsHighlight provides settingsHighlight,
         LocalLibraryLinks provides remember(navigator) {
             // From the player or the queue over it (song menus, "Go to"), the page opens beneath the player (review H30).
             LibraryLinks(
@@ -900,9 +909,14 @@ fun EarLoftApp(
         RestoreNoticeEffect(
             onEnter = { missing: MissingCredentials ->
                 navigator.navigate(SettingsRoute)
-                when {
-                    missing.audiobookServers == 0 -> navigator.navigate(SettingsMusicRoute)
-                    missing.musicServers == 0 -> navigator.navigate(SettingsAudiobooksRoute)
+                val area = when {
+                    missing.audiobookServers == 0 -> SpokenMode.MUSIC
+                    missing.musicServers == 0 -> SpokenMode.BOOKS
+                    else -> null
+                }
+                if (area != null) {
+                    navigator.navigate(SettingsAreaRoute(area))
+                    navigator.navigate(SettingsTopicRoute(area, SettingsTopic.SOURCES))
                 }
             }.takeUnless { navigator.inSetup },
         )

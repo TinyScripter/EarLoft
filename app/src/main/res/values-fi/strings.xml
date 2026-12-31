@@ -173,7 +173,6 @@
         <item quantity="one">%d tilaus</item>
         <item quantity="other">%d tilausta</item>
     </plurals>
-    <string name="settings_general_summary">Lataukset, ulkoasu, varmuuskopio, osiot</string>
     <string name="settings_music_summary_local">%1$s · paikallinen musiikki</string>
     <string name="settings_books_on_device">äänikirjat laitteella</string>
     <string name="summary_joined">%1$s · %2$s</string>
@@ -1241,7 +1240,6 @@
     <string name="episode_select">Valitse</string>
     <string name="episode_select_all">Valitse kaikki</string>
     <string name="episode_selection_end">Lopeta valinta</string>
-    <string name="settings_section_episode_lists">Jaksolistat</string>
     <string name="settings_podcast_swipe">Pyyhkäisy jaksoissa</string>
     <string name="settings_podcast_swipe_summary">Oikealle: lisää jonoon tai poista jonosta · vasemmalle: merkitse kuunnelluksi tai kuuntelemattomaksi</string>
     <plurals name="episodes_selected">
@@ -1338,10 +1336,9 @@
     <string name="setup_done_title">Valmista</string>
     <string name="setup_done_text">Kaiken tässä määrittämäsi voi muuttaa asetuksissa. Voit myös avata tämän ohjatun määrityksen sieltä uudelleen. Kysyttävää käytöstä? Ohjeet ja usein kysytyt kysymykset löydät kohdasta Asetukset → Tietoja.</string>
     <string name="setup_exit_title">Lopetetaanko määritys?</string>
-    <string name="setup_exit_text">Kaikki tähän mennessä määrittämäsi säilyy. Voit avata ohjatun määrityksen uudelleen milloin tahansa kohdassa Asetukset → Yleiset.</string>
+    <string name="setup_exit_text">Kaikki tähän mennessä määrittämäsi säilyy. Voit avata ohjatun määrityksen uudelleen milloin tahansa kohdassa Asetukset → Tietoja.</string>
     <string name="setup_exit_confirm">Lopeta</string>
     <string name="setup_exit_continue">Jatka määritystä</string>
-    <string name="settings_section_setup">Ohjattu määritys</string>
     <string name="settings_setup_again">Näytä ohjattu määritys uudelleen</string>
     <string name="settings_setup_again_summary">Tärkeimmät asetukset vaihe vaiheelta</string>
     <string name="settings_section_backup">Varmuuskopio</string>
@@ -1616,7 +1613,7 @@
     <string name="recap_hide_once">Vain tällä kertaa</string>
     <string name="recap_hide_once_summary">Seuraava katsaus näytetään taas.</string>
     <string name="recap_hide_always">Pysyvästi</string>
-    <string name="recap_hide_always_summary">Voit ottaa sen taas käyttöön asetusten kohdassa ”Tilastot”.</string>
+    <string name="recap_hide_always_summary">Voit ottaa sen taas käyttöön asetusten kohdassa ”Ulkoasu”.</string>
     <string name="recap_page">Sivu %1$d/%2$d</string>
     <string name="recap_previous">Edellinen sivu</string>
     <string name="settings_recap">Vuosikatsaus etusivulla</string>
@@ -1664,4 +1661,27 @@
     <string name="customize_note_queue">Täältä pääset myös jonoon</string>
     <string name="customize_reset">Palauta oletus</string>
     <string name="customize_nothing_shown">Näytetyissä riveissä ei ole juuri nyt mitään.</string>
+
+    <!-- Settings by area and topic -->
+    <string name="settings_data">Tiedot</string>
+    <string name="settings_downloads_mobile">Lataukset ja mobiilidata</string>
+    <string name="settings_section_mobile_data">Mobiilidata</string>
+    <string name="settings_section_auto_downloads">Automaattiset lataukset</string>
+    <string name="settings_section_storage">Tallennustila</string>
+    <string name="settings_section_on_device">Tällä laitteella</string>
+    <string name="settings_music_appearance_summary">Etusivu ja kirjasto, edistymispalkki, sanoitukset</string>
+    <string name="settings_podcast_appearance_summary">Etusivu ja kirjasto, pyyhkäisy jaksoissa</string>
+    <string name="settings_book_appearance_summary">Etusivu ja kirjasto, vuosikatsaus</string>
+    <string name="settings_podcast_data_summary">Tuonti, vienti, tilastot</string>
+    <string name="settings_spoken_downloads_summary">Automaattiset lataukset, poistaminen, tallennustila</string>
+    <string name="settings_status_no_auto_downloads">Ei automaattisia latauksia</string>
+    <string name="settings_sleep_timer_summary">Automaattinen käynnistys, jatkaminen ravistamalla</string>
+    <string name="settings_sleep_timer_automatic">Automaattisesti %1$s–%2$s</string>
+    <string name="settings_appearance_sections">Ulkoasu ja osiot</string>
+    <string name="settings_sync_backup">Synkronointi ja varmuuskopio</string>
+    <string name="settings_sync_backup_summary">Laitteiden välillä, kaikki lähteet, varmuuskopiotiedosto</string>
+    <string name="settings_section_app">Sovellus</string>
+    <string name="settings_search">Hae asetuksista</string>
+    <string name="settings_search_empty">Hae nimellä tai kuvauksella, esim. ”nopeus” tai ”tallennustila”.</string>
+    <string name="settings_status_value">%1$s: %2$s</string>
 </resources>

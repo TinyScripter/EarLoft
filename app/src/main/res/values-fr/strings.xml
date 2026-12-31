@@ -184,7 +184,6 @@
         <item quantity="many">%d abonnements</item>
         <item quantity="other">%d abonnements</item>
     </plurals>
-    <string name="settings_general_summary">Téléchargements, apparence, sauvegarde, sections</string>
     <string name="settings_music_summary_local">%1$s · musique locale</string>
     <string name="settings_books_on_device">livres audio sur l’appareil</string>
     <string name="summary_joined">%1$s · %2$s</string>
@@ -1302,7 +1301,6 @@
     <string name="episode_select">Sélectionner</string>
     <string name="episode_select_all">Tout sélectionner</string>
     <string name="episode_selection_end">Terminer la sélection</string>
-    <string name="settings_section_episode_lists">Listes d’épisodes</string>
     <string name="settings_podcast_swipe">Balayer les épisodes</string>
     <string name="settings_podcast_swipe_summary">Vers la droite : ajouter à la file d’attente ou l’en retirer · vers la gauche : marquer comme lu ou non lu</string>
     <plurals name="episodes_selected">
@@ -1412,10 +1410,9 @@
     <string name="setup_done_title">Tout est prêt</string>
     <string name="setup_done_text">Tout ce que vous avez configuré ici peut être modifié dans les paramètres. Vous pouvez aussi y rouvrir cette configuration. Des questions sur l’utilisation ? L’aide et la FAQ se trouvent dans Paramètres → À propos.</string>
     <string name="setup_exit_title">Quitter la configuration ?</string>
-    <string name="setup_exit_text">Tout ce que vous avez configuré jusqu’ici est conservé. Vous pouvez rouvrir la configuration à tout moment dans Paramètres → Général.</string>
+    <string name="setup_exit_text">Tout ce que vous avez configuré jusqu’ici est conservé. Vous pouvez rouvrir la configuration à tout moment dans Paramètres → À propos.</string>
     <string name="setup_exit_confirm">Quitter</string>
     <string name="setup_exit_continue">Poursuivre la configuration</string>
-    <string name="settings_section_setup">Configuration</string>
     <string name="settings_setup_again">Afficher à nouveau la configuration</string>
     <string name="settings_setup_again_summary">Les principaux paramètres, étape par étape</string>
     <string name="settings_section_backup">Sauvegarde</string>
@@ -1702,7 +1699,7 @@
     <string name="recap_hide_once">Cette fois seulement</string>
     <string name="recap_hide_once_summary">Le prochain bilan s’affichera de nouveau.</string>
     <string name="recap_hide_always">Définitivement</string>
-    <string name="recap_hide_always_summary">Vous pouvez le réactiver dans les paramètres, sous « Statistiques ».</string>
+    <string name="recap_hide_always_summary">Vous pouvez le réactiver dans les paramètres, sous « Apparence ».</string>
     <string name="recap_page">Page %1$d sur %2$d</string>
     <string name="recap_previous">Page précédente</string>
     <string name="settings_recap">Bilan de l’année sur l’accueil</string>
@@ -1750,4 +1747,27 @@
     <string name="customize_note_queue">L’accès à la file d’attente se trouve aussi ici</string>
     <string name="customize_reset">Rétablir les valeurs par défaut</string>
     <string name="customize_nothing_shown">Les rangées affichées sont vides pour le moment.</string>
+
+    <!-- Settings by area and topic -->
+    <string name="settings_data">Données</string>
+    <string name="settings_downloads_mobile">Téléchargements et données mobiles</string>
+    <string name="settings_section_mobile_data">Données mobiles</string>
+    <string name="settings_section_auto_downloads">Téléchargements automatiques</string>
+    <string name="settings_section_storage">Stockage</string>
+    <string name="settings_section_on_device">Sur cet appareil</string>
+    <string name="settings_music_appearance_summary">Accueil et bibliothèque, barre de progression, paroles</string>
+    <string name="settings_podcast_appearance_summary">Accueil et bibliothèque, balayage des épisodes</string>
+    <string name="settings_book_appearance_summary">Accueil et bibliothèque, bilan de l’année</string>
+    <string name="settings_podcast_data_summary">Importation, exportation, statistiques</string>
+    <string name="settings_spoken_downloads_summary">Téléchargements automatiques, suppression, stockage</string>
+    <string name="settings_status_no_auto_downloads">Aucun téléchargement automatique</string>
+    <string name="settings_sleep_timer_summary">Démarrage automatique, prolonger en secouant</string>
+    <string name="settings_sleep_timer_automatic">Automatique de %1$s à %2$s</string>
+    <string name="settings_appearance_sections">Apparence et sections</string>
+    <string name="settings_sync_backup">Synchronisation et sauvegarde</string>
+    <string name="settings_sync_backup_summary">Entre appareils, toutes les sources, fichier de sauvegarde</string>
+    <string name="settings_section_app">Application</string>
+    <string name="settings_search">Rechercher dans les paramètres</string>
+    <string name="settings_search_empty">Cherchez par nom ou description, par ex. « vitesse » ou « stockage ».</string>
+    <string name="settings_status_value">%1$s : %2$s</string>
 </resources>

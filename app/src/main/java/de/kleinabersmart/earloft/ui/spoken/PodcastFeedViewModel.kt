@@ -195,7 +195,7 @@ class PodcastFeedViewModel @AssistedInject constructor(
     val defaultAutoDownloadCount: StateFlow<Int> = podcastSettings.autoDownloadCount
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PodcastSettings.DEFAULT_AUTO_DOWNLOAD_COUNT)
 
-    /** Swipe gestures on the episode rows (Settings → Podcasts → Episode lists). */
+    /** Swipe gestures on the episode rows (Settings → Podcasts → Appearance). */
     val swipeActions: StateFlow<Boolean> = podcastSettings.swipeActions
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 

@@ -173,7 +173,6 @@
         <item quantity="one">%d abonnement</item>
         <item quantity="other">%d abonnementen</item>
     </plurals>
-    <string name="settings_general_summary">Downloads, weergave, back-up, onderdelen</string>
     <string name="settings_music_summary_local">%1$s · lokale muziek</string>
     <string name="settings_books_on_device">luisterboeken op het apparaat</string>
     <string name="summary_joined">%1$s · %2$s</string>
@@ -1241,7 +1240,6 @@
     <string name="episode_select">Selecteren</string>
     <string name="episode_select_all">Alles selecteren</string>
     <string name="episode_selection_end">Selectie beëindigen</string>
-    <string name="settings_section_episode_lists">Afleveringslijsten</string>
     <string name="settings_podcast_swipe">Vegen over afleveringen</string>
     <string name="settings_podcast_swipe_summary">Naar rechts: aan wachtrij toevoegen of eruit verwijderen · naar links: markeren als afgespeeld of niet afgespeeld</string>
     <plurals name="episodes_selected">
@@ -1338,10 +1336,9 @@
     <string name="setup_done_title">Helemaal klaar</string>
     <string name="setup_done_text">Alles wat je hier hebt ingesteld, kun je wijzigen in de instellingen. Daar kun je deze installatiewizard ook opnieuw openen. Vragen over het gebruik? Hulp en veelgestelde vragen vind je onder Instellingen → Over.</string>
     <string name="setup_exit_title">Installatiewizard sluiten?</string>
-    <string name="setup_exit_text">Alles wat je tot nu toe hebt ingesteld, blijft behouden. Je kunt de installatiewizard op elk moment opnieuw openen onder Instellingen → Algemeen.</string>
+    <string name="setup_exit_text">Alles wat je tot nu toe hebt ingesteld, blijft behouden. Je kunt de installatiewizard op elk moment opnieuw openen onder Instellingen → Over.</string>
     <string name="setup_exit_confirm">Sluiten</string>
     <string name="setup_exit_continue">Doorgaan</string>
-    <string name="settings_section_setup">Installatiewizard</string>
     <string name="settings_setup_again">Installatiewizard opnieuw tonen</string>
     <string name="settings_setup_again_summary">Stap voor stap door de belangrijkste instellingen</string>
     <string name="settings_section_backup">Back-up</string>
@@ -1616,7 +1613,7 @@
     <string name="recap_hide_once">Alleen deze keer</string>
     <string name="recap_hide_once_summary">De volgende terugblik verschijnt weer.</string>
     <string name="recap_hide_always">Altijd</string>
-    <string name="recap_hide_always_summary">Je kunt het weer inschakelen in de instellingen onder ‘Statistieken’.</string>
+    <string name="recap_hide_always_summary">Je kunt het weer inschakelen in de instellingen onder ‘Weergave’.</string>
     <string name="recap_page">Pagina %1$d van %2$d</string>
     <string name="recap_previous">Vorige pagina</string>
     <string name="settings_recap">Jaaroverzicht op Home</string>
@@ -1664,4 +1661,27 @@
     <string name="customize_note_queue">Hier kom je ook bij de wachtrij</string>
     <string name="customize_reset">Standaard herstellen</string>
     <string name="customize_nothing_shown">Er staat nu niets in de getoonde rijen.</string>
+
+    <!-- Settings by area and topic -->
+    <string name="settings_data">Gegevens</string>
+    <string name="settings_downloads_mobile">Downloads en mobiele data</string>
+    <string name="settings_section_mobile_data">Mobiele data</string>
+    <string name="settings_section_auto_downloads">Automatische downloads</string>
+    <string name="settings_section_storage">Opslag</string>
+    <string name="settings_section_on_device">Op dit apparaat</string>
+    <string name="settings_music_appearance_summary">Home en Bibliotheek, voortgangsbalk, songtekst</string>
+    <string name="settings_podcast_appearance_summary">Home en Bibliotheek, vegen over afleveringen</string>
+    <string name="settings_book_appearance_summary">Home en Bibliotheek, jaaroverzicht</string>
+    <string name="settings_podcast_data_summary">Importeren, exporteren, statistieken</string>
+    <string name="settings_spoken_downloads_summary">Automatische downloads, verwijderen, opslag</string>
+    <string name="settings_status_no_auto_downloads">Geen automatische downloads</string>
+    <string name="settings_sleep_timer_summary">Automatisch starten, verlengen door te schudden</string>
+    <string name="settings_sleep_timer_automatic">Automatisch van %1$s tot %2$s</string>
+    <string name="settings_appearance_sections">Weergave en onderdelen</string>
+    <string name="settings_sync_backup">Synchronisatie en back-up</string>
+    <string name="settings_sync_backup_summary">Tussen apparaten, alle bronnen, back-upbestand</string>
+    <string name="settings_section_app">App</string>
+    <string name="settings_search">Instellingen doorzoeken</string>
+    <string name="settings_search_empty">Zoek op naam of beschrijving, bijv. ‘snelheid’ of ‘opslag’.</string>
+    <string name="settings_status_value">%1$s: %2$s</string>
 </resources>

@@ -51,7 +51,7 @@ data class StartUiState(
     val hasEpisodes: Boolean = false,
     /** There are open audiobooks from the phone on the watch (Wear concept 16.2). */
     val hasBooks: Boolean = false,
-    /** Sections enabled on the phone (General → Sections); the others are missing on the watch and on the phone. */
+    /** Sections enabled on the phone (Appearance and sections); the others are missing on the watch and on the phone. */
     val areas: List<SpokenMode> = SpokenMode.entries,
     /** The phone removed most of what is on the watch; it stays until confirmed ([RemovalGuard]). */
     val removalHeld: Boolean = false,

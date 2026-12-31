@@ -174,7 +174,6 @@
         <item quantity="one">%d subscription</item>
         <item quantity="other">%d subscriptions</item>
     </plurals>
-    <string name="settings_general_summary">Downloads, appearance, backup, sections</string>
     <string name="settings_music_summary_local">%1$s · local music</string>
     <string name="settings_books_on_device">audiobooks on this device</string>
     <string name="summary_joined">%1$s · %2$s</string>
@@ -1250,7 +1249,6 @@
     <string name="episode_select">Select</string>
     <string name="episode_select_all">Select all</string>
     <string name="episode_selection_end">End selection</string>
-    <string name="settings_section_episode_lists">Episode lists</string>
     <string name="settings_podcast_swipe">Swipe on episodes</string>
     <string name="settings_podcast_swipe_summary">Right: add to or remove from the queue · left: mark as played or unplayed</string>
     <plurals name="episodes_selected">
@@ -1347,10 +1345,9 @@
     <string name="setup_done_title">All set</string>
     <string name="setup_done_text">Everything you set up here can be changed in the settings. You can also open this setup again there. Questions about using the app? Help and FAQ are under Settings → About.</string>
     <string name="setup_exit_title">End setup?</string>
-    <string name="setup_exit_text">Everything you have set up so far is kept. You can open the setup again any time under Settings → General.</string>
+    <string name="setup_exit_text">Everything you have set up so far is kept. You can open the setup again any time under Settings → About.</string>
     <string name="setup_exit_confirm">End</string>
     <string name="setup_exit_continue">Continue setup</string>
-    <string name="settings_section_setup">Setup</string>
     <string name="settings_setup_again">Show setup again</string>
     <string name="settings_setup_again_summary">Step by step through the main settings</string>
     <string name="settings_section_backup">Backup</string>
@@ -1627,7 +1624,7 @@
     <string name="recap_hide_once">Just this time</string>
     <string name="recap_hide_once_summary">The next review will appear again.</string>
     <string name="recap_hide_always">Always</string>
-    <string name="recap_hide_always_summary">You can turn it back on in the settings under “Statistics”.</string>
+    <string name="recap_hide_always_summary">You can turn it back on in the settings under “Appearance”.</string>
     <string name="recap_page">Page %1$d of %2$d</string>
     <string name="recap_previous">Previous page</string>
     <string name="settings_recap">Year in review on Home</string>
@@ -1676,4 +1673,31 @@
     <string name="customize_note_queue">The way to the queue is here too</string>
     <string name="customize_reset">Restore default</string>
     <string name="customize_nothing_shown">There is nothing in the shown shelves right now.</string>
+
+    <!-- Settings by area and topic -->
+    <string name="settings_data">Data</string>
+    <string name="settings_downloads_mobile">Downloads and mobile data</string>
+    <string name="settings_section_mobile_data">Mobile data</string>
+    <string name="settings_section_auto_downloads">Automatic downloads</string>
+    <string name="settings_section_storage">Storage</string>
+    <string name="settings_section_on_device">On this device</string>
+    <string name="settings_music_appearance_summary">Home and Library, seek bar, lyrics</string>
+    <string name="settings_podcast_appearance_summary">Home and Library, swiping on episodes</string>
+    <string name="settings_book_appearance_summary">Home and Library, year in review</string>
+    <string name="settings_podcast_data_summary">Import, export, statistics</string>
+    <string name="settings_spoken_downloads_summary">Automatic downloads, deleting, storage</string>
+    <string name="settings_status_no_auto_downloads">No automatic downloads</string>
+    <string name="settings_sleep_timer_summary">Start automatically, extend by shaking</string>
+    <string name="settings_sleep_timer_automatic">Automatic from %1$s to %2$s</string>
+    <string name="settings_appearance_sections">Appearance and sections</string>
+    <string name="settings_sync_backup">Sync and backup</string>
+    <string name="settings_sync_backup_summary">Between devices, all sources, backup file</string>
+    <string name="settings_section_app">App</string>
+    <string name="settings_search">Search settings</string>
+    <string name="settings_search_empty">Search by name or description, e.g. “speed” or “storage”.</string>
+    <string name="settings_status_value">%1$s: %2$s</string>
+    <string name="settings_status_replay_gain" translatable="false">ReplayGain</string>
+    <!-- What many call it in other languages too; the search finds the backup file by it. -->
+    <string name="settings_search_backup" translatable="false">Backup</string>
+    <string name="settings_status_seek" translatable="false">−%1$s / +%2$s</string>
 </resources>

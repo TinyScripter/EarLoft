@@ -173,7 +173,6 @@
         <item quantity="one">%d prenumeration</item>
         <item quantity="other">%d prenumerationer</item>
     </plurals>
-    <string name="settings_general_summary">Nedladdningar, utseende, säkerhetskopiering, områden</string>
     <string name="settings_music_summary_local">%1$s · lokal musik</string>
     <string name="settings_books_on_device">ljudböcker på enheten</string>
     <string name="summary_joined">%1$s · %2$s</string>
@@ -1241,7 +1240,6 @@
     <string name="episode_select">Välj</string>
     <string name="episode_select_all">Välj alla</string>
     <string name="episode_selection_end">Avsluta urval</string>
-    <string name="settings_section_episode_lists">Avsnittslistor</string>
     <string name="settings_podcast_swipe">Svep på avsnitt</string>
     <string name="settings_podcast_swipe_summary">Höger: lägg till i eller ta bort från kön · vänster: markera som spelat eller ospelat</string>
     <plurals name="episodes_selected">
@@ -1338,10 +1336,9 @@
     <string name="setup_done_title">Klart</string>
     <string name="setup_done_text">Allt du har konfigurerat här kan ändras i inställningarna. Där kan du också öppna den här installationsguiden igen. Frågor om användningen? Hjälp och vanliga frågor hittar du under Inställningar → Om.</string>
     <string name="setup_exit_title">Vill du avsluta konfigurationen?</string>
-    <string name="setup_exit_text">Allt du har konfigurerat hittills behålls. Du kan öppna installationsguiden igen när som helst under Inställningar → Allmänt.</string>
+    <string name="setup_exit_text">Allt du har konfigurerat hittills behålls. Du kan öppna installationsguiden igen när som helst under Inställningar → Om.</string>
     <string name="setup_exit_confirm">Avsluta</string>
     <string name="setup_exit_continue">Fortsätt konfigurera</string>
-    <string name="settings_section_setup">Konfiguration</string>
     <string name="settings_setup_again">Visa installationsguiden igen</string>
     <string name="settings_setup_again_summary">Steg för steg genom de viktigaste inställningarna</string>
     <string name="settings_section_backup">Säkerhetskopiering</string>
@@ -1616,7 +1613,7 @@
     <string name="recap_hide_once">Bara den här gången</string>
     <string name="recap_hide_once_summary">Nästa återblick visas igen.</string>
     <string name="recap_hide_always">Alltid</string>
-    <string name="recap_hide_always_summary">Du kan slå på den igen i inställningarna under ”Statistik”.</string>
+    <string name="recap_hide_always_summary">Du kan slå på den igen i inställningarna under ”Utseende”.</string>
     <string name="recap_page">Sida %1$d av %2$d</string>
     <string name="recap_previous">Föregående sida</string>
     <string name="settings_recap">Årets återblick på Start</string>
@@ -1664,4 +1661,27 @@
     <string name="customize_note_queue">Härifrån når du även kön</string>
     <string name="customize_reset">Återställ standard</string>
     <string name="customize_nothing_shown">Det finns inget i de rader som visas just nu.</string>
+
+    <!-- Settings by area and topic -->
+    <string name="settings_data">Data</string>
+    <string name="settings_downloads_mobile">Nedladdningar och mobildata</string>
+    <string name="settings_section_mobile_data">Mobildata</string>
+    <string name="settings_section_auto_downloads">Automatiska nedladdningar</string>
+    <string name="settings_section_storage">Lagring</string>
+    <string name="settings_section_on_device">På den här enheten</string>
+    <string name="settings_music_appearance_summary">Start och Bibliotek, förloppsindikator, låttext</string>
+    <string name="settings_podcast_appearance_summary">Start och Bibliotek, svep på avsnitt</string>
+    <string name="settings_book_appearance_summary">Start och Bibliotek, årets återblick</string>
+    <string name="settings_podcast_data_summary">Import, export, statistik</string>
+    <string name="settings_spoken_downloads_summary">Automatiska nedladdningar, radering, lagring</string>
+    <string name="settings_status_no_auto_downloads">Inga automatiska nedladdningar</string>
+    <string name="settings_sleep_timer_summary">Starta automatiskt, förläng genom att skaka</string>
+    <string name="settings_sleep_timer_automatic">Automatiskt från %1$s till %2$s</string>
+    <string name="settings_appearance_sections">Utseende och områden</string>
+    <string name="settings_sync_backup">Synkronisering och säkerhetskopiering</string>
+    <string name="settings_sync_backup_summary">Mellan enheter, alla källor, säkerhetskopieringsfil</string>
+    <string name="settings_section_app">App</string>
+    <string name="settings_search">Sök i inställningar</string>
+    <string name="settings_search_empty">Sök på namn eller beskrivning, t.ex. ”hastighet” eller ”lagring”.</string>
+    <string name="settings_status_value">%1$s: %2$s</string>
 </resources>

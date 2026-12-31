@@ -173,7 +173,6 @@
         <item quantity="one">%d abonnement</item>
         <item quantity="other">%d abonnementer</item>
     </plurals>
-    <string name="settings_general_summary">Nedlastinger, utseende, sikkerhetskopi, områder</string>
     <string name="settings_music_summary_local">%1$s · lokal musikk</string>
     <string name="settings_books_on_device">lydbøker på enheten</string>
     <string name="summary_joined">%1$s · %2$s</string>
@@ -1241,7 +1240,6 @@
     <string name="episode_select">Velg</string>
     <string name="episode_select_all">Velg alle</string>
     <string name="episode_selection_end">Avslutt valget</string>
-    <string name="settings_section_episode_lists">Episodelister</string>
     <string name="settings_podcast_swipe">Sveip på episoder</string>
     <string name="settings_podcast_swipe_summary">Til høyre: legg til i eller fjern fra køen · til venstre: merk som avspilt eller ikke avspilt</string>
     <plurals name="episodes_selected">
@@ -1338,10 +1336,9 @@
     <string name="setup_done_title">Alt er klart</string>
     <string name="setup_done_text">Alt du har konfigurert her, kan endres i innstillingene. Der kan du også åpne dette oppsettet igjen. Spørsmål om bruken? Hjelp og vanlige spørsmål finner du under Innstillinger → Om.</string>
     <string name="setup_exit_title">Vil du avslutte oppsettet?</string>
-    <string name="setup_exit_text">Alt du har konfigurert så langt, beholdes. Du kan når som helst åpne oppsettet igjen under Innstillinger → Generelt.</string>
+    <string name="setup_exit_text">Alt du har konfigurert så langt, beholdes. Du kan når som helst åpne oppsettet igjen under Innstillinger → Om.</string>
     <string name="setup_exit_confirm">Avslutt</string>
     <string name="setup_exit_continue">Fortsett oppsettet</string>
-    <string name="settings_section_setup">Oppsett</string>
     <string name="settings_setup_again">Vis oppsettet igjen</string>
     <string name="settings_setup_again_summary">Trinn for trinn gjennom de viktigste innstillingene</string>
     <string name="settings_section_backup">Sikkerhetskopi</string>
@@ -1616,7 +1613,7 @@
     <string name="recap_hide_once">Bare denne gangen</string>
     <string name="recap_hide_once_summary">Det neste tilbakeblikket vises igjen.</string>
     <string name="recap_hide_always">Alltid</string>
-    <string name="recap_hide_always_summary">Du kan slå det på igjen i innstillingene under «Statistikk».</string>
+    <string name="recap_hide_always_summary">Du kan slå det på igjen i innstillingene under «Utseende».</string>
     <string name="recap_page">Side %1$d av %2$d</string>
     <string name="recap_previous">Forrige side</string>
     <string name="settings_recap">Årets tilbakeblikk på Hjem</string>
@@ -1664,4 +1661,27 @@
     <string name="customize_note_queue">Herfra kommer du også til køen</string>
     <string name="customize_reset">Gjenopprett standard</string>
     <string name="customize_nothing_shown">Det er ingenting i radene som vises akkurat nå.</string>
+
+    <!-- Settings by area and topic -->
+    <string name="settings_data">Data</string>
+    <string name="settings_downloads_mobile">Nedlastinger og mobildata</string>
+    <string name="settings_section_mobile_data">Mobildata</string>
+    <string name="settings_section_auto_downloads">Automatiske nedlastinger</string>
+    <string name="settings_section_storage">Lagringsplass</string>
+    <string name="settings_section_on_device">På denne enheten</string>
+    <string name="settings_music_appearance_summary">Hjem og Bibliotek, fremdriftslinje, sangtekst</string>
+    <string name="settings_podcast_appearance_summary">Hjem og Bibliotek, sveip på episoder</string>
+    <string name="settings_book_appearance_summary">Hjem og Bibliotek, årets tilbakeblikk</string>
+    <string name="settings_podcast_data_summary">Import, eksport, statistikk</string>
+    <string name="settings_spoken_downloads_summary">Automatiske nedlastinger, sletting, lagringsplass</string>
+    <string name="settings_status_no_auto_downloads">Ingen automatiske nedlastinger</string>
+    <string name="settings_sleep_timer_summary">Start automatisk, forleng ved å riste</string>
+    <string name="settings_sleep_timer_automatic">Automatisk fra %1$s til %2$s</string>
+    <string name="settings_appearance_sections">Utseende og områder</string>
+    <string name="settings_sync_backup">Synkronisering og sikkerhetskopi</string>
+    <string name="settings_sync_backup_summary">Mellom enheter, alle kilder, sikkerhetskopifil</string>
+    <string name="settings_section_app">App</string>
+    <string name="settings_search">Søk i innstillinger</string>
+    <string name="settings_search_empty">Søk etter navn eller beskrivelse, f.eks. «hastighet» eller «lagringsplass».</string>
+    <string name="settings_status_value">%1$s: %2$s</string>
 </resources>

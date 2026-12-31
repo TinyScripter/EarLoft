@@ -18,7 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
 /**
- * "Restore backup" (Settings → General and setup wizard): pick a file, confirm (the
+ * "Restore backup" (Settings → Sync and backup, and setup wizard): pick a file, confirm (the
  * settings are replaced), restore. Returns the call that opens the file picker. Errors are reported by
  * the view model via the app-wide snackbars, the result by `RestoreNoticeEffect` at the root.
  */

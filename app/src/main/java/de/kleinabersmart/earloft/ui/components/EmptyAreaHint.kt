@@ -19,7 +19,7 @@ import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
 import de.kleinabersmart.earloft.core.model.SpokenMode
 
 /**
- * Opens the setting that hides an area (General → Areas). `null` if only one area
+ * Opens the setting that hides an area (Appearance and sections). `null` if only one area
  * is enabled – it can't be disabled – or outside Home and Library.
  */
 val LocalOpenAreaSettings = staticCompositionLocalOf<(() -> Unit)?> { null }

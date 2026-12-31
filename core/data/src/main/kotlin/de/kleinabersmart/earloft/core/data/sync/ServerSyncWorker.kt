@@ -41,7 +41,7 @@ class ServerSyncWorker(
 
     override suspend fun doWork(): Result {
         val entryPoint = EntryPointAccessors.fromApplication(applicationContext, SyncEntryPoint::class.java)
-        // Hidden music (General → Sections): no sync with the servers.
+        // Hidden music (Appearance and sections): no sync with the servers.
         if (SpokenMode.MUSIC !in entryPoint.spokenSettings().areas.first()) return Result.success()
         val all = entryPoint.registry().servers()
         // A retry only for the servers that failed: a healthy one was otherwise scanned up to four times per run (review G37).

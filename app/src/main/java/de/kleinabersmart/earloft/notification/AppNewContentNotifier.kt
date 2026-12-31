@@ -32,7 +32,7 @@ import javax.inject.Singleton
 
 /**
  * Announces new music, episodes and books as a notification, one per area (each with its own channel). The channels start out
- * silent; whether one makes a sound or pops up the user decides in the Android settings of the channel (Settings → General →
+ * silent; whether one makes a sound or pops up the user decides in the Android settings of the channel (Settings →
  * Notifications links there), so the notification itself doesn't silence anything. A tap
  * opens Home in that area or, for exactly one album, podcast or book, its page ([NewContentTarget]); then the cover
  * is shown in the notification too. While the notification of an area is still there (neither tapped nor swiped away), the

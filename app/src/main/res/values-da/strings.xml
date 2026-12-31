@@ -173,7 +173,6 @@
         <item quantity="one">%d abonnement</item>
         <item quantity="other">%d abonnementer</item>
     </plurals>
-    <string name="settings_general_summary">Downloads, udseende, backup, sektioner</string>
     <string name="settings_music_summary_local">%1$s · lokal musik</string>
     <string name="settings_books_on_device">lydbøger på enheden</string>
     <string name="summary_joined">%1$s · %2$s</string>
@@ -1241,7 +1240,6 @@
     <string name="episode_select">Vælg</string>
     <string name="episode_select_all">Vælg alle</string>
     <string name="episode_selection_end">Afslut valg</string>
-    <string name="settings_section_episode_lists">Afsnitslister</string>
     <string name="settings_podcast_swipe">Stryg på afsnit</string>
     <string name="settings_podcast_swipe_summary">Højre: føj til eller fjern fra køen · venstre: markér som afspillet eller ikke afspillet</string>
     <plurals name="episodes_selected">
@@ -1338,10 +1336,9 @@
     <string name="setup_done_title">Alt er klar</string>
     <string name="setup_done_text">Alt, hvad du har konfigureret her, kan ændres i indstillingerne. Du kan også åbne denne opsætning igen der. Spørgsmål om brugen? Hjælp og ofte stillede spørgsmål finder du under Indstillinger → Om.</string>
     <string name="setup_exit_title">Vil du afslutte opsætningen?</string>
-    <string name="setup_exit_text">Alt, hvad du har konfigureret indtil nu, bevares. Du kan til enhver tid åbne opsætningen igen under Indstillinger → Generelt.</string>
+    <string name="setup_exit_text">Alt, hvad du har konfigureret indtil nu, bevares. Du kan til enhver tid åbne opsætningen igen under Indstillinger → Om.</string>
     <string name="setup_exit_confirm">Afslut</string>
     <string name="setup_exit_continue">Fortsæt opsætningen</string>
-    <string name="settings_section_setup">Opsætning</string>
     <string name="settings_setup_again">Vis opsætningsguiden igen</string>
     <string name="settings_setup_again_summary">Trin for trin gennem de vigtigste indstillinger</string>
     <string name="settings_section_backup">Backup</string>
@@ -1616,7 +1613,7 @@
     <string name="recap_hide_once">Kun denne gang</string>
     <string name="recap_hide_once_summary">Det næste tilbageblik vises igen.</string>
     <string name="recap_hide_always">Altid</string>
-    <string name="recap_hide_always_summary">Du kan slå det til igen i indstillingerne under “Statistik”.</string>
+    <string name="recap_hide_always_summary">Du kan slå det til igen i indstillingerne under “Udseende”.</string>
     <string name="recap_page">Side %1$d af %2$d</string>
     <string name="recap_previous">Forrige side</string>
     <string name="settings_recap">Årets tilbageblik på startsiden</string>
@@ -1664,4 +1661,27 @@
     <string name="customize_note_queue">Herfra kommer du også til køen</string>
     <string name="customize_reset">Gendan standard</string>
     <string name="customize_nothing_shown">Der er ikke noget i de viste rækker lige nu.</string>
+
+    <!-- Settings by area and topic -->
+    <string name="settings_data">Data</string>
+    <string name="settings_downloads_mobile">Downloads og mobildata</string>
+    <string name="settings_section_mobile_data">Mobildata</string>
+    <string name="settings_section_auto_downloads">Automatiske downloads</string>
+    <string name="settings_section_storage">Lagerplads</string>
+    <string name="settings_section_on_device">På denne enhed</string>
+    <string name="settings_music_appearance_summary">Start og Bibliotek, forløbslinje, sangtekst</string>
+    <string name="settings_podcast_appearance_summary">Start og Bibliotek, stryg på afsnit</string>
+    <string name="settings_book_appearance_summary">Start og Bibliotek, årets tilbageblik</string>
+    <string name="settings_podcast_data_summary">Import, eksport, statistik</string>
+    <string name="settings_spoken_downloads_summary">Automatiske downloads, sletning, lagerplads</string>
+    <string name="settings_status_no_auto_downloads">Ingen automatiske downloads</string>
+    <string name="settings_sleep_timer_summary">Start automatisk, forlæng ved at ryste</string>
+    <string name="settings_sleep_timer_automatic">Automatisk fra %1$s til %2$s</string>
+    <string name="settings_appearance_sections">Udseende og områder</string>
+    <string name="settings_sync_backup">Synkronisering og backup</string>
+    <string name="settings_sync_backup_summary">Mellem enheder, alle kilder, backupfil</string>
+    <string name="settings_section_app">App</string>
+    <string name="settings_search">Søg i indstillinger</string>
+    <string name="settings_search_empty">Søg efter navn eller beskrivelse, f.eks. »hastighed« eller »lagerplads«.</string>
+    <string name="settings_status_value">%1$s: %2$s</string>
 </resources>

@@ -27,7 +27,7 @@ class SpokenModeViewModel @Inject constructor(
 ) : ViewModel() {
     val mode: StateFlow<SpokenMode> = settings.mode.stateIn(viewModelScope, SharingStarted.Eagerly, SpokenMode.MUSIC)
 
-    /** The enabled areas (General → Areas) in the switch's order; never empty. */
+    /** The enabled areas (Appearance and sections) in the switch's order; never empty. */
     val areas: StateFlow<List<SpokenMode>> = settings.areas.stateIn(viewModelScope, SharingStarted.Eagerly, settings.lastAreas)
 
     /**

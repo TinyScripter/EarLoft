@@ -107,7 +107,7 @@ class SourceSwitchViewModel @AssistedInject constructor(
         }
     }
 
-    /** Backup before the switch: the same file as Settings → Podcasts → "Export database". */
+    /** Backup before the switch: the same file as Settings → Podcasts → Data → "Export database". */
     fun exportDatabase(uri: Uri) {
         _exporting.value = true
         viewModelScope.launch {

@@ -46,7 +46,7 @@ sealed interface FullBackupMessage {
     data object ImportInterrupted : FullBackupMessage
 }
 
-/** Settings → General → Backup ([FullBackup]). Both run to completion in the app scope, even if the page goes away first. */
+/** Settings → Sync and backup ([FullBackup]). Both run to completion in the app scope, even if the page goes away first. */
 @HiltViewModel
 class FullBackupViewModel @Inject constructor(
     private val fullBackup: FullBackup,

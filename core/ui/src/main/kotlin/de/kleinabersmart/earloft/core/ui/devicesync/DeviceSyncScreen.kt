@@ -83,7 +83,7 @@ import de.kleinabersmart.earloft.core.ui.settings.MINUTE_MS
 import de.kleinabersmart.earloft.core.ui.components.group
 import de.kleinabersmart.earloft.core.ui.settings.SettingsPage
 
-/** Settings → General → Sync between devices (`sync_konzept.md` 6). */
+/** Settings → Sync and backup → Sync between devices (`sync_konzept.md` 6). */
 @Composable
 fun DeviceSyncScreen(
     onBack: () -> Unit,

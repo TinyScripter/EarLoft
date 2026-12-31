@@ -1,6 +1,8 @@
 package de.kleinabersmart.earloft.core.ui.components
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,9 +15,13 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -31,7 +37,13 @@ private val GroupCorner = 20.dp
  * and the bottom of the last. Rows inside (e.g. `ListItem`) sit on this surface without specifying their own colors.
  */
 @Composable
-fun GroupedItem(index: Int, count: Int, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun GroupedItem(
+    index: Int,
+    count: Int,
+    modifier: Modifier = Modifier,
+    container: Color = MaterialTheme.colorScheme.surfaceContainer,
+    content: @Composable () -> Unit,
+) {
     val top = if (index == 0) GroupCorner else 0.dp
     val bottom = if (index == count - 1) GroupCorner else 0.dp
     Box(
@@ -39,9 +51,9 @@ fun GroupedItem(index: Int, count: Int, modifier: Modifier = Modifier, content: 
             .fillMaxWidth()
             .padding(horizontal = GroupMargin)
             .clip(RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom))
-            .background(MaterialTheme.colorScheme.surfaceContainer),
+            .background(container),
     ) {
-        OnGroupSurface(content)
+        OnGroupSurface(container, content)
     }
 }
 
@@ -64,9 +76,9 @@ fun ListGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
  * the many row building blocks don't need colors passed in.
  */
 @Composable
-private fun OnGroupSurface(content: @Composable () -> Unit) {
+private fun OnGroupSurface(container: Color = MaterialTheme.colorScheme.surfaceContainer, content: @Composable () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val onGroup = remember(scheme) { scheme.copy(surface = scheme.surfaceContainer) }
+    val onGroup = remember(scheme, container) { scheme.copy(surface = container) }
     MaterialTheme(colorScheme = onGroup, content = content)
 }
 
@@ -130,6 +142,24 @@ fun LazyListScope.group(key: Any, title: (@Composable () -> String)?, build: Lis
     if (rows.isEmpty()) return
     if (title != null) item(key = key) { SectionHeader(title()) }
     rows.forEachIndexed { index, (rowKey, content) ->
-        item(key = rowKey) { GroupedItem(index, rows.size) { content() } }
+        item(key = rowKey) { GroupedItem(index, rows.size, container = rowContainer(rowKey)) { content() } }
     }
 }
+
+/** Key of the row of a [group] that is lit up at the moment (a settings page opened at a row); `null` outside such pages. */
+val LocalLitRow = compositionLocalOf<State<Any?>?> { null }
+
+/** The group's surface, for the lit row fading to an accent and back. */
+@Composable
+private fun rowContainer(key: Any): Color {
+    val normal = MaterialTheme.colorScheme.surfaceContainer
+    val litRow = LocalLitRow.current ?: return normal
+    val color by animateColorAsState(
+        targetValue = if (litRow.value == key) MaterialTheme.colorScheme.secondaryContainer else normal,
+        animationSpec = tween(LIT_FADE_MILLIS),
+        label = "litRow",
+    )
+    return color
+}
+
+private const val LIT_FADE_MILLIS = 400

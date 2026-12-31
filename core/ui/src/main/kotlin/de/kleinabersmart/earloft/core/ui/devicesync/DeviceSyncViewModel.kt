@@ -88,7 +88,7 @@ sealed interface GpodderConnectState {
 }
 
 
-/** Settings → General → Sync between devices (`sync_konzept.md` 6). */
+/** Settings → Sync and backup → Sync between devices (`sync_konzept.md` 6). */
 @HiltViewModel
 class DeviceSyncViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
