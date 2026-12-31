@@ -174,6 +174,10 @@ interface MergeDao {
     @Query("UPDATE queue_items SET songId = :into WHERE songId = :from")
     suspend fun moveQueueItems(from: Long, into: Long)
 
+    /** A smart playlist that already keeps [into] keeps it at its place. */
+    @Query("UPDATE OR IGNORE smart_playlist_selection SET songId = :into WHERE songId = :from")
+    suspend fun moveSmartSelection(from: Long, into: Long)
+
     /** Keeps the lyrics [into] already has. */
     @Query("UPDATE OR IGNORE lyrics SET songId = :into WHERE songId = :from")
     suspend fun moveLyrics(from: Long, into: Long)

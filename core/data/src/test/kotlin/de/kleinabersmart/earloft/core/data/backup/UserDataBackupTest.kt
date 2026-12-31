@@ -407,8 +407,10 @@ class UserDataBackupTest {
         assertEquals(listOf(UserSmartPlaylistEntity("k1", "Not played for a while", SPEC, 5)), user.userDataDao().smartPlaylists())
 
         dao.update(id, "Wiederentdecken", SPEC, 6)
+        dao.setKeepDownloaded(id, true)
+        dao.setSelectedAt(id, 8)
         backup.mirror()
-        assertEquals(listOf("Wiederentdecken"), user.userDataDao().smartPlaylists().map { it.name })
+        assertEquals(listOf("Wiederentdecken" to true), user.userDataDao().smartPlaylists().map { it.name to it.keepDownloaded })
 
         val newDevice = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
         try {
@@ -419,6 +421,9 @@ class UserDataBackupTest {
             assertEquals("Wiederentdecken", restored.name)
             assertEquals(SPEC, restored.specJson)
             assertEquals("k1", restored.backupKey)
+            // Kept up to date here too, but the songs are chosen anew.
+            assertTrue(restored.keepDownloaded)
+            assertEquals(0, restored.selectedAt)
         } finally {
             newDevice.close()
         }

@@ -54,6 +54,9 @@ data class DownloadSizeRow(
     val sourceEnabled: Boolean,
 )
 
+/** A song a smart playlist keeps downloaded (`smart_playlist_selection`). */
+data class KeptSongRow(val songId: Long, val smartPlaylistId: Long)
+
 /** Changes when downloads come or go ([count]) or the finished downloads no automation holds change ([fixedBytes]). */
 data class MusicLimitTriggerRow(val count: Int, val fixedBytes: Long)
 
@@ -257,17 +260,17 @@ interface DownloadDao {
     suspend fun getAllExcluded(): List<Long>
 
     /**
-     * Downloads an automation ([pins], or a `pinnedBy` starting with [pinPrefix]) holds for songs the user excluded. Normally
+     * Downloads an automation ([pins], or a `pinnedBy` starting with [serverPrefix] or [smartPrefix]) holds for songs the user excluded. Normally
      * there are none, as the automations skip excluded songs; after a device change the backed-up exclusion can arrive just
      * after the sync brought the song and an automation queued it.
      */
     @Query(
         """
         SELECT d.* FROM downloads d JOIN download_exclusions e ON e.songId = d.songId
-        WHERE d.pinnedBy IN (:pins) OR d.pinnedBy LIKE :pinPrefix || '%'
+        WHERE d.pinnedBy IN (:pins) OR d.pinnedBy LIKE :serverPrefix || '%' OR d.pinnedBy LIKE :smartPrefix || '%'
         """,
     )
-    suspend fun getAutomaticOfExcluded(pins: List<String>, pinPrefix: String): List<DownloadEntity>
+    suspend fun getAutomaticOfExcluded(pins: List<String>, serverPrefix: String, smartPrefix: String): List<DownloadEntity>
 
     // --- Favorite downloads (smart downloads) ---
 
@@ -336,6 +339,26 @@ interface DownloadDao {
     )
     suspend fun getServerSongsForLimit(sourceId: String): List<FavoriteSizeRow>
 
+    /**
+     * Music limit: the songs the smart playlist [smartPlaylistId] keeps that can play and have no file on the device, in its order.
+     */
+    @Query(
+        """
+        SELECT $SONG_SIZE_COLUMNS FROM smart_playlist_selection sel JOIN songs s ON s.songId = sel.songId
+        WHERE sel.smartPlaylistId = :smartPlaylistId AND $SONG_VISIBLE AND NOT $SONG_LOCAL
+        ORDER BY sel.position
+        """,
+    )
+    suspend fun getKeptSongsForLimit(smartPlaylistId: Long): List<FavoriteSizeRow>
+
+    /** Those of [songIds] that have no file on the device, with what their download takes (at most 900 IDs). */
+    @Query("SELECT $SONG_SIZE_COLUMNS FROM songs s WHERE s.songId IN (:songIds) AND $SONG_VISIBLE AND NOT $SONG_LOCAL")
+    suspend fun getSizesOfSongs(songIds: List<Long>): List<FavoriteSizeRow>
+
+    /** Music limit: the songs of the stored queue, whose finished downloads stay. */
+    @Query("SELECT DISTINCT songId FROM queue_items")
+    suspend fun getPlayQueueSongIds(): List<Long>
+
     /** Music limit: every download with what it takes. */
     @Query(
         """
@@ -351,17 +374,18 @@ interface DownloadDao {
 
     /**
      * Music limit: plan again when downloads come or go or the finished downloads change that no automation ([pins], a
-     * `pinnedBy` starting with [pinPrefix]) holds; those take room the automations no longer have.
+     * `pinnedBy` starting with [serverPrefix] or [smartPrefix]) holds; those take room the automations no longer have.
      */
     @Query(
         """
         SELECT COUNT(*) AS count,
-               COALESCE(SUM(CASE WHEN state = 'DONE' AND COALESCE(pinnedBy, '') NOT IN (:pins) AND COALESCE(pinnedBy, '') NOT LIKE :pinPrefix || '%'
+               COALESCE(SUM(CASE WHEN state = 'DONE' AND COALESCE(pinnedBy, '') NOT IN (:pins)
+                   AND COALESCE(pinnedBy, '') NOT LIKE :serverPrefix || '%' AND COALESCE(pinnedBy, '') NOT LIKE :smartPrefix || '%'
                    THEN bytesTotal ELSE 0 END), 0) AS fixedBytes
         FROM downloads
         """,
     )
-    fun observeMusicLimitTrigger(pins: List<String>, pinPrefix: String): Flow<MusicLimitTriggerRow>
+    fun observeMusicLimitTrigger(pins: List<String>, serverPrefix: String, smartPrefix: String): Flow<MusicLimitTriggerRow>
 
     /** Downloads made automatically (because of a favorite) whose song the automation no longer wants. */
     @Query(
@@ -383,6 +407,15 @@ interface DownloadDao {
     )
     suspend fun repinForSongs(from: String, to: String, songIds: List<Long>)
 
+    /** Like [repinForSongs], for all pins starting with [prefix]. */
+    @Query(
+        """
+        UPDATE downloads SET pinnedBy = :to
+        WHERE pinnedBy LIKE :prefix || '%' AND sourceUid IN (SELECT uid FROM song_sources WHERE songId IN (:songIds))
+        """,
+    )
+    suspend fun repinPrefixForSongs(prefix: String, to: String, songIds: List<Long>)
+
     @Query("UPDATE downloads SET pinnedBy = :to WHERE pinnedBy = :from")
     suspend fun repinAll(from: String, to: String)
 
@@ -392,6 +425,36 @@ interface DownloadDao {
     /** Hands the downloads [sourceUids] to the rule [to], whoever had them before. */
     @Query("UPDATE downloads SET pinnedBy = :to WHERE sourceUid IN (:sourceUids)")
     suspend fun repin(sourceUids: List<String>, to: String)
+
+    // --- Smart playlists kept downloaded ---
+
+    /**
+     * Downloads with [pinnedBy] whose song the smart playlist [smartPlaylistId] no longer keeps. Those of disabled servers are
+     * missing (as in [getPinnedByOutsideAlbums]: their songs only drop out because they are hidden), and so are songs of the stored
+     * queue: they may be playing without a network right now.
+     */
+    @Query(
+        """
+        SELECT d.* FROM downloads d
+        JOIN song_sources ss ON ss.uid = d.sourceUid
+        JOIN sources src ON src.sourceId = ss.sourceId AND src.enabled = 1
+        WHERE d.pinnedBy = :pinnedBy
+            AND ss.songId NOT IN (SELECT songId FROM smart_playlist_selection WHERE smartPlaylistId = :smartPlaylistId)
+            AND ss.songId NOT IN (SELECT songId FROM queue_items)
+        """,
+    )
+    suspend fun getPinnedByOutsideSelection(pinnedBy: String, smartPlaylistId: Long): List<DownloadEntity>
+
+    /** Those of [songIds] smart playlists keep downloaded right now, in the playlists' order; a song of several once for each. */
+    @Query(
+        """
+        SELECT sel.songId, sel.smartPlaylistId FROM smart_playlist_selection sel
+        JOIN smart_playlists p ON p.smartPlaylistId = sel.smartPlaylistId AND p.keepDownloaded = 1 AND p.selectedAt > 0
+        WHERE sel.songId IN (:songIds)
+        ORDER BY p.name COLLATE NOCASE, p.smartPlaylistId
+        """,
+    )
+    suspend fun getKeptBySmartPlaylists(songIds: List<Long>): List<KeptSongRow>
 
     // --- Download an entire server ---
 

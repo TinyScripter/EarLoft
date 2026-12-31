@@ -51,6 +51,7 @@ import de.kleinabersmart.earloft.core.database.entity.PlaylistEntryEntity
 import de.kleinabersmart.earloft.core.database.entity.QueueItemEntity
 import de.kleinabersmart.earloft.core.database.entity.ServerStatsCacheEntity
 import de.kleinabersmart.earloft.core.database.entity.SmartPlaylistEntity
+import de.kleinabersmart.earloft.core.database.entity.SmartPlaylistSelectionEntity
 import de.kleinabersmart.earloft.core.database.entity.SongArtistCrossRef
 import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongFtsEntity
@@ -112,9 +113,10 @@ import java.io.File
         SyncRecordEntity::class,
         SyncCursorEntity::class,
         SmartPlaylistEntity::class,
+        SmartPlaylistSelectionEntity::class,
         WebDavBookServerEntity::class,
     ],
-    version = 62,
+    version = 63,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2, spec = EarLoftDatabase.AddSearchIndex::class),
@@ -178,6 +180,7 @@ import java.io.File
         AutoMigration(from = 59, to = 60),
         AutoMigration(from = 60, to = 61),
         AutoMigration(from = 61, to = 62),
+        AutoMigration(from = 62, to = 63),
     ],
 )
 abstract class EarLoftDatabase : RoomDatabase() {

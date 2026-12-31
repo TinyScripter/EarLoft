@@ -245,6 +245,8 @@ data class UserSmartPlaylistEntity(
     val name: String,
     val specJson: String,
     val updatedAt: Long,
+    /** Its songs are kept downloaded (since version 30); which ones is chosen anew on the new device. */
+    @ColumnInfo(defaultValue = "0") val keepDownloaded: Boolean = false,
 )
 
 /** Favorite of a song without a server source; server favorites come with the sync. */

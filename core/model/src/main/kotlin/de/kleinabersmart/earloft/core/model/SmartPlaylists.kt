@@ -9,6 +9,8 @@ data class SmartPlaylist(
     val name: String,
     val spec: SmartPlaylistSpec,
     val updatedAt: Long,
+    /** Its songs are downloaded and kept up to date: new matches come, what no longer matches goes, at most once a day. */
+    val keepDownloaded: Boolean = false,
 )
 
 /** Songs and total duration of a [SmartPlaylist] right now. */

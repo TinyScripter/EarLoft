@@ -11,6 +11,7 @@ import de.kleinabersmart.earloft.core.database.entity.LyricsEntity
 import de.kleinabersmart.earloft.core.database.entity.PlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntryEntity
+import de.kleinabersmart.earloft.core.database.entity.SmartPlaylistEntity
 import de.kleinabersmart.earloft.core.datasource.MusicDataSource
 import de.kleinabersmart.earloft.core.datasource.PlaybackLocation
 import de.kleinabersmart.earloft.core.datasource.RawArtist
@@ -202,6 +203,12 @@ class LibrarySyncTest {
         db.playbackDao().insertPlayEventIfSongExists(PlayEventEntity(songId = plexSong, playedAt = 1_000, listenedMs = 60_000))
         val playlistId = db.playlistDao().insertPlaylist(PlaylistEntity(name = "Mix", updatedAt = 1))
         db.playlistDao().insertEntries(listOf(PlaylistEntryEntity(playlistId = playlistId, songId = plexSong, position = 0)))
+        // Two smart playlists keep it downloaded, one of them the other server's song as well.
+        val ndSong = db.libraryDao().observeSongRows().first().single { it.songId != plexSong }.songId
+        val keptOne = db.smartPlaylistDao().insert(SmartPlaylistEntity(name = "One", specJson = "{}", updatedAt = 1, backupKey = "k1"))
+        val keptBoth = db.smartPlaylistDao().insert(SmartPlaylistEntity(name = "Both", specJson = "{}", updatedAt = 1, backupKey = "k2"))
+        db.smartPlaylistDao().replaceSelection(keptOne, listOf(plexSong), selectedAt = 1)
+        db.smartPlaylistDao().replaceSelection(keptBoth, listOf(plexSong, ndSong), selectedAt = 1)
 
         // Now it reads the tags of the file.
         syncer.syncAdding(db, FakeSource("plex", listOf(renamed.copy(albumTitle = "Takk...", lastModified = 2))))
@@ -213,6 +220,8 @@ class LibrarySyncTest {
             assertEquals(song.songId, cursor.getLong(0))
         }
         assertEquals(listOf("Glósóli"), db.playlistDao().observeEntryRows(playlistId).first().map { it.song.title })
+        assertEquals(listOf(song.songId), db.smartPlaylistDao().getSelection(keptOne))
+        assertEquals(listOf(song.songId), db.smartPlaylistDao().getSelection(keptBoth))
         assertEquals(1, db.libraryDao().observeAlbumRows().first().size)
     }
 

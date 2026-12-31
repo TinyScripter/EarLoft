@@ -178,6 +178,7 @@ class MergeResolver @Inject constructor(
             mergeDao.movePlayEvents(from.songId, into.songId)
             mergeDao.movePlaylistEntries(from.songId, into.songId)
             mergeDao.moveQueueItems(from.songId, into.songId)
+            mergeDao.moveSmartSelection(from.songId, into.songId)
             mergeDao.moveLyrics(from.songId, into.songId)
             mergeDao.moveDownloadExclusions(from.songId, into.songId)
             // A quick sync may have brought the new ID earlier, and an automation fetched it without the exclusion (review5 8.16 D4).
@@ -199,6 +200,7 @@ class MergeResolver @Inject constructor(
         mergeDao.movePlayEvents(from.songId, into.songId)
         mergeDao.movePlaylistEntries(from.songId, into.songId)
         mergeDao.moveQueueItems(from.songId, into.songId)
+        mergeDao.moveSmartSelection(from.songId, into.songId)
         mergeDao.moveLyrics(from.songId, into.songId)
         mergeDao.moveDownloadExclusions(from.songId, into.songId)
         mergeDao.moveDownloadsOfSong(from.songId, into.songId)

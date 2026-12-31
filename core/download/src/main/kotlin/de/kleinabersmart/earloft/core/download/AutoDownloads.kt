@@ -34,6 +34,8 @@ import javax.inject.Singleton
  * - **Whole servers:** at startup, when the setting changes and after every sync (new songs).
  * - **Newest and most played albums:** at startup, when the settings change, after every sync (including the songs of a
  *   new album that only arrived after it first appeared) and as soon as the selection of albums changes.
+ * - **Smart playlists** switched to be kept up to date: at startup, after every sync and when the switch or their rules change. Their
+ *   songs are only chosen anew about once a day ([DownloadRepository.reconcileSmartPlaylists]).
  *
  * Before each reconcile what the backup knows applies ([UserDataBackup.applyWaiting]): after a device change the songs whose
  * download the user removed come back with the sync, and would be downloaded before their exclusion is restored otherwise.
@@ -91,6 +93,15 @@ class AutoDownloads @Inject constructor(
                 .collectLatest { (albumIds, rule) ->
                     applyBackup()
                     repository.reconcileAlbumDownloads(albumIds, rule.keepFavorites, rule.favoriteArtists)
+                }
+        }
+        scope.launch {
+            combine(repository.keptSmartPlaylists(), settings.musicLimitGb, syncsFinished.onStart { emit(Unit) }) { _, _, _ -> }
+                // Not cancelled halfway: choosing the songs and removing the dropped ones belong together.
+                .conflate()
+                .collect {
+                    applyBackup()
+                    repository.reconcileSmartPlaylists()
                 }
         }
         scope.launch {

@@ -22,6 +22,7 @@ import de.kleinabersmart.earloft.core.model.DownloadPins
 import de.kleinabersmart.earloft.core.model.DownloadState
 import de.kleinabersmart.earloft.core.model.DownloadedAlbum
 import de.kleinabersmart.earloft.core.model.OfflineMark
+import de.kleinabersmart.earloft.core.model.SmartPlaylist
 import de.kleinabersmart.earloft.core.model.SongOfflineLookup
 import de.kleinabersmart.earloft.core.model.SongOfflineState
 import de.kleinabersmart.earloft.core.model.SongOfflineStatus
@@ -43,6 +44,9 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
+
+/** Songs without a file on the device and roughly what downloading them takes. */
+data class DownloadEstimate(val songCount: Int, val bytes: Long)
 
 /** Downloading, removing and displaying downloads (concept 2, "Offline"). */
 @Singleton
@@ -86,11 +90,30 @@ class DownloadRepository @Inject constructor(
     /**
      * Downloads the songs matching the smart playlist right now, all of them regardless of what can play at the moment (decision E6:
      * a snapshot). Songs that drop out later stay until the download is removed; new matches only come with downloading again.
-     * Nothing for a random order ([de.kleinabersmart.earloft.core.model.SmartPlaylistSpec.canDownload]).
+     * Nothing for a random order ([de.kleinabersmart.earloft.core.model.SmartPlaylistSpec.canDownload]). One that is kept up to date
+     * ([reconcileSmartPlaylists]) stays so: what the user removed or what failed of its songs is fetched again.
      */
     suspend fun downloadSmartPlaylist(smartPlaylistId: Long): Int {
+        if (smartPlaylists.get(smartPlaylistId)?.keepDownloaded == true) return downloadKeptSongs(smartPlaylistId)
         val songIds = smartPlaylists.songIdsToDownload(smartPlaylistId) ?: return 0
         return enqueue(songIds, pinnedBy = DownloadPins.smartPlaylist(smartPlaylistId))
+    }
+
+    private suspend fun downloadKeptSongs(smartPlaylistId: Long): Int {
+        val chunks = smartPlaylists.getSelection(smartPlaylistId).chunked(SQLITE_MAX_VARIABLES)
+        chunks.forEach { downloadDao.unexclude(it) }
+        if (!applyMusicLimit()) return enqueue(chunks.flatten(), DownloadPins.smartPlaylistKept(smartPlaylistId))
+        val failed = chunks.flatMap { downloadDao.getForSongs(it) }.filter { it.state == DownloadState.FAILED }.map { it.sourceUid }
+        val retried = failed.chunked(SQLITE_MAX_VARIABLES).sumOf { downloadDao.retryFailed(it) }
+        if (retried > 0) scheduler.enqueue()
+        return retried
+    }
+
+    /** What downloading [songIds] roughly takes, without those that have a file on the device (local or already downloaded). */
+    suspend fun estimate(songIds: List<Long>): DownloadEstimate {
+        val downloaded = downloadDao.getDownloadSizes().filter { it.state == DownloadState.DONE }.mapTo(HashSet()) { it.songId }
+        val rows = songIds.distinct().filter { it !in downloaded }.chunked(SQLITE_MAX_VARIABLES).flatMap { downloadDao.getSizesOfSongs(it) }
+        return DownloadEstimate(rows.size, rows.sumOf { plannedSongBytes(it) })
     }
 
     /**
@@ -112,9 +135,13 @@ class DownloadRepository @Inject constructor(
                 wanted.forEach { downloadDao.unexclude(it) }
                 wanted
             }
-            // A download belongs to the strongest rule that wants it (manual > whole server > newest/most played albums >
-            // favorites): whoever requests an automatically downloaded song themselves keeps it even without a favorite.
+            // A download belongs to the strongest rule that wants it (manual > whole server > smart playlists kept up to date >
+            // newest/most played albums > favorites): whoever requests an automatically downloaded song themselves keeps it even
+            // without a favorite.
             weakerPins(pinnedBy).forEach { weaker -> chunks.forEach { downloadDao.repinForSongs(weaker, pinnedBy, it) } }
+            if (takesOverKeptSmartPlaylists(pinnedBy)) {
+                chunks.forEach { downloadDao.repinPrefixForSongs(DownloadPins.SMART_PLAYLIST_KEPT_PREFIX, pinnedBy, it) }
+            }
             // A request of the user (by hand, album, playlist, another smart playlist) also takes over what a smart playlist fetched:
             // removing that smart playlist's download no longer takes them away (before, whoever came first kept the download). The
             // smart playlist gets back what it still matches when the newer one goes ([smartPlaylistsWanting]).
@@ -182,13 +209,23 @@ class DownloadRepository @Inject constructor(
     /**
      * Removes what the smart playlist's download fetched, also songs that no longer match; songs that came with an album, a playlist
      * or by hand stay (those take a smart playlist's download over, [enqueue]). As with [removePlaylist], nothing is excluded from the
-     * automations, and a song one of them or another downloaded smart playlist wants goes back to it.
+     * automations, and a song one of them or another downloaded smart playlist wants goes back to it. One that is kept up to date no
+     * longer is: otherwise its songs would come back.
      */
-    suspend fun removeSmartPlaylist(smartPlaylistId: Long) {
+    suspend fun removeSmartPlaylist(smartPlaylistId: Long) = smartLock.withLock {
+        smartPlaylists.setKeepDownloaded(smartPlaylistId, false)
         val pin = DownloadPins.smartPlaylist(smartPlaylistId)
-        val downloads = downloadDao.getPinnedBy(pin)
+        handBackOrRemove(downloadDao.getPinnedBy(pin), except = pin)
+    }
+
+    /**
+     * [downloads] a smart playlist no longer wants: those an automation or another downloaded smart playlist (other than [except])
+     * wants go to it, the rest is deleted without being excluded.
+     */
+    private suspend fun handBackOrRemove(downloads: List<DownloadEntity>, except: String) {
+        if (downloads.isEmpty()) return
         val songIds = downloads.map { it.songId }.distinct()
-        val wanted = automationsWanting(songIds) + smartPlaylistsWanting(songIds, except = pin)
+        val wanted = automationsWanting(songIds) + smartPlaylistsWanting(songIds, except = except)
         val (kept, removed) = downloads.partition { it.songId in wanted }
         database.withTransaction {
             kept.groupBy { wanted.getValue(it.songId) }
@@ -202,25 +239,41 @@ class DownloadRepository @Inject constructor(
 
     @Volatile private var favoriteArtistsRule = false
 
-    @Volatile private var serverRule: Set<String> = emptySet()
+    @Volatile private var serverRule: Set<String>? = null
 
     @Volatile private var autoAlbumsRule: List<Long>? = null
 
+    /** Whether [autoAlbumsRule] was set; there `null` also means that both album rules are off. */
+    @Volatile private var autoAlbumsReconciled = false
+
     /**
-     * Of [songIds], those an automation wants right now, with its pin; the strongest wins as in [enqueue] (whole server > newest and
-     * most played albums > favorites). Songs the user removed are left out, as the automations skip them.
+     * Of [songIds], those an automation wants right now, with its pin; the strongest wins as in [enqueue] (whole server > smart
+     * playlists kept up to date > newest and most played albums > favorites). Songs the user removed are left out, as the automations
+     * skip them. A rule that hasn't reconciled since the app started comes from the settings: at startup the smart playlists may
+     * reconcile first, and would delete what another automation is about to want.
      */
     private suspend fun automationsWanting(songIds: List<Long>): Map<Long, String> {
         val wanted = HashMap<Long, String>()
-        if (favoritesRule == true) {
-            val favorites = downloadDao.getFavoriteSongIds(favoriteArtistsRule).toHashSet()
+        val reconciledFavorites = favoritesRule
+        if (reconciledFavorites ?: settings.autoDownloadFavorites.first()) {
+            val withArtists = if (reconciledFavorites != null) favoriteArtistsRule else settings.autoDownloadFavoriteArtists.first()
+            val favorites = downloadDao.getFavoriteSongIds(withArtists).toHashSet()
             songIds.filter { it in favorites }.forEach { wanted[it] = PINNED_FAVORITES }
         }
-        autoAlbumsRule?.let { albumIds ->
+        val autoAlbums = if (autoAlbumsReconciled) {
+            autoAlbumsRule
+        } else {
+            autoAlbumIds(settings.autoDownloadNewestAlbums.first(), settings.autoDownloadMostPlayedAlbums.first()).first()
+        }
+        autoAlbums?.let { albumIds ->
             val songs = albumIds.flatMapTo(HashSet()) { libraryDao.getSongIdsOfAlbum(it) }
             songIds.filter { it in songs }.forEach { wanted[it] = PINNED_AUTO_ALBUMS }
         }
-        val servers = serverRule
+        val keptBy = HashMap<Long, String>()
+        songIds.chunked(SQLITE_MAX_VARIABLES).flatMap { downloadDao.getKeptBySmartPlaylists(it) }
+            .forEach { keptBy.putIfAbsent(it.songId, DownloadPins.smartPlaylistKept(it.smartPlaylistId)) }
+        wanted += keptBy
+        val servers = serverRule ?: settings.autoDownloadServers.first()
         if (servers.isNotEmpty()) {
             songIds.chunked(SQLITE_MAX_VARIABLES).flatMap { libraryDao.getPlayableSourcesOfSongs(it) }
                 .filter { it.sourceId in servers }
@@ -266,7 +319,13 @@ class DownloadRepository @Inject constructor(
      * just before its exclusion arrives, and no later reconcile would remove it (it is still a favorite or on the server).
      */
     private suspend fun dropExcludedAutomatic() {
-        remove(downloadDao.getAutomaticOfExcluded(listOf(PINNED_FAVORITES, PINNED_AUTO_ALBUMS), PINNED_SERVER_PREFIX))
+        remove(
+            downloadDao.getAutomaticOfExcluded(
+                listOf(PINNED_FAVORITES, PINNED_AUTO_ALBUMS),
+                serverPrefix = PINNED_SERVER_PREFIX,
+                smartPrefix = DownloadPins.SMART_PLAYLIST_KEPT_PREFIX,
+            ),
+        )
     }
 
     private suspend fun exclude(songIds: List<Long>) {
@@ -296,6 +355,46 @@ class DownloadRepository @Inject constructor(
         enqueue(downloadDao.getFavoriteSongIds(withArtists), PINNED_FAVORITES, retryFailed = false)
     }
 
+    /** Held around choosing, handing over and removing the songs of smart playlists; taken before [limitLock]. */
+    private val smartLock = Mutex()
+
+    /**
+     * Reconciles the smart playlists kept up to date: about once a day, and at once when one is switched on or its rules change, their
+     * songs are chosen anew ([SmartPlaylistRepository.refreshSelections]). New ones are enqueued; what dropped out goes to another
+     * automation or playlist that wants it, otherwise it is deleted – except songs of the stored queue, which stay until a later
+     * reconcile. Those of a playlist switched off or deleted are kept, as its snapshot or as manual ones.
+     */
+    suspend fun reconcileSmartPlaylists() = smartLock.withLock {
+        val kept = smartPlaylists.refreshSelections()
+        releaseSwitchedOff()
+        if (kept.isEmpty()) return@withLock
+        kept.forEach { id ->
+            val pin = DownloadPins.smartPlaylistKept(id)
+            handBackOrRemove(downloadDao.getPinnedByOutsideSelection(pin, id), except = pin)
+        }
+        dropExcludedAutomatic()
+        if (applyMusicLimit()) return@withLock
+        // As with favorites: don't retry failed ones on every reconcile.
+        kept.forEach { enqueue(smartPlaylists.getSelection(it), DownloadPins.smartPlaylistKept(it), retryFailed = false) }
+    }
+
+    /** Normally there are none; a reconcile or plan running while the switch was turned off may have enqueued some more. */
+    private suspend fun releaseSwitchedOff() {
+        val pins = downloadDao.getPinnedByWithPrefix(DownloadPins.SMART_PLAYLIST_KEPT_PREFIX)
+        if (pins.isEmpty()) return
+        val playlists = smartPlaylists.getAll().associateBy { DownloadPins.smartPlaylistKept(it.id) }
+        pins.forEach { pin ->
+            val playlist = playlists[pin]
+            when {
+                playlist == null -> downloadDao.repinAll(pin, PINNED_MANUAL)
+                !playlist.keepDownloaded -> downloadDao.repinAll(pin, DownloadPins.smartPlaylist(playlist.id))
+            }
+        }
+    }
+
+    /** The smart playlists [reconcileSmartPlaylists] looks after. */
+    fun keptSmartPlaylists(): Flow<List<SmartPlaylist>> = smartPlaylists.observeKept()
+
     private val limitLock = Mutex()
 
     /**
@@ -309,7 +408,8 @@ class DownloadRepository @Inject constructor(
      * The music limit ([DownloadSettings.musicLimitGb]): the automations download what [planMusicLimit] picks within the room the
      * user's own downloads leave, everything else they hold goes (without being excluded: it comes back once there is room). The
      * rules come from the settings, not from what the reconciles last saw, so every caller plans alike, also right after the app
-     * starts. Downloads of a disabled server count but stay, as without a limit. Failed ones aren't retried here.
+     * starts. Downloads of a disabled server count but stay, as without a limit, and so do finished ones of the stored queue: they may
+     * be playing without a network right now. Failed ones aren't retried here.
      * @return `false` without a limit: the caller enqueues as before.
      */
     suspend fun applyMusicLimit(): Boolean = limitLock.withLock {
@@ -318,6 +418,9 @@ class DownloadRepository @Inject constructor(
         val favoritesOn = settings.autoDownloadFavorites.first()
         val albumIds = autoAlbumIds(settings.autoDownloadNewestAlbums.first(), settings.autoDownloadMostPlayedAlbums.first()).first()
         val servers = settings.autoDownloadServers.first()
+        // Without those whose songs aren't chosen yet: what they hold is left alone until then.
+        val keptPlaylists = smartPlaylists.keptWithSelection()
+        val keptPins = keptPlaylists.mapTo(HashSet()) { DownloadPins.smartPlaylistKept(it) }
         // Only the downloads of a rule that is on are the automations' to plan. Those of a rule just switched off are kept: its
         // reconcile hands them over as manual, but may run after this plan (another rule's reconcile or the trigger came first).
         val ruleOn = { pin: String ->
@@ -325,17 +428,23 @@ class DownloadRepository @Inject constructor(
                 pin == PINNED_FAVORITES -> favoritesOn
                 pin == PINNED_AUTO_ALBUMS -> albumIds != null
                 pin.startsWith(PINNED_SERVER_PREFIX) -> pin.removePrefix(PINNED_SERVER_PREFIX) in servers
-                else -> false
+                else -> pin in keptPins
             }
         }
         val downloads = downloadDao.getDownloadSizes()
-        val (automatic, fixed) = downloads.partition { it.sourceEnabled && it.pinnedBy?.let(ruleOn) == true }
+        val playQueue = downloadDao.getPlayQueueSongIds().toHashSet()
+        val (automatic, fixed) = downloads.partition {
+            it.sourceEnabled && it.pinnedBy?.let(ruleOn) == true && !(it.state == DownloadState.DONE && it.songId in playQueue)
+        }
         val done = automatic.filter { it.state == DownloadState.DONE }.associate { it.songId to (it.bytesTotal ?: 0) }
         val sized = { row: FavoriteSizeRow -> SizedSong(row.songId, done[row.songId] ?: droppedBytes[row.songId] ?: plannedSongBytes(row)) }
         val wishes = buildList {
             if (favoritesOn) {
                 val withArtists = settings.autoDownloadFavoriteArtists.first()
                 add(AutomationWish(PINNED_FAVORITES, downloadDao.getFavoritesForLimit(withArtists).map(sized)))
+            }
+            keptPlaylists.forEach { id ->
+                add(AutomationWish(DownloadPins.smartPlaylistKept(id), downloadDao.getKeptSongsForLimit(id).map(sized)))
             }
             if (albumIds != null) {
                 // Album by album in the rule's order (newest, then most played); at most a few hundred.
@@ -361,7 +470,11 @@ class DownloadRepository @Inject constructor(
 
     /** Changes when the music limit has to plan again ([applyMusicLimit]): downloads came or went, or the user's own ones changed. */
     fun musicLimitTrigger(): Flow<Any> =
-        downloadDao.observeMusicLimitTrigger(listOf(PINNED_FAVORITES, PINNED_AUTO_ALBUMS), PINNED_SERVER_PREFIX).distinctUntilChanged()
+        downloadDao.observeMusicLimitTrigger(
+            listOf(PINNED_FAVORITES, PINNED_AUTO_ALBUMS),
+            serverPrefix = PINNED_SERVER_PREFIX,
+            smartPrefix = DownloadPins.SMART_PLAYLIST_KEPT_PREFIX,
+        ).distinctUntilChanged()
 
     /**
      * Shared download limit (car, [SharedDownloadLimit]): exactly [songIds] are downloaded, under the favorites' pin; every other song
@@ -428,6 +541,7 @@ class DownloadRepository @Inject constructor(
      */
     suspend fun reconcileAlbumDownloads(albumIds: List<Long>?, keepFavorites: Boolean, favoriteArtists: Boolean = false) {
         autoAlbumsRule = albumIds
+        autoAlbumsReconciled = true
         if (albumIds == null) {
             if (keepFavorites) downloadDao.repinFavoritesOutsideAlbums(PINNED_AUTO_ALBUMS, PINNED_FAVORITES, emptyList(), favoriteArtists)
             downloadDao.repinAll(PINNED_AUTO_ALBUMS, PINNED_MANUAL)
@@ -562,18 +676,27 @@ class DownloadRepository @Inject constructor(
         const val SQLITE_MAX_VARIABLES = 900
         const val TAG = "DownloadRepository"
 
-        /** Which automation a song's download belongs to when several want it: whole server > newest/most played albums > favorites. */
+        /**
+         * Which automation a song's download belongs to when several want it: whole server > smart playlists kept up to date >
+         * newest/most played albums > favorites. Smart playlists before the albums, whose reconcile deletes what drops out: they would
+         * only fetch it again the next day.
+         */
         fun pinStrength(pin: String): Int = when {
-            pin.startsWith(PINNED_SERVER_PREFIX) -> 2
+            pin.startsWith(PINNED_SERVER_PREFIX) -> 3
+            pin.startsWith(DownloadPins.SMART_PLAYLIST_KEPT_PREFIX) -> 2
             pin == PINNED_AUTO_ALBUMS -> 1
             else -> 0
         }
 
         /** Downloads of an automation (not requested by the user): they skip songs the user removed. */
         fun isAutomatic(pinnedBy: String): Boolean =
-            pinnedBy == PINNED_FAVORITES || pinnedBy == PINNED_AUTO_ALBUMS || pinnedBy.startsWith(PINNED_SERVER_PREFIX)
+            pinnedBy == PINNED_FAVORITES || pinnedBy == PINNED_AUTO_ALBUMS || pinnedBy.startsWith(PINNED_SERVER_PREFIX) ||
+                pinnedBy.startsWith(DownloadPins.SMART_PLAYLIST_KEPT_PREFIX)
 
-        /** The automatic rules whose downloads [pinnedBy] takes over. */
+        /** Whether [pinnedBy] takes over the downloads of smart playlists kept up to date: the user's own requests and whole servers. */
+        fun takesOverKeptSmartPlaylists(pinnedBy: String): Boolean = !isAutomatic(pinnedBy) || pinnedBy.startsWith(PINNED_SERVER_PREFIX)
+
+        /** The automatic rules whose downloads [pinnedBy] takes over, besides those of [takesOverKeptSmartPlaylists]. */
         fun weakerPins(pinnedBy: String): List<String> = when (pinnedBy) {
             PINNED_FAVORITES -> emptyList()
             PINNED_AUTO_ALBUMS -> listOf(PINNED_FAVORITES)

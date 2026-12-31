@@ -11,7 +11,16 @@ object DownloadPins {
     /** The snapshot of a smart playlist's songs (decision E6). */
     fun smartPlaylist(id: Long): String = "$SMART_PLAYLIST_PREFIX$id"
 
-    /** The smart playlist of the pin [pinnedBy]; `null` if it is another one. */
+    /** Start of the pins of smart playlists kept up to date ([smartPlaylistKept]). */
+    const val SMART_PLAYLIST_KEPT_PREFIX = "smart-auto:"
+
+    /**
+     * The songs of a smart playlist kept up to date: an automation, unlike the snapshot [smartPlaylist]. A pin of its own, so that
+     * the pin alone tells whether the user asked for a download or an automation fetched it.
+     */
+    fun smartPlaylistKept(id: Long): String = "$SMART_PLAYLIST_KEPT_PREFIX$id"
+
+    /** The smart playlist of the snapshot pin [pinnedBy]; `null` if it is another one. */
     fun smartPlaylistId(pinnedBy: String?): Long? =
         pinnedBy?.takeIf { it.startsWith(SMART_PLAYLIST_PREFIX) }?.removePrefix(SMART_PLAYLIST_PREFIX)?.toLongOrNull()
 }

@@ -77,12 +77,12 @@ class DownloadRepositoryTest {
         syncActivity = SyncActivity(),
     )
 
-    private fun repositoryFor(library: TestLibrary) = DownloadRepository(
+    private fun repositoryFor(library: TestLibrary, smartPlaylists: SmartPlaylistRepository = smartPlaylistsFor(library)) = DownloadRepository(
         database = library.db,
         downloadDao = library.db.downloadDao(),
         libraryDao = library.db.libraryDao(),
         playlistDao = library.db.playlistDao(),
-        smartPlaylists = smartPlaylistsFor(library),
+        smartPlaylists = smartPlaylists,
         storage = storage,
         scheduler = scheduler,
         coverFiles = CoverFiles(ApplicationProvider.getApplicationContext()),
@@ -868,6 +868,378 @@ class DownloadRepositoryTest {
             settings.setMusicLimitGb(0)
             settings.setAutoDownloadFavorites(false)
         }
+    }
+
+    // --- Smart playlists kept up to date ---
+
+    /** Smart playlists kept up to date; [library]'s songs match while they are favorites. */
+    private inner class Kept(limit: Int? = null, sort: SmartPlaylistSort = SmartPlaylistSort.TITLE) {
+        val spec = SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.Favorite(true)), sort = sort, limit = limit)
+        val playlists = smartPlaylistsFor(library)
+        val downloads = repositoryFor(library, playlists)
+
+        suspend fun create(name: String = "Kept", spec: SmartPlaylistSpec = this.spec): Long =
+            playlists.create(name, spec).also { playlists.setKeepDownloaded(it, true) }
+
+        /** Makes the choices of songs older, as if this time had passed. */
+        suspend fun pass(hours: Int) {
+            val dao = library.db.smartPlaylistDao()
+            dao.getKept().filter { it.selectedAt > 0 }.forEach { dao.setSelectedAt(it.smartPlaylistId, it.selectedAt - hours * HOUR_MS) }
+        }
+    }
+
+    private suspend fun favorite(vararg songIds: Long, on: Boolean = true) =
+        songIds.forEach { library.db.syncDao().setSongFavorite(it, on, 1) }
+
+    @Test
+    fun `a kept smart playlist swaps its songs once a day, not in between`() = runTest {
+        val albumId = library.album("Takk")
+        val a = library.song(albumId, "A", "home" to "a")
+        val b = library.song(albumId, "B", "home" to "b")
+        val c = library.song(albumId, "C", "home" to "c")
+        favorite(a, b)
+        val kept = Kept()
+        val pin = "smart-auto:${kept.create()}"
+
+        kept.downloads.reconcileSmartPlaylists()
+        assertEquals(mapOf("home:a" to pin, "home:b" to pin), pins())
+
+        // As after listening to a song of "Not played for a while": it no longer matches, another one does.
+        favorite(a, on = false)
+        favorite(c)
+        kept.pass(hours = 19)
+        kept.downloads.reconcileSmartPlaylists()
+        assertEquals(setOf("home:a", "home:b"), pins().keys)
+
+        // Another instance as after an app restart: the choice is stored.
+        repositoryFor(library, kept.playlists).reconcileSmartPlaylists()
+        assertEquals(setOf("home:a", "home:b"), pins().keys)
+
+        kept.pass(hours = 1)
+        kept.downloads.reconcileSmartPlaylists()
+        assertEquals(mapOf("home:b" to pin, "home:c" to pin), pins())
+        assertTrue(library.db.downloadDao().getAllExcluded().isEmpty())
+    }
+
+    @Test
+    fun `keeping a smart playlist up to date takes its snapshot over and drops what is outdated in it`() = runTest {
+        val albumId = library.album("Takk")
+        val a = library.song(albumId, "A", "home" to "a")
+        val b = library.song(albumId, "B", "home" to "b")
+        favorite(a, b)
+        val kept = Kept()
+        val id = kept.playlists.create("Kept", kept.spec)
+        kept.downloads.downloadSmartPlaylist(id)
+        favorite(a, on = false)
+
+        kept.playlists.setKeepDownloaded(id, true)
+        kept.downloads.reconcileSmartPlaylists()
+        assertEquals(mapOf<String, String?>("home:b" to "smart-auto:$id"), pins())
+
+        // Switched off the files stay, as a snapshot that can be removed as before.
+        kept.playlists.setKeepDownloaded(id, false)
+        favorite(b, on = false)
+        kept.pass(hours = 48)
+        kept.downloads.reconcileSmartPlaylists()
+        assertEquals(mapOf<String, String?>("home:b" to "smart-playlist:$id"), pins())
+    }
+
+    @Test
+    fun `an estimate leaves out what is on the device already`() = runTest {
+        val albumId = library.album("Takk")
+        val songs = listOf(
+            library.song(albumId, "A", "home" to "a", sizeBytes = 5_000_000),
+            library.song(albumId, "B", "home" to "b", sizeBytes = 7_000_000),
+            library.song(albumId, "C", "home" to "c", sizeBytes = 9_000_000),
+            library.song(albumId, "D", "local" to "d", "home" to "d", sizeBytes = 11_000_000),
+        )
+        library.db.downloadDao().insertIfAbsent(
+            listOf(DownloadEntity("home:a", songs[0], DownloadState.DONE), DownloadEntity("home:b", songs[1], DownloadState.QUEUED)),
+        )
+
+        assertEquals(DownloadEstimate(songCount = 2, bytes = 16_000_000), repository.estimate(songs))
+    }
+
+    @Test
+    fun `other rules choose the songs at once, another name does not`() = runTest {
+        val albumId = library.album("Takk")
+        val a = library.song(albumId, "A", "home" to "a")
+        val b = library.song(albumId, "B", "home" to "b")
+        favorite(a)
+        val kept = Kept()
+        val id = kept.create()
+        kept.downloads.reconcileSmartPlaylists()
+
+        favorite(b)
+        kept.playlists.rename(id, "Renamed")
+        kept.playlists.update(id, "Renamed again", kept.spec)
+        kept.downloads.reconcileSmartPlaylists()
+        assertEquals(setOf("home:a"), pins().keys)
+
+        kept.playlists.update(id, "Renamed again", SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.PlayCount(null, 0))))
+        kept.downloads.reconcileSmartPlaylists()
+        assertEquals(setOf("home:a", "home:b"), pins().keys)
+    }
+
+    @Test
+    fun `a random order ends keeping a smart playlist up to date and its files stay`() = runTest {
+        val albumId = library.album("Takk")
+        favorite(library.song(albumId, "A", "home" to "a"))
+        val kept = Kept()
+        val id = kept.create()
+        kept.downloads.reconcileSmartPlaylists()
+
+        kept.playlists.update(id, "Kept", kept.spec.copy(sort = SmartPlaylistSort.RANDOM))
+        assertFalse(kept.playlists.get(id)!!.keepDownloaded)
+        kept.playlists.setKeepDownloaded(id, true)
+        assertFalse(kept.playlists.get(id)!!.keepDownloaded)
+        kept.downloads.reconcileSmartPlaylists()
+        assertEquals(mapOf<String, String?>("home:a" to "smart-playlist:$id"), pins())
+    }
+
+    @Test
+    fun `rules this version cannot read leave the kept downloads alone`() = runTest {
+        val albumId = library.album("Takk")
+        val a = library.song(albumId, "A", "home" to "a")
+        library.song(albumId, "B", "home" to "b")
+        favorite(a)
+        val kept = Kept()
+        val id = kept.create()
+        kept.downloads.reconcileSmartPlaylists()
+        val before = pins()
+        favorite(a, on = false)
+
+        // Without the unknown rule every song never played would match.
+        val unknown = listOf(SmartPlaylistRule.PlayCount(null, 0), SmartPlaylistRule.Unknown("mood", """{"type":"mood"}"""))
+        kept.playlists.update(id, "Kept", SmartPlaylistSpec(rules = unknown))
+        kept.pass(hours = 48)
+        kept.downloads.reconcileSmartPlaylists()
+        assertEquals(before, pins())
+
+        library.db.smartPlaylistDao().update(id, "Kept", "{oops", System.currentTimeMillis())
+        kept.downloads.reconcileSmartPlaylists()
+        assertEquals(before, pins())
+    }
+
+    @Test
+    fun `a song of the play queue stays until the queue no longer has it`() = runTest {
+        val albumId = library.album("Takk")
+        val a = library.song(albumId, "A", "home" to "a")
+        val b = library.song(albumId, "B", "home" to "b")
+        favorite(a, b)
+        val kept = Kept()
+        kept.create()
+        kept.downloads.reconcileSmartPlaylists()
+        library.db.playbackDao().replaceQueue(listOf(a))
+        favorite(a, b, on = false)
+
+        kept.pass(hours = 24)
+        kept.downloads.reconcileSmartPlaylists()
+        assertEquals(setOf("home:a"), pins().keys)
+
+        // Without waiting another day: only choosing the songs is limited to once a day.
+        library.db.playbackDao().replaceQueue(listOf(b))
+        kept.downloads.reconcileSmartPlaylists()
+        assertTrue(pins().isEmpty())
+    }
+
+    @Test
+    fun `a song that drops out goes to whoever else wants it`() = runTest {
+        val albumId = library.album("Takk")
+        val newest = library.album("Valtari")
+        val both = library.song(albumId, "Both", "home" to "a")
+        val snapshot = library.song(albumId, "Snapshot", "home" to "b")
+        val ofAlbum = library.song(newest, "Album", "home" to "c")
+        val nobody = library.song(albumId, "Nobody", "home" to "d")
+        favorite(both, snapshot, ofAlbum, nobody)
+        library.db.backupDao().insertPlayEvents(
+            listOf(PlayEventEntity(songId = both, playedAt = 1, listenedMs = 1_000)) +
+                List(5) { PlayEventEntity(songId = snapshot, playedAt = 1, listenedMs = 1_000) },
+        )
+        val kept = Kept()
+        val first = kept.create("First")
+        val second = kept.create("Second", SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.PlayCount(1, 1))))
+        val other = kept.playlists.create("Snapshot", SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.PlayCount(5, null))))
+        val holder = library.song(albumId, "Holder", "home" to "e")
+        library.db.backupDao().insertPlayEvents(List(5) { PlayEventEntity(songId = holder, playedAt = 1, listenedMs = 1_000) })
+        kept.downloads.reconcileSmartPlaylists()
+        kept.downloads.reconcileAlbumDownloads(listOf(newest), keepFavorites = false)
+        kept.downloads.downloadSmartPlaylist(other)
+        library.db.downloadDao().repin(listOf("home:b"), "smart-auto:$first")
+        // The smart playlist is stronger than the automatic albums.
+        assertEquals("smart-auto:$first", pins()["home:c"])
+
+        favorite(both, snapshot, ofAlbum, nobody, on = false)
+        kept.pass(hours = 24)
+        kept.downloads.reconcileSmartPlaylists()
+
+        assertEquals(
+            mapOf<String, String?>(
+                "home:a" to "smart-auto:$second",
+                "home:b" to "smart-playlist:$other",
+                "home:c" to "auto-albums",
+                "home:e" to "smart-playlist:$other",
+            ),
+            pins(),
+        )
+    }
+
+    @Test
+    fun `at startup a song that drops out goes to the favorites before their own reconcile ran`() = runTest {
+        val settings = DownloadSettings(ApplicationProvider.getApplicationContext())
+        try {
+            settings.setAutoDownloadFavorites(true)
+            val a = library.song(library.album("Takk"), "A", "home" to "a")
+            favorite(a)
+            val kept = Kept()
+            kept.create(spec = SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.PlayCount(null, 0))))
+            kept.downloads.reconcileSmartPlaylists()
+            library.db.backupDao().insertPlayEvents(listOf(PlayEventEntity(songId = a, playedAt = 1, listenedMs = 1_000)))
+            kept.pass(hours = 24)
+
+            repositoryFor(library, kept.playlists).reconcileSmartPlaylists()
+
+            assertEquals(mapOf<String, String?>("home:a" to "favorites"), pins())
+        } finally {
+            settings.setAutoDownloadFavorites(false)
+        }
+    }
+
+    @Test
+    fun `a song the user removed stays away from a kept smart playlist until it is downloaded again`() = runTest {
+        val albumId = library.album("Takk")
+        val a = library.song(albumId, "A", "home" to "a")
+        val b = library.song(albumId, "B", "home" to "b")
+        val c = library.song(albumId, "C", "home" to "c")
+        favorite(a, b, c)
+        val kept = Kept(limit = 2)
+        val id = kept.create()
+        kept.downloads.reconcileSmartPlaylists()
+        kept.downloads.removeSongs(listOf(a))
+
+        kept.pass(hours = 24)
+        kept.downloads.reconcileSmartPlaylists()
+        // No replacement for its place, and the page doesn't wait for it.
+        assertEquals(setOf("home:b"), pins().keys)
+        assertEquals(listOf(b), kept.playlists.observeSelection(id).first())
+
+        assertEquals(1, kept.downloads.downloadSmartPlaylist(id))
+        assertEquals(mapOf<String, String?>("home:a" to "smart-auto:$id", "home:b" to "smart-auto:$id"), pins())
+    }
+
+    @Test
+    fun `removing the download of a kept smart playlist switches it off`() = runTest {
+        val albumId = library.album("Takk")
+        val a = library.song(albumId, "A", "home" to "a")
+        favorite(a)
+        val kept = Kept()
+        val id = kept.create()
+        kept.downloads.reconcileSmartPlaylists()
+
+        kept.downloads.removeSmartPlaylist(id)
+        kept.downloads.reconcileSmartPlaylists()
+
+        assertTrue(pins().isEmpty())
+        assertFalse(kept.playlists.get(id)!!.keepDownloaded)
+        assertTrue(library.db.downloadDao().getAllExcluded().isEmpty())
+    }
+
+    @Test
+    fun `the user's own download takes over from a kept smart playlist, deleting it keeps the files`() = runTest {
+        val albumId = library.album("Takk")
+        val a = library.song(albumId, "A", "home" to "a")
+        val b = library.song(library.album("Valtari"), "B", "home" to "b")
+        favorite(a, b)
+        val kept = Kept()
+        val id = kept.create()
+        kept.downloads.reconcileSmartPlaylists()
+        kept.downloads.downloadAlbum(albumId)
+        assertEquals("album:$albumId", pins()["home:a"])
+
+        kept.playlists.delete(id)
+        kept.downloads.reconcileSmartPlaylists()
+        assertEquals(mapOf<String, String?>("home:a" to "album:$albumId", "home:b" to "manual"), pins())
+    }
+
+    @Test
+    fun `switching a server off keeps what a smart playlist keeps from it`() = runTest {
+        val albumId = library.album("Takk")
+        val a = library.song(albumId, "A", "home" to "a")
+        val b = library.song(albumId, "B", "office" to "b")
+        favorite(a, b)
+        val kept = Kept()
+        kept.create()
+        kept.downloads.reconcileSmartPlaylists()
+
+        library.db.sourceDao().setEnabled("home", false)
+        kept.pass(hours = 24)
+        kept.downloads.reconcileSmartPlaylists()
+        assertEquals(setOf("home:a", "office:b"), pins().keys)
+    }
+
+    @Test
+    fun `music limit serves kept smart playlists after the favorites and before whole servers`() = runTest {
+        val settings = DownloadSettings(ApplicationProvider.getApplicationContext())
+        try {
+            settings.setAutoDownloadFavorites(true)
+            settings.setAutoDownloadServer("home", true)
+            settings.setMusicLimitGb(1)
+            val albumId = library.album("Takk")
+            val liked = library.song(albumId, "Liked", "office" to "a", sizeBytes = 400_000_000)
+            val played = library.song(albumId, "Played", "office" to "b", sizeBytes = 400_000_000)
+            library.song(albumId, "Server", "home" to "c", dateAdded = 9, sizeBytes = 400_000_000)
+            favorite(liked)
+            library.db.backupDao().insertPlayEvents(listOf(PlayEventEntity(songId = played, playedAt = 1, listenedMs = 1_000)))
+            val kept = Kept()
+            val id = kept.create(spec = SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.PlayCount(1, null))))
+
+            kept.downloads.reconcileFavoriteDownloads(enabled = true)
+            kept.downloads.reconcileServerDownloads(setOf("home"))
+            kept.downloads.reconcileSmartPlaylists()
+            assertEquals(mapOf<String, String?>("office:a" to "favorites", "office:b" to "smart-auto:$id"), pins())
+
+            // New rules, and another plan comes before the songs are chosen: it leaves the download alone.
+            kept.playlists.update(id, "Kept", SmartPlaylistSpec(rules = listOf(SmartPlaylistRule.PlayCount(7, null))))
+            assertTrue(kept.downloads.applyMusicLimit())
+            assertEquals("smart-auto:$id", pins()["office:b"])
+            kept.downloads.reconcileSmartPlaylists()
+            assertEquals(mapOf<String, String?>("office:a" to "favorites", "home:c" to "server:home"), pins())
+        } finally {
+            settings.setMusicLimitGb(0)
+            settings.setAutoDownloadFavorites(false)
+            settings.setAutoDownloadServer("home", false)
+        }
+    }
+
+    @Test
+    fun `music limit keeps finished downloads of the play queue`() = runTest {
+        val settings = DownloadSettings(ApplicationProvider.getApplicationContext())
+        try {
+            settings.setAutoDownloadServer("home", true)
+            settings.setMusicLimitGb(1)
+            val albumId = library.album("Takk")
+            val playing = library.song(albumId, "Playing", "home" to "a", dateAdded = 1, sizeBytes = 600_000_000)
+            library.song(albumId, "Newer", "home" to "b", dateAdded = 2, sizeBytes = 600_000_000)
+            library.db.downloadDao().insertIfAbsent(
+                listOf(DownloadEntity("home:a", playing, DownloadState.DONE, pinnedBy = "server:home", bytesTotal = 600_000_000)),
+            )
+            library.db.playbackDao().replaceQueue(listOf(playing))
+
+            // It takes its room, so the newer song has to wait.
+            assertTrue(repository.applyMusicLimit())
+            assertEquals(setOf("home:a"), pins().keys)
+
+            library.db.playbackDao().replaceQueue(emptyList())
+            assertTrue(repository.applyMusicLimit())
+            assertEquals(setOf("home:b"), pins().keys)
+        } finally {
+            settings.setMusicLimitGb(0)
+            settings.setAutoDownloadServer("home", false)
+        }
+    }
+
+    private companion object {
+        const val HOUR_MS = 60 * 60 * 1000L
     }
 
     private suspend fun pins(): Map<String, String?> = library.db.downloadDao().getAll().associate { it.sourceUid to it.pinnedBy }

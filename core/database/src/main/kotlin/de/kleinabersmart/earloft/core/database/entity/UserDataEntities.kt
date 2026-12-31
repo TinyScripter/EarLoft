@@ -81,6 +81,41 @@ data class SmartPlaylistEntity(
     val updatedAt: Long,
     /** ID in the backup; a new device assigns a new [smartPlaylistId]. */
     val backupKey: String,
+    /** Its songs are downloaded and kept up to date ([SmartPlaylistSelectionEntity], v63); the backup carries it. */
+    @ColumnInfo(defaultValue = "0") val keepDownloaded: Boolean = false,
+    /** When the songs to keep were last chosen (v63); 0 = choose again at the next opportunity (switched on, rules changed). */
+    @ColumnInfo(defaultValue = "0") val selectedAt: Long = 0,
+)
+
+/**
+ * The songs a smart playlist keeps downloaded ([SmartPlaylistEntity.keepDownloaded], v63), as chosen at
+ * [SmartPlaylistEntity.selectedAt]. Stored, because the rules give other songs as soon as one is played: it would be deleted right
+ * after listening, and every plan of the music limit would choose differently.
+ */
+@Entity(
+    tableName = "smart_playlist_selection",
+    primaryKeys = ["smartPlaylistId", "songId"],
+    foreignKeys = [
+        ForeignKey(
+            entity = SmartPlaylistEntity::class,
+            parentColumns = ["smartPlaylistId"],
+            childColumns = ["smartPlaylistId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+        ForeignKey(
+            entity = SongEntity::class,
+            parentColumns = ["songId"],
+            childColumns = ["songId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("songId")],
+)
+data class SmartPlaylistSelectionEntity(
+    val smartPlaylistId: Long,
+    val songId: Long,
+    /** Place in the playlist's order when it was chosen. */
+    val position: Int,
 )
 
 @Entity(

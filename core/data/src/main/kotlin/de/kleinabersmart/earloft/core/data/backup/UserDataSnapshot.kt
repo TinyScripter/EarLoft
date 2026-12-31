@@ -304,7 +304,7 @@ data class UserDataSnapshot(
             wearSelections = wearSelections,
             collectionFavorites = collectionFavorites.map { UserCollectionFavoriteEntity(it.kind, it.artist, it.title, it.changedAt, it.year) },
             downloadExclusions = downloadExclusions.map { UserDownloadExclusionEntity(it.song.key, it.excludedAt) },
-            smartPlaylists = smartPlaylists.map { UserSmartPlaylistEntity(it.backupKey, it.name, it.specJson, it.updatedAt) },
+            smartPlaylists = smartPlaylists.map { UserSmartPlaylistEntity(it.backupKey, it.name, it.specJson, it.updatedAt, it.keepDownloaded) },
         )
     }
 }

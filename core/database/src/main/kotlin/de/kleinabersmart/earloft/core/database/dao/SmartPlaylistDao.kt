@@ -4,8 +4,10 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.RawQuery
+import androidx.room.Transaction
 import androidx.sqlite.db.SupportSQLiteQuery
 import de.kleinabersmart.earloft.core.database.entity.SmartPlaylistEntity
+import de.kleinabersmart.earloft.core.database.entity.SmartPlaylistSelectionEntity
 import de.kleinabersmart.earloft.core.database.model.SmartPlaylistCandidateRow
 import de.kleinabersmart.earloft.core.database.model.SmartPlaylistSummaryRow
 import de.kleinabersmart.earloft.core.database.model.SongRow
@@ -37,8 +39,14 @@ interface SmartPlaylistDao {
     @Insert
     suspend fun insert(playlist: SmartPlaylistEntity): Long
 
-    /** @return 0 if the playlist no longer exists. */
-    @Query("UPDATE smart_playlists SET name = :name, specJson = :specJson, updatedAt = :updatedAt WHERE smartPlaylistId = :id")
+    /** With other rules the songs to keep downloaded are chosen again. @return 0 if the playlist no longer exists. */
+    @Query(
+        """
+        UPDATE smart_playlists SET name = :name, updatedAt = :updatedAt, specJson = :specJson,
+            selectedAt = CASE WHEN specJson = :specJson THEN selectedAt ELSE 0 END
+        WHERE smartPlaylistId = :id
+        """,
+    )
     suspend fun update(id: Long, name: String, specJson: String, updatedAt: Long): Int
 
     @Query("UPDATE smart_playlists SET name = :name, updatedAt = :updatedAt WHERE smartPlaylistId = :id")
@@ -46,6 +54,46 @@ interface SmartPlaylistDao {
 
     @Query("DELETE FROM smart_playlists WHERE smartPlaylistId = :id")
     suspend fun delete(id: Long)
+
+    // --- Kept downloaded (`keepDownloaded`) ---
+
+    @Query("UPDATE smart_playlists SET keepDownloaded = :keep, selectedAt = 0 WHERE smartPlaylistId = :id")
+    suspend fun setKeepDownloaded(id: Long, keep: Boolean): Int
+
+    /** The smart playlists whose songs are kept downloaded, in the order the music limit serves them. */
+    @Query("SELECT * FROM smart_playlists WHERE keepDownloaded = 1 ORDER BY name COLLATE NOCASE, smartPlaylistId")
+    suspend fun getKept(): List<SmartPlaylistEntity>
+
+    /** The songs chosen to be kept for the smart playlist, in its order. */
+    @Query("SELECT songId FROM smart_playlist_selection WHERE smartPlaylistId = :id ORDER BY position")
+    suspend fun getSelection(id: Long): List<Long>
+
+    /** Like [getSelection], without the songs whose download the user removed: those are not expected on the device. */
+    @Query(
+        """
+        SELECT songId FROM smart_playlist_selection
+        WHERE smartPlaylistId = :id AND songId NOT IN (SELECT songId FROM download_exclusions)
+        ORDER BY position
+        """,
+    )
+    fun observeSelection(id: Long): Flow<List<Long>>
+
+    @Query("DELETE FROM smart_playlist_selection WHERE smartPlaylistId = :id")
+    suspend fun clearSelection(id: Long)
+
+    @Insert
+    suspend fun insertSelection(songs: List<SmartPlaylistSelectionEntity>)
+
+    @Query("UPDATE smart_playlists SET selectedAt = :selectedAt WHERE smartPlaylistId = :id")
+    suspend fun setSelectedAt(id: Long, selectedAt: Long)
+
+    /** Stores [songIds] as the songs to keep. In one transaction with choosing them: the songs have to exist. */
+    @Transaction
+    suspend fun replaceSelection(id: Long, songIds: List<Long>, selectedAt: Long) {
+        clearSelection(id)
+        insertSelection(songIds.distinct().mapIndexed { index, songId -> SmartPlaylistSelectionEntity(id, songId, index) })
+        setSelectedAt(id, selectedAt)
+    }
 
     // --- Songs (queries from SmartPlaylistQueryBuilder) ---
 

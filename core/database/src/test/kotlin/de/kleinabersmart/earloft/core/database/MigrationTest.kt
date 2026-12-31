@@ -872,6 +872,50 @@ class MigrationTest {
     }
 
     @Test
+    fun `v62 to v63 keeps smart playlists without keeping their songs, a stored choice goes with playlist and song`() {
+        helper.createDatabase(DB_NAME, 62).use { db ->
+            db.execSQL(
+                "INSERT INTO albums (albumId, title, sortTitle, normTitle, albumArtistDisplay, normAlbumArtist, isCompilation) " +
+                    "VALUES (1, 'Album', 'album', 'album', 'Band', 'band', 0)",
+            )
+            for (id in 1..2) {
+                db.execSQL(
+                    "INSERT INTO songs (songId, albumId, title, normTitle, artistDisplay, discNumber, trackNumber, durationMs, isFavorite, favoriteChangedAt, dateAdded) " +
+                        "VALUES ($id, 1, 'Song $id', 'song $id', 'Band', 1, $id, 1000, 0, 0, 0)",
+                )
+            }
+            db.execSQL("INSERT INTO smart_playlists (smartPlaylistId, name, specJson, updatedAt, backupKey) VALUES (3, 'Rock', '{}', 7, 's1')")
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 63, true).use { db ->
+            db.query("SELECT smartPlaylistId, name, specJson, updatedAt, backupKey, keepDownloaded, selectedAt FROM smart_playlists").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(3, cursor.getLong(0))
+                assertEquals("Rock", cursor.getString(1))
+                assertEquals("{}", cursor.getString(2))
+                assertEquals(7, cursor.getLong(3))
+                assertEquals("s1", cursor.getString(4))
+                assertEquals(0, cursor.getInt(5))
+                assertEquals(0, cursor.getLong(6))
+                assertFalse(cursor.moveToNext())
+            }
+            db.execSQL("PRAGMA foreign_keys = ON")
+            db.execSQL("INSERT INTO smart_playlist_selection (smartPlaylistId, songId, position) VALUES (3, 1, 0), (3, 2, 1)")
+            db.execSQL("DELETE FROM songs WHERE songId = 1")
+            db.query("SELECT songId FROM smart_playlist_selection").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(2, cursor.getLong(0))
+                assertFalse(cursor.moveToNext())
+            }
+            db.execSQL("DELETE FROM smart_playlists WHERE smartPlaylistId = 3")
+            db.query("SELECT COUNT(*) FROM smart_playlist_selection").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+            }
+        }
+    }
+
+    @Test
     fun `v44 to v45 keeps the one genre of each song and has the servers synced again`() {
         helper.createDatabase(DB_NAME, 44).use { db ->
             db.execSQL(
@@ -1483,6 +1527,24 @@ class UserMigrationTest {
                 assertEquals(1000, cursor.getLong(2))
                 assertEquals(60000, cursor.getLong(3))
                 assertEquals("", cursor.getString(4))
+            }
+        }
+    }
+
+    @Test
+    fun `v29 to v30 keeps smart playlists without keeping their songs downloaded`() {
+        helper.createDatabase(DB_NAME, 29).use { db ->
+            db.execSQL("INSERT INTO smart_playlists (playlistKey, name, specJson, updatedAt) VALUES ('s1', 'Rock', '{}', 7)")
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 30, true).use { db ->
+            db.query("SELECT playlistKey, name, specJson, updatedAt, keepDownloaded FROM smart_playlists").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("s1", cursor.getString(0))
+                assertEquals("Rock", cursor.getString(1))
+                assertEquals("{}", cursor.getString(2))
+                assertEquals(7, cursor.getLong(3))
+                assertEquals(0, cursor.getInt(4))
             }
         }
     }

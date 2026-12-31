@@ -122,7 +122,15 @@ class MusicBackup @Inject constructor(
     suspend fun restoreSmartPlaylists(saved: Collection<UserSmartPlaylistEntity>) {
         saved.forEach {
             if (smartPlaylistDao.getByBackupKey(it.playlistKey) == null) {
-                smartPlaylistDao.insert(SmartPlaylistEntity(name = it.name, specJson = it.specJson, updatedAt = it.updatedAt, backupKey = it.playlistKey))
+                smartPlaylistDao.insert(
+                    SmartPlaylistEntity(
+                        name = it.name,
+                        specJson = it.specJson,
+                        updatedAt = it.updatedAt,
+                        backupKey = it.playlistKey,
+                        keepDownloaded = it.keepDownloaded,
+                    ),
+                )
             }
         }
     }

@@ -94,12 +94,73 @@ class SmartPlaylistRepository @Inject constructor(
         )
     }
 
-    /** @return `false` if it no longer exists. */
+    /**
+     * Other rules choose the songs to keep downloaded anew; a random order can't be kept up to date, so that is switched off.
+     * @return `false` if it no longer exists.
+     */
     suspend fun update(id: Long, name: String, spec: SmartPlaylistSpec): Boolean {
         require(spec.isComplete) { "A smart playlist needs a rule or a limit" }
         val trimmed = name.trim().ifEmpty { error("A smart playlist needs a name") }
-        return dao.update(id, trimmed, SmartPlaylistSpecJson.encode(spec), clock()) > 0
+        return database.withTransaction {
+            val updated = dao.update(id, trimmed, SmartPlaylistSpecJson.encode(spec), clock()) > 0
+            if (updated && !spec.canDownload) setKeepDownloaded(id, false)
+            updated
+        }
     }
+
+    /**
+     * Whether the songs of the smart playlist are downloaded and kept up to date ([refreshSelections]). What a download already
+     * fetched goes over to the automation, and stays as a snapshot when switched off. Nothing for a random order.
+     */
+    suspend fun setKeepDownloaded(id: Long, keep: Boolean) {
+        database.withTransaction {
+            val current = dao.get(id)?.toModel() ?: return@withTransaction
+            if (current.keepDownloaded == keep || (keep && !current.spec.canDownload)) return@withTransaction
+            dao.setKeepDownloaded(id, keep)
+            val snapshot = DownloadPins.smartPlaylist(id)
+            val kept = DownloadPins.smartPlaylistKept(id)
+            if (keep) downloadDao.repinAll(snapshot, kept) else downloadDao.repinAll(kept, snapshot)
+        }
+    }
+
+    /** The smart playlists kept up to date, on every change of their rules or of the switch. */
+    fun observeKept(): Flow<List<SmartPlaylist>> = observeAll().map { all -> all.filter { it.keepDownloaded } }.distinctUntilChanged()
+
+    /**
+     * The songs the smart playlist keeps downloaded, without those whose download the user removed; `null` while it isn't kept up to
+     * date or its songs weren't chosen yet.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeSelection(id: Long): Flow<List<Long>?> =
+        dao.observe(id).map { it != null && it.keepDownloaded && it.selectedAt > 0 }.distinctUntilChanged()
+            .flatMapLatest { chosen -> if (chosen) dao.observeSelection(id) else flowOf(null) }
+
+    /**
+     * Chooses the songs of the smart playlists kept up to date again where that is due: after [SELECTION_INTERVAL_MS], or at once when
+     * the switch or the rules changed. In between the choice stays, so a song isn't deleted right after it was played. Rules this
+     * version can't read (completely) choose nothing: without the unknown rule too many songs would match.
+     * @return the IDs of those with a choice, in the order the music limit serves them. The others' downloads are to be left alone.
+     */
+    suspend fun refreshSelections(): List<Long> {
+        val now = clock()
+        dao.getKept().filter { it.selectedAt <= now - SELECTION_INTERVAL_MS || it.selectedAt > now }.forEach { due ->
+            // One transaction: the chosen songs must still exist when they are stored, and the rules still be the same.
+            database.withTransaction {
+                val spec = dao.get(due.smartPlaylistId)?.takeIf { it.keepDownloaded }?.toModel()?.spec ?: return@withTransaction
+                if (!spec.isComplete || !spec.canDownload || spec.hasUnknownRules) return@withTransaction
+                val songIds = dao.candidates(SmartPlaylistQueryBuilder.candidates(spec, now)).map { it.songId }
+                dao.replaceSelection(due.smartPlaylistId, songIds, now)
+                Log.i(TAG, "Smart playlist ${due.smartPlaylistId} keeps ${songIds.size} songs")
+            }
+        }
+        return keptWithSelection()
+    }
+
+    /** See [refreshSelections], without choosing anew. */
+    suspend fun keptWithSelection(): List<Long> = dao.getKept().filter { it.selectedAt > 0 }.map { it.smartPlaylistId }
+
+    /** The songs chosen for the smart playlist, in its order. */
+    suspend fun getSelection(id: Long): List<Long> = dao.getSelection(id)
 
     /**
      * Changes only the name: the stored rules stay as they are, also those this version can't read (unreadable, or a sort of a
@@ -118,6 +179,7 @@ class SmartPlaylistRepository @Inject constructor(
         database.withTransaction {
             dao.delete(id)
             downloadDao.repinAll(DownloadPins.smartPlaylist(id), DownloadPins.MANUAL)
+            downloadDao.repinAll(DownloadPins.smartPlaylistKept(id), DownloadPins.MANUAL)
         }
     }
 
@@ -212,12 +274,20 @@ class SmartPlaylistRepository @Inject constructor(
             SmartPlaylistSpec()
         },
         updatedAt = updatedAt,
+        keepDownloaded = keepDownloaded,
     )
 
-    private companion object {
-        const val TAG = "SmartPlaylists"
+    internal companion object {
+        private const val TAG = "SmartPlaylists"
+
+        /**
+         * How long the songs kept downloaded stay chosen: about a day, but less than one, so that the daily sync doesn't find them
+         * a few minutes too young.
+         */
+        const val SELECTION_INTERVAL_MS = 20 * 60 * 60 * 1000L
+
         /** IDs per query of the rows; below SQLite's 999 arguments of older Android versions. */
-        const val MAX_ARGS = 900
+        private const val MAX_ARGS = 900
     }
 }
 

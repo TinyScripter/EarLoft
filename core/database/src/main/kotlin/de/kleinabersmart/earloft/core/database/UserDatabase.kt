@@ -100,6 +100,7 @@ import java.io.File
         AutoMigration(from = 26, to = 27),
         AutoMigration(from = 27, to = 28),
         AutoMigration(from = 28, to = 29),
+        AutoMigration(from = 29, to = 30),
     ],
 )
 abstract class UserDatabase : RoomDatabase() {
@@ -120,7 +121,7 @@ abstract class UserDatabase : RoomDatabase() {
         const val NAME = "user.db"
 
         /** Schema version; the full backup rejects files of a newer one. */
-        const val VERSION = 29
+        const val VERSION = 30
 
         /**
          * A copy outside the app databases (full backup, `FullBackup`): older versions are migrated when
