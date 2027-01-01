@@ -3,6 +3,7 @@ package de.kleinabersmart.earloft.core.data.spoken
 import android.util.Log
 import de.kleinabersmart.earloft.core.data.security.SecretNotStoredException
 import de.kleinabersmart.earloft.core.data.security.SecretStore
+import de.kleinabersmart.earloft.core.data.sync.UnreachableCause
 import de.kleinabersmart.earloft.core.data.wear.CredentialsStamps
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.entity.SpokenLibraryEntity
@@ -34,7 +35,6 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import de.kleinabersmart.earloft.core.data.sync.UnreachableCause
 
 sealed interface AddServerResult {
     data class Added(val serverId: String) : AddServerResult

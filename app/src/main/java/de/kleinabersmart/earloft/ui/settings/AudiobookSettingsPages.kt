@@ -87,7 +87,6 @@ internal fun BookSourcesSettings(
     SettingsTopicPage(SpokenMode.BOOKS, SettingsTopic.SOURCES, onBack, modifier) {
         group("sources") {
             // One row per server like the music servers, then "Add" as a row.
-            // One row per server like the music servers, then "Add" as a row.
             if (absServers == LoadState.Failed) row("abs-failed") { LoadFailedHint() }
             if (absServers is LoadState.Ready && absServers.valueOrNull.isNullOrEmpty()) {
                 row("abs-none") { EmptyHint(stringResource(UiR.string.spoken_abs_none)) }

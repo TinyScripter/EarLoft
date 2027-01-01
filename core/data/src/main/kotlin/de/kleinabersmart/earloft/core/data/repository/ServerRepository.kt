@@ -35,6 +35,7 @@ import de.kleinabersmart.earloft.core.network.subsonic.SubsonicServer
 import de.kleinabersmart.earloft.core.network.webdav.WebDavClient
 import de.kleinabersmart.earloft.core.network.webdav.WebDavServer
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
+import de.kleinabersmart.earloft.core.data.sync.UnreachableCause
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
@@ -52,7 +53,6 @@ import java.io.IOException
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
-import de.kleinabersmart.earloft.core.data.sync.UnreachableCause
 
 /** Result of a connection test. */
 sealed interface ConnectionResult {
