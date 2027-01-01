@@ -316,6 +316,27 @@ private fun BookPlayerContent(
         val tight = maxHeight < 700.dp
 
         val togglePane: (SidePane) -> Unit = { pane = if (shownPane == it) SidePane.DESCRIPTION else it }
+        // With trim silence or volume boost a small icon appears next to the speed (not while casting).
+        val audioEffects = !state.isRemote && effectLayers?.effects?.hasAudioEffects == true
+        val speedText = stringResource(R.string.spoken_speed_value, formatSpeed(speed))
+        val speedRoom = maxOf(
+            rememberLabelWidth(listOf(speedText)) + SpeedPadding * 2 + if (audioEffects) SpeedEffectsSize + SpeedEffectsGap else 0.dp,
+            ButtonDefaults.MinWidth,
+        )
+        val contentWidth = maxWidth - ScreenMargin * 2
+        val rowWidth = when {
+            short -> (contentWidth - ShortColumnGap) / 2
+            wide -> (contentWidth - WideColumnGap) / 2
+            else -> minOf(contentWidth, NarrowMaxWidth)
+        }
+        // Cast, queue, timer and chapters always stay; on a narrow screen or with a large font the description moves to the ⋮ menu,
+        // and if that isn't enough, the bookmarks too.
+        val optionalButtons = optionalButtonsThatFit(rowWidth, fixed = if (hasChapters) 4 else 3, other = speedRoom, optional = 2)
+        val bookmarksInRow = optionalButtons >= 1
+        val descriptionInRow = optionalButtons >= 2
+        val onBookmarks = { if (wide) togglePane(SidePane.BOOKMARKS) else showBookmarks = true }
+        // When wide the description is already on the right; the button only brings it back from behind chapters or queue.
+        val onDescription = { if (wide) pane = SidePane.DESCRIPTION else showInfo = true }
         val actionRow: @Composable () -> Unit = {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                 // Cast, queue, timer first, as in the music player; what only books and episodes have comes after them.
@@ -333,23 +354,22 @@ private fun BookPlayerContent(
                     label = stringResource(if (sleepActive) R.string.sleep_timer_off else R.string.sleep_timer_title),
                     onClick = { if (sleepActive) viewModel.cancelSleepTimer() else showSleep = true },
                 )
-                // With trim silence or volume boost a small icon appears next to the speed (not while casting).
-                val audioEffects = !state.isRemote && effectLayers?.effects?.hasAudioEffects == true
                 val effectsLabel = stringResource(R.string.playback_effects_active)
                 TextButton(
                     onClick = { showSpeed = true },
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = if (speed == 1f && !audioEffects) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
                     ),
+                    contentPadding = PaddingValues(horizontal = SpeedPadding, vertical = 8.dp),
                     modifier = Modifier.semantics { contentDescription = if (audioEffects) "$speedLabel, $effectsLabel" else speedLabel },
                 ) {
                     // The button's description already says the speed.
-                    Text(stringResource(R.string.spoken_speed_value, formatSpeed(speed)), modifier = Modifier.clearAndSetSemantics {})
+                    Text(speedText, maxLines = 1, softWrap = false, modifier = Modifier.clearAndSetSemantics {})
                     if (audioEffects) {
                         Icon(
                             painterResource(DesignR.drawable.ic_auto_awesome),
                             contentDescription = null,
-                            modifier = Modifier.padding(start = 4.dp).size(16.dp),
+                            modifier = Modifier.padding(start = SpeedEffectsGap).size(SpeedEffectsSize),
                         )
                     }
                 }
@@ -361,26 +381,20 @@ private fun BookPlayerContent(
                         onClick = { if (wide) togglePane(SidePane.CHAPTERS) else showChapters = true },
                     )
                 }
-                ToggleIconButton(
-                    icon = DesignR.drawable.ic_bookmark,
-                    active = wide && shownPane == SidePane.BOOKMARKS,
-                    label = stringResource(R.string.spoken_bookmarks),
-                    onClick = { if (wide) togglePane(SidePane.BOOKMARKS) else showBookmarks = true },
-                )
-                if (wide) {
-                    // The description is already on the right; the button only brings it back from behind chapters or queue.
+                if (bookmarksInRow) {
                     ToggleIconButton(
-                        icon = DesignR.drawable.ic_info,
-                        active = shownPane == SidePane.DESCRIPTION,
-                        label = stringResource(R.string.spoken_description),
-                        onClick = { pane = SidePane.DESCRIPTION },
+                        icon = DesignR.drawable.ic_bookmark,
+                        active = wide && shownPane == SidePane.BOOKMARKS,
+                        label = stringResource(R.string.spoken_bookmarks),
+                        onClick = onBookmarks,
                     )
-                } else {
+                }
+                if (descriptionInRow) {
                     ToggleIconButton(
                         icon = DesignR.drawable.ic_info,
-                        active = false,
+                        active = wide && shownPane == SidePane.DESCRIPTION,
                         label = stringResource(R.string.spoken_description),
-                        onClick = { showInfo = true },
+                        onClick = onDescription,
                     )
                 }
             }
@@ -450,7 +464,7 @@ private fun BookPlayerContent(
             }
         }
 
-        Column(Modifier.fillMaxSize().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxSize().padding(horizontal = ScreenMargin), horizontalAlignment = Alignment.CenterHorizontally) {
             PlayerTopBar(
                 closeLabel = stringResource(R.string.player_close),
                 onClose = onClose,
@@ -467,11 +481,19 @@ private fun BookPlayerContent(
                     WatchToggleButton(WatchTarget.Spoken(book.id))
                 }
                 // Mark as played (for episodes also "and play next"), queue, reset position.
-                bookWithProgress?.let { EpisodeMenuButton(it) }
+                bookWithProgress?.let {
+                    EpisodeMenuButton(
+                        it,
+                        listOfNotNull(
+                            MenuAction(R.string.spoken_bookmarks, DesignR.drawable.ic_bookmark, onBookmarks).takeIf { !bookmarksInRow },
+                            MenuAction(R.string.spoken_description, DesignR.drawable.ic_info, onDescription).takeIf { !descriptionInRow },
+                        ),
+                    )
+                }
             }
             if (short) {
                 // Cover on the left with the buttons below, title and controls on the right.
-                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ShortColumnGap)) {
                     Column(Modifier.weight(1f).fillMaxHeight().padding(bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                             art(Modifier.fillMaxHeight())
@@ -519,7 +541,7 @@ private fun BookPlayerContent(
                     }
                 }
             } else if (wide) {
-                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(WideColumnGap)) {
                     Column(
                         Modifier.weight(1f).fillMaxHeight().padding(bottom = 16.dp),
                         verticalArrangement = Arrangement.Center,
@@ -570,7 +592,7 @@ private fun BookPlayerContent(
             } else {
                 // Cover at the top with the buttons below; title and controls centered in the remaining space.
                 Column(
-                    Modifier.weight(1f).widthIn(max = 560.dp).fillMaxWidth().padding(bottom = if (tight) 16.dp else 0.dp),
+                    Modifier.weight(1f).widthIn(max = NarrowMaxWidth).fillMaxWidth().padding(bottom = if (tight) 16.dp else 0.dp),
                     verticalArrangement = CoverThenCentered,
                 ) {
                     Column(Modifier.weight(1f, fill = false).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -681,6 +703,14 @@ private fun BookPlayerContent(
 
 /** What is shown in the right panel when wide. */
 private enum class SidePane { DESCRIPTION, CHAPTERS, BOOKMARKS, QUEUE }
+
+private val ScreenMargin = 24.dp
+private val ShortColumnGap = 24.dp
+private val WideColumnGap = 32.dp
+private val NarrowMaxWidth = 560.dp
+private val SpeedPadding = 8.dp
+private val SpeedEffectsGap = 4.dp
+private val SpeedEffectsSize = 16.dp
 
 private const val NOTES_DESCRIPTION = 0
 private const val NOTES_TRANSCRIPT = 1

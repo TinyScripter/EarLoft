@@ -46,18 +46,21 @@ val BookWithProgress.isEpisode: Boolean get() = book.kind == BookKind.EPISODE
 
 /**
  * ⋮ in the header of the book or episode page and of the player: the same menu as on long press, without share and watch
- * (they are already there as buttons next to it).
+ * (they are already there as buttons next to it). [actions]: what the page has no room for as a button, at the top of the menu.
  */
 @Composable
-fun EpisodeMenuButton(item: BookWithProgress) {
+internal fun EpisodeMenuButton(item: BookWithProgress, actions: List<MenuAction> = emptyList()) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
             Icon(painterResource(DesignR.drawable.ic_more_vert), contentDescription = stringResource(R.string.action_more))
         }
-        EpisodeMenu(item, expanded, onDismiss = { expanded = false }, withShareAndWatch = false)
+        EpisodeMenu(item, expanded, onDismiss = { expanded = false }, withShareAndWatch = false, actions = actions)
     }
 }
+
+/** An action of the page itself in [EpisodeMenuButton]. */
+internal class MenuAction(@StringRes val label: Int, @DrawableRes val icon: Int, val onClick: () -> Unit)
 
 /**
  * Star of an episode (concept 12.5, "Starred") in the header of the episode page and the player; nothing for books and episodes of
@@ -91,19 +94,20 @@ fun StarredMark(modifier: Modifier = Modifier) {
 /**
  * Context menu of a podcast episode or a book (long press); the first row names the title for orientation. With
  * [onSelect], "Select" at the end starts the list's multi-selection with this episode (concept 12.5). [inRecent]: the tile stands in
- * "Recently added" on the podcast Home, which offers to remove it from there.
+ * "Recently added" on the podcast Home, which offers to remove it from there. [actions] come first.
  *
  * Every tile and row has one, so a closed menu without an open question composes nothing: otherwise each of them collected seven to
  * ten flows while scrolling a large library (review4 T45). The questions survive a rotation (T44).
  */
 @Composable
-fun EpisodeMenu(
+internal fun EpisodeMenu(
     item: BookWithProgress,
     expanded: Boolean,
     onDismiss: () -> Unit,
     withShareAndWatch: Boolean = true,
     onSelect: (() -> Unit)? = null,
     inRecent: Boolean = false,
+    actions: List<MenuAction> = emptyList(),
     viewModel: EpisodeMenuViewModel? = null,
 ) {
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
@@ -133,6 +137,16 @@ fun EpisodeMenu(
 
     DropdownMenu(expanded = expanded && known != null, onDismissRequest = onDismiss) {
         MenuTitle(item.book.title)
+        actions.forEach { action ->
+            DropdownMenuItem(
+                text = { Text(stringResource(action.label)) },
+                leadingIcon = { MenuIcon(action.icon) },
+                onClick = {
+                    onDismiss()
+                    action.onClick()
+                },
+            )
+        }
         if (item.isEpisode) DropdownMenuItem(
             text = { Text(stringResource(if (inQueue) R.string.episode_queue_remove else R.string.episode_queue_add)) },
             leadingIcon = { MenuIcon(if (inQueue) DesignR.drawable.ic_playlist_remove else DesignR.drawable.ic_playlist_add) },

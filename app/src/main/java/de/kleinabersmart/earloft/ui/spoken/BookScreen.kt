@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -78,6 +79,7 @@ import de.kleinabersmart.earloft.core.download.EpisodeDownloadProgress
 import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.model.DownloadFailure
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import de.kleinabersmart.earloft.ui.formatBytes
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
@@ -414,28 +416,45 @@ private fun BookHeader(
         }
         // Episode of a podcast that isn't subscribed (concept 12.10): directly above play, a tap leads to the podcast.
         trialNotice?.invoke()
-        // Play takes two thirds of the row, download one third; books from the device have no download.
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // With the queue button next to them (episodes), play and download share the rest equally, so both labels fit.
-            FilledTonalButton(onClick = onPlay, modifier = Modifier.weight(if (book.isLocal || queued != null) 1f else 2f)) {
-                Icon(painterResource(if (playing) DesignR.drawable.ic_pause else DesignR.drawable.ic_play), contentDescription = null)
-                val label = when {
-                    playing -> R.string.action_pause
-                    progress?.finished == true -> R.string.spoken_play_again
-                    progress != null && progress.positionMs > 0 -> R.string.spoken_resume
-                    else -> R.string.spoken_play
-                }
-                // With a large font the label ends in "…" instead of being cut off mid-letter (review6 X66).
-                Text(stringResource(label), modifier = Modifier.padding(start = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            if (!book.isLocal) DownloadButton(download, onDownload, onCancelDownload, onDeleteDownload, Modifier.weight(1f))
-            if (queued != null) {
-                FilledTonalIconButton(onClick = onToggleQueue) {
-                    Icon(
-                        painterResource(if (queued) DesignR.drawable.ic_playlist_add_check else DesignR.drawable.ic_playlist_add),
-                        contentDescription = stringResource(if (queued) R.string.episode_queue_remove else R.string.episode_queue_add),
-                        tint = if (queued) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+        val pauseLabel = stringResource(R.string.action_pause)
+        val startLabel = stringResource(
+            when {
+                progress?.finished == true -> R.string.spoken_play_again
+                progress != null && progress.positionMs > 0 -> R.string.spoken_resume
+                else -> R.string.spoken_play
+            },
+        )
+        // The labels the buttons change between count together, so that they don't jump on play or download.
+        val playNeeds = rememberLabelWidth(listOf(startLabel, pauseLabel)) + PlayButtonExtra
+        val downloadNeeds = rememberLabelWidth(
+            listOf(downloadLook(download).label, R.string.book_download, UiR.string.action_cancel, R.string.book_download_delete).map { stringResource(it) },
+        ) + DownloadButtonExtra
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+            val room = maxWidth - ButtonGap - if (queued != null) IconButtonRoom + ButtonGap else 0.dp
+            // Play takes two thirds of the row, download one third; with the queue button next to them (episodes) both share the rest
+            // equally. If the labels don't fit, the download shows only its icon (review13 R13-5).
+            val downloadWidth = downloadButtonWidth(room, playNeeds, downloadNeeds, share = if (queued != null) 1f / 2 else 1f / 3)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ButtonGap)) {
+                FilledTonalButton(onClick = onPlay, modifier = Modifier.weight(1f)) {
+                    Icon(painterResource(if (playing) DesignR.drawable.ic_pause else DesignR.drawable.ic_play), contentDescription = null)
+                    // With a very large font the label ends in "…" instead of being cut off mid-letter (review6 X66).
+                    Text(
+                        if (playing) pauseLabel else startLabel,
+                        modifier = Modifier.padding(start = 8.dp),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
+                }
+                // Books from the device have no download.
+                if (!book.isLocal) DownloadButton(download, onDownload, onCancelDownload, onDeleteDownload, downloadWidth)
+                if (queued != null) {
+                    FilledTonalIconButton(onClick = onToggleQueue) {
+                        Icon(
+                            painterResource(if (queued) DesignR.drawable.ic_playlist_add_check else DesignR.drawable.ic_playlist_add),
+                            contentDescription = stringResource(if (queued) R.string.episode_queue_remove else R.string.episode_queue_add),
+                            tint = if (queued) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                        )
+                    }
                 }
             }
         }
@@ -507,25 +526,53 @@ internal fun bookRemovalNeedsConfirmation(kind: BookKind, bytes: Long): Boolean 
 internal fun bookDownloadBytes(download: BookDownload, transfer: BookTransfer?, partialBytes: Long = 0L): Long =
     maxOf(download.bytes + partialBytes, transfer?.doneBytes ?: 0L)
 
-/** Download; while downloading cancel (with confirmation for books), afterwards delete (with confirmation), after an error retry. */
+private val ButtonGap = 8.dp
+
+/** What the play button needs besides its label: paddings, icon and the gap between icon and label. */
+private val PlayButtonExtra = 48.dp + 24.dp + 8.dp
+private val DownloadButtonPadding = 12.dp
+private val DownloadIconGap = 6.dp
+private val DownloadButtonExtra = DownloadButtonPadding * 2 + 24.dp + DownloadIconGap
+
+private class DownloadLook(@DrawableRes val icon: Int, @StringRes val label: Int)
+
+private fun downloadLook(state: TrackDownload): DownloadLook = when (state) {
+    TrackDownload.QUEUED, TrackDownload.RUNNING -> DownloadLook(DesignR.drawable.ic_close, UiR.string.action_cancel)
+    TrackDownload.DONE -> DownloadLook(DesignR.drawable.ic_delete, R.string.book_download_delete)
+    TrackDownload.FAILED -> DownloadLook(DesignR.drawable.ic_error, R.string.book_download_retry)
+    TrackDownload.NONE, TrackDownload.REMOVED -> DownloadLook(DesignR.drawable.ic_download, R.string.book_download)
+}
+
+/**
+ * Download; while downloading cancel (with confirmation for books), afterwards delete (with confirmation), after an error retry.
+ * Without a [width] there is no room for the label.
+ */
 @Composable
 private fun DownloadButton(
     state: TrackDownload,
     onDownload: () -> Unit,
     onCancel: () -> Unit,
     onDelete: () -> Unit,
-    modifier: Modifier = Modifier,
+    width: Dp?,
 ) {
-    val (icon, label, onClick) = when (state) {
-        TrackDownload.QUEUED, TrackDownload.RUNNING -> Triple(DesignR.drawable.ic_close, UiR.string.action_cancel, onCancel)
-        TrackDownload.DONE -> Triple(DesignR.drawable.ic_delete, R.string.book_download_delete, onDelete)
-        TrackDownload.FAILED -> Triple(DesignR.drawable.ic_error, R.string.book_download_retry, onDownload)
-        TrackDownload.NONE, TrackDownload.REMOVED -> Triple(DesignR.drawable.ic_download, R.string.book_download, onDownload)
+    val look = downloadLook(state)
+    val onClick = when (state) {
+        TrackDownload.QUEUED, TrackDownload.RUNNING -> onCancel
+        TrackDownload.DONE -> onDelete
+        TrackDownload.FAILED, TrackDownload.NONE, TrackDownload.REMOVED -> onDownload
     }
-    // Narrow button: smaller paddings, so "Download" and "Cancel" fit even with large font.
-    FilledTonalButton(onClick = onClick, modifier = modifier, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
-        Icon(painterResource(icon), contentDescription = null)
-        Text(stringResource(label), modifier = Modifier.padding(start = 6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    if (width == null) {
+        FilledTonalIconButton(onClick = onClick) { Icon(painterResource(look.icon), contentDescription = stringResource(look.label)) }
+        return
+    }
+    // Narrow button: smaller paddings leave more room for the label.
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = Modifier.width(width),
+        contentPadding = PaddingValues(horizontal = DownloadButtonPadding, vertical = 8.dp),
+    ) {
+        Icon(painterResource(look.icon), contentDescription = null)
+        Text(stringResource(look.label), modifier = Modifier.padding(start = DownloadIconGap), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
