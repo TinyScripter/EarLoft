@@ -39,7 +39,7 @@ class SettingsSearchTest {
 
     @Test
     fun `every hit leads to a row that exists`() {
-        val fromData = listOf("directory-", "area-", "archived-")
+        val fromData = listOf("directory-", "area-")
         val unknown = settingsEntries(everything).mapNotNull { it.key }
             .filter { key -> key !in rowKeys && fromData.none { key.startsWith(it) } }
 
@@ -49,7 +49,7 @@ class SettingsSearchTest {
     @Test
     fun `every row of the pages can be found`() {
         // Hints in place of a list, and rows that only lead to a page with entries of its own.
-        val withoutEntry = setOf("servers-failed", "no-servers", "abs-failed", "abs-none", "sleep-timer", "device-sync-open")
+        val withoutEntry = setOf("archived", "servers-failed", "no-servers", "abs-failed", "abs-none", "sleep-timer", "device-sync-open")
         val known = settingsEntries(everything).mapNotNull { it.key }.toSet()
 
         assertEquals(emptySet<String>(), rowKeys - known - withoutEntry)
@@ -89,7 +89,7 @@ class SettingsSearchTest {
 
         val entries = settingsEntries(everything.copy(state = everything.state.copy(archivedPodcasts = listOf(feed))))
 
-        assertTrue(entries.any { it.key == "archived-a" })
+        assertTrue(entries.any { it.key == "archived" })
     }
 
     @Test

@@ -1015,6 +1015,7 @@
     <string name="podcast_newest_first">Najpierw najnowszy odcinek</string>
     <string name="podcast_newest_first_summary">Który odcinek trafia do kolejki jako następny: kolejny nowszy. Wyłączone: kolejny starszy.</string>
     <string name="podcast_search_in">Szukaj w: %1$s</string>
+    <string name="podcast_search_for">Szukaj „%1$s”</string>
     <string name="podcast_queue_empty">Kolejka jest pusta.</string>
     <string name="podcast_queue_search">Szukaj w kolejce</string>
     <string name="episode_queue_add">Dodaj do kolejki</string>
@@ -1235,7 +1236,9 @@
     <string name="podcast_reactivate_title">Aktywować ponownie subskrypcję?</string>
     <string name="podcast_reactivate_message">Podcast „%1$s” znów pojawi się na kartach Główna i Biblioteka i zostanie odświeżony.</string>
     <string name="settings_section_archived">Zarchiwizowane subskrypcje</string>
+    <string name="settings_podcast_add_summary">Wyszukaj lub podaj adres kanału</string>
     <string name="settings_archived_summary">Dotknij, aby aktywować ponownie</string>
+    <string name="settings_archived_none">Brak zarchiwizowanych subskrypcji.</string>
     <string name="settings_archived_delete">Anuluj subskrypcję na stałe</string>
     <string name="podcast_delete_archived_title">Anulować subskrypcję zarchiwizowanego podcastu?</string>
     <string name="podcast_delete_archived_message">Podcast „%1$s” zostanie usunięty wraz ze wszystkimi odcinkami i Twoim postępem słuchania. W statystykach zostanie tylko czas słuchania.</string>

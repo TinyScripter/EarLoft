@@ -972,6 +972,7 @@
     <string name="podcast_newest_first">Épisode le plus récent en premier</string>
     <string name="podcast_newest_first_summary">Épisode ajouté ensuite : l’épisode immédiatement plus récent. Désactivé : l’épisode immédiatement plus ancien.</string>
     <string name="podcast_search_in">Rechercher dans %1$s</string>
+    <string name="podcast_search_for">Rechercher « %1$s »</string>
     <string name="podcast_queue_empty">La file d’attente est vide.</string>
     <string name="podcast_queue_search">Rechercher dans la file d’attente</string>
     <string name="episode_queue_add">Ajouter à la file d’attente</string>
@@ -1182,7 +1183,9 @@
     <string name="podcast_reactivate_title">Réactiver l’abonnement ?</string>
     <string name="podcast_reactivate_message">« %1$s » apparaîtra de nouveau dans Accueil et Bibliothèque, et sera actualisé.</string>
     <string name="settings_section_archived">Abonnements archivés</string>
+    <string name="settings_podcast_add_summary">Rechercher ou saisir l’adresse d’un flux</string>
     <string name="settings_archived_summary">Appuyez pour réactiver</string>
+    <string name="settings_archived_none">Aucun abonnement archivé.</string>
     <string name="settings_archived_delete">Se désabonner définitivement</string>
     <string name="podcast_delete_archived_title">Se désabonner du podcast archivé ?</string>
     <string name="podcast_delete_archived_message">« %1$s » sera supprimé avec tous ses épisodes et votre progression d’écoute. Seul le temps d’écoute reste dans les statistiques.</string>

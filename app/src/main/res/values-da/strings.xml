@@ -929,6 +929,7 @@
     <string name="podcast_newest_first">Nyeste afsnit først</string>
     <string name="podcast_newest_first_summary">Hvilket afsnit der sættes i kø som det næste: det næste nyere. Fra: det næste ældre.</string>
     <string name="podcast_search_in">Søg i %1$s</string>
+    <string name="podcast_search_for">Søg efter »%1$s«</string>
     <string name="podcast_queue_empty">Køen er tom.</string>
     <string name="podcast_queue_search">Søg i køen</string>
     <string name="episode_queue_add">Føj til kø</string>
@@ -1129,7 +1130,9 @@
     <string name="podcast_reactivate_title">Vil du genaktivere abonnementet?</string>
     <string name="podcast_reactivate_message">»%1$s« vises igen i Start og Bibliotek og bliver opdateret.</string>
     <string name="settings_section_archived">Arkiverede abonnementer</string>
+    <string name="settings_podcast_add_summary">Søg, eller angiv en feedadresse</string>
     <string name="settings_archived_summary">Tryk for at genaktivere</string>
+    <string name="settings_archived_none">Ingen arkiverede abonnementer.</string>
     <string name="settings_archived_delete">Opsig abonnement permanent</string>
     <string name="podcast_delete_archived_title">Vil du opsige abonnementet på den arkiverede podcast?</string>
     <string name="podcast_delete_archived_message">»%1$s« fjernes med alle afsnit og dit lyttefremskridt. Kun lyttetiden bliver i statistikken.</string>

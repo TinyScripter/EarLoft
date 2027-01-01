@@ -44,7 +44,8 @@ import java.io.File
  * per subscription; 22 the watch's individually selected episodes and books; 23 the source of the listening time per day, and the
  * device in the source of own listening time (`app@<device>`, device sync); 24 download exclusions (songs whose download the user
  * removed); 25 dynamic playlists; 26 WebDAV shares with audiobooks; 27 own title per subscription; 28 tags per subscription;
- * 29 the device a song was heard on in the listening history (device sync); 30 "Keep up to date" per dynamic playlist.
+ * 29 the device a song was heard on in the listening history (device sync); 30 "Keep up to date" per dynamic playlist; 31 from when on
+ * episodes count as new per subscription.
  */
 @Database(
     entities = [
@@ -101,6 +102,7 @@ import java.io.File
         AutoMigration(from = 27, to = 28),
         AutoMigration(from = 28, to = 29),
         AutoMigration(from = 29, to = 30),
+        AutoMigration(from = 30, to = 31),
     ],
 )
 abstract class UserDatabase : RoomDatabase() {
@@ -121,7 +123,7 @@ abstract class UserDatabase : RoomDatabase() {
         const val NAME = "user.db"
 
         /** Schema version; the full backup rejects files of a newer one. */
-        const val VERSION = 30
+        const val VERSION = 31
 
         /**
          * A copy outside the app databases (full backup, `FullBackup`): older versions are migrated when

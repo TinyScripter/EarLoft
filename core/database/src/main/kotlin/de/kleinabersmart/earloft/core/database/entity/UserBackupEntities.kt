@@ -88,6 +88,8 @@ data class UserPodcastEntity(
     val customTitle: String? = null,
     /** The user's tags (since version 28), one per line; empty = none. */
     @ColumnInfo(defaultValue = "") val tags: String = "",
+    /** From when on an episode counts as new (since version 31), see `PodcastFeedEntity.newFrom`. */
+    @ColumnInfo(defaultValue = "0") val newFrom: Long = 0,
 )
 
 /** Listening time per entry (`listening_stats`), via the natural key instead of the running `statId`. */

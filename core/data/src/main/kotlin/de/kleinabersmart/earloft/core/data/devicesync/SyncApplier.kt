@@ -292,9 +292,9 @@ class SyncApplier @Inject constructor(
         )
         // The episodes name the subscription by its title, so only a changed one is written.
         if (payload.customTitle != before.customTitle) podcastDao.setCustomTitle(feedId, payload.customTitle, asGiven = true)
-        // A record of an older version doesn't know tags: the ones here stay.
-        val tags = payload.tags?.let(FeedTags::encode) ?: return
-        if (tags != before.tags) podcastDao.setTags(feedId, tags)
+        // A record of an older version knows neither tags nor the time from which episodes count as new: the ones here stay.
+        payload.tags?.let(FeedTags::encode)?.takeIf { it != before.tags }?.let { podcastDao.setTags(feedId, it) }
+        payload.newFrom?.takeIf { it != before.newFrom }?.let { podcastDao.setNewFrom(feedId, it) }
     }
 
     /**

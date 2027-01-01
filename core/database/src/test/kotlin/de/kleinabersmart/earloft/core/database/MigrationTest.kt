@@ -916,6 +916,25 @@ class MigrationTest {
     }
 
     @Test
+    fun `v63 to v64 keeps the subscriptions counting every episode as new`() {
+        helper.createDatabase(DB_NAME, 63).use { db ->
+            db.execSQL(
+                "INSERT INTO podcast_feeds (feedId, url, title, author, description, lastRefreshAt, syncGeneration, autoDownload, tags) " +
+                    "VALUES ('f', 'https://example.org/feed', 'Feed', '', '', 1, 3, 0, 'Kids')",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 64, true).use { db ->
+            db.query("SELECT title, tags, newFrom FROM podcast_feeds WHERE feedId = 'f'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Feed", cursor.getString(0))
+                assertEquals("Kids", cursor.getString(1))
+                assertEquals(0, cursor.getLong(2))
+            }
+        }
+    }
+
+    @Test
     fun `v44 to v45 keeps the one genre of each song and has the servers synced again`() {
         helper.createDatabase(DB_NAME, 44).use { db ->
             db.execSQL(
@@ -1545,6 +1564,25 @@ class UserMigrationTest {
                 assertEquals("{}", cursor.getString(2))
                 assertEquals(7, cursor.getLong(3))
                 assertEquals(0, cursor.getInt(4))
+            }
+        }
+    }
+
+    @Test
+    fun `v30 to v31 keeps the podcasts counting every episode as new`() {
+        helper.createDatabase(DB_NAME, 30).use { db ->
+            db.execSQL(
+                "INSERT INTO podcasts (feedId, url, title, author, imageUrl, autoDownload, newestFirst, continuous, notifyNew, tags) " +
+                    "VALUES ('f', 'https://example.com/feed.xml', 'Lage', '', NULL, 1, 0, 1, 1, 'Kids')",
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 31, true).use { db ->
+            db.query("SELECT title, tags, newFrom FROM podcasts WHERE feedId = 'f'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("Lage", cursor.getString(0))
+                assertEquals("Kids", cursor.getString(1))
+                assertEquals(0, cursor.getLong(2))
             }
         }
     }

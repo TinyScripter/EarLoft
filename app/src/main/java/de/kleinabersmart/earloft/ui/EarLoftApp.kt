@@ -100,6 +100,7 @@ import de.kleinabersmart.earloft.navigation.PodcastRoute
 import de.kleinabersmart.earloft.navigation.PodcastSearchRoute
 import de.kleinabersmart.earloft.navigation.PodcastSettingsRoute
 import de.kleinabersmart.earloft.navigation.AddPodcastRoute
+import de.kleinabersmart.earloft.navigation.ArchivedPodcastsRoute
 import de.kleinabersmart.earloft.navigation.ArdBookRoute
 import de.kleinabersmart.earloft.navigation.ArdShowRoute
 import de.kleinabersmart.earloft.navigation.ArdSoundsRoute
@@ -128,6 +129,7 @@ import de.kleinabersmart.earloft.navigation.SyncBackupSettingsRoute
 import de.kleinabersmart.earloft.ui.settings.AppearanceSettingsScreen
 import de.kleinabersmart.earloft.ui.settings.AreaSettingsScreen
 import de.kleinabersmart.earloft.ui.settings.SettingsSearchScreen
+import de.kleinabersmart.earloft.ui.settings.ArchivedPodcastsScreen
 import de.kleinabersmart.earloft.ui.settings.SettingsTopic
 import de.kleinabersmart.earloft.ui.settings.SettingsTopicActions
 import de.kleinabersmart.earloft.ui.settings.SleepTimerSettingsScreen
@@ -817,9 +819,12 @@ fun EarLoftApp(
                     onEditWebDav = { navigator.navigate(WebDavBooksRoute(it)) },
                     onCustomize = { customize(it, LayoutPage.HOME) },
                     onOpenSleepTimer = { navigator.navigate(SleepTimerSettingsRoute) },
+                    onAddPodcast = openAddPodcast,
+                    onOpenArchivedPodcasts = { navigator.navigate(ArchivedPodcastsRoute) },
                 ),
             )
         }
+        entry<ArchivedPodcastsRoute>(metadata = detailPane()) { route -> ArchivedPodcastsScreen(onBack = { navigator.goBack(route) }) }
         entry<CustomizeLayoutRoute>(metadata = detailPane()) { route ->
             CustomizeLayoutScreen(area = route.area, page = route.page, onBack = { navigator.goBack(route) })
         }

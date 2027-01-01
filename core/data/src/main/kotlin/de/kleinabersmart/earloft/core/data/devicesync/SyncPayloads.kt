@@ -57,6 +57,11 @@ data class FeedPayload(
      * changes of other settings must not remove the tags here.
      */
     val tags: List<String>? = null,
+    /**
+     * From when on an episode counts as new (`PodcastFeedEntity.newFrom`); `null` = not known: sent by a device of an older version, or
+     * while the episodes of a new subscription haven't arrived.
+     */
+    val newFrom: Long? = null,
     val previousUrls: List<String> = emptyList(),
     val movedAt: Long? = null,
     val addressOnly: Boolean = false,

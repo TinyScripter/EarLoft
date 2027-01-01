@@ -98,8 +98,8 @@ import de.kleinabersmart.earloft.core.ui.components.launchOrHint
 
 /**
  * "Add podcast" page (concept 12.10): one field at the top, for a search in the enabled directories or a feed address
- * ([looksLikeFeedAddress]; then a card to subscribe instead of results). The search only runs on the magnifier (or the
- * keyboard's search key). As long as nothing has been searched, the popular podcasts of the directories with charts
+ * ([looksLikeFeedAddress]; then a card to subscribe instead of results). Nothing is asked while typing: the row "Search for …"
+ * below the field, the magnifier or the keyboard's search key start the search. As long as nothing has been searched, the popular podcasts of the directories with charts
  * ("Discover") are shown below, with categories as chips. The OPML import is in the menu at the top right.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -205,6 +205,7 @@ fun AddPodcastScreen(
                         if (add is AddPodcastState.Failed) viewModel.resetAdd()
                     },
                     address = address,
+                    searchedTerm = search.term,
                     canSearch = !enabled.isNullOrEmpty(),
                     directories = enabled.orEmpty(),
                     onSearch = startSearch,
@@ -240,7 +241,7 @@ fun AddPodcastScreen(
                         }
                         discoverSection(directories, discover, subscribed, onHit = openHit)
                     }
-                    DirectorySearchState.Searching -> item(key = "searching") {
+                    is DirectorySearchState.Searching -> item(key = "searching") {
                         Row(Modifier.padding(horizontal = GroupMargin + 16.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                             Text(stringResource(R.string.podcast_directory_searching), modifier = Modifier.padding(start = 12.dp))
@@ -264,7 +265,7 @@ fun AddPodcastScreen(
                             item(key = "empty") { EmptyHint(stringResource(R.string.search_no_results, state.term)) }
                         }
                         cardItems(state.hits, key = { "hit-${feedKey(it.feedUrl)}" }, gap = CardGap) { hit ->
-                            DirectoryHitRow(hit, subscribed = hit.isSubscribed(subscribed)) { openHit(hit) }
+                            DirectoryHitRow(hit, subscribed = hit.isSubscribed(subscribed), showDirectories = enabled.size > 1) { openHit(hit) }
                         }
                     }
                 }
@@ -426,7 +427,7 @@ private fun LazyListScope.discoverSection(
                 item(key = "discover-empty") { EmptyHint(stringResource(R.string.podcast_discover_empty)) }
             }
             cardItems(state.hits, key = { "popular-${feedKey(it.feedUrl)}" }, gap = CardGap) { hit ->
-                DirectoryHitRow(hit, subscribed = hit.isSubscribed(subscribed)) { onHit(hit) }
+                DirectoryHitRow(hit, subscribed = hit.isSubscribed(subscribed), showDirectories = directories.size > 1) { onHit(hit) }
             }
         }
     }
@@ -586,13 +587,15 @@ private fun SourceDialog(hit: DirectoryPodcast, onChoose: (String) -> Unit, onDi
 
 /**
  * The one field of the page: a search term or a feed address ([address], then the keyboard's action subscribes instead of
- * searching). Below it, where the search goes ("Search in Podcast Index · Apple"); a tap there chooses the directories.
+ * searching). Below it "Search for …" as long as the results don't belong to the term ([searchedTerm]), and where the search goes
+ * ("Search in Podcast Index · Apple"); a tap there chooses the directories.
  */
 @Composable
 private fun SearchOrAddressField(
     term: String,
     onTermChange: (String) -> Unit,
     address: String?,
+    searchedTerm: String?,
     canSearch: Boolean,
     directories: List<PodcastDirectory>,
     onSearch: () -> Unit,
@@ -629,6 +632,23 @@ private fun SearchOrAddressField(
             ),
             modifier = Modifier.fillMaxWidth(),
         )
+        val wanted = term.trim()
+        if (wanted.isNotEmpty() && wanted != searchedTerm && canSearch && address == null) {
+            Row(
+                Modifier.fillMaxWidth().padding(top = 4.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onSearch).padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(painterResource(DesignR.drawable.ic_search), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text(
+                    stringResource(R.string.podcast_search_for, wanted),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(start = 16.dp),
+                )
+            }
+        }
         // With an address nothing is searched, so where the search would go doesn't matter then.
         if (directories.isNotEmpty() && address == null) {
             Row(
@@ -725,20 +745,25 @@ private fun SubscribeButton(working: Boolean, onClick: () -> Unit, modifier: Mod
     }
 }
 
-/** A result: image, title, author and the directories that know it; subscribed ones with a check mark. */
+/**
+ * A result: image, title, author and – with several directories switched on ([showDirectories]) – those that know it; subscribed ones
+ * with a check mark.
+ */
 @Composable
-private fun DirectoryHitRow(hit: DirectoryPodcast, subscribed: Boolean, onClick: () -> Unit) {
+private fun DirectoryHitRow(hit: DirectoryPodcast, subscribed: Boolean, showDirectories: Boolean, onClick: () -> Unit) {
     val resources = LocalResources.current
     ListItem(
         headlineContent = { Text(hit.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
             Column {
                 if (hit.author.isNotBlank()) Text(hit.author, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    hit.directories.sorted().joinToString(" · ") { resources.getString(it.label) },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (showDirectories) {
+                    Text(
+                        hit.directories.sorted().joinToString(" · ") { resources.getString(it.label) },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         },
         leadingContent = { PodcastArt(hit.imageUrl, Modifier.size(56.dp)) },

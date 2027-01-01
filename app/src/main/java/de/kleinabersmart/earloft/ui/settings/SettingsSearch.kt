@@ -113,6 +113,8 @@ private fun MutableList<SettingsEntry>.music(mobile: Boolean) {
 
 private fun MutableList<SettingsEntry>.podcasts(state: SettingsUiState, mobile: Boolean) {
     topic(SpokenMode.PODCASTS, SettingsTopic.SOURCES, mobile) {
+        entry("podcast-add", R.string.podcast_add, R.string.settings_podcast_add_summary)
+        if (state.archivedPodcasts.isNotEmpty()) entry("archived", R.string.settings_section_archived)
         entry("podcast-refresh", R.string.settings_podcast_refresh)
         entry("refresh-podcasts", R.string.settings_refresh_podcasts)
         state.podcastDirectories.forEach { directory ->
@@ -122,9 +124,6 @@ private fun MutableList<SettingsEntry>.podcasts(state: SettingsUiState, mobile: 
             }
         }
         entry("local-podcasts", R.string.settings_local_podcasts, R.string.settings_local_podcasts_summary)
-        state.archivedPodcasts.firstOrNull()?.let {
-            entry("archived-${it.id}", R.string.settings_section_archived, R.string.settings_archived_summary)
-        }
     }
     topic(SpokenMode.PODCASTS, SettingsTopic.PLAYBACK, mobile) {
         effects("podcast-effects")

@@ -232,6 +232,8 @@ class SettingsTopicActions(
     val onEditWebDav: (serverId: String) -> Unit,
     val onCustomize: (SpokenMode) -> Unit,
     val onOpenSleepTimer: () -> Unit,
+    val onAddPodcast: () -> Unit,
+    val onOpenArchivedPodcasts: () -> Unit,
 )
 
 /** The subpage [topic] of [area]. */
@@ -247,7 +249,7 @@ fun TopicSettingsScreen(area: SpokenMode, topic: SettingsTopic, onBack: () -> Un
             SettingsTopic.DATA -> Unit
         }
         SpokenMode.PODCASTS -> when (topic) {
-            SettingsTopic.SOURCES -> PodcastSourcesSettings(onBack)
+            SettingsTopic.SOURCES -> PodcastSourcesSettings(onBack, actions.onAddPodcast, actions.onOpenArchivedPodcasts)
             SettingsTopic.PLAYBACK -> PodcastPlaybackSettings(onBack, actions.onOpenSleepTimer)
             SettingsTopic.APPEARANCE -> PodcastAppearanceSettings(onBack, onCustomize)
             SettingsTopic.DOWNLOADS -> PodcastDownloadSettings(onBack)

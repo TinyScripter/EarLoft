@@ -132,6 +132,8 @@ class DatabaseImporter @Inject constructor(
             }
         }
         statsDao.upsertAll(stats)
+        // Heard in the other app before: what came after that is new, as it was there, not only the newest episode.
+        added.forEach { (feed, _) -> podcastDao.countAllAfterHeard(feed.feedId) }
         // Started in the other app: into the queue as if heard elsewhere (concept 12.5).
         repository.listenedElsewhere(started)
         val starred = repository.setStarred(stars, starred = true)

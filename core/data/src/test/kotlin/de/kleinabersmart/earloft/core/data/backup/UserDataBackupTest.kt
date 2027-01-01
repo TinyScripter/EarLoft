@@ -316,6 +316,7 @@ class UserDataBackupTest {
         fillMain()
         main.podcastDao().setCustomTitle("feed-1", "My log")
         main.podcastDao().setTags("feed-1", "Kids\nNews")
+        main.podcastDao().setNewFrom("feed-1", 1_700_000_000_000)
         backupFor(main).mirror()
 
         val newDevice = Room.inMemoryDatabaseBuilder(context, EarLoftDatabase::class.java).allowMainThreadQueries().build()
@@ -345,6 +346,7 @@ class UserDataBackupTest {
             assertEquals("My log", feed.customTitle)
             assertEquals("Logbook", feed.ownTitle)
             assertEquals("Kids\nNews", feed.tags)
+            assertEquals(1_700_000_000_000L, feed.newFrom)
             assertEquals(60_000L, newDevice.statsDao().all().single().listenedMs)
             assertEquals(60_000L, newDevice.statsDao().allDays().single().listenedMs)
         } finally {

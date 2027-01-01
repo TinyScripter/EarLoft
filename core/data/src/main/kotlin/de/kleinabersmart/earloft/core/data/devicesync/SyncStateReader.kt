@@ -199,6 +199,7 @@ internal fun PodcastFeedEntity.toPayload() = FeedPayload(
     keepEpisodes = keepEpisodes,
     customTitle = customTitle,
     tags = FeedTags.decode(tags),
+    newFrom = newFrom.takeIf { it >= 0 },
 )
 
 internal fun BookProgressEntity.toPayload() = ProgressPayload(

@@ -41,11 +41,14 @@ import de.kleinabersmart.earloft.core.network.podcast.ardsounds.DEFAULT_RSS_BRID
 import de.kleinabersmart.earloft.core.network.podcast.directory.PodcastDirectory
 import de.kleinabersmart.earloft.core.ui.R as UiR
 import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
+import de.kleinabersmart.earloft.core.ui.components.EmptyHint
 import de.kleinabersmart.earloft.core.ui.components.ListItem
 import de.kleinabersmart.earloft.core.ui.components.group
 import de.kleinabersmart.earloft.core.ui.components.launchOrHint
 import de.kleinabersmart.earloft.core.ui.settings.ClickRow
+import de.kleinabersmart.earloft.core.ui.settings.SettingsPage
 import de.kleinabersmart.earloft.core.ui.settings.SwitchRow
+import de.kleinabersmart.earloft.core.ui.settings.areaTitle
 import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.ui.permission.audioProblem
 import de.kleinabersmart.earloft.ui.permission.rememberAudioPermissionRequester
@@ -57,23 +60,46 @@ import de.kleinabersmart.earloft.ui.spoken.label
 import de.kleinabersmart.earloft.ui.spoken.summary
 
 /**
- * Settings → Podcasts → Sources: updating, the directories for finding podcasts, podcasts on the device (podcasts have no
- * servers, the feeds live in the library) and the archived subscriptions.
+ * Settings → Podcasts → Sources: adding a podcast and the way to the archived ones, updating, the directories for finding podcasts
+ * and podcasts on the device (podcasts have no servers, the feeds live in the library).
  */
 @Composable
-internal fun PodcastSourcesSettings(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: SettingsViewModel = hiltViewModel()) {
+internal fun PodcastSourcesSettings(
+    onBack: () -> Unit,
+    onAddPodcast: () -> Unit,
+    onOpenArchived: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: SettingsViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var choosingRefresh by rememberSaveable { mutableStateOf(false) }
     var choosingCountry by rememberSaveable { mutableStateOf(false) }
-    var feedToReactivate by rememberSaveable { mutableStateOf<String?>(null) }
-    var feedToDelete by rememberSaveable { mutableStateOf<String?>(null) }
     // Enable only with the permission, otherwise the switch would stay on and nothing would appear.
     val requestAudioPermission = rememberAudioPermissionRequester { granted ->
         if (granted) viewModel.setUseLocalPodcasts(true)
     }
-    val snackbars = LocalSnackbars.current
 
     SettingsTopicPage(SpokenMode.PODCASTS, SettingsTopic.SOURCES, onBack, modifier) {
+        group("subscriptions") {
+            row("podcast-add") {
+                ClickRow(
+                    title = stringResource(R.string.podcast_add),
+                    value = stringResource(R.string.settings_podcast_add_summary),
+                    icon = DesignR.drawable.ic_add,
+                    onClick = onAddPodcast,
+                )
+            }
+            val archived = state.archivedPodcasts.size
+            if (archived > 0) row("archived") {
+                ClickRow(
+                    title = stringResource(R.string.settings_section_archived),
+                    value = pluralStringResource(R.plurals.settings_podcast_count, archived, archived),
+                    icon = DesignR.drawable.ic_archive,
+                    onClick = onOpenArchived,
+                )
+            }
+        }
+
         group("refresh", R.string.settings_section_refresh) {
             row("podcast-refresh") {
                 ClickRow(
@@ -125,26 +151,73 @@ internal fun PodcastSourcesSettings(onBack: () -> Unit, modifier: Modifier = Mod
                 )
             }
         }
+    }
 
-        if (state.archivedPodcasts.isNotEmpty()) {
-            group("archived", R.string.settings_section_archived) {
-                state.archivedPodcasts.forEach { feed ->
-                    row("archived-${feed.id}") {
-                        ListItem(
-                            headlineContent = { Text(feed.title) },
-                            supportingContent = { Text(stringResource(R.string.settings_archived_summary)) },
-                            leadingContent = { PodcastArt(feed.imageUrl, Modifier.size(40.dp)) },
-                            trailingContent = {
-                                IconButton(onClick = { feedToDelete = feed.id }) {
-                                    Icon(
-                                        painterResource(DesignR.drawable.ic_delete),
-                                        contentDescription = stringResource(R.string.settings_archived_delete),
-                                    )
-                                }
-                            },
-                            modifier = Modifier.clickable { feedToReactivate = feed.id },
-                        )
-                    }
+    if (choosingCountry) {
+        val choices = remember(state.appleCountry) {
+            (PodcastSettings.APPLE_COUNTRY_CHOICES + state.appleCountry).distinct()
+                .sortedBy { countryName(it).foldedSortKey() }
+        }
+        ChoiceDialog(
+            title = stringResource(R.string.settings_directory_apple_country),
+            options = choices,
+            selected = state.appleCountry,
+            label = { countryName(it) },
+            onSelect = {
+                viewModel.setAppleCountry(it)
+                choosingCountry = false
+            },
+            onDismiss = { choosingCountry = false },
+        )
+    }
+    if (choosingRefresh) {
+        ChoiceDialog(
+            title = stringResource(R.string.settings_podcast_refresh),
+            options = PodcastSettings.REFRESH_HOUR_CHOICES,
+            selected = state.podcastRefreshHours,
+            label = { podcastRefreshLabel(it) },
+            onSelect = {
+                viewModel.setPodcastRefreshHours(it)
+                choosingRefresh = false
+            },
+            onDismiss = { choosingRefresh = false },
+        )
+    }
+}
+
+/** Settings → Podcasts → Sources → Archived subscriptions: reactivate or end them for good. */
+@Composable
+fun ArchivedPodcastsScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: SettingsViewModel = hiltViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    var feedToReactivate by rememberSaveable { mutableStateOf<String?>(null) }
+    var feedToDelete by rememberSaveable { mutableStateOf<String?>(null) }
+    val snackbars = LocalSnackbars.current
+
+    SettingsPage(
+        title = stringResource(R.string.settings_section_archived),
+        onBack = onBack,
+        modifier = modifier,
+        subtitle = stringResource(areaTitle(SpokenMode.PODCASTS)),
+    ) {
+        // The last one reactivated or removed: the page stays and says so.
+        if (state.archivedPodcasts.isEmpty()) item(key = "none") { EmptyHint(stringResource(R.string.settings_archived_none)) }
+        group("archived") {
+            state.archivedPodcasts.forEach { feed ->
+                row("archived-${feed.id}") {
+                    ListItem(
+                        headlineContent = { Text(feed.title) },
+                        supportingContent = { Text(stringResource(R.string.settings_archived_summary)) },
+                        leadingContent = { PodcastArt(feed.imageUrl, Modifier.size(40.dp)) },
+                        trailingContent = {
+                            IconButton(onClick = { feedToDelete = feed.id }) {
+                                Icon(
+                                    painterResource(DesignR.drawable.ic_delete),
+                                    contentDescription = stringResource(R.string.settings_archived_delete),
+                                )
+                            }
+                        },
+                        modifier = Modifier.clickable { feedToReactivate = feed.id },
+                    )
                 }
             }
         }
@@ -183,37 +256,6 @@ internal fun PodcastSourcesSettings(onBack: () -> Unit, modifier: Modifier = Mod
             dismissButton = {
                 TextButton(onClick = { feedToDelete = null }) { Text(stringResource(UiR.string.action_cancel)) }
             },
-        )
-    }
-
-    if (choosingCountry) {
-        val choices = remember(state.appleCountry) {
-            (PodcastSettings.APPLE_COUNTRY_CHOICES + state.appleCountry).distinct()
-                .sortedBy { countryName(it).foldedSortKey() }
-        }
-        ChoiceDialog(
-            title = stringResource(R.string.settings_directory_apple_country),
-            options = choices,
-            selected = state.appleCountry,
-            label = { countryName(it) },
-            onSelect = {
-                viewModel.setAppleCountry(it)
-                choosingCountry = false
-            },
-            onDismiss = { choosingCountry = false },
-        )
-    }
-    if (choosingRefresh) {
-        ChoiceDialog(
-            title = stringResource(R.string.settings_podcast_refresh),
-            options = PodcastSettings.REFRESH_HOUR_CHOICES,
-            selected = state.podcastRefreshHours,
-            label = { podcastRefreshLabel(it) },
-            onSelect = {
-                viewModel.setPodcastRefreshHours(it)
-                choosingRefresh = false
-            },
-            onDismiss = { choosingRefresh = false },
         )
     }
 }

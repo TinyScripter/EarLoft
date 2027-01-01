@@ -972,6 +972,7 @@
     <string name="podcast_newest_first">Episódio mais recente primeiro</string>
     <string name="podcast_newest_first_summary">Que episódio entra a seguir na fila: o seguinte mais recente. Desativado: o seguinte mais antigo.</string>
     <string name="podcast_search_in">Pesquisar em %1$s</string>
+    <string name="podcast_search_for">Pesquisar «%1$s»</string>
     <string name="podcast_queue_empty">A fila está vazia.</string>
     <string name="podcast_queue_search">Pesquisar na fila</string>
     <string name="episode_queue_add">Adicionar à fila</string>
@@ -1182,7 +1183,9 @@
     <string name="podcast_reactivate_title">Reativar subscrição?</string>
     <string name="podcast_reactivate_message">«%1$s» volta a aparecer em Início e Biblioteca e será atualizado.</string>
     <string name="settings_section_archived">Subscrições arquivadas</string>
+    <string name="settings_podcast_add_summary">Pesquisar ou introduzir o endereço de um feed</string>
     <string name="settings_archived_summary">Toque para reativar</string>
+    <string name="settings_archived_none">Não há subscrições arquivadas.</string>
     <string name="settings_archived_delete">Cancelar subscrição definitivamente</string>
     <string name="podcast_delete_archived_title">Cancelar subscrição do podcast arquivado?</string>
     <string name="podcast_delete_archived_message">«%1$s» será removido com todos os episódios e o seu progresso de audição. Apenas o tempo de audição fica nas estatísticas.</string>

@@ -98,10 +98,13 @@ fun BarChart(
     }
 }
 
-/** "913 h" from one hour, "45 min" from one minute, otherwise "20 s". */
+/** "913 h" from ten hours, "1 h 29 min" from one hour, "45 min" from one minute, otherwise "20 s". */
 @Composable
 fun formatListened(ms: Long): String =
     when {
+        // Below ten hours the minutes matter: a total of "1 h" above podcasts adding up to 75 min looks wrong.
+        ms in HOUR_MS..<10 * HOUR_MS && ms % HOUR_MS >= 60_000 ->
+            stringResource(R.string.duration_hours_minutes, ms / HOUR_MS, ms % HOUR_MS / 60_000)
         ms >= HOUR_MS -> stringResource(R.string.podcast_stats_hours, ms / HOUR_MS)
         ms >= 60_000 -> stringResource(R.string.podcast_stats_minutes, ms / 60_000)
         else -> stringResource(R.string.podcast_stats_seconds, ms / 1000)

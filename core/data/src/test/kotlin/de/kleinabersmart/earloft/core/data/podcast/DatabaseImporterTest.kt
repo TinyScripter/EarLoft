@@ -17,6 +17,7 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -84,6 +85,20 @@ class DatabaseImporterTest {
         assertEquals("Old subscription", stats.single { it.itemKey == "old-1" }.groupTitle)
         // The archived subscription comes in as an archived subscription.
         assertEquals(true, db.podcastDao().feedByUrl(OLD_URL)!!.archived)
+    }
+
+    @Test
+    fun `a new subscription heard elsewhere counts every episode after the last heard one, one never heard only the newest`() = runTest {
+        suspend fun newFrom(url: String) = db.podcastDao().feedByUrl(url)!!.newFrom
+        importer.import(
+            ImportData(
+                feeds = listOf(ImportFeed(OLD_URL, "Heard", active = true), ImportFeed("https://example.com/never.xml", "Never", active = true)),
+                episodes = listOf(episode("guid-B", played = true, feed = OLD_URL)),
+            ),
+        )
+
+        assertEquals(0L, newFrom(OLD_URL))
+        assertTrue(newFrom("https://example.com/never.xml") > 0)
     }
 
     @Test

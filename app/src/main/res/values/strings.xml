@@ -938,6 +938,7 @@
     <string name="podcast_newest_first">Newest episode first</string>
     <string name="podcast_newest_first_summary">Which episode is queued next: the next newer one. Off: the next older one.</string>
     <string name="podcast_search_in">Search in %1$s</string>
+    <string name="podcast_search_for">Search for “%1$s”</string>
     <string name="podcast_queue_empty">The queue is empty.</string>
     <string name="podcast_queue_search">Search the queue</string>
     <string name="episode_queue_add">Add to queue</string>
@@ -1138,7 +1139,9 @@
     <string name="podcast_reactivate_title">Reactivate subscription?</string>
     <string name="podcast_reactivate_message">“%1$s” will appear in Home and Library again and be refreshed.</string>
     <string name="settings_section_archived">Archived subscriptions</string>
+    <string name="settings_podcast_add_summary">Search or enter a feed address</string>
     <string name="settings_archived_summary">Tap to reactivate</string>
+    <string name="settings_archived_none">No archived subscriptions.</string>
     <string name="settings_archived_delete">Unsubscribe for good</string>
     <string name="podcast_delete_archived_title">Unsubscribe archived podcast?</string>
     <string name="podcast_delete_archived_message">“%1$s” will be removed with all episodes and your listening progress. Only the listening time stays in the statistics.</string>

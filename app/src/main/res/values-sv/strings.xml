@@ -929,6 +929,7 @@
     <string name="podcast_newest_first">Nyaste avsnittet först</string>
     <string name="podcast_newest_first_summary">Vilket avsnitt som köas härnäst: det närmast nyare. Av: det närmast äldre.</string>
     <string name="podcast_search_in">Sök i %1$s</string>
+    <string name="podcast_search_for">Sök efter ”%1$s”</string>
     <string name="podcast_queue_empty">Kön är tom.</string>
     <string name="podcast_queue_search">Sök i kön</string>
     <string name="episode_queue_add">Lägg till i kön</string>
@@ -1129,7 +1130,9 @@
     <string name="podcast_reactivate_title">Vill du återaktivera prenumerationen?</string>
     <string name="podcast_reactivate_message">”%1$s” visas i Start och Bibliotek igen och uppdateras.</string>
     <string name="settings_section_archived">Arkiverade prenumerationer</string>
+    <string name="settings_podcast_add_summary">Sök eller ange en flödesadress</string>
     <string name="settings_archived_summary">Tryck för att återaktivera</string>
+    <string name="settings_archived_none">Inga arkiverade prenumerationer.</string>
     <string name="settings_archived_delete">Avsluta prenumerationen permanent</string>
     <string name="podcast_delete_archived_title">Vill du avsluta prenumerationen på den arkiverade podden?</string>
     <string name="podcast_delete_archived_message">”%1$s” tas bort med alla avsnitt och ditt lyssningsförlopp. Bara lyssningstiden finns kvar i statistiken.</string>

@@ -43,6 +43,11 @@ data class TrialEpisodeRow(
     val downloadState: TrackDownload?,
 )
 
+/** The newest episode's publication; trailers only count where there are no real episodes, as in the episode list. */
+private const val NEWEST_EPISODE_AT =
+    "SELECT COALESCE(MAX(CASE WHEN episodeType IS NOT 'TRAILER' THEN addedAt END), MAX(addedAt)) " +
+        "FROM books WHERE serverId = :feedId AND kind = 'EPISODE'"
+
 /** Episodes of active subscriptions: everything except trial and archived subscriptions (feeds without a row count as subscribed). */
 private const val NOT_TRIAL = "serverId NOT IN (SELECT feedId FROM podcast_feeds WHERE subscribed = 0 OR archived = 1)"
 
@@ -92,9 +97,29 @@ abstract class PodcastDao {
     @Query("UPDATE podcast_feeds SET subscribed = :subscribed WHERE feedId = :feedId")
     abstract suspend fun setSubscribed(feedId: String, subscribed: Boolean)
 
-    /** Turns a trial subscription into a subscription with the default [autoDownload] for new subscriptions (one change for the automation). */
-    @Query("UPDATE podcast_feeds SET subscribed = 1, autoDownload = :autoDownload WHERE feedId = :feedId")
+    /**
+     * Turns a trial subscription into a subscription with the default [autoDownload] for new subscriptions (one change for the
+     * automation). Of the episodes already here only the newest counts as new ([PodcastFeedEntity.newFrom]).
+     */
+    @Query(
+        "UPDATE podcast_feeds SET subscribed = 1, autoDownload = :autoDownload, " +
+            "newFrom = COALESCE(($NEWEST_EPISODE_AT), ${PodcastFeedEntity.NEW_FROM_FIRST_SYNC}) WHERE feedId = :feedId",
+    )
     abstract suspend fun subscribeTrial(feedId: String, autoDownload: Boolean)
+
+    /** Publication of the newest episode of [feedId], of a trailer only if there is nothing else; `null` without episodes. */
+    @Query(NEWEST_EPISODE_AT)
+    abstract suspend fun newestEpisodeAt(feedId: String): Long?
+
+    @Query("UPDATE podcast_feeds SET newFrom = :newFrom WHERE feedId = :feedId")
+    abstract suspend fun setNewFrom(feedId: String, newFrom: Long)
+
+    /** Every episode after the last heard one counts as new again, if the subscription has one started or played (database import). */
+    @Query(
+        "UPDATE podcast_feeds SET newFrom = 0 WHERE feedId = :feedId AND EXISTS (SELECT 1 FROM books b " +
+            "JOIN book_progress p ON p.bookId = b.bookId WHERE b.serverId = :feedId AND (p.finished = 1 OR p.positionMs > 0))",
+    )
+    abstract suspend fun countAllAfterHeard(feedId: String)
 
     @Query("SELECT feedId FROM podcast_feeds WHERE subscribed = 0")
     abstract fun observeTrialFeedIds(): Flow<List<String>>

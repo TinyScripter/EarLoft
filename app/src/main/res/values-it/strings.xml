@@ -972,6 +972,7 @@
     <string name="podcast_newest_first">Prima l’episodio più recente</string>
     <string name="podcast_newest_first_summary">Quale episodio viene messo in coda dopo: il successivo più recente. Disattivato: il successivo più vecchio.</string>
     <string name="podcast_search_in">Cerca in %1$s</string>
+    <string name="podcast_search_for">Cerca “%1$s”</string>
     <string name="podcast_queue_empty">La coda è vuota.</string>
     <string name="podcast_queue_search">Cerca nella coda</string>
     <string name="episode_queue_add">Aggiungi alla coda</string>
@@ -1182,7 +1183,9 @@
     <string name="podcast_reactivate_title">Riattivare l’iscrizione?</string>
     <string name="podcast_reactivate_message">“%1$s” comparirà di nuovo in Home e in Libreria e verrà aggiornato.</string>
     <string name="settings_section_archived">Iscrizioni archiviate</string>
+    <string name="settings_podcast_add_summary">Cerca o inserisci l’indirizzo di un feed</string>
     <string name="settings_archived_summary">Tocca per riattivare</string>
+    <string name="settings_archived_none">Nessuna iscrizione archiviata.</string>
     <string name="settings_archived_delete">Annulla iscrizione definitivamente</string>
     <string name="podcast_delete_archived_title">Annullare l’iscrizione al podcast archiviato?</string>
     <string name="podcast_delete_archived_message">“%1$s” verrà rimosso con tutti gli episodi e il tuo avanzamento. Nelle statistiche resta solo il tempo di ascolto.</string>

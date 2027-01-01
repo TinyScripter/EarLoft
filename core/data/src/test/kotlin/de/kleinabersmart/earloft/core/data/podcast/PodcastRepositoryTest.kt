@@ -756,6 +756,47 @@ class PodcastRepositoryTest {
         assertEquals(Instant.parse("2025-10-30T06:00:00Z").toEpochMilli(), stats.newestEpisodeAt)
     }
 
+    private suspend fun newEpisodes(feedId: String) = repository.feedStats().first().getValue(feedId).newEpisodes
+
+    @Test
+    fun `of a new subscription only the newest episode counts as new, later ones add up`() = runTest {
+        served = feed("B" to hoursAgo(48), "A" to hoursAgo(72))
+        val feedId = subscribe()
+        assertEquals(1, newEpisodes(feedId))
+
+        served = feed("D" to hoursAgo(2), "C" to hoursAgo(5), "B" to hoursAgo(48), "A" to hoursAgo(72))
+        repository.refresh(feedId)
+        assertEquals(3, newEpisodes(feedId))
+
+        listen(idOf(feedId, "C"), positionMs = 600_000, updatedAt = 300, finished = true)
+        assertEquals(1, newEpisodes(feedId))
+    }
+
+    @Test
+    fun `a subscription from before newFrom keeps counting every episode`() = runTest {
+        val feedId = subscribe()
+        db.podcastDao().setNewFrom(feedId, 0)
+        repository.refresh(feedId)
+        assertEquals(3, newEpisodes(feedId))
+    }
+
+    @Test
+    fun `a subscribed preview and an OPML import count only the newest episode as well`() = runTest {
+        val previewed = (repository.openPreview("https://example.com/feed.xml") as SubscribeResult.Added).feedId
+        repository.subscribeTrial(previewed)
+        assertEquals(1, newEpisodes(previewed))
+        repository.unsubscribe(previewed)
+
+        repository.importOpml(listOf(OpmlFeed("Test", "https://example.com/feed.xml")), replace = false)
+        val imported = db.podcastDao().feedByUrl("https://example.com/feed.xml")!!.feedId
+        // Nothing synced yet: a feed without episodes at first waits for its first ones.
+        served = feed()
+        repository.refresh(imported)
+        served = feed("B" to hoursAgo(48), "A" to hoursAgo(72))
+        repository.refresh(imported)
+        assertEquals(1, newEpisodes(imported))
+    }
+
     @Test
     fun `starred episodes keep their star across refreshes and stay when the feed drops them`() = runTest {
         val feedId = subscribe()

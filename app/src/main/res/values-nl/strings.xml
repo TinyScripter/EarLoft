@@ -929,6 +929,7 @@
     <string name="podcast_newest_first">Nieuwste aflevering eerst</string>
     <string name="podcast_newest_first_summary">Welke aflevering als volgende in de wachtrij komt: de eerstvolgende nieuwere. Uit: de eerstvolgende oudere.</string>
     <string name="podcast_search_in">Zoeken in %1$s</string>
+    <string name="podcast_search_for">Zoeken naar ‘%1$s’</string>
     <string name="podcast_queue_empty">De wachtrij is leeg.</string>
     <string name="podcast_queue_search">Wachtrij doorzoeken</string>
     <string name="episode_queue_add">Toevoegen aan wachtrij</string>
@@ -1129,7 +1130,9 @@
     <string name="podcast_reactivate_title">Abonnement opnieuw activeren?</string>
     <string name="podcast_reactivate_message">‘%1$s’ verschijnt weer in Home en Bibliotheek en wordt vernieuwd.</string>
     <string name="settings_section_archived">Gearchiveerde abonnementen</string>
+    <string name="settings_podcast_add_summary">Zoeken of een feedadres invoeren</string>
     <string name="settings_archived_summary">Tik om opnieuw te activeren</string>
+    <string name="settings_archived_none">Geen gearchiveerde abonnementen.</string>
     <string name="settings_archived_delete">Definitief opzeggen</string>
     <string name="podcast_delete_archived_title">Gearchiveerde podcast opzeggen?</string>
     <string name="podcast_delete_archived_message">‘%1$s’ wordt verwijderd met alle afleveringen en je luistervoortgang. Alleen de luistertijd blijft in de statistieken.</string>

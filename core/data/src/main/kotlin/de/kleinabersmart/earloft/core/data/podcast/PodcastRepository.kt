@@ -289,12 +289,15 @@ class PodcastRepository @Inject constructor(
     fun feedStats(): Flow<Map<String, FeedStats>> =
         combine(dao.observeFeeds(), dao.observeEpisodes(), bookDao.observeAllProgress()) { feeds, episodes, progress ->
             val byBook = progress.associateBy { it.bookId }
-            episodes.visibleIn(feeds, byBook).groupBy { it.serverId }.mapValues { (_, list) ->
+            val newFrom = feeds.associate { it.feedId to it.newFrom }
+            episodes.visibleIn(feeds, byBook).groupBy { it.serverId }.mapValues { (feedId, list) ->
+                val from = newFrom[feedId] ?: 0
                 FeedStats(
                     newestEpisodeAt = list.first().addedAt,
                     lastPlayedAt = list.maxOf { e -> byBook[e.bookId]?.takeUnless { it.isUntouched }?.updatedAt ?: 0L },
-                    // The list is newest first: everything before the first started or played episode.
-                    newEpisodes = list.takeWhile { byBook[it.bookId].isUntouched }.size,
+                    // The list is newest first: everything before the first started or played episode, without what was there when
+                    // subscribing (except the newest).
+                    newEpisodes = list.takeWhile { it.addedAt >= from && byBook[it.bookId].isUntouched }.size,
                 )
             }
         }.distinctUntilChanged().flowOn(Dispatchers.Default)
@@ -363,7 +366,7 @@ class PodcastRepository @Inject constructor(
      * So that old episodes nobody wants don't pile up, these are missing as well (concept 12.5):
      * - episodes published more than [RECENT_DAYS] days ago;
      * - never started episodes behind a newer started or played one of the same subscription (the user has moved past them,
-     *   the same rule as the count of new episodes on the subscription's tile, [feedStats]);
+     *   as with the count of new episodes on the subscription's tile, [feedStats]);
      * - episodes in [hidden]: removed by hand from this row or from "Continue listening", or there when the row was cleared
      *   ([RecentlyAdded] passes these lists).
      */
@@ -864,6 +867,7 @@ class PodcastRepository @Inject constructor(
             imageUrl = imageUrl,
             autoDownload = subscribed && settings.autoDownloadNew.first(),
             subscribed = subscribed,
+            newFrom = if (subscribed) PodcastFeedEntity.NEW_FROM_FIRST_SYNC else 0,
         )
         // Before creating: the download automation of a new subscription needs them immediately.
         if (auth != null) credentials.set(feed.feedId, auth)
@@ -974,7 +978,12 @@ class PodcastRepository @Inject constructor(
                 stored.feedId
             } else {
                 UUID.randomUUID().toString().also { feedId ->
-                    dao.upsertFeed(PodcastFeedEntity(feedId = feedId, url = feed.url, title = feed.title, autoDownload = autoDownload))
+                    dao.upsertFeed(
+                        PodcastFeedEntity(
+                            feedId = feedId, url = feed.url, title = feed.title, autoDownload = autoDownload,
+                            newFrom = PodcastFeedEntity.NEW_FROM_FIRST_SYNC,
+                        ),
+                    )
                 }
             }
             // Already stored (entered) credentials take precedence.
@@ -1326,6 +1335,9 @@ class PodcastRepository @Inject constructor(
                 lastModified = fetched.lastModified,
                 lastRefreshAt = now,
                 syncGeneration = generation,
+                // The first episodes of a new subscription: only the newest counts as new.
+                newFrom = feed.newFrom.takeIf { it != PodcastFeedEntity.NEW_FROM_FIRST_SYNC }
+                    ?: dao.newestEpisodeAt(feed.feedId) ?: PodcastFeedEntity.NEW_FROM_FIRST_SYNC,
             ).refreshSucceeded(),
         )
         return RefreshResult(newIds, firstSync = feed.lastRefreshAt == 0L)

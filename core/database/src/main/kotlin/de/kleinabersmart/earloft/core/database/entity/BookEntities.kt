@@ -167,6 +167,12 @@ data class PodcastFeedEntity(
      * know the feed (charts) mark the subscription by it. `null` for all other subscriptions.
      */
     val publicFeedUrl: String? = null,
+    /**
+     * From when on an episode counts as new (v64): publication of the newest episode when subscribing, so that the archive of an old
+     * podcast isn't "22 new episodes". 0 = every episode (subscriptions from before v64), [NEW_FROM_FIRST_SYNC] until the first
+     * sync has brought the episodes.
+     */
+    @ColumnInfo(defaultValue = "0") val newFrom: Long = 0,
 ) {
     /** The feed's own title, also while a custom one is shown. */
     val ownTitle: String get() = feedTitle ?: title
@@ -174,6 +180,11 @@ data class PodcastFeedEntity(
     /** With the feed's own title [own] (from a sync or scan): [title] stays the custom one if there is one. */
     fun withOwnTitle(own: String): PodcastFeedEntity =
         if (customTitle != null) copy(title = customTitle, feedTitle = own) else copy(title = own, feedTitle = null)
+
+    companion object {
+        /** [newFrom] of a new subscription whose episodes aren't here yet. */
+        const val NEW_FROM_FIRST_SYNC = -1L
+    }
 }
 
 /**

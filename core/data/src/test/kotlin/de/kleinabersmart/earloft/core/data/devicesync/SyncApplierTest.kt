@@ -235,6 +235,24 @@ class SyncApplierTest {
     }
 
     @Test
+    fun `from when on episodes count as new arrives with the settings, an older version leaves it alone`() = runTest {
+        val url = "https://example.org/feed.xml"
+        actions.subscribe(url)
+        val feedId = db.podcastDao().feedByUrl(url)!!.feedId
+        ledger.refreshLocked(now = 1_000)
+
+        applier.adopt(listOf(feedRecord(url, 5_000, FeedPayload(url, newFrom = 77))), applyDeletions = true)
+        assertEquals(77L, db.podcastDao().feed(feedId)!!.newFrom)
+        assertEquals(0, ledger.refreshLocked(now = 6_000))
+
+        // As an older version writes it: no key at all. The newer devices get the value back.
+        applier.adopt(listOf(feedRecord(url, 7_000, FeedPayload(url, speed = 2f))), applyDeletions = true)
+        assertEquals(77L, db.podcastDao().feed(feedId)!!.newFrom)
+        assertEquals(1, ledger.refreshLocked(now = 8_000))
+        assertEquals(0, ledger.refreshLocked(now = 9_000))
+    }
+
+    @Test
     fun `a change of an older version without tags keeps the tags here and sends them out again`() = runTest {
         val url = "https://example.org/feed.xml"
         actions.subscribe(url)

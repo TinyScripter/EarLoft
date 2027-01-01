@@ -1015,6 +1015,7 @@
     <string name="podcast_newest_first">Nejnovější epizoda jako první</string>
     <string name="podcast_newest_first_summary">Která epizoda se zařadí jako další: nejbližší novější. Vypnuto: nejbližší starší.</string>
     <string name="podcast_search_in">Hledat v podcastu %1$s</string>
+    <string name="podcast_search_for">Hledat „%1$s“</string>
     <string name="podcast_queue_empty">Fronta je prázdná.</string>
     <string name="podcast_queue_search">Hledat ve frontě</string>
     <string name="episode_queue_add">Přidat do fronty</string>
@@ -1235,7 +1236,9 @@
     <string name="podcast_reactivate_title">Znovu aktivovat odběr?</string>
     <string name="podcast_reactivate_message">Podcast „%1$s“ se znovu objeví na kartách Domů a Knihovna a bude aktualizován.</string>
     <string name="settings_section_archived">Archivované odběry</string>
+    <string name="settings_podcast_add_summary">Vyhledat nebo zadat adresu kanálu</string>
     <string name="settings_archived_summary">Klepnutím znovu aktivujete</string>
+    <string name="settings_archived_none">Žádné archivované odběry.</string>
     <string name="settings_archived_delete">Zrušit odběr natrvalo</string>
     <string name="podcast_delete_archived_title">Zrušit odběr archivovaného podcastu?</string>
     <string name="podcast_delete_archived_message">Podcast „%1$s“ bude odstraněn i se všemi epizodami a vaším průběhem poslechu. Ve statistikách zůstane jen doba poslechu.</string>

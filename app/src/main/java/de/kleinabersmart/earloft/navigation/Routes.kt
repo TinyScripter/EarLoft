@@ -256,6 +256,10 @@ data class SettingsAreaRoute(val area: SpokenMode) : NavKey
 @Serializable
 data class SettingsTopicRoute(val area: SpokenMode, val topic: SettingsTopic) : NavKey
 
+/** Settings → Podcasts → Sources → Archived subscriptions. */
+@Serializable
+data object ArchivedPodcastsRoute : NavKey
+
 /** Podcasts or Audiobooks → Playback → Sleep timer, shared by both. */
 @Serializable
 data object SleepTimerSettingsRoute : NavKey

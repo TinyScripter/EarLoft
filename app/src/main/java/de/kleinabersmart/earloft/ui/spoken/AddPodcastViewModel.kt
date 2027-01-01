@@ -100,11 +100,15 @@ private suspend fun subscribeOutlivingScreen(
         }
     }.await()
 
-/** Search in the directories; [Done] belongs to [term]. */
+/** Search in the directories for [term] (`null`: nothing searched). */
 sealed interface DirectorySearchState {
-    data object Idle : DirectorySearchState
-    data object Searching : DirectorySearchState
-    data class Done(val term: String, val hits: List<DirectoryPodcast>, val failed: Set<PodcastDirectory>) : DirectorySearchState
+    val term: String?
+
+    data object Idle : DirectorySearchState {
+        override val term: String? = null
+    }
+    data class Searching(override val term: String) : DirectorySearchState
+    data class Done(override val term: String, val hits: List<DirectoryPodcast>, val failed: Set<PodcastDirectory>) : DirectorySearchState
 }
 
 /** Popular podcasts without a search term ("Discover"); [Done] belongs to [category] (`null` = all). */
@@ -196,7 +200,7 @@ class AddPodcastViewModel @Inject constructor(
         if (trimmed.isEmpty()) return
         lastTerm = trimmed
         searchJob?.cancel()
-        _search.value = DirectorySearchState.Searching
+        _search.value = DirectorySearchState.Searching(trimmed)
         searchJob = viewModelScope.launch {
             val result = directorySearch.search(trimmed)
             _search.value = DirectorySearchState.Done(trimmed, result.hits, result.failed)
