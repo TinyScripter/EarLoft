@@ -1473,6 +1473,7 @@
     <string name="sleep_timer_song_end">End of song</string>
     <string name="sleep_timer_until_song_end">Pause at end of song: %1$s</string>
     <string name="song_current">Current song</string>
+    <string name="queue_current">Now playing</string>
     <string name="various_artists">Various artists</string>
     <string name="album_view_label">View</string>
     <string name="album_view_grid">Grid</string>

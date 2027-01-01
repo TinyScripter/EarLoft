@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -83,7 +84,8 @@ fun MiniPlayer(
             PlaybackLeftToRight {
                 LinearProgressIndicator(
                     progress = { if (state.durationMs > 0) (position.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f },
-                    modifier = Modifier.fillMaxWidth(),
+                    // Decoration for the screen reader: it would read every percent while the mini player has its focus.
+                    modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
                     drawStopIndicator = {},
                 )
             }

@@ -128,6 +128,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import coil3.compose.AsyncImage
 import de.kleinabersmart.earloft.core.model.AppUris
 import androidx.compose.runtime.LaunchedEffect
@@ -512,7 +515,7 @@ private fun SeriesSectionTitle(series: String?, onClick: (() -> Unit)?) {
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
+            modifier = Modifier.weight(1f, fill = false).semantics { heading() },
         )
         if (onClick != null) {
             Icon(painterResource(DesignR.drawable.ic_chevron_right), contentDescription = null, modifier = Modifier.padding(start = 4.dp))
@@ -1238,6 +1241,10 @@ fun BookCard(
     val selecting = selection?.active == true
     val selected = selection != null && item.book.id in selection
     val cover = tileCover(CoverKind.BOOK, item.book.id, onClick)
+    val progress = item.progress
+    val started = progress != null && progress.positionMs > 0 && !progress.finished
+    // Read out with the tile; the bar itself would be a stop of its own that only says a number.
+    val listened = if (started) stringResource(R.string.spoken_percent_listened, (progress.fraction * 100).toInt()) else null
     Column(
         modifier
             .combinedClickable(
@@ -1245,6 +1252,7 @@ fun BookCard(
                 onLongClickLabel = stringResource(R.string.action_more),
                 onLongClick = { if (selecting) selection.toggle(item.book.id) else menu = true },
             )
+            .semantics { if (listened != null) stateDescription = listened }
             .padding(contentPadding),
     ) {
         EpisodeMenu(
@@ -1272,9 +1280,8 @@ fun BookCard(
         }
         // All tiles of a row have the same height, regardless of whether started and how long the title is: otherwise the content
         // below jumps when other tiles become visible while scrolling. Hence space for the bar and two title lines.
-        val progress = item.progress
-        Box(Modifier.fillMaxWidth().padding(top = 6.dp).height(PROGRESS_HEIGHT)) {
-            if (progress != null && progress.positionMs > 0 && !progress.finished) {
+        Box(Modifier.fillMaxWidth().padding(top = 6.dp).height(PROGRESS_HEIGHT).clearAndSetSemantics {}) {
+            if (started) {
                 LinearProgressIndicator(progress = { progress.fraction }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
             } else if (markFinished && progress?.finished == true) {
                 LinearProgressIndicator(progress = { 1f }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})

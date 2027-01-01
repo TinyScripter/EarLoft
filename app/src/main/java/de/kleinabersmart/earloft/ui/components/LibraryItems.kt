@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -535,6 +536,7 @@ fun Shelf(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .weight(1f)
+                    .semantics { heading() }
                     .customizeOnLongPress(onCustomize)
                     .then(if (onTitleClick != null) Modifier.clickable(onClick = onTitleClick) else Modifier)
                     .padding(horizontal = ShelfInset + 4.dp, vertical = 12.dp),

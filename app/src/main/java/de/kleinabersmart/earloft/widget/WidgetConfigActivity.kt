@@ -6,6 +6,8 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import de.kleinabersmart.earloft.dropUnreadableExtras
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -226,7 +228,7 @@ private fun SectionTitle(text: Int) {
         stringResource(text),
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp),
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp).semantics { heading() },
     )
 }
 

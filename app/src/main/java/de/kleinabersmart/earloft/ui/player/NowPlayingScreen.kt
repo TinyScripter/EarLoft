@@ -479,7 +479,7 @@ private fun TrackInfoAndControls(
             )
         }
         Spacer(Modifier.height(16.dp))
-        PlaybackLeftToRight { SeekBar(durationMs = state.durationMs, positionMs = positionMs, look = seekBar, onSeek = onSeek) }
+        PlaybackLeftToRight { SeekBar(durationMs = state.durationMs, positionMs = positionMs, look = seekBar, onSeek = onSeek, playing = state.isPlaying) }
         Spacer(Modifier.height(8.dp))
         PlaybackLeftToRight { PlaybackControlRow(state, onToggleShuffle, onPrevious, onTogglePlayPause, onNext, onCycleRepeat) }
     }
@@ -562,7 +562,7 @@ internal object CoverThenCentered : Arrangement.Vertical {
  * is there), and a slider of its own per look would lose the drag then, with the bar stuck at the finger's last position.
  */
 @Composable
-internal fun SeekBar(durationMs: Long, positionMs: () -> Long, look: SeekBarLook, onSeek: (Long) -> Unit) {
+internal fun SeekBar(durationMs: Long, positionMs: () -> Long, look: SeekBarLook, onSeek: (Long) -> Unit, playing: Boolean = false) {
     // While dragging, show the finger position, not the (delayed) player position.
     var dragFraction by remember { mutableStateOf<Float?>(null) }
     val position = positionMs()
@@ -570,7 +570,8 @@ internal fun SeekBar(durationMs: Long, positionMs: () -> Long, look: SeekBarLook
     val seekLabel = stringResource(R.string.player_seek)
     val shownMs = dragFraction?.let { (it * durationMs).toLong() } ?: position
     // Read out as time, not as the percentage of the slider (review6 X41), like in the book player.
-    val seekState = stringResource(R.string.spoken_position_state, formatDuration(shownMs), formatDuration(durationMs))
+    val spokenMs = rememberSpokenPosition(shownMs, playing, dragging = dragFraction != null)
+    val seekState = stringResource(R.string.spoken_position_state, formatDuration(spokenMs), formatDuration(durationMs))
 
     val interactionSource = remember { MutableInteractionSource() }
     val enabled = durationMs > 0

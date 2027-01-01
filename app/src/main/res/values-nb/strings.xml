@@ -1463,6 +1463,7 @@
     <string name="sleep_timer_song_end">Slutten av sangen</string>
     <string name="sleep_timer_until_song_end">Pause ved slutten av sangen: %1$s</string>
     <string name="song_current">Gjeldende sang</string>
+    <string name="queue_current">Spilles nå</string>
     <string name="various_artists">Ulike artister</string>
     <string name="album_view_label">Visning</string>
     <string name="album_view_grid">Rutenett</string>

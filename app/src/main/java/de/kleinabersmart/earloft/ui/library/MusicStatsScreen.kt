@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -196,7 +197,7 @@ private fun TopRow(kind: TopKind, entry: MusicTopEntry, share: Float, onClick: (
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val plays = pluralStringResource(R.plurals.music_stats_plays, entry.plays, entry.plays)
                 Text(listOfNotNull(entry.subtitle?.takeIf { it.isNotBlank() }, plays).joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                LinearProgressIndicator(progress = { share.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+                LinearProgressIndicator(progress = { share.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().clearAndSetSemantics {})
             }
         },
         leadingContent = {

@@ -43,8 +43,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected as selectedSemantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -326,6 +328,7 @@ internal fun QueueRow(
     val colors = MaterialTheme.colorScheme
     val selecting = selection?.active == true
     val selected = selection != null && item.book.id in selection
+    val currentLabel = stringResource(R.string.queue_current)
     var menu by remember { mutableStateOf(false) }
     val background = when {
         selected -> colors.tertiaryContainer
@@ -344,8 +347,10 @@ internal fun QueueRow(
                 onLongClickLabel = stringResource(R.string.action_more),
                 onLongClick = { if (selecting) selection.toggle(item.book.id) else menu = true },
             )
-            // TalkBack learns whether the row is selected, as in the episode lists (review5 P49).
-            .semantics { if (selecting) selectedSemantics = selected }
+            // TalkBack learns whether the row is selected, as in the episode lists (review5 P49), and which one is in the player.
+            .semantics {
+                if (selecting) selectedSemantics = selected else if (current) stateDescription = currentLabel
+            }
             .padding(start = 16.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
     ) {
         EpisodeMenu(item, expanded = menu, onDismiss = { menu = false }, onSelect = selection?.let { { it.toggle(item.book.id) } })
@@ -426,7 +431,7 @@ private fun EpisodeProgress(item: BookWithProgress, inheritedSpeed: Float) {
         Text(formatClock(positionMs), style = style, maxLines = 1, modifier = Modifier.widthIn(min = timeWidth))
         LinearProgressIndicator(
             progress = { positionMs.toFloat() / durationMs },
-            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+            modifier = Modifier.weight(1f).padding(horizontal = 8.dp).clearAndSetSemantics {},
             // The default track has the color of the current episode's row.
             trackColor = LocalContentColor.current.copy(alpha = 0.2f),
             drawStopIndicator = {},

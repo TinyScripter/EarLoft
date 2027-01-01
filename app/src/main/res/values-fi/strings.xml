@@ -1463,6 +1463,7 @@
     <string name="sleep_timer_song_end">Kappaleen loppu</string>
     <string name="sleep_timer_until_song_end">Tauko kappaleen lopussa: %1$s</string>
     <string name="song_current">Nykyinen kappale</string>
+    <string name="queue_current">Nyt soi</string>
     <string name="various_artists">Useita artisteja</string>
     <string name="album_view_label">Näkymä</string>
     <string name="album_view_grid">Ruudukko</string>

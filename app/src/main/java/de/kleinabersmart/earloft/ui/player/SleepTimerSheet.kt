@@ -14,6 +14,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.ui.semantics.heading
 import de.kleinabersmart.earloft.ui.components.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.SheetValue
@@ -67,7 +68,7 @@ fun SleepTimerSheet(
             Text(
                 stringResource(R.string.sleep_timer_title),
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(horizontal = 24.dp),
+                modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
             )
             // A book without chapters only ends after hours; this choice isn't offered there.
             val endLabel = when (toEnd) {

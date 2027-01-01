@@ -123,6 +123,7 @@ import de.kleinabersmart.earloft.ui.player.ToggleIconButton
 import de.kleinabersmart.earloft.ui.player.playPauseIcon
 import de.kleinabersmart.earloft.ui.player.playPauseLabel
 import de.kleinabersmart.earloft.ui.player.rememberPlaybackPosition
+import de.kleinabersmart.earloft.ui.player.rememberSpokenPosition
 import kotlinx.coroutines.flow.Flow
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.playback.R as PlaybackR
@@ -217,6 +218,7 @@ private fun BookPlayerContent(
                 timeline = tl,
                 durationMs = duration,
                 speed = speed,
+                playing = state.isPlaying,
                 episode = episode,
                 onSeek = viewModel::seekToBook,
             )
@@ -341,7 +343,8 @@ private fun BookPlayerContent(
                     ),
                     modifier = Modifier.semantics { contentDescription = if (audioEffects) "$speedLabel, $effectsLabel" else speedLabel },
                 ) {
-                    Text(stringResource(R.string.spoken_speed_value, formatSpeed(speed)))
+                    // The button's description already says the speed.
+                    Text(stringResource(R.string.spoken_speed_value, formatSpeed(speed)), modifier = Modifier.clearAndSetSemantics {})
                     if (audioEffects) {
                         Icon(
                             painterResource(DesignR.drawable.ic_auto_awesome),
@@ -771,6 +774,7 @@ private fun BookProgress(
     timeline: BookTimeline?,
     durationMs: Long,
     speed: Float,
+    playing: Boolean,
     episode: Boolean,
     onSeek: (Long) -> Unit,
 ) {
@@ -787,7 +791,8 @@ private fun BookProgress(
         ?: ((durationMs - shown).coerceAtLeast(0) / speed).toLong()
 
     val positionLabel = stringResource(if (episode) R.string.spoken_position_episode else R.string.spoken_position)
-    val positionState = stringResource(R.string.spoken_position_state, formatClock(shown), formatClock(durationMs))
+    val spoken = rememberSpokenPosition(shown, playing, dragging = dragging() != null || chapterDragging != null)
+    val positionState = stringResource(R.string.spoken_position_state, formatClock(spoken), formatClock(durationMs))
     Slider(
         value = shown.coerceIn(0, durationMs.coerceAtLeast(1)).toFloat(),
         onValueChange = onDrag,
@@ -817,7 +822,8 @@ private fun BookProgress(
         val chapterLength = chapter.durationMs.coerceAtLeast(1)
         val chapterElapsed = (shown - chapter.startMs).coerceIn(0, chapterLength)
         val chapterLabel = stringResource(R.string.spoken_position_chapter)
-        val chapterState = stringResource(R.string.spoken_position_state, formatClock(chapterElapsed), formatClock(chapterLength))
+        val chapterSpoken = (spoken - chapter.startMs).coerceIn(0, chapterLength)
+        val chapterState = stringResource(R.string.spoken_position_state, formatClock(chapterSpoken), formatClock(chapterLength))
         Slider(
             value = chapterElapsed.toFloat(),
             onValueChange = { chapterDragging = it },
@@ -1097,6 +1103,8 @@ private fun ChapterList(
     // The list opens at the current chapter.
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = timeline.chapters.indexOfFirst { it.index == currentIndex }.coerceAtLeast(0))
     val withImages = timeline.chapters.any { it.imageUrl != null }
+    // The color of its row, for the screen reader.
+    val currentLabel = stringResource(R.string.queue_current)
     FastScrollLazyColumn(modifier, state = listState) {
         itemsIndexed(timeline.chapters, key = { _, chapter -> chapter.index }) { _, chapter ->
             ListItem(
@@ -1110,7 +1118,9 @@ private fun ChapterList(
                     chapter,
                     containerColor = if (chapter.index == currentIndex) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
                 ),
-                modifier = Modifier.clickable(enabled = !chapter.unavailable) { onChapter(chapter.startMs) },
+                modifier = Modifier
+                    .clickable(enabled = !chapter.unavailable) { onChapter(chapter.startMs) }
+                    .semantics { if (chapter.index == currentIndex) stateDescription = currentLabel },
             )
         }
     }
@@ -1205,7 +1215,8 @@ fun SpokenMiniPlayer(
             PlaybackLeftToRight {
                 LinearProgressIndicator(
                     progress = { (fraction / 1000f).coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth(),
+                    // Decoration for the screen reader: it would read every percent while the mini player has its focus.
+                    modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
                     drawStopIndicator = {},
                 )
             }

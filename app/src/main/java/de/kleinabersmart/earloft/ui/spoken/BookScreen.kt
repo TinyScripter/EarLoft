@@ -7,6 +7,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.clickable
@@ -82,6 +84,7 @@ import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import de.kleinabersmart.earloft.core.ui.R as UiR
 import de.kleinabersmart.earloft.core.ui.components.BackButton
 import de.kleinabersmart.earloft.core.ui.components.DestructiveTextButton
@@ -396,7 +399,7 @@ private fun BookHeader(
         if (progress != null && (progress.positionMs > 0 || progress.finished)) {
             LinearProgressIndicator(
                 progress = { if (progress.finished) 1f else progress.fraction },
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).clearAndSetSemantics {},
                 drawStopIndicator = {},
             )
             Text(
@@ -565,7 +568,7 @@ private fun LazyListScope.bookDetailItems(book: Book, chapters: List<BookChapter
             Text(
                 stringResource(R.string.spoken_chapters),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(start = GroupMargin + 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp),
+                modifier = Modifier.padding(start = GroupMargin + 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp).semantics { heading() },
             )
         }
         val withImages = chapters.any { it.imageUrl != null }

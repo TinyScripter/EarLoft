@@ -105,6 +105,7 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import de.kleinabersmart.earloft.core.model.BookChapter
+import de.kleinabersmart.earloft.core.model.SpokenPosition
 import de.kleinabersmart.earloft.core.playback.MixStart
 import de.kleinabersmart.earloft.core.playback.PlayerState
 import de.kleinabersmart.earloft.core.playback.QueueEntry
@@ -470,6 +471,8 @@ internal fun NowPlayingContent(
                         else -> R.string.player_position
                     },
                 ),
+                playing = state.isPlaying,
+                dragging = dragProgress != null,
                 onPreview = { dragProgress = it },
                 onSeek = { ms ->
                     seekTarget = ms
@@ -803,13 +806,17 @@ private fun SeekRing(
     positionMs: () -> Long,
     durationMs: Long,
     positionLabel: String,
+    playing: Boolean,
+    dragging: Boolean,
     onPreview: (Float?) -> Unit,
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val currentPositionMs by rememberUpdatedState(positionMs)
     val second by remember { derivedStateOf { currentPositionMs() / 1000 } }
-    val shownMs = second * 1000
+    // Not every second: TalkBack reads each change while the ring has its focus.
+    val spokenPosition = remember { SpokenPosition() }
+    val spokenMs = spokenPosition.next(second * 1000, playing, dragging)
     ProgressRing(
         progress = { if (durationMs > 0) (currentPositionMs().toFloat() / durationMs).coerceIn(0f, 1f) else 0f },
         modifier = modifier
@@ -821,9 +828,9 @@ private fun SeekRing(
             )
             .semantics {
                 contentDescription = positionLabel
-                stateDescription = "${formatPosition(shownMs)} / ${formatPosition(durationMs)}"
+                stateDescription = "${formatPosition(spokenMs)} / ${formatPosition(durationMs)}"
                 progressBarRangeInfo = ProgressBarRangeInfo(
-                    if (durationMs > 0) (shownMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f,
+                    if (durationMs > 0) (spokenMs.toFloat() / durationMs).coerceIn(0f, 1f) else 0f,
                     0f..1f,
                 )
                 setProgress { target ->

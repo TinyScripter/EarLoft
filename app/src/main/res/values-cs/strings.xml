@@ -1619,6 +1619,7 @@
     <string name="sleep_timer_song_end">Konec skladby</string>
     <string name="sleep_timer_until_song_end">Pauza na konci skladby: %1$s</string>
     <string name="song_current">Aktuální skladba</string>
+    <string name="queue_current">Právě hraje</string>
     <string name="various_artists">Různí interpreti</string>
     <string name="album_view_label">Zobrazení</string>
     <string name="album_view_grid">Mřížka</string>

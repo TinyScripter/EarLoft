@@ -1,5 +1,7 @@
 package de.kleinabersmart.earloft.ui.downloads
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import de.kleinabersmart.earloft.ui.components.artistLabel
 import de.kleinabersmart.earloft.ui.library.AlbumMenu
 import androidx.compose.foundation.combinedClickable
@@ -419,7 +421,7 @@ private fun CategoryHeader(text: String, onRemoveAll: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Styled like the section headers of the other lists (SectionHeader).
-        Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
         IconButton(onClick = onRemoveAll) {
             Icon(
                 painterResource(DesignR.drawable.ic_delete),

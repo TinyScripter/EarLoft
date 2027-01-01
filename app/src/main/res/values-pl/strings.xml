@@ -1619,6 +1619,7 @@
     <string name="sleep_timer_song_end">Koniec utworu</string>
     <string name="sleep_timer_until_song_end">Pauza na końcu utworu: %1$s</string>
     <string name="song_current">Bieżący utwór</string>
+    <string name="queue_current">Teraz odtwarzane</string>
     <string name="various_artists">Różni wykonawcy</string>
     <string name="album_view_label">Widok</string>
     <string name="album_view_grid">Siatka</string>

@@ -44,6 +44,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -271,6 +273,8 @@ private fun QueueRows(
             if (playOrder) onMoveInPlayOrder(moved.index, target.index) else onMove(from, to)
         }
 
+        // The color of its row, for the screen reader.
+        val currentLabel = stringResource(R.string.queue_current)
         LazyColumn(state = listState) {
             items(rows, key = { it.id }) { row ->
                 val index = rows.indexOf(row)
@@ -319,6 +323,7 @@ private fun QueueRows(
                             ListItemDefaults.colors()
                         },
                         modifier = Modifier
+                            .semantics { if (isCurrent) stateDescription = currentLabel }
                             // Long press: the song's menu, like the rows of the podcast and book queues.
                             .combinedClickable(
                                 onClick = { queueIndexOf(row.id).takeIf { it >= 0 }?.let(onItemClick) },

@@ -1,5 +1,7 @@
 package de.kleinabersmart.earloft.ui.player
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import de.kleinabersmart.earloft.ui.formatBytes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,7 +58,7 @@ fun TrackInfoSheet(
             Text(
                 stringResource(R.string.track_info_title),
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(horizontal = 24.dp),
+                modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
             )
             Text(
                 title,

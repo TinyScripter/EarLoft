@@ -1541,6 +1541,7 @@
     <string name="sleep_timer_song_end">Fin du morceau</string>
     <string name="sleep_timer_until_song_end">Pause à la fin du morceau : %1$s</string>
     <string name="song_current">Morceau en cours</string>
+    <string name="queue_current">En cours de lecture</string>
     <string name="various_artists">Artistes divers</string>
     <string name="album_view_label">Affichage</string>
     <string name="album_view_grid">Grille</string>

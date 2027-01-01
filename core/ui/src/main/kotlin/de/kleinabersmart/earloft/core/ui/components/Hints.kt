@@ -7,6 +7,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.kleinabersmart.earloft.core.ui.LoadState
@@ -32,12 +34,12 @@ fun LoadFailedHint(modifier: Modifier = Modifier) {
     EmptyHint(stringResource(R.string.load_failed), modifier)
 }
 
-/** Section header in lists, aligned with the text of the group below ([GroupedItem]). */
+/** Section header in lists, aligned with the text of the group below ([GroupedItem]); a heading for screen readers. */
 @Composable
 fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleMedium,
-        modifier = modifier.padding(start = GroupMargin + 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+        modifier = modifier.padding(start = GroupMargin + 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp).semantics { heading() },
     )
 }
