@@ -1,5 +1,7 @@
 package de.kleinabersmart.earloft.ui.library
 
+import de.kleinabersmart.earloft.ui.components.albumDescription
+import de.kleinabersmart.earloft.ui.components.artistLabel
 import androidx.compose.foundation.background
 import kotlin.math.roundToInt
 import kotlin.math.abs
@@ -56,7 +58,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import coil3.compose.AsyncImage
@@ -222,7 +223,7 @@ internal fun AlbumCarousel(
                                         },
                                     )
                                     .then(
-                                        if (current) Modifier.semantics { contentDescription = "${album.title}, ${album.artist}" } else Modifier.clearAndSetSemantics {},
+                                        if (current) Modifier.albumDescription(album.title, artistLabel(album.artist)) else Modifier.clearAndSetSemantics {},
                                     ),
                             ) {
                                 CarouselCover(album)

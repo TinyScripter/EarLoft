@@ -166,15 +166,18 @@ class BookRepository @Inject constructor(
         return BookTimeline(book.durationMs, files.map { it.toModel() }, chaptersOf(dao.chapters(bookId), files))
     }
 
-    /** Like [timeline], and again when the chapters change (the player finds them in the file once it plays, [chapters]). */
+    /**
+     * Like [timeline], and again when the chapters or the length change: the player finds both in the file once it plays ([chapters],
+     * [learnEpisodeDuration]). Without the length the open player counted down the feed's time while the queue showed the file's.
+     */
     fun observeTimeline(bookId: Long): Flow<BookTimeline?> = flow {
         val first = timeline(bookId)
         emit(first)
-        var shown = first?.chapters
-        chapters(bookId).collect { chapters ->
-            if (chapters == shown.orEmpty()) return@collect
+        var shown = first
+        combine(chapters(bookId), dao.observeBookDuration(bookId).distinctUntilChanged(), ::Pair).collect { (chapters, durationMs) ->
+            if (chapters == shown?.chapters.orEmpty() && durationMs == shown?.durationMs) return@collect
             val changed = timeline(bookId, fetch = false) ?: return@collect
-            shown = changed.chapters
+            shown = changed
             emit(changed)
         }
     }

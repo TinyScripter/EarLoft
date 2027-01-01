@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.library
 
+import de.kleinabersmart.earloft.ui.components.artistLabel
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.derivedStateOf
@@ -300,7 +301,7 @@ private fun AlbumHeader(
                     Text(album.title, style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     ArtistPicker(artistLink.lookup, artistLink.onArtistClick) { openArtist ->
                         Text(
-                            album.artist,
+                            artistLabel(album.artist),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary,
                             maxLines = 1,
@@ -323,7 +324,7 @@ private fun AlbumHeader(
             // In the link color: leads to the artist page (one artist directly, several to choose).
             ArtistPicker(artistLink.lookup, artistLink.onArtistClick) { openArtist ->
                 Text(
-                    album.artist,
+                    artistLabel(album.artist),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center,

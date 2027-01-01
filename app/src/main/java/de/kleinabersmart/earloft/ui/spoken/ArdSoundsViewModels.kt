@@ -219,10 +219,10 @@ class ArdBookPreviewViewModel @AssistedInject constructor(
     // Channel: a result during a rotation (no collector) would otherwise be lost.
     private val _added = Channel<Added>(Channel.BUFFERED)
 
-    /** The book is in the library; with [Added.openPlayer] it is already playing. [Added.message] is a hint about the download. */
+    /** The book is in the library. [Added.message] is a hint about the download. */
     val added: Flow<Added> = _added.receiveAsFlow()
 
-    data class Added(val bookId: Long, val openPlayer: Boolean, val message: Int? = null)
+    data class Added(val bookId: Long, val message: Int? = null)
 
     private val _failed = Channel<Unit>(Channel.CONFLATED)
 
@@ -253,15 +253,18 @@ class ArdBookPreviewViewModel @AssistedInject constructor(
                     return@launch
                 }
                 when (action) {
-                    ArdBookAction.ADD -> _added.send(Added(bookId, openPlayer = false))
-                    ArdBookAction.PLAY -> _added.send(Added(bookId, openPlayer = launcher.playAndAwait(bookId)))
+                    ArdBookAction.ADD -> _added.send(Added(bookId))
+                    ArdBookAction.PLAY -> {
+                        launcher.play(bookId)
+                        _added.send(Added(bookId))
+                    }
                     ArdBookAction.DOWNLOAD -> {
                         val message = when (downloads.download(bookId)) {
                             DownloadStart.OFFLINE -> R.string.podcast_download_offline
                             DownloadStart.WAITING_FOR_WIFI -> R.string.book_download_waiting_wifi
                             DownloadStart.STARTED -> null
                         }
-                        _added.send(Added(bookId, openPlayer = false, message = message))
+                        _added.send(Added(bookId, message))
                     }
                 }
             } finally {

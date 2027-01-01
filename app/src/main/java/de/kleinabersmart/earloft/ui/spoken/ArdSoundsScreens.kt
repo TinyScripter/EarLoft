@@ -352,7 +352,7 @@ fun ArdBookPreviewScreen(
     key: String,
     title: String,
     onBack: () -> Unit,
-    onAdded: (bookId: Long, openPlayer: Boolean) -> Unit,
+    onAdded: (bookId: Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ArdBookPreviewViewModel = hiltViewModel<ArdBookPreviewViewModel, ArdBookPreviewViewModel.Factory> { it.create(key) },
 ) {
@@ -363,12 +363,12 @@ fun ArdBookPreviewScreen(
     val resources = LocalResources.current
     // Already in the library: the book page right away. Not while play or download is running: that action adds the book
     // first and leads on itself through [ArdBookPreviewViewModel.added]; replacing the preview here would clear the
-    // ViewModel before it opens the player or tells about the download (review J13).
-    LaunchedEffect(library[key]) { library[key]?.let { if (!viewModel.working.value) onAdded(it, false) } }
+    // ViewModel before it tells about the download (review J13).
+    LaunchedEffect(library[key]) { library[key]?.let { if (!viewModel.working.value) onAdded(it) } }
     LaunchedEffect(viewModel) {
         viewModel.added.collect { added ->
             added.message?.let { snackbars.show(resources.getString(it), SnackbarDuration.Long) }
-            onAdded(added.bookId, added.openPlayer)
+            onAdded(added.bookId)
         }
     }
     LaunchedEffect(viewModel) {

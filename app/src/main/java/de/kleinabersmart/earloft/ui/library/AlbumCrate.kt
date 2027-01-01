@@ -1,5 +1,7 @@
 package de.kleinabersmart.earloft.ui.library
 
+import de.kleinabersmart.earloft.ui.components.albumDescription
+import de.kleinabersmart.earloft.ui.components.artistLabel
 import android.animation.ValueAnimator
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -58,7 +60,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -383,7 +384,7 @@ private fun CrateStack(
                                         },
                                     )
                                     .then(
-                                        if (settled) Modifier.semantics { contentDescription = "${album.title}, ${album.artist}" }
+                                        if (settled) Modifier.albumDescription(album.title, artistLabel(album.artist))
                                         else Modifier.clearAndSetSemantics {},
                                     )
                                 // The visible edges of the sleeves behind: a tap flips there.
@@ -472,7 +473,7 @@ internal fun FrontAlbumDetails(
             )
         }
         Text(
-            album.artist,
+            artistLabel(album.artist),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,

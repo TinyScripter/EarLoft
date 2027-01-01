@@ -32,11 +32,8 @@ sealed interface BookLaunchEvent {
     data class ResumedFromServer(val positionMs: Long) : BookLaunchEvent
 }
 
-/**
- * With "Ask before streaming over mobile data": the book would be streamed over mobile data. [openPlayer]: after
- * "Play" the now-playing view should open (started from the book page).
- */
-data class MobileStreamQuestion(val bookId: Long, val title: String, val startPositionMs: Long?, val openPlayer: Boolean)
+/** With "Ask before streaming over mobile data": the book would be streamed over mobile data. */
+data class MobileStreamQuestion(val bookId: Long, val title: String, val startPositionMs: Long?)
 
 /** Starts books from the UI; reports when it fails or another device's progress was adopted. */
 @Singleton
@@ -56,11 +53,6 @@ class BookLauncher @Inject constructor(
     /** The open question about mobile data; answered with [playConfirmed] or [dismissQuestion]. */
     val question: StateFlow<MobileStreamQuestion?> = _question.asStateFlow()
 
-    private val _confirmedStarts = MutableSharedFlow<Long>(extraBufferCapacity = 4)
-
-    /** Books that were started after the question and whose now-playing view should open. */
-    val confirmedStarts: SharedFlow<Long> = _confirmedStarts.asSharedFlow()
-
     /** "Play" in the question applies until the app is closed or asking is turned on again. */
     @Volatile private var mobileConfirmed = false
 
@@ -78,12 +70,10 @@ class BookLauncher @Inject constructor(
      * Without the mobile-data question: the watch starts the book, nobody would see the question on the phone. After the answer
      * "Play" the permission applies until the app ends.
      */
-    fun playConfirmed(bookId: Long, startPositionMs: Long? = null, rememberForSession: Boolean = false, openPlayer: Boolean = false) {
+    fun playConfirmed(bookId: Long, startPositionMs: Long? = null, rememberForSession: Boolean = false) {
         if (rememberForSession) mobileConfirmed = true
         _question.value = null
-        scope.launch {
-            if (start(bookId, startPositionMs, confirmed = true) && openPlayer) _confirmedStarts.emit(bookId)
-        }
+        scope.launch { start(bookId, startPositionMs, confirmed = true) }
     }
 
     /** "Cancel" in the question. */
@@ -95,12 +85,12 @@ class BookLauncher @Inject constructor(
      * Like [play], but waits until the book is playing; `false` if it couldn't be started or the mobile-data question
      * comes first. The start completes in the app scope even if the caller disappears beforehand.
      */
-    suspend fun playAndAwait(bookId: Long): Boolean = scope.async { start(bookId, null, openPlayer = true) }.await()
+    suspend fun playAndAwait(bookId: Long): Boolean = scope.async { start(bookId, null) }.await()
 
-    private suspend fun start(bookId: Long, startPositionMs: Long?, confirmed: Boolean = false, openPlayer: Boolean = false): Boolean {
+    private suspend fun start(bookId: Long, startPositionMs: Long?, confirmed: Boolean = false): Boolean {
         if (!confirmed && !mobileConfirmed && wouldStreamOverMobile(bookId)) {
             val title = books.book(bookId).first()?.book?.title.orEmpty()
-            _question.value = MobileStreamQuestion(bookId, title, startPositionMs, openPlayer)
+            _question.value = MobileStreamQuestion(bookId, title, startPositionMs)
             return false
         }
         return when (val started = playbackConnection.playBook(bookId, startPositionMs)) {
@@ -138,6 +128,6 @@ class BookLaunchViewModel @Inject constructor(val launcher: BookLauncher, privat
     /** Answer to [MobileStreamQuestion]: "Play" until the app ends, [always] turns asking off. */
     fun playOverMobile(question: MobileStreamQuestion, always: Boolean) {
         if (always) viewModelScope.launch { settings.setAskBeforeMobileStreaming(false) }
-        launcher.playConfirmed(question.bookId, question.startPositionMs, rememberForSession = !always, openPlayer = question.openPlayer)
+        launcher.playConfirmed(question.bookId, question.startPositionMs, rememberForSession = !always)
     }
 }

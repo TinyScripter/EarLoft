@@ -1,11 +1,9 @@
 package de.kleinabersmart.earloft.ui.playlists
 
+import de.kleinabersmart.earloft.ui.components.MenuTitle
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,7 +12,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -55,13 +52,7 @@ fun SmartPlaylistRowMenu(
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
 
     DropdownMenu(expanded = menuOpen, onDismissRequest = onDismiss) {
-        DropdownMenuItem(
-            text = { Text(playlist.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            onClick = {},
-            enabled = false,
-            colors = MenuDefaults.itemColors(disabledTextColor = MaterialTheme.colorScheme.primary),
-        )
-        HorizontalDivider()
+        MenuTitle(playlist.name)
         PlaylistQueueMenuItems(
             onPlayNext = {
                 viewModel.playNext(playlist.id)

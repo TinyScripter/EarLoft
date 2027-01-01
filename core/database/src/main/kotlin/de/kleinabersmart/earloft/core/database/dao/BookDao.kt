@@ -249,6 +249,19 @@ abstract class BookDao {
     @Query("SELECT * FROM books WHERE bookId = :bookId AND $BOOK_VISIBLE")
     abstract fun observeBook(bookId: Long): Flow<BookEntity?>
 
+    @Query("SELECT durationMs FROM books WHERE bookId = :bookId")
+    abstract fun observeBookDuration(bookId: Long): Flow<Long?>
+
+    /**
+     * Started or played episodes of a feed whose length is the one playback used last: the player has measured it in the file, which
+     * the server may have made longer than the feed says (advertising).
+     */
+    @Query(
+        "SELECT b.bookId FROM books b JOIN book_progress p ON p.bookId = b.bookId " +
+            "WHERE b.serverId = :serverId AND p.durationMs > 0 AND p.durationMs = b.durationMs",
+    )
+    abstract suspend fun booksWithPlayedDuration(serverId: String): List<Long>
+
     @Query("SELECT * FROM books WHERE bookId = :bookId")
     abstract suspend fun book(bookId: Long): BookEntity?
 

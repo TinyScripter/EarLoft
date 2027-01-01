@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.spoken
 
+import de.kleinabersmart.earloft.ui.components.QueueSheetTitle
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.clickable
@@ -312,11 +313,24 @@ private fun BookPlayerContent(
         // On small phones the portrait layout gets some bottom margin, otherwise the play button sticks to the screen edge.
         val tight = maxHeight < 700.dp
 
-        // Speed, sleep timer, chapter list, for episodes the queue, when narrow also the description.
         val togglePane: (SidePane) -> Unit = { pane = if (shownPane == it) SidePane.DESCRIPTION else it }
         val actionRow: @Composable () -> Unit = {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                // Cast, queue, timer first, as in the music player; what only books and episodes have comes after them.
                 CastButton(active = state.isRemote)
+                // The podcast queue for episodes, "Continue listening" of the books for books.
+                ToggleIconButton(
+                    icon = DesignR.drawable.ic_queue_music,
+                    active = wide && shownPane == SidePane.QUEUE,
+                    label = stringResource(R.string.player_open_queue),
+                    onClick = { if (wide) togglePane(SidePane.QUEUE) else showQueue = true },
+                )
+                ToggleIconButton(
+                    icon = DesignR.drawable.ic_bedtime,
+                    active = sleepActive,
+                    label = stringResource(if (sleepActive) R.string.sleep_timer_off else R.string.sleep_timer_title),
+                    onClick = { if (sleepActive) viewModel.cancelSleepTimer() else showSleep = true },
+                )
                 // With trim silence or volume boost a small icon appears next to the speed (not while casting).
                 val audioEffects = !state.isRemote && effectLayers?.effects?.hasAudioEffects == true
                 val effectsLabel = stringResource(R.string.playback_effects_active)
@@ -336,12 +350,6 @@ private fun BookPlayerContent(
                         )
                     }
                 }
-                ToggleIconButton(
-                    icon = DesignR.drawable.ic_bedtime,
-                    active = sleepActive,
-                    label = stringResource(if (sleepActive) R.string.sleep_timer_off else R.string.sleep_timer_title),
-                    onClick = { if (sleepActive) viewModel.cancelSleepTimer() else showSleep = true },
-                )
                 if (hasChapters) {
                     ToggleIconButton(
                         icon = DesignR.drawable.ic_list,
@@ -355,13 +363,6 @@ private fun BookPlayerContent(
                     active = wide && shownPane == SidePane.BOOKMARKS,
                     label = stringResource(R.string.spoken_bookmarks),
                     onClick = { if (wide) togglePane(SidePane.BOOKMARKS) else showBookmarks = true },
-                )
-                // The podcast queue for episodes, "Continue listening" of the books for books.
-                ToggleIconButton(
-                    icon = DesignR.drawable.ic_queue_music,
-                    active = wide && shownPane == SidePane.QUEUE,
-                    label = stringResource(R.string.player_open_queue),
-                    onClick = { if (wide) togglePane(SidePane.QUEUE) else showQueue = true },
                 )
                 if (wide) {
                     // The description is already on the right; the button only brings it back from behind chapters or queue.
@@ -655,9 +656,12 @@ private fun BookPlayerContent(
                 showQueue = false
                 onEpisodeClick(it)
             }
+            // With the title and the time left of the queue's own page.
             if (episode) {
+                QueueSheetTitle(podcastQueueSummary(hiltViewModel<PodcastQueueViewModel>()))
                 PodcastQueueList(onEpisodeClick = open, modifier = Modifier.navigationBarsPadding(), transparent = true)
             } else {
+                QueueSheetTitle(bookQueueSummary(hiltViewModel<BookQueueViewModel>()))
                 BookQueueList(onBookClick = open, modifier = Modifier.navigationBarsPadding(), transparent = true)
             }
         }

@@ -1,5 +1,7 @@
 package de.kleinabersmart.earloft.ui.library
 
+import de.kleinabersmart.earloft.ui.components.albumDescription
+import de.kleinabersmart.earloft.ui.components.artistLabel
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.calculateZoom
@@ -38,7 +40,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -356,7 +357,7 @@ private fun AlbumCoverTile(album: Album, onClick: () -> Unit) {
                 onLongClickLabel = stringResource(R.string.action_more),
                 onLongClick = { menu = true },
             )
-            .semantics { contentDescription = "${album.title}, ${album.artist}" },
+            .albumDescription(album.title, artistLabel(album.artist)),
     ) {
         if (menu) AlbumMenu(album, onDismiss = { menu = false })
         AlbumArt(albumId = album.id, modifier = cover.modifier.fillMaxWidth(), shape = shape)

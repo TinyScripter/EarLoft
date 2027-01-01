@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.library
 
+import de.kleinabersmart.earloft.ui.components.artistLabel
 import de.kleinabersmart.earloft.ui.playlists.PlaylistRowMenu
 import de.kleinabersmart.earloft.ui.components.ScrollToTopEffect
 import de.kleinabersmart.earloft.ui.spoken.ShowStartOnNewFront
@@ -792,6 +793,7 @@ internal fun ArtistGrid(
             if (inlineHeader != null) fullWidthItem("header", inlineHeader)
             items(artists, key = { it.id }) { artist ->
                 var menu by rememberSaveable { mutableStateOf(false) }
+                val name = artistLabel(artist.name)
                 Column(
                     Modifier
                         .gridTile(MaterialTheme.colorScheme.surfaceContainer)
@@ -802,10 +804,10 @@ internal fun ArtistGrid(
                         )
                         .padding(GridTilePadding),
                 ) {
-                    if (menu) ArtistMenu(artist.id, artist.name, onDismiss = { menu = false })
+                    if (menu) ArtistMenu(artist.id, name, onDismiss = { menu = false })
                     ArtistAvatar(artistId = artist.id, modifier = Modifier.fillMaxWidth(), iconSize = 64.dp)
                     Text(
-                        artist.name,
+                        name,
                         style = MaterialTheme.typography.titleSmall,
                         minLines = 2,
                         maxLines = 2,

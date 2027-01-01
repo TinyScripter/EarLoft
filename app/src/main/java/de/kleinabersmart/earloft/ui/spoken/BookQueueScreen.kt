@@ -30,14 +30,9 @@ fun BookQueueScreen(
 ) {
     val books by viewModel.books.collectAsStateWithLifecycle()
     val currentId by viewModel.currentBookId.collectAsStateWithLifecycle()
-    val summary by viewModel.summary.collectAsStateWithLifecycle()
     Column(modifier.fillMaxSize()) {
         TopAppBar(
-            title = {
-                QueueTitle(
-                    summary?.let { pluralStringResource(R.plurals.book_queue_summary, it.count, it.count, formatDuration(it.remainingMs)) },
-                )
-            },
+            title = { QueueTitle(bookQueueSummary(viewModel)) },
             navigationIcon = { BackButton(onBack) },
             actions = {
                 QueueMoreMenu(
@@ -50,6 +45,13 @@ fun BookQueueScreen(
         )
         BookQueueList(onBookClick, Modifier.navigationBarsPadding(), viewModel = viewModel)
     }
+}
+
+/** Number of books and time left, for the title of the queue (page and sheet); `null` until loaded. */
+@Composable
+internal fun bookQueueSummary(viewModel: BookQueueViewModel): String? {
+    val summary by viewModel.summary.collectAsStateWithLifecycle()
+    return summary?.let { pluralStringResource(R.plurals.book_queue_summary, it.count, it.count, formatDuration(it.remainingMs)) }
 }
 
 /** The books queue as a list, on its page and in the book player (sheet or right pane), like [PodcastQueueList]. */

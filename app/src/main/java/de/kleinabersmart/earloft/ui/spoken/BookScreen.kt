@@ -119,7 +119,6 @@ internal fun Book.isGoneFromArdSounds(now: Long = System.currentTimeMillis()): B
 fun BookScreen(
     bookId: Long,
     onBack: () -> Unit,
-    onOpenPlayer: () -> Unit,
     onOpenFeed: (String) -> Unit,
     onOpenGroup: (BookGroupKind, String) -> Unit,
     onReplaceBook: (Long) -> Unit,
@@ -151,7 +150,6 @@ fun BookScreen(
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { snackbars.show(resources.getString(it), SnackbarDuration.Long) }
     }
-    LaunchedEffect(viewModel) { viewModel.openPlayer.collect { onOpenPlayer() } }
     LaunchedEffect(upload) {
         upload.uploaded.collect {
             snackbars.show(resources.getString(R.string.ard_upload_done), SnackbarDuration.Long)
@@ -197,6 +195,7 @@ fun BookScreen(
             if (missing && !viewModel.wasLoaded) EmptyHint(stringResource(R.string.item_missing), Modifier.padding(16.dp))
             return@Column
         }
+        val playing by viewModel.playing.collectAsStateWithLifecycle()
         val header = @Composable {
             BookHeader(
                 book, progress,
@@ -208,7 +207,8 @@ fun BookScreen(
                 failure = download.failure,
                 transfer = transfer,
                 episodeFraction = episodeFraction,
-                onPlay = viewModel::play,
+                playing = playing,
+                onPlay = viewModel::playOrPause,
                 onDownload = viewModel::startDownload,
                 // Cancelling a book download deletes all already downloaded files too: ask with the red confirmation, like deleting
                 // (review5 P8). An episode is small and, as in the episode list, is cancelled or deleted without confirmation.
@@ -276,6 +276,7 @@ private fun BookHeader(
     failure: DownloadFailure?,
     transfer: BookTransfer?,
     episodeFraction: Float?,
+    playing: Boolean,
     onPlay: () -> Unit,
     onDownload: () -> Unit,
     onCancelDownload: () -> Unit,
@@ -415,8 +416,9 @@ private fun BookHeader(
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // With the queue button next to them (episodes), play and download share the rest equally, so both labels fit.
             FilledTonalButton(onClick = onPlay, modifier = Modifier.weight(if (book.isLocal || queued != null) 1f else 2f)) {
-                Icon(painterResource(DesignR.drawable.ic_play), contentDescription = null)
+                Icon(painterResource(if (playing) DesignR.drawable.ic_pause else DesignR.drawable.ic_play), contentDescription = null)
                 val label = when {
+                    playing -> R.string.action_pause
                     progress?.finished == true -> R.string.spoken_play_again
                     progress != null && progress.positionMs > 0 -> R.string.spoken_resume
                     else -> R.string.spoken_play

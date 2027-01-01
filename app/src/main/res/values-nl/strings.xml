@@ -1455,6 +1455,8 @@
     <string name="playlist_entry_removed">‘%1$s’ uit de afspeellijst verwijderd</string>
     <string name="sleep_timer_song_end">Einde van het nummer</string>
     <string name="sleep_timer_until_song_end">Pauze aan het einde van het nummer: %1$s</string>
+    <string name="song_current">Huidig nummer</string>
+    <string name="various_artists">Diverse artiesten</string>
     <string name="album_view_label">Weergave</string>
     <string name="album_view_grid">Raster</string>
     <string name="album_view_list">Lijst</string>

@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.downloads
 
+import de.kleinabersmart.earloft.ui.components.artistLabel
 import de.kleinabersmart.earloft.ui.library.AlbumMenu
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
@@ -376,7 +377,7 @@ private fun DownloadedAlbumRow(album: DownloadedAlbum, onClick: () -> Unit, onRe
         headlineContent = { Text(album.album.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
             Column {
-                Text(album.album.artist, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(artistLabel(album.album.artist), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     pluralStringResource(
                         R.plurals.downloads_album_summary,

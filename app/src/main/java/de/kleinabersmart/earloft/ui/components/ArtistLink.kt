@@ -77,7 +77,7 @@ fun ArtistPicker(
         ) {
             choices.forEach { artist ->
                 DropdownMenuItem(
-                    text = { Text(artist.name) },
+                    text = { Text(artistLabel(artist.name)) },
                     leadingIcon = { Icon(painterResource(DesignR.drawable.ic_person), contentDescription = null) },
                     onClick = {
                         choices = emptyList()

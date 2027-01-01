@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.spoken
 
+import de.kleinabersmart.earloft.ui.components.MenuTitle
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,10 +21,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -135,13 +134,7 @@ fun FeedMenu(
 
     DropdownMenu(expanded = menuOpen, onDismissRequest = onDismiss) {
         if (withTitle) {
-            DropdownMenuItem(
-                text = { Text(feed.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                onClick = {},
-                enabled = false,
-                colors = MenuDefaults.itemColors(disabledTextColor = MaterialTheme.colorScheme.primary),
-            )
-            HorizontalDivider()
+            MenuTitle(feed.title)
         }
         if (trial) {
             DropdownMenuItem(

@@ -1457,6 +1457,8 @@
     <string name="playlist_entry_removed">„%1$s“ aus der Playlist entfernt</string>
     <string name="sleep_timer_song_end">Ende des Songs</string>
     <string name="sleep_timer_until_song_end">Pause am Songende: %1$s</string>
+    <string name="song_current">Aktueller Song</string>
+    <string name="various_artists">Verschiedene Künstler</string>
     <string name="album_view_label">Darstellung</string>
     <string name="album_view_grid">Raster</string>
     <string name="album_view_list">Liste</string>

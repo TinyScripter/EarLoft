@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.library
 
+import de.kleinabersmart.earloft.ui.components.artistLabel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -200,7 +201,7 @@ internal fun AlbumShelves(
 @Composable
 private fun shelfTitle(label: ShelfLabel): String = when (label) {
     is ShelfLabel.Letter -> label.letter
-    is ShelfLabel.ArtistName -> label.name.ifEmpty { "#" }
+    is ShelfLabel.ArtistName -> artistLabel(label.name).ifEmpty { "#" }
     is ShelfLabel.Decade -> decadeLabel(label.startYear)
     ShelfLabel.NoYear -> stringResource(R.string.shelf_no_year)
     is ShelfLabel.Month -> {

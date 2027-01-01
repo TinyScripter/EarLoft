@@ -1533,6 +1533,8 @@
     <string name="playlist_entry_removed">«%1$s» rimosso dalla playlist</string>
     <string name="sleep_timer_song_end">Fine del brano</string>
     <string name="sleep_timer_until_song_end">Pausa a fine brano: %1$s</string>
+    <string name="song_current">Brano attuale</string>
+    <string name="various_artists">Artisti vari</string>
     <string name="album_view_label">Visualizzazione</string>
     <string name="album_view_grid">Griglia</string>
     <string name="album_view_list">Elenco</string>

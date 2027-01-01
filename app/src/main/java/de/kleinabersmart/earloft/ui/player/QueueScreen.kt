@@ -1,12 +1,12 @@
 package de.kleinabersmart.earloft.ui.player
 
+import de.kleinabersmart.earloft.ui.components.MenuTitle
 import de.kleinabersmart.earloft.ui.components.formatDuration
 import de.kleinabersmart.earloft.core.data.share.ShareTarget
 import de.kleinabersmart.earloft.ui.components.ShareMenuItem
 import de.kleinabersmart.earloft.ui.components.LocalLibraryLinks
 import de.kleinabersmart.earloft.ui.components.ArtistPicker
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.foundation.combinedClickable
@@ -134,6 +134,7 @@ private fun QueueContent(
                     // New or existing playlist; the same selection as "Add to playlist" for songs and albums.
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.queue_save_as_playlist)) },
+                        leadingIcon = { Icon(painterResource(DesignR.drawable.ic_library_music), contentDescription = null) },
                         enabled = state.queue.isNotEmpty(),
                         onClick = {
                             close()
@@ -364,13 +365,7 @@ private fun QueueEntryMenu(entry: QueueEntry, onDismiss: () -> Unit) {
         onCancel = onDismiss,
     ) { openArtist ->
         DropdownMenu(expanded = menuOpen, onDismissRequest = onDismiss) {
-            DropdownMenuItem(
-                text = { Text(entry.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                onClick = {},
-                enabled = false,
-                colors = MenuDefaults.itemColors(disabledTextColor = MaterialTheme.colorScheme.primary),
-            )
-            HorizontalDivider()
+            MenuTitle(entry.title)
             if (links != null) {
                 entry.albumId?.let { albumId ->
                     DropdownMenuItem(

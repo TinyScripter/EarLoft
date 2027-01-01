@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui
 
+import de.kleinabersmart.earloft.ui.components.LocalCurrentSongId
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.Hyphens
@@ -497,12 +498,10 @@ fun EarLoftApp(
             }
         }
         entry<BookRoute>(metadata = { route -> coverBack(route.pageCover) }) { route ->
-            // "Play" starts or resumes the book and then opens the playback screen.
             CompositionLocalProvider(LocalPageCover provides route.pageCover) {
                 BookScreen(
                     bookId = route.bookId,
                     onBack = { navigator.goBack(route) },
-                    onOpenPlayer = navigator::showNowPlaying,
                     onOpenFeed = navigator::showFeed,
                     onOpenGroup = { kind, name -> navigator.navigate(BookGroupRoute(kind, name)) },
                     // After uploading, the book on the server takes the place of this page.
@@ -532,15 +531,12 @@ fun EarLoftApp(
             )
         }
         entry<ArdBookRoute>(metadata = nestedDetailPane()) { route ->
-            // In the library the book page takes the place of the preview; after "Play" the playback screen opens.
+            // In the library the book page takes the place of the preview.
             ArdBookPreviewScreen(
                 key = route.key,
                 title = route.title,
                 onBack = { navigator.goBack(route) },
-                onAdded = { bookId, openPlayer ->
-                    navigator.replaceTop(BookRoute(bookId))
-                    if (openPlayer) navigator.showNowPlaying()
-                },
+                onAdded = { navigator.replaceTop(BookRoute(it)) },
             )
         }
         entry<PodcastRoute>(metadata = { route -> detailPane() + coverBack(route.pageCover) }) { route ->
@@ -905,6 +901,7 @@ fun EarLoftApp(
     CompositionLocalProvider(
         LocalSnackbars provides snackbars,
         LocalOfflineController provides rememberOfflineController(),
+        LocalCurrentSongId provides playerViewModel.currentSongId.collectAsStateWithLifecycle(),
         LocalWatchController provides rememberWatchController(),
         LocalShareController provides rememberShareController(),
         LocalMixController provides rememberMixController(),

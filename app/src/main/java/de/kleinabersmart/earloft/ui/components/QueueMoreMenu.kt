@@ -1,5 +1,9 @@
 package de.kleinabersmart.earloft.ui.components
 
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
@@ -46,6 +50,7 @@ fun QueueMoreMenu(
             items { menu = false }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.queue_clear)) },
+                leadingIcon = { Icon(painterResource(DesignR.drawable.ic_delete), contentDescription = null) },
                 enabled = canClear,
                 onClick = {
                     menu = false
@@ -87,5 +92,13 @@ fun QueueTitle(summary: String?) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+/** [QueueTitle] at the top of a queue shown as a sheet. */
+@Composable
+fun QueueSheetTitle(summary: String?) {
+    Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+        ProvideTextStyle(MaterialTheme.typography.titleLarge) { QueueTitle(summary) }
     }
 }

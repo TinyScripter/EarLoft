@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.library
 
+import de.kleinabersmart.earloft.ui.components.artistLabel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,7 +62,7 @@ fun ArtistScreen(
         TopAppBar(
             title = {
                 (state as? LoadState.Ready)?.let {
-                    Text(it.value.artist.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(artistLabel(it.value.artist.name), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             },
             navigationIcon = { BackButton(onBack) },
@@ -74,7 +75,7 @@ fun ArtistScreen(
                         IconButton(onClick = { menu = true }) {
                             Icon(painterResource(DesignR.drawable.ic_more_vert), contentDescription = stringResource(R.string.action_more))
                         }
-                        if (menu) ArtistMenu(artistId, ready.value.artist.name, onDismiss = { menu = false })
+                        if (menu) ArtistMenu(artistId, artistLabel(ready.value.artist.name), onDismiss = { menu = false })
                     }
                 }
             },

@@ -73,6 +73,10 @@ class PlayerViewModel @Inject constructor(
 
     val state: StateFlow<PlayerState> = playbackConnection.state
 
+    /** The song in the player, playing or paused; `null` with a book or episode. */
+    val currentSongId: StateFlow<Long?> = state.map { it.markedSongId() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), state.value.markedSongId())
+
     /** "Keep playing" (the same setting as in Music → Playback), switchable in the music queue. */
     val endlessMix: StateFlow<Boolean> = endlessMixSettings.enabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
@@ -299,3 +303,6 @@ class PlayerViewModel @Inject constructor(
 /** Identifies the loaded title for [MiniPlayerVisibility] and [MiniPlayerScrollHide]. */
 internal val PlayerState.itemKey: String?
     get() = spoken?.let { "book:${it.bookId}" } ?: current?.let { "song:${it.songId}" }
+
+/** The song that lists mark as the current one; while a book or episode is loaded, none. */
+internal fun PlayerState.markedSongId(): Long? = if (spoken == null) current?.songId else null

@@ -30,6 +30,9 @@ import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsServerRegistry
 import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedApi
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdSoundsApi
 import de.kleinabersmart.earloft.core.network.podcast.ardsounds.ArdSoundsBooks
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -51,6 +54,7 @@ class BookPlaybackSourceTest {
     private lateinit var seam: RaceSeam
     private lateinit var db: EarLoftDatabase
     private lateinit var source: BookPlaybackSource
+    private lateinit var books: BookRepository
     private val policy = PlaybackPolicy()
     private var bookId = 0L
     private val pausedSince = System.currentTimeMillis() - HOUR_MS
@@ -82,8 +86,9 @@ class BookPlaybackSourceTest {
         val syncer = BookSyncer(dao, servers, api, progressSync, AbsSessionReporter(context, db.absSessionDao(), dao, servers, api, PlaybackPolicy()), covers, Bookmarks(context, dao, servers, api, PlaybackPolicy()), LocalBooks(dao, scanner, settings, covers, SweepGuard(context)),
             ArdBooks(dao, ArdSoundsBooks(ArdSoundsApi(OkHttpClient())), settings, covers, { _, _ -> }),
             ArdUploadAdoption(context, dao, progressSync, Bookmarks(context, dao, servers, api, PlaybackPolicy())), testWebDavBooks(context, dao, covers))
+        books = BookRepository(dao, syncer)
         source = BookPlaybackSource(
-            BookRepository(dao, syncer),
+            books,
             servers,
             api,
             progressSync,
@@ -113,6 +118,30 @@ class BookPlaybackSourceTest {
 
     @After
     fun tearDown() = db.close()
+
+    @Test
+    fun `the open player gets the length learned from the file`() = runTest {
+        val dao = db.bookDao()
+        val episode = dao.upsertBook(
+            BookEntity(
+                serverId = "feed",
+                kind = BookKind.EPISODE,
+                remoteId = "guid",
+                title = "Episode",
+                normTitle = "episode",
+                author = "Podcast",
+                durationMs = 600_000,
+                detailsLoaded = true,
+            ),
+        )
+        db.podcastDao().setTrack(BookTrackEntity(episode, 0, "https://example.com/e.mp3", 0, 600_000, "audio/mpeg"))
+
+        val lengths = books.observeTimeline(episode)
+            .onEach { if (it?.durationMs == 600_000L) assertTrue(books.learnEpisodeDuration(episode, 670_000)) }
+            .take(2).toList().map { it?.durationMs }
+
+        assertEquals(listOf(600_000L, 670_000L), lengths)
+    }
 
     @Test
     fun `restoring does not rewind and writes nothing`() = runTest {

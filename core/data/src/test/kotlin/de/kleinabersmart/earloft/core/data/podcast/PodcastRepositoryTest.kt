@@ -1162,6 +1162,28 @@ class PodcastRepositoryTest {
     }
 
     @Test
+    fun `the length of the played file survives the next sync, that of an unplayed episode follows the feed`() = runTest {
+        fun rss(duration: String) = """<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>Lage</title>
+            <item><title>Played</title><guid>p</guid><enclosure url="https://example.com/p.mp3" type="audio/mpeg"/><itunes:duration>$duration</itunes:duration></item>
+            <item><title>Unplayed</title><guid>u</guid><enclosure url="https://example.com/u.mp3" type="audio/mpeg"/><itunes:duration>$duration</itunes:duration></item>
+            </channel></rss>"""
+        served = rss("10:00")
+        val feedId = subscribe()
+        val played = idOf(feedId, "Played")
+        val unplayed = idOf(feedId, "Unplayed")
+        // The player found 70 s of advertising more and saves its position with that length.
+        db.bookDao().setSingleFileDuration(played, 670_000)
+        db.bookDao().upsertProgress(BookProgressEntity(played, 30_000, 670_000, finished = false, updatedAt = 1_000))
+
+        served = rss("11:00")
+        repository.refresh(feedId)
+
+        assertEquals(670_000L, db.bookDao().book(played)!!.durationMs)
+        assertEquals(670_000L, db.bookDao().tracks(played).single().durationMs)
+        assertEquals(660_000L, db.bookDao().book(unplayed)!!.durationMs)
+    }
+
+    @Test
     fun `a finished episode stays finished`() = runTest {
         val id = episodeWithChapters()
         val finished = BookProgressEntity(id, 600_000, 600_000, finished = true, updatedAt = 1_000, finishedAt = 1_000)

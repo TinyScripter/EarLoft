@@ -1455,6 +1455,8 @@
     <string name="playlist_entry_removed">”%1$s” borttagen från spellistan</string>
     <string name="sleep_timer_song_end">Slutet av låten</string>
     <string name="sleep_timer_until_song_end">Paus vid slutet av låten: %1$s</string>
+    <string name="song_current">Aktuell låt</string>
+    <string name="various_artists">Olika artister</string>
     <string name="album_view_label">Visning</string>
     <string name="album_view_grid">Rutnät</string>
     <string name="album_view_list">Lista</string>

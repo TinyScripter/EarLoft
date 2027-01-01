@@ -44,7 +44,6 @@ import de.kleinabersmart.earloft.core.network.podcast.Opml
 import de.kleinabersmart.earloft.core.network.podcast.ParsedChapter
 import de.kleinabersmart.earloft.core.network.podcast.OpmlFeed
 import de.kleinabersmart.earloft.core.network.podcast.ParsedEpisode
-import de.kleinabersmart.earloft.core.network.podcast.ParsedFeed
 import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedApi
 import de.kleinabersmart.earloft.core.network.podcast.PodrollItem
 import de.kleinabersmart.earloft.core.network.podcast.PodcastFeedException
@@ -1280,6 +1279,7 @@ class PodcastRepository @Inject constructor(
         val now = System.currentTimeMillis()
         val newIds = mutableListOf<Long>()
         val knownPersons = bookDao.personsOf(feed.feedId).groupBy { it.bookId }
+        val playedLength = bookDao.booksWithPlayedDuration(feed.feedId).toHashSet()
         // Episodes without <guid> are identified by their audio address. A new tracking prefix or token would make every one
         // of them new (notification, auto-download) and leave the started ones behind as duplicates (review G27): such an
         // episode takes over a known one without guid that the feed no longer lists, with the same title and date or file.
@@ -1295,12 +1295,13 @@ class PodcastRepository @Inject constructor(
                     renamed[previous.remoteId] = episode.guid
                     previous.copy(remoteId = episode.guid)
                 }
-            val id = bookDao.upsertBook(episode.toEntity(feed.feedId, title, image, existing, generation, now))
+            val durationMs = episode.durationOver(existing, played = existing?.bookId in playedLength)
+            val id = bookDao.upsertBook(episode.toEntity(feed.feedId, title, image, existing, durationMs, generation, now))
             if (existing == null) newIds += id
             // Contributors come back with every sync; only what changed is written.
             val persons = episode.persons.mapIndexed { index, p -> EpisodePersonEntity(id, index, p.name, p.role, p.group, p.imageUrl, p.url) }
             if (knownPersons[id].orEmpty() != persons) bookDao.replacePersons(id, persons)
-            val track = BookTrackEntity(id, 0, episode.audioUrl, 0, episode.durationOver(existing), episode.mimeType)
+            val track = BookTrackEntity(id, 0, episode.audioUrl, 0, durationMs, episode.mimeType)
             // The download state isn't part of the feed and must not trigger a write; nor does an automatic download (review5 P27).
             val stored = bookDao.tracks(id).map {
                 it.copy(
@@ -1510,10 +1511,11 @@ class PodcastRepository @Inject constructor(
     /**
      * The length the feed gives; the known one if it gives none, or if the chapters are those of the played file
      * ([ChapterSource.AUDIO]): that one is longer by the inserted advertising, and its last chapters may start after the feed's end.
+     * The same without chapters in the file once it was [played]; otherwise every refresh brought back the feed's length.
      */
-    private fun ParsedEpisode.durationOver(existing: BookEntity?): Long {
+    private fun ParsedEpisode.durationOver(existing: BookEntity?, played: Boolean): Long {
         val known = existing?.durationMs ?: 0
-        return if (durationMs <= 0 || (known > 0 && existing?.chapterSource == ChapterSource.AUDIO)) known else durationMs
+        return if (durationMs <= 0 || (known > 0 && (played || existing?.chapterSource == ChapterSource.AUDIO))) known else durationMs
     }
 
     private fun ParsedEpisode.toEntity(
@@ -1521,6 +1523,7 @@ class PodcastRepository @Inject constructor(
         feedTitle: String,
         feedImage: String?,
         existing: BookEntity?,
+        durationMs: Long,
         generation: Long,
         now: Long,
     ) = BookEntity(
@@ -1531,7 +1534,7 @@ class PodcastRepository @Inject constructor(
         normTitle = title.normalizeForMerge(),
         author = feedTitle,
         description = description.toDescriptionHtml(),
-        durationMs = durationOver(existing),
+        durationMs = durationMs,
         // Without a date in the feed, the time the episode first appeared stays. A date in the future counts from when the
         // episode appeared, otherwise it stood at the top of "Recently added" and "New" until that day (review3 Q6).
         addedAt = when {

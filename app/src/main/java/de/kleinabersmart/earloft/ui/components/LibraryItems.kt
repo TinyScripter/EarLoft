@@ -74,8 +74,6 @@ import de.kleinabersmart.earloft.core.ui.components.LoadFailedHint
 import de.kleinabersmart.earloft.core.ui.LoadState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import de.kleinabersmart.earloft.core.ui.components.GroupedItem
-import de.kleinabersmart.earloft.core.ui.components.GroupMargin
 
 /** Actions that can be applied to any song in a list. */
 interface SongActions {
@@ -86,7 +84,7 @@ interface SongActions {
 }
 
 /**
- * A song row. With [trackNumber], the track number is shown instead of the cover
+ * A song row; the song in the player is marked ([LocalCurrentSongId]). With [trackNumber], the track number is shown instead of the cover
  * (album view). The row shows the download state (before the second line) and the "Download" or
  * "Remove download" menu, if a [LocalOfflineController] is available; [offline] overrides the state (preview). [onRemoveFromPlaylist] extends the menu in
  * playlists, [warning] appears as the second line (e.g. "Not on …").
@@ -114,7 +112,18 @@ fun SongListItem(
     val links = LocalLibraryLinks.current
 
     ListItem(
-        headlineContent = { Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        headlineContent = {
+            val current = isCurrentSong(song.id)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (current) CurrentSongMark(Modifier.padding(end = MarkGap))
+                Text(
+                    song.title,
+                    color = if (current) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        },
         supportingContent = {
             val text = if (trackNumber != null) song.artist else "${song.artist} · ${song.albumTitle}"
             Column {
@@ -313,9 +322,10 @@ fun ArtistListItem(
     modifier: Modifier = Modifier,
 ) {
     var menu by rememberSaveable { mutableStateOf(false) }
+    val name = artistLabel(artist.name)
     Box(modifier) {
         ListItem(
-            headlineContent = { Text(artist.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            headlineContent = { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             supportingContent = { Text(pluralStringResource(R.plurals.album_count, artist.albumCount, artist.albumCount)) },
             leadingContent = {
                 ArtistAvatar(artistId = artist.id, modifier = Modifier.size(48.dp), iconSize = 24.dp)
@@ -327,7 +337,7 @@ fun ArtistListItem(
                 onLongClick = { menu = true },
             ),
         )
-        if (menu) ArtistMenu(artist.id, artist.name, onDismiss = { menu = false })
+        if (menu) ArtistMenu(artist.id, name, onDismiss = { menu = false })
     }
 }
 
@@ -369,7 +379,7 @@ fun AlbumListItem(
 ) {
     var menu by rememberSaveable { mutableStateOf(false) }
     val mark = LocalOfflineController.current?.albumMarkOf(album.id)
-    val supporting = album.year?.takeIf { withYear }?.let { "${album.artist} · $it" } ?: album.artist
+    val supporting = artistLabel(album.artist).let { artist -> album.year?.takeIf { withYear }?.let { "$artist · $it" } ?: artist }
     val cover = tileCover(CoverKind.ALBUM, album.id, onClick)
     Box(modifier) {
         ListItem(
@@ -434,11 +444,12 @@ fun AlbumCard(
         Text(
             text = album.title,
             style = MaterialTheme.typography.titleSmall,
-            maxLines = 1,
+            minLines = 2,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            text = album.artist,
+            text = artistLabel(album.artist),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -456,6 +467,7 @@ fun ArtistCard(
     width: Dp = 120.dp,
 ) {
     var menu by rememberSaveable { mutableStateOf(false) }
+    val name = artistLabel(artist.name)
     Column(
         modifier = modifier
             .width(width)
@@ -467,13 +479,14 @@ fun ArtistCard(
             )
             .padding(4.dp),
     ) {
-        if (menu) ArtistMenu(artist.id, artist.name, onDismiss = { menu = false })
+        if (menu) ArtistMenu(artist.id, name, onDismiss = { menu = false })
         ArtistAvatar(artistId = artist.id, modifier = Modifier.fillMaxWidth(), iconSize = 48.dp)
         Spacer(Modifier.height(6.dp))
         Text(
-            text = artist.name,
+            text = name,
             style = MaterialTheme.typography.titleSmall,
-            maxLines = 1,
+            minLines = 2,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         Text(

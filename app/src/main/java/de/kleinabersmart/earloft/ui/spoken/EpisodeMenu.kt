@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.spoken
 
+import de.kleinabersmart.earloft.ui.components.MenuTitle
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
@@ -9,12 +10,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,7 +25,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.kleinabersmart.earloft.R
@@ -133,13 +131,7 @@ fun EpisodeMenu(
     }
 
     DropdownMenu(expanded = expanded && known != null, onDismissRequest = onDismiss) {
-        DropdownMenuItem(
-            text = { Text(item.book.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            onClick = {},
-            enabled = false,
-            colors = MenuDefaults.itemColors(disabledTextColor = MaterialTheme.colorScheme.primary),
-        )
-        HorizontalDivider()
+        MenuTitle(item.book.title)
         if (item.isEpisode) DropdownMenuItem(
             text = { Text(stringResource(if (inQueue) R.string.episode_queue_remove else R.string.episode_queue_add)) },
             leadingIcon = { MenuIcon(if (inQueue) DesignR.drawable.ic_playlist_remove else DesignR.drawable.ic_playlist_add) },

@@ -84,7 +84,6 @@ fun PodcastQueueScreen(
     modifier: Modifier = Modifier,
     viewModel: PodcastQueueViewModel = hiltViewModel(),
 ) {
-    val summary by viewModel.summary.collectAsStateWithLifecycle()
     val episodes by viewModel.episodes.collectAsStateWithLifecycle()
     val currentId by viewModel.currentBookId.collectAsStateWithLifecycle()
     val selection = rememberEpisodeSelection()
@@ -92,11 +91,7 @@ fun PodcastQueueScreen(
         if (selection.active) {
             EpisodeSelectionBar(selection, episodes.valueOrNull.orEmpty(), loaded = episodes is LoadState.Ready, inQueue = true)
         } else TopAppBar(
-            title = {
-                QueueTitle(
-                    summary?.let { pluralStringResource(R.plurals.podcast_queue_summary, it.count, it.count, formatDuration(it.remainingMs)) },
-                )
-            },
+            title = { QueueTitle(podcastQueueSummary(viewModel)) },
             navigationIcon = { BackButton(onBack) },
             actions = {
                 IconButton(onClick = onSearch) {
@@ -112,6 +107,13 @@ fun PodcastQueueScreen(
         )
         PodcastQueueList(onEpisodeClick = onEpisodeClick, modifier = Modifier.navigationBarsPadding(), viewModel = viewModel, selection = selection)
     }
+}
+
+/** Number of episodes and time left, for the title of the queue (page and sheet); `null` until loaded. */
+@Composable
+internal fun podcastQueueSummary(viewModel: PodcastQueueViewModel): String? {
+    val summary by viewModel.summary.collectAsStateWithLifecycle()
+    return summary?.let { pluralStringResource(R.plurals.podcast_queue_summary, it.count, it.count, formatDuration(it.remainingMs)) }
 }
 
 /**

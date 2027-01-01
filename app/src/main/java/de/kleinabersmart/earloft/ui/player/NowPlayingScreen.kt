@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.player
 
+import de.kleinabersmart.earloft.ui.components.MenuTitle
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -217,23 +218,8 @@ private fun NowPlayingContent(
         val sleepActive = sleepTimerRemainingMs != null
         val actionRow: @Composable () -> Unit = {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                // Cast, queue, timer first, as in the player of books and episodes; what only music has comes after them.
                 castButton()
-                if (state.current != null) {
-                    ToggleIconButton(
-                        icon = if (isFavorite) DesignR.drawable.ic_favorite else DesignR.drawable.ic_favorite_border,
-                        active = isFavorite,
-                        label = stringResource(if (isFavorite) R.string.action_remove_favorite else R.string.action_add_favorite),
-                        onClick = onToggleFavorite,
-                    )
-                    ToggleIconButton(
-                        icon = DesignR.drawable.ic_lyrics,
-                        active = lyricsVisible,
-                        label = stringResource(if (lyricsVisible) R.string.player_hide_lyrics else R.string.player_show_lyrics),
-                        onClick = onToggleLyrics,
-                        // Greyed out rather than hidden, so the other buttons don't move on every song change.
-                        enabled = lyricsVisible || lyricsAvailable,
-                    )
-                }
                 if (wide) {
                     // The queue is already on the right; the button only brings it out from behind the lyrics.
                     ToggleIconButton(
@@ -253,6 +239,22 @@ private fun NowPlayingContent(
                         active = sleepActive,
                         label = stringResource(if (sleepActive) R.string.sleep_timer_off else R.string.sleep_timer_title),
                         onClick = { if (sleepActive) onCancelSleepTimer() else sleepSheetVisible = true },
+                    )
+                }
+                if (state.current != null) {
+                    ToggleIconButton(
+                        icon = if (isFavorite) DesignR.drawable.ic_favorite else DesignR.drawable.ic_favorite_border,
+                        active = isFavorite,
+                        label = stringResource(if (isFavorite) R.string.action_remove_favorite else R.string.action_add_favorite),
+                        onClick = onToggleFavorite,
+                    )
+                    ToggleIconButton(
+                        icon = DesignR.drawable.ic_lyrics,
+                        active = lyricsVisible,
+                        label = stringResource(if (lyricsVisible) R.string.player_hide_lyrics else R.string.player_show_lyrics),
+                        onClick = onToggleLyrics,
+                        // Greyed out rather than hidden, so the other buttons don't move on every song change.
+                        enabled = lyricsVisible || lyricsAvailable,
                     )
                 }
             }
@@ -621,6 +623,7 @@ private fun PlayerMoreMenu(state: PlayerState, links: PlayerLinks) {
             Icon(painterResource(DesignR.drawable.ic_more_vert), contentDescription = stringResource(R.string.action_more))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            MenuTitle(current.title)
             current.albumId?.let { albumId ->
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_go_to_album)) },

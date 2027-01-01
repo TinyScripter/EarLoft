@@ -23,8 +23,6 @@ import de.kleinabersmart.earloft.core.download.DownloadStart
 import de.kleinabersmart.earloft.core.download.EpisodeDownloadProgress
 import de.kleinabersmart.earloft.core.download.EpisodeDownloads
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
@@ -35,12 +33,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
@@ -204,29 +200,19 @@ class BookViewModel @AssistedInject constructor(
         .orOnError(emptyList())
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    // Channel instead of SharedFlow: an event during a rotation (no collector) would otherwise be lost.
-    private val _openPlayer = Channel<Unit>(Channel.CONFLATED)
-
-    /** The now-playing view should open: [play] has started or resumed the book. */
-    val openPlayer: Flow<Unit> = _openPlayer.receiveAsFlow()
-
-    init {
-        // If the mobile-data question came before the start, the book starts only after "Play".
-        viewModelScope.launch { launcher.confirmedStarts.filter { it == bookId }.collect { _openPlayer.send(Unit) } }
-    }
+    /** This book is playing: the button pauses instead. */
+    val playing: StateFlow<Boolean> = playback.state
+        .map { it.isPlaying && it.spoken?.bookId == bookId }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /**
-     * "Play"/"Continue listening": if the book is already loaded, it continues there, otherwise it is started (a finished
-     * one from the start); afterwards the now-playing view opens.
+     * "Play"/"Continue listening", or "Pause" while it plays: if the book is already loaded, it continues there, otherwise it is started
+     * (a finished one from the start). Like everywhere in the app, only the mini player appears.
      */
-    fun play() {
+    fun playOrPause() {
         val state = playback.state.value
-        if (state.spoken?.bookId == bookId && book.value?.progress?.finished != true) {
-            if (!state.isPlaying) playback.togglePlayPause()
-            _openPlayer.trySend(Unit)
-        } else {
-            viewModelScope.launch { if (launcher.playAndAwait(bookId)) _openPlayer.send(Unit) }
-        }
+        val loaded = state.spoken?.bookId == bookId
+        if (loaded && (state.isPlaying || book.value?.progress?.finished != true)) playback.togglePlayPause() else launcher.play(bookId)
     }
 
     fun playFrom(positionMs: Long) = launcher.play(bookId, positionMs)
