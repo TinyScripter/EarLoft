@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
+import de.kleinabersmart.earloft.core.data.sync.LibraryRefresher
 import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
 import de.kleinabersmart.earloft.core.data.sync.LibrarySyncer
 import de.kleinabersmart.earloft.core.model.SpokenMode
@@ -19,7 +20,7 @@ import de.kleinabersmart.earloft.ui.permission.rememberAudioPermissionRequester
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -30,10 +31,12 @@ class EmptyAreaViewModel @Inject constructor(
     private val librarySettings: LibrarySettings,
     private val spokenSettings: SpokenSettings,
     librarySyncer: LibrarySyncer,
+    libraryRefresher: LibraryRefresher,
 ) : ViewModel() {
     val localMusic: StateFlow<Boolean?> = librarySettings.useLocalMedia.orUnread()
     val localBooks: StateFlow<Boolean?> = spokenSettings.useLocalBooks.orUnread()
-    val musicSyncing: StateFlow<Boolean?> = librarySyncer.activeSyncs.map { it > 0 }.orUnread()
+    val musicSyncing: StateFlow<Boolean?> =
+        combine(librarySyncer.activeSyncs, libraryRefresher.firstLocalScan) { active, firstScan -> active > 0 || firstScan }.orUnread()
 
     fun useLocalMusic() {
         viewModelScope.launch { librarySettings.setUseLocalMedia(true) }

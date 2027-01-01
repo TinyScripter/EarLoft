@@ -305,7 +305,7 @@ private fun QueueCard(entry: QueueEntry, onClick: () -> Unit, modifier: Modifier
             if (isCurrent) PlayPauseButton(playing, onClick, Modifier.align(Alignment.BottomEnd).padding(6.dp), title = entry.title)
         }
         Spacer(Modifier.height(8.dp))
-        Text(entry.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(entry.title, style = MaterialTheme.typography.titleSmall, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(
             entry.artist,
             style = MaterialTheme.typography.bodySmall,

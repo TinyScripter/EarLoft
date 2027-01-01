@@ -150,10 +150,15 @@ fun SetupScreen(
     val requestLocalBooks = rememberAudioPermissionRequester { if (it) viewModel.setUseLocalBooks(true) }
     // Import as in the settings; snackbars report the results.
     val restoreBackup = rememberFullBackupImport(backupViewModel)
+    // The last podcasts came from an import, not from "Add podcast".
+    var imported by rememberSaveable { mutableStateOf(false) }
     val podcastsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) viewModel.importFromPodcastApp(uri)
+        if (uri != null) {
+            imported = true
+            viewModel.importFromPodcastApp(uri)
+        }
     }
-    if (page == SetupPage.PODCASTS) SubscribedMessage(state)
+    if (page == SetupPage.PODCASTS) SubscribedMessage(state, quiet = imported)
     val localProblems = listOf(
         SpokenMode.MUSIC to requestLocalMusic.audioProblem(),
         SpokenMode.PODCASTS to requestLocalPodcasts.audioProblem(),
@@ -163,7 +168,10 @@ fun SetupScreen(
         onRestoreBackup = restoreBackup,
         onAddMusicServer = onAddMusicServer,
         onEditMusicServer = onEditMusicServer,
-        onAddPodcast = onAddPodcast,
+        onAddPodcast = {
+            imported = false
+            onAddPodcast()
+        },
         onImportPodcasts = { podcastsLauncher.launchOrHint(arrayOf("*/*"), context) },
         onAddAudiobookshelf = onAddAudiobookshelf,
         onEditAudiobookshelf = onEditAudiobookshelf,
@@ -194,18 +202,20 @@ fun SetupScreen(
     )
 }
 
-/** "… subscribed" on the return from "Add podcast": the form closes at once, and the list alone is easily overlooked. */
+/**
+ * "… subscribed" on the return from "Add podcast": the form closes at once, and the list alone is easily overlooked. Not ([quiet]) for
+ * an import, which reports itself and adds its podcasts one by one.
+ */
 @Composable
-private fun SubscribedMessage(state: SettingsUiState) {
+private fun SubscribedMessage(state: SettingsUiState, quiet: Boolean) {
     val snackbars = LocalSnackbars.current
     val resources = LocalResources.current
     var known by rememberSaveable { mutableStateOf<List<String>?>(null) }
     LaunchedEffect(state.isLoading, state.podcastTitles) {
         if (state.isLoading) return@LaunchedEffect
-        // Several at once come from an import, which reports itself.
         val added = known?.let { ids -> state.podcastTitles.filterKeys { it !in ids } }.orEmpty().values.singleOrNull()
         known = ArrayList(state.podcastTitles.keys)
-        if (added != null) snackbars.show(resources.getString(R.string.setup_podcast_subscribed, added))
+        if (added != null && !quiet) snackbars.show(resources.getString(R.string.setup_podcast_subscribed, added))
     }
 }
 

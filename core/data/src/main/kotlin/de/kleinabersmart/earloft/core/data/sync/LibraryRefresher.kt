@@ -64,6 +64,15 @@ class LibraryRefresher @Inject constructor(
 
     /** `true` while a sync triggered by the user is running (for pull-to-refresh). */
     val refreshing: StateFlow<Boolean> = _refreshing.asStateFlow()
+
+    private val _firstLocalScan = MutableStateFlow(false)
+
+    /**
+     * `true` from switching on local music until its first scan is done. The scan waits for the debounce first; without this the empty
+     * library said that there is no music on the device before anything was read.
+     */
+    val firstLocalScan: StateFlow<Boolean> = _firstLocalScan.asStateFlow()
+
     // replay = 1: a request before the scan flow runs (opening the app right after process start) isn't lost.
     private val localRequests = MutableSharedFlow<Unit>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
@@ -77,6 +86,7 @@ class LibraryRefresher @Inject constructor(
             librarySettings.useLocalMedia.distinctUntilChanged().collectLatest { enabled ->
                 val initial = atProcessStart
                 atProcessStart = false
+                _firstLocalScan.value = enabled && !initial
                 if (!enabled) {
                     scanStamp.clear()
                     syncer.removeSource(localDataSource.sourceId)
@@ -86,7 +96,10 @@ class LibraryRefresher @Inject constructor(
                     // Always when turning on; at process start only if the MediaStore changed (unknown: refreshQuick).
                     .onStart { if (!initial || scanStamp.changedSinceLastScan() == true) emit(Unit) }
                     .debounce(DEBOUNCE_MS)
-                    .collect { syncLocal() }
+                    .collect {
+                        syncLocal()
+                        _firstLocalScan.value = false
+                    }
             }
         }
         scope.launch {
