@@ -73,7 +73,7 @@ internal fun loadHold(item: NotLoadedItem, downloads: DownloadsState): LoadHold 
             LoadHold(error?.takeIf { it.title == item.title }?.error?.textRes ?: R.string.remote_download_failed, LoadAction.RETRY)
         error?.error == WearDownloadError.STORAGE_FULL || (item.state == NotLoaded.NOT_QUEUED && downloads.missingForStorage > 0) ->
             LoadHold(R.string.download_error_storage_full)
-        error?.error == WearDownloadError.LOCAL_NETWORK_DENIED -> LoadHold(R.string.start_home_network_waiting)
+        downloads.waitingForHomeNetwork -> LoadHold(R.string.start_home_network_waiting)
         downloads.waitingForBattery -> LoadHold(R.string.storage_waiting_battery)
         downloads.waitingForCharger -> LoadHold(R.string.storage_waiting_charger, LoadAction.LOAD_NOW)
         downloads.waitingForWifi -> LoadHold(R.string.storage_waiting_wifi, LoadAction.LOAD_NOW)

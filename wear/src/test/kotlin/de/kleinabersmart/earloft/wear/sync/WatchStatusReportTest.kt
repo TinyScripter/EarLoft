@@ -46,10 +46,16 @@ class WatchStatusReportTest {
     @Test
     fun `the last error is settled once everything chosen is there`() {
         val done = WearSelectionStatusDto("album:1", done = 14, total = 14, failed = 0)
-        assertTrue(WatchStatusPublisher.isErrorSettled(listOf(done), missingForStorage = 0, spokenOpen = 0))
-        assertTrue(WatchStatusPublisher.isErrorSettled(emptyList(), missingForStorage = 0, spokenOpen = 0))
-        assertFalse(WatchStatusPublisher.isErrorSettled(listOf(done), missingForStorage = 0, spokenOpen = 1))
-        assertFalse(WatchStatusPublisher.isErrorSettled(listOf(done), missingForStorage = 2, spokenOpen = 0))
-        assertFalse(WatchStatusPublisher.isErrorSettled(listOf(done.copy(done = 13, failed = 1)), missingForStorage = 0, spokenOpen = 0))
+        assertTrue(WatchStatusPublisher.isErrorSettled(listOf(done), missingForStorage = 0, spokenOpen = 0, storageFull = false))
+        assertTrue(WatchStatusPublisher.isErrorSettled(emptyList(), missingForStorage = 0, spokenOpen = 0, storageFull = false))
+        assertFalse(WatchStatusPublisher.isErrorSettled(listOf(done), missingForStorage = 0, spokenOpen = 1, storageFull = false))
+        assertFalse(WatchStatusPublisher.isErrorSettled(listOf(done), missingForStorage = 2, spokenOpen = 0, storageFull = false))
+        assertFalse(WatchStatusPublisher.isErrorSettled(listOf(done.copy(done = 13, failed = 1)), missingForStorage = 0, spokenOpen = 0, storageFull = false))
+    }
+
+    @Test
+    fun `a full storage is not settled when the only episode did not fit`() {
+        // Its file is back to "not queued" and not counted as missing yet: the error vanished with the report at the end of the run.
+        assertFalse(WatchStatusPublisher.isErrorSettled(emptyList(), missingForStorage = 0, spokenOpen = 0, storageFull = true))
     }
 }

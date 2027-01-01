@@ -45,9 +45,10 @@ class WearDownloadScheduler @Inject constructor(
      */
     suspend fun loadNow() {
         state.setLoadNow(true)
+        // Also for a running job: if it has to pause again, it starts from the short interval.
+        state.clearRetries()
         val states = WorkManager.getInstance(context).getWorkInfosForUniqueWork(WORK_NAME).await().map { it.state }
         if (WorkInfo.State.RUNNING in states) return
-        state.clearRetries()
         enqueue(requireCharging = false, policy = ExistingWorkPolicy.REPLACE)
     }
 

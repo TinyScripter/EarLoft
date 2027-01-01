@@ -122,7 +122,8 @@ class WatchStatusPublisher @Inject constructor(
                 planner.plan()
             }
         }
-        if (isErrorSettled(selections, state.missingForStorage.value, spokenOpen = spoken.pendingCount + spoken.failedCount)) state.setLastError(null)
+        val spokenOpen = spoken.pendingCount + spoken.failedCount
+        if (isErrorSettled(selections, state.missingForStorage.value, spokenOpen, state.isStorageFull)) state.setLastError(null)
         val status = WearStatusDto(
             usedBytes = used,
             freeBytes = free,
@@ -151,10 +152,12 @@ class WatchStatusPublisher @Inject constructor(
 
         /**
          * Everything chosen is on the watch: what failed was removed or arrived in the meantime, so the last error says nothing any
-         * more and there is nothing left to try again. [spokenOpen]: files of episodes and books that wait or failed.
+         * more and there is nothing left to try again. [spokenOpen]: files of episodes and books that wait or failed. Not while the
+         * storage is full ([storageFull]): an episode or book file that did not fit is neither waiting nor failed, and counts as missing
+         * only after the next planning, which also ends that error.
          */
-        fun isErrorSettled(selections: List<WearSelectionStatusDto>, missingForStorage: Int, spokenOpen: Int): Boolean =
-            missingForStorage == 0 && spokenOpen == 0 && selections.all { it.failed == 0 && it.done >= it.total }
+        fun isErrorSettled(selections: List<WearSelectionStatusDto>, missingForStorage: Int, spokenOpen: Int, storageFull: Boolean): Boolean =
+            !storageFull && missingForStorage == 0 && spokenOpen == 0 && selections.all { it.failed == 0 && it.done >= it.total }
 
         /**
          * Whether [status] goes out after [previous] (sent as urgent if [previousUrgent]). While a file is being written, the free space

@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -90,7 +91,8 @@ class StartViewModel @Inject constructor(
     }
 
     val state: StateFlow<StartUiState> = combine(
-        phoneConnection.status,
+        // The page for the phone has its own view model: with the last known state it doesn't open with a progress indicator every time.
+        phoneConnection.status.onStart { phoneConnection.lastStatus?.let { emit(it) } }.distinctUntilChanged(),
         storage.selections().orOnError(emptyList()).map { it.isNotEmpty() }.distinctUntilChanged(),
         openOnPhone,
         playback.state.map { it.current?.title ?: it.spoken?.title }.distinctUntilChanged(),

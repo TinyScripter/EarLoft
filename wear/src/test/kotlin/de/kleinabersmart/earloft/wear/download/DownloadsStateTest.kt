@@ -79,6 +79,14 @@ class DownloadsStateTest {
     }
 
     @Test
+    fun `load now is not offered while the home network is not allowed`() {
+        val denied = state(pending = 3, requireCharging = true, charging = false).copy(lastError = WatchError(WearDownloadError.LOCAL_NETWORK_DENIED))
+        assertTrue(denied.waitingForHomeNetwork)
+        assertFalse("the tap would change nothing", denied.canLoadNow)
+        assertFalse("nothing waits", denied.copy(overview = null).waitingForHomeNetwork)
+    }
+
+    @Test
     fun `load now is not offered on low battery`() {
         val low = state(pending = 3, requireCharging = true, charging = false).copy(batteryLow = true)
         assertTrue(low.waitingForBattery)

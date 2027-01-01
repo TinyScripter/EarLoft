@@ -54,8 +54,12 @@ data class DownloadsState(
     /** The last runs didn't reach the phone, and something still waits for it. */
     val waitingForPhone: Boolean get() = lastError?.error == WearDownloadError.PHONE_UNREACHABLE && pending > 0
 
-    /** "Load now" changes something: waiting files are held back by something other than the battery. */
-    val canLoadNow: Boolean get() = !waitingForBattery && (waitingForCharger || waitingForWifi || waitingForPhone)
+    /** The last run left files waiting because the watch may not reach the home network. */
+    val waitingForHomeNetwork: Boolean get() = lastError?.error == WearDownloadError.LOCAL_NETWORK_DENIED && pending > 0
+
+    /** "Load now" changes something: waiting files are held back by something other than the battery or a missing permission. */
+    val canLoadNow: Boolean
+        get() = !waitingForBattery && !waitingForHomeNetwork && (waitingForCharger || waitingForWifi || waitingForPhone)
 }
 
 /** State and commands of the watch's downloads, for its pages and for the phone ([de.kleinabersmart.earloft.core.wearsync.WearPaths.WATCH_RETRY]). */
@@ -90,20 +94,23 @@ class WatchDownloads @Inject constructor(
         )
     }.orOnError(DownloadsState())
 
-    /** Songs as well as episodes and books; the latter would otherwise wait until the phone adds them to the manifest again. */
+    /**
+     * Songs as well as episodes and books; the latter would otherwise wait until the phone adds them to the manifest again. Starts at
+     * once like [loadNow], also without the charger: with "only on the charger" (the default) the tap changed nothing, while the phone
+     * said that the watch was trying again.
+     */
     suspend fun retryFailed() {
         watchState.clearAllServerFailures()
         watchState.clearPhoneUnreachable()
-        // Out of date with the new attempt; the full storage is a state and goes once there is room.
-        if (!watchState.isStorageFull) watchState.setLastError(null)
+        watchState.setWaitingForWifi(false)
+        // Out of date with the new attempt. The full storage and the missing permission are states: one goes once there is room, the
+        // other with the next download that works, and until then the button that allows the home network stays.
+        if (!watchState.isStorageFull && watchState.lastError.value != WearDownloadError.LOCAL_NETWORK_DENIED) watchState.setLastError(null)
         // Replacing: otherwise the songs waited behind a delayed or charger-only job for hours, unlike books and episodes (review4 T62).
         downloads.retryFailed(replace = true)
-        if (bookDao.resetFailedDownloads() > 0) {
-            planner.plan()
-        } else {
-            // What only pauses after failed attempts starts at once, too (the phone offers "Try again" for these as well).
-            scheduler.enqueue(replace = true)
-        }
+        if (bookDao.resetFailedDownloads() > 0) planner.plan()
+        // What only pauses after failed attempts starts at once, too (the phone offers "Try again" for these as well).
+        scheduler.loadNow()
     }
 
     /**

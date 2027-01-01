@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.guava.await
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -64,7 +65,13 @@ class PhoneConnection @Inject constructor(
             refreshRequests,
         )
             .mapLatest { resolve() }
+            .onEach { lastStatus = it }
             .distinctUntilChanged()
+
+    /** What [status] reported last, for a page that opens while the current state is still being asked; `null` before the first answer. */
+    @Volatile
+    var lastStatus: PhoneStatus? = null
+        private set
 
     fun refresh() {
         refreshRequests.tryEmit(Unit)
