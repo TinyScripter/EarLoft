@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.core.playback
 
+import android.os.SystemClock
 import android.util.Log
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -7,7 +8,14 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * If a source drops out mid-title, ExoPlayer reports an error after its own retries. A new `prepare()` reloads the title from the
@@ -23,6 +31,9 @@ import kotlinx.coroutines.launch
  * leave out content. Without a network only titles on the device are tried ([isOnDevice]), and none if the user has to act first
  * ([needsUser], a missing permission): every other title would fail for the same reason.
  *
+ * If it stopped because the server couldn't be reached (a dead zone longer than the buffer), it plays on by itself once the connection is
+ * back ([playOnWhenConnected], review13 R13-2), unless the user paused or chose something else, or another app plays by then.
+ *
  * Main thread, like [player].
  */
 internal class SourceErrorRecovery(
@@ -36,6 +47,10 @@ internal class SourceErrorRecovery(
     private val isOnDevice: suspend (songId: Long) -> Boolean,
     /** Whether only the user can fix the error of this title, e.g. by granting a permission. */
     private val needsUser: suspend (item: MediaItem, error: PlaybackException) -> Boolean,
+    /** Emits when the device has a connection again, see [de.kleinabersmart.earloft.core.playback.connectionReturns]. */
+    private val connectionReturns: () -> Flow<Unit>,
+    /** Whether nobody else plays: the player gave up the audio focus with its error and isn't told. */
+    private val isAudioFree: () -> Boolean,
     /** Something plays: failures before that are over. */
     private val onPlaying: () -> Unit = {},
     private val onFailure: (PlaybackFailure) -> Unit,
@@ -51,6 +66,9 @@ internal class SourceErrorRecovery(
     /** The title [skipFrom] or [stopAt] went to: its transition is not the user's. */
     private var ownTarget: Int? = null
     private var job: Job? = null
+
+    /** Set while playback stands still because the server can't be reached, and during the tries to play on. */
+    private var outage: Outage? = null
 
     override fun onPlayerError(error: PlaybackException) {
         job?.cancel()
@@ -83,7 +101,18 @@ internal class SourceErrorRecovery(
         if (!isPlaying) return
         retriedItem = null
         forgetFailures()
+        endOutage()
         onPlaying()
+    }
+
+    /** Paused meanwhile, also by the sleep timer or because the headphones are gone: nothing may start by itself later. */
+    override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+        if (!playWhenReady) endOutage()
+    }
+
+    /** "Try again" by the user, or the player was stopped (casting). */
+    override fun onPlayerErrorChanged(error: PlaybackException?) {
+        if (error == null && outage?.retrying == false) endOutage()
     }
 
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -94,6 +123,7 @@ internal class SourceErrorRecovery(
         job?.cancel()
         retriedItem = null
         forgetFailures()
+        endOutage()
     }
 
     private fun forgetFailures() {
@@ -107,6 +137,9 @@ internal class SourceErrorRecovery(
         Log.w(TAG, "Title $index could not be played", error)
         // Only loaded, e.g. added to a paused queue: nobody is waiting for it, and the error comes again with "Play".
         if (!player.playWhenReady) return forgetFailures()
+        // Still no connection: that was already reported, and the other titles were tried before.
+        if (outage != null && error.isUnreachable()) return playOnWhenConnected()
+        endOutage()
         failedInRow++
         val failed = FailedTitle(index, item, player.currentPosition, error.isUnreachable())
         val first = firstFailed ?: failed.also { firstFailed = it }
@@ -154,6 +187,49 @@ internal class SourceErrorRecovery(
             player.seekTo(first.index, first.positionMs)
         }
         onFailure(first.toFailure(stopped = true))
+        if (first.unreachable) playOnWhenConnected()
+    }
+
+    /**
+     * Loads the current title again once the connection is back, for at most [MAX_OUTAGE_MS]. With a network but a silent server (poor
+     * reception, the server restarts) it also tries in growing intervals. Nothing is reported if that fails again.
+     */
+    private fun playOnWhenConnected() {
+        val error = player.playerError ?: return
+        val item = player.currentMediaItem ?: return
+        val index = player.currentMediaItemIndex
+        val outage = outage ?: Outage(SystemClock.elapsedRealtime()).also { outage = it }
+        outage.retrying = false
+        outage.job = scope.launch {
+            if (needsUser(item, error)) return@launch
+            val interval = FIRST_INTERVAL_MS shl outage.tries.coerceAtMost(MAX_DOUBLINGS)
+            val connected = withTimeoutOrNull(outage.remainingMs()) {
+                // A new network needs a moment until it carries traffic.
+                merge(connectionReturns().map { delay(SETTLE_MS) }, every(interval)).first { canStream() }
+            }
+            // The clock of the delays stands still while the device sleeps, so the time is checked again.
+            if (connected == null || outage.remainingMs() <= 0 || !isStillAt(index, error) || !player.playWhenReady || !isAudioFree()) {
+                Log.i(TAG, "Title $index: no longer waiting for the connection")
+                this@SourceErrorRecovery.outage = null
+                return@launch
+            }
+            Log.i(TAG, "Title $index: trying to play on")
+            outage.tries++
+            outage.retrying = true
+            player.prepare()
+        }
+    }
+
+    private fun endOutage() {
+        outage?.job?.cancel()
+        outage = null
+    }
+
+    private fun every(intervalMs: Long): Flow<Unit> = flow {
+        while (true) {
+            delay(intervalMs)
+            emit(Unit)
+        }
     }
 
     /** Whether the player still stands at [index] with [error]: nobody chose another title or tried again since. */
@@ -164,11 +240,35 @@ internal class SourceErrorRecovery(
         fun toFailure(stopped: Boolean) = PlaybackFailure(item.mediaMetadata.title?.toString().orEmpty(), unreachable, stopped)
     }
 
+    private class Outage(private val sinceMs: Long) {
+        /** How often it was tried to play on. */
+        var tries = 0
+
+        /** The player loads the title again on behalf of [playOnWhenConnected]. */
+        var retrying = false
+        var job: Job? = null
+
+        fun remainingMs(): Long = sinceMs + MAX_OUTAGE_MS - SystemClock.elapsedRealtime()
+    }
+
     internal companion object {
         private const val TAG = "SourceErrorRecovery"
 
         /** So many titles in a row may fail; more would only run through a queue whose server is gone. */
         const val MAX_FAILURES = 3
+
+        /**
+         * So long it waits for the connection. Shorter than the ten minutes Media3 keeps the service in the foreground after an error:
+         * afterwards playback couldn't start from the background.
+         */
+        const val MAX_OUTAGE_MS = 9 * 60_000L
+
+        /** Until a try after the network came back. */
+        const val SETTLE_MS = 3_000L
+
+        /** Tries while there is a network: after 15 s, doubled up to 2 minutes. */
+        const val FIRST_INTERVAL_MS = 15_000L
+        private const val MAX_DOUBLINGS = 3
 
         private val IO_ERROR_CODES =
             PlaybackException.ERROR_CODE_IO_UNSPECIFIED..PlaybackException.ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE

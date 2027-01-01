@@ -290,6 +290,8 @@ class PlaybackService : MediaLibraryService() {
                 canStream = { playbackPolicy.allowStreaming && hasNetwork() },
                 isOnDevice = { songId -> withContext(Dispatchers.IO) { sourceResolver.candidates(songId).any(::playsWithoutNetwork) } },
                 needsUser = { item, error -> phoneActionHints.forError(item, error) != null },
+                connectionReturns = { connectionReturns(this) },
+                isAudioFree = { isAudioFree(this) },
                 onPlaying = playbackFailures::clear,
                 onFailure = ::onPlaybackFailure,
             ),

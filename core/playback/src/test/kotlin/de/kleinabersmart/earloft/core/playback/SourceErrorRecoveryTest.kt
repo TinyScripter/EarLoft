@@ -12,13 +12,17 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.BaseDataSource
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.test.core.app.ApplicationProvider
 import de.kleinabersmart.earloft.core.model.AppUris
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -29,6 +33,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import java.io.FileNotFoundException
+import java.io.IOException
+import java.net.UnknownHostException
 import java.time.Duration
 import java.util.Collections
 
@@ -43,12 +49,22 @@ class SourceErrorRecoveryTest {
     private var canStream = true
     private var onDevice = emptySet<Long>()
     private var needsUser = false
+    private var audioFree = true
+
+    /** What every attempt to open a title fails with. */
+    @Volatile private var failure: () -> IOException = { FileNotFoundException("gone") }
+    private val connectionReturns = MutableSharedFlow<Unit>()
+    private val scope = MainScope()
 
     private val player = ExoPlayer.Builder(ApplicationProvider.getApplicationContext())
         .setMediaSourceFactory(
             DefaultMediaSourceFactory(DataSource.Factory { FailingDataSource() })
-                // Without ExoPlayer's own waits between the attempts.
-                .setLoadErrorHandlingPolicy(DefaultLoadErrorHandlingPolicy(0)),
+                // Without ExoPlayer's own attempts: each one counted here is a `prepare()`.
+                .setLoadErrorHandlingPolicy(
+                    object : DefaultLoadErrorHandlingPolicy(0) {
+                        override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo): Long = C.TIME_UNSET
+                    },
+                ),
         )
         .build()
 
@@ -56,18 +72,23 @@ class SourceErrorRecoveryTest {
         player.addListener(
             SourceErrorRecovery(
                 player,
-                CoroutineScope(Dispatchers.Unconfined),
+                scope,
                 dropUnreadableStream = { false },
                 canStream = { canStream },
                 isOnDevice = { it in onDevice },
                 needsUser = { _, _ -> needsUser },
+                connectionReturns = { connectionReturns },
+                isAudioFree = { audioFree },
                 onFailure = failures::add,
             ),
         )
     }
 
     @After
-    fun release() = player.release()
+    fun release() {
+        scope.cancel()
+        player.release()
+    }
 
     @Test
     fun `music tries three titles and stops at the first one`() {
@@ -166,6 +187,137 @@ class SourceErrorRecoveryTest {
         assertNull(bus.latest.value)
     }
 
+    @Test
+    fun `a book plays on when the connection is back`() {
+        loseConnection()
+        play(book(), start = 1)
+        assertEquals(listOf(PlaybackFailure("Book", unreachable = true, stopped = true)), failures)
+        pass(Duration.ofMinutes(5))
+        assertEquals("nothing is tried without a network", 2, opened.size)
+
+        returnConnection()
+        pass(Duration.ofSeconds(10))
+
+        assertEquals("tried again, and once more", 4, opened.size)
+        assertEquals("said only once", 1, failures.size)
+        assertEquals(1, player.currentMediaItemIndex)
+        assertTrue(player.playWhenReady)
+    }
+
+    @Test
+    fun `a silent server is asked again in growing intervals, but not forever`() {
+        failure = ::unreachable
+        play(book())
+        pass(Duration.ofSeconds(20))
+        assertEquals(4, opened.size)
+        pass(Duration.ofSeconds(20))
+        assertEquals("the next one takes longer", 4, opened.size)
+
+        pass(Duration.ofMinutes(10))
+        val tried = opened.size
+        assertTrue("$tried", tried in 10..16)
+        returnConnection()
+        pass(Duration.ofMinutes(10))
+
+        assertEquals(tried, opened.size)
+        assertEquals(1, failures.size)
+    }
+
+    @Test
+    fun `music plays on at the title that failed first`() {
+        failure = ::unreachable
+        play(songs(1, 2, 3, 4, 5), start = 1)
+        assertEquals(1, player.currentMediaItemIndex)
+        opened.clear()
+        failures.clear()
+
+        returnConnection()
+        pass(Duration.ofSeconds(10))
+
+        assertEquals("the others aren't tried again", listOf(2L, 2), openedSongs())
+        assertEquals(emptyList<PlaybackFailure>(), failures)
+    }
+
+    @Test
+    fun `nothing starts by itself after a pause, another choice, or while another app plays`() {
+        loseConnection()
+        play(book())
+        player.pause()
+        assertStaysSilent()
+        player.play()
+        assertStaysSilent()
+
+        loseConnection()
+        play(book())
+        player.seekToDefaultPosition(1)
+        assertStaysSilent()
+
+        loseConnection()
+        play(book())
+        audioFree = false
+        assertStaysSilent()
+        audioFree = true
+        assertStaysSilent()
+    }
+
+    @Test
+    fun `a missing file or permission isn't tried again by itself`() {
+        play(book())
+        assertStaysSilent()
+
+        needsUser = true
+        loseConnection()
+        play(book())
+        assertStaysSilent()
+    }
+
+    @Test
+    fun `trying again by hand reports the failure again`() {
+        loseConnection()
+        play(book())
+        player.prepare()
+        settle()
+
+        assertEquals(2, failures.size)
+    }
+
+    private fun unreachable() = HttpDataSource.HttpDataSourceException(
+        UnknownHostException("no network"),
+        DataSpec(Uri.EMPTY),
+        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+        HttpDataSource.HttpDataSourceException.TYPE_OPEN,
+    )
+
+    private fun loseConnection() {
+        canStream = false
+        failure = ::unreachable
+    }
+
+    private fun returnConnection() {
+        canStream = true
+        scope.launch { connectionReturns.emit(Unit) }
+    }
+
+    private fun assertStaysSilent() {
+        settle()
+        val before = opened.size
+        returnConnection()
+        pass(Duration.ofMinutes(10))
+        assertEquals(before, opened.size)
+    }
+
+    /** Lets [time] go by in small steps, so that the loads on their own threads keep up. */
+    private fun pass(time: Duration) {
+        val main = shadowOf(Looper.getMainLooper())
+        repeat(time.seconds.toInt()) {
+            main.idleFor(Duration.ofSeconds(1))
+            Thread.sleep(1)
+        }
+        settle()
+    }
+
+    private fun book() = listOf(item("https://example.org/part1.mp3", "Book"), item("https://example.org/part2.mp3", "Book"))
+
     private fun songs(vararg ids: Long) = ids.map { item(AppUris.song(it), "Song $it", mediaId = MediaIds.song(it)) }
 
     private fun item(uri: String, title: String, mediaId: String = uri) = MediaItem.Builder()
@@ -203,7 +355,7 @@ class SourceErrorRecoveryTest {
     private inner class FailingDataSource : BaseDataSource(/* isNetwork = */ false) {
         override fun open(dataSpec: DataSpec): Long {
             opened += dataSpec.uri
-            throw FileNotFoundException("gone")
+            throw failure()
         }
 
         override fun read(buffer: ByteArray, offset: Int, length: Int): Int = C.RESULT_END_OF_INPUT
