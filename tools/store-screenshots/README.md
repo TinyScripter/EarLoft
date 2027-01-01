@@ -32,6 +32,10 @@ or the lyrics next to the player.
 - Switching the app language recreates the screen, and the side pane of the book player falls back to the description:
   open *Chapters* again after each switch (the lyrics pane stays) (observed 2026-12-18: it did stay open when the language was switched, so open it once and check the sheet). `place.py /tmp/tab10-1` and `place.py /tmp/tab7-1`
   put the slides into `fastlane/`; the review sheet works with `sheet.py <run> tenInch|sevenInch …`.
+- Quicker in one go: set up each screen once, shoot it for 10", switch to the 7" size (the open screen stays), shoot it
+  again, `wm size reset`. For a third shelf with covers on the 7" Home, play two or three albums for 40 s each before.
+- The tablet may start from an old snapshot: check `adb shell date` before the import (`cmd alarm set-time <ms>`), or the
+  episodes get wrong dates.
 - Set-up on a wiped tablet emulator: `tools/demo-library/install.sh --wipe`, then the setup wizard (music on this
   device, OPML import, books on this device, allow the `Audiobooks` folder, *Sync books now*), `prepare.sh native`.
 
