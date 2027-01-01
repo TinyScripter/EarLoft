@@ -1,6 +1,6 @@
 • Die Startseite zeigt, was auf der Uhr ist; das Telefon hat eine eigene Seite
 • Graue Einträge erklären, warum sie nicht geladen sind
-• „Jetzt laden“ lädt einmalig auch ohne Ladegerät, „Erneut versuchen“ hilft nach Fehlern
+• „Jetzt laden“ lädt einmalig auch ohne Ladegerät, „Neu laden“ hilft nach Fehlern
 • Folgen zeigen Datum und Dauer
 • Lange Titel laufen im Player einmal durch
 • TalkBack sagt beim Hören nicht mehr jede Sekunde die Position an

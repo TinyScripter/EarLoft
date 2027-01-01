@@ -822,11 +822,14 @@ private fun SeekRing(
     // Not every second: TalkBack reads each change while the ring has its focus.
     val spokenPosition = remember { SpokenPosition() }
     val spokenMs = spokenPosition.next(second * 1000, playing, dragging)
+    val arc = if (LocalPhonePage.current) RingArc.PHONE else RingArc.WATCH
     ProgressRing(
         progress = { if (durationMs > 0) (currentPositionMs().toFloat() / durationMs).coerceIn(0f, 1f) else 0f },
+        arc = arc,
         modifier = modifier
             .ringSeek(
                 enabled = durationMs > 0,
+                arc = arc,
                 bandWidth = SEEK_BAND_WIDTH,
                 onPreview = onPreview,
                 onSeek = { target -> onSeek((target * durationMs).toLong()) },
@@ -850,7 +853,7 @@ private fun SeekRing(
 
 /** Ring around the edge with a gap at the top (Wear concept 11); [progress] fills it clockwise and is only read while drawing. */
 @Composable
-private fun ProgressRing(progress: () -> Float, modifier: Modifier = Modifier) {
+private fun ProgressRing(progress: () -> Float, arc: RingArc, modifier: Modifier = Modifier) {
     val trackColor = MaterialTheme.colorScheme.surfaceContainer
     val indicatorColor = MaterialTheme.colorScheme.primary
     Canvas(modifier) {
@@ -858,10 +861,10 @@ private fun ProgressRing(progress: () -> Float, modifier: Modifier = Modifier) {
         val topLeft = Offset(stroke / 2, stroke / 2)
         val arcSize = Size(size.width - stroke, size.height - stroke)
         val style = Stroke(width = stroke, cap = StrokeCap.Round)
-        drawArc(trackColor, RING_START_ANGLE, RING_SWEEP, false, topLeft, arcSize, style = style)
+        drawArc(trackColor, arc.startAngle, arc.sweep, false, topLeft, arcSize, style = style)
         val fraction = progress()
         if (fraction > 0f) {
-            drawArc(indicatorColor, RING_START_ANGLE, RING_SWEEP * fraction, false, topLeft, arcSize, style = style)
+            drawArc(indicatorColor, arc.startAngle, arc.sweep * fraction, false, topLeft, arcSize, style = style)
         }
     }
 }

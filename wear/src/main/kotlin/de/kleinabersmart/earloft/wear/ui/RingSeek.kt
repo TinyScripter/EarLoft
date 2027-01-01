@@ -26,18 +26,29 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.min
 
-/** The progress ring starts at 295° (Compose: 0° = three o'clock, clockwise) and leaves a gap at the top. */
-internal const val RING_START_ANGLE = 295f
-internal const val RING_SWEEP = 310f
+/**
+ * The progress ring with a gap of [gapDegrees] at the top for the clock (Compose: 0° = three o'clock, clockwise). Drawing and seeking
+ * use the same one, otherwise the finger would land somewhere else than the indicator.
+ */
+internal enum class RingArc(gapDegrees: Float) {
+    WATCH(50f),
+
+    /** The phone symbol next to the clock ([PhoneTimeText]) needs more room, above all at 192 dp with a large font (WO-V16). */
+    PHONE(70f),
+    ;
+
+    val startAngle = 270f + gapDegrees / 2
+    val sweep = 360f - gapDegrees
+}
 
 /**
- * Position on the ring (0..1) for a touch point with the angle [angleDegrees] (as with `drawArc`).
+ * Position on the ring [arc] (0..1) for a touch point with the angle [angleDegrees] (as with `drawArc`).
  * Depending on [previous], the gap at the top belongs to the start or to the end: whoever is dragging at 90 % and gets into the gap
  * stays at the end instead of jumping to the start (and vice versa).
  */
-internal fun ringProgress(angleDegrees: Float, previous: Float? = null): Float {
-    val raw = (((angleDegrees - RING_START_ANGLE) % 360f) + 360f) % 360f / RING_SWEEP
-    val gapEnd = 360f / RING_SWEEP
+internal fun ringProgress(angleDegrees: Float, previous: Float? = null, arc: RingArc = RingArc.WATCH): Float {
+    val raw = (((angleDegrees - arc.startAngle) % 360f) + 360f) % 360f / arc.sweep
+    val gapEnd = 360f / arc.sweep
     if (previous != null) {
         // A jump over half the ring length is crossing the gap, not a real movement.
         if (raw > 1f || abs(raw - previous) > 0.5f) return if (previous >= 0.5f) 1f else 0f
@@ -72,6 +83,7 @@ internal fun formatPosition(ms: Long): String {
 @Composable
 internal fun Modifier.ringSeek(
     enabled: Boolean,
+    arc: RingArc,
     bandWidth: Dp,
     onPreview: (Float?) -> Unit,
     onSeek: (Float) -> Unit,
@@ -84,7 +96,7 @@ internal fun Modifier.ringSeek(
     return graphicsLayer {
         shape = bandShape
         clip = true
-    }.pointerInput(enabled) {
+    }.pointerInput(enabled, arc) {
         if (!enabled) return@pointerInput
         val slop = viewConfiguration.touchSlop
         val band = bandWidth.toPx()
@@ -96,7 +108,7 @@ internal fun Modifier.ringSeek(
             if (distance < size.width / 2f - band) return@awaitEachGesture
             val radial = offset / distance
             val tangent = Offset(-radial.y, radial.x)
-            var progress = ringProgress(angleOf(offset))
+            var progress = ringProgress(angleOf(offset), arc = arc)
             var dragging = false
             try {
                 while (true) {
@@ -115,7 +127,7 @@ internal fun Modifier.ringSeek(
                         if (along <= across) return@awaitEachGesture
                         dragging = true
                     }
-                    progress = ringProgress(angleOf(change.position - center), progress)
+                    progress = ringProgress(angleOf(change.position - center), progress, arc)
                     preview(progress)
                     change.consume()
                 }

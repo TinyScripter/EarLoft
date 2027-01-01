@@ -115,7 +115,7 @@ Bluetooth-Kopfhörer; der Lautsprecher der Uhr wird nicht benutzt.
 ### Ein Eintrag auf der Uhr ist grau.
 
 Er ist noch nicht geladen. Tippe ihn an, dann nennt die Uhr den Grund, zum Beispiel, dass sie auf WLAN oder das Ladegerät
-wartet. **Jetzt laden** lädt einmalig auch ohne Ladegerät, **Erneut versuchen** hilft nach einem Fehler. Ob die Uhr nur
+wartet. **Jetzt laden** lädt einmalig auch ohne Ladegerät, **Neu laden** hilft nach einem Fehler. Ob die Uhr nur
 am Ladegerät lädt, stellst du am Telefon ein: **Einstellungen → Uhr → Nur am Ladegerät herunterladen**.
 
 ### Funktioniert EarLoft mit Android Auto?

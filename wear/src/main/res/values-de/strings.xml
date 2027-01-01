@@ -157,7 +157,7 @@
     </plurals>
     <string name="storage_phone_transfer">Über das Telefon: %1$s, ca. %2$d Min.</string>
     <string name="storage_phone_charger_hint">Am besten am Ladegerät.</string>
-    <string name="storage_retry">Erneut versuchen</string>
+    <string name="storage_retry">Neu laden</string>
     <string name="storage_load_now">Jetzt laden</string>
     <string name="storage_allow_network">Heimnetz erlauben</string>
     <string name="start_home_network_waiting">Downloads aus dem Heimnetz warten auf deine Erlaubnis.</string>

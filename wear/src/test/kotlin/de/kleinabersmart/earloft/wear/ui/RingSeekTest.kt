@@ -15,6 +15,15 @@ class RingSeekTest {
     }
 
     @Test
+    fun `the phone's ring with its wider gap has its own start and end`() {
+        assertEquals(0f, ringProgress(305f, arc = RingArc.PHONE), 0.001f)
+        assertEquals(1f, ringProgress(235f, arc = RingArc.PHONE), 0.001f)
+        assertEquals(0.5f, ringProgress(90f, arc = RingArc.PHONE), 0.001f) // six o'clock
+        assertEquals(1f, ringProgress(240f, previous = 0.9f, arc = RingArc.PHONE), 0.001f)
+        assertEquals(0f, ringProgress(300f, previous = 0.1f, arc = RingArc.PHONE), 0.001f)
+    }
+
+    @Test
     fun `points on the ring clockwise`() {
         assertEquals(0.2097f, ringProgress(0f), 0.001f) // three o'clock
         assertEquals(0.5f, ringProgress(90f), 0.001f) // six o'clock
