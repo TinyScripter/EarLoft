@@ -165,7 +165,7 @@ private fun PlayTimeButton(item: BookWithProgress, remainingMs: Long?, playing: 
     val finished = progress?.finished == true
     val started = !finished && (progress?.positionMs ?: 0) > 0
     val label = when {
-        finished -> stringResource(R.string.spoken_finished)
+        finished -> stringResource(R.string.episode_played)
         remainingMs == null -> null
         started -> stringResource(R.string.book_remaining, formatDuration(remainingMs))
         else -> formatDuration(remainingMs)

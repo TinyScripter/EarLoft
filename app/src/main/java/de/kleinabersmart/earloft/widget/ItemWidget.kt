@@ -83,7 +83,7 @@ enum class ItemWidgetKind(
     @param:StringRes internal val chooseTitle: Int,
     @param:StringRes internal val emptyText: Int,
 ) {
-    PODCAST("podcast", "podcastFeedId", DesignR.drawable.ic_playlist_play, R.string.podcast_widget_config_title, R.string.podcast_widget_config_empty),
+    PODCAST("podcast", "podcastFeedId", DesignR.drawable.ic_podcasts, R.string.podcast_widget_config_title, R.string.podcast_widget_config_empty),
     ARTIST("artist", "artistId", DesignR.drawable.ic_person, R.string.artist_widget_config_title, R.string.artist_widget_config_empty),
     AUTHOR("author", "authorName", DesignR.drawable.ic_book, R.string.author_widget_config_title, R.string.author_widget_config_empty),
     ;

@@ -211,7 +211,7 @@ private fun EpisodeImage(image: Bitmap?) {
             modifier = GlanceModifier.size(IMAGE_SIZE).cornerRadius(8.dp).background(GlanceTheme.colors.secondaryContainer),
         ) {
             Image(
-                provider = ImageProvider(DesignR.drawable.ic_playlist_play),
+                provider = ImageProvider(DesignR.drawable.ic_podcasts),
                 contentDescription = null,
                 colorFilter = ColorFilter.tint(GlanceTheme.colors.onSecondaryContainer),
                 modifier = GlanceModifier.size(IMAGE_SIZE / 2),

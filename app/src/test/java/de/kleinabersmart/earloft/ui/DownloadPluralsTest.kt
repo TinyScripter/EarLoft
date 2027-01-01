@@ -29,7 +29,7 @@ class DownloadPluralsTest {
     fun `german download lines use the singular for one`() {
         assertEquals("1 von 1 Song · 3 MB", resources.getQuantityString(R.plurals.downloads_album_summary, 1, 1, 1, "3 MB"))
         assertEquals("2 von 12 Songs · 3 MB", resources.getQuantityString(R.plurals.downloads_album_summary, 12, 2, 12, "3 MB"))
-        assertEquals("Teilweise geladen: 1 von 1 Datei", resources.getQuantityString(R.plurals.book_download_partial, 1, 1, 1))
-        assertEquals("Teilweise geladen: 3 von 7 Dateien", resources.getQuantityString(R.plurals.book_download_partial, 7, 3, 7))
+        assertEquals("Teilweise heruntergeladen: 1 von 1 Datei", resources.getQuantityString(R.plurals.book_download_partial, 1, 1, 1))
+        assertEquals("Teilweise heruntergeladen: 3 von 7 Dateien", resources.getQuantityString(R.plurals.book_download_partial, 7, 3, 7))
     }
 }

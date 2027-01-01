@@ -190,7 +190,7 @@ private fun HistoryRow(entry: EpisodeHistoryEntry, onEpisodeClick: (Long) -> Uni
                     // Some imports don't know when (only in the most played).
                     entry.lastListenedAt.takeIf { it > 0 }?.let { formatEpisodeDay(it, withTime = true) },
                     formatListened(entry.listenedMs),
-                    stringResource(R.string.spoken_finished).takeIf { entry.finished },
+                    stringResource(R.string.episode_played).takeIf { entry.finished },
                     when {
                         feedId == null -> stringResource(R.string.podcast_stats_unsubscribed)
                         bookId == null -> stringResource(R.string.podcast_history_gone)

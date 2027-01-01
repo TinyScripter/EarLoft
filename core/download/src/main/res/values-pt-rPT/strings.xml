@@ -5,8 +5,8 @@
     <string name="episode_download_notification_title">A transferir episódios de podcasts</string>
     <string name="book_download_notification_title">A transferir audiolivros</string>
     <plurals name="download_notification_pending">
-        <item quantity="one">Falta %d faixa</item>
-        <item quantity="many">Faltam %d faixas</item>
-        <item quantity="other">Faltam %d faixas</item>
+        <item quantity="one">Falta %d transferência</item>
+        <item quantity="many">Faltam %d transferências</item>
+        <item quantity="other">Faltam %d transferências</item>
     </plurals>
 </resources>

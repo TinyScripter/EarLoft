@@ -36,7 +36,7 @@ enum class AppChannel(
     NEW_EPISODES(
         AppNewContentNotifier.channelId(SpokenMode.PODCASTS), ChannelGroup.NEW_CONTENT,
         AppNewContentNotifier.channelName(SpokenMode.PODCASTS), R.string.notification_channel_new_episodes_summary,
-        DesignR.drawable.ic_playlist_play,
+        DesignR.drawable.ic_podcasts,
     ),
     NEW_BOOKS(
         AppNewContentNotifier.channelId(SpokenMode.BOOKS), ChannelGroup.NEW_CONTENT,
@@ -44,7 +44,7 @@ enum class AppChannel(
     ),
     DEVICE_SYNC(
         AppDeviceSyncNotifier.CHANNEL_ID, ChannelGroup.PROBLEMS,
-        UiR.string.settings_device_sync, R.string.notification_channel_device_sync_summary, DesignR.drawable.ic_sync,
+        UiR.string.settings_device_sync, R.string.notification_channel_device_sync_summary, DesignR.drawable.ic_cloud_sync,
     ),
     DOWNLOADS(
         DownloadChannel.ID, ChannelGroup.PROGRESS,

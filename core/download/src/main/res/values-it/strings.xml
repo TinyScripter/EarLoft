@@ -5,8 +5,8 @@
     <string name="episode_download_notification_title">Download degli episodi dei podcast</string>
     <string name="book_download_notification_title">Download degli audiolibri</string>
     <plurals name="download_notification_pending">
-        <item quantity="one">%d brano rimanente</item>
-        <item quantity="many">%d brani rimanenti</item>
-        <item quantity="other">%d brani rimanenti</item>
+        <item quantity="one">%d download rimanente</item>
+        <item quantity="many">%d download rimanenti</item>
+        <item quantity="other">%d download rimanenti</item>
     </plurals>
 </resources>

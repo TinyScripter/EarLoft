@@ -4,6 +4,7 @@
     <string name="nav_library">Biblio\u00ADthek</string>
     <string name="nav_settings">Ein\u00ADstel\u00ADlungen</string>
     <string name="nav_downloads">Downloads</string>
+    <string name="settings_storage_downloads">Speicher und Downloads</string>
 
     <!-- Permissions -->
     <string name="permission_title">Zugriff auf deine Musik</string>
@@ -66,7 +67,7 @@
     <string name="sort_recently_added">Zuletzt hinzugefügt</string>
     <string name="sort_recently_played">Zuletzt gehört</string>
     <string name="sort_album_count">Meiste Alben</string>
-    <string name="library_empty">Noch keine Musik. Richte einen Musikserver ein oder nutze die Musik auf diesem Gerät (Einstellungen → Musik).</string>
+    <string name="library_empty">Noch keine Musik. Richte einen Musikserver ein oder nutze die Musik auf diesem Gerät (Einstellungen → Musik → Quellen).</string>
     <string name="spoken_no_series">Noch keine Serien.</string>
     <string name="spoken_no_authors">Noch keine Autoren.</string>
     <string name="library_syncing">Bibliothek wird aktualisiert …</string>
@@ -86,15 +87,15 @@
     </plurals>
 
     <!-- Home -->
-    <string name="home_recently_added">Neu hinzugefügt</string>
+    <string name="home_recently_added">Zuletzt hinzugefügt</string>
     <string name="home_rediscover">Alben wiederentdecken</string>
-    <string name="home_recently_played">Zuletzt gespielte Alben</string>
+    <string name="home_recently_played">Zuletzt gehörte Alben</string>
     <string name="home_most_played">Meistgehörte Alben</string>
-    <string name="home_random_artists">Zufällige Interpreten</string>
+    <string name="home_random_artists">Zufällige Künstler</string>
     <string name="home_random_albums">Zufällige Alben</string>
 
     <!-- Search -->
-    <string name="search_hint">Songs, Alben, Künstler</string>
+    <string name="search_hint">Songs, Alben, Künstler, Genres</string>
     <string name="search_hint_all">Überall suchen</string>
     <string name="search_hint_podcasts">Folgen, Abos</string>
     <string name="search_hint_books">Hörbücher, Serien, Autoren</string>
@@ -127,7 +128,7 @@
     <string name="player_shuffle_off">Zufallswiedergabe aus</string>
     <string name="player_repeat_off">Wiederholen aus</string>
     <string name="player_repeat_all">Alle wiederholen</string>
-    <string name="player_repeat_one">Titel wiederholen</string>
+    <string name="player_repeat_one">Song wiederholen</string>
     <string name="player_seek">Wiedergabeposition</string>
 
     <!-- Sleep timer -->
@@ -148,6 +149,9 @@
 
     <!-- Chromecast -->
     <string name="cast_playing_on">Wird auf %1$s gespielt</string>
+    <string name="media_route_button_connected">Streamen. Verbunden</string>
+    <string name="media_route_button_connecting">Streamen. Verbindung wird hergestellt</string>
+    <string name="media_route_button_disconnected">Streamen. Nicht verbunden</string>
     <string name="cast_volume">Lautstärke</string>
     <string name="cast_volume_percent">%1$d %%</string>
     <string name="cast_load_failed">Das Cast-Gerät konnte die Titel nicht laden. Die Wiedergabe ist wieder auf dem Handy.</string>
@@ -163,8 +167,8 @@
     </plurals>
 
     <!-- Settings & servers -->
-    <string name="settings_refresh_all">Alle Quellen jetzt abgleichen</string>
-    <string name="settings_music_sync_interval">Server automatisch abgleichen</string>
+    <string name="settings_refresh_all">Alle Quellen jetzt aktualisieren</string>
+    <string name="settings_music_sync_interval">Server automatisch aktualisieren</string>
     <string name="settings_sync_never">Nie</string>
     <string name="settings_sync_daily">Täglich</string>
     <string name="settings_sync_weekly">Wöchentlich</string>
@@ -173,7 +177,8 @@
         <item quantity="one">%d Abo</item>
         <item quantity="other">%d Abos</item>
     </plurals>
-    <string name="settings_music_summary_local">%1$s · lokale Musik</string>
+    <string name="settings_status_local_music">lokale Musik</string>
+    <string name="settings_no_source">Noch keine Quelle eingerichtet</string>
     <string name="settings_books_on_device">Hörbücher auf dem Gerät</string>
     <string name="summary_joined">%1$s · %2$s</string>
     <string name="new_content_text">%1$s %2$s</string>
@@ -190,8 +195,8 @@
     <string name="settings_section_skip">Springen</string>
     <string name="settings_section_resume">Fortsetzen</string>
     <string name="settings_section_appearance">Darstellung</string>
-    <string name="settings_refresh_music">Musik jetzt abgleichen</string>
-    <string name="settings_refresh_audiobooks">Hörbücher jetzt abgleichen</string>
+    <string name="settings_refresh_music">Musik jetzt aktualisieren</string>
+    <string name="settings_refresh_audiobooks">Hörbücher jetzt aktualisieren</string>
     <string name="settings_refresh_podcasts">Podcasts jetzt aktualisieren</string>
     <string name="settings_section_opml">Import &amp; Export</string>
     <string name="settings_opml_title">EarLoft-Abos</string>
@@ -252,17 +257,17 @@
     <string name="theme_system">Systemeinstellung folgen</string>
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
-    <string name="settings_artist_images">Bilder von Interpreten herunterladen</string>
-    <string name="settings_artist_images_summary">Sucht Fotos bei Deezer. Dafür werden Namen von Interpreten an Deezer gesendet.</string>
+    <string name="settings_artist_images">Bilder von Künstlern herunterladen</string>
+    <string name="settings_artist_images_summary">Sucht Fotos bei Deezer. Dafür werden Namen von Künstlern an Deezer gesendet.</string>
     <string name="settings_author_images">Fehlende Autorenbilder herunterladen</string>
     <string name="settings_author_images_summary">Für Autoren deiner Hörbücher, wenn Audiobookshelf kein Bild hat. Sucht bei Audnexus; dazu wird der Name des Autors gesendet.</string>
     <string name="settings_album_covers">Fehlende Album-Cover herunterladen</string>
-    <string name="settings_album_covers_summary">Sucht Cover bei MusicBrainz und im Cover Art Archive. Dafür werden Albumtitel und Interpret gesendet.</string>
+    <string name="settings_album_covers_summary">Sucht Cover bei MusicBrainz und im Cover Art Archive. Dafür werden Albumtitel und Künstler gesendet.</string>
     <string name="settings_online_lyrics">Songtexte im Internet suchen</string>
-    <string name="settings_online_lyrics_summary">Ergänzt fehlende und synchrone Songtexte über LRCLIB. Dafür werden Titel und Interpret an LRCLIB gesendet.</string>
+    <string name="settings_online_lyrics_summary">Ergänzt fehlende und synchrone Songtexte über LRCLIB. Dafür werden Songtitel und Künstler an LRCLIB gesendet.</string>
     <string name="settings_mini_player_lyrics">Songtext im Mini-Player</string>
-    <string name="settings_mini_player_lyrics_summary">Während ein Song läuft, zeigt der Mini-Player statt des Interpreten die aktuelle Zeile eines synchronisierten Songtexts. Songtexte von LRCLIB erst, wenn der Player sie geladen hat.</string>
-    <string name="settings_seek_bar">Fortschrittsbalken</string>
+    <string name="settings_mini_player_lyrics_summary">Während ein Song läuft, zeigt der Mini-Player statt des Künstlers die aktuelle Zeile eines synchronisierten Songtexts. Songtexte von LRCLIB erst, wenn der Player sie geladen hat.</string>
+    <string name="settings_seek_bar">Form des Fortschrittsbalkens</string>
     <string name="settings_seek_bar_description">Balken und Wellenform zeigen, wie laut der Song im Verlauf ist. Dafür muss er ganz auf dem Gerät sein: lokal, heruntergeladen oder für die Wiedergabe vorgeladen. Sonst erscheint der schlichte Balken.</string>
     <string name="seek_bar_bars">Balken</string>
     <string name="seek_bar_waveform">Wellenform</string>
@@ -315,7 +320,7 @@
     <string name="favorite_removed">„%1$s“ aus Favoriten entfernt</string>
     <string name="library_playlists">Playlists</string>
     <string name="library_stats">Statistik</string>
-    <string name="music_stats_empty">Noch nichts gehört. Ein Song zählt, sobald du die Hälfte oder 30 Sekunden gehört hast.</string>
+    <string name="music_stats_empty">Noch nichts gehört. Ein Song zählt, wenn du mindestens die Hälfte oder 30 Sekunden gehört hast. Hier erscheint er, sobald er endet oder du zum nächsten wechselst.</string>
     <plurals name="music_stats_plays">
         <item quantity="one">%1$d Wiedergabe</item>
         <item quantity="other">%1$d Wiedergaben</item>
@@ -409,19 +414,19 @@
     <string name="queue_endless_mix_paused">Pausiert, solange Wiederholen an ist</string>
     <string name="queue_endless_mix_footer">Ist alles gespielt, folgen ähnliche Songs aus deiner Bibliothek.</string>
     <string name="settings_scrobble">Wiedergaben an den Server melden</string>
-    <string name="settings_scrobble_summary">Gehörte Titel zählen beim Server (und ggf. bei Last.fm oder ListenBrainz) mit.</string>
+    <string name="settings_scrobble_summary">Gehörte Songs zählen beim Server (und ggf. bei Last.fm oder ListenBrainz) mit.</string>
 
     <!-- Downloads -->
     <string name="action_download">Herunterladen</string>
-    <string name="action_remove_download">Download entfernen</string>
-    <string name="song_download_removed">Download von „%1$s“ entfernt</string>
+    <string name="action_remove_download">Download löschen</string>
+    <string name="song_download_removed">Download von „%1$s“ gelöscht</string>
     <string name="action_cancel_download">Download abbrechen</string>
-    <string name="download_album_done">Heruntergeladen – Download entfernen</string>
+    <string name="download_album_done">Heruntergeladen – Download löschen</string>
     <string name="download_album_running">Wird heruntergeladen – abbrechen</string>
-    <string name="download_album_remove_title">Download entfernen?</string>
+    <string name="download_album_remove_title">Download löschen?</string>
     <string name="download_album_remove_text">Die heruntergeladenen Dateien von „%1$s“ werden gelöscht. Das Album bleibt in der Bibliothek und lässt sich weiter streamen.</string>
     <string name="action_download_artist">Alle Alben herunterladen</string>
-    <string name="download_artist_remove_title">Downloads entfernen?</string>
+    <string name="download_artist_remove_title">Downloads löschen?</string>
     <string name="download_artist_remove_text">Die heruntergeladenen Dateien aller Alben von „%1$s“ werden gelöscht. Die Alben bleiben in der Bibliothek und lassen sich weiter streamen.</string>
     <string name="artist_most_played">Meistgehört</string>
     <string name="artist_albums">Alben</string>
@@ -443,32 +448,32 @@
     <string name="downloads_empty">Noch nichts heruntergeladen. Öffne ein Album oder ein Hörbuch vom Server und tippe auf den Download-Pfeil, um es ohne Netz zu hören.</string>
     <string name="downloads_storage">%1$s belegt · %2$s frei</string>
     <plurals name="downloads_pending">
-        <item quantity="one">Noch %1$d Titel</item>
-        <item quantity="other">Noch %1$d Titel</item>
+        <item quantity="one">Noch %1$d Download</item>
+        <item quantity="other">Noch %1$d Downloads</item>
     </plurals>
     <string name="downloads_waiting_hint">Downloads starten, sobald ein passendes Netz verfügbar ist.</string>
     <string name="downloads_no_room">Nicht genug Speicher</string>
     <string name="downloads_no_room_hint">Die Downloads laufen von selbst weiter, sobald wieder Platz frei ist.</string>
     <string name="downloads_retry">Erneut versuchen</string>
-    <string name="downloads_remove_all">Alle Downloads entfernen</string>
-    <string name="downloads_remove_all_title">Alle Downloads entfernen?</string>
-    <string name="downloads_remove_all_text">Alle heruntergeladenen Dateien werden gelöscht. Die Bibliothek bleibt erhalten. Automatische Downloads lassen sie aus, bis du sie selbst wieder lädst.</string>
-    <string name="downloads_remove_all_text_shown">Die geladenen Dateien der hier gezeigten Bereiche werden gelöscht. Die der ausgeblendeten Bereiche und die Bibliothek bleiben. Automatische Downloads lassen sie aus, bis du sie selbst wieder lädst.</string>
+    <string name="downloads_remove_all">Alle Downloads löschen</string>
+    <string name="downloads_remove_all_title">Alle Downloads löschen?</string>
+    <string name="downloads_remove_all_text">Alle heruntergeladenen Dateien werden gelöscht. Die Bibliothek bleibt erhalten. Automatische Downloads lassen sie aus, bis du sie selbst wieder herunterlädst.</string>
+    <string name="downloads_remove_all_text_shown">Die heruntergeladenen Dateien der hier gezeigten Bereiche werden gelöscht. Die der ausgeblendeten Bereiche und die Bibliothek bleiben. Automatische Downloads lassen sie aus, bis du sie selbst wieder herunterlädst.</string>
     <string name="downloads_hidden_areas">Weitere %1$s in ausgeblendeten Bereichen</string>
     <plurals name="downloads_album_summary">
         <item quantity="one">%1$d von %2$d Song · %3$s</item>
         <item quantity="other">%1$d von %2$d Songs · %3$s</item>
     </plurals>
-    <string name="settings_music_mobile">Auch über Mobilfunk laden</string>
+    <string name="settings_music_mobile">Auch über mobile Daten herunterladen</string>
     <string name="settings_music_mobile_summary">Aus: Musik wird nur im WLAN heruntergeladen.</string>
     <string name="settings_auto_download_favorites">Favoriten automatisch herunterladen</string>
-    <string name="settings_auto_download_favorites_summary">Neue Favoriten werden geladen, entfernte Favoriten wieder gelöscht. Favorisierte Alben werden ganz geladen. Gilt für Server, von denen nicht ohnehin alles geladen wird. Downloads, die du selbst entfernst, bleiben entfernt, bis du sie wieder lädst.</string>
+    <string name="settings_auto_download_favorites_summary">Neue Favoriten werden heruntergeladen, entfernte Favoriten wieder gelöscht. Favorisierte Alben werden ganz heruntergeladen. Gilt für Server, von denen nicht ohnehin alles heruntergeladen wird. Downloads, die du selbst löschst, bleiben gelöscht, bis du sie wieder herunterlädst.</string>
     <string name="settings_auto_download_favorite_artists">Favorisierte Künstler mitladen</string>
-    <string name="settings_auto_download_favorite_artists_summary">Lädt auch alles von deinen Lieblingskünstlern. Das kann viel Speicher belegen.</string>
+    <string name="settings_auto_download_favorite_artists_summary">Lädt auch alles von deinen Lieblingskünstlern herunter. Das kann viel Speicher belegen.</string>
     <string name="settings_auto_download_newest_albums">Neueste Alben automatisch herunterladen</string>
-    <string name="settings_auto_download_newest_albums_summary">Die zuletzt hinzugefügten Alben deiner Server. Alben, die herausfallen, werden wieder gelöscht. Downloads, die du selbst entfernst, bleiben entfernt, bis du sie wieder lädst.</string>
+    <string name="settings_auto_download_newest_albums_summary">Die zuletzt hinzugefügten Alben deiner Server. Alben, die herausfallen, werden wieder gelöscht. Downloads, die du selbst löschst, bleiben gelöscht, bis du sie wieder herunterlädst.</string>
     <string name="settings_auto_download_most_played_albums">Meistgehörte Alben automatisch herunterladen</string>
-    <string name="settings_auto_download_most_played_albums_summary">Die in den letzten 90 Tagen am häufigsten gehörten Alben (mindestens 3 Wiedergaben). Alben, die herausfallen, werden wieder gelöscht. Downloads, die du selbst entfernst, bleiben entfernt, bis du sie wieder lädst.</string>
+    <string name="settings_auto_download_most_played_albums_summary">Die in den letzten 90 Tagen am häufigsten gehörten Alben (mindestens 3 Wiedergaben). Alben, die herausfallen, werden wieder gelöscht. Downloads, die du selbst löschst, bleiben gelöscht, bis du sie wieder herunterlädst.</string>
     <string name="settings_auto_download_albums_off">Aus</string>
     <string name="settings_auto_download_albums_custom">Eigene Anzahl</string>
     <string name="settings_auto_download_albums_apply">Übernehmen</string>
@@ -478,12 +483,12 @@
     <string name="settings_playback">Wiedergabe</string>
     <string name="settings_replay_gain">Lautstärke angleichen (ReplayGain)</string>
     <string name="replay_gain_off">Aus</string>
-    <string name="replay_gain_track">Je Titel</string>
+    <string name="replay_gain_track">Je Song</string>
     <string name="replay_gain_album">Je Album</string>
     <string name="replay_gain_auto">Automatisch</string>
-    <string name="replay_gain_auto_summary">Je Album, wenn ein Album in Reihenfolge läuft, sonst je Titel</string>
+    <string name="replay_gain_auto_summary">Je Album, wenn ein Album in Reihenfolge läuft, sonst je Song</string>
     <string name="settings_pre_amp">Vorverstärkung</string>
-    <string name="settings_pre_amp_summary">Gilt für Titel mit ReplayGain-Werten; übersteuert nicht.</string>
+    <string name="settings_pre_amp_summary">Gilt für Songs mit ReplayGain-Werten; übersteuert nicht.</string>
     <string name="settings_pre_amp_value">%1$+.0f dB</string>
 
     <!-- Widget -->
@@ -523,9 +528,9 @@
     <string name="playlist_rename">Umbenennen</string>
     <string name="playlist_reorder">Reihenfolge ändern</string>
     <string name="queue_save_as_playlist">Als Playlist speichern</string>
-    <string name="track_info_title">Titel-Info</string>
+    <string name="track_info_title">Song-Info</string>
     <string name="track_info_playing_from">Gespielt von</string>
-    <string name="track_info_not_loaded">Steht fest, sobald der Titel geladen ist</string>
+    <string name="track_info_not_loaded">Steht fest, sobald der Song geladen ist</string>
     <string name="track_info_from_device">Diesem Gerät</string>
     <string name="track_info_from_download">Download auf diesem Gerät</string>
     <string name="track_info_from_download_of">Download (von %1$s)</string>
@@ -555,8 +560,8 @@
     <string name="action_remove_from_playlist">Aus Playlist entfernen</string>
 
     <!-- Watch (Wear concept 5) -->
-    <string name="watch_add">Auf Uhr laden</string>
-    <string name="watch_remove">Von Uhr entfernen</string>
+    <string name="watch_add">Auf die Uhr laden</string>
+    <string name="watch_remove">Von der Uhr entfernen</string>
     <string name="watch_added">Kommt auf die Uhr</string>
     <string name="watch_removed">Wird von der Uhr entfernt</string>
     <string name="watch_status_progress">Auf der Uhr: %1$d von %2$d</string>
@@ -576,7 +581,7 @@
     <string name="watch_selection_favorites">Favoriten</string>
     <string name="watch_selection_episode">Folge · %1$s</string>
     <string name="watch_selection_book">Hörbuch · %1$s</string>
-    <string name="watch_downloads">Laden auf der Uhr</string>
+    <string name="watch_downloads">Downloads auf der Uhr</string>
     <string name="watch_transfer_channel">Übertragung zur Uhr</string>
     <string name="watch_transfer_notification">Dateien gehen an die Uhr</string>
     <string name="watch_quality">Qualität</string>
@@ -586,8 +591,8 @@
     <string name="watch_storage_limit">Speichergrenze</string>
     <string name="watch_storage_auto">Bis auf 1 GB freien Speicher</string>
     <string name="watch_storage_gb">Höchstens %1$d GB</string>
-    <string name="watch_require_charging">Nur am Ladegerät laden</string>
-    <string name="watch_require_charging_summary">Die Uhr lädt per WLAN, während sie lädt. Aus: auch ohne Ladegerät.</string>
+    <string name="watch_require_charging">Nur am Ladegerät herunterladen</string>
+    <string name="watch_require_charging_summary">Die Uhr lädt nur herunter, während sie aufgeladen wird. Aus: auch im Akkubetrieb.</string>
     <string name="watch_clear">Alles von der Uhr entfernen</string>
     <string name="watch_clear_text">Die Auswahl wird geleert; die Uhr löscht die geladene Musik, Folgen und Hörbücher.</string>
     <string name="watch_status_storage">Speicher der Uhr: %1$s belegt, %2$s frei</string>
@@ -595,14 +600,14 @@
     <string name="watch_status_none">Noch kein Bericht der Uhr</string>
     <string name="watch_status_error">Letzter Fehler: %s</string>
     <string name="watch_status_holding">Die Uhr hält zurück, was hier entfernt wurde, bis du die Frage auf der Uhr beantwortest</string>
-    <string name="watch_error_server_via_phone">Server nicht erreichbar, Telefon liefert</string>
-    <string name="watch_error_server_refused_via_phone">Server liefert nicht, Telefon liefert</string>
-    <string name="watch_error_server_no_phone_copy">Server nicht erreichbar, Telefon hat keine Kopie</string>
-    <string name="watch_error_phone_no_copy">Telefon hat keine Kopie</string>
+    <string name="watch_error_server_via_phone">Server nicht erreichbar, Handy liefert</string>
+    <string name="watch_error_server_refused_via_phone">Server liefert nicht, Handy liefert</string>
+    <string name="watch_error_server_no_phone_copy">Server nicht erreichbar, Handy hat keine Kopie</string>
+    <string name="watch_error_phone_no_copy">Handy hat keine Kopie</string>
     <string name="watch_error_storage_full">Der Speicher der Uhr ist voll</string>
-    <string name="watch_error_phone_unreachable">Telefon nicht erreichbar</string>
+    <string name="watch_error_phone_unreachable">Handy nicht erreichbar</string>
     <string name="watch_error_local_network">Die Uhr darf nicht auf das Heimnetz zugreifen. Öffne EarLoft auf der Uhr und erlaube es dort.</string>
-    <string name="watch_error_server_denied">Der Server lehnt die Anmeldung der Uhr ab, und das Telefon hat keine Kopie. Die Anmeldedaten des Servers in der App prüfen.</string>
+    <string name="watch_error_server_denied">Der Server lehnt die Anmeldung der Uhr ab, und das Handy hat keine Kopie. Die Anmeldedaten des Servers in der App prüfen.</string>
     <string name="watch_selection_progress">%1$s · %2$d von %3$d geladen</string>
     <plurals name="watch_status_missing">
         <item quantity="one">Speicher der Uhr voll – %d Titel fehlt</item>
@@ -638,11 +643,11 @@
     <string name="book_stats_stale">Server nicht erreichbar. Letzter bekannter Stand: %1$s</string>
     <string name="book_stats_device_title">Auf diesem Gerät</string>
     <string name="book_stats_synced_title">Von der App gezählt</string>
-    <string name="book_stats_synced_note">Mit deinen anderen Geräten, die über Google Drive abgleichen; Audiobookshelf-Hörbücher nur von diesem Gerät, die zählt ihr Server für alle Geräte.</string>
+    <string name="book_stats_synced_note">Mit deinen anderen Geräten, die sich über Google Drive synchronisieren; Audiobookshelf-Hörbücher nur von diesem Gerät, die zählt ihr Server für alle Geräte.</string>
     <string name="book_stats_device_empty">Von dieser App gezählt, unabhängig vom Server. Noch nichts gezählt – deine Hörzeit erscheint hier, sobald du ein Hörbuch abspielst.</string>
     <plurals name="book_stats_finished">
-        <item quantity="one">%1$d Hörbuch gehört</item>
-        <item quantity="other">%1$d Hörbücher gehört</item>
+        <item quantity="one">%1$d Hörbuch beendet</item>
+        <item quantity="other">%1$d Hörbücher beendet</item>
     </plurals>
     <string name="settings_book_stats_reset">Gezählte Statistik zurücksetzen</string>
     <string name="settings_book_stats_reset_summary">Löscht die von dieser App gezählte Hörzeit</string>
@@ -657,7 +662,7 @@
     <string name="recent_removed">„%1$s“ aus „Zuletzt hinzugefügt“ entfernt</string>
     <string name="recent_clear">„Zuletzt hinzugefügt“ leeren</string>
     <string name="recent_clear_title">„Zuletzt hinzugefügt“ leeren?</string>
-    <string name="recent_clear_message">Alle Folgen verlassen diese Zeile, bis neue erscheinen. „Weiterhören“ bleibt, wie es ist; der Reiter „Neu“ der Bibliothek zeigt weiter alle Folgen.</string>
+    <string name="recent_clear_message">Alle Folgen verlassen diese Zeile, bis neue erscheinen. Die Warteschlange bleibt, wie es ist; der Reiter „Neu“ der Bibliothek zeigt weiter alle Folgen.</string>
     <string name="recent_clear_confirm">Leeren</string>
     <string name="spoken_continue_series">Serie fortsetzen</string>
     <string name="spoken_downloaded">Heruntergeladen</string>
@@ -665,9 +670,9 @@
     <string name="spoken_no_server">Noch kein Audiobookshelf-Server eingerichtet.</string>
     <string name="spoken_no_books">Noch keine Hörbücher.</string>
     <string name="spoken_login_expired">Die Anmeldung bei „%1$s“ ist abgelaufen. Melde dich neu an, um die Hörbücher zu sehen.</string>
-    <string name="spoken_key_missing">„%1$s“ braucht seinen API-Key neu (z. B. nach einer Wiederherstellung auf einem anderen Gerät).</string>
+    <string name="spoken_key_missing">„%1$s“ braucht seinen API-Schlüssel neu (z. B. nach einer Wiederherstellung auf einem anderen Gerät).</string>
     <string name="spoken_sign_in_again">Neu anmelden</string>
-    <string name="spoken_enter_key">API-Key eingeben</string>
+    <string name="spoken_enter_key">API-Schlüssel eingeben</string>
     <string name="spoken_setup">Audiobookshelf einrichten</string>
     <string name="spoken_play">Abspielen</string>
     <string name="spoken_resume">Weiterhören</string>
@@ -706,7 +711,8 @@
     <string name="clip_share_label">Ausschnitt %1$s–%2$s</string>
     <string name="spoken_percent_listened">%1$d %% gehört</string>
     <string name="spoken_finished">Beendet</string>
-    <string name="spoken_previous_chapter">Voriges Kapitel</string>
+    <string name="episode_played">Gehört</string>
+    <string name="spoken_previous_chapter">Vorheriges Kapitel</string>
     <string name="spoken_next_chapter">Nächstes Kapitel</string>
     <string name="spoken_speed_value">%1$s×</string>
     <string name="playback_skip_silence">Stille kürzen</string>
@@ -744,14 +750,14 @@
     <string name="spoken_position_episode">Position in der Folge</string>
     <string name="spoken_position_chapter">Position im Kapitel</string>
     <string name="spoken_position_state">%1$s von %2$s</string>
-    <string name="spoken_speed_description">Geschwindigkeit %1$s×</string>
+    <string name="spoken_speed_description">Tempo %1$s×</string>
     <string name="spoken_play_failed">Das Hörbuch konnte nicht geladen werden. Ist der Server erreichbar?</string>
     <string name="spoken_mobile_stream_title">Über mobile Daten streamen?</string>
-    <string name="spoken_mobile_stream_message">„%1$s“ ist nicht geladen und würde über mobile Daten abgespielt.</string>
+    <string name="spoken_mobile_stream_message">„%1$s“ ist nicht heruntergeladen und würde über mobile Daten abgespielt.</string>
     <string name="spoken_mobile_stream_play">Abspielen</string>
     <string name="spoken_mobile_stream_always">Immer erlauben</string>
     <string name="settings_ask_mobile_stream">Vor dem Streamen über mobile Daten fragen</string>
-    <string name="settings_ask_mobile_stream_summary">Hörbücher und Folgen, die nicht geladen sind, beim Start in der App. „Abspielen“ gilt, bis die App beendet wird. Nicht gefragt wird beim Fortsetzen des Geladenen (im Player, über die Benachrichtigung, eine Kopfhörertaste oder das Widget), bei Starts aus Android Auto oder von der Uhr und wenn die nächste Folge von selbst weiterläuft.</string>
+    <string name="settings_ask_mobile_stream_summary">Hörbücher und Folgen, die nicht heruntergeladen sind, beim Start in der App. „Abspielen“ gilt, bis die App beendet wird. Nicht gefragt wird beim Fortsetzen des Geladenen (im Player, über die Benachrichtigung, eine Kopfhörertaste oder das Widget), bei Starts aus Android Auto oder von der Uhr und wenn die nächste Folge von selbst weiterläuft.</string>
     <string name="spoken_resumed_from_server">Weiter an der Stelle von einem anderen Gerät (%1$s)</string>
     <string name="spoken_search_books">Hörbücher</string>
     <string name="spoken_search_episodes">Podcast-Folgen</string>
@@ -780,7 +786,7 @@
     <string name="podcast_credentials_confirm">Anmelden</string>
     <string name="podcast_credentials_none">Nur für Feeds, die Benutzername und Passwort verlangen</string>
     <string name="podcast_credentials_user">Angemeldet als %1$s</string>
-    <string name="podcast_credentials_failed">Mit diesen Zugangsdaten ließ sich der Feed nicht abgleichen.</string>
+    <string name="podcast_credentials_failed">Mit diesen Zugangsdaten ließ sich der Feed nicht aktualisieren.</string>
     <string name="podcast_credentials_saved">Angemeldet, Feed abgeglichen</string>
     <string name="podcast_already">Dieser Podcast ist schon abonniert.</string>
     <string name="podcast_add_search_field">Suchen oder Feed-Adresse einfügen</string>
@@ -816,7 +822,7 @@
     <string name="podcast_directory_subscribed">Abonniert</string>
     <string name="podcast_source_title">Abonnieren über</string>
     <!-- Error state of a subscription (concept 12.10): since when refreshing fails, and why -->
-    <string name="podcast_refresh_failing">Abgleich fehlgeschlagen seit %1$s: %2$s</string>
+    <string name="podcast_refresh_failing">Aktualisierung fehlgeschlagen seit %1$s: %2$s</string>
     <string name="feed_error_gone">Feed nicht mehr vorhanden (404)</string>
     <string name="feed_error_denied">Zugriff verweigert</string>
     <string name="feed_error_server">Serverfehler</string>
@@ -850,7 +856,7 @@
     <string name="podcast_source_feed_summary">Wie in anderen Podcast-Apps. Gelistet bei %1$s.</string>
     <string name="podcast_source_ard_sounds_summary">Folgen und Bilder direkt aus ARD Sounds. Im OPML-Export über die RSS-Bridge.</string>
     <string name="podcast_preview_retry">Erneut versuchen</string>
-    <string name="podcast_trial_notice">Nicht abonniert. Folgen, die du hier hörst oder lädst, kommen in die Warteschlange und bleiben, bis sie zu Ende gehört oder herausgenommen sind; die Hörzeit zählt nicht in die Statistik.</string>
+    <string name="podcast_trial_notice">Nicht abonniert. Folgen, die du hier hörst oder herunterlädst, kommen in die Warteschlange und bleiben, bis sie zu Ende gehört oder herausgenommen sind; die Hörzeit zählt nicht in die Statistik.</string>
     <string name="book_trial_notice">Podcast nicht abonniert – diese Folge zählt nicht in Statistik und Verlauf. Tippen, um zum Podcast zu gehen.</string>
     <string name="directory_apple">Apple Podcasts</string>
     <string name="directory_apple_summary">Das größte Verzeichnis, Treffer und Charts je Land. Suchbegriffe und Abrufe der Charts gehen an Apple.</string>
@@ -867,16 +873,16 @@
     <string name="podcast_download_episode">Folge herunterladen</string>
     <string name="podcast_download_cancel">Download abbrechen</string>
     <string name="podcast_download_offline">Keine Verbindung. Der Download startet, sobald du online bist.</string>
-    <string name="podcast_download_waiting_wifi">Wartet auf WLAN. Mobilfunk kannst du unter Einstellungen → Podcasts erlauben.</string>
-    <string name="podcast_download_remove">Download entfernen</string>
+    <string name="podcast_download_waiting_wifi">Wartet auf WLAN. Mobile Daten kannst du unter Einstellungen → Podcasts → Downloads und mobile Daten erlauben.</string>
+    <string name="podcast_download_remove">Download löschen</string>
     <string name="podcast_download_retry">Download fehlgeschlagen, erneut versuchen</string>
     <string name="book_download">Herunterladen</string>
-    <string name="book_download_retry">Erneut laden</string>
+    <string name="book_download_retry">Erneut herunterladen</string>
     <string name="book_download_delete">Löschen</string>
     <string name="book_download_waiting">Wartet…</string>
-    <string name="episode_download_progress">%1$d %% geladen</string>
-    <string name="book_download_progress">%1$s von %2$s geladen</string>
-    <string name="book_download_progress_unknown">%1$s geladen</string>
+    <string name="episode_download_progress">%1$d %% heruntergeladen</string>
+    <string name="book_download_progress">%1$s von %2$s heruntergeladen</string>
+    <string name="book_download_progress_unknown">%1$s heruntergeladen</string>
     <string name="book_download_delete_title">Download löschen?</string>
     <string name="book_download_delete_message">Das gibt %1$s frei. Das Hörbuch bleibt in der Bibliothek und lässt sich weiter streamen.</string>
     <string name="book_download_delete_message_expired">Das gibt %1$s frei. ARD Sounds führt dieses Hörbuch nicht mehr: Ohne den Download lässt es sich nicht mehr abspielen.</string>
@@ -892,8 +898,8 @@
     <string name="download_failure_network">Server nicht erreichbar</string>
     <string name="download_failure_other">Unbekannter Fehler</string>
     <plurals name="book_download_partial">
-        <item quantity="one">Teilweise geladen: %1$d von %2$d Datei</item>
-        <item quantity="other">Teilweise geladen: %1$d von %2$d Dateien</item>
+        <item quantity="one">Teilweise heruntergeladen: %1$d von %2$d Datei</item>
+        <item quantity="other">Teilweise heruntergeladen: %1$d von %2$d Dateien</item>
     </plurals>
     <string name="downloads_section_music">Musik</string>
     <string name="downloads_section_books">Hörbücher</string>
@@ -902,8 +908,8 @@
     <string name="downloads_remove_music_title">Alle Musik-Downloads löschen?</string>
     <string name="downloads_remove_books_title">Alle Hörbuch-Downloads löschen?</string>
     <string name="downloads_remove_podcasts_title">Alle Podcast-Downloads löschen?</string>
-    <string name="downloads_remove_category_text">Die heruntergeladenen Dateien werden von diesem Gerät gelöscht. Die Bibliothek bleibt erhalten, alles lässt sich weiter streamen. Automatische Downloads lassen sie aus, bis du sie selbst wieder lädst.</string>
-    <string name="downloads_remove_books_text_lost">Die heruntergeladenen Dateien werden von diesem Gerät gelöscht. Die Bibliothek bleibt erhalten. Automatische Downloads lassen sie aus, bis du sie selbst wieder lädst.</string>
+    <string name="downloads_remove_category_text">Die heruntergeladenen Dateien werden von diesem Gerät gelöscht. Die Bibliothek bleibt erhalten, alles lässt sich weiter streamen. Automatische Downloads lassen sie aus, bis du sie selbst wieder herunterlädst.</string>
+    <string name="downloads_remove_books_text_lost">Die heruntergeladenen Dateien werden von diesem Gerät gelöscht. Die Bibliothek bleibt erhalten. Automatische Downloads lassen sie aus, bis du sie selbst wieder herunterlädst.</string>
     <plurals name="downloads_lost_books">
         <item quantity="one">%1$d Hörbuch gibt es bei seiner Quelle nicht mehr vollständig: Ohne den Download lässt es sich nicht mehr ganz abspielen.</item>
         <item quantity="other">%1$d Hörbücher gibt es bei ihrer Quelle nicht mehr vollständig: Ohne den Download lassen sie sich nicht mehr ganz abspielen.</item>
@@ -916,17 +922,19 @@
     </plurals>
     <string name="podcast_remove_heard_downloads">Downloads gehörter Folgen löschen</string>
     <string name="podcast_continuous">Nächste Folge einreihen</string>
-    <string name="podcast_continuous_summary">Startest du eine Folge, kommt die nächste ungehörte direkt dahinter in „Weiterhören“.</string>
+    <string name="podcast_continuous_summary">Startest du eine Folge, kommt die nächste ungehörte direkt dahinter in die Warteschlange.</string>
     <string name="podcast_newest_first">Neueste Folge zuerst</string>
     <string name="podcast_newest_first_summary">Welche Folge als nächste eingereiht wird: die nächstneuere. Aus: die nächste ältere.</string>
     <string name="podcast_search_in">In %1$s suchen</string>
     <string name="podcast_queue_empty">Die Warteschlange ist leer.</string>
     <string name="podcast_queue_search">In der Warteschlange suchen</string>
-    <string name="episode_queue_add">In Warteschlange einfügen</string>
-    <string name="episode_queue_remove">Aus Warteschlange entfernen</string>
-    <string name="episode_mark_played">Als abgespielt markieren</string>
-    <string name="episode_mark_unplayed">Als ungespielt markieren</string>
-    <string name="episode_mark_played_play_next">Als abgespielt markieren und nächste spielen</string>
+    <string name="episode_queue_add">Zur Warteschlange hinzufügen</string>
+    <string name="episode_queue_remove">Aus der Warteschlange entfernen</string>
+    <string name="episode_mark_played">Als gehört markieren</string>
+    <string name="episode_mark_unplayed">Als ungehört markieren</string>
+    <string name="book_mark_finished">Als beendet markieren</string>
+    <string name="book_mark_unfinished">Als nicht beendet markieren</string>
+    <string name="episode_mark_played_play_next">Als gehört markieren und nächste abspielen</string>
     <string name="episode_reset_position">Wiedergabeposition zurücksetzen</string>
     <string name="episode_play_next">Als Nächstes spielen</string>
     <string name="episode_star">Merken</string>
@@ -942,7 +950,7 @@
     <string name="episode_filter_all">Alle</string>
     <string name="episode_filter_unheard">Ungehört</string>
     <string name="episode_filter_started">Angefangen</string>
-    <string name="episode_filter_downloaded">Geladen</string>
+    <string name="episode_filter_downloaded">Heruntergeladen</string>
     <string name="episode_filter_starred">Gemerkt</string>
     <string name="episode_sort_newest">Neueste zuerst</string>
     <string name="episode_sort_oldest">Älteste zuerst</string>
@@ -952,7 +960,7 @@
         <item quantity="one">%1$d neue Folge seit dem letzten Hören</item>
         <item quantity="other">%1$d neue Folgen seit dem letzten Hören</item>
     </plurals>
-    <string name="podcast_queue_mode">In Weiterhören</string>
+    <string name="podcast_queue_mode">Neue Folgen in der Warteschlange</string>
     <string name="podcast_queue_mode_all">Alle neuen Folgen</string>
     <string name="podcast_queue_mode_newest">Nur die neueste</string>
     <string name="podcast_queue_mode_manual">Nur von Hand</string>
@@ -970,18 +978,17 @@
     </plurals>
     <string name="queue_clear">Warteschlange leeren</string>
     <string name="queue_clear_title">Warteschlange leeren?</string>
-    <string name="podcast_queue_clear_message">Alle Folgen verlassen Weiterhören, nur die geladene bleibt. Die Stellen bleiben erhalten, neue Folgen erscheinen weiter wie gewohnt. Gehörte Folgen verlassen die Warteschlange von selbst.</string>
+    <string name="podcast_queue_clear_message">Alle Folgen verlassen die Warteschlange, nur die geladene bleibt. Die Stellen bleiben erhalten, neue Folgen erscheinen weiter wie gewohnt. Gehörte Folgen verlassen sie von selbst.</string>
     <string name="music_queue_clear_message">Alle Songs verlassen die Warteschlange, nur der laufende bleibt.</string>
-    <string name="book_queue_clear_message">Alle Hörbücher verlassen Weiterhören (bei Audiobookshelf auch auf allen Geräten), nur das geladene bleibt. Die Stellen bleiben erhalten; ein Hörbuch kommt wieder, sobald es läuft.</string>
+    <string name="book_queue_clear_message">Alle Hörbücher verlassen die Warteschlange (bei Audiobookshelf auch auf allen Geräten), nur das geladene bleibt. Die Stellen bleiben erhalten; ein Hörbuch kommt wieder, sobald es läuft.</string>
     <string name="book_queue_empty">Kein Hörbuch ist angefangen.</string>
     <plurals name="book_queue_summary">
         <item quantity="one">%1$d Hörbuch · noch %2$s</item>
         <item quantity="other">%1$d Hörbücher · noch %2$s</item>
     </plurals>
-    <string name="book_hide_from_continue">Aus „Weiterhören“ entfernen</string>
     <string name="book_series_volume">%1$s · Band %2$s</string>
-    <string name="series_finished_count">%1$d von %2$d gehört</string>
-    <string name="series_all_finished">Alle %1$d gehört</string>
+    <string name="series_finished_count">%1$d von %2$d beendet</string>
+    <string name="series_all_finished">Alle %1$d beendet</string>
     <string name="series_continue_with">Weiter mit Band %1$s</string>
     <string name="series_start_with">Beginnen mit Band %1$s</string>
     <string name="series_continue_with_title">Weiter mit „%1$s“</string>
@@ -1045,7 +1052,7 @@
     <string name="podcast_history_all">Alle zeigen</string>
     <string name="podcast_history_empty">Noch nichts gehört.</string>
     <string name="podcast_history_gone">nicht mehr im Feed</string>
-    <string name="podcast_stats_empty">Noch nichts gehört. Deine Hörzeit erscheint hier, sobald du eine Folge abspielst oder unter Einstellungen → Podcasts eine Datenbank importierst.</string>
+    <string name="podcast_stats_empty">Noch nichts gehört. Deine Hörzeit erscheint hier, sobald du eine Folge abspielst oder unter Einstellungen → Podcasts → Daten eine Datenbank importierst.</string>
     <string name="podcast_stats_hours">%1$d h</string>
     <string name="podcast_stats_minutes">%1$d min</string>
     <string name="podcast_stats_seconds">%1$d s</string>
@@ -1100,9 +1107,9 @@
     <string name="podcast_unsubscribe_summary">Archivieren oder samt Folgen und Fortschritt entfernen</string>
     <string name="podcast_remove_heard_downloads_summary">Gibt Speicher frei; die Folgen bleiben in der Liste</string>
     <string name="podcast_unsubscribe_title">Abo beenden?</string>
-    <string name="podcast_unsubscribe_message">„%1$s“ wird mit allen Folgen und deinem Hörfortschritt entfernt.\n\nArchivieren blendet den Podcast stattdessen überall aus und löscht nur die Downloads; Hörfortschritt und Statistik bleiben. Zurückholen lässt er sich unter Einstellungen → Podcasts.</string>
+    <string name="podcast_unsubscribe_message">„%1$s“ wird mit allen Folgen und deinem Hörfortschritt entfernt.\n\nArchivieren blendet den Podcast stattdessen überall aus und löscht nur die Downloads; Hörfortschritt und Statistik bleiben. Zurückholen lässt er sich unter Einstellungen → Podcasts → Quellen.</string>
     <string name="podcast_archive">Archivieren</string>
-    <string name="podcast_archived_done">„%1$s“ archiviert. Reaktivieren unter Einstellungen → Podcasts.</string>
+    <string name="podcast_archived_done">„%1$s“ archiviert. Reaktivieren unter Einstellungen → Podcasts → Quellen.</string>
     <string name="podcast_archived_title">Abo besteht bereits</string>
     <string name="podcast_archived_message">„%1$s“ ist bereits abonniert, aber archiviert. Soll das Abo reaktiviert werden? Hörfortschritt und Statistik sind noch da.</string>
     <string name="podcast_reactivate">Reaktivieren</string>
@@ -1131,24 +1138,24 @@
         <item quantity="other">Alle %d Stunden</item>
     </plurals>
     <string name="settings_podcast_auto_play_next">Nächste Folge automatisch abspielen</string>
-    <string name="settings_podcast_auto_play_next_summary">Ist eine Folge zu Ende, startet die nächste aus „Weiterhören“.</string>
-    <string name="settings_podcast_mobile">Auch über Mobilfunk laden</string>
-    <string name="settings_podcast_mobile_summary">Aus: Automatisches Aktualisieren und das Herunterladen von Folgen laufen nur im WLAN. Von Hand aktualisieren geht auch mobil.</string>
-    <string name="book_download_waiting_wifi">Wartet auf WLAN. Mobilfunk kannst du unter Einstellungen → Hörbücher erlauben.</string>
-    <string name="settings_book_mobile">Auch über Mobilfunk laden</string>
+    <string name="settings_podcast_auto_play_next_summary">Ist eine Folge zu Ende, startet die nächste aus der Warteschlange.</string>
+    <string name="settings_podcast_mobile">Auch über mobile Daten herunterladen</string>
+    <string name="settings_podcast_mobile_summary">Aus: Automatisches Aktualisieren und das Herunterladen von Folgen laufen nur im WLAN. Von Hand aktualisieren geht auch über mobile Daten.</string>
+    <string name="book_download_waiting_wifi">Wartet auf WLAN. Mobile Daten kannst du unter Einstellungen → Hörbücher → Downloads und mobile Daten erlauben.</string>
+    <string name="settings_book_mobile">Auch über mobile Daten herunterladen</string>
     <string name="settings_book_mobile_summary">Aus: Hörbücher werden nur im WLAN heruntergeladen.</string>
-    <string name="settings_book_auto_started">Angefangene Hörbücher automatisch laden</string>
-    <string name="settings_book_auto_started_summary">Die ersten zwei Hörbücher aus „Weiterhören“, nur im WLAN.</string>
-    <string name="settings_book_auto_next">Nächsten Band einer Serie laden</string>
+    <string name="settings_book_auto_started">Angefangene Hörbücher automatisch herunterladen</string>
+    <string name="settings_book_auto_started_summary">Die ersten zwei Hörbücher der Warteschlange, nur im WLAN.</string>
+    <string name="settings_book_auto_next">Nächsten Band einer Serie herunterladen</string>
     <string name="settings_book_auto_next_summary" formatted="false">Ist ein Hörbuch zu 80 % gehört, den nächsten Band seiner Serie, nur im WLAN.</string>
-    <string name="settings_book_load_expiring">Ablaufende ARD-Hörbücher laden</string>
+    <string name="settings_book_load_expiring">Ablaufende ARD-Hörbücher herunterladen</string>
     <string name="settings_book_load_expiring_summary">Hörbücher deiner Bibliothek, die ARD Sounds innerhalb einer Woche abschaltet, nur im WLAN. Sonst verschwinden sie.</string>
     <string name="settings_book_delete_finished">Downloads beendeter Hörbücher löschen</string>
     <string name="settings_book_limit">Speicher für Hörbücher</string>
-    <string name="settings_book_limit_summary">Über der Grenze werden zuerst die Downloads beendeter Hörbücher gelöscht, das am längsten beendete zuerst. Automatische Downloads starten nur ein Hörbuch, das noch hineinpasst; Hörbücher, die du selbst lädst, werden immer geladen. Nicht beendete Hörbücher werden nie gelöscht.</string>
+    <string name="settings_book_limit_summary">Über der Grenze werden zuerst die Downloads beendeter Hörbücher gelöscht, das am längsten beendete zuerst. Automatische Downloads starten nur ein Hörbuch, das noch hineinpasst; Hörbücher, die du selbst herunterlädst, werden immer geladen. Nicht beendete Hörbücher werden nie gelöscht.</string>
     <string name="settings_music_limit">Speicher für Musik</string>
-    <string name="settings_music_limit_summary">Die automatischen Downloads füllen ihn in dieser Reihenfolge: Favoriten (zuletzt hinzugefügte zuerst), aktuell gehaltene dynamische Playlists, neueste und meistgehörte Alben, ganze Server (neueste Songs zuerst). Was nicht mehr hineinpasst, wird von hinten her gelöscht. Songs, die du selbst lädst, werden immer geladen und zählen mit. Heruntergeladene Songs in der Warteschlange bleiben, bis sie dort nicht mehr stehen.</string>
-    <string name="settings_podcast_auto_new">Neue Abos laden automatisch</string>
+    <string name="settings_music_limit_summary">Die automatischen Downloads füllen ihn in dieser Reihenfolge: Favoriten (zuletzt hinzugefügte zuerst), aktuell gehaltene dynamische Playlists, neueste und meistgehörte Alben, ganze Server (neueste Songs zuerst). Was nicht mehr hineinpasst, wird von hinten her gelöscht. Songs, die du selbst herunterlädst, werden immer geladen und zählen mit. Heruntergeladene Songs in der Warteschlange bleiben, bis sie dort nicht mehr stehen.</string>
+    <string name="settings_podcast_auto_new">Bei neuen Abos automatisch herunterladen</string>
     <string name="settings_podcast_auto_new_summary">Vorgabe für Podcasts, die du ab jetzt abonnierst. Bestehende Abos behalten ihre eigene Einstellung.</string>
     <string name="settings_podcast_auto_count">Automatisch bereitgehaltene Folgen</string>
     <string name="podcast_auto_count_default">Vorgabe: %1$s</string>
@@ -1166,7 +1173,7 @@
     <string name="settings_podcast_episode_limit">Speicher für Folgen</string>
     <string name="settings_podcast_episode_limit_none">Unbegrenzt</string>
     <string name="settings_podcast_episode_limit_gb">Höchstens %1$d GB</string>
-    <string name="settings_podcast_episode_limit_summary">Über der Grenze werden zuerst die Downloads gehörter Folgen gelöscht, die am längsten gehörte zuerst. Automatische Downloads warten auf Platz; Folgen, die du selbst lädst, werden immer geladen. Ungehörte und gemerkte Folgen werden nie gelöscht.</string>
+    <string name="settings_podcast_episode_limit_summary">Über der Grenze werden zuerst die Downloads gehörter Folgen gelöscht, die am längsten gehörte zuerst. Automatische Downloads warten auf Platz; Folgen, die du selbst herunterlädst, werden immer geladen. Ungehörte und gemerkte Folgen werden nie gelöscht.</string>
     <string name="settings_resume_after">Zurückspulen nach einer Pause von</string>
     <string name="settings_resume_rewind">Zurückspulen um</string>
     <string name="settings_resume_rewind_off">Aus</string>
@@ -1213,7 +1220,7 @@
     <!-- Notification actions for exactly one new episode -->
     <string name="new_content_play">Abspielen</string>
     <string name="new_content_play_next">Als Nächstes</string>
-    <string name="new_content_download">Laden</string>
+    <string name="new_content_download">Herunterladen</string>
     <string name="refresh_podcasts_started">Podcasts werden aktualisiert …</string>
     <string name="refresh_books_started">Hörbücher werden aktualisiert …</string>
     <string name="refresh_no_new_episodes">Keine neuen Folgen</string>
@@ -1232,11 +1239,13 @@
     <string name="podcast_keep_updated_paused_badge">Aktualisierung pausiert</string>
     <string name="podcast_refresh_feed">Podcast aktualisieren</string>
     <string name="feed_menu_play_next">Nächste Folge abspielen</string>
-    <string name="feed_menu_queue_next">Nächste Folge in Warteschlange</string>
+    <string name="feed_menu_queue_next">Nächste Folge zur Warteschlange hinzufügen</string>
     <string name="queue_added_at_end">„%1$s“ steht jetzt am Ende der Warteschlange.</string>
-    <string name="queue_removed">„%1$s“ aus der Warteschlange genommen</string>
+    <string name="queue_removed">„%1$s“ aus der Warteschlange entfernt</string>
     <string name="episode_marked_played">„%1$s“ als gehört markiert</string>
     <string name="episode_marked_unplayed">„%1$s“ als ungehört markiert</string>
+    <string name="book_marked_finished">„%1$s“ als beendet markiert</string>
+    <string name="book_marked_unfinished">„%1$s“ als nicht beendet markiert</string>
     <string name="episode_swipe_loaded">„%1$s“ läuft gerade und würde dabei angehalten.</string>
     <string name="episode_swipe_loaded_paused">„%1$s“ ist gerade im Player geladen.</string>
     <string name="episode_select">Auswählen</string>
@@ -1265,12 +1274,12 @@
         <item quantity="other">%d Downloads löschen?</item>
     </plurals>
     <plurals name="episodes_removed_from_queue">
-        <item quantity="one">%d Folge aus der Warteschlange genommen</item>
-        <item quantity="other">%d Folgen aus der Warteschlange genommen</item>
+        <item quantity="one">%d Folge aus der Warteschlange entfernt</item>
+        <item quantity="other">%d Folgen aus der Warteschlange entfernt</item>
     </plurals>
     <plurals name="episodes_queued">
-        <item quantity="one">%d Folge in die Warteschlange gestellt</item>
-        <item quantity="other">%d Folgen in die Warteschlange gestellt</item>
+        <item quantity="one">%d Folge zur Warteschlange hinzugefügt</item>
+        <item quantity="other">%d Folgen zur Warteschlange hinzugefügt</item>
     </plurals>
     <plurals name="episodes_play_next">
         <item quantity="one">%d Folge kommt als Nächstes</item>
@@ -1295,13 +1304,13 @@
     <string name="refresh_music_started">Musik wird aktualisiert …</string>
     <string name="refresh_music_done">Musik aktualisiert</string>
     <plurals name="restore_missing_credentials">
-        <item quantity="one">Ein Server braucht noch sein Passwort, seinen API-Key bzw. eine neue Anmeldung.</item>
-        <item quantity="other">%d Server brauchen noch ihr Passwort, ihren API-Key bzw. eine neue Anmeldung.</item>
+        <item quantity="one">Ein Server braucht noch sein Passwort, seinen API-Schlüssel bzw. eine neue Anmeldung.</item>
+        <item quantity="other">%d Server brauchen noch ihr Passwort, ihren API-Schlüssel bzw. eine neue Anmeldung.</item>
     </plurals>
     <string name="restore_missing_credentials_action">Eingeben</string>
     <plurals name="new_content_songs">
-        <item quantity="one">%1$d neuer Titel</item>
-        <item quantity="other">%1$d neue Titel</item>
+        <item quantity="one">%1$d neuer Song</item>
+        <item quantity="other">%1$d neue Songs</item>
     </plurals>
     <!-- Switching the areas music / podcasts / books on and off (General → Areas) -->
     <string name="area_hide_music">Musik ausblenden</string>
@@ -1345,11 +1354,11 @@
     <string name="settings_setup_again_summary">Schritt für Schritt durch die wichtigsten Einstellungen</string>
     <string name="settings_section_backup">Sicherung</string>
     <string name="settings_backup_export">Sicherung erstellen</string>
-    <string name="settings_backup_export_summary">Server, Abos, Playlists, Fortschritt, Statistik und Einstellungen in einer Datei – ohne Passwörter, API-Keys und Anmeldungen. Feed-Adressen bleiben, wie sie sind, bei bezahlten Feeds also samt persönlichem Schlüssel.</string>
+    <string name="settings_backup_export_summary">Server, Abos, Playlists, Fortschritt, Statistik und Einstellungen in einer Datei – ohne Passwörter, API-Schlüssel und Anmeldungen. Feed-Adressen bleiben, wie sie sind, bei bezahlten Feeds also samt persönlichem Schlüssel.</string>
     <string name="settings_backup_import">Sicherung wiederherstellen</string>
     <string name="settings_backup_import_summary">Ergänzt, was fehlt; die Einstellungen werden ersetzt</string>
     <string name="settings_backup_import_title">Sicherung wiederherstellen?</string>
-    <string name="settings_backup_import_message">Fehlende Server, Abos, Playlists, Hörfortschritt und Statistik kommen hinzu; was schon da ist, bleibt. Die Einstellungen werden durch die der Sicherung ersetzt.\n\nPasswörter, API-Keys und Anmeldungen sind nicht in der Sicherung; gib sie danach neu ein.</string>
+    <string name="settings_backup_import_message">Fehlende Server, Abos, Playlists, Hörfortschritt und Statistik kommen hinzu; was schon da ist, bleibt. Die Einstellungen werden durch die der Sicherung ersetzt.\n\nPasswörter, API-Schlüssel und Anmeldungen sind nicht in der Sicherung; gib sie danach neu ein.</string>
     <string name="settings_backup_import_confirm">Wiederherstellen</string>
     <string name="settings_backup_exported">Sicherung gespeichert: %1$s.</string>
     <string name="settings_backup_export_failed">Die Sicherung konnte nicht gespeichert werden.</string>
@@ -1365,7 +1374,7 @@
     </plurals>
     <string name="setup_backup_summary">Schon eine Sicherung von EarLoft? Server, Abos, Fortschritt und Einstellungen sind dann gleich da; Passwörter gibst du danach neu ein.</string>
     <!-- Audiobooks and radio plays from ARD Sounds (books_improvements M9) -->
-    <string name="settings_ard_sounds_books_summary">Hörbücher und Hörspiele der ARD-Anstalten: stöbern, hören, laden. Nutzt eine inoffizielle Schnittstelle, die ausfallen kann; Suchbegriffe und die Hörbücher in deiner Bibliothek gehen an die ARD.</string>
+    <string name="settings_ard_sounds_books_summary">Hörbücher und Hörspiele der ARD-Anstalten: stöbern, hören, herunterladen. Nutzt eine inoffizielle Schnittstelle, die ausfallen kann; Suchbegriffe und die Hörbücher in deiner Bibliothek gehen an die ARD.</string>
     <string name="ard_books_open">Hörbücher aus ARD Sounds</string>
     <string name="ard_books_search_label">Titel in ARD Sounds suchen</string>
     <string name="ard_books_results">Treffer</string>
@@ -1389,9 +1398,9 @@
     <string name="ard_books_read_by">gelesen von %1$s</string>
     <string name="ard_books_available_until">Verfügbar bis %1$s</string>
     <string name="ard_books_part_gone">Bei ARD Sounds nicht mehr abrufbar · wird übersprungen</string>
-    <string name="ard_books_available_until_downloaded">Verfügbar bis %1$s · geladen, bleibt hörbar</string>
+    <string name="ard_books_available_until_downloaded">Verfügbar bis %1$s · heruntergeladen, bleibt hörbar</string>
     <string name="ard_books_expired">Nicht mehr in ARD Sounds verfügbar</string>
-    <string name="ard_books_expired_downloaded">Nicht mehr in ARD Sounds · geladen, bleibt hörbar</string>
+    <string name="ard_books_expired_downloaded">Nicht mehr in ARD Sounds · heruntergeladen, bleibt hörbar</string>
     <string name="ard_books_remove">Aus der Bibliothek entfernen</string>
     <string name="ard_books_remove_title">„%1$s“ entfernen?</string>
     <string name="ard_books_remove_message">Fortschritt, Lesezeichen und Downloads dieses Hörbuchs werden gelöscht. Die Hörzeit bleibt in der Statistik.</string>
@@ -1406,26 +1415,26 @@
     <!-- Uploading a book from ARD Sounds to Audiobookshelf (books_improvements M9) -->
     <string name="ard_upload_open">In Audiobookshelf hochladen</string>
     <string name="ard_upload_title">In Audiobookshelf hochladen</string>
-    <string name="ard_upload_message">„%1$s“ wird mit Cover, Beschreibung und Sprecher hochgeladen. Es ersetzt dann dieses Hörbuch aus ARD Sounds: Fortschritt, Lesezeichen und Tempo gehen mit, die geladenen Dateien hier werden gelöscht.</string>
+    <string name="ard_upload_message">„%1$s“ wird mit Cover, Beschreibung und Sprecher hochgeladen. Es ersetzt dann dieses Hörbuch aus ARD Sounds: Fortschritt, Lesezeichen und Tempo gehen mit, die heruntergeladenen Dateien hier werden gelöscht.</string>
     <string name="ard_upload_size">Größe: %1$s</string>
     <string name="ard_upload_target">Server „%1$s“, Bibliothek „%2$s“</string>
     <string name="ard_upload_choose">Wohin soll es hochgeladen werden?</string>
-    <string name="ard_upload_hint">Ist das Hörbuch noch nicht geladen, wird es zuerst heruntergeladen.</string>
+    <string name="ard_upload_hint">Ist das Hörbuch noch nicht heruntergeladen, wird es zuerst heruntergeladen.</string>
     <plurals name="ard_upload_missing_parts">
-        <item quantity="one">%1$d Teil ist bei ARD Sounds nicht mehr abrufbar und wurde nie geladen: Er fehlt auf dem Server.</item>
-        <item quantity="other">%1$d Teile sind bei ARD Sounds nicht mehr abrufbar und wurden nie geladen: Sie fehlen auf dem Server.</item>
+        <item quantity="one">%1$d Teil ist bei ARD Sounds nicht mehr abrufbar und wurde nie heruntergeladen: Er fehlt auf dem Server.</item>
+        <item quantity="other">%1$d Teile sind bei ARD Sounds nicht mehr abrufbar und wurden nie heruntergeladen: Sie fehlen auf dem Server.</item>
     </plurals>
     <string name="ard_upload_action">Hochladen</string>
     <string name="ard_upload_downloading">Lädt zuerst das Hörbuch herunter …</string>
     <string name="ard_upload_uploading">Lädt hoch … %1$s von %2$s</string>
     <string name="ard_upload_no_target">Keines deiner Audiobookshelf-Konten darf hochladen. Bitte den Administrator um das Recht „Hochladen“.</string>
-    <string name="ard_upload_waiting_wifi">Der Download wartet auf WLAN. Versuche es nach dem Laden noch einmal.</string>
-    <string name="ard_upload_download_failed">Das Hörbuch ließ sich nicht vollständig laden.</string>
+    <string name="ard_upload_waiting_wifi">Der Download wartet auf WLAN. Versuche es nach dem Download noch einmal.</string>
+    <string name="ard_upload_download_failed">Das Hörbuch ließ sich nicht vollständig herunterladen.</string>
     <string name="ard_upload_exists">Dieses Hörbuch gibt es auf dem Server schon (der Ordner Autor/Titel besteht).</string>
     <string name="ard_upload_no_permission">Der Server hat den Upload abgelehnt. Prüfe das Recht „Hochladen“ deines Kontos.</string>
     <string name="ard_upload_server_error">Der Server konnte das Hörbuch nicht ablegen (HTTP 500). Meist kann Audiobookshelf nicht in den Bibliotheksordner schreiben: Prüfe, ob er für den Server beschreibbar ist.</string>
     <string name="ard_upload_failed">Der Upload ist fehlgeschlagen. Versuche es später noch einmal.</string>
-    <string name="ard_upload_not_yet">Hochgeladen. Der Server hat das Hörbuch noch nicht eingelesen. Sobald ein späterer Abgleich es dort findet, bekommt es Fortschritt, Tempo und Lesezeichen. Diese Fassung aus ARD Sounds bleibt.</string>
+    <string name="ard_upload_not_yet">Hochgeladen. Der Server hat das Hörbuch noch nicht eingelesen. Sobald eine spätere Aktualisierung es dort findet, bekommt es Fortschritt, Tempo und Lesezeichen. Diese Fassung aus ARD Sounds bleibt.</string>
     <string name="ard_upload_kept_playing">Hochgeladen. Diese Fassung aus ARD Sounds läuft gerade und bleibt; entferne sie später mit „Aus der Bibliothek entfernen“.</string>
     <string name="ard_upload_done">Zu Audiobookshelf hochgeladen</string>
     <string name="action_ok">OK</string>
@@ -1478,11 +1487,11 @@
     <string name="settings_notifications_disabled_summary">EarLoft kann keine Benachrichtigungen zeigen; die Steuerung der Wiedergabe erscheint trotzdem. Tippe, um Benachrichtigungen zu erlauben.</string>
     <string name="settings_notifications_podcast_hint">Neue Folgen lassen sich auch für einzelne Podcasts abschalten, in den Einstellungen des Podcasts.</string>
     <string name="settings_notifications_hint">Tippe auf eine Benachrichtigung, um sie in den Android-Einstellungen festzulegen: aus, lautlos, mit Ton oder als Pop-up. Die Benachrichtigung zur laufenden Wiedergabe erscheint immer, Android braucht sie für die Wiedergabe im Hintergrund.</string>
-    <string name="notification_channel_new_music_summary">Wenn ein Abgleich neue Alben auf deinen Servern findet</string>
+    <string name="notification_channel_new_music_summary">Wenn eine Aktualisierung neue Alben auf deinen Servern findet</string>
     <string name="notification_channel_new_episodes_summary">Wenn eine Aktualisierung neue Folgen deiner Podcasts findet</string>
-    <string name="notification_channel_new_books_summary">Wenn ein Abgleich neue Hörbücher findet</string>
+    <string name="notification_channel_new_books_summary">Wenn eine Aktualisierung neue Hörbücher findet</string>
     <string name="notification_channel_device_sync_summary">Wenn die Synchronisierung zwischen Geräten eine neue Anmeldung braucht</string>
-    <string name="notification_channel_downloads_summary">Während Musik, Folgen oder Hörbücher geladen werden</string>
+    <string name="notification_channel_downloads_summary">Während Musik, Folgen oder Hörbücher heruntergeladen werden</string>
     <string name="notification_channel_library_scan_summary">Während viele neue Dateien einer Dateifreigabe gelesen werden</string>
     <string name="notification_channel_watch_transfer_summary">Während das Handy Dateien an die Uhr schickt</string>
     <string name="notification_level_off">Aus</string>
@@ -1493,12 +1502,12 @@
     <string name="device_sync_notify_title">Synchronisierung unterbrochen</string>
     <string name="device_sync_notify_drive">Google braucht deine Zustimmung erneut, damit EarLoft über Google Drive synchronisieren kann. Tippen, um sie zu geben.</string>
     <string name="device_sync_notify_gpodder">Der gpodder-Server hat Benutzername oder Passwort abgelehnt. Tippen, um das Konto zu prüfen.</string>
-    <string name="settings_stats_reset_synced">Auch auf deinen anderen Geräten, die über Google Drive abgleichen, wird die Podcast-Statistik gelöscht.</string>
-    <string name="settings_book_stats_reset_synced">Auch auf deinen anderen Geräten, die über Google Drive abgleichen, wird die Hörzeit von Hörbüchern vom Gerät, aus WebDAV und aus ARD Sounds gelöscht.</string>
+    <string name="settings_stats_reset_synced">Auch auf deinen anderen Geräten, die sich über Google Drive synchronisieren, wird die Podcast-Statistik gelöscht.</string>
+    <string name="settings_book_stats_reset_synced">Auch auf deinen anderen Geräten, die sich über Google Drive synchronisieren, wird die Hörzeit von Hörbüchern vom Gerät, aus WebDAV und aus ARD Sounds gelöscht.</string>
 
     <!-- Dynamic playlists -->
-    <string name="settings_smart_playlists_mobile">Dynamische Playlists über Mobilfunk</string>
-    <string name="settings_smart_playlists_mobile_summary">Zeigt auch über Mobilfunk Songs deiner Server. Sonst nur Songs auf diesem Gerät.</string>
+    <string name="settings_smart_playlists_mobile">Dynamische Playlists über mobile Daten</string>
+    <string name="settings_smart_playlists_mobile_summary">Zeigt auch über mobile Daten Songs deiner Server. Sonst nur Songs auf diesem Gerät.</string>
     <string name="smart_playlist_new">Neue dynamische Playlist</string>
     <string name="smart_playlist_edit">Regeln bearbeiten</string>
     <string name="smart_playlist_dynamic">Dynamisch</string>
@@ -1508,12 +1517,12 @@
     <string name="smart_playlist_saved_fixed">Als „%1$s“ gespeichert</string>
     <string name="smart_playlist_delete_title">Dynamische Playlist löschen?</string>
     <string name="smart_playlist_delete_text">„%1$s“ wird gelöscht. Heruntergeladene Songs bleiben auf dem Gerät.</string>
-    <string name="smart_playlist_download_remove_text">Die für „%1$s“ heruntergeladenen Songs werden vom Gerät gelöscht. Songs, die mit einem Album oder einer Playlist geladen wurden, bleiben. Streamen lassen sich weiterhin alle.</string>
+    <string name="smart_playlist_download_remove_text">Die für „%1$s“ heruntergeladenen Songs werden vom Gerät gelöscht. Songs, die mit einem Album oder einer Playlist heruntergeladen wurden, bleiben. Streamen lassen sich weiterhin alle.</string>
     <string name="smart_playlist_keep">Automatisch aktuell halten</string>
-    <string name="smart_playlist_keep_summary">Lädt neue Treffer und löscht, was nicht mehr passt. Höchstens einmal am Tag.</string>
+    <string name="smart_playlist_keep_summary">Lädt neue Treffer herunter und löscht, was nicht mehr passt. Höchstens einmal am Tag.</string>
     <string name="smart_playlist_keep_confirm_title">Automatisch aktuell halten?</string>
     <string name="smart_playlist_keep_confirm_text">Die Regeln haben keine Begrenzung. Noch nicht auf dem Gerät: %1$s, etwa %2$s. Das kann mit der Zeit mehr werden. Die Grenze unter „Speicher für Musik“ gilt auch hier.</string>
-    <string name="smart_playlist_keep_remove_text">Die für „%1$s“ heruntergeladenen Songs werden vom Gerät gelöscht, und die Playlist wird nicht mehr aktuell gehalten. Songs, die mit einem Album oder einer Playlist geladen wurden, bleiben. Streamen lassen sich weiterhin alle.</string>
+    <string name="smart_playlist_keep_remove_text">Die für „%1$s“ heruntergeladenen Songs werden vom Gerät gelöscht, und die Playlist wird nicht mehr aktuell gehalten. Songs, die mit einem Album oder einer Playlist heruntergeladen wurden, bleiben. Streamen lassen sich weiterhin alle.</string>
     <string name="smart_editor_templates">Vorlage</string>
     <string name="smart_template_not_played">Lange nicht gehört</string>
     <string name="smart_template_never_played">Noch nie gehört</string>
@@ -1615,7 +1624,7 @@
     <string name="recap_hide_once">Nur dieses Mal</string>
     <string name="recap_hide_once_summary">Der nächste Rückblick erscheint wieder.</string>
     <string name="recap_hide_always">Dauerhaft</string>
-    <string name="recap_hide_always_summary">In den Einstellungen unter „Darstellung“ kannst du ihn wieder einschalten.</string>
+    <string name="recap_hide_always_summary">Unter Einstellungen → %1$s → Darstellung kannst du ihn wieder einschalten.</string>
     <string name="recap_page">Seite %1$d von %2$d</string>
     <string name="recap_previous">Vorherige Seite</string>
     <string name="settings_recap">Jahresrückblick auf der Startseite</string>
@@ -1681,7 +1690,7 @@
     <string name="settings_sleep_timer_automatic">Automatisch von %1$s bis %2$s</string>
     <string name="settings_appearance_sections">Darstellung und Bereiche</string>
     <string name="settings_sync_backup">Synchronisierung und Sicherung</string>
-    <string name="settings_sync_backup_summary">Geräteabgleich, alle Quellen, Sicherungsdatei</string>
+    <string name="settings_sync_backup_summary">Zwischen Geräten, alle Quellen, Sicherungsdatei</string>
     <string name="settings_section_app">App</string>
     <string name="settings_search">Einstellungen durchsuchen</string>
     <string name="settings_search_empty">Suche nach Name oder Beschreibung, z. B. „Tempo“ oder „Speicher“.</string>

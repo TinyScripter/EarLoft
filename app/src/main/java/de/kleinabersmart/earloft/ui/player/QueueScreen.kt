@@ -393,7 +393,7 @@ private fun QueueEntryMenu(entry: QueueEntry, onDismiss: () -> Unit) {
             }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_add_to_playlist)) },
-                leadingIcon = { Icon(painterResource(DesignR.drawable.ic_queue_music), contentDescription = null) },
+                leadingIcon = { Icon(painterResource(DesignR.drawable.ic_library_add), contentDescription = null) },
                 onClick = {
                     menuOpen = false
                     addToPlaylist = true

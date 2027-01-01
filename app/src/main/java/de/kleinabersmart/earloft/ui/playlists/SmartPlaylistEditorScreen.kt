@@ -241,7 +241,7 @@ private fun SmartPlaylistEditorContent(
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.smart_editor_limit)) },
                     supportingContent = { Text(limitText(spec.limit)) },
-                    leadingContent = { Icon(painterResource(DesignR.drawable.ic_queue_music), contentDescription = null) },
+                    leadingContent = { Icon(painterResource(DesignR.drawable.ic_music_note), contentDescription = null) },
                     modifier = Modifier.clickable { choosingLimit = true },
                 )
             }

@@ -56,7 +56,7 @@ fun CarDownloadsScreen(
                 SwitchRow(
                     title = stringResource(UiR.string.settings_podcasts),
                     summary = pluralStringResource(R.plurals.car_downloads_episodes_summary, rules.episodes, rules.episodes),
-                    icon = DesignR.drawable.ic_playlist_play,
+                    icon = DesignR.drawable.ic_podcasts,
                     checked = current.episodes,
                     onCheckedChange = viewModel::setEpisodes,
                 )

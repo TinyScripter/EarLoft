@@ -261,7 +261,7 @@ private fun LazyListScope.queueSection(queue: QueueRowState, onCustomize: (() ->
             action = queue.onOpen?.let { open ->
                 {
                     IconButton(onClick = open) {
-                        Icon(painterResource(DesignR.drawable.ic_list), contentDescription = stringResource(R.string.player_open_queue))
+                        Icon(painterResource(DesignR.drawable.ic_queue_music), contentDescription = stringResource(R.string.player_open_queue))
                     }
                 }
             },

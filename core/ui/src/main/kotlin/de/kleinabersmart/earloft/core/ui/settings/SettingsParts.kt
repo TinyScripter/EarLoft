@@ -140,7 +140,7 @@ fun areaSummary(area: SpokenMode): Int = when (area) {
 /** Icon of an area as in the settings overview. */
 fun areaIcon(area: SpokenMode): Int = when (area) {
     SpokenMode.MUSIC -> DesignR.drawable.ic_music_note
-    SpokenMode.PODCASTS -> DesignR.drawable.ic_playlist_play
+    SpokenMode.PODCASTS -> DesignR.drawable.ic_podcasts
     SpokenMode.BOOKS -> DesignR.drawable.ic_book
 }
 

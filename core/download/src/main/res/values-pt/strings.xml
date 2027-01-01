@@ -5,8 +5,8 @@
     <string name="episode_download_notification_title">Baixando episódios de podcast</string>
     <string name="book_download_notification_title">Baixando audiolivros</string>
     <plurals name="download_notification_pending">
-        <item quantity="one">Falta %d faixa</item>
-        <item quantity="many">Faltam %d faixas</item>
-        <item quantity="other">Faltam %d faixas</item>
+        <item quantity="one">Falta %d download</item>
+        <item quantity="many">Faltam %d downloads</item>
+        <item quantity="other">Faltam %d downloads</item>
     </plurals>
 </resources>

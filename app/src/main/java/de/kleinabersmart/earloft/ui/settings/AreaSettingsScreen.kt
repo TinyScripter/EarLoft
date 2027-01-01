@@ -153,21 +153,28 @@ private fun topicStatus(area: SpokenMode, topic: SettingsTopic, state: SettingsU
     SettingsTopic.DATA -> stringResource(R.string.settings_podcast_data_summary)
 }
 
-/** "1 server · local music" */
+/** "1 server · local music", as far as they are used. */
 @Composable
-internal fun musicSourcesStatus(state: SettingsUiState): String {
-    val servers = pluralStringResource(R.plurals.settings_server_count, state.servers.size, state.servers.size)
-    return if (state.useLocalMedia) stringResource(R.string.settings_music_summary_local, servers) else servers
-}
+internal fun musicSourcesStatus(state: SettingsUiState): String = joinedStatus(
+    serversStatus(state.servers.size),
+    stringResource(R.string.settings_status_local_music).takeIf { state.useLocalMedia },
+    stringResource(R.string.settings_no_source).takeIf { state.servers.isEmpty() && !state.useLocalMedia },
+)
 
 /** Servers, books on the device and ARD Sounds, as far as they are used (review2 Z16). */
 @Composable
 internal fun bookSourcesStatus(state: SettingsUiState): String = joinedStatus(
-    pluralStringResource(R.plurals.settings_server_count, state.audiobookServerCount, state.audiobookServerCount)
-        .takeIf { state.audiobookServerCount > 0 || !state.useLocalBooks && !state.ardSoundsBooks },
+    serversStatus(state.audiobookServerCount),
     stringResource(R.string.settings_books_on_device).takeIf { state.useLocalBooks },
     stringResource(R.string.directory_ard_sounds).takeIf { state.ardSoundsBooks },
+    stringResource(R.string.settings_no_source)
+        .takeIf { state.audiobookServerCount == 0 && !state.useLocalBooks && !state.ardSoundsBooks },
 )
+
+/** "2 servers"; nothing without one, "0 servers" would read like a fault. */
+@Composable
+private fun serversStatus(count: Int): String? =
+    if (count > 0) pluralStringResource(R.plurals.settings_server_count, count, count) else null
 
 @Composable
 private fun podcastSourcesStatus(state: SettingsUiState): String {

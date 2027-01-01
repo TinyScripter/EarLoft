@@ -171,7 +171,7 @@ fun DeviceSyncScreen(
                     supportingContent = {
                         Text(if (needsConsent) stringResource(R.string.device_sync_drive_auth_needed) else statusText(drive.status, state.syncing))
                     },
-                    leadingContent = { Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = null) },
+                    leadingContent = { Icon(painterResource(DesignR.drawable.ic_cloud_sync), contentDescription = null) },
                     modifier = Modifier.clickable(enabled = !state.syncing, onClick = if (needsConsent) askDrive else viewModel::syncNow),
                 )
             }
@@ -253,7 +253,7 @@ fun DeviceSyncScreen(
                     headlineContent = { Text(stringResource(R.string.device_sync_now)) },
                     // A rejected password has its own row below ("Sign in again"); here only when the last attempt failed.
                     supportingContent = { Text(statusText(state.status, state.syncing, rejectionShownElsewhere = true)) },
-                    leadingContent = { Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = null) },
+                    leadingContent = { Icon(painterResource(DesignR.drawable.ic_cloud_sync), contentDescription = null) },
                     modifier = Modifier.clickable(enabled = !state.syncing, onClick = viewModel::syncNow),
                 )
             }
@@ -277,7 +277,7 @@ fun DeviceSyncScreen(
                     ClickRow(
                         title = stringResource(R.string.device_sync_adopt),
                         value = pluralStringResource(R.plurals.device_sync_adopt_summary, state.otherFeedCount, state.otherFeedCount),
-                        icon = DesignR.drawable.ic_playlist_add,
+                        icon = DesignR.drawable.ic_podcasts,
                         onClick = { adopting = true },
                     )
                 }

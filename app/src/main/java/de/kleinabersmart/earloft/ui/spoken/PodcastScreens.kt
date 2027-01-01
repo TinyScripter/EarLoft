@@ -218,7 +218,7 @@ fun PodcastHomeScreen(
                         onCustomize = customize,
                         action = {
                             IconButton(onClick = onOpenQueue) {
-                                Icon(painterResource(DesignR.drawable.ic_list), contentDescription = stringResource(R.string.player_queue))
+                                Icon(painterResource(DesignR.drawable.ic_queue_music), contentDescription = stringResource(R.string.player_queue))
                             }
                         },
                     ) {
@@ -1270,7 +1270,7 @@ fun PodcastSettingsScreen(
                     }
                 }
             }
-            group("podcast-queue", R.string.spoken_continue) {
+            group("podcast-queue", R.string.player_queue) {
                 row("continuous") {
                     SwitchRow(
                         title = stringResource(R.string.podcast_continuous),
@@ -1284,7 +1284,7 @@ fun PodcastSettingsScreen(
                     SwitchRow(
                         title = stringResource(R.string.podcast_newest_first),
                         summary = stringResource(R.string.podcast_newest_first_summary),
-                        icon = DesignR.drawable.ic_list,
+                        icon = DesignR.drawable.ic_sort,
                         checked = current.newestFirst,
                         onCheckedChange = viewModel::setNewestFirst,
                     )
@@ -1329,7 +1329,7 @@ fun PodcastSettingsScreen(
                     ActionRow(
                         title = stringResource(R.string.podcast_source_switch),
                         summary = stringResource(R.string.podcast_source_switch_summary),
-                        icon = DesignR.drawable.ic_sync,
+                        icon = DesignR.drawable.ic_swap_horiz,
                         onClick = { switchingSource = true },
                     )
                 }
@@ -1467,7 +1467,7 @@ fun PodcastArt(
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            painter = painterResource(DesignR.drawable.ic_playlist_play),
+            painter = painterResource(DesignR.drawable.ic_podcasts),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth(0.4f),

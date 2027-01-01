@@ -401,7 +401,7 @@ private fun BookHeader(
             )
             Text(
                 if (progress.finished) {
-                    stringResource(R.string.spoken_finished)
+                    stringResource(if (book.kind == BookKind.EPISODE) R.string.episode_played else R.string.spoken_finished)
                 } else {
                     stringResource(R.string.spoken_percent_listened, (progress.fraction * 100).toInt())
                 },

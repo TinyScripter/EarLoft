@@ -5,7 +5,7 @@
     <string name="episode_download_notification_title">Podcastafleveringen downloaden</string>
     <string name="book_download_notification_title">Luisterboeken downloaden</string>
     <plurals name="download_notification_pending">
-        <item quantity="one">Nog %d track</item>
-        <item quantity="other">Nog %d tracks</item>
+        <item quantity="one">Nog %d download</item>
+        <item quantity="other">Nog %d downloads</item>
     </plurals>
 </resources>

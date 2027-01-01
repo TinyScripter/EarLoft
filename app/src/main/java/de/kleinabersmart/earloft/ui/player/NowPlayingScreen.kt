@@ -642,7 +642,7 @@ private fun PlayerMoreMenu(state: PlayerState, links: PlayerLinks) {
             MixMenuItem(MixSeed.Song(current.songId), onDismiss = { open = false }, afterCurrent = true)
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_add_to_playlist)) },
-                leadingIcon = { Icon(painterResource(DesignR.drawable.ic_queue_music), contentDescription = null) },
+                leadingIcon = { Icon(painterResource(DesignR.drawable.ic_library_add), contentDescription = null) },
                 onClick = {
                     open = false
                     playlistSongs = listOf(current.songId)
@@ -651,7 +651,7 @@ private fun PlayerMoreMenu(state: PlayerState, links: PlayerLinks) {
             if (state.queue.size > 1) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.queue_save_as_playlist)) },
-                    leadingIcon = { Icon(painterResource(DesignR.drawable.ic_playlist_add), contentDescription = null) },
+                    leadingIcon = { Icon(painterResource(DesignR.drawable.ic_library_music), contentDescription = null) },
                     onClick = {
                         open = false
                         savingQueue = true

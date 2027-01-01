@@ -1,5 +1,7 @@
 package de.kleinabersmart.earloft.ui.spoken
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
@@ -90,7 +92,7 @@ fun StarredMark(modifier: Modifier = Modifier) {
 
 /**
  * Context menu of a podcast episode or a book (long press); the first row names the title for orientation. With
- * [onSelect], "Select" starts the list's multi-selection with this episode (concept 12.5). [inRecent]: the tile stands in
+ * [onSelect], "Select" at the end starts the list's multi-selection with this episode (concept 12.5). [inRecent]: the tile stands in
  * "Recently added" on the podcast Home, which offers to remove it from there.
  *
  * Every tile and row has one, so a closed menu without an open question composes nothing: otherwise each of them collected seven to
@@ -138,15 +140,9 @@ fun EpisodeMenu(
             colors = MenuDefaults.itemColors(disabledTextColor = MaterialTheme.colorScheme.primary),
         )
         HorizontalDivider()
-        if (onSelect != null) DropdownMenuItem(
-            text = { Text(stringResource(R.string.episode_select)) },
-            onClick = {
-                onSelect()
-                onDismiss()
-            },
-        )
         if (item.isEpisode) DropdownMenuItem(
             text = { Text(stringResource(if (inQueue) R.string.episode_queue_remove else R.string.episode_queue_add)) },
+            leadingIcon = { MenuIcon(if (inQueue) DesignR.drawable.ic_playlist_remove else DesignR.drawable.ic_playlist_add) },
             onClick = {
                 // A trial episode loses download and progress right after leaving the queue: no undo (review3 Q24).
                 val onRemoved: (suspend () -> Unit) -> Unit = if (trial) {
@@ -163,6 +159,7 @@ fun EpisodeMenu(
         // Directly after the current episode; not for that one itself and not if it is already there.
         if (item.isEpisode && id != queueHead && id != queueSecond) DropdownMenuItem(
             text = { Text(stringResource(R.string.episode_play_next)) },
+            leadingIcon = { MenuIcon(DesignR.drawable.ic_playlist_play) },
             onClick = {
                 viewModel.playNext(id)
                 onDismiss()
@@ -170,6 +167,7 @@ fun EpisodeMenu(
         )
         if (item.isEpisode && !trial) DropdownMenuItem(
             text = { Text(stringResource(if (item.book.starred) R.string.episode_unstar else R.string.episode_star)) },
+            leadingIcon = { MenuIcon(if (item.book.starred) DesignR.drawable.ic_star else DesignR.drawable.ic_star_border) },
             onClick = {
                 viewModel.setStarred(listOf(item), !item.book.starred)
                 onDismiss()
@@ -177,6 +175,7 @@ fun EpisodeMenu(
         )
         if (inRecent && item.isEpisode) DropdownMenuItem(
             text = { Text(stringResource(R.string.recent_remove)) },
+            leadingIcon = { MenuIcon(DesignR.drawable.ic_visibility_off) },
             onClick = {
                 viewModel.hideFromRecent(id, offerUndo(R.string.recent_removed))
                 onDismiss()
@@ -186,22 +185,25 @@ fun EpisodeMenu(
         // Not for the currently loaded book: playback writes it back on the next save tick (review5 P7).
         val progress = item.progress
         if (canHideBookFromContinueListening(item, loadedBookId)) DropdownMenuItem(
-            text = { Text(stringResource(R.string.book_hide_from_continue)) },
+            text = { Text(stringResource(R.string.episode_queue_remove)) },
+            leadingIcon = { MenuIcon(DesignR.drawable.ic_playlist_remove) },
             onClick = {
                 viewModel.hideFromContinueListening(item)
                 onDismiss()
             },
         )
         if (!trial) DropdownMenuItem(
-            text = { Text(stringResource(if (played) R.string.episode_mark_unplayed else R.string.episode_mark_played)) },
+            text = { Text(stringResource(markPlayedLabel(item.isEpisode, played))) },
+            leadingIcon = { MenuIcon(if (played) DesignR.drawable.ic_replay else DesignR.drawable.ic_check) },
             onClick = {
-                viewModel.setPlayed(item, !played, offerUndo(if (played) R.string.episode_marked_unplayed else R.string.episode_marked_played))
+                viewModel.setPlayed(item, !played, offerUndo(markedPlayedText(item.isEpisode, !played)))
                 onDismiss()
             },
         )
         // Only if another episode is still in the queue.
         if (item.isEpisode && !trial && !played && (queued - id).isNotEmpty()) DropdownMenuItem(
             text = { Text(stringResource(R.string.episode_mark_played_play_next)) },
+            leadingIcon = { MenuIcon(DesignR.drawable.ic_skip_next) },
             onClick = {
                 viewModel.setPlayedAndPlayNext(item)
                 onDismiss()
@@ -210,16 +212,16 @@ fun EpisodeMenu(
         // Only with something to reset: on a book never started it did nothing (review4 T43).
         if (!trial && progress != null && (progress.positionMs > 0 || progress.finished)) DropdownMenuItem(
             text = { Text(stringResource(R.string.episode_reset_position)) },
+            leadingIcon = { MenuIcon(DesignR.drawable.ic_restart) },
             onClick = {
                 viewModel.resetPosition(item, offerUndo(R.string.episode_position_reset))
                 onDismiss()
             },
         )
-        // Like the other entries, without an icon.
         // Podcasts from the device have no public address; books from the device can be found via the Open Library search.
         if (withShareAndWatch) {
-            if (!item.isEpisode || !item.book.isLocal) ShareMenuItem(ShareTarget.Book(id), onDismiss, withIcon = false)
-            WatchMenuItem(WatchTarget.Spoken(id), onDismiss, withIcon = false)
+            if (!item.isEpisode || !item.book.isLocal) ShareMenuItem(ShareTarget.Book(id), onDismiss)
+            WatchMenuItem(WatchTarget.Spoken(id), onDismiss)
         }
         // The fully downloaded audio file instead of the link; episodes from the device are already with the user.
         if (item.isEpisode && !item.book.isLocal && id in downloadedEpisodes) ShareMediaMenuItem(id, item.book.title, onDismiss)
@@ -228,6 +230,7 @@ fun EpisodeMenu(
             if (id in downloaded) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.episode_delete_download)) },
+                    leadingIcon = { MenuIcon(DesignR.drawable.ic_delete) },
                     onClick = {
                         // A book is often several gigabytes: ask with its size, as the book page does (review G61).
                         if (item.isEpisode) viewModel.removeDownload(item) else confirmDeleteDownload = true
@@ -237,6 +240,7 @@ fun EpisodeMenu(
             } else {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_download)) },
+                    leadingIcon = { MenuIcon(DesignR.drawable.ic_download) },
                     onClick = {
                         viewModel.download(item) { snackbars.show(resources.getString(it), SnackbarDuration.Long) }
                         onDismiss()
@@ -247,8 +251,17 @@ fun EpisodeMenu(
         // Books from ARD Sounds were added to the library by hand and leave it the same way (not while they are in the player).
         if (item.book.isArdSounds && loadedBookId != id) DropdownMenuItem(
             text = { Text(stringResource(R.string.ard_books_remove)) },
+            leadingIcon = { MenuIcon(DesignR.drawable.ic_close) },
             onClick = {
                 confirmRemove = true
+                onDismiss()
+            },
+        )
+        if (onSelect != null) DropdownMenuItem(
+            text = { Text(stringResource(R.string.episode_select)) },
+            leadingIcon = { MenuIcon(DesignR.drawable.ic_checklist) },
+            onClick = {
+                onSelect()
                 onDismiss()
             },
         )
@@ -292,6 +305,26 @@ fun EpisodeMenu(
             dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(stringResource(UiR.string.action_cancel)) } },
         )
     }
+}
+
+/** "Mark as played" or "unplayed" for an episode, "finished" or "not finished" for a book; [played] is the state now. */
+@StringRes
+internal fun markPlayedLabel(isEpisode: Boolean, played: Boolean): Int = when {
+    isEpisode -> if (played) R.string.episode_mark_unplayed else R.string.episode_mark_played
+    else -> if (played) R.string.book_mark_unfinished else R.string.book_mark_finished
+}
+
+/** The message after [markPlayedLabel]; [played] is the state from now on. */
+@StringRes
+internal fun markedPlayedText(isEpisode: Boolean, played: Boolean): Int = when {
+    isEpisode -> if (played) R.string.episode_marked_played else R.string.episode_marked_unplayed
+    else -> if (played) R.string.book_marked_finished else R.string.book_marked_unfinished
+}
+
+/** Leading icon of an entry in the episode menus. */
+@Composable
+internal fun MenuIcon(@DrawableRes icon: Int) {
+    Icon(painterResource(icon), contentDescription = null)
 }
 
 /** A book in "Continue listening" can be hidden only while it isn't the currently loaded book (review5 P7). */

@@ -5,7 +5,7 @@
     <string name="no_app_for_action">No app on this device can do this.</string>
     <string name="load_failed">Could not be loaded. Please try again later.</string>
     <string name="server_form_auto_download">Download everything automatically</string>
-    <string name="server_form_auto_download_summary">Every track on this server is downloaded to the device, including newly added ones. Needs a lot of storage. Downloads you remove yourself stay removed until you download them again.</string>
+    <string name="server_form_auto_download_summary">Every track on this server is downloaded to the device, including newly added ones. Needs a lot of storage. Downloads you delete yourself stay deleted until you download them again.</string>
     <string name="server_remove">Remove server</string>
     <string name="server_remove_title">Remove “%1$s”?</string>
     <string name="server_remove_text">Songs that only exist on this server disappear from the library. Favorites and playlists on the server are not affected.</string>
@@ -106,11 +106,11 @@
     <string name="server_account_at_address">%1$s @ %2$s</string>
     <string name="action_for_item">%1$s: %2$s</string>
     <string name="server_auto_download">Everything is downloaded automatically</string>
-    <string name="server_never_synced">Not synced yet</string>
-    <string name="server_last_sync">Synced %1$s</string>
-    <string name="server_synced_just_now">Just synced</string>
-    <string name="server_sync_failed">Sync failed: %1$s</string>
-    <string name="server_sync_now">Sync now</string>
+    <string name="server_never_synced">Not updated yet</string>
+    <string name="server_last_sync">Updated %1$s</string>
+    <string name="server_synced_just_now">Just updated</string>
+    <string name="server_sync_failed">Update failed: %1$s</string>
+    <string name="server_sync_now">Refresh now</string>
     <string name="server_password_lost">The saved password can no longer be read (e.g. after a restore on another device). Tap the server and enter the password again.</string>
     <plurals name="age_minutes">
         <item quantity="one">%1$d minute ago</item>
@@ -134,14 +134,14 @@
     <string name="webdav_books_remove_text">Its audiobooks disappear from the library, with their progress, bookmarks and downloads on this device. The files on the share stay untouched.</string>
     <string name="webdav_books_url_hint" translatable="false">https://cloud.example.com/remote.php/dav/files/me/Audiobooks</string>
     <string name="plex_replaces_tags">Plex replaces the tags with online data, so songs don\'t merge with other sources. In Plex: Edit library → Advanced → turn on “Prefer local metadata”, then refresh the metadata.</string>
-    <string name="sync_failed_library_changed">The library “%1$s” changed on the server during the sync. Nothing was removed; the next sync tries again.</string>
+    <string name="sync_failed_library_changed">The library “%1$s” changed on the server during the update. Nothing was removed; the next update tries again.</string>
     <string name="sync_failed_permission">EarLoft isn’t allowed to read the music on this device. Allow access in the app settings under “Permissions”.</string>
     <string name="sync_failed_home_network">access to the home network not allowed</string>
-    <string name="sync_failed_local_unavailable">The music on this device can’t be read right now. The next sync tries again.</string>
-    <string name="sync_failed_other">The sync failed because of an internal error. The next sync tries again.</string>
+    <string name="sync_failed_local_unavailable">The music on this device can’t be read right now. The next update tries again.</string>
+    <string name="sync_failed_other">The update failed because of an internal error. The next one tries again.</string>
     <string name="spoken_abs_key_lost">The saved API key can no longer be read (e.g. after a restore on another device). Tap the server and enter the API key again.</string>
     <string name="spoken_abs_login_lost">The OpenID sign-in has expired or is missing (e.g. after restoring on another device). Tap the server and sign in again.</string>
-    <string name="spoken_abs_sync">Sync now</string>
+    <string name="spoken_abs_sync">Refresh now</string>
     <string name="spoken_abs_libraries">Libraries</string>
     <string name="settings_music">Music</string>
     <string name="settings_audiobooks">Audiobooks</string>

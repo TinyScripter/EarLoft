@@ -235,21 +235,17 @@ fun WatchToggleButton(target: WatchTarget) {
 
 /**
  * "Load onto watch" / "Remove from watch" entry for the context menus (album, episode), directly above "Remove download";
- * invisible without a watch. [withIcon] like the other entries of the menu.
+ * invisible without a watch.
  */
 @Composable
-fun WatchMenuItem(target: WatchTarget, onDismiss: () -> Unit, withIcon: Boolean = true) {
+fun WatchMenuItem(target: WatchTarget, onDismiss: () -> Unit) {
     val controller = LocalWatchController.current ?: return
     if (!controller.isAvailable) return
     val selected = controller.isSelected(target)
     val onToggle = watchToggle(controller, target)
     DropdownMenuItem(
         text = { Text(stringResource(if (selected) R.string.watch_remove else R.string.watch_add)) },
-        leadingIcon = if (withIcon) {
-            { Icon(painterResource(DesignR.drawable.ic_watch), contentDescription = null) }
-        } else {
-            null
-        },
+        leadingIcon = { Icon(painterResource(DesignR.drawable.ic_watch), contentDescription = null) },
         onClick = {
             onToggle(!selected)
             onDismiss()

@@ -4,6 +4,7 @@
     <string name="nav_library">Kirjasto</string>
     <string name="nav_settings">Asetukset</string>
     <string name="nav_downloads">Lataukset</string>
+    <string name="settings_storage_downloads">Tallennustila ja lataukset</string>
 
     <!-- Permissions -->
     <string name="permission_title">Pääsy musiikkiisi</string>
@@ -66,7 +67,7 @@
     <string name="sort_recently_added">Viimeksi lisätyt</string>
     <string name="sort_recently_played">Viimeksi kuunnellut</string>
     <string name="sort_album_count">Eniten albumeja</string>
-    <string name="library_empty">Ei vielä musiikkia. Määritä musiikkipalvelin tai käytä tämän laitteen musiikkia (Asetukset → Musiikki).</string>
+    <string name="library_empty">Ei vielä musiikkia. Määritä musiikkipalvelin tai käytä tämän laitteen musiikkia (Asetukset → Musiikki → Lähteet).</string>
     <string name="spoken_no_series">Ei vielä sarjoja.</string>
     <string name="spoken_no_authors">Ei vielä kirjailijoita.</string>
     <string name="library_syncing">Päivitetään kirjastoa…</string>
@@ -94,7 +95,7 @@
     <string name="home_random_albums">Satunnaisia albumeja</string>
 
     <!-- Search -->
-    <string name="search_hint">Kappaleet, albumit, artistit</string>
+    <string name="search_hint">Kappaleet, albumit, artistit, genret</string>
     <string name="search_hint_all">Hae kaikkialta</string>
     <string name="search_hint_podcasts">Jaksot, tilaukset</string>
     <string name="search_hint_books">Äänikirjat, sarjat, kirjailijat</string>
@@ -148,6 +149,9 @@
 
     <!-- Chromecast -->
     <string name="cast_playing_on">Toistetaan laitteessa %1$s</string>
+    <string name="media_route_button_connected">Striimaa. Yhdistetty</string>
+    <string name="media_route_button_connecting">Striimaa. Yhdistetään</string>
+    <string name="media_route_button_disconnected">Striimaa. Ei yhdistetty</string>
     <string name="cast_volume">Äänenvoimakkuus</string>
     <string name="cast_volume_percent">%1$d %%</string>
     <string name="cast_load_failed">Cast-laite ei voinut ladata raitoja. Toisto jatkuu taas tällä puhelimella.</string>
@@ -163,8 +167,8 @@
     </plurals>
 
     <!-- Settings & servers -->
-    <string name="settings_refresh_all">Synkronoi kaikki lähteet nyt</string>
-    <string name="settings_music_sync_interval">Synkronoi palvelimet automaattisesti</string>
+    <string name="settings_refresh_all">Päivitä kaikki lähteet nyt</string>
+    <string name="settings_music_sync_interval">Päivitä palvelimet automaattisesti</string>
     <string name="settings_sync_never">Ei koskaan</string>
     <string name="settings_sync_daily">Päivittäin</string>
     <string name="settings_sync_weekly">Viikoittain</string>
@@ -173,7 +177,8 @@
         <item quantity="one">%d tilaus</item>
         <item quantity="other">%d tilausta</item>
     </plurals>
-    <string name="settings_music_summary_local">%1$s · paikallinen musiikki</string>
+    <string name="settings_status_local_music">paikallinen musiikki</string>
+    <string name="settings_no_source">Lähdettä ei ole vielä määritetty</string>
     <string name="settings_books_on_device">äänikirjat laitteella</string>
     <string name="summary_joined">%1$s · %2$s</string>
     <string name="new_content_text">%1$s %2$s</string>
@@ -190,8 +195,8 @@
     <string name="settings_section_skip">Hyppäys</string>
     <string name="settings_section_resume">Jatkaminen</string>
     <string name="settings_section_appearance">Ulkoasu</string>
-    <string name="settings_refresh_music">Synkronoi musiikki nyt</string>
-    <string name="settings_refresh_audiobooks">Synkronoi äänikirjat nyt</string>
+    <string name="settings_refresh_music">Päivitä musiikki nyt</string>
+    <string name="settings_refresh_audiobooks">Päivitä äänikirjat nyt</string>
     <string name="settings_refresh_podcasts">Päivitä podcastit nyt</string>
     <string name="settings_section_opml">Tuonti ja vienti</string>
     <string name="settings_opml_title">EarLoft-tilaukset</string>
@@ -262,7 +267,7 @@
     <string name="settings_online_lyrics_summary">Täydentää puuttuvat sanat ja lisää synkronoidut sanat LRCLIBistä. Tätä varten LRCLIBiin lähetetään kappaleen nimi ja artisti.</string>
     <string name="settings_mini_player_lyrics">Sanoitukset minisoittimessa</string>
     <string name="settings_mini_player_lyrics_summary">Kun kappale soi, minisoitin näyttää esittäjän sijaan synkronoitujen sanoitusten nykyisen rivin. LRCLIBin sanoitukset vasta, kun soitin on ladannut ne.</string>
-    <string name="settings_seek_bar">Edistymispalkki</string>
+    <string name="settings_seek_bar">Edistymispalkin muoto</string>
     <string name="settings_seek_bar_description">Pylväät ja aaltomuoto näyttävät, kuinka kovaa kappale soi eri kohdissa. Koko kappaleen on oltava laitteella: paikallisena, ladattuna tai toistoa varten esiladattuna. Muuten näkyy yksinkertainen palkki.</string>
     <string name="seek_bar_bars">Pylväät</string>
     <string name="seek_bar_waveform">Aaltomuoto</string>
@@ -313,7 +318,7 @@
     <string name="favorite_removed">”%1$s” poistettu suosikeista</string>
     <string name="library_playlists">Soittolistat</string>
     <string name="library_stats">Tilastot</string>
-    <string name="music_stats_empty">Mitään ei ole vielä soitettu. Kappale lasketaan, kun olet kuullut siitä puolet tai 30 sekuntia.</string>
+    <string name="music_stats_empty">Mitään ei ole vielä soitettu. Kappale lasketaan, kun olet kuullut siitä vähintään puolet tai 30 sekuntia. Se näkyy tässä, kun se päättyy tai siirryt seuraavaan.</string>
     <plurals name="music_stats_plays">
         <item quantity="one">%1$d toistokerta</item>
         <item quantity="other">%1$d toistokertaa</item>
@@ -441,8 +446,8 @@
     <string name="downloads_empty">Mitään ei ole vielä ladattu. Avaa palvelimelta albumi tai äänikirja ja napauta latausnuolta, niin voit kuunnella offline-tilassa.</string>
     <string name="downloads_storage">Käytössä %1$s · vapaana %2$s</string>
     <plurals name="downloads_pending">
-        <item quantity="one">%1$d raita jäljellä</item>
-        <item quantity="other">%1$d raitaa jäljellä</item>
+        <item quantity="one">%1$d lataus jäljellä</item>
+        <item quantity="other">%1$d latausta jäljellä</item>
     </plurals>
     <string name="downloads_waiting_hint">Lataukset alkavat heti, kun sopiva verkko on käytettävissä.</string>
     <string name="downloads_no_room">Tallennustilaa ei ole tarpeeksi</string>
@@ -584,8 +589,8 @@
     <string name="watch_storage_limit">Tallennustilan raja</string>
     <string name="watch_storage_auto">Kunnes vapaata tilaa on 1 Gt</string>
     <string name="watch_storage_gb">Enintään %1$d Gt</string>
-    <string name="watch_require_charging">Siirrä vain laturissa</string>
-    <string name="watch_require_charging_summary">Kello hakee tiedostot Wi-Fi-yhteydellä, kun se on laturissa. Pois: myös ilman laturia.</string>
+    <string name="watch_require_charging">Lataa vain laturissa</string>
+    <string name="watch_require_charging_summary">Kello lataa tiedostoja vain ollessaan laturissa. Pois: myös akkukäytössä.</string>
     <string name="watch_clear">Poista kaikki kellosta</string>
     <string name="watch_clear_text">Valinta tyhjennetään; kello poistaa siihen siirretyn musiikin, jaksot ja äänikirjat.</string>
     <string name="watch_status_storage">Kellon tallennustila: käytössä %1$s, vapaana %2$s</string>
@@ -655,7 +660,7 @@
     <string name="recent_removed">”%1$s” poistettu listalta ”Viimeksi lisätyt”</string>
     <string name="recent_clear">Tyhjennä ”Viimeksi lisätyt”</string>
     <string name="recent_clear_title">Tyhjennetäänkö ”Viimeksi lisätyt”?</string>
-    <string name="recent_clear_message">Kaikki jaksot poistuvat tältä riviltä, kunnes uusia ilmestyy. ”Jatka kuuntelua” pysyy ennallaan; kirjaston ”Uudet”-välilehti näyttää edelleen kaikki jaksot.</string>
+    <string name="recent_clear_message">Kaikki jaksot poistuvat tältä riviltä, kunnes uusia ilmestyy. Jono pysyy ennallaan; kirjaston ”Uudet”-välilehti näyttää edelleen kaikki jaksot.</string>
     <string name="recent_clear_confirm">Tyhjennä</string>
     <string name="spoken_continue_series">Jatka sarjaa</string>
     <string name="spoken_downloaded">Ladatut</string>
@@ -704,6 +709,7 @@
     <string name="clip_share_label">leike %1$s–%2$s</string>
     <string name="spoken_percent_listened">%1$d %% kuunneltu</string>
     <string name="spoken_finished">Kuunneltu</string>
+    <string name="episode_played">Kuunneltu</string>
     <string name="spoken_previous_chapter">Edellinen luku</string>
     <string name="spoken_next_chapter">Seuraava luku</string>
     <string name="spoken_speed_value">%1$s×</string>
@@ -865,7 +871,7 @@
     <string name="podcast_download_episode">Lataa jakso</string>
     <string name="podcast_download_cancel">Peruuta lataus</string>
     <string name="podcast_download_offline">Ei yhteyttä. Lataus alkaa heti, kun olet verkossa.</string>
-    <string name="podcast_download_waiting_wifi">Odotetaan Wi-Fi-yhteyttä. Voit sallia mobiilidatan kohdassa Asetukset → Podcastit.</string>
+    <string name="podcast_download_waiting_wifi">Odotetaan Wi-Fi-yhteyttä. Voit sallia mobiilidatan kohdassa Asetukset → Podcastit → Lataukset ja mobiilidata.</string>
     <string name="podcast_download_remove">Poista lataus</string>
     <string name="podcast_download_retry">Lataus epäonnistui, yritä uudelleen</string>
     <string name="book_download">Lataa</string>
@@ -914,7 +920,7 @@
     </plurals>
     <string name="podcast_remove_heard_downloads">Poista kuunneltujen jaksojen lataukset</string>
     <string name="podcast_continuous">Lisää seuraava jakso jonoon</string>
-    <string name="podcast_continuous_summary">Kun aloitat jakson, seuraava kuuntelematon jakso lisätään heti sen perään listaan ”Jatka kuuntelua”.</string>
+    <string name="podcast_continuous_summary">Kun aloitat jakson, seuraava kuuntelematon jakso lisätään jonoon heti sen perään.</string>
     <string name="podcast_newest_first">Uusin jakso ensin</string>
     <string name="podcast_newest_first_summary">Mikä jakso lisätään jonoon seuraavaksi: seuraava uudempi. Pois: seuraava vanhempi.</string>
     <string name="podcast_search_in">Hae kohteesta %1$s</string>
@@ -924,6 +930,8 @@
     <string name="episode_queue_remove">Poista jonosta</string>
     <string name="episode_mark_played">Merkitse kuunnelluksi</string>
     <string name="episode_mark_unplayed">Merkitse kuuntelemattomaksi</string>
+    <string name="book_mark_finished">Merkitse loppuun kuunnelluksi</string>
+    <string name="book_mark_unfinished">Merkitse keskeneräiseksi</string>
     <string name="episode_mark_played_play_next">Merkitse kuunnelluksi ja toista seuraava</string>
     <string name="episode_reset_position">Nollaa toistokohta</string>
     <string name="episode_play_next">Toista seuraavaksi</string>
@@ -950,7 +958,7 @@
         <item quantity="one">%1$d uusi jakso viime kuuntelun jälkeen</item>
         <item quantity="other">%1$d uutta jaksoa viime kuuntelun jälkeen</item>
     </plurals>
-    <string name="podcast_queue_mode">Listalla ”Jatka kuuntelua”</string>
+    <string name="podcast_queue_mode">Uudet jaksot jonossa</string>
     <string name="podcast_queue_mode_all">Kaikki uudet jaksot</string>
     <string name="podcast_queue_mode_newest">Vain uusin</string>
     <string name="podcast_queue_mode_manual">Vain käsin</string>
@@ -968,15 +976,14 @@
     </plurals>
     <string name="queue_clear">Tyhjennä jono</string>
     <string name="queue_clear_title">Tyhjennetäänkö jono?</string>
-    <string name="podcast_queue_clear_message">Kaikki jaksot poistuvat listalta ”Jatka kuuntelua”; soittimeen ladattu jakso jää. Kohdat säilyvät, ja uudet jaksot ilmestyvät taas tavalliseen tapaan. Kuunnellut jaksot poistuvat jonosta itsestään.</string>
+    <string name="podcast_queue_clear_message">Kaikki jaksot poistuvat jonosta; soittimeen ladattu jakso jää. Kohdat säilyvät, ja uudet jaksot ilmestyvät taas tavalliseen tapaan. Kuunnellut jaksot poistuvat siitä itsestään.</string>
     <string name="music_queue_clear_message">Kaikki kappaleet poistuvat jonosta paitsi soiva kappale.</string>
-    <string name="book_queue_clear_message">Kaikki äänikirjat poistuvat listalta ”Jatka kuuntelua” (Audiobookshelfissa myös kaikilla laitteilla); soittimeen ladattu äänikirja jää. Kohdat säilyvät, ja äänikirja palaa heti, kun se soi taas.</string>
+    <string name="book_queue_clear_message">Kaikki äänikirjat poistuvat jonosta (Audiobookshelfissa myös kaikilla laitteilla); soittimeen ladattu äänikirja jää. Kohdat säilyvät, ja äänikirja palaa heti, kun se soi taas.</string>
     <string name="book_queue_empty">Yhtään äänikirjaa ei ole aloitettu.</string>
     <plurals name="book_queue_summary">
         <item quantity="one">%1$d äänikirja · %2$s jäljellä</item>
         <item quantity="other">%1$d äänikirjaa · %2$s jäljellä</item>
     </plurals>
-    <string name="book_hide_from_continue">Poista listalta ”Jatka kuuntelua”</string>
     <string name="book_series_volume">%1$s · Kirja %2$s</string>
     <string name="series_finished_count" tools:ignore="PluralsCandidate">Kuunneltu %1$d/%2$d</string>
     <string name="series_all_finished" tools:ignore="PluralsCandidate">Kaikki kuunneltu (%1$d)</string>
@@ -1043,7 +1050,7 @@
     <string name="podcast_history_all">Näytä kaikki</string>
     <string name="podcast_history_empty">Mitään ei ole vielä kuunneltu.</string>
     <string name="podcast_history_gone">ei enää syötteessä</string>
-    <string name="podcast_stats_empty">Mitään ei ole vielä kuunneltu. Kuunteluaikasi näkyy tässä heti, kun toistat jakson tai tuot tietokannan kohdassa Asetukset → Podcastit.</string>
+    <string name="podcast_stats_empty">Mitään ei ole vielä kuunneltu. Kuunteluaikasi näkyy tässä heti, kun toistat jakson tai tuot tietokannan kohdassa Asetukset → Podcastit → Tiedot.</string>
     <string name="podcast_stats_hours">%1$d h</string>
     <string name="podcast_stats_minutes">%1$d min</string>
     <string name="podcast_stats_seconds">%1$d s</string>
@@ -1098,9 +1105,9 @@
     <string name="podcast_unsubscribe_summary">Arkistoi se tai poista se jaksoineen ja edistymisineen</string>
     <string name="podcast_remove_heard_downloads_summary">Vapauttaa tallennustilaa; jaksot pysyvät listassa</string>
     <string name="podcast_unsubscribe_title">Perutaanko tilaus?</string>
-    <string name="podcast_unsubscribe_message">”%1$s” poistetaan kaikkine jaksoineen ja kuuntelun edistymisineen.\n\nArkistointi sen sijaan piilottaa podcastin kaikkialta ja poistaa vain lataukset; kuuntelun edistyminen ja tilastot säilyvät. Voit palauttaa sen kohdassa Asetukset → Podcastit.</string>
+    <string name="podcast_unsubscribe_message">”%1$s” poistetaan kaikkine jaksoineen ja kuuntelun edistymisineen.\n\nArkistointi sen sijaan piilottaa podcastin kaikkialta ja poistaa vain lataukset; kuuntelun edistyminen ja tilastot säilyvät. Voit palauttaa sen kohdassa Asetukset → Podcastit → Lähteet.</string>
     <string name="podcast_archive">Arkistoi</string>
-    <string name="podcast_archived_done">”%1$s” arkistoitu. Ota se uudelleen käyttöön kohdassa Asetukset → Podcastit.</string>
+    <string name="podcast_archived_done">”%1$s” arkistoitu. Ota se uudelleen käyttöön kohdassa Asetukset → Podcastit → Lähteet.</string>
     <string name="podcast_archived_title">Jo tilattu</string>
     <string name="podcast_archived_message">Olet jo tilannut podcastin ”%1$s”, mutta se on arkistoitu. Otetaanko tilaus uudelleen käyttöön? Kuuntelun edistyminen ja tilastot ovat yhä tallessa.</string>
     <string name="podcast_reactivate">Ota uudelleen käyttöön</string>
@@ -1129,14 +1136,14 @@
         <item quantity="other">%d tunnin välein</item>
     </plurals>
     <string name="settings_podcast_auto_play_next">Toista seuraava jakso automaattisesti</string>
-    <string name="settings_podcast_auto_play_next_summary">Kun jakso päättyy, seuraava jakso listalla ”Jatka kuuntelua” alkaa.</string>
+    <string name="settings_podcast_auto_play_next_summary">Kun jakso päättyy, jonon seuraava jakso alkaa.</string>
     <string name="settings_podcast_mobile">Käytä myös mobiilidataa</string>
     <string name="settings_podcast_mobile_summary">Pois: automaattinen päivitys ja jaksojen lataus vain Wi-Fi-yhteydellä. Käsin päivittäminen käyttää myös mobiilidataa.</string>
-    <string name="book_download_waiting_wifi">Odotetaan Wi-Fi-yhteyttä. Voit sallia mobiilidatan kohdassa Asetukset → Äänikirjat.</string>
+    <string name="book_download_waiting_wifi">Odotetaan Wi-Fi-yhteyttä. Voit sallia mobiilidatan kohdassa Asetukset → Äänikirjat → Lataukset ja mobiilidata.</string>
     <string name="settings_book_mobile">Käytä myös mobiilidataa</string>
     <string name="settings_book_mobile_summary">Pois: äänikirjat ladataan vain Wi-Fi-yhteydellä.</string>
     <string name="settings_book_auto_started">Lataa aloitetut äänikirjat automaattisesti</string>
-    <string name="settings_book_auto_started_summary">Kaksi ensimmäistä äänikirjaa listalla ”Jatka kuuntelua”, vain Wi-Fi-yhteydellä.</string>
+    <string name="settings_book_auto_started_summary">Jonon kaksi ensimmäistä äänikirjaa, vain Wi-Fi-yhteydellä.</string>
     <string name="settings_book_auto_next">Lataa sarjan seuraava äänikirja</string>
     <string name="settings_book_auto_next_summary" formatted="false">Kun äänikirjasta on kuunneltu 80 %, sarjan seuraava äänikirja, vain Wi-Fi-yhteydellä.</string>
     <string name="settings_book_load_expiring">Lataa ARD Soundsista poistuvat äänikirjat</string>
@@ -1235,6 +1242,8 @@
     <string name="queue_removed">”%1$s” poistettu jonosta</string>
     <string name="episode_marked_played">”%1$s” merkitty kuunnelluksi</string>
     <string name="episode_marked_unplayed">”%1$s” merkitty kuuntelemattomaksi</string>
+    <string name="book_marked_finished">”%1$s” merkitty loppuun kuunnelluksi</string>
+    <string name="book_marked_unfinished">”%1$s” merkitty keskeneräiseksi</string>
     <string name="episode_swipe_loaded">”%1$s” soi, ja sen toisto pysähtyisi.</string>
     <string name="episode_swipe_loaded_paused">”%1$s” on juuri nyt ladattuna soittimeen.</string>
     <string name="episode_select">Valitse</string>
@@ -1423,7 +1432,7 @@
     <string name="ard_upload_no_permission">Palvelin hylkäsi lähetyksen. Tarkista tilisi ”Upload”-oikeus.</string>
     <string name="ard_upload_server_error">Palvelin ei voinut tallentaa äänikirjaa (HTTP 500). Yleensä Audiobookshelf ei voi kirjoittaa kirjastokansioon: tarkista, että palvelimella on siihen kirjoitusoikeus.</string>
     <string name="ard_upload_failed">Lähetys epäonnistui. Yritä myöhemmin uudelleen.</string>
-    <string name="ard_upload_not_yet">Lähetetty. Palvelin ei ole vielä skannannut äänikirjaa. Kun myöhempi synkronointi löytää sen sieltä, edistyminen, nopeus ja kirjanmerkit siirtyvät sille. Tämä ARD Soundsin kopio säilyy.</string>
+    <string name="ard_upload_not_yet">Lähetetty. Palvelin ei ole vielä skannannut äänikirjaa. Kun myöhempi päivitys löytää sen sieltä, edistyminen, nopeus ja kirjanmerkit siirtyvät sille. Tämä ARD Soundsin kopio säilyy.</string>
     <string name="ard_upload_kept_playing">Lähetetty. Tämä ARD Soundsin kopio soi juuri nyt ja säilyy; poista se myöhemmin toiminnolla ”Poista kirjastosta”.</string>
     <string name="ard_upload_done">Lähetetty Audiobookshelfiin</string>
     <string name="action_ok">OK</string>
@@ -1476,9 +1485,9 @@
     <string name="settings_notifications_disabled_summary">EarLoft ei voi näyttää ilmoituksia; toiston säätimet näkyvät silti. Napauta salliaksesi ilmoitukset.</string>
     <string name="settings_notifications_podcast_hint">Uudet jaksot voi poistaa käytöstä myös yksittäisiltä podcasteilta podcastin asetuksissa.</string>
     <string name="settings_notifications_hint">Napauta ilmoitusta määrittääksesi sen Androidin asetuksissa: pois, äänetön, äänellä tai ponnahdusilmoituksena. Toistettavan sisällön ilmoitus näkyy aina, sillä Android tarvitsee sen taustatoistoon.</string>
-    <string name="notification_channel_new_music_summary">Kun synkronointi löytää uusia albumeja palvelimiltasi</string>
+    <string name="notification_channel_new_music_summary">Kun päivitys löytää uusia albumeja palvelimiltasi</string>
     <string name="notification_channel_new_episodes_summary">Kun päivitys löytää podcasteistasi uusia jaksoja</string>
-    <string name="notification_channel_new_books_summary">Kun synkronointi löytää uusia äänikirjoja</string>
+    <string name="notification_channel_new_books_summary">Kun päivitys löytää uusia äänikirjoja</string>
     <string name="notification_channel_device_sync_summary">Kun laitteiden välinen synkronointi vaatii uuden kirjautumisen</string>
     <string name="notification_channel_downloads_summary">Kun musiikkia, jaksoja tai äänikirjoja ladataan</string>
     <string name="notification_channel_library_scan_summary">Kun tiedostojaon monia uusia tiedostoja luetaan</string>
@@ -1613,7 +1622,7 @@
     <string name="recap_hide_once">Vain tällä kertaa</string>
     <string name="recap_hide_once_summary">Seuraava katsaus näytetään taas.</string>
     <string name="recap_hide_always">Pysyvästi</string>
-    <string name="recap_hide_always_summary">Voit ottaa sen taas käyttöön asetusten kohdassa ”Ulkoasu”.</string>
+    <string name="recap_hide_always_summary">Voit ottaa sen taas käyttöön kohdassa Asetukset → %1$s → Ulkoasu.</string>
     <string name="recap_page">Sivu %1$d/%2$d</string>
     <string name="recap_previous">Edellinen sivu</string>
     <string name="settings_recap">Vuosikatsaus etusivulla</string>

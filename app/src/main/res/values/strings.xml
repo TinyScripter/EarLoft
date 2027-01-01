@@ -5,6 +5,7 @@
     <string name="nav_library">Library</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_downloads">Downloads</string>
+    <string name="settings_storage_downloads">Storage and downloads</string>
 
     <!-- Permissions -->
     <string name="permission_title">Access to your music</string>
@@ -67,7 +68,7 @@
     <string name="sort_recently_added">Recently added</string>
     <string name="sort_recently_played">Recently played</string>
     <string name="sort_album_count">Most albums</string>
-    <string name="library_empty">No music yet. Set up a music server or use the music on this device (Settings → Music).</string>
+    <string name="library_empty">No music yet. Set up a music server or use the music on this device (Settings → Music → Sources).</string>
     <string name="spoken_no_series">No series yet.</string>
     <string name="spoken_no_authors">No authors yet.</string>
     <string name="library_syncing">Updating library …</string>
@@ -95,7 +96,7 @@
     <string name="home_random_albums">Random albums</string>
 
     <!-- Search -->
-    <string name="search_hint">Songs, albums, artists</string>
+    <string name="search_hint">Songs, albums, artists, genres</string>
     <string name="search_hint_all">Search everywhere</string>
     <string name="search_hint_podcasts">Episodes, subscriptions</string>
     <string name="search_hint_books">Audiobooks, series, authors</string>
@@ -149,6 +150,10 @@
 
     <!-- Chromecast -->
     <string name="cast_playing_on">Playing on %1$s</string>
+    <!-- Read out for the cast button; replaces the untranslated texts of the library, which uses the same names. -->
+    <string name="media_route_button_connected" tools:ignore="UnusedResources">Cast. Connected</string>
+    <string name="media_route_button_connecting" tools:ignore="UnusedResources">Cast. Connecting</string>
+    <string name="media_route_button_disconnected" tools:ignore="UnusedResources">Cast. Not connected</string>
     <string name="cast_volume">Volume</string>
     <string name="cast_volume_percent">%1$d%%</string>
     <string name="cast_load_failed">The Cast device could not load the tracks. Playback is back on this phone.</string>
@@ -164,8 +169,8 @@
     </plurals>
 
     <!-- Settings & servers -->
-    <string name="settings_refresh_all">Sync all sources now</string>
-    <string name="settings_music_sync_interval">Sync servers automatically</string>
+    <string name="settings_refresh_all">Refresh all sources now</string>
+    <string name="settings_music_sync_interval">Refresh servers automatically</string>
     <string name="settings_sync_never">Never</string>
     <string name="settings_sync_daily">Daily</string>
     <string name="settings_sync_weekly">Weekly</string>
@@ -174,7 +179,8 @@
         <item quantity="one">%d subscription</item>
         <item quantity="other">%d subscriptions</item>
     </plurals>
-    <string name="settings_music_summary_local">%1$s · local music</string>
+    <string name="settings_status_local_music">local music</string>
+    <string name="settings_no_source">No source set up yet</string>
     <string name="settings_books_on_device">audiobooks on this device</string>
     <string name="summary_joined">%1$s · %2$s</string>
     <string name="new_content_text">%1$s %2$s</string>
@@ -191,8 +197,8 @@
     <string name="settings_section_skip">Skipping</string>
     <string name="settings_section_resume">Resuming</string>
     <string name="settings_section_appearance">Appearance</string>
-    <string name="settings_refresh_music">Sync music now</string>
-    <string name="settings_refresh_audiobooks">Sync audiobooks now</string>
+    <string name="settings_refresh_music">Refresh music now</string>
+    <string name="settings_refresh_audiobooks">Refresh audiobooks now</string>
     <string name="settings_refresh_podcasts">Refresh podcasts now</string>
     <string name="settings_section_opml">Import &amp; export</string>
     <string name="settings_opml_title">EarLoft subscriptions</string>
@@ -263,7 +269,7 @@
     <string name="settings_online_lyrics_summary">Fills in missing lyrics and adds synced ones from LRCLIB. Song title and artist are sent to LRCLIB for this.</string>
     <string name="settings_mini_player_lyrics">Lyrics in the mini player</string>
     <string name="settings_mini_player_lyrics_summary">While a song plays, the mini player shows the current line of synced lyrics instead of the artist. Lyrics from LRCLIB only once the player has loaded them.</string>
-    <string name="settings_seek_bar">Progress bar</string>
+    <string name="settings_seek_bar">Shape of the progress bar</string>
     <string name="settings_seek_bar_description">Bars and waveform show how loud the song is over its length. This needs the whole song on the device: local, downloaded or preloaded for playback. Otherwise the plain bar appears.</string>
     <string name="seek_bar_bars">Bars</string>
     <string name="seek_bar_waveform">Waveform</string>
@@ -321,7 +327,7 @@
     <string name="favorite_removed">“%1$s” removed from favorites</string>
     <string name="library_playlists">Playlists</string>
     <string name="library_stats">Statistics</string>
-    <string name="music_stats_empty">Nothing played yet. Songs count as soon as you have heard half of them or 30 seconds.</string>
+    <string name="music_stats_empty">Nothing played yet. A song counts once you have heard at least half of it or 30 seconds; it appears here when it ends or you move on to the next one.</string>
     <plurals name="music_stats_plays">
         <item quantity="one">%1$d play</item>
         <item quantity="other">%1$d plays</item>
@@ -419,15 +425,15 @@
 
     <!-- Downloads -->
     <string name="action_download">Download</string>
-    <string name="action_remove_download">Remove download</string>
-    <string name="song_download_removed">Download of “%1$s” removed</string>
+    <string name="action_remove_download">Delete download</string>
+    <string name="song_download_removed">Download of “%1$s” deleted</string>
     <string name="action_cancel_download">Cancel download</string>
-    <string name="download_album_done">Downloaded – remove download</string>
+    <string name="download_album_done">Downloaded – delete download</string>
     <string name="download_album_running">Downloading – cancel</string>
-    <string name="download_album_remove_title">Remove download?</string>
+    <string name="download_album_remove_title">Delete download?</string>
     <string name="download_album_remove_text">The downloaded files of “%1$s” will be deleted. The album stays in the library and can still be streamed.</string>
     <string name="action_download_artist">Download all albums</string>
-    <string name="download_artist_remove_title">Remove downloads?</string>
+    <string name="download_artist_remove_title">Delete downloads?</string>
     <string name="download_artist_remove_text">The downloaded files of all albums by “%1$s” will be deleted. The albums stay in the library and can still be streamed.</string>
     <string name="artist_most_played">Most played</string>
     <string name="artist_albums">Albums</string>
@@ -449,15 +455,15 @@
     <string name="downloads_empty">Nothing downloaded yet. Open an album or an audiobook from the server and tap the download arrow to listen offline.</string>
     <string name="downloads_storage">%1$s used · %2$s free</string>
     <plurals name="downloads_pending">
-        <item quantity="one">%1$d track left</item>
-        <item quantity="other">%1$d tracks left</item>
+        <item quantity="one">%1$d download left</item>
+        <item quantity="other">%1$d downloads left</item>
     </plurals>
     <string name="downloads_waiting_hint">Downloads start as soon as a suitable network is available.</string>
     <string name="downloads_no_room">Not enough storage</string>
     <string name="downloads_no_room_hint">Downloads continue on their own as soon as there is room again.</string>
     <string name="downloads_retry">Try again</string>
-    <string name="downloads_remove_all">Remove all downloads</string>
-    <string name="downloads_remove_all_title">Remove all downloads?</string>
+    <string name="downloads_remove_all">Delete all downloads</string>
+    <string name="downloads_remove_all_title">Delete all downloads?</string>
     <string name="downloads_remove_all_text">All downloaded files will be deleted. The library is kept. Automatic downloads leave them out until you download them yourself.</string>
     <string name="downloads_remove_all_text_shown">The downloaded files of the sections shown here will be deleted. Those of hidden sections and the library are kept. Automatic downloads leave them out until you download them yourself.</string>
     <string name="downloads_hidden_areas">Another %1$s in hidden sections</string>
@@ -468,13 +474,13 @@
     <string name="settings_music_mobile">Also use mobile data</string>
     <string name="settings_music_mobile_summary">Off: music is only downloaded on Wi-Fi.</string>
     <string name="settings_auto_download_favorites">Download favorites automatically</string>
-    <string name="settings_auto_download_favorites_summary">New favorites are downloaded, removed favorites are deleted again. Favorite albums are downloaded in full. Applies to servers from which not everything is downloaded anyway. Downloads you remove yourself stay removed until you download them again.</string>
+    <string name="settings_auto_download_favorites_summary">New favorites are downloaded, removed favorites are deleted again. Favorite albums are downloaded in full. Applies to servers from which not everything is downloaded anyway. Downloads you delete yourself stay deleted until you download them again.</string>
     <string name="settings_auto_download_favorite_artists">Include favorite artists</string>
     <string name="settings_auto_download_favorite_artists_summary">Also downloads everything by your favorite artists. This can take a lot of storage.</string>
     <string name="settings_auto_download_newest_albums">Download newest albums automatically</string>
-    <string name="settings_auto_download_newest_albums_summary">The most recently added albums on your servers. Albums that drop out are deleted again. Downloads you remove yourself stay removed until you download them again.</string>
+    <string name="settings_auto_download_newest_albums_summary">The most recently added albums on your servers. Albums that drop out are deleted again. Downloads you delete yourself stay deleted until you download them again.</string>
     <string name="settings_auto_download_most_played_albums">Download most played albums automatically</string>
-    <string name="settings_auto_download_most_played_albums_summary">The albums played most in the last 90 days (at least 3 plays). Albums that drop out are deleted again. Downloads you remove yourself stay removed until you download them again.</string>
+    <string name="settings_auto_download_most_played_albums_summary">The albums played most in the last 90 days (at least 3 plays). Albums that drop out are deleted again. Downloads you delete yourself stay deleted until you download them again.</string>
     <string name="settings_auto_download_albums_off">Off</string>
     <string name="settings_auto_download_albums_custom">Custom number</string>
     <string name="settings_auto_download_albums_apply">Apply</string>
@@ -592,8 +598,8 @@
     <string name="watch_storage_limit">Storage limit</string>
     <string name="watch_storage_auto">Down to 1 GB free storage</string>
     <string name="watch_storage_gb">At most %1$d GB</string>
-    <string name="watch_require_charging">Load only while charging</string>
-    <string name="watch_require_charging_summary">The watch loads over Wi-Fi while it is charging. Off: also without a charger.</string>
+    <string name="watch_require_charging">Download only while charging</string>
+    <string name="watch_require_charging_summary">The watch only downloads while it is charging. Off: also on battery.</string>
     <string name="watch_clear">Remove everything from the watch</string>
     <string name="watch_clear_text">The selection is cleared; the watch deletes the loaded music, episodes and audiobooks.</string>
     <string name="watch_status_storage">Watch storage: %1$s used, %2$s free</string>
@@ -663,7 +669,7 @@
     <string name="recent_removed">“%1$s” removed from Recently added</string>
     <string name="recent_clear">Clear Recently added</string>
     <string name="recent_clear_title">Clear Recently added?</string>
-    <string name="recent_clear_message">All episodes leave this row until new ones appear. Continue listening stays as it is; the New tab of the library still lists every episode.</string>
+    <string name="recent_clear_message">All episodes leave this row until new ones appear. The queue stays as it is; the New tab of the library still lists every episode.</string>
     <string name="recent_clear_confirm">Clear</string>
     <string name="spoken_continue_series">Continue series</string>
     <string name="spoken_downloaded">Downloaded</string>
@@ -712,6 +718,7 @@
     <string name="clip_share_label">clip %1$s–%2$s</string>
     <string name="spoken_percent_listened">%1$d%% listened</string>
     <string name="spoken_finished">Finished</string>
+    <string name="episode_played">Played</string>
     <string name="spoken_previous_chapter">Previous chapter</string>
     <string name="spoken_next_chapter">Next chapter</string>
     <string name="spoken_speed_value">%1$s×</string>
@@ -869,12 +876,12 @@
     <string name="podcast_none">No subscriptions yet. Tap “Add podcast” to enter a feed address or search a directory.</string>
     <string name="podcast_refresh">Refresh podcasts</string>
     <string name="podcast_auto_download">Download new episodes automatically</string>
-    <string name="podcast_auto_download_summary">Keeps the newest unheard episodes on this device. With “Only the newest”, older ones never started are removed again.</string>
+    <string name="podcast_auto_download_summary">Keeps the newest unplayed episodes on this device. With “Only the newest”, older ones never started are removed again.</string>
     <string name="podcast_download_episode">Download episode</string>
     <string name="podcast_download_cancel">Cancel download</string>
     <string name="podcast_download_offline">No connection. The download starts as soon as you are online.</string>
-    <string name="podcast_download_waiting_wifi">Waiting for Wi-Fi. You can allow mobile data in Settings → Podcasts.</string>
-    <string name="podcast_download_remove">Remove download</string>
+    <string name="podcast_download_waiting_wifi">Waiting for Wi-Fi. You can allow mobile data in Settings → Podcasts → Downloads and mobile data.</string>
+    <string name="podcast_download_remove">Delete download</string>
     <string name="podcast_download_retry">Download failed, try again</string>
     <string name="book_download">Download</string>
     <string name="book_download_retry">Retry</string>
@@ -920,9 +927,9 @@
         <item quantity="one">%1$d episode · %2$s</item>
         <item quantity="other">%1$d episodes · %2$s</item>
     </plurals>
-    <string name="podcast_remove_heard_downloads">Delete downloads of heard episodes</string>
+    <string name="podcast_remove_heard_downloads">Delete downloads of played episodes</string>
     <string name="podcast_continuous">Queue the next episode</string>
-    <string name="podcast_continuous_summary">When you start an episode, the next unheard one is added right behind it in Continue listening.</string>
+    <string name="podcast_continuous_summary">When you start an episode, the next unplayed one is added to the queue right behind it.</string>
     <string name="podcast_newest_first">Newest episode first</string>
     <string name="podcast_newest_first_summary">Which episode is queued next: the next newer one. Off: the next older one.</string>
     <string name="podcast_search_in">Search in %1$s</string>
@@ -932,6 +939,8 @@
     <string name="episode_queue_remove">Remove from queue</string>
     <string name="episode_mark_played">Mark as played</string>
     <string name="episode_mark_unplayed">Mark as unplayed</string>
+    <string name="book_mark_finished">Mark as finished</string>
+    <string name="book_mark_unfinished">Mark as not finished</string>
     <string name="episode_mark_played_play_next">Mark as played and play next</string>
     <string name="episode_reset_position">Reset playback position</string>
     <string name="episode_play_next">Play next</string>
@@ -946,7 +955,7 @@
     <string name="sort_duration">Length</string>
     <string name="sort_book_count">Most audiobooks</string>
     <string name="episode_filter_all">All</string>
-    <string name="episode_filter_unheard">Unheard</string>
+    <string name="episode_filter_unheard">Unplayed</string>
     <string name="episode_filter_started">Started</string>
     <string name="episode_filter_downloaded">Downloaded</string>
     <string name="episode_filter_starred">Starred</string>
@@ -958,7 +967,7 @@
         <item quantity="one">%1$d new episode since you last listened</item>
         <item quantity="other">%1$d new episodes since you last listened</item>
     </plurals>
-    <string name="podcast_queue_mode">In Continue listening</string>
+    <string name="podcast_queue_mode">New episodes in the queue</string>
     <string name="podcast_queue_mode_all">All new episodes</string>
     <string name="podcast_queue_mode_newest">Only the newest</string>
     <string name="podcast_queue_mode_manual">Only by hand</string>
@@ -969,22 +978,21 @@
         <item quantity="one">Only the newest</item>
         <item quantity="other">The newest %1$d</item>
     </plurals>
-    <string name="podcast_keep_episodes_description">Older episodes you never started are hidden from the lists. Started and heard episodes stay; the feed itself is not changed.</string>
+    <string name="podcast_keep_episodes_description">Older episodes you never started are hidden from the lists. Started and played episodes stay; the feed itself is not changed.</string>
     <plurals name="podcast_queue_summary">
         <item quantity="one">%1$d episode · %2$s left</item>
         <item quantity="other">%1$d episodes · %2$s left</item>
     </plurals>
     <string name="queue_clear">Clear queue</string>
     <string name="queue_clear_title">Clear the queue?</string>
-    <string name="podcast_queue_clear_message">All episodes leave Continue listening; the one that is loaded stays. Positions are kept, and new episodes appear again as usual. Heard episodes leave the queue by themselves.</string>
+    <string name="podcast_queue_clear_message">All episodes leave the queue; the one that is loaded stays. Positions are kept, and new episodes appear again as usual. Played episodes leave it by themselves.</string>
     <string name="music_queue_clear_message">All songs leave the queue except the one that is playing.</string>
-    <string name="book_queue_clear_message">All audiobooks leave Continue listening (on Audiobookshelf on all devices too); the one that is loaded stays. Positions are kept, and an audiobook comes back as soon as it plays again.</string>
+    <string name="book_queue_clear_message">All audiobooks leave the queue (on Audiobookshelf on all devices too); the one that is loaded stays. Positions are kept, and an audiobook comes back as soon as it plays again.</string>
     <string name="book_queue_empty">No audiobook is started.</string>
     <plurals name="book_queue_summary">
         <item quantity="one">%1$d audiobook · %2$s left</item>
         <item quantity="other">%1$d audiobooks · %2$s left</item>
     </plurals>
-    <string name="book_hide_from_continue">Remove from Continue listening</string>
     <string name="book_series_volume">%1$s · Book %2$s</string>
     <string name="series_finished_count" tools:ignore="PluralsCandidate">%1$d of %2$d finished</string>
     <string name="series_all_finished" tools:ignore="PluralsCandidate">All %1$d finished</string>
@@ -1051,7 +1059,7 @@
     <string name="podcast_history_all">Show all</string>
     <string name="podcast_history_empty">Nothing played yet.</string>
     <string name="podcast_history_gone">no longer in the feed</string>
-    <string name="podcast_stats_empty">Nothing listened to yet. Your listening time appears here as soon as you play an episode or import a database under Settings → Podcasts.</string>
+    <string name="podcast_stats_empty">Nothing listened to yet. Your listening time appears here as soon as you play an episode or import a database under Settings → Podcasts → Data.</string>
     <string name="podcast_stats_hours">%1$d h</string>
     <string name="podcast_stats_minutes">%1$d min</string>
     <string name="podcast_stats_seconds">%1$d s</string>
@@ -1106,9 +1114,9 @@
     <string name="podcast_unsubscribe_summary">Archive it, or remove it with its episodes and progress</string>
     <string name="podcast_remove_heard_downloads_summary">Frees up storage; the episodes stay in the list</string>
     <string name="podcast_unsubscribe_title">Unsubscribe?</string>
-    <string name="podcast_unsubscribe_message">“%1$s” will be removed with all episodes and your listening progress.\n\nArchiving hides the podcast everywhere instead and only deletes the downloads; listening progress and statistics stay. You can bring it back under Settings → Podcasts.</string>
+    <string name="podcast_unsubscribe_message">“%1$s” will be removed with all episodes and your listening progress.\n\nArchiving hides the podcast everywhere instead and only deletes the downloads; listening progress and statistics stay. You can bring it back under Settings → Podcasts → Sources.</string>
     <string name="podcast_archive">Archive</string>
-    <string name="podcast_archived_done">“%1$s” archived. Reactivate it under Settings → Podcasts.</string>
+    <string name="podcast_archived_done">“%1$s” archived. Reactivate it under Settings → Podcasts → Sources.</string>
     <string name="podcast_archived_title">Already subscribed</string>
     <string name="podcast_archived_message">You are already subscribed to “%1$s”, but it is archived. Reactivate the subscription? Your listening progress and statistics are still there.</string>
     <string name="podcast_reactivate">Reactivate</string>
@@ -1137,14 +1145,14 @@
         <item quantity="other">Every %d hours</item>
     </plurals>
     <string name="settings_podcast_auto_play_next">Play the next episode automatically</string>
-    <string name="settings_podcast_auto_play_next_summary">When an episode ends, the next one in Continue listening starts.</string>
+    <string name="settings_podcast_auto_play_next_summary">When an episode ends, the next one in the queue starts.</string>
     <string name="settings_podcast_mobile">Also use mobile data</string>
     <string name="settings_podcast_mobile_summary">Off: automatic refreshing and downloading episodes only run on Wi-Fi. Refreshing by hand also uses mobile data.</string>
-    <string name="book_download_waiting_wifi">Waiting for Wi-Fi. You can allow mobile data in Settings → Audiobooks.</string>
+    <string name="book_download_waiting_wifi">Waiting for Wi-Fi. You can allow mobile data in Settings → Audiobooks → Downloads and mobile data.</string>
     <string name="settings_book_mobile">Also use mobile data</string>
     <string name="settings_book_mobile_summary">Off: audiobooks are only downloaded on Wi-Fi.</string>
     <string name="settings_book_auto_started">Download started audiobooks automatically</string>
-    <string name="settings_book_auto_started_summary">The first two audiobooks in Continue listening, on Wi-Fi only.</string>
+    <string name="settings_book_auto_started_summary">The first two audiobooks in the queue, on Wi-Fi only.</string>
     <string name="settings_book_auto_next">Download the next audiobook in a series</string>
     <string name="settings_book_auto_next_summary" formatted="false">Once an audiobook is 80 % heard, the next one of its series, on Wi-Fi only.</string>
     <string name="settings_book_load_expiring">Download expiring ARD Sounds audiobooks</string>
@@ -1159,10 +1167,10 @@
     <string name="settings_podcast_auto_count">Episodes kept ready automatically</string>
     <string name="podcast_auto_count_default">Default: %1$s</string>
     <plurals name="settings_podcast_auto_count_value">
-        <item quantity="one">The newest unheard episode</item>
-        <item quantity="other">The %d newest unheard episodes</item>
+        <item quantity="one">The newest unplayed episode</item>
+        <item quantity="other">The %d newest unplayed episodes</item>
     </plurals>
-    <string name="settings_podcast_delete_heard">Delete downloads of heard episodes</string>
+    <string name="settings_podcast_delete_heard">Delete downloads of played episodes</string>
     <string name="settings_podcast_delete_heard_now">Right after listening</string>
     <string name="settings_podcast_delete_heard_never">Never</string>
     <plurals name="settings_podcast_delete_heard_after">
@@ -1244,6 +1252,8 @@
     <string name="queue_removed">“%1$s” removed from the queue</string>
     <string name="episode_marked_played">“%1$s” marked as played</string>
     <string name="episode_marked_unplayed">“%1$s” marked as unplayed</string>
+    <string name="book_marked_finished">“%1$s” marked as finished</string>
+    <string name="book_marked_unfinished">“%1$s” marked as not finished</string>
     <string name="episode_swipe_loaded">“%1$s” is playing and would be stopped.</string>
     <string name="episode_swipe_loaded_paused">“%1$s” is loaded in the player right now.</string>
     <string name="episode_select">Select</string>
@@ -1264,8 +1274,8 @@
         <item quantity="other">%d episodes marked as unplayed</item>
     </plurals>
     <plurals name="episodes_downloads_removed">
-        <item quantity="one">%d download removed</item>
-        <item quantity="other">%d downloads removed</item>
+        <item quantity="one">%d download deleted</item>
+        <item quantity="other">%d downloads deleted</item>
     </plurals>
     <plurals name="episodes_delete_downloads_title">
         <item quantity="one">Delete %d download?</item>
@@ -1432,7 +1442,7 @@
     <string name="ard_upload_no_permission">The server refused the upload. Check the “Upload” permission of your account.</string>
     <string name="ard_upload_server_error">The server could not store the audiobook (HTTP 500). Usually Audiobookshelf cannot write to the library folder: check that it is writable for the server.</string>
     <string name="ard_upload_failed">The upload failed. Try again later.</string>
-    <string name="ard_upload_not_yet">Uploaded. The server has not scanned the audiobook yet. Once a later sync finds it there, it takes over progress, speed and bookmarks. This copy from ARD Sounds stays.</string>
+    <string name="ard_upload_not_yet">Uploaded. The server has not scanned the audiobook yet. Once a later update finds it there, it takes over progress, speed and bookmarks. This copy from ARD Sounds stays.</string>
     <string name="ard_upload_kept_playing">Uploaded. This copy from ARD Sounds is playing right now and stays; remove it later with “Remove from library”.</string>
     <string name="ard_upload_done">Uploaded to Audiobookshelf</string>
     <string name="action_ok">OK</string>
@@ -1486,9 +1496,9 @@
     <string name="settings_notifications_disabled_summary">EarLoft can’t show any notifications; the playback controls still appear. Tap to allow notifications.</string>
     <string name="settings_notifications_podcast_hint">New episodes can also be turned off for single podcasts, in the settings of the podcast.</string>
     <string name="settings_notifications_hint">Tap a notification to set it in the Android settings: off, silent, with sound or as a pop-up. The notification for what is playing always appears, Android needs it for playback in the background.</string>
-    <string name="notification_channel_new_music_summary">When a sync finds new albums on your servers</string>
+    <string name="notification_channel_new_music_summary">When an update finds new albums on your servers</string>
     <string name="notification_channel_new_episodes_summary">When an update finds new episodes of your podcasts</string>
-    <string name="notification_channel_new_books_summary">When a sync finds new audiobooks</string>
+    <string name="notification_channel_new_books_summary">When an update finds new audiobooks</string>
     <string name="notification_channel_device_sync_summary">When the sync between devices needs you to sign in again</string>
     <string name="notification_channel_downloads_summary">While music, episodes or audiobooks are downloading</string>
     <string name="notification_channel_library_scan_summary">While many new files of a file share are read</string>
@@ -1624,7 +1634,7 @@
     <string name="recap_hide_once">Just this time</string>
     <string name="recap_hide_once_summary">The next review will appear again.</string>
     <string name="recap_hide_always">Always</string>
-    <string name="recap_hide_always_summary">You can turn it back on in the settings under “Appearance”.</string>
+    <string name="recap_hide_always_summary">You can turn it back on in Settings → %1$s → Appearance.</string>
     <string name="recap_page">Page %1$d of %2$d</string>
     <string name="recap_previous">Previous page</string>
     <string name="settings_recap">Year in review on Home</string>

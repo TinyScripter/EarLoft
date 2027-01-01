@@ -141,7 +141,7 @@ private fun SettingsContent(
                 }
                 row("downloads") {
                     ClickRow(
-                        title = stringResource(R.string.nav_downloads),
+                        title = stringResource(R.string.settings_storage_downloads),
                         value = stringResource(R.string.settings_downloads_summary),
                         icon = DesignR.drawable.ic_download,
                         onClick = onOpenDownloads,
@@ -159,7 +159,7 @@ private fun SettingsContent(
                     ClickRow(
                         title = stringResource(R.string.settings_sync_backup),
                         value = stringResource(R.string.settings_sync_backup_summary),
-                        icon = DesignR.drawable.ic_sync,
+                        icon = DesignR.drawable.ic_cloud_sync,
                         onClick = onOpenSyncBackup,
                     )
                 }

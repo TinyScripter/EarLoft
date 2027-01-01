@@ -156,7 +156,7 @@ internal fun LazyListScope.podcastsPage(state: SettingsUiState, actions: SetupAc
                 SourceRow(
                     pluralStringResource(R.plurals.count_podcasts, state.podcastFeedCount, state.podcastFeedCount),
                     subtitle = null,
-                    icon = DesignR.drawable.ic_playlist_play,
+                    icon = DesignR.drawable.ic_podcasts,
                 )
             }
         }
@@ -189,7 +189,7 @@ internal fun LazyListScope.podcastsPage(state: SettingsUiState, actions: SetupAc
             SwitchRow(
                 title = stringResource(R.string.settings_local_podcasts),
                 summary = stringResource(R.string.settings_local_podcasts_summary),
-                icon = DesignR.drawable.ic_playlist_play,
+                icon = DesignR.drawable.ic_podcasts,
                 checked = state.useLocalPodcasts,
                 onCheckedChange = actions.setLocalPodcasts,
             )

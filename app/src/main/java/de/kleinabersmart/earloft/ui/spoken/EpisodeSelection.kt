@@ -142,7 +142,7 @@ fun EpisodeSelectionBar(
         },
         actions = {
             IconButton(onClick = { selection.toggleAll(shown.map { it.book.id }) }) {
-                Icon(painterResource(DesignR.drawable.ic_done_all), contentDescription = stringResource(R.string.episode_select_all))
+                Icon(painterResource(DesignR.drawable.ic_select_all), contentDescription = stringResource(R.string.episode_select_all))
             }
             if (markable.isNotEmpty()) IconButton(onClick = {
                 val played = !allPlayed
@@ -173,6 +173,7 @@ fun EpisodeSelectionBar(
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     if (downloadedSelected.isNotEmpty()) DropdownMenuItem(
                         text = { Text(stringResource(R.string.episode_delete_download)) },
+                        leadingIcon = { MenuIcon(DesignR.drawable.ic_delete) },
                         onClick = {
                             menu = false
                             if (multiDownloadDeleteNeedsConfirmation(downloadedSelected.size)) {
@@ -188,6 +189,7 @@ fun EpisodeSelectionBar(
                         val removable = selected.filter { it.book.id != loadedBookId }
                         if (removable.isNotEmpty()) DropdownMenuItem(
                             text = { Text(stringResource(R.string.episode_queue_remove)) },
+                            leadingIcon = { MenuIcon(DesignR.drawable.ic_playlist_remove) },
                             onClick = {
                                 menu = false
                                 viewModel.removeFromQueue(removable) { removedCount, restore ->
@@ -206,6 +208,7 @@ fun EpisodeSelectionBar(
                     } else {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.episode_queue_add)) },
+                            leadingIcon = { MenuIcon(DesignR.drawable.ic_playlist_add) },
                             onClick = {
                                 menu = false
                                 viewModel.append(selected) { added -> snackbars.show(quantity(resources, R.plurals.episodes_queued, added)) }
@@ -215,6 +218,7 @@ fun EpisodeSelectionBar(
                     }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.episode_play_next)) },
+                        leadingIcon = { MenuIcon(DesignR.drawable.ic_playlist_play) },
                         onClick = {
                             menu = false
                             viewModel.playNext(selected) { moved -> snackbars.show(quantity(resources, R.plurals.episodes_play_next, moved)) }
@@ -227,6 +231,7 @@ fun EpisodeSelectionBar(
                         val allStarred = starrable.all { it.book.starred }
                         DropdownMenuItem(
                             text = { Text(stringResource(if (allStarred) R.string.episode_unstar else R.string.episode_star)) },
+                            leadingIcon = { MenuIcon(if (allStarred) DesignR.drawable.ic_star else DesignR.drawable.ic_star_border) },
                             onClick = {
                                 menu = false
                                 viewModel.setStarred(starrable, !allStarred)
@@ -376,7 +381,7 @@ fun EpisodeSwipeBox(
                 contentAlignment = if (start) Alignment.CenterStart else Alignment.CenterEnd,
             ) {
                 val (icon, label) = when {
-                    start && inQueue -> DesignR.drawable.ic_close to R.string.episode_queue_remove
+                    start && inQueue -> DesignR.drawable.ic_playlist_remove to R.string.episode_queue_remove
                     start -> DesignR.drawable.ic_playlist_add to R.string.episode_queue_add
                     played -> DesignR.drawable.ic_replay to R.string.episode_mark_unplayed
                     else -> DesignR.drawable.ic_check to R.string.episode_mark_played

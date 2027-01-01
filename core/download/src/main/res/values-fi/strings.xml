@@ -5,7 +5,7 @@
     <string name="episode_download_notification_title">Ladataan podcast-jaksoja</string>
     <string name="book_download_notification_title">Ladataan äänikirjoja</string>
     <plurals name="download_notification_pending">
-        <item quantity="one">%d raita jäljellä</item>
-        <item quantity="other">%d raitaa jäljellä</item>
+        <item quantity="one">%d lataus jäljellä</item>
+        <item quantity="other">%d latausta jäljellä</item>
     </plurals>
 </resources>

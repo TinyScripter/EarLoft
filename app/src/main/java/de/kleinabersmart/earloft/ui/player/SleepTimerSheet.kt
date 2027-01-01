@@ -83,7 +83,7 @@ fun SleepTimerSheet(
                     modifier = Modifier.clickable {
                         onStartToEnd()
                         onDismiss()
-                    },
+                    }.padding(horizontal = EntryInset),
                 )
             }
             SleepTimer.PRESET_MINUTES.forEach { minutes ->
@@ -93,7 +93,7 @@ fun SleepTimerSheet(
                     modifier = Modifier.clickable {
                         onStart(minutes)
                         onDismiss()
-                    },
+                    }.padding(horizontal = EntryInset),
                 )
             }
             CustomDuration(
@@ -136,3 +136,6 @@ private fun CustomDuration(onStart: (minutes: Int) -> Unit) {
 }
 
 private const val CUSTOM_DEFAULT_MINUTES = 30
+
+/** Brings the entries (16 dp of their own) in line with title and slider at 24 dp. */
+private val EntryInset = 8.dp

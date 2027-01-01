@@ -5,7 +5,7 @@
     <string name="episode_download_notification_title">Laddar ned poddavsnitt</string>
     <string name="book_download_notification_title">Laddar ned ljudböcker</string>
     <plurals name="download_notification_pending">
-        <item quantity="one">%d spår kvar</item>
-        <item quantity="other">%d spår kvar</item>
+        <item quantity="one">%d nedladdning kvar</item>
+        <item quantity="other">%d nedladdningar kvar</item>
     </plurals>
 </resources>

@@ -4,6 +4,7 @@
     <string name="nav_library">Knihovna</string>
     <string name="nav_settings">Nastavení</string>
     <string name="nav_downloads">Stažené</string>
+    <string name="settings_storage_downloads">Úložiště a stahování</string>
 
     <!-- Permissions -->
     <string name="permission_title">Přístup k vaší hudbě</string>
@@ -74,7 +75,7 @@
     <string name="sort_recently_added">Nedávno přidané</string>
     <string name="sort_recently_played">Nedávno přehrávané</string>
     <string name="sort_album_count">Nejvíce alb</string>
-    <string name="library_empty">Zatím žádná hudba. Nastavte hudební server nebo použijte hudbu v tomto zařízení (Nastavení → Hudba).</string>
+    <string name="library_empty">Zatím žádná hudba. Nastavte hudební server nebo použijte hudbu v tomto zařízení (Nastavení → Hudba → Zdroje).</string>
     <string name="spoken_no_series">Zatím žádné série.</string>
     <string name="spoken_no_authors">Zatím žádní autoři.</string>
     <string name="library_syncing">Aktualizace knihovny…</string>
@@ -108,7 +109,7 @@
     <string name="home_random_albums">Náhodná alba</string>
 
     <!-- Search -->
-    <string name="search_hint">Skladby, alba, interpreti</string>
+    <string name="search_hint">Skladby, alba, interpreti, žánry</string>
     <string name="search_hint_all">Hledat všude</string>
     <string name="search_hint_podcasts">Epizody, odběry</string>
     <string name="search_hint_books">Audioknihy, série, autoři</string>
@@ -164,6 +165,9 @@
 
     <!-- Chromecast -->
     <string name="cast_playing_on">Přehrává se na zařízení %1$s</string>
+    <string name="media_route_button_connected">Odeslat. Připojeno</string>
+    <string name="media_route_button_connecting">Odeslat. Připojování</string>
+    <string name="media_route_button_disconnected">Odeslat. Nepřipojeno</string>
     <string name="cast_volume">Hlasitost</string>
     <string name="cast_volume_percent">%1$d %%</string>
     <string name="cast_load_failed">Zařízení Cast nemohlo skladby načíst. Přehrávání se vrátilo do tohoto telefonu.</string>
@@ -183,8 +187,8 @@
     </plurals>
 
     <!-- Settings & servers -->
-    <string name="settings_refresh_all">Synchronizovat všechny zdroje</string>
-    <string name="settings_music_sync_interval">Automaticky synchronizovat servery</string>
+    <string name="settings_refresh_all">Aktualizovat všechny zdroje</string>
+    <string name="settings_music_sync_interval">Automaticky aktualizovat servery</string>
     <string name="settings_sync_never">Nikdy</string>
     <string name="settings_sync_daily">Denně</string>
     <string name="settings_sync_weekly">Týdně</string>
@@ -195,7 +199,8 @@
         <item quantity="many">%d odběrů</item>
         <item quantity="other">%d odběrů</item>
     </plurals>
-    <string name="settings_music_summary_local">%1$s · místní hudba</string>
+    <string name="settings_status_local_music">místní hudba</string>
+    <string name="settings_no_source">Zatím není nastaven žádný zdroj</string>
     <string name="settings_books_on_device">audioknihy v zařízení</string>
     <string name="summary_joined">%1$s · %2$s</string>
     <string name="new_content_text">%1$s %2$s</string>
@@ -214,8 +219,8 @@
     <string name="settings_section_skip">Přeskakování</string>
     <string name="settings_section_resume">Pokračování</string>
     <string name="settings_section_appearance">Vzhled</string>
-    <string name="settings_refresh_music">Synchronizovat hudbu</string>
-    <string name="settings_refresh_audiobooks">Synchronizovat audioknihy</string>
+    <string name="settings_refresh_music">Aktualizovat hudbu</string>
+    <string name="settings_refresh_audiobooks">Aktualizovat audioknihy</string>
     <string name="settings_refresh_podcasts">Aktualizovat podcasty</string>
     <string name="settings_section_opml">Import a export</string>
     <string name="settings_opml_title">Odběry EarLoft</string>
@@ -294,7 +299,7 @@
     <string name="settings_online_lyrics_summary">Doplní chybějící texty a přidá synchronizované texty z LRCLIB. Název skladby a interpret se přitom odesílají do LRCLIB.</string>
     <string name="settings_mini_player_lyrics">Text písně v mini přehrávači</string>
     <string name="settings_mini_player_lyrics_summary">Během přehrávání skladby ukazuje mini přehrávač místo interpreta aktuální řádek synchronizovaného textu. Texty z LRCLIB až poté, co je načte přehrávač.</string>
-    <string name="settings_seek_bar">Ukazatel průběhu</string>
+    <string name="settings_seek_bar">Tvar ukazatele průběhu</string>
     <string name="settings_seek_bar_description">Sloupce a zvuková vlna ukazují, jak hlasitá je skladba v průběhu. Celá skladba proto musí být v zařízení: místní, stažená nebo přednačtená pro přehrávání. Jinak se zobrazí jednoduchý ukazatel.</string>
     <string name="seek_bar_bars">Sloupce</string>
     <string name="seek_bar_waveform">Zvuková vlna</string>
@@ -349,7 +354,7 @@
     <string name="favorite_removed">„%1$s“ odebráno z oblíbených</string>
     <string name="library_playlists">Playlisty</string>
     <string name="library_stats">Statistiky</string>
-    <string name="music_stats_empty">Zatím nic nepřehráno. Skladba se započítá, jakmile si poslechnete její polovinu nebo 30 sekund.</string>
+    <string name="music_stats_empty">Zatím nic nepřehráno. Skladba se započítá, když si poslechnete alespoň její polovinu nebo 30 sekund. Objeví se tu, jakmile skončí nebo přejdete na další.</string>
     <plurals name="music_stats_plays">
         <item quantity="one">%1$d přehrání</item>
         <item quantity="few">%1$d přehrání</item>
@@ -467,15 +472,15 @@
 
     <!-- Downloads -->
     <string name="action_download">Stáhnout</string>
-    <string name="action_remove_download">Odstranit stažené</string>
-    <string name="song_download_removed">Stažený soubor „%1$s“ odstraněn</string>
+    <string name="action_remove_download">Smazat stažené</string>
+    <string name="song_download_removed">Stažený soubor „%1$s“ smazán</string>
     <string name="action_cancel_download">Zrušit stahování</string>
-    <string name="download_album_done">Staženo – odstranit stažené</string>
+    <string name="download_album_done">Staženo – smazat stažené</string>
     <string name="download_album_running">Stahování – zrušit</string>
-    <string name="download_album_remove_title">Odstranit stažené soubory?</string>
+    <string name="download_album_remove_title">Smazat stažené soubory?</string>
     <string name="download_album_remove_text">Stažené soubory alba „%1$s“ budou smazány. Album zůstane v knihovně a dál ho lze streamovat.</string>
     <string name="action_download_artist">Stáhnout všechna alba</string>
-    <string name="download_artist_remove_title">Odstranit stažené soubory?</string>
+    <string name="download_artist_remove_title">Smazat stažené soubory?</string>
     <string name="download_artist_remove_text">Stažené soubory všech alb interpreta „%1$s“ budou smazány. Alba zůstanou v knihovně a dál je lze streamovat.</string>
     <string name="artist_most_played">Nejpřehrávanější</string>
     <string name="artist_albums">Alba</string>
@@ -501,17 +506,17 @@
     <string name="downloads_empty">Zatím nic staženo. Otevřete album nebo audioknihu ze serveru a klepněte na šipku stahování, abyste je mohli poslouchat offline.</string>
     <string name="downloads_storage">Využito %1$s · volno %2$s</string>
     <plurals name="downloads_pending">
-        <item quantity="one">Zbývá %1$d skladba</item>
-        <item quantity="few">Zbývají %1$d skladby</item>
-        <item quantity="many">Zbývá %1$d skladeb</item>
-        <item quantity="other">Zbývá %1$d skladeb</item>
+        <item quantity="one">Zbývá stáhnout: %1$d</item>
+        <item quantity="few">Zbývá stáhnout: %1$d</item>
+        <item quantity="many">Zbývá stáhnout: %1$d</item>
+        <item quantity="other">Zbývá stáhnout: %1$d</item>
     </plurals>
     <string name="downloads_waiting_hint">Stahování začne, jakmile bude k dispozici vhodná síť.</string>
     <string name="downloads_no_room">Nedostatek úložiště</string>
     <string name="downloads_no_room_hint">Stahování bude automaticky pokračovat, jakmile bude opět dost místa.</string>
     <string name="downloads_retry">Zkusit znovu</string>
-    <string name="downloads_remove_all">Odstranit všechny stažené soubory</string>
-    <string name="downloads_remove_all_title">Odstranit všechny stažené soubory?</string>
+    <string name="downloads_remove_all">Smazat všechny stažené soubory</string>
+    <string name="downloads_remove_all_title">Smazat všechny stažené soubory?</string>
     <string name="downloads_remove_all_text">Všechny stažené soubory budou smazány. Knihovna zůstane zachována. Automatické stahování je vynechá, dokud je sami znovu nestáhnete.</string>
     <string name="downloads_remove_all_text_shown">Stažené soubory zde zobrazených sekcí budou smazány. Soubory skrytých sekcí a knihovna zůstanou. Automatické stahování je vynechá, dokud je sami znovu nestáhnete.</string>
     <string name="downloads_hidden_areas">Dalších %1$s ve skrytých sekcích</string>
@@ -524,13 +529,13 @@
     <string name="settings_music_mobile">Používat i mobilní data</string>
     <string name="settings_music_mobile_summary">Vypnuto: hudba se stahuje jen přes Wi-Fi.</string>
     <string name="settings_auto_download_favorites">Automaticky stahovat oblíbené</string>
-    <string name="settings_auto_download_favorites_summary">Nové oblíbené položky se stáhnou, odebrané se zase smažou. Oblíbená alba se stáhnou celá. Platí pro servery, ze kterých se stejně nestahuje vše. Stažené soubory, které sami odstraníte, zůstanou odstraněné, dokud je znovu nestáhnete.</string>
+    <string name="settings_auto_download_favorites_summary">Nové oblíbené položky se stáhnou, odebrané se zase smažou. Oblíbená alba se stáhnou celá. Platí pro servery, ze kterých se stejně nestahuje vše. Stažené soubory, které sami smažete, zůstanou smazané, dokud je znovu nestáhnete.</string>
     <string name="settings_auto_download_favorite_artists">Zahrnout oblíbené interprety</string>
     <string name="settings_auto_download_favorite_artists_summary">Stáhne také vše od vašich oblíbených interpretů. Může to zabrat hodně úložiště.</string>
     <string name="settings_auto_download_newest_albums">Automaticky stahovat nejnovější alba</string>
-    <string name="settings_auto_download_newest_albums_summary">Naposledy přidaná alba na vašich serverech. Alba, která ze seznamu vypadnou, se zase smažou. Stažené soubory, které sami odstraníte, zůstanou odstraněné, dokud je znovu nestáhnete.</string>
+    <string name="settings_auto_download_newest_albums_summary">Naposledy přidaná alba na vašich serverech. Alba, která ze seznamu vypadnou, se zase smažou. Stažené soubory, které sami smažete, zůstanou smazané, dokud je znovu nestáhnete.</string>
     <string name="settings_auto_download_most_played_albums">Automaticky stahovat nejpřehrávanější alba</string>
-    <string name="settings_auto_download_most_played_albums_summary">Alba nejčastěji přehrávaná za posledních 90 dní (alespoň 3 přehrání). Alba, která ze seznamu vypadnou, se zase smažou. Stažené soubory, které sami odstraníte, zůstanou odstraněné, dokud je znovu nestáhnete.</string>
+    <string name="settings_auto_download_most_played_albums_summary">Alba nejčastěji přehrávaná za posledních 90 dní (alespoň 3 přehrání). Alba, která ze seznamu vypadnou, se zase smažou. Stažené soubory, které sami smažete, zůstanou smazané, dokud je znovu nestáhnete.</string>
     <string name="settings_auto_download_albums_off">Vypnuto</string>
     <string name="settings_auto_download_albums_custom">Vlastní počet</string>
     <string name="settings_auto_download_albums_apply">Použít</string>
@@ -652,8 +657,8 @@
     <string name="watch_storage_limit">Limit úložiště</string>
     <string name="watch_storage_auto">Až do 1 GB volného úložiště</string>
     <string name="watch_storage_gb">Nejvýše %1$d GB</string>
-    <string name="watch_require_charging">Nahrávat jen při nabíjení</string>
-    <string name="watch_require_charging_summary">Hodinky nahrávají přes Wi-Fi, když se nabíjejí. Vypnuto: i bez nabíječky.</string>
+    <string name="watch_require_charging">Stahovat jen při nabíjení</string>
+    <string name="watch_require_charging_summary">Hodinky stahují jen při nabíjení. Vypnuto: i na baterii.</string>
     <string name="watch_clear">Odstranit vše z hodinek</string>
     <string name="watch_clear_text">Výběr se vymaže; hodinky smažou nahranou hudbu, epizody a audioknihy.</string>
     <string name="watch_status_storage">Úložiště hodinek: využito %1$s, volno %2$s</string>
@@ -733,7 +738,7 @@
     <string name="recent_removed">Odebráno z „Nedávno přidané“: „%1$s“</string>
     <string name="recent_clear">Vymazat „Nedávno přidané“</string>
     <string name="recent_clear_title">Vymazat „Nedávno přidané“?</string>
-    <string name="recent_clear_message">Všechny epizody z tohoto řádku zmizí, dokud nepřibudou nové. „Pokračovat v poslechu“ zůstane beze změny; karta „Nové“ v knihovně dál ukazuje všechny epizody.</string>
+    <string name="recent_clear_message">Všechny epizody z tohoto řádku zmizí, dokud nepřibudou nové. Fronta zůstane beze změny; karta „Nové“ v knihovně dál ukazuje všechny epizody.</string>
     <string name="recent_clear_confirm">Vymazat</string>
     <string name="spoken_continue_series">Pokračovat v sérii</string>
     <string name="spoken_downloaded">Stažené</string>
@@ -782,6 +787,7 @@
     <string name="clip_share_label">úryvek %1$s–%2$s</string>
     <string name="spoken_percent_listened">Poslechnuto %1$d %%</string>
     <string name="spoken_finished">Dokončeno</string>
+    <string name="episode_played">Poslechnuto</string>
     <string name="spoken_previous_chapter">Předchozí kapitola</string>
     <string name="spoken_next_chapter">Další kapitola</string>
     <string name="spoken_speed_value">%1$s×</string>
@@ -805,7 +811,7 @@
     <string name="podcast_skip_intro">Přeskočit úvod</string>
     <string name="podcast_skip_intro_description">Jen když epizoda začíná od začátku.</string>
     <string name="podcast_skip_outro">Přeskočit závěr</string>
-    <string name="podcast_skip_outro_description">Epizoda se pak počítá jako přehraná a spustí se další (je-li zapnuto). Když se do závěru posunete sami, přehraje se.</string>
+    <string name="podcast_skip_outro_description">Epizoda se pak počítá jako poslechnutá a spustí se další (je-li zapnuto). Když se do závěru posunete sami, přehraje se.</string>
     <string name="spoken_description">Popis</string>
     <string name="spoken_no_description">Popis není k dispozici.</string>
     <string name="spoken_transcript">Přepis</string>
@@ -914,10 +920,10 @@
     <string name="podcast_source_switch_confirm_title">Změnit zdroj?</string>
     <string name="podcast_source_switch_matched">Celkem %2$s, z toho nalezeno: %1$d. Zachovají si průběh poslechu, stažené soubory i statistiky.</string>
     <plurals name="podcast_source_switch_kept">
-        <item quantity="one">%1$d spuštěná nebo přehraná epizoda v novém zdroji není; zůstane v odběru tak, jak je.</item>
-        <item quantity="few">%1$d spuštěné nebo přehrané epizody v novém zdroji nejsou; zůstanou v odběru tak, jak jsou.</item>
-        <item quantity="many">%1$d spuštěných nebo přehraných epizod v novém zdroji není; zůstanou v odběru tak, jak jsou.</item>
-        <item quantity="other">%1$d spuštěných nebo přehraných epizod v novém zdroji není; zůstanou v odběru tak, jak jsou.</item>
+        <item quantity="one">%1$d spuštěná nebo poslechnutá epizoda v novém zdroji není; zůstane v odběru tak, jak je.</item>
+        <item quantity="few">%1$d spuštěné nebo poslechnuté epizody v novém zdroji nejsou; zůstanou v odběru tak, jak jsou.</item>
+        <item quantity="many">%1$d spuštěných nebo poslechnutých epizod v novém zdroji není; zůstanou v odběru tak, jak jsou.</item>
+        <item quantity="other">%1$d spuštěných nebo poslechnutých epizod v novém zdroji není; zůstanou v odběru tak, jak jsou.</item>
     </plurals>
     <string name="podcast_source_switch_do">Změnit</string>
     <string name="podcast_source_switch_back">Zpět</string>
@@ -945,8 +951,8 @@
     <string name="podcast_download_episode">Stáhnout epizodu</string>
     <string name="podcast_download_cancel">Zrušit stahování</string>
     <string name="podcast_download_offline">Žádné připojení. Stahování začne, jakmile budete online.</string>
-    <string name="podcast_download_waiting_wifi">Čeká se na Wi-Fi. Mobilní data můžete povolit v Nastavení → Podcasty.</string>
-    <string name="podcast_download_remove">Odstranit stažený soubor</string>
+    <string name="podcast_download_waiting_wifi">Čeká se na Wi-Fi. Mobilní data můžete povolit v Nastavení → Podcasty → Stahování a mobilní data.</string>
+    <string name="podcast_download_remove">Smazat stažený soubor</string>
     <string name="podcast_download_retry">Stahování se nezdařilo, zkusit znovu</string>
     <string name="book_download">Stáhnout</string>
     <string name="book_download_retry">Zkusit znovu</string>
@@ -1000,7 +1006,7 @@
     </plurals>
     <string name="podcast_remove_heard_downloads">Smazat stažené soubory poslechnutých epizod</string>
     <string name="podcast_continuous">Zařadit další epizodu</string>
-    <string name="podcast_continuous_summary">Když spustíte epizodu, další neposlechnutá se přidá hned za ni do seznamu „Pokračovat v poslechu“.</string>
+    <string name="podcast_continuous_summary">Když spustíte epizodu, další neposlechnutá se přidá do fronty hned za ni.</string>
     <string name="podcast_newest_first">Nejnovější epizoda jako první</string>
     <string name="podcast_newest_first_summary">Která epizoda se zařadí jako další: nejbližší novější. Vypnuto: nejbližší starší.</string>
     <string name="podcast_search_in">Hledat v podcastu %1$s</string>
@@ -1008,9 +1014,11 @@
     <string name="podcast_queue_search">Hledat ve frontě</string>
     <string name="episode_queue_add">Přidat do fronty</string>
     <string name="episode_queue_remove">Odebrat z fronty</string>
-    <string name="episode_mark_played">Označit jako přehrané</string>
-    <string name="episode_mark_unplayed">Označit jako nepřehrané</string>
-    <string name="episode_mark_played_play_next">Označit jako přehrané a přehrát další</string>
+    <string name="episode_mark_played">Označit jako poslechnuté</string>
+    <string name="episode_mark_unplayed">Označit jako neposlechnuté</string>
+    <string name="book_mark_finished">Označit jako dokončené</string>
+    <string name="book_mark_unfinished">Označit jako nedokončené</string>
+    <string name="episode_mark_played_play_next">Označit jako poslechnuté a přehrát další</string>
     <string name="episode_reset_position">Vynulovat pozici přehrávání</string>
     <string name="episode_play_next">Přehrát jako další</string>
     <string name="episode_star">Označit hvězdičkou</string>
@@ -1038,7 +1046,7 @@
         <item quantity="many">%1$d nových epizod od vašeho posledního poslechu</item>
         <item quantity="other">%1$d nových epizod od vašeho posledního poslechu</item>
     </plurals>
-    <string name="podcast_queue_mode">V seznamu „Pokračovat v poslechu“</string>
+    <string name="podcast_queue_mode">Nové epizody ve frontě</string>
     <string name="podcast_queue_mode_all">Všechny nové epizody</string>
     <string name="podcast_queue_mode_newest">Jen nejnovější</string>
     <string name="podcast_queue_mode_manual">Jen ručně</string>
@@ -1060,9 +1068,9 @@
     </plurals>
     <string name="queue_clear">Vymazat frontu</string>
     <string name="queue_clear_title">Vymazat frontu?</string>
-    <string name="podcast_queue_clear_message">Všechny epizody zmizí ze seznamu „Pokračovat v poslechu“; načtená epizoda zůstane. Pozice se zachovají a nové epizody se budou objevovat jako obvykle. Poslechnuté epizody z fronty odcházejí samy.</string>
+    <string name="podcast_queue_clear_message">Všechny epizody zmizí z fronty; načtená epizoda zůstane. Pozice se zachovají a nové epizody se budou objevovat jako obvykle. Poslechnuté epizody z ní odcházejí samy.</string>
     <string name="music_queue_clear_message">Všechny skladby kromě právě přehrávané budou z fronty odebrány.</string>
-    <string name="book_queue_clear_message">Všechny audioknihy zmizí ze seznamu „Pokračovat v poslechu“ (u Audiobookshelf i na všech zařízeních); načtená audiokniha zůstane. Pozice se zachovají a audiokniha se vrátí, jakmile ji znovu přehrajete.</string>
+    <string name="book_queue_clear_message">Všechny audioknihy zmizí z fronty (u Audiobookshelf i na všech zařízeních); načtená audiokniha zůstane. Pozice se zachovají a audiokniha se vrátí, jakmile ji znovu přehrajete.</string>
     <string name="book_queue_empty">Není spuštěná žádná audiokniha.</string>
     <plurals name="book_queue_summary">
         <item quantity="one">%1$d audiokniha · zbývá %2$s</item>
@@ -1070,7 +1078,6 @@
         <item quantity="many">%1$d audioknih · zbývá %2$s</item>
         <item quantity="other">%1$d audioknih · zbývá %2$s</item>
     </plurals>
-    <string name="book_hide_from_continue">Odebrat z „Pokračovat v poslechu“</string>
     <string name="book_series_volume">%1$s · díl %2$s</string>
     <string name="series_finished_count" tools:ignore="PluralsCandidate">Dokončeno: %1$d z %2$d</string>
     <string name="series_all_finished" tools:ignore="PluralsCandidate">Dokončeno vše (%1$d)</string>
@@ -1137,7 +1144,7 @@
     <string name="podcast_history_all">Zobrazit vše</string>
     <string name="podcast_history_empty">Zatím nic nepřehráno.</string>
     <string name="podcast_history_gone">už není v kanálu</string>
-    <string name="podcast_stats_empty">Zatím nic poslechnuto. Doba poslechu se tu objeví, jakmile přehrajete epizodu nebo importujete databázi v Nastavení → Podcasty.</string>
+    <string name="podcast_stats_empty">Zatím nic poslechnuto. Doba poslechu se tu objeví, jakmile přehrajete epizodu nebo importujete databázi v Nastavení → Podcasty → Data.</string>
     <string name="podcast_stats_hours">%1$d h</string>
     <string name="podcast_stats_minutes">%1$d min</string>
     <string name="podcast_stats_seconds">%1$d s</string>
@@ -1204,9 +1211,9 @@
     <string name="podcast_unsubscribe_summary">Archivovat, nebo odstranit i s epizodami a průběhem poslechu</string>
     <string name="podcast_remove_heard_downloads_summary">Uvolní úložiště; epizody zůstanou v seznamu</string>
     <string name="podcast_unsubscribe_title">Zrušit odběr?</string>
-    <string name="podcast_unsubscribe_message">Podcast „%1$s“ bude odstraněn i se všemi epizodami a vaším průběhem poslechu.\n\nArchivace podcast místo toho všude skryje a smaže jen stažené soubory; průběh poslechu a statistiky zůstanou. Obnovit ho můžete v Nastavení → Podcasty.</string>
+    <string name="podcast_unsubscribe_message">Podcast „%1$s“ bude odstraněn i se všemi epizodami a vaším průběhem poslechu.\n\nArchivace podcast místo toho všude skryje a smaže jen stažené soubory; průběh poslechu a statistiky zůstanou. Obnovit ho můžete v Nastavení → Podcasty → Zdroje.</string>
     <string name="podcast_archive">Archivovat</string>
-    <string name="podcast_archived_done">Podcast „%1$s“ byl archivován. Znovu ho aktivujete v Nastavení → Podcasty.</string>
+    <string name="podcast_archived_done">Podcast „%1$s“ byl archivován. Znovu ho aktivujete v Nastavení → Podcasty → Zdroje.</string>
     <string name="podcast_archived_title">Už odebíráte</string>
     <string name="podcast_archived_message">Podcast „%1$s“ už odebíráte, ale je archivovaný. Znovu aktivovat odběr? Váš průběh poslechu a statistiky jsou stále zachovány.</string>
     <string name="podcast_reactivate">Znovu aktivovat</string>
@@ -1237,14 +1244,14 @@
         <item quantity="other">Každých %d hodin</item>
     </plurals>
     <string name="settings_podcast_auto_play_next">Automaticky přehrát další epizodu</string>
-    <string name="settings_podcast_auto_play_next_summary">Když epizoda skončí, spustí se další ze seznamu „Pokračovat v poslechu“.</string>
+    <string name="settings_podcast_auto_play_next_summary">Když epizoda skončí, spustí se další z fronty.</string>
     <string name="settings_podcast_mobile">Používat i mobilní data</string>
     <string name="settings_podcast_mobile_summary">Vypnuto: automatická aktualizace a stahování epizod probíhá jen přes Wi-Fi. Ruční aktualizace funguje i přes mobilní data.</string>
-    <string name="book_download_waiting_wifi">Čeká se na Wi-Fi. Mobilní data můžete povolit v Nastavení → Audioknihy.</string>
+    <string name="book_download_waiting_wifi">Čeká se na Wi-Fi. Mobilní data můžete povolit v Nastavení → Audioknihy → Stahování a mobilní data.</string>
     <string name="settings_book_mobile">Používat i mobilní data</string>
     <string name="settings_book_mobile_summary">Vypnuto: audioknihy se stahují jen přes Wi-Fi.</string>
     <string name="settings_book_auto_started">Automaticky stahovat rozposlouchané audioknihy</string>
-    <string name="settings_book_auto_started_summary">První dvě audioknihy ze seznamu „Pokračovat v poslechu“, jen přes Wi-Fi.</string>
+    <string name="settings_book_auto_started_summary">První dvě audioknihy z fronty, jen přes Wi-Fi.</string>
     <string name="settings_book_auto_next">Stahovat další audioknihu série</string>
     <string name="settings_book_auto_next_summary" formatted="false">Jakmile je audiokniha poslechnutá z 80 %, stáhne se další díl její série, jen přes Wi-Fi.</string>
     <string name="settings_book_load_expiring">Stahovat audioknihy z ARD Sounds, kterým končí dostupnost</string>
@@ -1355,15 +1362,17 @@
     <string name="feed_menu_queue_next">Přidat další epizodu do fronty</string>
     <string name="queue_added_at_end">Přidáno na konec fronty: „%1$s“.</string>
     <string name="queue_removed">Odebráno z fronty: „%1$s“</string>
-    <string name="episode_marked_played">Označeno jako přehrané: „%1$s“</string>
-    <string name="episode_marked_unplayed">Označeno jako nepřehrané: „%1$s“</string>
+    <string name="episode_marked_played">Označeno jako poslechnuté: „%1$s“</string>
+    <string name="episode_marked_unplayed">Označeno jako neposlechnuté: „%1$s“</string>
+    <string name="book_marked_finished">Označeno jako dokončené: „%1$s“</string>
+    <string name="book_marked_unfinished">Označeno jako nedokončené: „%1$s“</string>
     <string name="episode_swipe_loaded">Epizoda „%1$s“ se přehrává a byla by zastavena.</string>
     <string name="episode_swipe_loaded_paused">Epizoda „%1$s“ je právě načtená v přehrávači.</string>
     <string name="episode_select">Vybrat</string>
     <string name="episode_select_all">Vybrat vše</string>
     <string name="episode_selection_end">Ukončit výběr</string>
     <string name="settings_podcast_swipe">Přejetí po epizodách</string>
-    <string name="settings_podcast_swipe_summary">Doprava: přidat do fronty nebo z ní odebrat · doleva: označit jako přehrané nebo nepřehrané</string>
+    <string name="settings_podcast_swipe_summary">Doprava: přidat do fronty nebo z ní odebrat · doleva: označit jako poslechnuté nebo neposlechnuté</string>
     <plurals name="episodes_selected">
         <item quantity="one">Vybráno: %d</item>
         <item quantity="few">Vybráno: %d</item>
@@ -1371,22 +1380,22 @@
         <item quantity="other">Vybráno: %d</item>
     </plurals>
     <plurals name="episodes_marked_played">
-        <item quantity="one">Označeno jako přehrané: %d epizoda</item>
-        <item quantity="few">Označeno jako přehrané: %d epizody</item>
-        <item quantity="many">Označeno jako přehrané: %d epizod</item>
-        <item quantity="other">Označeno jako přehrané: %d epizod</item>
+        <item quantity="one">Označeno jako poslechnuté: %d epizoda</item>
+        <item quantity="few">Označeno jako poslechnuté: %d epizody</item>
+        <item quantity="many">Označeno jako poslechnuté: %d epizod</item>
+        <item quantity="other">Označeno jako poslechnuté: %d epizod</item>
     </plurals>
     <plurals name="episodes_marked_unplayed">
-        <item quantity="one">Označeno jako nepřehrané: %d epizoda</item>
-        <item quantity="few">Označeno jako nepřehrané: %d epizody</item>
-        <item quantity="many">Označeno jako nepřehrané: %d epizod</item>
-        <item quantity="other">Označeno jako nepřehrané: %d epizod</item>
+        <item quantity="one">Označeno jako neposlechnuté: %d epizoda</item>
+        <item quantity="few">Označeno jako neposlechnuté: %d epizody</item>
+        <item quantity="many">Označeno jako neposlechnuté: %d epizod</item>
+        <item quantity="other">Označeno jako neposlechnuté: %d epizod</item>
     </plurals>
     <plurals name="episodes_downloads_removed">
-        <item quantity="one">Odstraněn %d stažený soubor</item>
-        <item quantity="few">Odstraněny %d stažené soubory</item>
-        <item quantity="many">Odstraněno %d stažených souborů</item>
-        <item quantity="other">Odstraněno %d stažených souborů</item>
+        <item quantity="one">Smazán %d stažený soubor</item>
+        <item quantity="few">Smazány %d stažené soubory</item>
+        <item quantity="many">Smazáno %d stažených souborů</item>
+        <item quantity="other">Smazáno %d stažených souborů</item>
     </plurals>
     <plurals name="episodes_delete_downloads_title">
         <item quantity="one">Smazat %d stažený soubor?</item>
@@ -1425,13 +1434,13 @@
         <item quantity="other">Hvězdička odebrána u %d epizod</item>
     </plurals>
     <string name="feed_menu_already_queued">Epizoda „%1$s“ už je ve frontě.</string>
-    <string name="feed_menu_mark_all_played">Označit vše jako přehrané</string>
-    <string name="feed_menu_mark_all_title">Označit všechny epizody jako přehrané?</string>
+    <string name="feed_menu_mark_all_played">Označit vše jako poslechnuté</string>
+    <string name="feed_menu_mark_all_title">Označit všechny epizody jako poslechnuté?</string>
     <plurals name="feed_menu_mark_all_text">
-        <item quantity="one">%1$d nepřehraná epizoda podcastu „%2$s“ se bude počítat jako přehraná.</item>
-        <item quantity="few">%1$d nepřehrané epizody podcastu „%2$s“ se budou počítat jako přehrané.</item>
-        <item quantity="many">%1$d nepřehraných epizod podcastu „%2$s“ se bude počítat jako přehrané.</item>
-        <item quantity="other">%1$d nepřehraných epizod podcastu „%2$s“ se bude počítat jako přehrané.</item>
+        <item quantity="one">%1$d neposlechnutá epizoda podcastu „%2$s“ se bude počítat jako poslechnutá.</item>
+        <item quantity="few">%1$d neposlechnuté epizody podcastu „%2$s“ se budou počítat jako poslechnuté.</item>
+        <item quantity="many">%1$d neposlechnutých epizod podcastu „%2$s“ se bude počítat jako poslechnuté.</item>
+        <item quantity="other">%1$d neposlechnutých epizod podcastu „%2$s“ se bude počítat jako poslechnuté.</item>
     </plurals>
     <string name="feed_menu_mark_all_confirm">Označit vše</string>
     <string name="refresh_music_started">Aktualizace hudby…</string>
@@ -1579,7 +1588,7 @@
     <string name="ard_upload_no_permission">Server nahrání odmítl. Zkontrolujte oprávnění „Upload“ u svého účtu.</string>
     <string name="ard_upload_server_error">Server nemohl audioknihu uložit (HTTP 500). Obvykle Audiobookshelf nemůže zapisovat do složky knihovny: zkontrolujte, zda do ní server smí zapisovat.</string>
     <string name="ard_upload_failed">Nahrání se nezdařilo. Zkuste to později.</string>
-    <string name="ard_upload_not_yet">Nahráno. Server audioknihu zatím neprohledal. Jakmile ji tam najde některá z dalších synchronizací, převezme průběh poslechu, rychlost a záložky. Tato kopie z ARD Sounds zůstane.</string>
+    <string name="ard_upload_not_yet">Nahráno. Server audioknihu zatím neprohledal. Jakmile ji tam najde některá z dalších aktualizací, převezme průběh poslechu, rychlost a záložky. Tato kopie z ARD Sounds zůstane.</string>
     <string name="ard_upload_kept_playing">Nahráno. Tato kopie z ARD Sounds se právě přehrává a zůstane; později ji odstraňte pomocí „Odstranit z knihovny“.</string>
     <string name="ard_upload_done">Nahráno do Audiobookshelf</string>
     <string name="action_ok">OK</string>
@@ -1632,9 +1641,9 @@
     <string name="settings_notifications_disabled_summary">EarLoft nemůže zobrazovat oznámení; ovládání přehrávání se zobrazí i tak. Klepnutím oznámení povolíte.</string>
     <string name="settings_notifications_podcast_hint">Nové epizody lze vypnout i pro jednotlivé podcasty, v nastavení podcastu.</string>
     <string name="settings_notifications_hint">Klepnutím na oznámení ho nastavíte v nastavení Androidu: vypnuto, tiché, se zvukem nebo vyskakovací. Oznámení o právě přehrávané položce se zobrazuje vždy, Android ho potřebuje pro přehrávání na pozadí.</string>
-    <string name="notification_channel_new_music_summary">Když synchronizace najde na vašich serverech nová alba</string>
+    <string name="notification_channel_new_music_summary">Když aktualizace najde na vašich serverech nová alba</string>
     <string name="notification_channel_new_episodes_summary">Když aktualizace najde nové epizody vašich podcastů</string>
-    <string name="notification_channel_new_books_summary">Když synchronizace najde nové audioknihy</string>
+    <string name="notification_channel_new_books_summary">Když aktualizace najde nové audioknihy</string>
     <string name="notification_channel_device_sync_summary">Když synchronizace mezi zařízeními vyžaduje nové přihlášení</string>
     <string name="notification_channel_downloads_summary">Během stahování hudby, epizod nebo audioknih</string>
     <string name="notification_channel_library_scan_summary">Během načítání mnoha nových souborů ze sdílené složky</string>
@@ -1785,7 +1794,7 @@
     <string name="recap_hide_once">Jen tentokrát</string>
     <string name="recap_hide_once_summary">Příští ohlédnutí se zase zobrazí.</string>
     <string name="recap_hide_always">Natrvalo</string>
-    <string name="recap_hide_always_summary">Znovu ho zapnete v nastavení v části „Vzhled“.</string>
+    <string name="recap_hide_always_summary">Znovu ho zapnete v Nastavení → %1$s → Vzhled.</string>
     <string name="recap_page">Stránka %1$d z %2$d</string>
     <string name="recap_previous">Předchozí stránka</string>
     <string name="settings_recap">Ohlédnutí za rokem na domovské stránce</string>

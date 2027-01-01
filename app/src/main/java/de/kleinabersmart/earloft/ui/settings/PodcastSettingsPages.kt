@@ -115,7 +115,7 @@ internal fun PodcastSourcesSettings(onBack: () -> Unit, modifier: Modifier = Mod
                 SwitchRow(
                     title = stringResource(R.string.settings_local_podcasts),
                     summary = stringResource(R.string.settings_local_podcasts_summary),
-                    icon = DesignR.drawable.ic_playlist_play,
+                    icon = DesignR.drawable.ic_podcasts,
                     checked = state.useLocalPodcasts,
                     onCheckedChange = { enabled ->
                         if (enabled) requestAudioPermission() else viewModel.setUseLocalPodcasts(false)
@@ -256,7 +256,7 @@ internal fun PodcastPlaybackSettings(
         group("resume", R.string.settings_section_resume) {
             row("podcast-resume") {
                 Column {
-                    ResumeRows(state.podcastResume, DesignR.drawable.ic_playlist_play, "podcast", viewModel::setPodcastResume)
+                    ResumeRows(state.podcastResume, DesignR.drawable.ic_podcasts, "podcast", viewModel::setPodcastResume)
                 }
             }
         }
@@ -280,7 +280,7 @@ internal fun PodcastAppearanceSettings(
                 SwitchRow(
                     title = stringResource(R.string.settings_podcast_swipe),
                     summary = stringResource(R.string.settings_podcast_swipe_summary),
-                    icon = DesignR.drawable.ic_list,
+                    icon = DesignR.drawable.ic_swipe,
                     checked = state.podcastSwipeActions,
                     onCheckedChange = viewModel::setPodcastSwipeActions,
                 )

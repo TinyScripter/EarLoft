@@ -324,7 +324,7 @@ private fun SmartPlaylistMenu(
             if (onSaveAsFixed != null) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.smart_playlist_save_fixed)) },
-                    leadingIcon = { Icon(painterResource(DesignR.drawable.ic_queue_music), contentDescription = null) },
+                    leadingIcon = { Icon(painterResource(DesignR.drawable.ic_library_music), contentDescription = null) },
                     onClick = {
                         menuOpen = false
                         savingFixed = true

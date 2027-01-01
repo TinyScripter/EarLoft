@@ -136,7 +136,7 @@ private fun DownloadsContent(
 
     Column(modifier.fillMaxSize().readableWidth()) {
         TopAppBar(
-            title = { Text(stringResource(R.string.nav_downloads)) },
+            title = { Text(stringResource(R.string.settings_storage_downloads)) },
             navigationIcon = { BackButton(onBack) },
             actions = {
                 if (!isEmpty) {

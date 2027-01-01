@@ -170,15 +170,11 @@ private fun Context.startShareMedia(media: SharedMedia, title: String) {
 
 /** "Share" entry for the context menus; invisible without [LocalShareController]. */
 @Composable
-fun ShareMenuItem(target: ShareTarget, onDismiss: () -> Unit, withIcon: Boolean = true) {
+fun ShareMenuItem(target: ShareTarget, onDismiss: () -> Unit) {
     val controller = LocalShareController.current ?: return
     DropdownMenuItem(
         text = { Text(stringResource(R.string.action_share)) },
-        leadingIcon = if (withIcon) {
-            { Icon(painterResource(DesignR.drawable.ic_share), contentDescription = null) }
-        } else {
-            null
-        },
+        leadingIcon = { Icon(painterResource(DesignR.drawable.ic_share), contentDescription = null) },
         onClick = {
             controller.share(target)
             onDismiss()
@@ -192,6 +188,7 @@ fun ShareMediaMenuItem(bookId: Long, title: String, onDismiss: () -> Unit) {
     val controller = LocalShareController.current ?: return
     DropdownMenuItem(
         text = { Text(stringResource(R.string.action_share_media)) },
+        leadingIcon = { Icon(painterResource(DesignR.drawable.ic_audio_file), contentDescription = null) },
         onClick = {
             controller.shareMedia(bookId, title)
             onDismiss()

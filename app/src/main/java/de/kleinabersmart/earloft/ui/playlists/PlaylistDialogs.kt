@@ -208,7 +208,7 @@ fun playlistLocation(serverName: String?): String =
 fun PlaylistIcon(modifier: Modifier = Modifier) {
     Box(modifier.size(48.dp), contentAlignment = Alignment.Center) {
         Icon(
-            painterResource(DesignR.drawable.ic_queue_music),
+            painterResource(DesignR.drawable.ic_library_music),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )

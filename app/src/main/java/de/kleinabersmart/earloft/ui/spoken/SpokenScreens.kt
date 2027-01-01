@@ -226,7 +226,7 @@ fun SpokenHomeScreen(
                                     onCustomize = customize,
                                     action = {
                                         IconButton(onClick = onOpenQueue) {
-                                            Icon(painterResource(DesignR.drawable.ic_list), contentDescription = stringResource(R.string.player_queue))
+                                            Icon(painterResource(DesignR.drawable.ic_queue_music), contentDescription = stringResource(R.string.player_queue))
                                         }
                                     },
                                 ) {

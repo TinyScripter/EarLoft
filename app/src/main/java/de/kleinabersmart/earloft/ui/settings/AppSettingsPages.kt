@@ -169,7 +169,7 @@ fun SyncBackupSettingsScreen(
                 ClickRow(
                     title = stringResource(UiR.string.settings_device_sync),
                     value = stringResource(UiR.string.settings_device_sync_summary),
-                    icon = DesignR.drawable.ic_sync,
+                    icon = DesignR.drawable.ic_cloud_sync,
                     onClick = onOpenDeviceSync,
                 )
             }

@@ -5,7 +5,7 @@
     <string name="episode_download_notification_title">Downloader podcastafsnit</string>
     <string name="book_download_notification_title">Downloader lydbøger</string>
     <plurals name="download_notification_pending">
-        <item quantity="one">%d nummer tilbage</item>
-        <item quantity="other">%d numre tilbage</item>
+        <item quantity="one">%d download tilbage</item>
+        <item quantity="other">%d downloads tilbage</item>
     </plurals>
 </resources>

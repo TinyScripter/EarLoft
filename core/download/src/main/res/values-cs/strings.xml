@@ -5,9 +5,9 @@
     <string name="episode_download_notification_title">Stahování epizod podcastů</string>
     <string name="book_download_notification_title">Stahování audioknih</string>
     <plurals name="download_notification_pending">
-        <item quantity="one">Zbývá %d skladba</item>
-        <item quantity="few">Zbývají %d skladby</item>
-        <item quantity="many">Zbývá %d skladeb</item>
-        <item quantity="other">Zbývá %d skladeb</item>
+        <item quantity="one">Zbývá stáhnout: %d</item>
+        <item quantity="few">Zbývá stáhnout: %d</item>
+        <item quantity="many">Zbývá stáhnout: %d</item>
+        <item quantity="other">Zbývá stáhnout: %d</item>
     </plurals>
 </resources>

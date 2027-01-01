@@ -139,7 +139,7 @@ internal fun FeedPlaybackRows(
 
 private enum class QueueChoice { MODE, KEEP }
 
-/** What gets into "Continue listening" automatically and how many episodes the lists show (subscription settings). */
+/** What gets into the queue automatically and how many episodes the lists show (subscription settings). */
 @Composable
 internal fun FeedQueueRows(feed: PodcastFeed, onQueueMode: (FeedQueueMode) -> Unit, onKeep: (Int) -> Unit) {
     var choosing by rememberSaveable { mutableStateOf<QueueChoice?>(null) }
@@ -156,7 +156,7 @@ internal fun FeedQueueRows(feed: PodcastFeed, onQueueMode: (FeedQueueMode) -> Un
         ClickRow(
             title = stringResource(R.string.podcast_keep_episodes),
             value = keepLabel(feed.keepEpisodes),
-            icon = DesignR.drawable.ic_list,
+            icon = DesignR.drawable.ic_visibility,
             onClick = { choosing = QueueChoice.KEEP },
         )
     }

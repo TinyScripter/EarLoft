@@ -4,6 +4,7 @@
     <string name="nav_library">Bibliotheek</string>
     <string name="nav_settings">Instellingen</string>
     <string name="nav_downloads">Downloads</string>
+    <string name="settings_storage_downloads">Opslag en downloads</string>
 
     <!-- Permissions -->
     <string name="permission_title">Toegang tot je muziek</string>
@@ -66,7 +67,7 @@
     <string name="sort_recently_added">Recent toegevoegd</string>
     <string name="sort_recently_played">Recent afgespeeld</string>
     <string name="sort_album_count">Meeste albums</string>
-    <string name="library_empty">Nog geen muziek. Stel een muziekserver in of gebruik de muziek op dit apparaat (Instellingen → Muziek).</string>
+    <string name="library_empty">Nog geen muziek. Stel een muziekserver in of gebruik de muziek op dit apparaat (Instellingen → Muziek → Bronnen).</string>
     <string name="spoken_no_series">Nog geen series.</string>
     <string name="spoken_no_authors">Nog geen auteurs.</string>
     <string name="library_syncing">Bibliotheek bijwerken…</string>
@@ -94,7 +95,7 @@
     <string name="home_random_albums">Willekeurige albums</string>
 
     <!-- Search -->
-    <string name="search_hint">Nummers, albums, artiesten</string>
+    <string name="search_hint">Nummers, albums, artiesten, genres</string>
     <string name="search_hint_all">Overal zoeken</string>
     <string name="search_hint_podcasts">Afleveringen, abonnementen</string>
     <string name="search_hint_books">Luisterboeken, series, auteurs</string>
@@ -148,6 +149,9 @@
 
     <!-- Chromecast -->
     <string name="cast_playing_on">Speelt af op %1$s</string>
+    <string name="media_route_button_connected">Casten. Verbonden</string>
+    <string name="media_route_button_connecting">Casten. Verbinding maken</string>
+    <string name="media_route_button_disconnected">Casten. Niet verbonden</string>
     <string name="cast_volume">Volume</string>
     <string name="cast_volume_percent">%1$d%%</string>
     <string name="cast_load_failed">Het Cast-apparaat kan de tracks niet laden. Het afspelen gaat verder op deze telefoon.</string>
@@ -163,8 +167,8 @@
     </plurals>
 
     <!-- Settings & servers -->
-    <string name="settings_refresh_all">Alle bronnen nu synchroniseren</string>
-    <string name="settings_music_sync_interval">Servers automatisch synchroniseren</string>
+    <string name="settings_refresh_all">Alle bronnen nu vernieuwen</string>
+    <string name="settings_music_sync_interval">Servers automatisch vernieuwen</string>
     <string name="settings_sync_never">Nooit</string>
     <string name="settings_sync_daily">Dagelijks</string>
     <string name="settings_sync_weekly">Wekelijks</string>
@@ -173,7 +177,8 @@
         <item quantity="one">%d abonnement</item>
         <item quantity="other">%d abonnementen</item>
     </plurals>
-    <string name="settings_music_summary_local">%1$s · lokale muziek</string>
+    <string name="settings_status_local_music">lokale muziek</string>
+    <string name="settings_no_source">Nog geen bron ingesteld</string>
     <string name="settings_books_on_device">luisterboeken op het apparaat</string>
     <string name="summary_joined">%1$s · %2$s</string>
     <string name="new_content_text">%1$s %2$s</string>
@@ -190,8 +195,8 @@
     <string name="settings_section_skip">Overslaan</string>
     <string name="settings_section_resume">Hervatten</string>
     <string name="settings_section_appearance">Weergave</string>
-    <string name="settings_refresh_music">Muziek nu synchroniseren</string>
-    <string name="settings_refresh_audiobooks">Luisterboeken nu synchroniseren</string>
+    <string name="settings_refresh_music">Muziek nu vernieuwen</string>
+    <string name="settings_refresh_audiobooks">Luisterboeken nu vernieuwen</string>
     <string name="settings_refresh_podcasts">Podcasts nu vernieuwen</string>
     <string name="settings_section_opml">Importeren &amp; exporteren</string>
     <string name="settings_opml_title">EarLoft-abonnementen</string>
@@ -262,7 +267,7 @@
     <string name="settings_online_lyrics_summary">Vult ontbrekende songteksten aan en voegt gesynchroniseerde toe van LRCLIB. Titel en artiest van het nummer worden daarvoor naar LRCLIB gestuurd.</string>
     <string name="settings_mini_player_lyrics">Songtekst in de minispeler</string>
     <string name="settings_mini_player_lyrics_summary">Terwijl een nummer speelt, toont de minispeler de huidige regel van een gesynchroniseerde songtekst in plaats van de artiest. Songteksten van LRCLIB pas als de speler ze heeft geladen.</string>
-    <string name="settings_seek_bar">Voortgangsbalk</string>
+    <string name="settings_seek_bar">Vorm van de voortgangsbalk</string>
     <string name="settings_seek_bar_description">Balken en golfvorm tonen hoe luid het nummer in de loop van de tijd is. Daarvoor moet het hele nummer op het apparaat staan: lokaal, gedownload of vooraf geladen voor het afspelen. Anders verschijnt de eenvoudige balk.</string>
     <string name="seek_bar_bars">Balken</string>
     <string name="seek_bar_waveform">Golfvorm</string>
@@ -313,7 +318,7 @@
     <string name="favorite_removed">‘%1$s’ uit favorieten verwijderd</string>
     <string name="library_playlists">Playlists</string>
     <string name="library_stats">Statistieken</string>
-    <string name="music_stats_empty">Nog niets afgespeeld. Nummers tellen mee zodra je de helft of 30 seconden hebt gehoord.</string>
+    <string name="music_stats_empty">Nog niets afgespeeld. Een nummer telt mee als je minstens de helft of 30 seconden hebt gehoord; het verschijnt hier zodra het eindigt of je naar het volgende gaat.</string>
     <plurals name="music_stats_plays">
         <item quantity="one">%1$d keer afgespeeld</item>
         <item quantity="other">%1$d keer afgespeeld</item>
@@ -441,8 +446,8 @@
     <string name="downloads_empty">Nog niets gedownload. Open een album of luisterboek van de server en tik op de downloadpijl om offline te luisteren.</string>
     <string name="downloads_storage">%1$s gebruikt · %2$s vrij</string>
     <plurals name="downloads_pending">
-        <item quantity="one">Nog %1$d track</item>
-        <item quantity="other">Nog %1$d tracks</item>
+        <item quantity="one">Nog %1$d download</item>
+        <item quantity="other">Nog %1$d downloads</item>
     </plurals>
     <string name="downloads_waiting_hint">Downloads starten zodra er een geschikt netwerk beschikbaar is.</string>
     <string name="downloads_no_room">Onvoldoende opslagruimte</string>
@@ -584,8 +589,8 @@
     <string name="watch_storage_limit">Opslaglimiet</string>
     <string name="watch_storage_auto">Tot 1 GB vrije opslag</string>
     <string name="watch_storage_gb">Maximaal %1$d GB</string>
-    <string name="watch_require_charging">Alleen laden tijdens opladen</string>
-    <string name="watch_require_charging_summary">Het horloge laadt via wifi terwijl het wordt opgeladen. Uit: ook zonder oplader.</string>
+    <string name="watch_require_charging">Alleen downloaden tijdens opladen</string>
+    <string name="watch_require_charging_summary">Het horloge downloadt alleen terwijl het wordt opgeladen. Uit: ook op de batterij.</string>
     <string name="watch_clear">Alles van het horloge verwijderen</string>
     <string name="watch_clear_text">De selectie wordt gewist; het horloge verwijdert de geladen muziek, afleveringen en luisterboeken.</string>
     <string name="watch_status_storage">Horlogeopslag: %1$s gebruikt, %2$s vrij</string>
@@ -655,7 +660,7 @@
     <string name="recent_removed">‘%1$s’ verwijderd uit Recent toegevoegd</string>
     <string name="recent_clear">Recent toegevoegd wissen</string>
     <string name="recent_clear_title">Recent toegevoegd wissen?</string>
-    <string name="recent_clear_message">Alle afleveringen verdwijnen uit deze rij tot er nieuwe verschijnen. Verder luisteren blijft zoals het is; het tabblad Nieuw in de bibliotheek toont nog steeds alle afleveringen.</string>
+    <string name="recent_clear_message">Alle afleveringen verdwijnen uit deze rij tot er nieuwe verschijnen. De wachtrij blijft zoals het is; het tabblad Nieuw in de bibliotheek toont nog steeds alle afleveringen.</string>
     <string name="recent_clear_confirm">Wissen</string>
     <string name="spoken_continue_series">Serie voortzetten</string>
     <string name="spoken_downloaded">Gedownload</string>
@@ -704,6 +709,7 @@
     <string name="clip_share_label">fragment %1$s–%2$s</string>
     <string name="spoken_percent_listened">%1$d%% beluisterd</string>
     <string name="spoken_finished">Uitgeluisterd</string>
+    <string name="episode_played">Beluisterd</string>
     <string name="spoken_previous_chapter">Vorig hoofdstuk</string>
     <string name="spoken_next_chapter">Volgend hoofdstuk</string>
     <string name="spoken_speed_value">%1$s×</string>
@@ -727,7 +733,7 @@
     <string name="podcast_skip_intro">Intro overslaan</string>
     <string name="podcast_skip_intro_description">Alleen als een aflevering vanaf het begin start.</string>
     <string name="podcast_skip_outro">Outro overslaan</string>
-    <string name="podcast_skip_outro_description">De aflevering telt dan als afgespeeld en de volgende start (als dat is ingeschakeld). Spoel je zelf naar de outro, dan wordt die afgespeeld.</string>
+    <string name="podcast_skip_outro_description">De aflevering telt dan als beluisterd en de volgende start (als dat is ingeschakeld). Spoel je zelf naar de outro, dan wordt die afgespeeld.</string>
     <string name="spoken_description">Beschrijving</string>
     <string name="spoken_no_description">Geen beschrijving beschikbaar.</string>
     <string name="spoken_transcript">Transcript</string>
@@ -836,8 +842,8 @@
     <string name="podcast_source_switch_confirm_title">Bron wijzigen?</string>
     <string name="podcast_source_switch_matched">%1$d van %2$s gevonden. Ze behouden hun voortgang, downloads en statistieken.</string>
     <plurals name="podcast_source_switch_kept">
-        <item quantity="one">%1$d gestarte of afgespeelde aflevering staat niet in de nieuwe bron; die blijft ongewijzigd in het abonnement.</item>
-        <item quantity="other">%1$d gestarte of afgespeelde afleveringen staan niet in de nieuwe bron; die blijven ongewijzigd in het abonnement.</item>
+        <item quantity="one">%1$d gestarte of beluisterde aflevering staat niet in de nieuwe bron; die blijft ongewijzigd in het abonnement.</item>
+        <item quantity="other">%1$d gestarte of beluisterde afleveringen staan niet in de nieuwe bron; die blijven ongewijzigd in het abonnement.</item>
     </plurals>
     <string name="podcast_source_switch_do">Wijzigen</string>
     <string name="podcast_source_switch_back">Terug</string>
@@ -865,7 +871,7 @@
     <string name="podcast_download_episode">Aflevering downloaden</string>
     <string name="podcast_download_cancel">Download annuleren</string>
     <string name="podcast_download_offline">Geen verbinding. De download start zodra je online bent.</string>
-    <string name="podcast_download_waiting_wifi">Wacht op wifi. Je kunt mobiele data toestaan in Instellingen → Podcasts.</string>
+    <string name="podcast_download_waiting_wifi">Wacht op wifi. Je kunt mobiele data toestaan in Instellingen → Podcasts → Downloads en mobiele data.</string>
     <string name="podcast_download_remove">Download verwijderen</string>
     <string name="podcast_download_retry">Download mislukt, opnieuw proberen</string>
     <string name="book_download">Downloaden</string>
@@ -914,7 +920,7 @@
     </plurals>
     <string name="podcast_remove_heard_downloads">Downloads van beluisterde afleveringen verwijderen</string>
     <string name="podcast_continuous">Volgende aflevering in wachtrij zetten</string>
-    <string name="podcast_continuous_summary">Als je een aflevering start, wordt de volgende onbeluisterde direct erachter toegevoegd in Verder luisteren.</string>
+    <string name="podcast_continuous_summary">Als je een aflevering start, wordt de volgende onbeluisterde direct erachter aan de wachtrij toegevoegd.</string>
     <string name="podcast_newest_first">Nieuwste aflevering eerst</string>
     <string name="podcast_newest_first_summary">Welke aflevering als volgende in de wachtrij komt: de eerstvolgende nieuwere. Uit: de eerstvolgende oudere.</string>
     <string name="podcast_search_in">Zoeken in %1$s</string>
@@ -922,9 +928,11 @@
     <string name="podcast_queue_search">Wachtrij doorzoeken</string>
     <string name="episode_queue_add">Toevoegen aan wachtrij</string>
     <string name="episode_queue_remove">Verwijderen uit wachtrij</string>
-    <string name="episode_mark_played">Markeren als afgespeeld</string>
-    <string name="episode_mark_unplayed">Markeren als niet afgespeeld</string>
-    <string name="episode_mark_played_play_next">Markeren als afgespeeld en volgende afspelen</string>
+    <string name="episode_mark_played">Markeren als beluisterd</string>
+    <string name="episode_mark_unplayed">Markeren als onbeluisterd</string>
+    <string name="book_mark_finished">Markeren als uitgeluisterd</string>
+    <string name="book_mark_unfinished">Markeren als niet uitgeluisterd</string>
+    <string name="episode_mark_played_play_next">Markeren als beluisterd en volgende afspelen</string>
     <string name="episode_reset_position">Afspeelpositie resetten</string>
     <string name="episode_play_next">Hierna afspelen</string>
     <string name="episode_star">Markeren met ster</string>
@@ -950,7 +958,7 @@
         <item quantity="one">%1$d nieuwe aflevering sinds je laatst luisterde</item>
         <item quantity="other">%1$d nieuwe afleveringen sinds je laatst luisterde</item>
     </plurals>
-    <string name="podcast_queue_mode">In Verder luisteren</string>
+    <string name="podcast_queue_mode">Nieuwe afleveringen in de wachtrij</string>
     <string name="podcast_queue_mode_all">Alle nieuwe afleveringen</string>
     <string name="podcast_queue_mode_newest">Alleen de nieuwste</string>
     <string name="podcast_queue_mode_manual">Alleen handmatig</string>
@@ -968,15 +976,14 @@
     </plurals>
     <string name="queue_clear">Wachtrij wissen</string>
     <string name="queue_clear_title">Wachtrij wissen?</string>
-    <string name="podcast_queue_clear_message">Alle afleveringen verdwijnen uit Verder luisteren; de geladen aflevering blijft. Posities blijven behouden en nieuwe afleveringen verschijnen weer zoals gewoonlijk. Beluisterde afleveringen verdwijnen vanzelf uit de wachtrij.</string>
+    <string name="podcast_queue_clear_message">Alle afleveringen verdwijnen uit de wachtrij; de geladen aflevering blijft. Posities blijven behouden en nieuwe afleveringen verschijnen weer zoals gewoonlijk. Beluisterde afleveringen verdwijnen er vanzelf uit.</string>
     <string name="music_queue_clear_message">Alle nummers verdwijnen uit de wachtrij, behalve het nummer dat nu speelt.</string>
-    <string name="book_queue_clear_message">Alle luisterboeken verdwijnen uit Verder luisteren (bij Audiobookshelf ook op alle apparaten); het geladen luisterboek blijft. Posities blijven behouden en een luisterboek komt terug zodra het weer wordt afgespeeld.</string>
+    <string name="book_queue_clear_message">Alle luisterboeken verdwijnen uit de wachtrij (bij Audiobookshelf ook op alle apparaten); het geladen luisterboek blijft. Posities blijven behouden en een luisterboek komt terug zodra het weer wordt afgespeeld.</string>
     <string name="book_queue_empty">Er is geen luisterboek gestart.</string>
     <plurals name="book_queue_summary">
         <item quantity="one">%1$d luisterboek · nog %2$s</item>
         <item quantity="other">%1$d luisterboeken · nog %2$s</item>
     </plurals>
-    <string name="book_hide_from_continue">Verwijderen uit Verder luisteren</string>
     <string name="book_series_volume">%1$s · Boek %2$s</string>
     <string name="series_finished_count" tools:ignore="PluralsCandidate">%1$d van %2$d uitgeluisterd</string>
     <string name="series_all_finished" tools:ignore="PluralsCandidate">Alle %1$d uitgeluisterd</string>
@@ -1043,7 +1050,7 @@
     <string name="podcast_history_all">Alles tonen</string>
     <string name="podcast_history_empty">Nog niets afgespeeld.</string>
     <string name="podcast_history_gone">niet meer in de feed</string>
-    <string name="podcast_stats_empty">Nog nergens naar geluisterd. Je luistertijd verschijnt hier zodra je een aflevering afspeelt of een database importeert onder Instellingen → Podcasts.</string>
+    <string name="podcast_stats_empty">Nog nergens naar geluisterd. Je luistertijd verschijnt hier zodra je een aflevering afspeelt of een database importeert onder Instellingen → Podcasts → Gegevens.</string>
     <string name="podcast_stats_hours">%1$d u</string>
     <string name="podcast_stats_minutes">%1$d min</string>
     <string name="podcast_stats_seconds">%1$d s</string>
@@ -1098,9 +1105,9 @@
     <string name="podcast_unsubscribe_summary">Archiveren, of verwijderen met afleveringen en voortgang</string>
     <string name="podcast_remove_heard_downloads_summary">Maakt opslagruimte vrij; de afleveringen blijven in de lijst</string>
     <string name="podcast_unsubscribe_title">Abonnement opzeggen?</string>
-    <string name="podcast_unsubscribe_message">‘%1$s’ wordt verwijderd met alle afleveringen en je luistervoortgang.\n\nBij archiveren wordt de podcast in plaats daarvan overal verborgen en worden alleen de downloads verwijderd; luistervoortgang en statistieken blijven behouden. Je kunt hem terughalen onder Instellingen → Podcasts.</string>
+    <string name="podcast_unsubscribe_message">‘%1$s’ wordt verwijderd met alle afleveringen en je luistervoortgang.\n\nBij archiveren wordt de podcast in plaats daarvan overal verborgen en worden alleen de downloads verwijderd; luistervoortgang en statistieken blijven behouden. Je kunt hem terughalen onder Instellingen → Podcasts → Bronnen.</string>
     <string name="podcast_archive">Archiveren</string>
-    <string name="podcast_archived_done">‘%1$s’ gearchiveerd. Activeer de podcast opnieuw onder Instellingen → Podcasts.</string>
+    <string name="podcast_archived_done">‘%1$s’ gearchiveerd. Activeer de podcast opnieuw onder Instellingen → Podcasts → Bronnen.</string>
     <string name="podcast_archived_title">Al geabonneerd</string>
     <string name="podcast_archived_message">Je bent al geabonneerd op ‘%1$s’, maar de podcast is gearchiveerd. Abonnement opnieuw activeren? Je luistervoortgang en statistieken zijn er nog.</string>
     <string name="podcast_reactivate">Opnieuw activeren</string>
@@ -1129,14 +1136,14 @@
         <item quantity="other">Elke %d uur</item>
     </plurals>
     <string name="settings_podcast_auto_play_next">Volgende aflevering automatisch afspelen</string>
-    <string name="settings_podcast_auto_play_next_summary">Als een aflevering eindigt, start de volgende in Verder luisteren.</string>
+    <string name="settings_podcast_auto_play_next_summary">Als een aflevering eindigt, start de volgende in de wachtrij.</string>
     <string name="settings_podcast_mobile">Ook mobiele data gebruiken</string>
     <string name="settings_podcast_mobile_summary">Uit: automatisch vernieuwen en afleveringen downloaden alleen via wifi. Handmatig vernieuwen gebruikt ook mobiele data.</string>
-    <string name="book_download_waiting_wifi">Wacht op wifi. Je kunt mobiele data toestaan in Instellingen → Luisterboeken.</string>
+    <string name="book_download_waiting_wifi">Wacht op wifi. Je kunt mobiele data toestaan in Instellingen → Luisterboeken → Downloads en mobiele data.</string>
     <string name="settings_book_mobile">Ook mobiele data gebruiken</string>
     <string name="settings_book_mobile_summary">Uit: luisterboeken worden alleen via wifi gedownload.</string>
     <string name="settings_book_auto_started">Gestarte luisterboeken automatisch downloaden</string>
-    <string name="settings_book_auto_started_summary">De eerste twee luisterboeken in Verder luisteren, alleen via wifi.</string>
+    <string name="settings_book_auto_started_summary">De eerste twee luisterboeken in de wachtrij, alleen via wifi.</string>
     <string name="settings_book_auto_next">Volgend luisterboek in een serie downloaden</string>
     <string name="settings_book_auto_next_summary" formatted="false">Zodra een luisterboek voor 80% is beluisterd, het volgende uit de serie, alleen via wifi.</string>
     <string name="settings_book_load_expiring">Verlopende ARD Sounds-luisterboeken downloaden</string>
@@ -1233,26 +1240,28 @@
     <string name="feed_menu_queue_next">Volgende aflevering aan wachtrij toevoegen</string>
     <string name="queue_added_at_end">‘%1$s’ is aan het einde van de wachtrij toegevoegd.</string>
     <string name="queue_removed">‘%1$s’ verwijderd uit de wachtrij</string>
-    <string name="episode_marked_played">‘%1$s’ gemarkeerd als afgespeeld</string>
-    <string name="episode_marked_unplayed">‘%1$s’ gemarkeerd als niet afgespeeld</string>
+    <string name="episode_marked_played">‘%1$s’ gemarkeerd als beluisterd</string>
+    <string name="episode_marked_unplayed">‘%1$s’ gemarkeerd als onbeluisterd</string>
+    <string name="book_marked_finished">‘%1$s’ gemarkeerd als uitgeluisterd</string>
+    <string name="book_marked_unfinished">‘%1$s’ gemarkeerd als niet uitgeluisterd</string>
     <string name="episode_swipe_loaded">‘%1$s’ wordt afgespeeld en zou worden gestopt.</string>
     <string name="episode_swipe_loaded_paused">‘%1$s’ is op dit moment geladen in de speler.</string>
     <string name="episode_select">Selecteren</string>
     <string name="episode_select_all">Alles selecteren</string>
     <string name="episode_selection_end">Selectie beëindigen</string>
     <string name="settings_podcast_swipe">Vegen over afleveringen</string>
-    <string name="settings_podcast_swipe_summary">Naar rechts: aan wachtrij toevoegen of eruit verwijderen · naar links: markeren als afgespeeld of niet afgespeeld</string>
+    <string name="settings_podcast_swipe_summary">Naar rechts: aan wachtrij toevoegen of eruit verwijderen · naar links: markeren als beluisterd of onbeluisterd</string>
     <plurals name="episodes_selected">
         <item quantity="one">%d geselecteerd</item>
         <item quantity="other">%d geselecteerd</item>
     </plurals>
     <plurals name="episodes_marked_played">
-        <item quantity="one">%d aflevering gemarkeerd als afgespeeld</item>
-        <item quantity="other">%d afleveringen gemarkeerd als afgespeeld</item>
+        <item quantity="one">%d aflevering gemarkeerd als beluisterd</item>
+        <item quantity="other">%d afleveringen gemarkeerd als beluisterd</item>
     </plurals>
     <plurals name="episodes_marked_unplayed">
-        <item quantity="one">%d aflevering gemarkeerd als niet afgespeeld</item>
-        <item quantity="other">%d afleveringen gemarkeerd als niet afgespeeld</item>
+        <item quantity="one">%d aflevering gemarkeerd als onbeluisterd</item>
+        <item quantity="other">%d afleveringen gemarkeerd als onbeluisterd</item>
     </plurals>
     <plurals name="episodes_downloads_removed">
         <item quantity="one">%d download verwijderd</item>
@@ -1283,11 +1292,11 @@
         <item quantity="other">Ster verwijderd van %d afleveringen</item>
     </plurals>
     <string name="feed_menu_already_queued">‘%1$s’ staat al in de wachtrij.</string>
-    <string name="feed_menu_mark_all_played">Alles markeren als afgespeeld</string>
-    <string name="feed_menu_mark_all_title">Alle afleveringen markeren als afgespeeld?</string>
+    <string name="feed_menu_mark_all_played">Alles markeren als beluisterd</string>
+    <string name="feed_menu_mark_all_title">Alle afleveringen markeren als beluisterd?</string>
     <plurals name="feed_menu_mark_all_text">
-        <item quantity="one">%1$d niet-afgespeelde aflevering van ‘%2$s’ telt dan als afgespeeld.</item>
-        <item quantity="other">%1$d niet-afgespeelde afleveringen van ‘%2$s’ tellen dan als afgespeeld.</item>
+        <item quantity="one">%1$d onbeluisterde aflevering van ‘%2$s’ telt dan als beluisterd.</item>
+        <item quantity="other">%1$d onbeluisterde afleveringen van ‘%2$s’ tellen dan als beluisterd.</item>
     </plurals>
     <string name="feed_menu_mark_all_confirm">Alles markeren</string>
     <string name="refresh_music_started">Muziek bijwerken…</string>
@@ -1423,7 +1432,7 @@
     <string name="ard_upload_no_permission">De server heeft de upload geweigerd. Controleer het recht ‘Upload’ van je account.</string>
     <string name="ard_upload_server_error">De server kan het luisterboek niet opslaan (HTTP 500). Meestal kan Audiobookshelf niet schrijven naar de bibliotheekmap: controleer of de server erin mag schrijven.</string>
     <string name="ard_upload_failed">Het uploaden is mislukt. Probeer het later opnieuw.</string>
-    <string name="ard_upload_not_yet">Geüpload. De server heeft het luisterboek nog niet gescand. Zodra een latere synchronisatie het daar vindt, neemt het voortgang, snelheid en bladwijzers over. Deze kopie van ARD Sounds blijft.</string>
+    <string name="ard_upload_not_yet">Geüpload. De server heeft het luisterboek nog niet gescand. Zodra een latere update het daar vindt, neemt het voortgang, snelheid en bladwijzers over. Deze kopie van ARD Sounds blijft.</string>
     <string name="ard_upload_kept_playing">Geüpload. Deze kopie van ARD Sounds wordt nu afgespeeld en blijft; verwijder haar later met ‘Verwijderen uit bibliotheek’.</string>
     <string name="ard_upload_done">Geüpload naar Audiobookshelf</string>
     <string name="action_ok">OK</string>
@@ -1476,9 +1485,9 @@
     <string name="settings_notifications_disabled_summary">EarLoft kan geen meldingen tonen; de bediening van het afspelen verschijnt wel. Tik om meldingen toe te staan.</string>
     <string name="settings_notifications_podcast_hint">Nieuwe afleveringen kun je ook per podcast uitzetten, in de instellingen van de podcast.</string>
     <string name="settings_notifications_hint">Tik op een melding om die in de Android-instellingen in te stellen: uit, stil, met geluid of als pop-up. De melding voor wat er wordt afgespeeld, verschijnt altijd; Android heeft die nodig om op de achtergrond af te spelen.</string>
-    <string name="notification_channel_new_music_summary">Wanneer een synchronisatie nieuwe albums op je servers vindt</string>
+    <string name="notification_channel_new_music_summary">Wanneer een update nieuwe albums op je servers vindt</string>
     <string name="notification_channel_new_episodes_summary">Wanneer een update nieuwe afleveringen van je podcasts vindt</string>
-    <string name="notification_channel_new_books_summary">Wanneer een synchronisatie nieuwe luisterboeken vindt</string>
+    <string name="notification_channel_new_books_summary">Wanneer een update nieuwe luisterboeken vindt</string>
     <string name="notification_channel_device_sync_summary">Wanneer de synchronisatie tussen apparaten wil dat je opnieuw inlogt</string>
     <string name="notification_channel_downloads_summary">Terwijl muziek, afleveringen of luisterboeken worden gedownload</string>
     <string name="notification_channel_library_scan_summary">Terwijl veel nieuwe bestanden van een bestandsshare worden gelezen</string>
@@ -1613,7 +1622,7 @@
     <string name="recap_hide_once">Alleen deze keer</string>
     <string name="recap_hide_once_summary">De volgende terugblik verschijnt weer.</string>
     <string name="recap_hide_always">Altijd</string>
-    <string name="recap_hide_always_summary">Je kunt het weer inschakelen in de instellingen onder ‘Weergave’.</string>
+    <string name="recap_hide_always_summary">Je kunt het weer inschakelen onder Instellingen → %1$s → Weergave.</string>
     <string name="recap_page">Pagina %1$d van %2$d</string>
     <string name="recap_previous">Vorige pagina</string>
     <string name="settings_recap">Jaaroverzicht op Home</string>

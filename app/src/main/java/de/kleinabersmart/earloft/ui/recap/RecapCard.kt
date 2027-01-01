@@ -68,6 +68,7 @@ import de.kleinabersmart.earloft.core.model.PodcastYearReview
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.ui.components.ListItem
 import de.kleinabersmart.earloft.core.ui.settings.SwitchRow
+import de.kleinabersmart.earloft.core.ui.settings.areaTitle
 import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.ui.components.AlbumArt
 import de.kleinabersmart.earloft.ui.components.ArtistAvatar
@@ -208,6 +209,7 @@ fun LazyListScope.recapCard(card: RecapCardState?, onOpen: (SpokenMode, Int) -> 
         )
         if (choosingHide) {
             HideRecapDialog(
+                area = card.area,
                 onHide = { forGood ->
                     choosingHide = false
                     if (forGood) viewModel.setShown(card.area, false) else viewModel.hideOnce(card.area, card.year)
@@ -221,14 +223,17 @@ fun LazyListScope.recapCard(card: RecapCardState?, onOpen: (SpokenMode, Int) -> 
 
 /** Hide the review only this time or for good; a tap on one of the two decides and closes. */
 @Composable
-private fun HideRecapDialog(onHide: (forGood: Boolean) -> Unit, onDismiss: () -> Unit) {
+private fun HideRecapDialog(area: SpokenMode, onHide: (forGood: Boolean) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.recap_hide_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                HideOption(R.string.recap_hide_once, R.string.recap_hide_once_summary) { onHide(false) }
-                HideOption(R.string.recap_hide_always, R.string.recap_hide_always_summary) { onHide(true) }
+                HideOption(stringResource(R.string.recap_hide_once), stringResource(R.string.recap_hide_once_summary)) { onHide(false) }
+                HideOption(
+                    stringResource(R.string.recap_hide_always),
+                    stringResource(R.string.recap_hide_always_summary, stringResource(areaTitle(area))),
+                ) { onHide(true) }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(UiR.string.action_cancel)) } },
@@ -236,10 +241,10 @@ private fun HideRecapDialog(onHide: (forGood: Boolean) -> Unit, onDismiss: () ->
 }
 
 @Composable
-private fun HideOption(@StringRes title: Int, @StringRes summary: Int, onClick: () -> Unit) {
+private fun HideOption(title: String, summary: String, onClick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(stringResource(title)) },
-        supportingContent = { Text(stringResource(summary)) },
+        headlineContent = { Text(title) },
+        supportingContent = { Text(summary) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
     )

@@ -4,6 +4,7 @@
     <string name="nav_library">Libreria</string>
     <string name="nav_settings">Impostazioni</string>
     <string name="nav_downloads">Download</string>
+    <string name="settings_storage_downloads">Spazio e download</string>
 
     <!-- Permissions -->
     <string name="permission_title">Accesso alla tua musica</string>
@@ -70,7 +71,7 @@
     <string name="sort_recently_added">Aggiunti di recente</string>
     <string name="sort_recently_played">Ascoltati di recente</string>
     <string name="sort_album_count">Più album</string>
-    <string name="library_empty">Ancora nessuna musica. Configura un server musicale o usa la musica su questo dispositivo (Impostazioni → Musica).</string>
+    <string name="library_empty">Ancora nessuna musica. Configura un server musicale o usa la musica su questo dispositivo (Impostazioni → Musica → Fonti).</string>
     <string name="spoken_no_series">Ancora nessuna serie.</string>
     <string name="spoken_no_authors">Ancora nessun autore.</string>
     <string name="library_syncing">Aggiornamento della libreria…</string>
@@ -101,7 +102,7 @@
     <string name="home_random_albums">Album casuali</string>
 
     <!-- Search -->
-    <string name="search_hint">Brani, album, artisti</string>
+    <string name="search_hint">Brani, album, artisti, generi</string>
     <string name="search_hint_all">Cerca ovunque</string>
     <string name="search_hint_podcasts">Episodi, iscrizioni</string>
     <string name="search_hint_books">Audiolibri, serie, autori</string>
@@ -156,6 +157,9 @@
 
     <!-- Chromecast -->
     <string name="cast_playing_on">In riproduzione su %1$s</string>
+    <string name="media_route_button_connected">Trasmetti. Connesso</string>
+    <string name="media_route_button_connecting">Trasmetti. Connessione in corso</string>
+    <string name="media_route_button_disconnected">Trasmetti. Non connesso</string>
     <string name="cast_volume">Volume</string>
     <string name="cast_volume_percent">%1$d%%</string>
     <string name="cast_load_failed">Il dispositivo Cast non è riuscito a caricare i brani. La riproduzione è tornata su questo telefono.</string>
@@ -173,8 +177,8 @@
     </plurals>
 
     <!-- Settings & servers -->
-    <string name="settings_refresh_all">Sincronizza ora tutte le fonti</string>
-    <string name="settings_music_sync_interval">Sincronizza i server automaticamente</string>
+    <string name="settings_refresh_all">Aggiorna ora tutte le fonti</string>
+    <string name="settings_music_sync_interval">Aggiorna i server automaticamente</string>
     <string name="settings_sync_never">Mai</string>
     <string name="settings_sync_daily">Ogni giorno</string>
     <string name="settings_sync_weekly">Ogni settimana</string>
@@ -184,7 +188,8 @@
         <item quantity="many">%d iscrizioni</item>
         <item quantity="other">%d iscrizioni</item>
     </plurals>
-    <string name="settings_music_summary_local">%1$s · musica locale</string>
+    <string name="settings_status_local_music">musica locale</string>
+    <string name="settings_no_source">Ancora nessuna fonte</string>
     <string name="settings_books_on_device">audiolibri sul dispositivo</string>
     <string name="summary_joined">%1$s · %2$s</string>
     <string name="new_content_text">%1$s %2$s</string>
@@ -202,8 +207,8 @@
     <string name="settings_section_skip">Salti</string>
     <string name="settings_section_resume">Ripresa</string>
     <string name="settings_section_appearance">Aspetto</string>
-    <string name="settings_refresh_music">Sincronizza musica ora</string>
-    <string name="settings_refresh_audiobooks">Sincronizza audiolibri ora</string>
+    <string name="settings_refresh_music">Aggiorna musica ora</string>
+    <string name="settings_refresh_audiobooks">Aggiorna audiolibri ora</string>
     <string name="settings_refresh_podcasts">Aggiorna podcast ora</string>
     <string name="settings_section_opml">Importa ed esporta</string>
     <string name="settings_opml_title">Iscrizioni EarLoft</string>
@@ -278,7 +283,7 @@
     <string name="settings_online_lyrics_summary">Aggiunge i testi mancanti e quelli sincronizzati da LRCLIB. A questo scopo titolo del brano e artista vengono inviati a LRCLIB.</string>
     <string name="settings_mini_player_lyrics">Testo nel mini player</string>
     <string name="settings_mini_player_lyrics_summary">Durante la riproduzione di un brano, il mini player mostra la riga corrente del testo sincronizzato al posto dell’artista. I testi di LRCLIB solo dopo che il player li ha caricati.</string>
-    <string name="settings_seek_bar">Barra di avanzamento</string>
+    <string name="settings_seek_bar">Forma della barra di avanzamento</string>
     <string name="settings_seek_bar_description">Le barre e la forma d’onda mostrano il volume lungo il brano. Per questo l’intero brano deve essere sul dispositivo: locale, scaricato o precaricato per la riproduzione. Altrimenti appare la barra semplice.</string>
     <string name="seek_bar_bars">Barre</string>
     <string name="seek_bar_waveform">Forma d’onda</string>
@@ -331,7 +336,7 @@
     <string name="favorite_removed">«%1$s» rimosso dai preferiti</string>
     <string name="library_playlists">Playlist</string>
     <string name="library_stats">Statistiche</string>
-    <string name="music_stats_empty">Ancora nessun ascolto. Un brano conta non appena ne hai ascoltato metà o 30 secondi.</string>
+    <string name="music_stats_empty">Ancora nessun ascolto. Un brano conta se ne hai ascoltato almeno metà o 30 secondi; compare qui quando finisce o passi al successivo.</string>
     <plurals name="music_stats_plays">
         <item quantity="one">%1$d ascolto</item>
         <item quantity="many">%1$d ascolti</item>
@@ -439,15 +444,15 @@
 
     <!-- Downloads -->
     <string name="action_download">Scarica</string>
-    <string name="action_remove_download">Rimuovi download</string>
-    <string name="song_download_removed">Download di «%1$s» rimosso</string>
+    <string name="action_remove_download">Elimina download</string>
+    <string name="song_download_removed">Download di «%1$s» eliminato</string>
     <string name="action_cancel_download">Annulla download</string>
-    <string name="download_album_done">Scaricato – rimuovi download</string>
+    <string name="download_album_done">Scaricato – elimina download</string>
     <string name="download_album_running">Download in corso – annulla</string>
-    <string name="download_album_remove_title">Rimuovere il download?</string>
+    <string name="download_album_remove_title">Eliminare il download?</string>
     <string name="download_album_remove_text">I file scaricati di “%1$s” verranno eliminati. L’album resta nella libreria e si può ancora ascoltare in streaming.</string>
     <string name="action_download_artist">Scarica tutti gli album</string>
-    <string name="download_artist_remove_title">Rimuovere i download?</string>
+    <string name="download_artist_remove_title">Eliminare i download?</string>
     <string name="download_artist_remove_text">I file scaricati di tutti gli album di “%1$s” verranno eliminati. Gli album restano nella libreria e si possono ancora ascoltare in streaming.</string>
     <string name="artist_most_played">Più ascoltati</string>
     <string name="artist_albums">Album</string>
@@ -471,16 +476,16 @@
     <string name="downloads_empty">Ancora nessun download. Apri un album o un audiolibro dal server e tocca la freccia di download per ascoltarlo offline.</string>
     <string name="downloads_storage">%1$s usati · %2$s liberi</string>
     <plurals name="downloads_pending">
-        <item quantity="one">%1$d brano rimanente</item>
-        <item quantity="many">%1$d brani rimanenti</item>
-        <item quantity="other">%1$d brani rimanenti</item>
+        <item quantity="one">%1$d download rimanente</item>
+        <item quantity="many">%1$d download rimanenti</item>
+        <item quantity="other">%1$d download rimanenti</item>
     </plurals>
     <string name="downloads_waiting_hint">I download iniziano non appena è disponibile una rete adatta.</string>
     <string name="downloads_no_room">Spazio di archiviazione insufficiente</string>
     <string name="downloads_no_room_hint">I download riprendono da soli non appena c’è di nuovo spazio.</string>
     <string name="downloads_retry">Riprova</string>
-    <string name="downloads_remove_all">Rimuovi tutti i download</string>
-    <string name="downloads_remove_all_title">Rimuovere tutti i download?</string>
+    <string name="downloads_remove_all">Elimina tutti i download</string>
+    <string name="downloads_remove_all_title">Eliminare tutti i download?</string>
     <string name="downloads_remove_all_text">Tutti i file scaricati verranno eliminati. La libreria resta. I download automatici li saltano finché non li scarichi tu di nuovo.</string>
     <string name="downloads_remove_all_text_shown">I file scaricati delle sezioni mostrate qui verranno eliminati. Quelli delle sezioni nascoste e la libreria restano. I download automatici li saltano finché non li scarichi tu di nuovo.</string>
     <string name="downloads_hidden_areas">Altri %1$s in sezioni nascoste</string>
@@ -492,13 +497,13 @@
     <string name="settings_music_mobile">Usa anche i dati mobili</string>
     <string name="settings_music_mobile_summary">Disattivato: la musica viene scaricata solo con il Wi-Fi.</string>
     <string name="settings_auto_download_favorites">Scarica automaticamente i preferiti</string>
-    <string name="settings_auto_download_favorites_summary">I nuovi preferiti vengono scaricati, quelli rimossi vengono di nuovo eliminati. Gli album preferiti vengono scaricati per intero. Vale per i server da cui non viene già scaricato tutto. I download che rimuovi tu restano rimossi finché non li scarichi di nuovo.</string>
+    <string name="settings_auto_download_favorites_summary">I nuovi preferiti vengono scaricati, quelli rimossi vengono di nuovo eliminati. Gli album preferiti vengono scaricati per intero. Vale per i server da cui non viene già scaricato tutto. I download che elimini tu restano eliminati finché non li scarichi di nuovo.</string>
     <string name="settings_auto_download_favorite_artists">Includi artisti preferiti</string>
     <string name="settings_auto_download_favorite_artists_summary">Scarica anche tutto dei tuoi artisti preferiti. Può occupare molto spazio di archiviazione.</string>
     <string name="settings_auto_download_newest_albums">Scarica automaticamente gli album più recenti</string>
-    <string name="settings_auto_download_newest_albums_summary">Gli album aggiunti più di recente sui tuoi server. Gli album che escono dalla selezione vengono di nuovo eliminati. I download che rimuovi tu restano rimossi finché non li scarichi di nuovo.</string>
+    <string name="settings_auto_download_newest_albums_summary">Gli album aggiunti più di recente sui tuoi server. Gli album che escono dalla selezione vengono di nuovo eliminati. I download che elimini tu restano eliminati finché non li scarichi di nuovo.</string>
     <string name="settings_auto_download_most_played_albums">Scarica automaticamente gli album più ascoltati</string>
-    <string name="settings_auto_download_most_played_albums_summary">Gli album più ascoltati negli ultimi 90 giorni (almeno 3 ascolti). Gli album che escono dalla selezione vengono di nuovo eliminati. I download che rimuovi tu restano rimossi finché non li scarichi di nuovo.</string>
+    <string name="settings_auto_download_most_played_albums_summary">Gli album più ascoltati negli ultimi 90 giorni (almeno 3 ascolti). Gli album che escono dalla selezione vengono di nuovo eliminati. I download che elimini tu restano eliminati finché non li scarichi di nuovo.</string>
     <string name="settings_auto_download_albums_off">Disattivato</string>
     <string name="settings_auto_download_albums_custom">Numero personalizzato</string>
     <string name="settings_auto_download_albums_apply">Applica</string>
@@ -618,8 +623,8 @@
     <string name="watch_storage_limit">Limite di spazio</string>
     <string name="watch_storage_auto">Fino a 1 GB di spazio libero</string>
     <string name="watch_storage_gb">Al massimo %1$d GB</string>
-    <string name="watch_require_charging">Trasferisci solo in ricarica</string>
-    <string name="watch_require_charging_summary">L’orologio scarica i contenuti tramite Wi-Fi mentre è in ricarica. Disattivato: anche senza caricabatterie.</string>
+    <string name="watch_require_charging">Scarica solo in ricarica</string>
+    <string name="watch_require_charging_summary">L’orologio scarica solo mentre è in ricarica. Disattivato: anche a batteria.</string>
     <string name="watch_clear">Rimuovi tutto dall’orologio</string>
     <string name="watch_clear_text">La selezione viene cancellata; l’orologio elimina la musica, gli episodi e gli audiolibri caricati.</string>
     <string name="watch_status_storage">Spazio dell’orologio: %1$s usati, %2$s liberi</string>
@@ -694,7 +699,7 @@
     <string name="recent_removed">“%1$s” rimosso da “Aggiunti di recente”</string>
     <string name="recent_clear">Svuota “Aggiunti di recente”</string>
     <string name="recent_clear_title">Svuotare “Aggiunti di recente”?</string>
-    <string name="recent_clear_message">Tutti gli episodi escono da questa riga finché non ne arrivano di nuovi. “Continua ad ascoltare” resta invariato; la scheda “Novità” della libreria mostra ancora tutti gli episodi.</string>
+    <string name="recent_clear_message">Tutti gli episodi escono da questa riga finché non ne arrivano di nuovi. La coda resta invariata; la scheda “Novità” della libreria mostra ancora tutti gli episodi.</string>
     <string name="recent_clear_confirm">Svuota</string>
     <string name="spoken_continue_series">Continua la serie</string>
     <string name="spoken_downloaded">Scaricati</string>
@@ -743,6 +748,7 @@
     <string name="clip_share_label">estratto %1$s–%2$s</string>
     <string name="spoken_percent_listened">%1$d%% ascoltato</string>
     <string name="spoken_finished">Finito</string>
+    <string name="episode_played">Ascoltato</string>
     <string name="spoken_previous_chapter">Capitolo precedente</string>
     <string name="spoken_next_chapter">Capitolo successivo</string>
     <string name="spoken_speed_value">%1$s×</string>
@@ -766,7 +772,7 @@
     <string name="podcast_skip_intro">Salta intro</string>
     <string name="podcast_skip_intro_description">Solo quando un episodio parte dall’inizio.</string>
     <string name="podcast_skip_outro">Salta outro</string>
-    <string name="podcast_skip_outro_description">L’episodio conta quindi come riprodotto e parte il successivo (se attivato). Se ti sposti tu nell’outro, viene riprodotto.</string>
+    <string name="podcast_skip_outro_description">L’episodio conta quindi come ascoltato e parte il successivo (se attivato). Se ti sposti tu nell’outro, viene riprodotto.</string>
     <string name="spoken_description">Descrizione</string>
     <string name="spoken_no_description">Nessuna descrizione disponibile.</string>
     <string name="spoken_transcript">Trascrizione</string>
@@ -875,9 +881,9 @@
     <string name="podcast_source_switch_confirm_title">Cambiare fonte?</string>
     <string name="podcast_source_switch_matched">Trovati %1$d su %2$s. Mantengono avanzamento, download e statistiche.</string>
     <plurals name="podcast_source_switch_kept">
-        <item quantity="one">%1$d episodio iniziato o riprodotto non è nella nuova fonte; resta nell’iscrizione così com’è.</item>
-        <item quantity="many">%1$d episodi iniziati o riprodotti non sono nella nuova fonte; restano nell’iscrizione così come sono.</item>
-        <item quantity="other">%1$d episodi iniziati o riprodotti non sono nella nuova fonte; restano nell’iscrizione così come sono.</item>
+        <item quantity="one">%1$d episodio iniziato o ascoltato non è nella nuova fonte; resta nell’iscrizione così com’è.</item>
+        <item quantity="many">%1$d episodi iniziati o ascoltati non sono nella nuova fonte; restano nell’iscrizione così come sono.</item>
+        <item quantity="other">%1$d episodi iniziati o ascoltati non sono nella nuova fonte; restano nell’iscrizione così come sono.</item>
     </plurals>
     <string name="podcast_source_switch_do">Cambia</string>
     <string name="podcast_source_switch_back">Indietro</string>
@@ -905,8 +911,8 @@
     <string name="podcast_download_episode">Scarica episodio</string>
     <string name="podcast_download_cancel">Annulla download</string>
     <string name="podcast_download_offline">Nessuna connessione. Il download inizia non appena sei online.</string>
-    <string name="podcast_download_waiting_wifi">In attesa del Wi-Fi. Puoi consentire i dati mobili in Impostazioni → Podcast.</string>
-    <string name="podcast_download_remove">Rimuovi download</string>
+    <string name="podcast_download_waiting_wifi">In attesa del Wi-Fi. Puoi consentire i dati mobili in Impostazioni → Podcast → Download e dati mobili.</string>
+    <string name="podcast_download_remove">Elimina download</string>
     <string name="podcast_download_retry">Download non riuscito, riprova</string>
     <string name="book_download">Scarica</string>
     <string name="book_download_retry">Riprova</string>
@@ -957,7 +963,7 @@
     </plurals>
     <string name="podcast_remove_heard_downloads">Elimina i download degli episodi ascoltati</string>
     <string name="podcast_continuous">Metti in coda l’episodio successivo</string>
-    <string name="podcast_continuous_summary">Quando avvii un episodio, il successivo non ascoltato viene aggiunto subito dopo in “Continua ad ascoltare”.</string>
+    <string name="podcast_continuous_summary">Quando avvii un episodio, il successivo non ascoltato viene aggiunto in coda subito dopo.</string>
     <string name="podcast_newest_first">Prima l’episodio più recente</string>
     <string name="podcast_newest_first_summary">Quale episodio viene messo in coda dopo: il successivo più recente. Disattivato: il successivo più vecchio.</string>
     <string name="podcast_search_in">Cerca in %1$s</string>
@@ -965,9 +971,11 @@
     <string name="podcast_queue_search">Cerca nella coda</string>
     <string name="episode_queue_add">Aggiungi alla coda</string>
     <string name="episode_queue_remove">Rimuovi dalla coda</string>
-    <string name="episode_mark_played">Segna come riprodotto</string>
-    <string name="episode_mark_unplayed">Segna come non riprodotto</string>
-    <string name="episode_mark_played_play_next">Segna come riprodotto e riproduci il successivo</string>
+    <string name="episode_mark_played">Segna come ascoltato</string>
+    <string name="episode_mark_unplayed">Segna come non ascoltato</string>
+    <string name="book_mark_finished">Segna come finito</string>
+    <string name="book_mark_unfinished">Segna come non finito</string>
+    <string name="episode_mark_played_play_next">Segna come ascoltato e riproduci il successivo</string>
     <string name="episode_reset_position">Azzera posizione di riproduzione</string>
     <string name="episode_play_next">Riproduci dopo</string>
     <string name="episode_star">Aggiungi stella</string>
@@ -994,7 +1002,7 @@
         <item quantity="many">%1$d nuovi episodi dal tuo ultimo ascolto</item>
         <item quantity="other">%1$d nuovi episodi dal tuo ultimo ascolto</item>
     </plurals>
-    <string name="podcast_queue_mode">In “Continua ad ascoltare”</string>
+    <string name="podcast_queue_mode">Nuovi episodi in coda</string>
     <string name="podcast_queue_mode_all">Tutti i nuovi episodi</string>
     <string name="podcast_queue_mode_newest">Solo il più recente</string>
     <string name="podcast_queue_mode_manual">Solo manualmente</string>
@@ -1014,16 +1022,15 @@
     </plurals>
     <string name="queue_clear">Svuota coda</string>
     <string name="queue_clear_title">Svuotare la coda?</string>
-    <string name="podcast_queue_clear_message">Tutti gli episodi escono da “Continua ad ascoltare”, tranne quello caricato. Le posizioni vengono mantenute e i nuovi episodi compaiono di nuovo come al solito. Gli episodi ascoltati escono dalla coda da soli.</string>
+    <string name="podcast_queue_clear_message">Tutti gli episodi escono dalla coda, tranne quello caricato. Le posizioni vengono mantenute e i nuovi episodi compaiono di nuovo come al solito. Gli episodi ascoltati ne escono da soli.</string>
     <string name="music_queue_clear_message">Tutti i brani escono dalla coda, tranne quello in riproduzione.</string>
-    <string name="book_queue_clear_message">Tutti gli audiolibri escono da “Continua ad ascoltare” (con Audiobookshelf anche su tutti i dispositivi), tranne quello caricato. Le posizioni vengono mantenute e un audiolibro ricompare non appena viene di nuovo riprodotto.</string>
+    <string name="book_queue_clear_message">Tutti gli audiolibri escono dalla coda (con Audiobookshelf anche su tutti i dispositivi), tranne quello caricato. Le posizioni vengono mantenute e un audiolibro ricompare non appena viene di nuovo riprodotto.</string>
     <string name="book_queue_empty">Nessun audiolibro iniziato.</string>
     <plurals name="book_queue_summary">
         <item quantity="one">%1$d audiolibro · %2$s rimanenti</item>
         <item quantity="many">%1$d audiolibri · %2$s rimanenti</item>
         <item quantity="other">%1$d audiolibri · %2$s rimanenti</item>
     </plurals>
-    <string name="book_hide_from_continue">Rimuovi da “Continua ad ascoltare”</string>
     <string name="book_series_volume">%1$s · Volume %2$s</string>
     <string name="series_finished_count" tools:ignore="PluralsCandidate">%1$d di %2$d finiti</string>
     <string name="series_all_finished" tools:ignore="PluralsCandidate">Tutti finiti: %1$d</string>
@@ -1090,7 +1097,7 @@
     <string name="podcast_history_all">Mostra tutto</string>
     <string name="podcast_history_empty">Ancora nessun ascolto.</string>
     <string name="podcast_history_gone">non più nel feed</string>
-    <string name="podcast_stats_empty">Ancora nessun ascolto. Il tuo tempo di ascolto compare qui non appena riproduci un episodio o importi un database in Impostazioni → Podcast.</string>
+    <string name="podcast_stats_empty">Ancora nessun ascolto. Il tuo tempo di ascolto compare qui non appena riproduci un episodio o importi un database in Impostazioni → Podcast → Dati.</string>
     <string name="podcast_stats_hours">%1$d h</string>
     <string name="podcast_stats_minutes">%1$d min</string>
     <string name="podcast_stats_seconds">%1$d s</string>
@@ -1151,9 +1158,9 @@
     <string name="podcast_unsubscribe_summary">Archiviala o rimuovila con i suoi episodi e l’avanzamento</string>
     <string name="podcast_remove_heard_downloads_summary">Libera spazio; gli episodi restano nell’elenco</string>
     <string name="podcast_unsubscribe_title">Annullare l’iscrizione?</string>
-    <string name="podcast_unsubscribe_message">“%1$s” verrà rimosso con tutti gli episodi e il tuo avanzamento.\n\nL’archiviazione invece nasconde il podcast ovunque ed elimina solo i download; avanzamento e statistiche restano. Puoi ripristinarlo in Impostazioni → Podcast.</string>
+    <string name="podcast_unsubscribe_message">“%1$s” verrà rimosso con tutti gli episodi e il tuo avanzamento.\n\nL’archiviazione invece nasconde il podcast ovunque ed elimina solo i download; avanzamento e statistiche restano. Puoi ripristinarlo in Impostazioni → Podcast → Fonti.</string>
     <string name="podcast_archive">Archivia</string>
-    <string name="podcast_archived_done">“%1$s” archiviato. Riattivalo in Impostazioni → Podcast.</string>
+    <string name="podcast_archived_done">“%1$s” archiviato. Riattivalo in Impostazioni → Podcast → Fonti.</string>
     <string name="podcast_archived_title">Già iscritto</string>
     <string name="podcast_archived_message">Sei già iscritto a “%1$s”, ma è archiviato. Riattivare l’iscrizione? Il tuo avanzamento e le statistiche sono ancora lì.</string>
     <string name="podcast_reactivate">Riattiva</string>
@@ -1183,14 +1190,14 @@
         <item quantity="other">Ogni %d ore</item>
     </plurals>
     <string name="settings_podcast_auto_play_next">Riproduci automaticamente l’episodio successivo</string>
-    <string name="settings_podcast_auto_play_next_summary">Quando un episodio finisce, parte il successivo in “Continua ad ascoltare”.</string>
+    <string name="settings_podcast_auto_play_next_summary">Quando un episodio finisce, parte il successivo in coda.</string>
     <string name="settings_podcast_mobile">Usa anche i dati mobili</string>
     <string name="settings_podcast_mobile_summary">Disattivato: aggiornamento automatico e download degli episodi solo con il Wi-Fi. L’aggiornamento manuale usa anche i dati mobili.</string>
-    <string name="book_download_waiting_wifi">In attesa del Wi-Fi. Puoi consentire i dati mobili in Impostazioni → Audiolibri.</string>
+    <string name="book_download_waiting_wifi">In attesa del Wi-Fi. Puoi consentire i dati mobili in Impostazioni → Audiolibri → Download e dati mobili.</string>
     <string name="settings_book_mobile">Usa anche i dati mobili</string>
     <string name="settings_book_mobile_summary">Disattivato: gli audiolibri vengono scaricati solo con il Wi-Fi.</string>
     <string name="settings_book_auto_started">Scarica automaticamente gli audiolibri iniziati</string>
-    <string name="settings_book_auto_started_summary">I primi due audiolibri in “Continua ad ascoltare”, solo con il Wi-Fi.</string>
+    <string name="settings_book_auto_started_summary">I primi due audiolibri in coda, solo con il Wi-Fi.</string>
     <string name="settings_book_auto_next">Scarica l’audiolibro successivo di una serie</string>
     <string name="settings_book_auto_next_summary" formatted="false">Quando hai ascoltato l’80% di un audiolibro, il successivo della sua serie, solo con il Wi-Fi.</string>
     <string name="settings_book_load_expiring">Scarica gli audiolibri ARD Sounds in scadenza</string>
@@ -1294,34 +1301,36 @@
     <string name="feed_menu_queue_next">Aggiungi episodio successivo alla coda</string>
     <string name="queue_added_at_end">“%1$s” è stato aggiunto alla fine della coda.</string>
     <string name="queue_removed">“%1$s” rimosso dalla coda</string>
-    <string name="episode_marked_played">“%1$s” segnato come riprodotto</string>
-    <string name="episode_marked_unplayed">“%1$s” segnato come non riprodotto</string>
+    <string name="episode_marked_played">“%1$s” segnato come ascoltato</string>
+    <string name="episode_marked_unplayed">“%1$s” segnato come non ascoltato</string>
+    <string name="book_marked_finished">“%1$s” segnato come finito</string>
+    <string name="book_marked_unfinished">“%1$s” segnato come non finito</string>
     <string name="episode_swipe_loaded">“%1$s” è in riproduzione e verrebbe interrotto.</string>
     <string name="episode_swipe_loaded_paused">“%1$s” è caricato nel player in questo momento.</string>
     <string name="episode_select">Seleziona</string>
     <string name="episode_select_all">Seleziona tutto</string>
     <string name="episode_selection_end">Termina selezione</string>
     <string name="settings_podcast_swipe">Scorrimento sugli episodi</string>
-    <string name="settings_podcast_swipe_summary">Verso destra: aggiungi alla coda o rimuovi · verso sinistra: segna come riprodotto o non riprodotto</string>
+    <string name="settings_podcast_swipe_summary">Verso destra: aggiungi alla coda o rimuovi · verso sinistra: segna come ascoltato o non ascoltato</string>
     <plurals name="episodes_selected">
         <item quantity="one">%d selezionato</item>
         <item quantity="many">%d selezionati</item>
         <item quantity="other">%d selezionati</item>
     </plurals>
     <plurals name="episodes_marked_played">
-        <item quantity="one">%d episodio segnato come riprodotto</item>
-        <item quantity="many">%d episodi segnati come riprodotti</item>
-        <item quantity="other">%d episodi segnati come riprodotti</item>
+        <item quantity="one">%d episodio segnato come ascoltato</item>
+        <item quantity="many">%d episodi segnati come ascoltati</item>
+        <item quantity="other">%d episodi segnati come ascoltati</item>
     </plurals>
     <plurals name="episodes_marked_unplayed">
-        <item quantity="one">%d episodio segnato come non riprodotto</item>
-        <item quantity="many">%d episodi segnati come non riprodotti</item>
-        <item quantity="other">%d episodi segnati come non riprodotti</item>
+        <item quantity="one">%d episodio segnato come non ascoltato</item>
+        <item quantity="many">%d episodi segnati come non ascoltati</item>
+        <item quantity="other">%d episodi segnati come non ascoltati</item>
     </plurals>
     <plurals name="episodes_downloads_removed">
-        <item quantity="one">%d download rimosso</item>
-        <item quantity="many">%d download rimossi</item>
-        <item quantity="other">%d download rimossi</item>
+        <item quantity="one">%d download eliminato</item>
+        <item quantity="many">%d download eliminati</item>
+        <item quantity="other">%d download eliminati</item>
     </plurals>
     <plurals name="episodes_delete_downloads_title">
         <item quantity="one">Eliminare %d download?</item>
@@ -1354,12 +1363,12 @@
         <item quantity="other">Stella rimossa da %d episodi</item>
     </plurals>
     <string name="feed_menu_already_queued">“%1$s” è già in coda.</string>
-    <string name="feed_menu_mark_all_played">Segna tutti come riprodotti</string>
-    <string name="feed_menu_mark_all_title">Segnare tutti gli episodi come riprodotti?</string>
+    <string name="feed_menu_mark_all_played">Segna tutti come ascoltati</string>
+    <string name="feed_menu_mark_all_title">Segnare tutti gli episodi come ascoltati?</string>
     <plurals name="feed_menu_mark_all_text">
-        <item quantity="one">%1$d episodio non riprodotto di “%2$s” verrà considerato riprodotto.</item>
-        <item quantity="many">%1$d episodi non riprodotti di “%2$s” verranno considerati riprodotti.</item>
-        <item quantity="other">%1$d episodi non riprodotti di “%2$s” verranno considerati riprodotti.</item>
+        <item quantity="one">%1$d episodio non ascoltato di “%2$s” verrà considerato ascoltato.</item>
+        <item quantity="many">%1$d episodi non ascoltati di “%2$s” verranno considerati ascoltati.</item>
+        <item quantity="other">%1$d episodi non ascoltati di “%2$s” verranno considerati ascoltati.</item>
     </plurals>
     <string name="feed_menu_mark_all_confirm">Segna tutti</string>
     <string name="refresh_music_started">Aggiornamento della musica…</string>
@@ -1501,7 +1510,7 @@
     <string name="ard_upload_no_permission">Il server ha rifiutato il caricamento. Controlla l’autorizzazione “Upload” del tuo account.</string>
     <string name="ard_upload_server_error">Il server non è riuscito a salvare l’audiolibro (HTTP 500). Di solito Audiobookshelf non può scrivere nella cartella della libreria: verifica che il server abbia i permessi di scrittura.</string>
     <string name="ard_upload_failed">Caricamento non riuscito. Riprova più tardi.</string>
-    <string name="ard_upload_not_yet">Caricato. Il server non ha ancora analizzato l’audiolibro. Quando una sincronizzazione successiva lo trova lì, ne assume avanzamento, velocità e segnalibri. Questa copia di ARD Sounds resta.</string>
+    <string name="ard_upload_not_yet">Caricato. Il server non ha ancora analizzato l’audiolibro. Quando un aggiornamento successiva lo trova lì, ne assume avanzamento, velocità e segnalibri. Questa copia di ARD Sounds resta.</string>
     <string name="ard_upload_kept_playing">Caricato. Questa copia di ARD Sounds è in riproduzione e resta; rimuovila in seguito con “Rimuovi dalla libreria”.</string>
     <string name="ard_upload_done">Caricato su Audiobookshelf</string>
     <string name="action_ok">OK</string>
@@ -1554,9 +1563,9 @@
     <string name="settings_notifications_disabled_summary">EarLoft non può mostrare notifiche; i controlli di riproduzione compaiono comunque. Tocca per consentire le notifiche.</string>
     <string name="settings_notifications_podcast_hint">I nuovi episodi si possono disattivare anche per singoli podcast, nelle impostazioni del podcast.</string>
     <string name="settings_notifications_hint">Tocca una notifica per impostarla nelle impostazioni di Android: disattivata, silenziosa, con suono o pop-up. La notifica di ciò che è in riproduzione compare sempre, Android ne ha bisogno per la riproduzione in background.</string>
-    <string name="notification_channel_new_music_summary">Quando una sincronizzazione trova nuovi album sui tuoi server</string>
+    <string name="notification_channel_new_music_summary">Quando un aggiornamento trova nuovi album sui tuoi server</string>
     <string name="notification_channel_new_episodes_summary">Quando un aggiornamento trova nuovi episodi dei tuoi podcast</string>
-    <string name="notification_channel_new_books_summary">Quando una sincronizzazione trova nuovi audiolibri</string>
+    <string name="notification_channel_new_books_summary">Quando un aggiornamento trova nuovi audiolibri</string>
     <string name="notification_channel_device_sync_summary">Quando la sincronizzazione tra dispositivi richiede un nuovo accesso</string>
     <string name="notification_channel_downloads_summary">Durante il download di musica, episodi o audiolibri</string>
     <string name="notification_channel_library_scan_summary">Durante la lettura di molti nuovi file di una condivisione</string>
@@ -1699,7 +1708,7 @@
     <string name="recap_hide_once">Solo questa volta</string>
     <string name="recap_hide_once_summary">Il prossimo riepilogo apparirà di nuovo.</string>
     <string name="recap_hide_always">Sempre</string>
-    <string name="recap_hide_always_summary">Puoi riattivarlo nelle impostazioni, in “Aspetto”.</string>
+    <string name="recap_hide_always_summary">Puoi riattivarlo in Impostazioni → %1$s → Aspetto.</string>
     <string name="recap_page">Pagina %1$d di %2$d</string>
     <string name="recap_previous">Pagina precedente</string>
     <string name="settings_recap">Riepilogo dell’anno nella Home</string>

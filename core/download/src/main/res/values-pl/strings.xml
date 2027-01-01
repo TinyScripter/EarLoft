@@ -5,9 +5,9 @@
     <string name="episode_download_notification_title">Pobieranie odcinków podcastów</string>
     <string name="book_download_notification_title">Pobieranie audiobooków</string>
     <plurals name="download_notification_pending">
-        <item quantity="one">Pozostał %d utwór</item>
-        <item quantity="few">Pozostały %d utwory</item>
-        <item quantity="many">Pozostało %d utworów</item>
-        <item quantity="other">Pozostało %d utworów</item>
+        <item quantity="one">Pozostało do pobrania: %d</item>
+        <item quantity="few">Pozostało do pobrania: %d</item>
+        <item quantity="many">Pozostało do pobrania: %d</item>
+        <item quantity="other">Pozostało do pobrania: %d</item>
     </plurals>
 </resources>

@@ -205,7 +205,7 @@ private fun MutableList<SettingsEntry>.app(available: SettingsAvailability) {
         // By their names, also while they are switched off: that is where they come back.
         SpokenMode.entries.forEach { entry(areaRowKey(it), areaTitle(it), areaSummary(it)) }
     }
-    page(emptyList(), DownloadsRoute) { entry(null, R.string.nav_downloads, R.string.settings_downloads_summary) }
+    page(emptyList(), DownloadsRoute) { entry(null, R.string.settings_storage_downloads, R.string.settings_downloads_summary) }
     page(emptyList(), NotificationSettingsRoute) { entry(null, R.string.settings_notifications, R.string.settings_notifications_summary) }
     page(listOf(R.string.settings_sync_backup), DeviceSyncRoute) {
         entry(null, UiR.string.settings_device_sync, UiR.string.settings_device_sync_summary)

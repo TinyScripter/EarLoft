@@ -4,6 +4,7 @@
     <string name="nav_library">Bibliotek</string>
     <string name="nav_settings">Innstillinger</string>
     <string name="nav_downloads">Nedlastinger</string>
+    <string name="settings_storage_downloads">Lagring og nedlastinger</string>
 
     <!-- Permissions -->
     <string name="permission_title">Tilgang til musikken din</string>
@@ -66,7 +67,7 @@
     <string name="sort_recently_added">Nylig lagt til</string>
     <string name="sort_recently_played">Nylig spilt</string>
     <string name="sort_album_count">Flest album</string>
-    <string name="library_empty">Ingen musikk ennå. Konfigurer en musikkserver eller bruk musikken på denne enheten (Innstillinger → Musikk).</string>
+    <string name="library_empty">Ingen musikk ennå. Konfigurer en musikkserver eller bruk musikken på denne enheten (Innstillinger → Musikk → Kilder).</string>
     <string name="spoken_no_series">Ingen serier ennå.</string>
     <string name="spoken_no_authors">Ingen forfattere ennå.</string>
     <string name="library_syncing">Oppdaterer biblioteket …</string>
@@ -94,7 +95,7 @@
     <string name="home_random_albums">Tilfeldige album</string>
 
     <!-- Search -->
-    <string name="search_hint">Sanger, album, artister</string>
+    <string name="search_hint">Sanger, album, artister, sjangre</string>
     <string name="search_hint_all">Søk overalt</string>
     <string name="search_hint_podcasts">Episoder, abonnementer</string>
     <string name="search_hint_books">Lydbøker, serier, forfattere</string>
@@ -148,6 +149,9 @@
 
     <!-- Chromecast -->
     <string name="cast_playing_on">Spilles på %1$s</string>
+    <string name="media_route_button_connected">Cast. Tilkoblet</string>
+    <string name="media_route_button_connecting">Cast. Kobler til</string>
+    <string name="media_route_button_disconnected">Cast. Ikke tilkoblet</string>
     <string name="cast_volume">Volum</string>
     <string name="cast_volume_percent">%1$d %%</string>
     <string name="cast_load_failed">Cast-enheten kunne ikke laste inn sporene. Avspillingen er tilbake på denne telefonen.</string>
@@ -163,8 +167,8 @@
     </plurals>
 
     <!-- Settings & servers -->
-    <string name="settings_refresh_all">Synkroniser alle kilder nå</string>
-    <string name="settings_music_sync_interval">Synkroniser servere automatisk</string>
+    <string name="settings_refresh_all">Oppdater alle kilder nå</string>
+    <string name="settings_music_sync_interval">Oppdater servere automatisk</string>
     <string name="settings_sync_never">Aldri</string>
     <string name="settings_sync_daily">Daglig</string>
     <string name="settings_sync_weekly">Ukentlig</string>
@@ -173,7 +177,8 @@
         <item quantity="one">%d abonnement</item>
         <item quantity="other">%d abonnementer</item>
     </plurals>
-    <string name="settings_music_summary_local">%1$s · lokal musikk</string>
+    <string name="settings_status_local_music">lokal musikk</string>
+    <string name="settings_no_source">Ingen kilde er konfigurert ennå</string>
     <string name="settings_books_on_device">lydbøker på enheten</string>
     <string name="summary_joined">%1$s · %2$s</string>
     <string name="new_content_text">%1$s %2$s</string>
@@ -190,8 +195,8 @@
     <string name="settings_section_skip">Hopp</string>
     <string name="settings_section_resume">Fortsettelse</string>
     <string name="settings_section_appearance">Utseende</string>
-    <string name="settings_refresh_music">Synkroniser musikk nå</string>
-    <string name="settings_refresh_audiobooks">Synkroniser lydbøker nå</string>
+    <string name="settings_refresh_music">Oppdater musikk nå</string>
+    <string name="settings_refresh_audiobooks">Oppdater lydbøker nå</string>
     <string name="settings_refresh_podcasts">Oppdater podkaster nå</string>
     <string name="settings_section_opml">Import og eksport</string>
     <string name="settings_opml_title">EarLoft-abonnementer</string>
@@ -262,7 +267,7 @@
     <string name="settings_online_lyrics_summary">Fyller inn manglende sangtekster og legger til synkroniserte fra LRCLIB. Sangtittel og artist sendes til LRCLIB for dette.</string>
     <string name="settings_mini_player_lyrics">Sangtekst i minispilleren</string>
     <string name="settings_mini_player_lyrics_summary">Mens en sang spilles, viser minispilleren den gjeldende linjen i en synkronisert sangtekst i stedet for artisten. Sangtekster fra LRCLIB først når spilleren har lastet dem.</string>
-    <string name="settings_seek_bar">Fremdriftslinje</string>
+    <string name="settings_seek_bar">Formen på fremdriftslinjen</string>
     <string name="settings_seek_bar_description">Søyler og bølgeform viser hvor høy sangen er underveis. Da må hele sangen være på enheten: lokal, nedlastet eller forhåndslastet for avspilling. Ellers vises den enkle linjen.</string>
     <string name="seek_bar_bars">Søyler</string>
     <string name="seek_bar_waveform">Bølgeform</string>
@@ -313,7 +318,7 @@
     <string name="favorite_removed">«%1$s» fjernet fra favoritter</string>
     <string name="library_playlists">Spillelister</string>
     <string name="library_stats">Statistikk</string>
-    <string name="music_stats_empty">Ingenting er spilt ennå. Sanger telles så snart du har hørt halvparten av dem eller 30 sekunder.</string>
+    <string name="music_stats_empty">Ingenting er spilt ennå. En sang telles når du har hørt minst halvparten av den eller 30 sekunder. Den vises her når den slutter eller du går videre til neste.</string>
     <plurals name="music_stats_plays">
         <item quantity="one">%1$d avspilling</item>
         <item quantity="other">%1$d avspillinger</item>
@@ -411,15 +416,15 @@
 
     <!-- Downloads -->
     <string name="action_download">Last ned</string>
-    <string name="action_remove_download">Fjern nedlasting</string>
-    <string name="song_download_removed">Nedlasting av «%1$s» fjernet</string>
+    <string name="action_remove_download">Slett nedlasting</string>
+    <string name="song_download_removed">Nedlasting av «%1$s» slettet</string>
     <string name="action_cancel_download">Avbryt nedlasting</string>
-    <string name="download_album_done">Nedlastet – fjern nedlasting</string>
+    <string name="download_album_done">Nedlastet – slett nedlasting</string>
     <string name="download_album_running">Laster ned – avbryt</string>
-    <string name="download_album_remove_title">Vil du fjerne nedlastingen?</string>
+    <string name="download_album_remove_title">Vil du slette nedlastingen?</string>
     <string name="download_album_remove_text">De nedlastede filene for «%1$s» slettes. Albumet blir værende i biblioteket og kan fortsatt strømmes.</string>
     <string name="action_download_artist">Last ned alle album</string>
-    <string name="download_artist_remove_title">Vil du fjerne nedlastingene?</string>
+    <string name="download_artist_remove_title">Vil du slette nedlastingene?</string>
     <string name="download_artist_remove_text">De nedlastede filene for alle album av «%1$s» slettes. Albumene blir værende i biblioteket og kan fortsatt strømmes.</string>
     <string name="artist_most_played">Mest spilt</string>
     <string name="artist_albums">Album</string>
@@ -441,15 +446,15 @@
     <string name="downloads_empty">Ingenting er lastet ned ennå. Åpne et album eller en lydbok fra serveren og trykk på nedlastingspilen for å lytte uten nett.</string>
     <string name="downloads_storage">%1$s brukt · %2$s ledig</string>
     <plurals name="downloads_pending">
-        <item quantity="one">%1$d spor gjenstår</item>
-        <item quantity="other">%1$d spor gjenstår</item>
+        <item quantity="one">%1$d nedlasting gjenstår</item>
+        <item quantity="other">%1$d nedlastinger gjenstår</item>
     </plurals>
     <string name="downloads_waiting_hint">Nedlastingene starter så snart et egnet nettverk er tilgjengelig.</string>
     <string name="downloads_no_room">Ikke nok lagringsplass</string>
     <string name="downloads_no_room_hint">Nedlastingene fortsetter av seg selv så snart det er plass igjen.</string>
     <string name="downloads_retry">Prøv igjen</string>
-    <string name="downloads_remove_all">Fjern alle nedlastinger</string>
-    <string name="downloads_remove_all_title">Vil du fjerne alle nedlastinger?</string>
+    <string name="downloads_remove_all">Slett alle nedlastinger</string>
+    <string name="downloads_remove_all_title">Vil du slette alle nedlastinger?</string>
     <string name="downloads_remove_all_text">Alle nedlastede filer slettes. Biblioteket beholdes. Automatiske nedlastinger hopper over dem til du laster dem ned selv igjen.</string>
     <string name="downloads_remove_all_text_shown">De nedlastede filene fra områdene som vises her, slettes. Filene fra skjulte områder og biblioteket beholdes. Automatiske nedlastinger hopper over dem til du laster dem ned selv igjen.</string>
     <string name="downloads_hidden_areas">Ytterligere %1$s i skjulte områder</string>
@@ -460,13 +465,13 @@
     <string name="settings_music_mobile">Bruk også mobildata</string>
     <string name="settings_music_mobile_summary">Av: Musikk lastes bare ned via Wi-Fi.</string>
     <string name="settings_auto_download_favorites">Last ned favoritter automatisk</string>
-    <string name="settings_auto_download_favorites_summary">Nye favoritter lastes ned, og fjernede favoritter slettes igjen. Favorittalbum lastes ned i sin helhet. Gjelder servere der ikke alt lastes ned uansett. Nedlastinger du fjerner selv, forblir fjernet til du laster dem ned igjen.</string>
+    <string name="settings_auto_download_favorites_summary">Nye favoritter lastes ned, og fjernede favoritter slettes igjen. Favorittalbum lastes ned i sin helhet. Gjelder servere der ikke alt lastes ned uansett. Nedlastinger du sletter selv, forblir slettet til du laster dem ned igjen.</string>
     <string name="settings_auto_download_favorite_artists">Ta med favorittartister</string>
     <string name="settings_auto_download_favorite_artists_summary">Laster også ned alt av favorittartistene dine. Dette kan kreve mye lagringsplass.</string>
     <string name="settings_auto_download_newest_albums">Last ned nyeste album automatisk</string>
-    <string name="settings_auto_download_newest_albums_summary">De sist tilføyde albumene på serverne dine. Album som faller ut, slettes igjen. Nedlastinger du fjerner selv, forblir fjernet til du laster dem ned igjen.</string>
+    <string name="settings_auto_download_newest_albums_summary">De sist tilføyde albumene på serverne dine. Album som faller ut, slettes igjen. Nedlastinger du sletter selv, forblir slettet til du laster dem ned igjen.</string>
     <string name="settings_auto_download_most_played_albums">Last ned mest spilte album automatisk</string>
-    <string name="settings_auto_download_most_played_albums_summary">Albumene som er spilt mest de siste 90 dagene (minst 3 avspillinger). Album som faller ut, slettes igjen. Nedlastinger du fjerner selv, forblir fjernet til du laster dem ned igjen.</string>
+    <string name="settings_auto_download_most_played_albums_summary">Albumene som er spilt mest de siste 90 dagene (minst 3 avspillinger). Album som faller ut, slettes igjen. Nedlastinger du sletter selv, forblir slettet til du laster dem ned igjen.</string>
     <string name="settings_auto_download_albums_off">Av</string>
     <string name="settings_auto_download_albums_custom">Egendefinert antall</string>
     <string name="settings_auto_download_albums_apply">Bruk</string>
@@ -584,8 +589,8 @@
     <string name="watch_storage_limit">Lagringsgrense</string>
     <string name="watch_storage_auto">Ned til 1 GB ledig lagringsplass</string>
     <string name="watch_storage_gb">Maks %1$d GB</string>
-    <string name="watch_require_charging">Last inn bare under lading</string>
-    <string name="watch_require_charging_summary">Klokken laster inn via Wi-Fi mens den lades. Av: også uten lader.</string>
+    <string name="watch_require_charging">Last bare ned under lading</string>
+    <string name="watch_require_charging_summary">Klokken laster bare ned mens den lades. Av: også på batteri.</string>
     <string name="watch_clear">Fjern alt fra klokken</string>
     <string name="watch_clear_text">Utvalget tømmes, og klokken sletter den innlastede musikken, episodene og lydbøkene.</string>
     <string name="watch_status_storage">Lagringsplass på klokken: %1$s brukt, %2$s ledig</string>
@@ -655,7 +660,7 @@
     <string name="recent_removed">«%1$s» er fjernet fra «Nylig lagt til»</string>
     <string name="recent_clear">Tøm «Nylig lagt til»</string>
     <string name="recent_clear_title">Vil du tømme «Nylig lagt til»?</string>
-    <string name="recent_clear_message">Alle episoder forsvinner fra denne raden til det kommer nye. «Fortsett å lytte» forblir uendret; fanen «Nytt» i biblioteket viser fortsatt alle episoder.</string>
+    <string name="recent_clear_message">Alle episoder forsvinner fra denne raden til det kommer nye. Køen forblir uendret; fanen «Nytt» i biblioteket viser fortsatt alle episoder.</string>
     <string name="recent_clear_confirm">Tøm</string>
     <string name="spoken_continue_series">Fortsett serien</string>
     <string name="spoken_downloaded">Nedlastet</string>
@@ -704,6 +709,7 @@
     <string name="clip_share_label">klipp %1$s–%2$s</string>
     <string name="spoken_percent_listened">%1$d %% lyttet</string>
     <string name="spoken_finished">Fullført</string>
+    <string name="episode_played">Hørt</string>
     <string name="spoken_previous_chapter">Forrige kapittel</string>
     <string name="spoken_next_chapter">Neste kapittel</string>
     <string name="spoken_speed_value">%1$s×</string>
@@ -727,7 +733,7 @@
     <string name="podcast_skip_intro">Hopp over intro</string>
     <string name="podcast_skip_intro_description">Bare når en episode starter fra begynnelsen.</string>
     <string name="podcast_skip_outro">Hopp over outro</string>
-    <string name="podcast_skip_outro_description">Episoden regnes da som avspilt, og den neste starter (hvis det er slått på). Spoler du selv inn i outroen, spilles den av.</string>
+    <string name="podcast_skip_outro_description">Episoden regnes da som hørt, og den neste starter (hvis det er slått på). Spoler du selv inn i outroen, spilles den av.</string>
     <string name="spoken_description">Beskrivelse</string>
     <string name="spoken_no_description">Ingen beskrivelse tilgjengelig.</string>
     <string name="spoken_transcript">Transkripsjon</string>
@@ -836,8 +842,8 @@
     <string name="podcast_source_switch_confirm_title">Vil du bytte kilde?</string>
     <string name="podcast_source_switch_matched">%1$d av %2$s funnet. De beholder fremdriften, nedlastingene og statistikken sin.</string>
     <plurals name="podcast_source_switch_kept">
-        <item quantity="one">%1$d påbegynt eller avspilt episode finnes ikke i den nye kilden; den blir værende i abonnementet slik den er.</item>
-        <item quantity="other">%1$d påbegynte eller avspilte episoder finnes ikke i den nye kilden; de blir værende i abonnementet slik de er.</item>
+        <item quantity="one">%1$d påbegynt eller hørt episode finnes ikke i den nye kilden; den blir værende i abonnementet slik den er.</item>
+        <item quantity="other">%1$d påbegynte eller hørte episoder finnes ikke i den nye kilden; de blir værende i abonnementet slik de er.</item>
     </plurals>
     <string name="podcast_source_switch_do">Bytt</string>
     <string name="podcast_source_switch_back">Tilbake</string>
@@ -865,8 +871,8 @@
     <string name="podcast_download_episode">Last ned episoden</string>
     <string name="podcast_download_cancel">Avbryt nedlasting</string>
     <string name="podcast_download_offline">Ingen tilkobling. Nedlastingen starter så snart du er på nett.</string>
-    <string name="podcast_download_waiting_wifi">Venter på Wi-Fi. Du kan tillate mobildata i Innstillinger → Podkaster.</string>
-    <string name="podcast_download_remove">Fjern nedlasting</string>
+    <string name="podcast_download_waiting_wifi">Venter på Wi-Fi. Du kan tillate mobildata i Innstillinger → Podkaster → Nedlastinger og mobildata.</string>
+    <string name="podcast_download_remove">Slett nedlasting</string>
     <string name="podcast_download_retry">Nedlastingen mislyktes, prøv igjen</string>
     <string name="book_download">Last ned</string>
     <string name="book_download_retry">Prøv igjen</string>
@@ -914,7 +920,7 @@
     </plurals>
     <string name="podcast_remove_heard_downloads">Slett nedlastinger av hørte episoder</string>
     <string name="podcast_continuous">Legg neste episode i køen</string>
-    <string name="podcast_continuous_summary">Når du starter en episode, legges den neste uhørte rett bak den i «Fortsett å lytte».</string>
+    <string name="podcast_continuous_summary">Når du starter en episode, legges den neste uhørte rett bak den i køen.</string>
     <string name="podcast_newest_first">Nyeste episode først</string>
     <string name="podcast_newest_first_summary">Hvilken episode som legges i køen som neste: den nest nyere. Av: den nest eldre.</string>
     <string name="podcast_search_in">Søk i %1$s</string>
@@ -922,9 +928,11 @@
     <string name="podcast_queue_search">Søk i køen</string>
     <string name="episode_queue_add">Legg til i køen</string>
     <string name="episode_queue_remove">Fjern fra køen</string>
-    <string name="episode_mark_played">Merk som avspilt</string>
-    <string name="episode_mark_unplayed">Merk som ikke avspilt</string>
-    <string name="episode_mark_played_play_next">Merk som avspilt og spill neste</string>
+    <string name="episode_mark_played">Merk som hørt</string>
+    <string name="episode_mark_unplayed">Merk som uhørt</string>
+    <string name="book_mark_finished">Merk som fullført</string>
+    <string name="book_mark_unfinished">Merk som ikke fullført</string>
+    <string name="episode_mark_played_play_next">Merk som hørt og spill neste</string>
     <string name="episode_reset_position">Tilbakestill avspillingsposisjonen</string>
     <string name="episode_play_next">Spill neste</string>
     <string name="episode_star">Stjernemerk</string>
@@ -950,7 +958,7 @@
         <item quantity="one">%1$d ny episode siden du lyttet sist</item>
         <item quantity="other">%1$d nye episoder siden du lyttet sist</item>
     </plurals>
-    <string name="podcast_queue_mode">I «Fortsett å lytte»</string>
+    <string name="podcast_queue_mode">Nye episoder i køen</string>
     <string name="podcast_queue_mode_all">Alle nye episoder</string>
     <string name="podcast_queue_mode_newest">Bare de nyeste</string>
     <string name="podcast_queue_mode_manual">Bare manuelt</string>
@@ -968,15 +976,14 @@
     </plurals>
     <string name="queue_clear">Tøm køen</string>
     <string name="queue_clear_title">Vil du tømme køen?</string>
-    <string name="podcast_queue_clear_message">Alle episoder fjernes fra «Fortsett å lytte»; den som er lastet inn, blir værende. Posisjonene beholdes, og nye episoder dukker opp igjen som vanlig. Hørte episoder forsvinner fra køen av seg selv.</string>
+    <string name="podcast_queue_clear_message">Alle episoder fjernes fra køen; den som er lastet inn, blir værende. Posisjonene beholdes, og nye episoder dukker opp igjen som vanlig. Hørte episoder forsvinner fra den av seg selv.</string>
     <string name="music_queue_clear_message">Alle sanger fjernes fra køen, unntatt den som spilles.</string>
-    <string name="book_queue_clear_message">Alle lydbøker fjernes fra «Fortsett å lytte» (på Audiobookshelf også på alle enheter); den som er lastet inn, blir værende. Posisjonene beholdes, og en lydbok kommer tilbake så snart den spilles av igjen.</string>
+    <string name="book_queue_clear_message">Alle lydbøker fjernes fra køen (på Audiobookshelf også på alle enheter); den som er lastet inn, blir værende. Posisjonene beholdes, og en lydbok kommer tilbake så snart den spilles av igjen.</string>
     <string name="book_queue_empty">Ingen lydbok er påbegynt.</string>
     <plurals name="book_queue_summary">
         <item quantity="one">%1$d lydbok · %2$s igjen</item>
         <item quantity="other">%1$d lydbøker · %2$s igjen</item>
     </plurals>
-    <string name="book_hide_from_continue">Fjern fra «Fortsett å lytte»</string>
     <string name="book_series_volume">%1$s · Bok %2$s</string>
     <string name="series_finished_count" tools:ignore="PluralsCandidate">%1$d av %2$d fullført</string>
     <string name="series_all_finished" tools:ignore="PluralsCandidate">Alle fullført: %1$d</string>
@@ -1043,7 +1050,7 @@
     <string name="podcast_history_all">Vis alle</string>
     <string name="podcast_history_empty">Ingenting er spilt ennå.</string>
     <string name="podcast_history_gone">ikke lenger i feeden</string>
-    <string name="podcast_stats_empty">Ingenting er lyttet til ennå. Lyttetiden din vises her så snart du spiller av en episode eller importerer en database under Innstillinger → Podkaster.</string>
+    <string name="podcast_stats_empty">Ingenting er lyttet til ennå. Lyttetiden din vises her så snart du spiller av en episode eller importerer en database under Innstillinger → Podkaster → Data.</string>
     <string name="podcast_stats_hours">%1$d t</string>
     <string name="podcast_stats_minutes">%1$d min</string>
     <string name="podcast_stats_seconds">%1$d s</string>
@@ -1098,9 +1105,9 @@
     <string name="podcast_unsubscribe_summary">Arkiver det, eller fjern det med episoder og fremdrift</string>
     <string name="podcast_remove_heard_downloads_summary">Frigjør lagringsplass; episodene blir værende i listen</string>
     <string name="podcast_unsubscribe_title">Vil du avslutte abonnementet?</string>
-    <string name="podcast_unsubscribe_message">«%1$s» fjernes med alle episoder og lyttefremdriften din.\n\nVed arkivering skjules podkasten i stedet overalt, og bare nedlastingene slettes; lyttefremdrift og statistikk blir værende. Du kan hente den tilbake under Innstillinger → Podkaster.</string>
+    <string name="podcast_unsubscribe_message">«%1$s» fjernes med alle episoder og lyttefremdriften din.\n\nVed arkivering skjules podkasten i stedet overalt, og bare nedlastingene slettes; lyttefremdrift og statistikk blir værende. Du kan hente den tilbake under Innstillinger → Podkaster → Kilder.</string>
     <string name="podcast_archive">Arkiver</string>
-    <string name="podcast_archived_done">«%1$s» er arkivert. Aktiver den igjen under Innstillinger → Podkaster.</string>
+    <string name="podcast_archived_done">«%1$s» er arkivert. Aktiver den igjen under Innstillinger → Podkaster → Kilder.</string>
     <string name="podcast_archived_title">Abonnerer allerede</string>
     <string name="podcast_archived_message">Du abonnerer allerede på «%1$s», men den er arkivert. Vil du aktivere abonnementet igjen? Lyttefremdriften og statistikken din finnes fortsatt.</string>
     <string name="podcast_reactivate">Aktiver igjen</string>
@@ -1129,14 +1136,14 @@
         <item quantity="other">Hver %d. time</item>
     </plurals>
     <string name="settings_podcast_auto_play_next">Spill av neste episode automatisk</string>
-    <string name="settings_podcast_auto_play_next_summary">Når en episode slutter, starter den neste i «Fortsett å lytte».</string>
+    <string name="settings_podcast_auto_play_next_summary">Når en episode slutter, starter den neste i køen.</string>
     <string name="settings_podcast_mobile">Bruk også mobildata</string>
     <string name="settings_podcast_mobile_summary">Av: Automatisk oppdatering og nedlasting av episoder skjer bare via Wi-Fi. Manuell oppdatering bruker også mobildata.</string>
-    <string name="book_download_waiting_wifi">Venter på Wi-Fi. Du kan tillate mobildata i Innstillinger → Lydbøker.</string>
+    <string name="book_download_waiting_wifi">Venter på Wi-Fi. Du kan tillate mobildata i Innstillinger → Lydbøker → Nedlastinger og mobildata.</string>
     <string name="settings_book_mobile">Bruk også mobildata</string>
     <string name="settings_book_mobile_summary">Av: Lydbøker lastes bare ned via Wi-Fi.</string>
     <string name="settings_book_auto_started">Last ned påbegynte lydbøker automatisk</string>
-    <string name="settings_book_auto_started_summary">De to første lydbøkene i «Fortsett å lytte», bare via Wi-Fi.</string>
+    <string name="settings_book_auto_started_summary">De to første lydbøkene i køen, bare via Wi-Fi.</string>
     <string name="settings_book_auto_next">Last ned neste lydbok i en serie</string>
     <string name="settings_book_auto_next_summary" formatted="false">Når 80 % av en lydbok er hørt, den neste i serien, bare via Wi-Fi.</string>
     <string name="settings_book_load_expiring">Last ned ARD Sounds-lydbøker som utløper</string>
@@ -1233,30 +1240,32 @@
     <string name="feed_menu_queue_next">Legg neste episode i køen</string>
     <string name="queue_added_at_end">«%1$s» ble lagt til på slutten av køen.</string>
     <string name="queue_removed">«%1$s» er fjernet fra køen</string>
-    <string name="episode_marked_played">«%1$s» er merket som avspilt</string>
-    <string name="episode_marked_unplayed">«%1$s» er merket som ikke avspilt</string>
+    <string name="episode_marked_played">«%1$s» er merket som hørt</string>
+    <string name="episode_marked_unplayed">«%1$s» er merket som uhørt</string>
+    <string name="book_marked_finished">«%1$s» er merket som fullført</string>
+    <string name="book_marked_unfinished">«%1$s» er merket som ikke fullført</string>
     <string name="episode_swipe_loaded">«%1$s» spilles av og ville blitt stoppet.</string>
     <string name="episode_swipe_loaded_paused">«%1$s» er lastet inn i spilleren akkurat nå.</string>
     <string name="episode_select">Velg</string>
     <string name="episode_select_all">Velg alle</string>
     <string name="episode_selection_end">Avslutt valget</string>
     <string name="settings_podcast_swipe">Sveip på episoder</string>
-    <string name="settings_podcast_swipe_summary">Til høyre: legg til i eller fjern fra køen · til venstre: merk som avspilt eller ikke avspilt</string>
+    <string name="settings_podcast_swipe_summary">Til høyre: legg til i eller fjern fra køen · til venstre: merk som hørt eller uhørt</string>
     <plurals name="episodes_selected">
         <item quantity="one">%d valgt</item>
         <item quantity="other">%d valgt</item>
     </plurals>
     <plurals name="episodes_marked_played">
-        <item quantity="one">%d episode merket som avspilt</item>
-        <item quantity="other">%d episoder merket som avspilt</item>
+        <item quantity="one">%d episode merket som hørt</item>
+        <item quantity="other">%d episoder merket som hørt</item>
     </plurals>
     <plurals name="episodes_marked_unplayed">
-        <item quantity="one">%d episode merket som ikke avspilt</item>
-        <item quantity="other">%d episoder merket som ikke avspilt</item>
+        <item quantity="one">%d episode merket som uhørt</item>
+        <item quantity="other">%d episoder merket som uhørt</item>
     </plurals>
     <plurals name="episodes_downloads_removed">
-        <item quantity="one">%d nedlasting fjernet</item>
-        <item quantity="other">%d nedlastinger fjernet</item>
+        <item quantity="one">%d nedlasting slettet</item>
+        <item quantity="other">%d nedlastinger slettet</item>
     </plurals>
     <plurals name="episodes_delete_downloads_title">
         <item quantity="one">Vil du slette %d nedlasting?</item>
@@ -1283,11 +1292,11 @@
         <item quantity="other">Stjerne fjernet fra %d episoder</item>
     </plurals>
     <string name="feed_menu_already_queued">«%1$s» er allerede i køen.</string>
-    <string name="feed_menu_mark_all_played">Merk alle som avspilt</string>
-    <string name="feed_menu_mark_all_title">Vil du merke alle episoder som avspilt?</string>
+    <string name="feed_menu_mark_all_played">Merk alle som hørt</string>
+    <string name="feed_menu_mark_all_title">Vil du merke alle episoder som hørt?</string>
     <plurals name="feed_menu_mark_all_text">
-        <item quantity="one">%1$d episode av «%2$s» som ikke er avspilt, regnes som avspilt.</item>
-        <item quantity="other">%1$d episoder av «%2$s» som ikke er avspilt, regnes som avspilt.</item>
+        <item quantity="one">%1$d episode av «%2$s» som ikke er hørt, regnes som hørt.</item>
+        <item quantity="other">%1$d episoder av «%2$s» som ikke er hørt, regnes som hørt.</item>
     </plurals>
     <string name="feed_menu_mark_all_confirm">Merk alle</string>
     <string name="refresh_music_started">Oppdaterer musikk …</string>
@@ -1423,7 +1432,7 @@
     <string name="ard_upload_no_permission">Serveren avviste opplastingen. Sjekk tillatelsen «Upload» for kontoen din.</string>
     <string name="ard_upload_server_error">Serveren kunne ikke lagre lydboken (HTTP 500). Som regel kan ikke Audiobookshelf skrive til bibliotekmappen: Sjekk at serveren har skrivetilgang til den.</string>
     <string name="ard_upload_failed">Opplastingen mislyktes. Prøv igjen senere.</string>
-    <string name="ard_upload_not_yet">Lastet opp. Serveren har ikke skannet lydboken ennå. Når en senere synkronisering finner den der, overtar den fremdrift, hastighet og bokmerker. Denne kopien fra ARD Sounds blir værende.</string>
+    <string name="ard_upload_not_yet">Lastet opp. Serveren har ikke skannet lydboken ennå. Når en senere oppdatering finner den der, overtar den fremdrift, hastighet og bokmerker. Denne kopien fra ARD Sounds blir værende.</string>
     <string name="ard_upload_kept_playing">Lastet opp. Denne kopien fra ARD Sounds spilles av akkurat nå og blir værende; fjern den senere med «Fjern fra biblioteket».</string>
     <string name="ard_upload_done">Lastet opp til Audiobookshelf</string>
     <string name="action_ok">OK</string>
@@ -1476,9 +1485,9 @@
     <string name="settings_notifications_disabled_summary">EarLoft kan ikke vise varsler; avspillingskontrollene vises likevel. Trykk for å tillate varsler.</string>
     <string name="settings_notifications_podcast_hint">Nye episoder kan også slås av for enkeltpodkaster, i innstillingene for podkasten.</string>
     <string name="settings_notifications_hint">Trykk på et varsel for å stille det inn i Android-innstillingene: av, lydløst, med lyd eller som forgrunnsvarsel. Varselet for det som spilles, vises alltid; Android trenger det for avspilling i bakgrunnen.</string>
-    <string name="notification_channel_new_music_summary">Når en synkronisering finner nye album på serverne dine</string>
+    <string name="notification_channel_new_music_summary">Når en oppdatering finner nye album på serverne dine</string>
     <string name="notification_channel_new_episodes_summary">Når en oppdatering finner nye episoder av podkastene dine</string>
-    <string name="notification_channel_new_books_summary">Når en synkronisering finner nye lydbøker</string>
+    <string name="notification_channel_new_books_summary">Når en oppdatering finner nye lydbøker</string>
     <string name="notification_channel_device_sync_summary">Når synkroniseringen mellom enheter trenger at du logger på igjen</string>
     <string name="notification_channel_downloads_summary">Mens musikk, episoder eller lydbøker lastes ned</string>
     <string name="notification_channel_library_scan_summary">Mens mange nye filer fra en fildeling leses inn</string>
@@ -1613,7 +1622,7 @@
     <string name="recap_hide_once">Bare denne gangen</string>
     <string name="recap_hide_once_summary">Det neste tilbakeblikket vises igjen.</string>
     <string name="recap_hide_always">Alltid</string>
-    <string name="recap_hide_always_summary">Du kan slå det på igjen i innstillingene under «Utseende».</string>
+    <string name="recap_hide_always_summary">Du kan slå det på igjen under Innstillinger → %1$s → Utseende.</string>
     <string name="recap_page">Side %1$d av %2$d</string>
     <string name="recap_previous">Forrige side</string>
     <string name="settings_recap">Årets tilbakeblikk på Hjem</string>
