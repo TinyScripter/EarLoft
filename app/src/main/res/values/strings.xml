@@ -1335,7 +1335,7 @@
         <item quantity="one">%1$d new song</item>
         <item quantity="other">%1$d new songs</item>
     </plurals>
-    <!-- Switching the areas music / podcasts / books on and off (General → Areas) -->
+    <!-- Switching the areas music / podcasts / books on and off -->
     <string name="area_hide_music">Hide music</string>
     <string name="area_hide_podcasts">Hide podcasts</string>
     <string name="area_hide_books">Hide audiobooks</string>

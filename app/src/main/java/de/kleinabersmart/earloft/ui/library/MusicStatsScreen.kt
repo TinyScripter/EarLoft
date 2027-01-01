@@ -34,6 +34,7 @@ import de.kleinabersmart.earloft.core.model.MusicStats
 import de.kleinabersmart.earloft.core.model.MusicTopEntry
 import de.kleinabersmart.earloft.ui.components.AlbumArt
 import de.kleinabersmart.earloft.ui.components.ArtistAvatar
+import de.kleinabersmart.earloft.ui.components.artistLabel
 import de.kleinabersmart.earloft.ui.spoken.yearChipsHeader
 import de.kleinabersmart.earloft.ui.spoken.BarChart
 import de.kleinabersmart.earloft.ui.spoken.HOUR_MS
@@ -192,11 +193,13 @@ private fun Summary(stats: MusicStats) {
 @Composable
 private fun TopRow(kind: TopKind, entry: MusicTopEntry, share: Float, onClick: () -> Unit) {
     ListItem(
-        headlineContent = { Text(entry.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        headlineContent = {
+            Text(if (kind == TopKind.ARTISTS) artistLabel(entry.title) else entry.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        },
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val plays = pluralStringResource(R.plurals.music_stats_plays, entry.plays, entry.plays)
-                Text(listOfNotNull(entry.subtitle?.takeIf { it.isNotBlank() }, plays).joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(listOfNotNull(entry.subtitle?.takeIf { it.isNotBlank() }?.let { artistLabel(it) }, plays).joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 LinearProgressIndicator(progress = { share.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().clearAndSetSemantics {})
             }
         },

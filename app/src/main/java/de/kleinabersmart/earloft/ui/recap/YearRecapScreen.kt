@@ -44,6 +44,7 @@ import de.kleinabersmart.earloft.core.ui.LoadState
 import de.kleinabersmart.earloft.core.ui.components.EmptyHint
 import de.kleinabersmart.earloft.core.ui.components.LoadFailedHint
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
+import de.kleinabersmart.earloft.ui.components.artistLabel
 import de.kleinabersmart.earloft.ui.components.rememberToday
 import de.kleinabersmart.earloft.ui.formatPercent
 import de.kleinabersmart.earloft.ui.formatSpan
@@ -157,7 +158,7 @@ private fun musicPages(review: MusicYearReview, onPlayTopSongs: (Long) -> Unit, 
             StoryPage("artist", picture) {
                 StoryLabel(stringResource(R.string.music_review_artist_of_year))
                 picture?.let { StoryPicture(it) }
-                StoryHeadline(artist.title)
+                StoryHeadline(artistLabel(artist.title))
                 StoryText(playsAndTime(artist))
             },
         )
@@ -167,7 +168,7 @@ private fun musicPages(review: MusicYearReview, onPlayTopSongs: (Long) -> Unit, 
             StoryPage("songs", review.topSongs.first().albumId?.let(RecapCover::Album)) {
                 StoryLabel(stringResource(R.string.music_stats_top_songs))
                 review.topSongs.take(LIST_ROWS).forEachIndexed { index, song ->
-                    StoryRow(song.title, listOfNotNull(song.subtitle?.takeIf { it.isNotBlank() }, playsAndTime(song)).joinToString(" · "), index + 1, place = index + 1) {
+                    StoryRow(song.title, listOfNotNull(song.subtitle?.takeIf { it.isNotBlank() }?.let { artistLabel(it) }, playsAndTime(song)).joinToString(" · "), index + 1, place = index + 1) {
                         RecapArt(RecapCover.Album(song.albumId ?: 0), it)
                     }
                 }
@@ -181,7 +182,7 @@ private fun musicPages(review: MusicYearReview, onPlayTopSongs: (Long) -> Unit, 
                 StoryLabel(stringResource(R.string.music_review_album_of_year))
                 picture?.let { StoryPicture(it) }
                 StoryHeadline(album.title)
-                StoryText(listOfNotNull(album.subtitle?.takeIf { it.isNotBlank() }, playsAndTime(album)).joinToString(" · "))
+                StoryText(listOfNotNull(album.subtitle?.takeIf { it.isNotBlank() }?.let { artistLabel(it) }, playsAndTime(album)).joinToString(" · "))
             },
         )
     }
@@ -198,7 +199,7 @@ private fun musicPages(review: MusicYearReview, onPlayTopSongs: (Long) -> Unit, 
                     StoryLabel(stringResource(R.string.review_discoveries), order = 4)
                     StoryText(pluralStringResource(R.plurals.music_review_new_artists, review.newArtists, review.newArtists), order = 5)
                     review.discovery?.let { artist ->
-                        StoryRow(artist.title, stringResource(R.string.review_discovery), order = 6) { modifier ->
+                        StoryRow(artistLabel(artist.title), stringResource(R.string.review_discovery), order = 6) { modifier ->
                             review.artistCover(artist)?.let { RecapArt(it, modifier) }
                         }
                     }

@@ -37,6 +37,7 @@ import de.kleinabersmart.earloft.core.model.MusicYearReview
 import de.kleinabersmart.earloft.ui.components.AlbumArt
 import de.kleinabersmart.earloft.ui.components.ArtistAvatar
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
+import de.kleinabersmart.earloft.ui.components.artistLabel
 import de.kleinabersmart.earloft.ui.formatPercent
 import de.kleinabersmart.earloft.ui.spoken.ReviewHero
 import de.kleinabersmart.earloft.ui.spoken.ReviewMoment
@@ -135,6 +136,7 @@ private fun ReviewList(
             key = "artists",
             title = R.string.music_review_artist_of_year,
             entries = review.topArtists,
+            headline = { artistLabel(it.title) },
             image = { entry, size -> entry.id?.let { ArtistAvatar(it, Modifier.size(size), iconSize = size / 2) } },
             onClick = { entry -> entry.id?.let(onArtistClick) },
         )
@@ -171,14 +173,15 @@ private fun LazyListScope.musicRanking(
     entries: List<MusicTopEntry>,
     image: @Composable (MusicTopEntry, androidx.compose.ui.unit.Dp) -> Unit,
     onClick: (MusicTopEntry) -> Unit,
+    headline: @Composable (MusicTopEntry) -> String = { it.title },
     action: (@Composable () -> Unit)? = null,
 ) = reviewRanking(
     key = key,
     title = title,
     entries = entries,
     entryKey = { it.id ?: it.title },
-    headline = { it.title },
-    subtitle = { it.subtitle },
+    headline = headline,
+    subtitle = { entry -> entry.subtitle?.let { artistLabel(it) } },
     detail = { playsAndTime(it) },
     image = image,
     onClick = { entry -> { onClick(entry) } },
@@ -238,7 +241,7 @@ private fun LazyListScope.discoveries(review: MusicYearReview, onArtistClick: (L
             review.discovery?.let { artist ->
                 ListItem(
                     overlineContent = { Text(stringResource(R.string.review_discovery)) },
-                    headlineContent = { Text(artist.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    headlineContent = { Text(artistLabel(artist.title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     supportingContent = { Text(playsAndTime(artist), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     leadingContent = { artist.id?.let { ArtistAvatar(it, Modifier.size(56.dp), iconSize = 28.dp) } },
                     modifier = Modifier.clickable { artist.id?.let(onArtistClick) },
@@ -257,7 +260,7 @@ private fun LazyListScope.moments(review: MusicYearReview, onPlaySong: (Long) ->
                 ReviewMoment(
                     icon = DesignR.drawable.ic_play,
                     label = R.string.music_review_first_song,
-                    value = listOfNotNull(song.title, song.subtitle?.takeIf { it.isNotBlank() }).joinToString(" · "),
+                    value = listOfNotNull(song.title, song.subtitle?.takeIf { it.isNotBlank() }?.let { artistLabel(it) }).joinToString(" · "),
                     detail = formatDayMonth(review.firstPlayedAt, locale),
                     onClick = song.id?.let { id -> { onPlaySong(id) } },
                 )

@@ -1325,7 +1325,7 @@
         <item quantity="one">%1$d uusi kappale</item>
         <item quantity="other">%1$d uutta kappaletta</item>
     </plurals>
-    <!-- Switching the areas music / podcasts / books on and off (General → Areas) -->
+    <!-- Switching the areas music / podcasts / books on and off -->
     <string name="area_hide_music">Piilota musiikki</string>
     <string name="area_hide_podcasts">Piilota podcastit</string>
     <string name="area_hide_books">Piilota äänikirjat</string>

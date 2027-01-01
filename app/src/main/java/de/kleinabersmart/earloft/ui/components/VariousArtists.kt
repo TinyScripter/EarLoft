@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.components
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -14,6 +15,9 @@ import java.util.Locale
  */
 @Composable
 fun artistLabel(name: String): String = if (isVariousArtists(name)) stringResource(R.string.various_artists) else name
+
+/** [artistLabel] outside of a composition (notification, widget). */
+fun Context.artistLabel(name: String): String = if (isVariousArtists(name)) getString(R.string.various_artists) else name
 
 /** What TalkBack says for a cover without text below it. */
 fun Modifier.albumDescription(title: String, artist: String): Modifier = semantics { contentDescription = "$title, $artist" }

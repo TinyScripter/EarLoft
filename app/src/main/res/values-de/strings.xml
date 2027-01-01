@@ -799,7 +799,7 @@
     <string name="podcast_credentials_none">Nur für Feeds, die Benutzername und Passwort verlangen</string>
     <string name="podcast_credentials_user">Angemeldet als %1$s</string>
     <string name="podcast_credentials_failed">Mit diesen Zugangsdaten ließ sich der Feed nicht aktualisieren.</string>
-    <string name="podcast_credentials_saved">Angemeldet, Feed abgeglichen</string>
+    <string name="podcast_credentials_saved">Angemeldet, Feed aktualisiert</string>
     <string name="podcast_already">Dieser Podcast ist schon abonniert.</string>
     <string name="podcast_add_search_field">Suchen oder Feed-Adresse einfügen</string>
     <string name="podcast_discover_popular">Beliebt in %1$s</string>
@@ -1137,7 +1137,7 @@
     <string name="podcast_same_preview_anyway">Trotzdem ansehen</string>
     <string name="podcast_reactivated">„%1$s“ ist wieder abonniert.</string>
     <string name="podcast_reactivate_title">Abo reaktivieren?</string>
-    <string name="podcast_reactivate_message">„%1$s“ erscheint wieder in Start und Bibliothek und wird abgeglichen.</string>
+    <string name="podcast_reactivate_message">„%1$s“ erscheint wieder in Start und Bibliothek und wird aktualisiert.</string>
     <string name="settings_section_archived">Archivierte Abos</string>
     <string name="settings_podcast_add_summary">Suchen oder Feed-Adresse eingeben</string>
     <string name="settings_archived_summary">Tippen zum Reaktivieren</string>
@@ -1327,7 +1327,7 @@
         <item quantity="one">%1$d neuer Song</item>
         <item quantity="other">%1$d neue Songs</item>
     </plurals>
-    <!-- Switching the areas music / podcasts / books on and off (General → Areas) -->
+    <!-- Switching the areas music / podcasts / books on and off -->
     <string name="area_hide_music">Musik ausblenden</string>
     <string name="area_hide_podcasts">Podcasts ausblenden</string>
     <string name="area_hide_books">Hörbücher ausblenden</string>

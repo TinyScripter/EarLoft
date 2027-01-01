@@ -1473,7 +1473,7 @@
         <item quantity="many">%1$d nových skladeb</item>
         <item quantity="other">%1$d nových skladeb</item>
     </plurals>
-    <!-- Switching the areas music / podcasts / books on and off (General → Areas) -->
+    <!-- Switching the areas music / podcasts / books on and off -->
     <string name="area_hide_music">Skrýt hudbu</string>
     <string name="area_hide_podcasts">Skrýt podcasty</string>
     <string name="area_hide_books">Skrýt audioknihy</string>

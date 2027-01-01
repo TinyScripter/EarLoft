@@ -1399,7 +1399,7 @@
         <item quantity="many">%1$d nuovi brani</item>
         <item quantity="other">%1$d nuovi brani</item>
     </plurals>
-    <!-- Switching the areas music / podcasts / books on and off (General → Areas) -->
+    <!-- Switching the areas music / podcasts / books on and off -->
     <string name="area_hide_music">Nascondi musica</string>
     <string name="area_hide_podcasts">Nascondi podcast</string>
     <string name="area_hide_books">Nascondi audiolibri</string>

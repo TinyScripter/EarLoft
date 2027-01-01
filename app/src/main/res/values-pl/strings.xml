@@ -1473,7 +1473,7 @@
         <item quantity="many">%1$d nowych utworów</item>
         <item quantity="other">%1$d nowych utworów</item>
     </plurals>
-    <!-- Switching the areas music / podcasts / books on and off (General → Areas) -->
+    <!-- Switching the areas music / podcasts / books on and off -->
     <string name="area_hide_music">Ukryj muzykę</string>
     <string name="area_hide_podcasts">Ukryj podcasty</string>
     <string name="area_hide_books">Ukryj audiobooki</string>

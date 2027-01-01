@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.notification.NewContentTarget
+import de.kleinabersmart.earloft.ui.components.artistLabel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -21,7 +22,7 @@ class ArtistWidget : ItemWidget(ItemWidgetKind.ARTIST) {
             details?.let {
                 val albums = it.artist.albumCount
                 WidgetItem(
-                    title = it.artist.name,
+                    title = context.artistLabel(it.artist.name),
                     subtitle = if (albums > 0) context.resources.getQuantityString(R.plurals.album_count, albums, albums) else "",
                     imageKey = it.albums.firstOrNull()?.id,
                 )

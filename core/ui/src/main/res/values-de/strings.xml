@@ -175,10 +175,10 @@
     <string name="device_sync_account">%1$s auf %2$s</string>
     <string name="device_sync_device">Dort als %1$s</string>
     <string name="device_sync_now">Jetzt synchronisieren</string>
-    <string name="device_sync_running">Wird abgeglichen …</string>
-    <string name="device_sync_never">Noch nicht abgeglichen</string>
+    <string name="device_sync_running">Wird synchronisiert …</string>
+    <string name="device_sync_never">Noch nicht synchronisiert</string>
     <string name="device_sync_failed">Letzter Versuch fehlgeschlagen %1$s</string>
-    <string name="device_sync_done">Abgeglichen</string>
+    <string name="device_sync_done">Synchronisiert</string>
     <string name="device_sync_failed_short">Synchronisierung fehlgeschlagen</string>
     <string name="device_sync_adopt">Abos anderer Geräte</string>
     <string name="device_sync_adopt_action">Abonnieren</string>
@@ -192,7 +192,7 @@
     <string name="device_sync_drive_unavailable">Google Drive ist auf diesem Gerät nicht verfügbar.</string>
     <string name="device_sync_drive_this_device">Dieses Gerät</string>
     <string name="device_sync_drive_not_registered">Diese Version der App ist für Google Drive nicht freigeschaltet.</string>
-    <string name="device_sync_drive_written">Abgeglichen %1$s</string>
+    <string name="device_sync_drive_written">Synchronisiert %1$s</string>
     <string name="device_sync_drive_remove_device">Gerät entfernen</string>
     <string name="device_sync_drive_remove_device_confirm">„%1$s“ aus der Synchronisierung entfernen? Seine Datei in Google Drive wird gelöscht; synchronisiert sich das Gerät wieder, legt es eine neue an.</string>
     <string name="device_sync_drive_off">Ausschalten</string>

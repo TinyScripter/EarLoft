@@ -15,6 +15,7 @@ import androidx.core.graphics.scale
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.kleinabersmart.earloft.MainActivity
 import de.kleinabersmart.earloft.R
+import de.kleinabersmart.earloft.ui.components.artistLabel
 import de.kleinabersmart.earloft.withLaunchId
 import de.kleinabersmart.earloft.core.data.refresh.NewContent
 import de.kleinabersmart.earloft.core.data.refresh.NewContentNotifier
@@ -122,7 +123,7 @@ class AppNewContentNotifier @Inject constructor(
         content.albums.singleOrNull()?.let { album ->
             return Message(
                 title = album.title,
-                text = listOf(album.artist, songsText).filter { it.isNotBlank() }.joinToString(" · "),
+                text = listOf(context.artistLabel(album.artist), songsText).filter { it.isNotBlank() }.joinToString(" · "),
                 details = emptyList(),
                 target = NewContentTarget(SpokenMode.MUSIC, albumId = album.albumId),
                 cover = { artworkRepository.albumCover(album.albumId, COVER_SIZE_PX) },
@@ -133,7 +134,7 @@ class AppNewContentNotifier @Inject constructor(
             title = context.getString(R.string.new_content_music_title),
             // One format string: the order of both parts may differ by language (review2 J86).
             text = context.getString(R.string.new_content_text, songsText, context.resources.getQuantityString(R.plurals.new_content_on_albums, albums, albums)),
-            details = names(content.albums.map { album -> listOf(album.title, album.artist).filter { it.isNotBlank() }.joinToString(" – ") }),
+            details = names(content.albums.map { album -> listOf(album.title, context.artistLabel(album.artist)).filter { it.isNotBlank() }.joinToString(" – ") }),
             target = NewContentTarget(SpokenMode.MUSIC),
         )
     }
