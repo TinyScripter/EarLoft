@@ -483,6 +483,7 @@ class UserDataBackupTest {
             val feed = newDevice.podcastDao().feed("trial")!!
             assertTrue(feed.subscribed)
             assertTrue("Automatic download from the backup", feed.autoDownload)
+            assertEquals("From when on episodes are new, from the backup", 0L, feed.newFrom)
             assertNull(newDevice.podcastDao().feed("feed-1"))
             assertEquals(TrackDownload.REMOVED, newDevice.bookDao().tracks(episode).single().downloadState)
         } finally {

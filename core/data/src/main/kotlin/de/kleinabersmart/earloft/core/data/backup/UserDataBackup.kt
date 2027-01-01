@@ -436,6 +436,8 @@ class UserDataBackup @Inject constructor(
         database.withTransaction {
             podcastDao.excludeAllFromAutomatic(local.feedId)
             podcastDao.subscribeTrial(local.feedId, podcast.autoDownload)
+            // Subscribed long ago on the old device: what counted as new there still does, not only the newest episode here.
+            if (podcast.newFrom != PodcastFeedEntity.NEW_FROM_FIRST_SYNC) podcastDao.setNewFrom(local.feedId, podcast.newFrom)
         }
         return true
     }
