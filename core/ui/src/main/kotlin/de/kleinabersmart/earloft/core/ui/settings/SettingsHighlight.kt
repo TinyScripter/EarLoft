@@ -12,6 +12,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
@@ -46,6 +47,8 @@ val LocalSettingsHighlight = staticCompositionLocalOf<SettingsHighlight?> { null
 internal fun rememberLitRow(listState: LazyListState, content: LazyListScope.() -> Unit): State<Any?> {
     val lit: MutableState<Any?> = remember { mutableStateOf(null) }
     val highlight = LocalSettingsHighlight.current ?: return lit
+    // Opened for this row, in contrast to the page before it, which may still be fading out and sees the request too.
+    val openedFor = remember { highlight.pending }
     val wanted = highlight.pending ?: return lit
     // Rows above may only arrive with the data and push the wanted one down: then the page scrolls again.
     val index = KeyIndex(wanted).apply(content).found
@@ -58,8 +61,15 @@ internal fun rememberLitRow(listState: LazyListState, content: LazyListScope.() 
         lit.value = null
         highlight.handled(wanted)
     }
-    // A row that doesn't exist (any more) must not light up on a later page.
-    DisposableEffect(wanted) { onDispose { highlight.handled(wanted) } }
+    val responsible by rememberUpdatedState(index != null || wanted == openedFor)
+    DisposableEffect(wanted) {
+        onDispose {
+            lit.value = null
+            // A row that doesn't exist (any more) must not light up on a later page. Only the page it is meant for settles that:
+            // the one before would take the request away from it.
+            if (responsible) highlight.handled(wanted)
+        }
+    }
     return lit
 }
 
