@@ -18,9 +18,12 @@ library.
   failed says why, in the downloads overview and on the audiobook page.
 - **Tablets without mobile data** hide the settings for mobile data, and work that waits for Wi-Fi runs on any
   connection there.
-- **Search** across all three areas or only the selected one, ignoring accents ("Bjork" finds "Björk").
+- **Search** across all three areas or only the selected one, ignoring accents ("Bjork" finds "Björk"). The settings have a
+  search of their own that jumps to the setting.
+- **Home and Library your way:** put the shelves on Home and the tabs of the library in your order and hide what you
+  don't need, for each area (**Customize Home and Library**, also by a long press on a shelf title or a tab).
 - **Material 3 design** in the colors of the logo or, if you like, of your wallpaper (Material You); album pages take
-  their colors from the cover, and the player can follow the cover or the app colors (**Settings → General**). Light,
+  their colors from the cover, and the player can follow the cover or the app colors (**Settings → Appearance and sections**). Light,
   dark or following the system, phone and tablet layouts. Available in English, German, French, Spanish, Italian,
   Portuguese (Brazil and Portugal), Dutch, Polish, Swedish, Danish, Norwegian, Finnish and Czech.
 - **Home screen widgets** (4×1) with cover and playback controls. Each widget gets its own areas and colors when you
@@ -36,10 +39,10 @@ library.
 - **Share** songs, albums, artists, podcasts and audiobooks as links to open sources (MusicBrainz, the podcast's
   website and feed, Open Library), never to your own servers; audiobooks and episodes from the current position. Feed links
   shared from other apps open as a podcast preview.
-- **Backup to a file** (**Settings → General → Backup**): servers, subscriptions, playlists, progress, statistics and
+- **Backup to a file** (**Settings → Sync and backup → Create backup**): servers, subscriptions, playlists, progress, statistics and
   all settings in one file you keep yourself, to move to a new phone or start over. Passwords, API keys and sign-ins
   are never part of it; you enter them again after restoring. Restoring adds what is missing and replaces the settings.
-- **Sync between devices** (off by default, **Settings → General → Sync between devices**): use EarLoft on several
+- **Sync between devices** (off by default, **Settings → Sync and backup → Sync between devices**): use EarLoft on several
   phones and tablets and pick up where you left off. Through a hidden folder in *your own* **Google Drive**, your devices
   share subscriptions with their settings, listening progress, starred episodes, bookmarks, the **Continue listening**
   queue, your audiobooks from ARD Sounds, the listening statistics of podcasts and audiobooks (listening time adds up across
@@ -62,17 +65,19 @@ library.
   through, where a dice button jumps to a random album.
 - **Mixes:** **Start mix** on a song, album, artist, genre or in the player queues similar songs (a genre mixes its
   own songs first). With **Keep playing**
-  (**Settings → Music**) a mix is added when the last song of the queue starts, so the music never stops.
+  (**Settings → Music → Playback**) a mix is added when the last song of the queue starts, so the music never stops.
 - **Favorite songs, albums and artists, playlists and play counts sync with your server**, also offline; scrobbling is
   supported. Playlists can be reordered, and the queue can be saved as a playlist.
 - **Automatic downloads** of your favorites (favorite albums in full, favorite artists if you want), of the newest and
   of the most played albums, each with the number of albums you choose.
+- **Smart playlists** fill themselves by your rules. With **Keep up to date automatically** their downloads follow the
+  rules: new matches are downloaded, songs that no longer match are deleted.
 - **Statistics** in the library: what you listened to, and how much. Tap a year for a **year in review**: listening time
   compared with the year before, top artists, songs, albums and genres, discoveries and the months.
 - **Synchronized lyrics** from your files or your server, or, if you switch it on, from [LRCLIB](https://lrclib.net).
-  **Lyrics in the mini player** (**Settings → Music → Playback**, off by default) shows the line being sung there.
+  **Lyrics in the mini player** (**Settings → Music → Appearance**, off by default) shows the line being sung there.
 - **Mobile data friendly:** over mobile data the app can stream a converted Opus file instead of the original
-  (**Settings → Music**), and the next tracks are loaded ahead.
+  (**Settings → Music → Downloads and mobile data**), and the next tracks are loaded ahead.
 
 ## Podcasts
 
@@ -85,7 +90,7 @@ library.
   feed's server.
 - **Try before you subscribe:** listen to and download podcasts without subscribing. Subscriptions you no longer
   follow can be archived instead of deleted, so you keep their listening statistics.
-- **Continue listening** is an editable queue: the next episode starts when one ends.
+- **An editable queue** (**Continue listening** on Home): the next episode starts when one ends.
 - **Everything the feed offers:** chapters (also from Podlove, with images and links), show notes with clickable
   timestamps, searchable transcripts, seasons, people and funding links, and the podcasts the podcaster recommends
   (on the info page, a tap opens a preview).
@@ -95,7 +100,7 @@ library.
   podcast or per episode. The statistics show how much time shortening silence saved you.
 - **Downloads** per episode, with a number of new episodes kept ready per podcast, deleting heard ones after a while,
   and resuming interrupted downloads. The file of a downloaded episode can be shared. An optional **storage limit**
-  (**Settings → Podcasts → Downloads**, 1–50 GB) makes room by deleting played episodes first, the one played longest
+  (**Settings → Podcasts → Downloads and mobile data**, 1–50 GB) makes room by deleting played episodes first, the one played longest
   ago first; unplayed and starred episodes stay, and automatic downloads wait until there is room.
 - **Podcast files on your phone** (folder **Podcasts**) show up as podcasts. Their features are limited, though, so I
   wouldn't listen to podcasts this way.
@@ -110,7 +115,7 @@ library.
   server are synced. Audiobooks on your phone (folder **Audiobooks**, m4b with chapters or folders of MP3 files) and on
   a WebDAV share laid out the same way show up next to the ones from your server; like Audiobookshelf, the app reads
   folder names and, if you allow it, `cover.jpg`, `desc.txt`, `reader.txt` and `metadata.opf`.
-- **Audiobooks and radio plays from ARD Sounds** (off by default, **Settings → Audiobooks → ARD Sounds**): browse, search,
+- **Audiobooks and radio plays from ARD Sounds** (off by default, **Settings → Audiobooks → Sources → ARD Sounds**): browse, search,
   play and download them, follow shows under **My series** to get their new audiobooks, download audiobooks shortly before ARD
   withdraws them, or upload an audiobook to your Audiobookshelf server to keep it.
 - **Sign in with an API key or with OpenID** (for example through your single sign-on); the access token is renewed
@@ -130,16 +135,19 @@ library.
 ## On your watch (Wear OS)
 
 - **Music, podcasts and audiobooks without your phone.** Tap the watch icon on an album, a playlist, the favorites, an
-  episode or an audiobook (or choose **Load onto watch**), on the phone or on the watch under **Phone**. The watch downloads
+  episode or an audiobook (or choose **Load onto watch**), on the phone or on the watch on the page **Phone**. The watch downloads
   them by itself over Wi-Fi directly from your server, the podcast feed or ARD Sounds, or receives them from the phone
   (files stored on the phone, or when the server is not reachable). The favorites include your favorite albums.
   Running downloads show up on the watch face.
 - **Play to Bluetooth headphones**, perfect for running or the gym. The watch speaker is not used. Audiobooks and podcasts
   have chapters, a sleep timer and the jump steps set on the phone; progress and listening time go back to the phone
   and from there to Audiobookshelf.
-- **Two areas:** **Watch** lists what is on the watch (music, podcasts, audiobooks, storage & downloads); **Phone** shows
-  the phone's music (including favorite albums and artists), podcasts and audiobooks, to play them on the phone or to load
-  them onto the watch, and controls the phone's playback, with the chapters of the audiobook or episode playing there.
+- **Watch and phone apart:** the start page lists what is on the watch (music, podcasts, audiobooks, storage & downloads).
+  The button **Phone** leads to a page of its own with the phone's music (including favorite albums and artists), podcasts
+  and audiobooks, to play them on the phone or to load them onto the watch. It also controls the phone's playback, with
+  the chapters of the audiobook or episode playing there.
+- **Nothing is grayed out without a reason:** tap an entry that isn't loaded yet and the watch says why. **Load now**
+  downloads once without the charger, **Try again** helps after an error, also from the phone.
 - **Watch quality:** by default songs are converted by the server to Opus 128 kbit/s to save space on the watch;
   you can choose the original files instead. Changing the setting affects new downloads only. Podcasts and audiobooks are
   loaded as they are.
@@ -158,7 +166,7 @@ Android Auto support is included and works fine with my car. So far this is the 
 - Albums, podcasts and audiobooks as a grid with covers; episodes and audiobooks show their progress and whether they are
   downloaded. Favorite albums and artists are listed above the favorite songs.
 - **Search** across all areas you use (also by voice), a favorite and a **Start mix** button for songs, and chapter
-  buttons for audiobooks and episodes if you choose them (**Settings → Audiobooks**).
+  buttons for audiobooks and episodes if you choose them (**Settings → Audiobooks → Playback**).
 - Changes on the phone (new songs, a new queue) show up in the car right away.
 
 Where music, podcasts and audiobooks come from: [Sources and servers](../sources/).

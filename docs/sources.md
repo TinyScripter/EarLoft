@@ -48,8 +48,8 @@ Servers at home (`http://192.168.x.x`) work too. The app warns you before using 
 ## Artist photos, album covers, author pictures and lyrics (optional, off by default)
 
 Missing pictures and lyrics can be filled in from the internet. These options are **off by default** because they
-send names to third parties, and you can switch them on in **Settings → Music** (author pictures in **Settings →
-Audiobooks**):
+send names to third parties, and you can switch them on in **Settings → Music → Sources** (author pictures in
+**Settings → Audiobooks → Sources**):
 
 - **Artist photos** from [Deezer](https://www.deezer.com) (artist names are sent).
 - **Missing album covers** from [MusicBrainz](https://musicbrainz.org) and the

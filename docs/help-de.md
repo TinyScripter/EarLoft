@@ -23,17 +23,20 @@ Du kannst alles beliebig kombinieren; nichts davon ist Pflicht.
 ### Nach dem ersten Start ist die App leer. Was nun?
 
 EarLoft bringt keine eigenen Inhalte mit und liest die Dateien deines Handys erst, wenn du es erlaubst. Öffne die
-Einrichtung erneut unter **Einstellungen → Allgemein → Einrichtung erneut zeigen** oder füge direkt eine Quelle hinzu:
+Einrichtung erneut unter **Einstellungen → Über → Einrichtung erneut zeigen** oder füge direkt eine Quelle hinzu:
 
-- Musikserver: **Einstellungen → Musik → Server hinzufügen**
-- Musik auf dem Handy: **Einstellungen → Musik → Musik auf diesem Gerät nutzen**
+- Musikserver: **Einstellungen → Musik → Quellen → Server hinzufügen**
+- Musik auf dem Handy: **Einstellungen → Musik → Quellen → Musik auf diesem Gerät nutzen**
 - Podcast: **Podcast hinzufügen** auf der Podcast-Seite von Start oder Bibliothek
-- Audiobookshelf: **Einstellungen → Hörbücher → Server hinzufügen**
+- Audiobookshelf: **Einstellungen → Hörbücher → Quellen → Audiobookshelf-Server hinzufügen**
 
 ### Ich brauche keine Podcasts (oder Musik, oder Hörbücher). Kann ich sie ausblenden?
 
-Ja: **Einstellungen → Allgemein → Bereiche**. Ein ausgeschalteter Bereich verschwindet aus Start, Bibliothek und
+Ja: **Einstellungen → Darstellung und Bereiche → Bereiche**. Ein ausgeschalteter Bereich verschwindet aus Start, Bibliothek und
 Android Auto.
+
+Auch einzelne Regale und Reiter kannst du ausblenden oder verschieben: **Start und Bibliothek anpassen**, in den
+Einstellungen jedes Bereichs unter **Darstellung** oder mit einem langen Druck auf den Titel eines Regals oder Reiters.
 
 ## Server
 
@@ -44,7 +47,7 @@ Ja. Die App weist dich einmal darauf hin, dass die Verbindung nicht verschlüsse
 
 ### Wie füge ich einen Plex-Server hinzu?
 
-Wähle unter **Einstellungen → Musik → Server hinzufügen** die Art **Plex** und tippe auf **Mit Plex anmelden**. EarLoft
+Wähle unter **Einstellungen → Musik → Quellen → Server hinzufügen** die Art **Plex** und tippe auf **Mit Plex anmelden**. EarLoft
 zeigt einen kurzen Code: Bestätige ihn auf der Plex-Seite, die sich öffnet, oder gib ihn auf einem anderen Gerät unter
 plex.tv/link ein. Dann wählst du einen deiner Server; EarLoft sucht sich eine Adresse, die antwortet. Dein
 Plex-Passwort sieht EarLoft nie. Alternativ tippst du auf **Stattdessen Adresse und Token eingeben**.
@@ -65,6 +68,16 @@ erneut an.
 
 ## Bedienung
 
+### Wo finde ich eine Einstellung?
+
+Tippe in den **Einstellungen** auf die Lupe und gib ein, was du suchst, zum Beispiel „dunkel“ oder „Backup“. Ein Treffer
+führt direkt zur Einstellung.
+
+### „Abspielen“ öffnet den großen Player nicht mehr.
+
+Seit Version 1.3.0 startet die Wiedergabe im kleinen Player am unteren Rand, und du bleibst auf der Seite. Tippe ihn an,
+um den großen Player zu öffnen.
+
 ### Wo sind die Menüs?
 
 Halte ein Album, einen Song, einen Interpreten, einen Podcast, eine Folge oder ein Hörbuch gedrückt: Das öffnet überall
@@ -74,7 +87,7 @@ einzureihen oder als gehört zu markieren, und **Auswählen** im Menü startet d
 ### Wie höre ich offline?
 
 Tippe auf den Download-Pfeil bei einem Album, einer Playlist, einer Folge oder einem Hörbuch. Alle Downloads stehen
-unter **Einstellungen → Allgemein → Downloads**. Automatische Downloads (Favoriten, neueste Alben, neue Folgen, das
+unter **Einstellungen → Speicher und Downloads**. Automatische Downloads (Favoriten, neueste Alben, neue Folgen, das
 nächste Hörbuch einer Reihe) stellst du in den Einstellungen des jeweiligen Bereichs ein.
 
 ### Gibt es Widgets für den Startbildschirm?
@@ -87,7 +100,7 @@ Widgets für die Wiedergabe und die Warteschlange und je eines für einen Podcas
 Spiele etwas ab, öffne den Player und tippe auf **⋮ → Equalizer**. EarLoft öffnet den Equalizer deines Handys. Hat dein
 Handy keinen, fehlt der Eintrag; dann hilft eine Equalizer-App.
 
-### Der Sleep-Timer endet zu früh.
+### Der Einschlaf-Timer endet zu früh.
 
 Bei Podcasts und Hörbüchern verlängerst du ihn, indem du das Handy schüttelst, während er läuft.
 
@@ -98,6 +111,12 @@ Bei Podcasts und Hörbüchern verlängerst du ihn, indem du das Handy schüttels
 Installiere EarLoft auf der Uhr (über den Play Store auf der Uhr) und tippe dann auf das **Uhr-Symbol** bei einem Album, einer Playlist, den Favoriten,
 einer Folge oder einem Hörbuch. Die Uhr lädt es selbst über WLAN oder bekommt es vom Handy. Zum Hören brauchst du
 Bluetooth-Kopfhörer; der Lautsprecher der Uhr wird nicht benutzt.
+
+### Ein Eintrag auf der Uhr ist grau.
+
+Er ist noch nicht geladen. Tippe ihn an, dann nennt die Uhr den Grund, zum Beispiel, dass sie auf WLAN oder das Ladegerät
+wartet. **Jetzt laden** lädt einmalig auch ohne Ladegerät, **Erneut versuchen** hilft nach einem Fehler. Ob die Uhr nur
+am Ladegerät lädt, stellst du am Handy ein: **Einstellungen → Uhr → Nur am Ladegerät herunterladen**.
 
 ### Funktioniert EarLoft mit Android Auto?
 
@@ -116,13 +135,13 @@ EarLoft“ sagen.
 
 ### Wie ziehe ich auf ein neues Handy um?
 
-Erstelle unter **Einstellungen → Allgemein → Sicherung** eine Sicherungsdatei und spiele sie auf dem neuen Handy ein
+Erstelle unter **Einstellungen → Synchronisierung und Sicherung → Sicherung erstellen** eine Sicherungsdatei und spiele sie auf dem neuen Handy ein
 (das bietet auch die erste Seite der Einrichtung an). Passwörter, API-Schlüssel und Anmeldungen sind nie in der
 Sicherung; die App fragt nach dem Einspielen danach.
 
 ### Kann ich EarLoft auf mehreren Geräten nutzen?
 
-Ja. Schalte auf jedem Gerät **Einstellungen → Allgemein → Synchronisierung** ein, mit demselben Google-Konto (Google
+Ja. Schalte auf jedem Gerät **Einstellungen → Synchronisierung und Sicherung → Synchronisierung** ein, mit demselben Google-Konto (Google
 Drive) oder demselben gpodder-Konto. Abos, Hörstand, Sterne und Lesezeichen bleiben dann gleich. Über
 Google Drive kommen auch die Hörstatistik und die gehörte Musik aller Geräte zusammen. Favoriten und Playlists der Musik
 brauchen keinen Abgleich: Sie liegen ohnehin auf deinem Musikserver.

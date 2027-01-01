@@ -43,7 +43,7 @@ Gerät (bzw. deiner Uhr) zum jeweiligen Dienst:
   Playlists, Wiedergabezähler und Hörfortschritt. Eine WebDAV-Freigabe wird nur gelesen: EarLoft listet ihre Ordner
   und liest Tags, Cover und Kapitel neuer oder geänderter Dateien (Teile jeder Datei); Benutzername und Passwort gehen
   mit jeder Anfrage an die Freigabe (nur an genau ihre Adresse, ihr Schema und ihren Port). Favoriten,
-  Wiedergabezähler und Fortschritt einer Freigabe bleiben in der App. Wenn **Einstellungen → Musik → Wiedergaben an den Server melden**
+  Wiedergabezähler und Fortschritt einer Freigabe bleiben in der App. Wenn **Einstellungen → Musik → Wiedergabe → Wiedergaben an den Server melden**
   eingeschaltet bleibt, werden gespielte Titel an deinen Musikserver gemeldet; der kann sie an Dienste weitergeben,
   die du dort eingerichtet hast (zum Beispiel Last.fm oder ListenBrainz).
 * **Podcast-Feeds:** die Feeds, die du abonnierst, und die Seiten, auf denen deren Folgen und Bilder liegen; betrieben
@@ -60,7 +60,7 @@ Gerät (bzw. deiner Uhr) zum jeweiligen Dienst:
   Podcast Index (die API von podcastindex.org), fyyd (die API von fyyd.de; nur deine Suchbegriffe, es fragt nicht nach
   beliebten Podcasts) und ARD Sounds (öffentliche Schnittstelle der ARD). Sendungen aus ARD Sounds ohne eigenen Feed
   werden ebenfalls über diese Schnittstelle aktualisiert.
-* **Hörbücher aus ARD Sounds (optional, standardmäßig aus):** Schaltest du sie in **Einstellungen → Bücher** ein,
+* **Hörbücher aus ARD Sounds (optional, standardmäßig aus):** Schaltest du sie in **Einstellungen → Hörbücher → Quellen** ein,
   kommen die Bücher und Hörspiele, die du durchstöberst, suchst, abspielst oder herunterlädst, über die öffentliche
   Schnittstelle der ARD. Die Bücher in deiner Bibliothek und die Sendungen, denen du folgst, werden dort regelmäßig,
   auch im Hintergrund (etwa alle 12 Stunden, im WLAN), auf neue Teile, neue Bücher und ihr Ablaufdatum geprüft. Deine
@@ -68,7 +68,7 @@ Gerät (bzw. deiner Uhr) zum jeweiligen Dienst:
 * **Bilder aus dem Internet (optional, standardmäßig aus):** Künstlerfotos von Deezer (Künstlernamen werden gesendet),
   fehlende Album-Cover von MusicBrainz und dem Cover Art Archive (Albumtitel und Künstler werden gesendet), fehlende
   Autorenbilder von Audnexus (Autorennamen werden gesendet).
-* **Songtexte von LRCLIB (optional, standardmäßig aus):** Schaltest du **Einstellungen → Musik → Songtexte im Internet
+* **Songtexte von LRCLIB (optional, standardmäßig aus):** Schaltest du **Einstellungen → Musik → Quellen → Songtexte im Internet
   suchen** ein, werden Titel, Künstler und Länge des angezeigten Songs an LRCLIB (lrclib.net) gesendet, um fehlende
   oder synchronisierte Songtexte zu finden.
 * **OpenID-Anmeldung bei Audiobookshelf (optional):** Die Anmeldeseite des Identitätsanbieters deines Servers öffnet
@@ -86,8 +86,8 @@ Gerät (bzw. deiner Uhr) zum jeweiligen Dienst:
   Erreicht EarLoft deinen Plex-Server nur über das Relay von Plex, laufen Musik und Cover über Server von Plex;
   Adressen auf `plex.direct` löst der DNS von Plex auf. plex.tv ist ein Dienst von Plex; dort gilt dessen eigene
   Datenschutzerklärung.
-* **Synchronisierung zwischen Geräten (optional, standardmäßig aus):** Unter **Einstellungen → Allgemein →
-  Synchronisierung** kannst du mehrere Geräte auf demselben Stand halten. Gesendet wird erst, wenn du dort einen Weg
+* **Synchronisierung zwischen Geräten (optional, standardmäßig aus):** Unter **Einstellungen → Synchronisierung und
+  Sicherung → Synchronisierung** kannst du mehrere Geräte auf demselben Stand halten. Gesendet wird erst, wenn du dort einen Weg
   einschaltest:
   * **Google Drive:** Nachdem du ein Google-Konto gewählt und den Zugriff erlaubt hast, schreibt jedes deiner Geräte
     eine Datei und für jeden Monat, in dem du Musik gehört hast, eine weitere in einen versteckten Ordner *deines* Google
@@ -149,7 +149,7 @@ nicht auf.
   API-Schlüssel oder Anmelde-Tokens, auch nicht die Einstellungen der Synchronisierung: Ein wiederhergestelltes Gerät
   verbindet sich wie ein neues. Feed-Adressen bleiben, wie sie sind: Steckt ein Anbieter einen persönlichen
   Schlüssel in die Adresse eines bezahlten Feeds, ist diese Adresse Teil der Sicherung.
-* **Sicherungsdatei:** **Einstellungen → Allgemein → Sicherung** erstellt eine Datei mit demselben Inhalt, die du
+* **Sicherungsdatei:** **Einstellungen → Synchronisierung und Sicherung → Sicherung erstellen** erstellt eine Datei mit demselben Inhalt, die du
   selbst aufbewahrst, ebenfalls ohne Passwörter, API-Schlüssel und Anmeldungen, aber mit den Feed-Adressen (siehe
   oben). Wo du diese Datei speicherst oder mit wem du sie teilst, entscheidest du.
 

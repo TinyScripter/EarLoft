@@ -66,7 +66,7 @@ install it from the Play Store on your watch. You can also download the APKs fro
 app.
 
 The Play Store builds are signed differently from the APKs on GitHub, so one can't update the other. To switch, create a
-backup file under **Settings → General → Backup**, uninstall the app, install the other build and restore the backup.
+backup file under **Settings → Sync and backup → Create backup**, uninstall the app, install the other build and restore the backup.
 
 At the first start a short setup guides you through your sources. Step by step: [Getting started](https://earloft.kleinabersmart.de/getting-started/).
 

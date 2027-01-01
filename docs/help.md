@@ -23,16 +23,19 @@ You can use any combination; none of them is required. Details: [Sources and ser
 ### The app is empty after the first start. What now?
 
 EarLoft has no content of its own and does not read your phone's files until you allow it. Open the setup again under
-**Settings → General → Show setup again**, or add a source directly:
+**Settings → About → Show setup again**, or add a source directly:
 
-- Music server: **Settings → Music → Add server**
-- Music on the phone: **Settings → Music → Use music on this device**
+- Music server: **Settings → Music → Sources → Add server**
+- Music on the phone: **Settings → Music → Sources → Use music on this device**
 - Podcast: **Add podcast** on the Podcasts page of Home or Library
-- Audiobookshelf: **Settings → Audiobooks → Add server**
+- Audiobookshelf: **Settings → Audiobooks → Sources → Add Audiobookshelf server**
 
 ### I don't need podcasts (or music, or audiobooks). Can I hide them?
 
-Yes: **Settings → General → Sections**. A switched-off section disappears from Home, Library and Android Auto.
+Yes: **Settings → Appearance and sections → Sections**. A switched-off section disappears from Home, Library and Android Auto.
+
+Single shelves and tabs can be hidden or moved as well: **Customize Home and Library**, in the settings of each area under
+**Appearance** or by a long press on a shelf title or a tab.
 
 ## Servers
 
@@ -43,7 +46,7 @@ local network** when the app asks; otherwise connections to your home network ti
 
 ### How do I add a Plex server?
 
-In **Settings → Music → Add server** choose **Plex** and tap **Sign in with Plex**. EarLoft shows a short code: confirm
+In **Settings → Music → Sources → Add server** choose **Plex** and tap **Sign in with Plex**. EarLoft shows a short code: confirm
 it on the Plex page that opens, or enter it at plex.tv/link on another device. Then choose one of your servers; EarLoft
 picks an address that answers. EarLoft never sees your Plex password. If you prefer, tap **Enter address and token
 instead**. Favorites in EarLoft are 5-star ratings in Plex.
@@ -62,6 +65,16 @@ If your browser cannot hand the sign-in back, EarLoft shows the address to add i
 
 ## Using the app
 
+### Where do I find a setting?
+
+Tap the magnifier in the **Settings** and type what you are looking for, for example "dark" or "backup". A result takes
+you straight to the setting.
+
+### "Play" doesn't open the big player anymore.
+
+Since version 1.3.0 playback starts in the small player at the bottom, so you stay on the page. Tap it to open the big
+player.
+
 ### Where are the menus?
 
 Press and hold an album, song, artist, podcast, episode or audiobook: this opens its menu everywhere. Rows also have a
@@ -71,7 +84,7 @@ selecting several episodes at once.
 ### How do I listen offline?
 
 Tap the download arrow on an album, playlist, episode or audiobook. All downloads are listed under
-**Settings → General → Downloads**. Automatic downloads (favorites, newest albums, new episodes, the next audiobook in a
+**Settings → Storage and downloads**. Automatic downloads (favorites, newest albums, new episodes, the next audiobook in a
 series) are set up in the settings of each area.
 
 ### Are there widgets for the home screen?
@@ -96,6 +109,12 @@ Install EarLoft on the watch (from the Play Store on the watch), then tap the **
 audiobook. The watch downloads it by itself over Wi-Fi, or receives it from the phone. Listening needs Bluetooth
 headphones; the watch speaker is not used.
 
+### An entry on the watch is gray.
+
+It isn't loaded yet. Tap it and the watch says why, for example because it waits for Wi-Fi or for the charger. **Load
+now** downloads once without the charger, **Try again** helps after an error. Whether the watch only downloads while
+charging is set on the phone under **Settings → Watch → Download only while charging**.
+
 ### Does EarLoft work with Android Auto?
 
 Yes. Music, podcasts and audiobooks each get their own tab next to **Recent**. You can also say
@@ -114,13 +133,13 @@ More about casting and other limits: [Known limitations](../limitations/).
 
 ### How do I move to a new phone?
 
-Create a backup file under **Settings → General → Backup** and restore it on the new phone (also offered on the
+Create a backup file under **Settings → Sync and backup → Create backup** and restore it on the new phone (also offered on the
 first page of the setup). Passwords, API keys and sign-ins are never part of the backup; the app asks for them after
 restoring.
 
 ### Can I use EarLoft on several devices?
 
-Yes. Switch on **Settings → General → Sync between devices** on each of them, with the same Google account (Google
+Yes. Switch on **Settings → Sync and backup → Sync between devices** on each of them, with the same Google account (Google
 Drive) or the same gpodder account. Subscriptions, progress, starred episodes and bookmarks stay in step. The
 listening statistics and the music you played add up across devices through Google Drive. Music favorites and playlists
 need no sync: they already live on your music server.

@@ -40,7 +40,7 @@ watch) to the respective service:
   playlists, play counts and listening progress. A WebDAV share only gets read: EarLoft lists its folders and reads the
   tags, covers and chapters of new or changed files (parts of each file); your user name and password go to the share
   (only to exactly its address, scheme and port) with every request. Favorites, play counts and progress of a share
-  stay in the app. If you leave scrobbling on (**Settings → Music**), played songs are reported to your music
+  stay in the app. If you leave scrobbling on (**Settings → Music → Playback**), played songs are reported to your music
   server, which may forward them to services you configured there (for example Last.fm or ListenBrainz).
 * **Podcast feeds:** the feeds you subscribe to and the sites that host their episodes and images, operated by the
   respective publishers.
@@ -49,20 +49,20 @@ watch) to the respective service:
   sent to Podcast Index; otherwise, or if Podcast Index doesn't know one, the recommended feed is loaded from its
   address, that is from its publisher's server. Their pictures are loaded as well. What was found is kept on your device, so later visits load nothing again;
   a recommendation that wasn't found is tried again after a week. Nothing is looked up while subscriptions refresh.
-* **Podcast directories (optional, off by default):** when you switch on a directory (in **Settings → Podcasts** or
+* **Podcast directories (optional, off by default):** when you switch on a directory (in **Settings → Podcasts → Sources** or
   with the gear on **Add podcast**), it is asked for popular podcasts as soon as you open **Add podcast** (your country
   and language are sent), and for your search terms when you search: Apple Podcasts (Apple's search API), Podcast Index (the API of podcastindex.org),
   fyyd (the API of fyyd.de; only your search terms, it is not asked for popular podcasts) and ARD Sounds (ARD's public
   interface). Shows from ARD Sounds without their own feed are also refreshed through that
   interface.
-* **Audiobooks from ARD Sounds (optional, off by default):** when you switch them on in **Settings → Books**, the
+* **Audiobooks from ARD Sounds (optional, off by default):** when you switch them on in **Settings → Audiobooks → Sources**, the
   books and radio plays you browse, search for, play or download come from ARD's public interface. The books in your
   library and the shows you follow are checked there regularly, also in the background (about every 12 hours, on
   Wi-Fi), for new parts, new books and their expiry date. Your search terms and these books are sent to the ARD.
 * **Pictures from the internet (optional, off by default):** artist photos from Deezer (artist names are sent),
   missing album covers from MusicBrainz and the Cover Art Archive (album title and artist are sent), missing author
   pictures from Audnexus (author names are sent).
-* **Lyrics from LRCLIB (optional, off by default):** when you switch on **Settings → Music → Look up lyrics online**,
+* **Lyrics from LRCLIB (optional, off by default):** when you switch on **Settings → Music → Sources → Look up lyrics online**,
   the title, artist and length of the song that is shown are sent to LRCLIB (lrclib.net) to find missing or synced
   lyrics.
 * **OpenID sign-in for Audiobookshelf (optional):** the sign-in page of your server's identity provider opens in your
@@ -79,7 +79,7 @@ watch) to the respective service:
   request. If EarLoft can reach your Plex server only through Plex's relay, music and covers pass through Plex's
   servers; addresses ending in `plex.direct` are resolved by Plex's DNS. plex.tv is a service of Plex; its own privacy
   policy applies.
-* **Sync between devices (optional, off by default):** in **Settings → General → Sync between devices** you can
+* **Sync between devices (optional, off by default):** in **Settings → Sync and backup → Sync between devices** you can
   keep several devices in step. Nothing is sent until you switch a way on there:
   * **Google Drive:** after you choose a Google account and allow access, each of your devices writes one file, and one more
     for each month in which you played music, into a hidden folder of *your* Google Drive that only EarLoft can read (the
@@ -137,7 +137,7 @@ and feed, Open Library), never to your own servers; the app itself does not cont
   statistics and which episodes were downloaded. It never contains the library database, downloaded files, passwords,
   API keys or sign-in tokens, nor the settings of the sync between devices: a restored device connects like a new one. Feed addresses are kept as they are: if a publisher puts a personal key into the address
   of a paid feed, that address is part of the backup.
-* **Backup file:** **Settings → General → Backup** creates a file with the same content that you keep yourself, again
+* **Backup file:** **Settings → Sync and backup → Create backup** creates a file with the same content that you keep yourself, again
   without passwords, API keys or sign-ins, but with the feed addresses (see above). Where you store or share this file
   is up to you.
 

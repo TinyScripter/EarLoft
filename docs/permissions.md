@@ -18,8 +18,8 @@ it in your Google account at any time.
 
 **Music and audio** (`READ_MEDIA_AUDIO`; on Android 8–12 *Files and media*, `READ_EXTERNAL_STORAGE`)
 
-- *Asked:* when you switch on **Use music on this device** (**Settings → Music**), **Use podcasts on this device**
-  (**Settings → Podcasts**) or **Use audiobooks on this device** (**Settings → Audiobooks**). All three are off by default.
+- *Asked:* when you switch on **Use music on this device** (**Settings → Music → Sources**), **Use podcasts on this device**
+  (**Settings → Podcasts → Sources**) or **Use audiobooks on this device** (**Settings → Audiobooks → Sources**). All three are off by default.
 - *Used for:* reading the music on your phone and the **Audiobooks** and **Podcasts** folders.
 - *If you don't allow it:* the switch stays off and EarLoft works with your servers and podcast feeds only. Music,
   audiobooks and podcasts stored on the phone don't show up and can't be played or loaded onto the watch from the phone.
@@ -29,13 +29,13 @@ it in your Google account at any time.
 
 **Notifications** (`POST_NOTIFICATIONS`, Android 13 and newer)
 
-- *Asked:* in the setup at the first start, when you tap **Allow notifications**, and in **Settings → General →
+- *Asked:* in the setup at the first start, when you tap **Allow notifications**, and in **Settings →
   Notifications** while they are off.
 - *If you don't allow it:* no notifications about new music, episodes and audiobooks, no notice when the sync between
   devices needs you to sign in again, and no progress notifications for downloads, music scans and transfers to the
   watch (all of these still run). The playback controls in the notification shade and on the lock screen keep
   working, because Android exempts media playback from this permission. If only some notifications bother you, set
-  single ones in **Settings → General → Notifications** instead: it lists *New music*, *New episodes*, *New
+  single ones in **Settings → Notifications** instead: it lists *New music*, *New episodes*, *New
   audiobooks*, *Sync between devices*, *Downloads*, *Music scan* and (below Android 12) *Transfers to the watch* with
   their current setting, and a tap opens each in the Android settings, where you turn it off or choose silent, with
   sound or as a pop-up. The notices about new content start out silent.
