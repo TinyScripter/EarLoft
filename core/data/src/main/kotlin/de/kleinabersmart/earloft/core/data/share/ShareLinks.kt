@@ -113,14 +113,19 @@ object ShareLinks {
      * ([resolve]: the addresses of a name as text, e.g. `192.168.0.93`). A home server under a public name (a public record
      * with a private address, or a router answering for its own network) is blocked without the permission just the same; by
      * the text alone it ran into timeouts (review6 9.8). A name that does not resolve counts as on the internet: connecting
-     * then fails as before.
+     * then fails as before. A public IPv6 address counts if it is in the network of this device ([inOwnNetwork]): at home every device
+     * has one, and Android blocks what is directly reachable like a private address.
      */
-    suspend fun leadsToHomeNetwork(url: String, resolve: suspend (host: String) -> List<String>): Boolean {
+    suspend fun leadsToHomeNetwork(
+        url: String,
+        resolve: suspend (host: String) -> List<String>,
+        inOwnNetwork: (ip: String) -> Boolean = OwnNetwork::contains,
+    ): Boolean {
         if (isHomeNetworkAddress(url)) return true
         val host = url.trim().toHttpUrlOrNull()?.host ?: return false
         return resolve(host).any { address ->
             val ip = address.substringBefore('%').lowercase()
-            ('.' in ip || ':' in ip) && isLocalHost(ip) && !isLoopback(ip)
+            ('.' in ip || ':' in ip) && !isLoopback(ip) && (isLocalHost(ip) || (':' in ip && inOwnNetwork(ip)))
         }
     }
 
