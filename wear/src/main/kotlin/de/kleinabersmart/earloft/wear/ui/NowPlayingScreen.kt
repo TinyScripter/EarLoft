@@ -539,13 +539,18 @@ internal fun NowPlayingContent(
                     key(titleLine) {
                         MarqueeTitle(titleLine, title.style)
                     }
-                    Text(
-                        lastLine,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = lastLineStyle,
-                    )
+                    if (notice != null || state.outputSuppressed) {
+                        // A hint is the only explanation there is: with a large font it scrolls through once as well.
+                        key(lastLine) { MarqueeTitle(lastLine, lastLineStyle) }
+                    } else {
+                        Text(
+                            lastLine,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = lastLineStyle,
+                        )
+                    }
                 }
                 PlaybackLeftToRight {
                     Row(

@@ -19,6 +19,7 @@ import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.ButtonColors
 import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.Text
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.kleinabersmart.earloft.core.model.SongOfflineState
@@ -159,14 +160,17 @@ internal fun ExplanationDialog(
     )
 }
 
-/** Looks like a disabled button, but takes taps: they explain why there is nothing yet. */
+/**
+ * Dark like a disabled button, but takes taps: they explain why there is nothing yet. That is why text and icon keep a readable
+ * contrast, unlike those of a disabled one.
+ */
 @Composable
 internal fun mutedButtonColors(): ButtonColors {
-    val colors = ButtonDefaults.buttonColors()
+    val content = MaterialTheme.colorScheme.onSurfaceVariant
     return ButtonDefaults.buttonColors(
-        containerColor = colors.disabledContainerColor,
-        contentColor = colors.disabledContentColor,
-        secondaryContentColor = colors.disabledSecondaryContentColor,
-        iconColor = colors.disabledIconColor,
+        containerColor = ButtonDefaults.buttonColors().disabledContainerColor,
+        contentColor = content,
+        secondaryContentColor = content,
+        iconColor = content,
     )
 }

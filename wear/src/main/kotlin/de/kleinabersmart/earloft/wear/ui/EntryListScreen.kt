@@ -191,8 +191,10 @@ private fun EntryListContent(title: String, state: EntryListState, onClick: (Lon
                         icon = if (cover != null) { { CoverThumbnail(cover) } } else null,
                         label = { Text(entry.titleRes?.let { stringResource(it) } ?: entry.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                         secondaryLabel = if (secondary != null) {
-                            // "Started" leaves no room for date and duration in the same line, a small watch none for "Not downloaded yet".
-                            { Text(secondary, maxLines = if (entry.started || missing != null) 2 else 1, overflow = TextOverflow.Ellipsis) }
+                            // "Started" leaves no room for date and duration in the same line, a small watch none for "Not downloaded yet"
+                            // or "5 of 9 loaded".
+                            val twoLines = entry.started || missing != null || entry.partlyLoaded
+                            { Text(secondary, maxLines = if (twoLines) 2 else 1, overflow = TextOverflow.Ellipsis) }
                         } else {
                             null
                         },
@@ -202,6 +204,8 @@ private fun EntryListContent(title: String, state: EntryListState, onClick: (Lon
         }
     }
 }
+
+private val ListEntry.partlyLoaded: Boolean get() = loadedCount.let { it != null && it < songCount }
 
 /** Second line of an entry; `null` if there is nothing to say (e.g. subscription without author). */
 @Composable
