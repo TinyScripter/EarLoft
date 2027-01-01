@@ -73,13 +73,23 @@ class DownloadWorkerTest {
     }
 
     @Test
-    fun `an interrupted song is queued again and the run retried`() = runTest {
-        edges.server = { uid -> if (uid == "jf:2") DownloadOutcome.Retry(IOException("Connection reset")) else DownloadOutcome.Done }
+    fun `an unreachable server is asked once, the songs of the others load, then the run is retried`() = runTest {
+        // review13 R13-1: the first song of the server at home held up everything behind it.
+        edges.server = { uid -> if (uid.startsWith("nd:")) DownloadOutcome.Retry(IOException("Unreachable")) else DownloadOutcome.Done }
 
         assertEquals(ListenableWorker.Result.retry(), runWorker(attempt = 0))
 
         assertEquals(listOf("nd:1", "jf:2"), edges.calls)
-        assertEquals(listOf(DownloadState.DONE, DownloadState.QUEUED, DownloadState.QUEUED), states())
+        assertEquals(listOf(DownloadState.QUEUED, DownloadState.DONE, DownloadState.QUEUED), states())
+    }
+
+    @Test
+    fun `from the last attempt on one song per run gives up, the rest of its server waits`() = runTest {
+        edges.server = { uid -> if (uid.startsWith("nd:")) DownloadOutcome.Retry(IOException("Unreachable")) else DownloadOutcome.Done }
+
+        assertEquals(ListenableWorker.Result.retry(), runWorker(attempt = 4))
+
+        assertEquals(listOf(DownloadState.FAILED, DownloadState.DONE, DownloadState.QUEUED), states())
     }
 
     @Test

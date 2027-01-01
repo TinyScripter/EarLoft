@@ -45,6 +45,7 @@ import de.kleinabersmart.earloft.core.data.spoken.SpokenRefresher
 import de.kleinabersmart.earloft.core.data.sync.LibraryRefresher
 import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
 import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
+import de.kleinabersmart.earloft.core.download.DownloadRepository
 import de.kleinabersmart.earloft.core.playback.EXTRA_OPEN_NOW_PLAYING
 import de.kleinabersmart.earloft.core.playback.EXTRA_REQUEST_HOME_NETWORK
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
@@ -78,6 +79,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var podcastRefresher: PodcastRefresher
     @Inject lateinit var spokenSettings: SpokenSettings
     @Inject lateinit var deviceSync: DeviceSync
+    @Inject lateinit var downloadRepository: DownloadRepository
 
     @Inject lateinit var themeSettings: ThemeSettings
 
@@ -240,6 +242,7 @@ class MainActivity : ComponentActivity() {
             spokenRefresher.refreshQuick(books = SpokenMode.BOOKS in areas, podcasts = SpokenMode.PODCASTS in areas)
             if (SpokenMode.PODCASTS in areas) podcastRefresher.refreshStale()
         }
+        lifecycleScope.launch { downloadRepository.resumeOnAppOpened() }
         // Only with a connected account; picks up what other devices did meanwhile.
         deviceSync.onAppOpened()
     }

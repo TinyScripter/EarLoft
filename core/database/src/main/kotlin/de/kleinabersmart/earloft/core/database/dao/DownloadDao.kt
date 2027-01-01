@@ -123,9 +123,15 @@ interface DownloadDao {
     )
     suspend fun forgetOpenOfDisabledServers(): Int
 
-    /** Oldest waiting download (order of queuing). */
-    @Query("SELECT * FROM downloads WHERE state = 'QUEUED' ORDER BY rowid LIMIT 1")
-    suspend fun nextQueued(): DownloadEntity?
+    /** Oldest waiting download (order of queuing), without those of the servers [skippedSources] (left waiting in this run). */
+    @Query(
+        """
+        SELECT * FROM downloads
+        WHERE state = 'QUEUED' AND substr(sourceUid, 1, instr(sourceUid, ':') - 1) NOT IN (:skippedSources)
+        ORDER BY rowid LIMIT 1
+        """,
+    )
+    suspend fun nextQueued(skippedSources: List<String>): DownloadEntity?
 
     /** Like [nextQueued], but only sources of type `PHONE` (watch: songs only the phone can send). */
     @Query(

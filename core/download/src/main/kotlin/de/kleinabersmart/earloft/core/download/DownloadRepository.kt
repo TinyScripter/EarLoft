@@ -105,7 +105,7 @@ class DownloadRepository @Inject constructor(
         if (!applyMusicLimit()) return enqueue(chunks.flatten(), DownloadPins.smartPlaylistKept(smartPlaylistId))
         val failed = chunks.flatMap { downloadDao.getForSongs(it) }.filter { it.state == DownloadState.FAILED }.map { it.sourceUid }
         val retried = failed.chunked(SQLITE_MAX_VARIABLES).sumOf { downloadDao.retryFailed(it) }
-        if (retried > 0) scheduler.enqueue()
+        if (retried > 0) scheduler.enqueueNow()
         return retried
     }
 
@@ -123,6 +123,7 @@ class DownloadRepository @Inject constructor(
      * Enqueues the best server source for each song. Songs with a local file or an existing
      * download are skipped; failed downloads of these songs are retried. An automation ([isAutomatic]) skips songs whose
      * download the user removed; a manual download takes them back (concept 5.3 "Removed by the user").
+     * [retryFailed]: the user asked for it just now, so it doesn't wait behind a backoff either; the automations pass `false`.
      * @return number of newly enqueued or retried songs.
      */
     private suspend fun enqueue(songIds: List<Long>, pinnedBy: String, retryFailed: Boolean = true): Int {
@@ -179,7 +180,9 @@ class DownloadRepository @Inject constructor(
             val retried = failed.chunked(SQLITE_MAX_VARIABLES).sumOf { downloadDao.retryFailed(it) }
             newDownloads.size + retried
         }
-        if (count > 0) scheduler.enqueue()
+        if (count > 0) {
+            if (retryFailed) scheduler.enqueueNow() else scheduler.enqueue()
+        }
         return count
     }
 
@@ -584,12 +587,13 @@ class DownloadRepository @Inject constructor(
 
     /** [replace]: the job starts now instead of after a waiting one (e.g. one that only runs on the charger, review4 T62). */
     suspend fun retryFailed(replace: Boolean = false) {
-        if (downloadDao.retryFailed() > 0) scheduler.enqueue(replace)
+        if (downloadDao.retryFailed() == 0) return
+        if (replace) scheduler.enqueue(replace = true) else scheduler.enqueueNow()
     }
 
     /** After saving a server (e.g. new password): retry its failed downloads. */
     suspend fun retryFailedOf(sourceId: String) {
-        if (downloadDao.retryFailedOfSource(sourceId) > 0) scheduler.enqueue()
+        if (downloadDao.retryFailedOfSource(sourceId) > 0) scheduler.enqueueNow()
     }
 
     /** After app start: resume waiting downloads in case WorkManager lost the job. */
@@ -597,6 +601,11 @@ class DownloadRepository @Inject constructor(
         // Even without waiting downloads: the job fetches missing covers of downloaded albums.
         val coversMissing = downloadDao.getAlbumIdsWithDoneDownload().any { !coverFiles.has(it) }
         if (downloadDao.countPending() > 0 || coversMissing) scheduler.resume()
+    }
+
+    /** When the user opens the app: what waits for an unreachable server tries again now, e.g. back home. */
+    suspend fun resumeOnAppOpened() {
+        if (downloadDao.countPending() > 0) scheduler.resumeNow()
     }
 
     /** After changing the Wi-Fi setting, replace the job with new constraints. */

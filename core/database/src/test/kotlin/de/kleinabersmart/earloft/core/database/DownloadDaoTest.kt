@@ -110,7 +110,17 @@ class DownloadDaoTest {
         assertEquals(second, dao.nextQueuedFromServers(listOf(first))!!.sourceUid)
         assertNull(dao.nextQueuedFromServers(listOf(first, second)))
         assertEquals(fromPhone, dao.nextQueuedFromPhone()!!.sourceUid)
-        assertEquals(fromPhone, dao.nextQueued()!!.sourceUid)
+        assertEquals(fromPhone, dao.nextQueued(emptyList())!!.sourceUid)
+    }
+
+    @Test
+    fun `the phone leaves out the servers that failed in this run, not ones with a similar ID`() = runTest {
+        queued("nd", "s1")
+        val similar = queued("nd2", "s1")
+        queued("nd", "s2")
+
+        assertEquals(similar, dao.nextQueued(listOf("nd"))!!.sourceUid)
+        assertNull(dao.nextQueued(listOf("nd", "nd2")))
     }
 
     @Test

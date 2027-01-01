@@ -16,6 +16,7 @@ import de.kleinabersmart.earloft.core.database.entity.DownloadExclusionEntity
 import de.kleinabersmart.earloft.core.database.entity.PlayEventEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntity
 import de.kleinabersmart.earloft.core.database.entity.PlaylistEntryEntity
+import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.core.model.DownloadPins
 import de.kleinabersmart.earloft.core.model.DownloadState
 import de.kleinabersmart.earloft.core.model.OfflineMark
@@ -119,6 +120,28 @@ class DownloadRepositoryTest {
 
         assertEquals(0, repository.downloadAlbum(albumId))
         assertEquals(1, library.db.downloadDao().getAll().size)
+    }
+
+    @Test
+    fun `only what the user asks for starts at once, the automations wait behind a backoff`() = runTest {
+        val albumId = library.album("Takk")
+        library.song(albumId, "Glósóli", "home" to "a")
+        val favorite = library.song(library.album("Kveikur"), "Ísjaki", "home" to "b")
+        library.db.syncDao().setSongFavorite(favorite, true, 1)
+
+        repository.reconcileFavoriteDownloads(enabled = true)
+        assertEquals(1, scheduler.calls)
+        assertEquals(0, scheduler.userCalls)
+
+        repository.downloadAlbum(albumId)
+        assertEquals(1, scheduler.userCalls)
+
+        repository.retryFailed()
+        assertEquals("nothing failed", 1, scheduler.userCalls)
+        library.db.downloadDao().markRunning("home:a")
+        library.db.downloadDao().markFailed("home:a", DownloadFailure.NETWORK)
+        repository.retryFailed()
+        assertEquals(2, scheduler.userCalls)
     }
 
     @Test

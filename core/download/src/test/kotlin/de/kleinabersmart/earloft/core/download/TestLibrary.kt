@@ -107,7 +107,15 @@ internal class FakeSources(private vararg val sources: MusicDataSource) : MusicD
 internal class RecordingScheduler : DownloadScheduler {
     var calls = 0
 
+    /** Those of [calls] the user asked for. */
+    var userCalls = 0
+
     override suspend fun enqueue(replace: Boolean) {
         calls++
+    }
+
+    override suspend fun enqueueNow() {
+        userCalls++
+        enqueue()
     }
 }

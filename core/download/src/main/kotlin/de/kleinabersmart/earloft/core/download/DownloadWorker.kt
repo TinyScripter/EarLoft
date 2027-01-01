@@ -23,9 +23,9 @@ import javax.inject.Inject
 
 /**
  * Works through the download queue one by one (concept 5.3), running as a
- * foreground worker with a progress notification. Network errors put the download back and
- * let WorkManager retry with backoff; after [MAX_ATTEMPTS] it counts as failed (at most one per run,
- * [RetryBudget]).
+ * foreground worker with a progress notification. A network error puts the download back and leaves out the rest of its server
+ * for this run; the other servers go on, and WorkManager retries with backoff at the end. After [MAX_ATTEMPTS] it counts as
+ * failed (at most one per run, [RetryBudget]).
  */
 class DownloadWorker internal constructor(
     context: Context,
@@ -59,8 +59,12 @@ class DownloadWorker internal constructor(
     }
 
     private suspend fun downloadQueue(budget: RetryBudget): Result {
+        // Servers that failed in this run: an unreachable one at home would otherwise hold up the songs of all others, for hours
+        // once the backoff has grown (review13 R13-1).
+        val interrupted = mutableSetOf<String>()
         while (true) {
-            val next = downloadDao.nextQueued() ?: break
+            val next = downloadDao.nextQueued(interrupted.toList()) ?: break
+            val sourceId = next.sourceUid.substringBefore(':')
             val throttle = ProgressThrottle()
             val outcome = edges.download(next) { done, total ->
                 val percent = throttle.next(done, total)
@@ -72,12 +76,13 @@ class DownloadWorker internal constructor(
                     // Rejected credentials don't change by waiting; otherwise the song would hold up the queue.
                     if (!budget.giveUp(outcome)) {
                         downloadDao.requeue(next.sourceUid)
-                        return Result.retry()
+                        interrupted += sourceId
+                        continue
                     }
                     downloadDao.markFailed(next.sourceUid, outcome.failure)
                     // The other songs of this server would fail the same way (thousands of requests with "download everything"); new
                     // credentials in the server form re-enqueue them.
-                    if (outcome.isAuthRejection) downloadDao.failQueuedOfSource(next.sourceUid.substringBefore(':'))
+                    if (outcome.isAuthRejection) downloadDao.failQueuedOfSource(sourceId)
                 }
                 is DownloadOutcome.Failed -> Log.w(TAG, "Download ${next.sourceUid} failed: ${outcome.reason}")
                 is DownloadOutcome.NoSpace -> {
@@ -91,7 +96,7 @@ class DownloadWorker internal constructor(
                 DownloadOutcome.Done, DownloadOutcome.Cancelled -> Unit
             }
         }
-        return finish()
+        return if (interrupted.isEmpty()) finish() else Result.retry()
     }
 
     private suspend fun finish(): Result {
