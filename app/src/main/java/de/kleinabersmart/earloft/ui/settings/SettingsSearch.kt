@@ -16,6 +16,7 @@ import de.kleinabersmart.earloft.navigation.LicensesRoute
 import de.kleinabersmart.earloft.navigation.NotificationSettingsRoute
 import de.kleinabersmart.earloft.navigation.PrivacyRoute
 import de.kleinabersmart.earloft.navigation.SettingsAreaRoute
+import de.kleinabersmart.earloft.navigation.SettingsRoute
 import de.kleinabersmart.earloft.navigation.SettingsTopicRoute
 import de.kleinabersmart.earloft.navigation.SleepTimerSettingsRoute
 import de.kleinabersmart.earloft.navigation.SyncBackupSettingsRoute
@@ -29,7 +30,7 @@ import de.kleinabersmart.earloft.core.ui.R as UiR
 /**
  * A setting the search finds: its [title] and [summary] as on its page, the [path] to it, the [route] of the page and the [key] of
  * its row there (`null`: the page itself, or a page without rows to jump to). [words] are further texts it is found by, such as the
- * options of its choice; they aren't shown.
+ * options of its choice; they aren't shown. With a [link] the hit opens that address in the browser instead of a page.
  */
 data class SettingsEntry(
     @param:StringRes val title: Int,
@@ -38,6 +39,7 @@ data class SettingsEntry(
     val route: NavKey,
     val key: String?,
     val words: List<Int> = emptyList(),
+    @param:StringRes val link: Int? = null,
 )
 
 /** What decides which settings exist on this device at the moment. */
@@ -193,7 +195,10 @@ private fun MutableList<SettingsEntry>.books(state: SettingsUiState, mobile: Boo
 
 private fun MutableList<SettingsEntry>.app(available: SettingsAvailability) {
     page(listOf(R.string.settings_appearance_sections), AppearanceSettingsRoute) {
-        entry("theme", R.string.settings_theme, words = listOf(R.string.theme_light, R.string.theme_dark))
+        entry("theme", R.string.settings_theme, words = listOf(R.string.theme_light, R.string.theme_dark, R.string.settings_search_theme))
+        if (available.sdk >= Build.VERSION_CODES.TIRAMISU) {
+            entry("language", R.string.settings_language, R.string.settings_language_summary, listOf(R.string.settings_search_language))
+        }
         // Material You only exists from Android 12 on.
         if (available.sdk >= Build.VERSION_CODES.S) entry("system-colors", R.string.settings_system_colors, R.string.settings_system_colors_summary)
         entry("player-cover-colors", R.string.settings_player_cover_colors, R.string.settings_player_cover_colors_summary)
@@ -214,6 +219,9 @@ private fun MutableList<SettingsEntry>.app(available: SettingsAvailability) {
         entry("backup-export", R.string.settings_backup_export, R.string.settings_backup_export_summary, listOf(R.string.settings_search_backup))
         entry("backup-import", R.string.settings_backup_import, R.string.settings_backup_import_summary, listOf(R.string.settings_search_backup))
     }
+    page(emptyList(), SettingsRoute) {
+        entry(null, R.string.settings_help, R.string.settings_help_summary, listOf(R.string.settings_search_help), link = R.string.about_help_url)
+    }
     page(listOf(R.string.settings_about), AboutRoute) {
         entry(null, R.string.settings_setup_again, R.string.settings_setup_again_summary)
     }
@@ -223,8 +231,14 @@ private fun MutableList<SettingsEntry>.app(available: SettingsAvailability) {
 
 /** Adds the entries of one page. */
 private class PageEntries(private val path: List<Int>, private val route: NavKey, private val entries: MutableList<SettingsEntry>) {
-    fun entry(key: String?, @StringRes title: Int, @StringRes summary: Int? = null, words: List<Int> = emptyList()) {
-        entries += SettingsEntry(title, summary, path, route, key, words)
+    fun entry(
+        key: String?,
+        @StringRes title: Int,
+        @StringRes summary: Int? = null,
+        words: List<Int> = emptyList(),
+        @StringRes link: Int? = null,
+    ) {
+        entries += SettingsEntry(title, summary, path, route, key, words, link)
     }
 
     /** Speed, silence and volume share one row of the page. */

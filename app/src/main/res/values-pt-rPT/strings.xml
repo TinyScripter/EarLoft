@@ -29,6 +29,7 @@
     <string name="action_play_next">Reproduzir a seguir</string>
     <string name="action_add_to_queue">Adicionar à fila</string>
     <string name="action_equalizer">Equalizador</string>
+    <string name="action_change">Alterar</string>
     <string name="mix_building">A criar um mix…</string>
     <plurals name="mix_queued">
         <item quantity="one">A seguir: um mix de %1$d música</item>
@@ -263,6 +264,8 @@
     <string name="settings_opml_exported">Subscrições exportadas.</string>
     <string name="settings_opml_export_failed">Falha na exportação.</string>
     <string name="settings_theme">Aspeto da app</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_summary">Escolher o idioma da app nas definições do Android</string>
     <string name="settings_system_colors">Utilizar cores do sistema</string>
     <string name="settings_system_colors_summary">Cores da imagem de fundo (Material You) em vez das cores da app.</string>
     <string name="settings_player_cover_colors">Cores da capa no leitor</string>
@@ -301,6 +304,8 @@
     <string name="settings_local_podcasts">Utilizar podcasts deste dispositivo</string>
     <string name="settings_local_podcasts_summary">Da pasta «Podcasts»: cada subpasta é um podcast; os ficheiros soltos são agrupados pela etiqueta de álbum. Desativado: os episódios desaparecem, juntamente com o progresso.</string>
     <string name="settings_about">Acerca de</string>
+    <string name="settings_help">Ajuda e perguntas frequentes</string>
+    <string name="settings_help_summary">Abre no navegador (em inglês)</string>
     <string name="settings_licenses">Licenças</string>
     <string name="about_title">Acerca da app</string>
     <string name="about_version">Versão %1$s</string>
@@ -916,7 +921,7 @@
     <string name="podcast_download_episode">Transferir episódio</string>
     <string name="podcast_download_cancel">Cancelar transferência</string>
     <string name="podcast_download_offline">Sem ligação. A transferência começa assim que estiver online.</string>
-    <string name="podcast_download_waiting_wifi">A aguardar Wi-Fi. Pode permitir dados móveis em Definições → Podcasts → Transferências e dados móveis.</string>
+    <string name="podcast_download_waiting_wifi">A aguardar Wi-Fi. As transferências por dados móveis estão desativadas.</string>
     <string name="podcast_download_remove">Eliminar transferência</string>
     <string name="podcast_download_retry">Falha na transferência, tentar novamente</string>
     <string name="book_download">Transferir</string>
@@ -1103,7 +1108,7 @@
     <string name="podcast_history_all">Mostrar tudo</string>
     <string name="podcast_history_empty">Ainda nada foi reproduzido.</string>
     <string name="podcast_history_gone">já não está no feed</string>
-    <string name="podcast_stats_empty">Ainda não ouviu nada. O seu tempo de audição aparece aqui assim que reproduzir um episódio ou importar uma base de dados em Definições → Podcasts → Dados.</string>
+    <string name="podcast_stats_empty">Ainda não ouviu nada. O seu tempo de audição aparece aqui assim que reproduzir um episódio ou importar a base de dados de outra app de podcasts.</string>
     <string name="podcast_stats_hours">%1$d h</string>
     <string name="podcast_stats_minutes">%1$d min</string>
     <string name="podcast_stats_seconds">%1$d s</string>
@@ -1166,7 +1171,7 @@
     <string name="podcast_unsubscribe_title">Cancelar subscrição?</string>
     <string name="podcast_unsubscribe_message">«%1$s» será removido com todos os episódios e o seu progresso de audição.\n\nEm alternativa, arquivar oculta o podcast em todo o lado e elimina apenas as transferências; o progresso de audição e as estatísticas mantêm-se. Pode recuperá-lo em Definições → Podcasts → Fontes.</string>
     <string name="podcast_archive">Arquivar</string>
-    <string name="podcast_archived_done">«%1$s» arquivado. Reative-o em Definições → Podcasts → Fontes.</string>
+    <string name="podcast_archived_done">«%1$s» arquivado.</string>
     <string name="podcast_archived_title">Já subscrito</string>
     <string name="podcast_archived_message">Já subscreveu «%1$s», mas está arquivado. Reativar a subscrição? O seu progresso de audição e as estatísticas continuam lá.</string>
     <string name="podcast_reactivate">Reativar</string>
@@ -1201,7 +1206,7 @@
     <string name="settings_podcast_auto_play_next_summary">Quando um episódio termina, começa o seguinte da fila.</string>
     <string name="settings_podcast_mobile">Utilizar também dados móveis</string>
     <string name="settings_podcast_mobile_summary">Desativado: a atualização automática e a transferência de episódios só são feitas por Wi-Fi. A atualização manual também usa dados móveis.</string>
-    <string name="book_download_waiting_wifi">A aguardar Wi-Fi. Pode permitir dados móveis em Definições → Audiolivros → Transferências e dados móveis.</string>
+    <string name="book_download_waiting_wifi">A aguardar Wi-Fi. As transferências por dados móveis estão desativadas.</string>
     <string name="settings_book_mobile">Utilizar também dados móveis</string>
     <string name="settings_book_mobile_summary">Desativado: os audiolivros só são transferidos por Wi-Fi.</string>
     <string name="settings_book_auto_started">Transferir audiolivros iniciados automaticamente</string>

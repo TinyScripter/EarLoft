@@ -1,5 +1,7 @@
 package de.kleinabersmart.earloft.ui.spoken
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Arrangement
 import android.content.res.Resources
 import java.util.Locale
 import java.util.Date
@@ -216,9 +218,14 @@ private fun SpokenModeScaffold(
     // On small phones (low or landscape) the header collapses while scrolling; otherwise there would be hardly any space for the lists.
     // By window size like the window classes (concept 8), not by LocalConfiguration (also changes with language, font …).
     val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.toSize().toDpSize() }
-    val compactHeight = window.height < WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND.dp ||
+    val compactHeight = isLowWindow() ||
         (window.width < WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND.dp && window.height < SHORT_PHONE_HEIGHT)
     val collapse = remember(compactHeight) { HeaderCollapse(compactHeight) }
+    // The switch's fill travels with the pager, also while swiping.
+    val pagePosition: () -> Float? = { pagerState?.let { it.currentPage + it.currentPageOffsetFraction } }
+    val select: (SpokenMode) -> Unit = { area ->
+        if (pagerState != null && area != mode) scope.launch { pagerState.animateScrollToPage(areas.indexOf(area)) }
+    }
     // The banner consumes the status bar; the screens below no longer have their own bar.
     // The status bar inset stays outside the collapsible header, otherwise the content slides under it when collapsing.
     // The header lies as a tinted band (including status bar) over the content, which starts on the normal surface.
@@ -231,84 +238,47 @@ private fun SpokenModeScaffold(
         // The shared frame sits outside the collapsing, so a collapsed header stays collapsed during the transition too.
         // The tinted band and status bar belong to it; otherwise the color behind would fade out and back in with the page.
         SharedAcrossScreens(APP_HEADER_KEY) {
-            Column(
-                Modifier
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .windowInsetsPadding(TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Top))
-                    .collapsingHeader(collapse),
-            ) {
-                TopAppBar(
-                    windowInsets = TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Horizontal),
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                    title = { PlayfulAppLogo(Modifier.height(40.dp)) },
-                    // As in a single subscription: refresh at the far right, the search to its left.
-                    actions = {
-                        mode?.let { headerActions.getValue(it).content?.invoke() }
-                        IconButton(onClick = onSearch) {
-                            Icon(painterResource(DesignR.drawable.ic_search), contentDescription = stringResource(searchLabel(mode ?: SpokenMode.MUSIC)))
-                        }
-                        when (mode) {
-                            SpokenMode.MUSIC -> IconButton(onClick = viewModel::refreshMusic) {
-                                Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = stringResource(R.string.settings_refresh_music))
+            BoxWithConstraints {
+                // In landscape on a phone logo and switch share one row, unless a detail page or a large font takes the width they need.
+                val inOneRow = areas.size > 1 && isLowWindow() && maxWidth >= OneRowMinWidth * LocalDensity.current.fontScale
+                Column(
+                    Modifier
+                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .windowInsetsPadding(TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Top))
+                        .collapsingHeader(collapse),
+                ) {
+                    TopAppBar(
+                        windowInsets = TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Horizontal),
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                        title = {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                                PlayfulAppLogo(Modifier.height(40.dp))
+                                if (inOneRow) AreaSwitch(areas, mode, pagePosition, select, Modifier.weight(1f))
                             }
-                            SpokenMode.BOOKS -> IconButton(onClick = viewModel::refreshBooks) {
-                                Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = stringResource(UiR.string.spoken_abs_sync))
+                        },
+                        // As in a single subscription: refresh at the far right, the search to its left.
+                        actions = {
+                            mode?.let { headerActions.getValue(it).content?.invoke() }
+                            IconButton(onClick = onSearch) {
+                                Icon(painterResource(DesignR.drawable.ic_search), contentDescription = stringResource(searchLabel(mode ?: SpokenMode.MUSIC)))
                             }
-                            SpokenMode.PODCASTS -> IconButton(onClick = viewModel::refreshPodcasts) {
-                                Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = stringResource(R.string.podcast_refresh))
+                            when (mode) {
+                                SpokenMode.MUSIC -> IconButton(onClick = viewModel::refreshMusic) {
+                                    Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = stringResource(R.string.settings_refresh_music))
+                                }
+                                SpokenMode.BOOKS -> IconButton(onClick = viewModel::refreshBooks) {
+                                    Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = stringResource(UiR.string.spoken_abs_sync))
+                                }
+                                SpokenMode.PODCASTS -> IconButton(onClick = viewModel::refreshPodcasts) {
+                                    Icon(painterResource(DesignR.drawable.ic_sync), contentDescription = stringResource(R.string.podcast_refresh))
+                                }
+                                null -> {}
                             }
-                            null -> {}
-                        }
-                    },
-                )
-                // The selected area carries the accent color (like the play buttons), the others lie light on the band.
-                val segmentColors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-                // The fill travels with the pager, also while swiping; the buttons themselves stay transparent.
-                val pagePosition: () -> Float? = { pagerState?.let { it.currentPage + it.currentPageOffsetFraction } }
-                // The buttons themselves are as tall as their touch target and all equally tall (also with large font); this way
-                // the fill covers exactly the row. Otherwise there would be an invisible margin of up to 48 dp around each button.
-                // With only one enabled area there is nothing to switch; then the row is omitted.
-                if (areas.size > 1) CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-                    SingleChoiceSegmentedButtonRow(
-                        Modifier.fillMaxWidth()
-                            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp)
-                            .height(IntrinsicSize.Min)
-                            .slidingSegmentIndicator(areas.size, pagePosition, segmentColors, SegmentedButtonDefaults.baseShape),
-                    ) {
-                        val buttonColors = segmentColors.copy(activeContainerColor = Color.Transparent, inactiveContainerColor = Color.Transparent)
-                        areas.forEachIndexed { index, entry ->
-                            SegmentedButton(
-                                selected = mode == entry,
-                                onClick = {
-                                    if (pagerState != null && entry != mode) scope.launch { pagerState.animateScrollToPage(index) }
-                                },
-                                modifier = Modifier.fillMaxHeight().heightIn(min = SegmentMinHeight),
-                                shape = SegmentedButtonDefaults.itemShape(index, areas.size),
-                                colors = buttonColors,
-                                // No check mark: the fill color already shows the selection.
-                                icon = {},
-                            ) {
-                                // The text changes color as far as the fill already lies beneath it. With large font a
-                                // label that doesn't fit is hyphenated onto a second line; all segments then grow alike.
-                                BasicText(
-                                    stringResource(modeLabel(entry)),
-                                    style = LocalTextStyle.current.copy(
-                                        textAlign = TextAlign.Center,
-                                        hyphens = Hyphens.Auto,
-                                        lineBreak = LineBreak.Heading,
-                                    ),
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                    color = {
-                                        val covered = pagePosition()?.let { (1f - abs(it - index)).coerceIn(0f, 1f) } ?: 0f
-                                        lerp(segmentColors.inactiveContentColor, segmentColors.activeContentColor, covered)
-                                    },
-                                )
-                            }
-                        }
+                        },
+                    )
+                    // With only one enabled area there is nothing to switch; then the row is omitted.
+                    if (areas.size > 1 && !inOneRow) {
+                        AreaSwitch(areas, mode, pagePosition, select, Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp))
                     }
                 }
             }
@@ -346,6 +316,66 @@ private fun SpokenModeScaffold(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The switch between the [areas]. Its fill is drawn at [pagePosition] (read only while drawing), the buttons themselves stay
+ * transparent.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AreaSwitch(
+    areas: List<SpokenMode>,
+    selected: SpokenMode?,
+    pagePosition: () -> Float?,
+    onSelect: (SpokenMode) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // The selected area carries the accent color (like the play buttons), the others lie light on the band.
+    val segmentColors = SegmentedButtonDefaults.colors(
+        activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    )
+    // The buttons themselves are as tall as their touch target and all equally tall (also with large font); this way
+    // the fill covers exactly the row. Otherwise there would be an invisible margin of up to 48 dp around each button.
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+        SingleChoiceSegmentedButtonRow(
+            modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min)
+                .slidingSegmentIndicator(areas.size, pagePosition, segmentColors, SegmentedButtonDefaults.baseShape),
+        ) {
+            val buttonColors = segmentColors.copy(activeContainerColor = Color.Transparent, inactiveContainerColor = Color.Transparent)
+            areas.forEachIndexed { index, entry ->
+                SegmentedButton(
+                    selected = selected == entry,
+                    onClick = { onSelect(entry) },
+                    modifier = Modifier.fillMaxHeight().heightIn(min = SegmentMinHeight),
+                    shape = SegmentedButtonDefaults.itemShape(index, areas.size),
+                    colors = buttonColors,
+                    // No check mark: the fill color already shows the selection.
+                    icon = {},
+                ) {
+                    // The text changes color as far as the fill already lies beneath it. With large font a
+                    // label that doesn't fit is hyphenated onto a second line; all segments then grow alike.
+                    BasicText(
+                        stringResource(modeLabel(entry)),
+                        style = LocalTextStyle.current.copy(
+                            textAlign = TextAlign.Center,
+                            hyphens = Hyphens.Auto,
+                            lineBreak = LineBreak.Heading,
+                        ),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        color = {
+                            val covered = pagePosition()?.let { (1f - abs(it - index)).coerceIn(0f, 1f) } ?: 0f
+                            lerp(segmentColors.inactiveContentColor, segmentColors.activeContentColor, covered)
+                        },
+                    )
                 }
             }
         }
@@ -393,6 +423,14 @@ private fun Modifier.slidingSegmentIndicator(
             clipPath(outline) { drawRect(colors.activeContainerColor, Offset(left, 0f), Size(segment, size.height)) }
         }
     }
+
+/** A phone in landscape or a similarly low window, where every row counts. */
+@Composable
+internal fun isLowWindow(): Boolean =
+    with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < WindowSizeClass.HEIGHT_DP_MEDIUM_LOWER_BOUND.dp
+
+/** Logo, switch and up to four buttons fit next to each other from this width on (at normal font size). */
+private val OneRowMinWidth = 600.dp
 
 /** Minimum height of the area buttons: the recommended touch target, here also visible. */
 private val SegmentMinHeight = 48.dp

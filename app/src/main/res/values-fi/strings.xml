@@ -29,6 +29,7 @@
     <string name="action_play_next">Toista seuraavaksi</string>
     <string name="action_add_to_queue">Lisää jonoon</string>
     <string name="action_equalizer">Taajuuskorjain</string>
+    <string name="action_change">Muuta</string>
     <string name="mix_building">Kootaan miksiä…</string>
     <plurals name="mix_queued">
         <item quantity="one">Seuraavaksi: %1$d kappaleen miksi</item>
@@ -247,6 +248,8 @@
     <string name="settings_opml_exported">Tilaukset viety.</string>
     <string name="settings_opml_export_failed">Vienti epäonnistui.</string>
     <string name="settings_theme">Sovelluksen ulkoasu</string>
+    <string name="settings_language">Kieli</string>
+    <string name="settings_language_summary">Valitse sovelluksen kieli Androidin asetuksissa</string>
     <string name="settings_system_colors">Käytä järjestelmän värejä</string>
     <string name="settings_system_colors_summary">Värit taustakuvasta (Material You) sovelluksen omien värien sijaan.</string>
     <string name="settings_player_cover_colors">Kansikuvan värit soittimessa</string>
@@ -285,6 +288,8 @@
     <string name="settings_local_podcasts">Käytä tämän laitteen podcasteja</string>
     <string name="settings_local_podcasts_summary">Kansiosta ”Podcasts”: jokainen alikansio on podcast; irralliset tiedostot ryhmitellään albumitunnisteen mukaan. Pois: jaksot katoavat edistymisineen.</string>
     <string name="settings_about">Tietoja</string>
+    <string name="settings_help">Ohjeet ja usein kysytyt kysymykset</string>
+    <string name="settings_help_summary">Avautuu selaimessa (englanniksi)</string>
     <string name="settings_licenses">Lisenssit</string>
     <string name="about_title">Tietoja sovelluksesta</string>
     <string name="about_version">Versio %1$s</string>
@@ -876,7 +881,7 @@
     <string name="podcast_download_episode">Lataa jakso</string>
     <string name="podcast_download_cancel">Peruuta lataus</string>
     <string name="podcast_download_offline">Ei yhteyttä. Lataus alkaa heti, kun olet verkossa.</string>
-    <string name="podcast_download_waiting_wifi">Odotetaan Wi-Fi-yhteyttä. Voit sallia mobiilidatan kohdassa Asetukset → Podcastit → Lataukset ja mobiilidata.</string>
+    <string name="podcast_download_waiting_wifi">Odotetaan Wi-Fi-yhteyttä. Lataukset mobiilidatalla ovat pois käytöstä.</string>
     <string name="podcast_download_remove">Poista lataus</string>
     <string name="podcast_download_retry">Lataus epäonnistui, yritä uudelleen</string>
     <string name="book_download">Lataa</string>
@@ -1056,7 +1061,7 @@
     <string name="podcast_history_all">Näytä kaikki</string>
     <string name="podcast_history_empty">Mitään ei ole vielä kuunneltu.</string>
     <string name="podcast_history_gone">ei enää syötteessä</string>
-    <string name="podcast_stats_empty">Mitään ei ole vielä kuunneltu. Kuunteluaikasi näkyy tässä heti, kun toistat jakson tai tuot tietokannan kohdassa Asetukset → Podcastit → Tiedot.</string>
+    <string name="podcast_stats_empty">Mitään ei ole vielä kuunneltu. Kuunteluaikasi näkyy tässä heti, kun toistat jakson tai tuot toisen podcast-sovelluksen tietokannan.</string>
     <string name="podcast_stats_hours">%1$d h</string>
     <string name="podcast_stats_minutes">%1$d min</string>
     <string name="podcast_stats_seconds">%1$d s</string>
@@ -1113,7 +1118,7 @@
     <string name="podcast_unsubscribe_title">Perutaanko tilaus?</string>
     <string name="podcast_unsubscribe_message">”%1$s” poistetaan kaikkine jaksoineen ja kuuntelun edistymisineen.\n\nArkistointi sen sijaan piilottaa podcastin kaikkialta ja poistaa vain lataukset; kuuntelun edistyminen ja tilastot säilyvät. Voit palauttaa sen kohdassa Asetukset → Podcastit → Lähteet.</string>
     <string name="podcast_archive">Arkistoi</string>
-    <string name="podcast_archived_done">”%1$s” arkistoitu. Ota se uudelleen käyttöön kohdassa Asetukset → Podcastit → Lähteet.</string>
+    <string name="podcast_archived_done">”%1$s” arkistoitu.</string>
     <string name="podcast_archived_title">Jo tilattu</string>
     <string name="podcast_archived_message">Olet jo tilannut podcastin ”%1$s”, mutta se on arkistoitu. Otetaanko tilaus uudelleen käyttöön? Kuuntelun edistyminen ja tilastot ovat yhä tallessa.</string>
     <string name="podcast_reactivate">Ota uudelleen käyttöön</string>
@@ -1147,7 +1152,7 @@
     <string name="settings_podcast_auto_play_next_summary">Kun jakso päättyy, jonon seuraava jakso alkaa.</string>
     <string name="settings_podcast_mobile">Käytä myös mobiilidataa</string>
     <string name="settings_podcast_mobile_summary">Pois: automaattinen päivitys ja jaksojen lataus vain Wi-Fi-yhteydellä. Käsin päivittäminen käyttää myös mobiilidataa.</string>
-    <string name="book_download_waiting_wifi">Odotetaan Wi-Fi-yhteyttä. Voit sallia mobiilidatan kohdassa Asetukset → Äänikirjat → Lataukset ja mobiilidata.</string>
+    <string name="book_download_waiting_wifi">Odotetaan Wi-Fi-yhteyttä. Lataukset mobiilidatalla ovat pois käytöstä.</string>
     <string name="settings_book_mobile">Käytä myös mobiilidataa</string>
     <string name="settings_book_mobile_summary">Pois: äänikirjat ladataan vain Wi-Fi-yhteydellä.</string>
     <string name="settings_book_auto_started">Lataa aloitetut äänikirjat automaattisesti</string>

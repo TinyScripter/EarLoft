@@ -7,12 +7,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -21,7 +19,6 @@ import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.ui.components.FastScrollLazyColumn
 import de.kleinabersmart.earloft.ui.components.LoadableList
-import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.ui.components.EmptyHint
 import de.kleinabersmart.earloft.core.ui.components.TwoColumnMinWidth
 import de.kleinabersmart.earloft.core.ui.components.readableWidth
@@ -49,11 +46,8 @@ fun NewEpisodes(
     val queued by viewModel.queued.collectAsStateWithLifecycle()
     val speeds by viewModel.feedSpeeds.collectAsStateWithLifecycle()
     val playingId by viewModel.playingBookId.collectAsStateWithLifecycle()
-    val snackbars = LocalSnackbars.current
-    val resources = LocalResources.current
-    LaunchedEffect(viewModel) {
-        viewModel.messages.collect { snackbars.show(resources.getString(it), SnackbarDuration.Long) }
-    }
+    val showMessage = rememberShowMessage()
+    LaunchedEffect(viewModel, showMessage) { viewModel.messages.collect { showMessage(it) } }
     LoadableList(episodes, stringResource(R.string.podcast_new_empty)) { all ->
         val list = shown.valueOrNull ?: all
         val listState = rememberLazyListState()

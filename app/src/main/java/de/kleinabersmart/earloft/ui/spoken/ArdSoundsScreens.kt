@@ -365,9 +365,10 @@ fun ArdBookPreviewScreen(
     // first and leads on itself through [ArdBookPreviewViewModel.added]; replacing the preview here would clear the
     // ViewModel before it tells about the download (review J13).
     LaunchedEffect(library[key]) { library[key]?.let { if (!viewModel.working.value) onAdded(it) } }
-    LaunchedEffect(viewModel) {
+    val showMessage = rememberShowMessage()
+    LaunchedEffect(viewModel, showMessage) {
         viewModel.added.collect { added ->
-            added.message?.let { snackbars.show(resources.getString(it), SnackbarDuration.Long) }
+            added.message?.let(showMessage)
             onAdded(added.bookId)
         }
     }

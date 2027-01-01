@@ -1,5 +1,7 @@
 package de.kleinabersmart.earloft.ui.spoken
 
+import de.kleinabersmart.earloft.ui.components.LocalOpenSetting
+import de.kleinabersmart.earloft.navigation.ArchivedPodcastsRoute
 import de.kleinabersmart.earloft.ui.player.ShowMiniPlayerOnPageChange
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
@@ -10,7 +12,6 @@ import de.kleinabersmart.earloft.ui.components.ScrollToTopEffect
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.AnnotatedString
 import android.content.ClipData
@@ -550,11 +551,9 @@ fun PodcastScreen(
     val playingId by viewModel.playingBookId.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val snackbars = LocalSnackbars.current
-    val resources = LocalResources.current
     val context = LocalContext.current
-    LaunchedEffect(viewModel) {
-        viewModel.messages.collect { snackbars.show(resources.getString(it), SnackbarDuration.Long) }
-    }
+    val showMessage = rememberShowMessage()
+    LaunchedEffect(viewModel, showMessage) { viewModel.messages.collect { showMessage(it) } }
     val current = feed.valueOrNull
     var switchingSource by rememberSaveable { mutableStateOf(false) }
     var editingCredentials by rememberSaveable { mutableStateOf(false) }
@@ -1214,10 +1213,8 @@ fun PodcastSettingsScreen(
     var editingCredentials by rememberSaveable { mutableStateOf(false) }
     val current = feed.valueOrNull
     val snackbars = LocalSnackbars.current
-    val resources = LocalResources.current
-    LaunchedEffect(viewModel) {
-        viewModel.messages.collect { snackbars.show(resources.getString(it), SnackbarDuration.Long) }
-    }
+    val showMessage = rememberShowMessage()
+    LaunchedEffect(viewModel, showMessage) { viewModel.messages.collect { showMessage(it) } }
 
     Column(modifier.fillMaxSize().readableWidth()) {
         TopAppBar(
@@ -1389,6 +1386,8 @@ fun PodcastSettingsScreen(
 
     if (confirmUnsubscribe && current != null) {
         val archivedText = stringResource(R.string.podcast_archived_done, current.title)
+        val showLabel = stringResource(R.string.new_at_start_show)
+        val openSetting = LocalOpenSetting.current
         // Archive on the left, unsubscribe at the far right with "Cancel" in between: deleting shouldn't be hit by accident.
         AlertDialog(
             onDismissRequest = { confirmUnsubscribe = false },
@@ -1406,7 +1405,12 @@ fun PodcastSettingsScreen(
                     TextButton(onClick = {
                         confirmUnsubscribe = false
                         viewModel.archive()
-                        snackbars.show(archivedText, SnackbarDuration.Long)
+                        snackbars.show(
+                            archivedText,
+                            SnackbarDuration.Long,
+                            actionLabel = showLabel.takeIf { openSetting != null },
+                            onAction = openSetting?.let { open -> { open(ArchivedPodcastsRoute, null) } },
+                        )
                         onUnsubscribed()
                     }) { Text(stringResource(R.string.podcast_archive)) }
                     TextButton(onClick = { confirmUnsubscribe = false }) { Text(stringResource(UiR.string.action_cancel)) }

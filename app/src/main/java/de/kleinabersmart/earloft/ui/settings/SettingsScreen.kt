@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.settings
 
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -161,6 +162,17 @@ private fun SettingsContent(
                         value = stringResource(R.string.settings_sync_backup_summary),
                         icon = DesignR.drawable.ic_cloud_sync,
                         onClick = onOpenSyncBackup,
+                    )
+                }
+                // Next to "About", where many look for it; the link there stays.
+                row("help") {
+                    val browser = LocalUriHandler.current
+                    val url = stringResource(R.string.about_help_url)
+                    ClickRow(
+                        title = stringResource(R.string.settings_help),
+                        value = stringResource(R.string.settings_help_summary),
+                        icon = DesignR.drawable.ic_help,
+                        onClick = { browser.openUri(url) },
                     )
                 }
                 row("about") {

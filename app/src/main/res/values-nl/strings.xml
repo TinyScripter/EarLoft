@@ -29,6 +29,7 @@
     <string name="action_play_next">Hierna afspelen</string>
     <string name="action_add_to_queue">Toevoegen aan wachtrij</string>
     <string name="action_equalizer">Equalizer</string>
+    <string name="action_change">Wijzigen</string>
     <string name="mix_building">Mix samenstellen…</string>
     <plurals name="mix_queued">
         <item quantity="one">Hierna: een mix van %1$d nummer</item>
@@ -247,6 +248,8 @@
     <string name="settings_opml_exported">Abonnementen geëxporteerd.</string>
     <string name="settings_opml_export_failed">Exporteren mislukt.</string>
     <string name="settings_theme">App-weergave</string>
+    <string name="settings_language">Taal</string>
+    <string name="settings_language_summary">Kies de taal van de app in de Android-instellingen</string>
     <string name="settings_system_colors">Systeemkleuren gebruiken</string>
     <string name="settings_system_colors_summary">Kleuren van de achtergrond (Material You) in plaats van de app-kleuren.</string>
     <string name="settings_player_cover_colors">Coverkleuren in de speler</string>
@@ -285,6 +288,8 @@
     <string name="settings_local_podcasts">Podcasts op dit apparaat gebruiken</string>
     <string name="settings_local_podcasts_summary">Uit de map ‘Podcasts’: elke submap is een podcast; losse bestanden worden gegroepeerd op hun albumtag. Uit: de afleveringen verdwijnen, samen met hun voortgang.</string>
     <string name="settings_about">Over</string>
+    <string name="settings_help">Hulp en veelgestelde vragen</string>
+    <string name="settings_help_summary">Opent in de browser (in het Engels)</string>
     <string name="settings_licenses">Licenties</string>
     <string name="about_title">Over de app</string>
     <string name="about_version">Versie %1$s</string>
@@ -876,7 +881,7 @@
     <string name="podcast_download_episode">Aflevering downloaden</string>
     <string name="podcast_download_cancel">Download annuleren</string>
     <string name="podcast_download_offline">Geen verbinding. De download start zodra je online bent.</string>
-    <string name="podcast_download_waiting_wifi">Wacht op wifi. Je kunt mobiele data toestaan in Instellingen → Podcasts → Downloads en mobiele data.</string>
+    <string name="podcast_download_waiting_wifi">Wacht op wifi. Downloads via mobiele data zijn uitgeschakeld.</string>
     <string name="podcast_download_remove">Download verwijderen</string>
     <string name="podcast_download_retry">Download mislukt, opnieuw proberen</string>
     <string name="book_download">Downloaden</string>
@@ -1056,7 +1061,7 @@
     <string name="podcast_history_all">Alles tonen</string>
     <string name="podcast_history_empty">Nog niets afgespeeld.</string>
     <string name="podcast_history_gone">niet meer in de feed</string>
-    <string name="podcast_stats_empty">Nog nergens naar geluisterd. Je luistertijd verschijnt hier zodra je een aflevering afspeelt of een database importeert onder Instellingen → Podcasts → Gegevens.</string>
+    <string name="podcast_stats_empty">Nog nergens naar geluisterd. Je luistertijd verschijnt hier zodra je een aflevering afspeelt of de database van een andere podcast-app importeert.</string>
     <string name="podcast_stats_hours">%1$d u</string>
     <string name="podcast_stats_minutes">%1$d min</string>
     <string name="podcast_stats_seconds">%1$d s</string>
@@ -1113,7 +1118,7 @@
     <string name="podcast_unsubscribe_title">Abonnement opzeggen?</string>
     <string name="podcast_unsubscribe_message">‘%1$s’ wordt verwijderd met alle afleveringen en je luistervoortgang.\n\nBij archiveren wordt de podcast in plaats daarvan overal verborgen en worden alleen de downloads verwijderd; luistervoortgang en statistieken blijven behouden. Je kunt hem terughalen onder Instellingen → Podcasts → Bronnen.</string>
     <string name="podcast_archive">Archiveren</string>
-    <string name="podcast_archived_done">‘%1$s’ gearchiveerd. Activeer de podcast opnieuw onder Instellingen → Podcasts → Bronnen.</string>
+    <string name="podcast_archived_done">‘%1$s’ gearchiveerd.</string>
     <string name="podcast_archived_title">Al geabonneerd</string>
     <string name="podcast_archived_message">Je bent al geabonneerd op ‘%1$s’, maar de podcast is gearchiveerd. Abonnement opnieuw activeren? Je luistervoortgang en statistieken zijn er nog.</string>
     <string name="podcast_reactivate">Opnieuw activeren</string>
@@ -1147,7 +1152,7 @@
     <string name="settings_podcast_auto_play_next_summary">Als een aflevering eindigt, start de volgende in de wachtrij.</string>
     <string name="settings_podcast_mobile">Ook mobiele data gebruiken</string>
     <string name="settings_podcast_mobile_summary">Uit: automatisch vernieuwen en afleveringen downloaden alleen via wifi. Handmatig vernieuwen gebruikt ook mobiele data.</string>
-    <string name="book_download_waiting_wifi">Wacht op wifi. Je kunt mobiele data toestaan in Instellingen → Luisterboeken → Downloads en mobiele data.</string>
+    <string name="book_download_waiting_wifi">Wacht op wifi. Downloads via mobiele data zijn uitgeschakeld.</string>
     <string name="settings_book_mobile">Ook mobiele data gebruiken</string>
     <string name="settings_book_mobile_summary">Uit: luisterboeken worden alleen via wifi gedownload.</string>
     <string name="settings_book_auto_started">Gestarte luisterboeken automatisch downloaden</string>

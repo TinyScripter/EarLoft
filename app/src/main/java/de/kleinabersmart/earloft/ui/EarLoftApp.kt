@@ -1,5 +1,7 @@
 package de.kleinabersmart.earloft.ui
 
+import androidx.navigation3.runtime.NavKey
+import de.kleinabersmart.earloft.ui.components.LocalOpenSetting
 import de.kleinabersmart.earloft.ui.components.LocalCurrentSongId
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.LineBreak
@@ -399,14 +401,18 @@ fun EarLoftApp(
     val closeDetail: () -> Unit = navigator::closeAreaPages
     val openSearch: () -> Unit = { navigator.navigate(SearchRoute()) }
     val addMusicServer: () -> Unit = { navigator.navigate(AddServerRoute) }
-    // Opens a settings page at one of its rows (settings search, empty area).
+    // Opens a settings page at one of its rows (settings search, hints that name a setting).
     val settingsHighlight = remember { SettingsHighlight() }
-    // From an empty area directly to its switch (Settings → Appearance and sections).
-    val openAreaSettings: (SpokenMode) -> Unit = { area ->
-        navigator.navigate(SettingsRoute)
-        settingsHighlight.request(areaRowKey(area))
-        navigator.navigate(AppearanceSettingsRoute)
+    val openSetting: (NavKey, String?) -> Unit = remember(navigator) {
+        { page, row ->
+            navigator.closeFullScreenPlayer()
+            navigator.navigate(SettingsRoute)
+            settingsHighlight.request(row)
+            navigator.navigate(page)
+        }
     }
+    // From an empty area directly to its switch (Settings → Appearance and sections).
+    val openAreaSettings: (SpokenMode) -> Unit = { area -> openSetting(AppearanceSettingsRoute, areaRowKey(area)) }
 
     val customize: (SpokenMode, LayoutPage) -> Unit = { area, page -> navigator.navigate(CustomizeLayoutRoute(area, page)) }
     val openRecap: (SpokenMode, Int) -> Unit = { area, year -> navigator.navigate(YearRecapRoute(area, year)) }
@@ -911,6 +917,7 @@ fun EarLoftApp(
         LocalMiniPlayerScrollHide provides miniPlayerScrollHide,
         LocalTabResetGuard provides tabResetGuard,
         LocalSettingsHighlight provides settingsHighlight,
+        LocalOpenSetting provides openSetting,
         LocalLibraryLinks provides remember(navigator) {
             // From the player or the queue over it (song menus, "Go to"), the page opens beneath the player (review H30).
             LibraryLinks(

@@ -1,5 +1,9 @@
 package de.kleinabersmart.earloft.ui.settings
 
+import de.kleinabersmart.earloft.core.ui.components.startOrHint
+import androidx.core.net.toUri
+import android.provider.Settings
+import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -55,6 +59,22 @@ fun AppearanceSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier, 
                     icon = DesignR.drawable.ic_contrast,
                     onClick = { choosingTheme = true },
                 )
+            }
+            // Android keeps the language per app, from Android 13 on.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                row("language") {
+                    val context = LocalContext.current
+                    ClickRow(
+                        title = stringResource(R.string.settings_language),
+                        value = stringResource(R.string.settings_language_summary),
+                        icon = DesignR.drawable.ic_language,
+                        onClick = {
+                            startOrHint(context) {
+                                context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, "package:${context.packageName}".toUri()))
+                            }
+                        },
+                    )
+                }
             }
             // Material You only exists from Android 12 on; before that the app colors always apply.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

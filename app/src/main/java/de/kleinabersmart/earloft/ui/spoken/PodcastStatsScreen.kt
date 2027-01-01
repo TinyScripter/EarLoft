@@ -1,5 +1,12 @@
 package de.kleinabersmart.earloft.ui.spoken
 
+import de.kleinabersmart.earloft.ui.settings.SettingsTopic
+import de.kleinabersmart.earloft.ui.components.LocalOpenSetting
+import de.kleinabersmart.earloft.navigation.SettingsTopicRoute
+import de.kleinabersmart.earloft.core.model.SpokenMode
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.verticalScroll
 import de.kleinabersmart.earloft.ui.components.LoadingIndicator
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -146,7 +153,15 @@ fun PodcastStatsScreen(
         return
     }
     if (!current.isPeriod && current.totalMs == 0L && current.finishedEpisodes == 0) {
-        Box(modifier.fillMaxSize()) { EmptyHint(stringResource(R.string.podcast_stats_empty), Modifier.padding(16.dp)) }
+        val openSetting = LocalOpenSetting.current
+        Column(modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+            EmptyHint(stringResource(R.string.podcast_stats_empty))
+            if (openSetting != null) {
+                FilledTonalButton(onClick = { openSetting(SettingsTopicRoute(SpokenMode.PODCASTS, SettingsTopic.DATA), "db-import") }) {
+                    Text(stringResource(R.string.settings_db_import))
+                }
+            }
+        }
         return
     }
     LazyColumn(modifier.fillMaxSize().readableWidth(TwoColumnMinWidth)) {

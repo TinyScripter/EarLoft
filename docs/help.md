@@ -74,6 +74,16 @@ Tap the download arrow on an album, playlist, episode or audiobook. All download
 **Settings → General → Downloads**. Automatic downloads (favorites, newest albums, new episodes, the next audiobook in a
 series) are set up in the settings of each area.
 
+### Are there widgets for the home screen?
+
+Yes. Press and hold an empty spot on the home screen, tap **Widgets** and look for EarLoft. There are widgets for playback
+and for the queue, and one each for a podcast, an artist and an author.
+
+### Where is the equalizer?
+
+Play something, open the player and tap **⋮ → Equalizer**. EarLoft opens the equalizer of your phone. If your phone has
+none, the entry is missing; an equalizer app helps then.
+
 ### The sleep timer ends too early.
 
 For podcasts and audiobooks, shake the phone while the timer is running to extend it.

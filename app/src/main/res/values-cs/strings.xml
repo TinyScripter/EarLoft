@@ -29,6 +29,7 @@
     <string name="action_play_next">Přehrát jako další</string>
     <string name="action_add_to_queue">Přidat do fronty</string>
     <string name="action_equalizer">Ekvalizér</string>
+    <string name="action_change">Změnit</string>
     <string name="mix_building">Vytváření mixu…</string>
     <plurals name="mix_queued">
         <item quantity="one">Další na řadě: mix (%1$d skladba)</item>
@@ -279,6 +280,8 @@
     <string name="settings_opml_exported">Odběry byly exportovány.</string>
     <string name="settings_opml_export_failed">Export se nezdařil.</string>
     <string name="settings_theme">Vzhled aplikace</string>
+    <string name="settings_language">Jazyk</string>
+    <string name="settings_language_summary">Zvolte jazyk aplikace v nastavení Androidu</string>
     <string name="settings_system_colors">Používat systémové barvy</string>
     <string name="settings_system_colors_summary">Barvy z tapety (Material You) místo barev aplikace.</string>
     <string name="settings_player_cover_colors">Barvy obalu v přehrávači</string>
@@ -317,6 +320,8 @@
     <string name="settings_local_podcasts">Používat podcasty v tomto zařízení</string>
     <string name="settings_local_podcasts_summary">Ze složky „Podcasts“: každá podsložka je jeden podcast; volné soubory se seskupí podle štítku alba. Vypnuto: epizody zmizí i s průběhem poslechu.</string>
     <string name="settings_about">O aplikaci</string>
+    <string name="settings_help">Nápověda a časté otázky</string>
+    <string name="settings_help_summary">Otevře se v prohlížeči (anglicky)</string>
     <string name="settings_licenses">Licence</string>
     <string name="about_title">O aplikaci</string>
     <string name="about_version">Verze %1$s</string>
@@ -956,7 +961,7 @@
     <string name="podcast_download_episode">Stáhnout epizodu</string>
     <string name="podcast_download_cancel">Zrušit stahování</string>
     <string name="podcast_download_offline">Žádné připojení. Stahování začne, jakmile budete online.</string>
-    <string name="podcast_download_waiting_wifi">Čeká se na Wi-Fi. Mobilní data můžete povolit v Nastavení → Podcasty → Stahování a mobilní data.</string>
+    <string name="podcast_download_waiting_wifi">Čeká se na Wi-Fi. Stahování přes mobilní data je vypnuté.</string>
     <string name="podcast_download_remove">Smazat stažený soubor</string>
     <string name="podcast_download_retry">Stahování se nezdařilo, zkusit znovu</string>
     <string name="book_download">Stáhnout</string>
@@ -1150,7 +1155,7 @@
     <string name="podcast_history_all">Zobrazit vše</string>
     <string name="podcast_history_empty">Zatím nic nepřehráno.</string>
     <string name="podcast_history_gone">už není v kanálu</string>
-    <string name="podcast_stats_empty">Zatím nic poslechnuto. Doba poslechu se tu objeví, jakmile přehrajete epizodu nebo importujete databázi v Nastavení → Podcasty → Data.</string>
+    <string name="podcast_stats_empty">Zatím nic poslechnuto. Doba poslechu se tu objeví, jakmile přehrajete epizodu nebo importujete databázi z jiné podcastové aplikace.</string>
     <string name="podcast_stats_hours">%1$d h</string>
     <string name="podcast_stats_minutes">%1$d min</string>
     <string name="podcast_stats_seconds">%1$d s</string>
@@ -1219,7 +1224,7 @@
     <string name="podcast_unsubscribe_title">Zrušit odběr?</string>
     <string name="podcast_unsubscribe_message">Podcast „%1$s“ bude odstraněn i se všemi epizodami a vaším průběhem poslechu.\n\nArchivace podcast místo toho všude skryje a smaže jen stažené soubory; průběh poslechu a statistiky zůstanou. Obnovit ho můžete v Nastavení → Podcasty → Zdroje.</string>
     <string name="podcast_archive">Archivovat</string>
-    <string name="podcast_archived_done">Podcast „%1$s“ byl archivován. Znovu ho aktivujete v Nastavení → Podcasty → Zdroje.</string>
+    <string name="podcast_archived_done">Podcast „%1$s“ byl archivován.</string>
     <string name="podcast_archived_title">Už odebíráte</string>
     <string name="podcast_archived_message">Podcast „%1$s“ už odebíráte, ale je archivovaný. Znovu aktivovat odběr? Váš průběh poslechu a statistiky jsou stále zachovány.</string>
     <string name="podcast_reactivate">Znovu aktivovat</string>
@@ -1255,7 +1260,7 @@
     <string name="settings_podcast_auto_play_next_summary">Když epizoda skončí, spustí se další z fronty.</string>
     <string name="settings_podcast_mobile">Používat i mobilní data</string>
     <string name="settings_podcast_mobile_summary">Vypnuto: automatická aktualizace a stahování epizod probíhá jen přes Wi-Fi. Ruční aktualizace funguje i přes mobilní data.</string>
-    <string name="book_download_waiting_wifi">Čeká se na Wi-Fi. Mobilní data můžete povolit v Nastavení → Audioknihy → Stahování a mobilní data.</string>
+    <string name="book_download_waiting_wifi">Čeká se na Wi-Fi. Stahování přes mobilní data je vypnuté.</string>
     <string name="settings_book_mobile">Používat i mobilní data</string>
     <string name="settings_book_mobile_summary">Vypnuto: audioknihy se stahují jen přes Wi-Fi.</string>
     <string name="settings_book_auto_started">Automaticky stahovat rozposlouchané audioknihy</string>

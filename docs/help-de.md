@@ -77,6 +77,16 @@ Tippe auf den Download-Pfeil bei einem Album, einer Playlist, einer Folge oder e
 unter **Einstellungen → Allgemein → Downloads**. Automatische Downloads (Favoriten, neueste Alben, neue Folgen, das
 nächste Hörbuch einer Reihe) stellst du in den Einstellungen des jeweiligen Bereichs ein.
 
+### Gibt es Widgets für den Startbildschirm?
+
+Ja. Halte eine freie Stelle auf dem Startbildschirm gedrückt, tippe auf **Widgets** und suche nach EarLoft. Es gibt
+Widgets für die Wiedergabe und die Warteschlange und je eines für einen Podcast, einen Künstler und einen Autor.
+
+### Wo ist der Equalizer?
+
+Spiele etwas ab, öffne den Player und tippe auf **⋮ → Equalizer**. EarLoft öffnet den Equalizer deines Handys. Hat dein
+Handy keinen, fehlt der Eintrag; dann hilft eine Equalizer-App.
+
 ### Der Sleep-Timer endet zu früh.
 
 Bei Podcasts und Hörbüchern verlängerst du ihn, indem du das Handy schüttelst, während er läuft.

@@ -30,6 +30,7 @@
     <string name="action_play_next">Play next</string>
     <string name="action_add_to_queue">Add to queue</string>
     <string name="action_equalizer">Equalizer</string>
+    <string name="action_change">Change</string>
     <string name="mix_building">Building a mix…</string>
     <plurals name="mix_queued">
         <item quantity="one">Up next: a mix of %1$d song</item>
@@ -249,6 +250,8 @@
     <string name="settings_opml_exported">Subscriptions exported.</string>
     <string name="settings_opml_export_failed">Exporting failed.</string>
     <string name="settings_theme">App appearance</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_summary">Choose the app’s language in the Android settings</string>
     <string name="settings_system_colors">Use system colors</string>
     <string name="settings_system_colors_summary">Colors from the wallpaper (Material You) instead of the app colors.</string>
     <string name="settings_player_cover_colors">Cover colors in the player</string>
@@ -287,6 +290,8 @@
     <string name="settings_local_podcasts">Use podcasts on this device</string>
     <string name="settings_local_podcasts_summary">From the “Podcasts” folder: each subfolder is a podcast; loose files are grouped by their album tag. Off: the episodes disappear along with their progress.</string>
     <string name="settings_about">About</string>
+    <string name="settings_help">Help and FAQ</string>
+    <string name="settings_help_summary">Opens in the browser</string>
     <string name="settings_licenses">Licenses</string>
     <string name="about_title">About the app</string>
     <string name="about_version">Version %1$s</string>
@@ -885,7 +890,7 @@
     <string name="podcast_download_episode">Download episode</string>
     <string name="podcast_download_cancel">Cancel download</string>
     <string name="podcast_download_offline">No connection. The download starts as soon as you are online.</string>
-    <string name="podcast_download_waiting_wifi">Waiting for Wi-Fi. You can allow mobile data in Settings → Podcasts → Downloads and mobile data.</string>
+    <string name="podcast_download_waiting_wifi">Waiting for Wi-Fi. Downloads over mobile data are off.</string>
     <string name="podcast_download_remove">Delete download</string>
     <string name="podcast_download_retry">Download failed, try again</string>
     <string name="book_download">Download</string>
@@ -1065,7 +1070,7 @@
     <string name="podcast_history_all">Show all</string>
     <string name="podcast_history_empty">Nothing played yet.</string>
     <string name="podcast_history_gone">no longer in the feed</string>
-    <string name="podcast_stats_empty">Nothing listened to yet. Your listening time appears here as soon as you play an episode or import a database under Settings → Podcasts → Data.</string>
+    <string name="podcast_stats_empty">Nothing listened to yet. Your listening time appears here as soon as you play an episode or import a database from another podcast app.</string>
     <string name="podcast_stats_hours">%1$d h</string>
     <string name="podcast_stats_minutes">%1$d min</string>
     <string name="podcast_stats_seconds">%1$d s</string>
@@ -1122,7 +1127,7 @@
     <string name="podcast_unsubscribe_title">Unsubscribe?</string>
     <string name="podcast_unsubscribe_message">“%1$s” will be removed with all episodes and your listening progress.\n\nArchiving hides the podcast everywhere instead and only deletes the downloads; listening progress and statistics stay. You can bring it back under Settings → Podcasts → Sources.</string>
     <string name="podcast_archive">Archive</string>
-    <string name="podcast_archived_done">“%1$s” archived. Reactivate it under Settings → Podcasts → Sources.</string>
+    <string name="podcast_archived_done">“%1$s” archived.</string>
     <string name="podcast_archived_title">Already subscribed</string>
     <string name="podcast_archived_message">You are already subscribed to “%1$s”, but it is archived. Reactivate the subscription? Your listening progress and statistics are still there.</string>
     <string name="podcast_reactivate">Reactivate</string>
@@ -1156,7 +1161,7 @@
     <string name="settings_podcast_auto_play_next_summary">When an episode ends, the next one in the queue starts.</string>
     <string name="settings_podcast_mobile">Also use mobile data</string>
     <string name="settings_podcast_mobile_summary">Off: automatic refreshing and downloading episodes only run on Wi-Fi. Refreshing by hand also uses mobile data.</string>
-    <string name="book_download_waiting_wifi">Waiting for Wi-Fi. You can allow mobile data in Settings → Audiobooks → Downloads and mobile data.</string>
+    <string name="book_download_waiting_wifi">Waiting for Wi-Fi. Downloads over mobile data are off.</string>
     <string name="settings_book_mobile">Also use mobile data</string>
     <string name="settings_book_mobile_summary">Off: audiobooks are only downloaded on Wi-Fi.</string>
     <string name="settings_book_auto_started">Download started audiobooks automatically</string>
@@ -1724,5 +1729,9 @@
     <string name="settings_status_replay_gain" translatable="false">ReplayGain</string>
     <!-- What many call it in other languages too; the search finds the backup file by it. -->
     <string name="settings_search_backup" translatable="false">Backup</string>
+    <!-- Words the search finds these settings by, in all languages of the app. -->
+    <string name="settings_search_help" translatable="false">help faq support manual Anleitung Handbuch widget equalizer</string>
+    <string name="settings_search_language" translatable="false">language Sprache langue idioma lingua taal język språk sprog kieli jazyk</string>
+    <string name="settings_search_theme" translatable="false">theme design dark mode night mode Dunkelmodus Nachtmodus thème mode sombre tema modo oscuro scuro escuro thema donkere modus motyw tryb ciemny mörkt läge mørk teema tumma tila motiv tmavý režim</string>
     <string name="settings_status_seek" translatable="false">−%1$s / +%2$s</string>
 </resources>

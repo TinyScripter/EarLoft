@@ -116,6 +116,7 @@ fun EpisodeSelectionBar(
     viewModel.queueHead.collectAsStateWithLifecycle()
     val snackbars = LocalSnackbars.current
     val resources = LocalResources.current
+    val showMessage = rememberShowMessage()
     val selected = shown.filter { it.book.id in selection }
     val count = selected.size
     val downloadedSelected = selected.filter { it.book.id in downloaded }
@@ -160,7 +161,7 @@ fun EpisodeSelectionBar(
             // Episodes from the device are already there.
             if (selected.any { !it.book.isLocal && it.book.id !in downloaded }) {
                 IconButton(onClick = {
-                    viewModel.download(selected) { snackbars.show(resources.getString(it), SnackbarDuration.Long) }
+                    viewModel.download(selected, showMessage)
                     selection.clear()
                 }) {
                     Icon(painterResource(DesignR.drawable.ic_download), contentDescription = stringResource(R.string.action_download))

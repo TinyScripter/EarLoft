@@ -113,7 +113,8 @@ internal fun EpisodeSummaryRow(
                     }
                 }
             }
-            if (summary.isNotEmpty()) {
+            // In a low window one whole episode fits under the library's tabs only without it; the subscription page has more room.
+            if (summary.isNotEmpty() && !(withPodcast && isLowWindow())) {
                 Text(
                     summary,
                     style = MaterialTheme.typography.bodyMedium,

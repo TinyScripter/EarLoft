@@ -147,9 +147,8 @@ fun BookScreen(
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val snackbars = LocalSnackbars.current
     val resources = LocalResources.current
-    LaunchedEffect(viewModel) {
-        viewModel.messages.collect { snackbars.show(resources.getString(it), SnackbarDuration.Long) }
-    }
+    val showMessage = rememberShowMessage()
+    LaunchedEffect(viewModel, showMessage) { viewModel.messages.collect { showMessage(it) } }
     LaunchedEffect(upload) {
         upload.uploaded.collect {
             snackbars.show(resources.getString(R.string.ard_upload_done), SnackbarDuration.Long)

@@ -8,8 +8,10 @@ import de.kleinabersmart.earloft.navigation.AboutRoute
 import de.kleinabersmart.earloft.navigation.SettingsAreaRoute
 import de.kleinabersmart.earloft.navigation.SettingsTopicRoute
 import de.kleinabersmart.earloft.navigation.SleepTimerSettingsRoute
+import de.kleinabersmart.earloft.ui.spoken.settingOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -127,8 +129,46 @@ class SettingsSearchTest {
     }
 
     @Test
+    fun `common words lead somewhere in both languages`() {
+        listOf("values", "values-de").forEach { folder ->
+            val items = items(folder)
+            mapOf(
+                "faq" to R.string.settings_help, "widget" to R.string.settings_help, "equalizer" to R.string.settings_help,
+                "language" to R.string.settings_language, "sprache" to R.string.settings_language,
+                "theme" to R.string.settings_theme, "dark" to R.string.settings_theme,
+            ).forEach { (word, title) ->
+                assertTrue("$folder: $word", items.search(word).any { it.entry.title == title })
+            }
+        }
+        assertEquals(R.string.settings_help, items("values-de").search("hilfe").first().entry.title)
+    }
+
+    @Test
+    fun `a message about a setting leads to its row`() {
+        listOf(R.string.podcast_download_waiting_wifi, R.string.book_download_waiting_wifi).forEach { message ->
+            val (page, row) = checkNotNull(settingOf(message))
+
+            assertTrue(row, settingsEntries(everything).any { it.route == page && it.key == row })
+        }
+        assertNull(settingOf(R.string.podcast_download_offline))
+    }
+
+    @Test
     fun `nothing is found without a word`() {
         assertEquals(emptyList<SettingsSearchItem>(), listOf(item("Tempo", null, "")).search("  - "))
+    }
+
+    /** All settings with their texts from the resource folder [folder], as the search page builds them. */
+    private fun items(folder: String): List<SettingsSearchItem> {
+        val names = R.string::class.java.fields.associate { it.getInt(null) to it.name }
+        val texts = listOf("values", folder).flatMap { dir ->
+            listOf("src/main/res", "../core/ui/src/main/res").map { File("$it/$dir/strings.xml").readText() }
+        }.flatMap { file -> Regex("""<string name="(\w+)"[^>]*>(.*?)</string>""", RegexOption.DOT_MATCHES_ALL).findAll(file) }
+            .associate { it.groupValues[1] to it.groupValues[2] }
+        fun text(id: Int) = names[id]?.let(texts::get).orEmpty()
+        return settingsEntries(everything).map { entry ->
+            SettingsSearchItem(entry, text(entry.title), entry.summary?.let(::text), "", entry.words.joinToString(" ", transform = ::text))
+        }
     }
 
     private fun item(title: String, summary: String?, path: String) =

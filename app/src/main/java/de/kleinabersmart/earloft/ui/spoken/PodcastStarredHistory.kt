@@ -10,14 +10,12 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -29,7 +27,6 @@ import de.kleinabersmart.earloft.core.data.podcast.EpisodeHistoryEntry
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.ui.components.FastScrollLazyColumn
 import de.kleinabersmart.earloft.ui.components.LoadableList
-import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import kotlinx.coroutines.flow.map
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.ui.components.BackButton
@@ -59,11 +56,8 @@ fun StarredEpisodes(
     val playingId by viewModel.playingBookId.collectAsStateWithLifecycle()
     val queued by viewModel.queued.collectAsStateWithLifecycle()
     val speeds by viewModel.feedSpeeds.collectAsStateWithLifecycle()
-    val snackbars = LocalSnackbars.current
-    val resources = LocalResources.current
-    LaunchedEffect(viewModel) {
-        viewModel.messages.collect { snackbars.show(resources.getString(it), SnackbarDuration.Long) }
-    }
+    val showMessage = rememberShowMessage()
+    LaunchedEffect(viewModel, showMessage) { viewModel.messages.collect { showMessage(it) } }
     LoadableList(starred, stringResource(R.string.podcast_starred_empty)) { list ->
         val sameDay = remember(list) { episodesSharingDay(list.map { it.book }) }
         // Each episode its own card, as in the "New" tab.

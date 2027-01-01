@@ -29,6 +29,7 @@
     <string name="action_play_next">Afspil som næste</string>
     <string name="action_add_to_queue">Føj til kø</string>
     <string name="action_equalizer">Equalizer</string>
+    <string name="action_change">Skift</string>
     <string name="mix_building">Opretter et mix…</string>
     <plurals name="mix_queued">
         <item quantity="one">Næste i køen: et mix med %1$d sang</item>
@@ -247,6 +248,8 @@
     <string name="settings_opml_exported">Abonnementer eksporteret.</string>
     <string name="settings_opml_export_failed">Eksport mislykkedes.</string>
     <string name="settings_theme">Appens udseende</string>
+    <string name="settings_language">Sprog</string>
+    <string name="settings_language_summary">Vælg appens sprog i Android-indstillingerne</string>
     <string name="settings_system_colors">Brug systemfarver</string>
     <string name="settings_system_colors_summary">Farver fra baggrunden (Material You) i stedet for appens farver.</string>
     <string name="settings_player_cover_colors">Coverfarver i afspilleren</string>
@@ -285,6 +288,8 @@
     <string name="settings_local_podcasts">Brug podcasts på denne enhed</string>
     <string name="settings_local_podcasts_summary">Fra mappen »Podcasts«: Hver undermappe er en podcast; løse filer grupperes efter deres albumtag. Fra: Afsnittene forsvinder sammen med deres fremskridt.</string>
     <string name="settings_about">Om</string>
+    <string name="settings_help">Hjælp og ofte stillede spørgsmål</string>
+    <string name="settings_help_summary">Åbnes i browseren (på engelsk)</string>
     <string name="settings_licenses">Licenser</string>
     <string name="about_title">Om appen</string>
     <string name="about_version">Version %1$s</string>
@@ -876,7 +881,7 @@
     <string name="podcast_download_episode">Download afsnit</string>
     <string name="podcast_download_cancel">Annuller download</string>
     <string name="podcast_download_offline">Ingen forbindelse. Downloaden starter, så snart du er online.</string>
-    <string name="podcast_download_waiting_wifi">Venter på Wi-Fi. Du kan tillade mobildata under Indstillinger → Podcasts → Downloads og mobildata.</string>
+    <string name="podcast_download_waiting_wifi">Venter på Wi-Fi. Downloads via mobildata er slået fra.</string>
     <string name="podcast_download_remove">Slet download</string>
     <string name="podcast_download_retry">Download mislykkedes, prøv igen</string>
     <string name="book_download">Download</string>
@@ -1056,7 +1061,7 @@
     <string name="podcast_history_all">Vis alle</string>
     <string name="podcast_history_empty">Intet afspillet endnu.</string>
     <string name="podcast_history_gone">ikke længere i feedet</string>
-    <string name="podcast_stats_empty">Intet lyttet til endnu. Din lyttetid vises her, så snart du afspiller et afsnit eller importerer en database under Indstillinger → Podcasts → Data.</string>
+    <string name="podcast_stats_empty">Intet lyttet til endnu. Din lyttetid vises her, så snart du afspiller et afsnit eller importerer databasen fra en anden podcast-app.</string>
     <string name="podcast_stats_hours">%1$d t</string>
     <string name="podcast_stats_minutes">%1$d min.</string>
     <string name="podcast_stats_seconds">%1$d s</string>
@@ -1113,7 +1118,7 @@
     <string name="podcast_unsubscribe_title">Vil du opsige abonnementet?</string>
     <string name="podcast_unsubscribe_message">»%1$s« fjernes med alle afsnit og dit lyttefremskridt.\n\nArkivering skjuler i stedet podcasten overalt og sletter kun downloads; lyttefremskridt og statistik bevares. Du kan hente den tilbage under Indstillinger → Podcasts → Kilder.</string>
     <string name="podcast_archive">Arkivér</string>
-    <string name="podcast_archived_done">»%1$s« er arkiveret. Genaktiver den under Indstillinger → Podcasts → Kilder.</string>
+    <string name="podcast_archived_done">»%1$s« er arkiveret.</string>
     <string name="podcast_archived_title">Allerede abonneret</string>
     <string name="podcast_archived_message">Du abonnerer allerede på »%1$s«, men den er arkiveret. Vil du genaktivere abonnementet? Dit lyttefremskridt og din statistik er der stadig.</string>
     <string name="podcast_reactivate">Genaktiver</string>
@@ -1147,7 +1152,7 @@
     <string name="settings_podcast_auto_play_next_summary">Når et afsnit slutter, starter det næste i køen.</string>
     <string name="settings_podcast_mobile">Brug også mobildata</string>
     <string name="settings_podcast_mobile_summary">Fra: Automatisk opdatering og download af afsnit sker kun via Wi-Fi. Manuel opdatering bruger også mobildata.</string>
-    <string name="book_download_waiting_wifi">Venter på Wi-Fi. Du kan tillade mobildata under Indstillinger → Lydbøger → Downloads og mobildata.</string>
+    <string name="book_download_waiting_wifi">Venter på Wi-Fi. Downloads via mobildata er slået fra.</string>
     <string name="settings_book_mobile">Brug også mobildata</string>
     <string name="settings_book_mobile_summary">Fra: Lydbøger downloades kun via Wi-Fi.</string>
     <string name="settings_book_auto_started">Download påbegyndte lydbøger automatisk</string>

@@ -116,6 +116,7 @@ fun EpisodeMenu(
     val (queued, downloaded, downloadedEpisodes, queueHead, queueSecond, trialFeeds, loadedBookId) = known ?: NO_FACTS
     val snackbars = LocalSnackbars.current
     val resources = LocalResources.current
+    val showMessage = rememberShowMessage()
     val id = item.book.id
     val inQueue = id in queued
     val played = item.progress?.finished == true
@@ -234,7 +235,7 @@ fun EpisodeMenu(
                     text = { Text(stringResource(R.string.action_download)) },
                     leadingIcon = { MenuIcon(DesignR.drawable.ic_download) },
                     onClick = {
-                        viewModel.download(item) { snackbars.show(resources.getString(it), SnackbarDuration.Long) }
+                        viewModel.download(item, showMessage)
                         onDismiss()
                     },
                 )

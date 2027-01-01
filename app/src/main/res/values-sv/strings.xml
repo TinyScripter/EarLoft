@@ -29,6 +29,7 @@
     <string name="action_play_next">Spela härnäst</string>
     <string name="action_add_to_queue">Lägg till i kön</string>
     <string name="action_equalizer">Equalizer</string>
+    <string name="action_change">Ändra</string>
     <string name="mix_building">Skapar en mix…</string>
     <plurals name="mix_queued">
         <item quantity="one">Härnäst: en mix med %1$d låt</item>
@@ -247,6 +248,8 @@
     <string name="settings_opml_exported">Prenumerationerna har exporterats.</string>
     <string name="settings_opml_export_failed">Exporten misslyckades.</string>
     <string name="settings_theme">Appens utseende</string>
+    <string name="settings_language">Språk</string>
+    <string name="settings_language_summary">Välj appens språk i Android-inställningarna</string>
     <string name="settings_system_colors">Använd systemfärger</string>
     <string name="settings_system_colors_summary">Färger från bakgrunden (Material You) i stället för appens färger.</string>
     <string name="settings_player_cover_colors">Omslagsfärger i spelaren</string>
@@ -285,6 +288,8 @@
     <string name="settings_local_podcasts">Använd poddar på den här enheten</string>
     <string name="settings_local_podcasts_summary">Från mappen ”Podcasts”: varje undermapp är en podd, och lösa filer grupperas efter sin albumtagg. Av: avsnitten försvinner tillsammans med sitt förlopp.</string>
     <string name="settings_about">Om</string>
+    <string name="settings_help">Hjälp och vanliga frågor</string>
+    <string name="settings_help_summary">Öppnas i webbläsaren (på engelska)</string>
     <string name="settings_licenses">Licenser</string>
     <string name="about_title">Om appen</string>
     <string name="about_version">Version %1$s</string>
@@ -876,7 +881,7 @@
     <string name="podcast_download_episode">Ladda ned avsnitt</string>
     <string name="podcast_download_cancel">Avbryt nedladdning</string>
     <string name="podcast_download_offline">Ingen anslutning. Nedladdningen startar så snart du är online.</string>
-    <string name="podcast_download_waiting_wifi">Väntar på wifi. Du kan tillåta mobildata i Inställningar → Poddar → Nedladdningar och mobildata.</string>
+    <string name="podcast_download_waiting_wifi">Väntar på wifi. Nedladdning via mobildata är avstängd.</string>
     <string name="podcast_download_remove">Radera nedladdning</string>
     <string name="podcast_download_retry">Nedladdningen misslyckades, försök igen</string>
     <string name="book_download">Ladda ned</string>
@@ -1056,7 +1061,7 @@
     <string name="podcast_history_all">Visa alla</string>
     <string name="podcast_history_empty">Inget har spelats än.</string>
     <string name="podcast_history_gone">finns inte längre i flödet</string>
-    <string name="podcast_stats_empty">Inget har lyssnats på än. Din lyssningstid visas här så snart du spelar ett avsnitt eller importerar en databas under Inställningar → Poddar → Data.</string>
+    <string name="podcast_stats_empty">Inget har lyssnats på än. Din lyssningstid visas här så snart du spelar ett avsnitt eller importerar databasen från en annan poddapp.</string>
     <string name="podcast_stats_hours">%1$d h</string>
     <string name="podcast_stats_minutes">%1$d min</string>
     <string name="podcast_stats_seconds">%1$d s</string>
@@ -1113,7 +1118,7 @@
     <string name="podcast_unsubscribe_title">Vill du avsluta prenumerationen?</string>
     <string name="podcast_unsubscribe_message">”%1$s” tas bort med alla avsnitt och ditt lyssningsförlopp.\n\nOm du arkiverar döljs podden i stället överallt och bara nedladdningarna raderas. Lyssningsförlopp och statistik finns kvar. Du kan återställa den under Inställningar → Poddar → Källor.</string>
     <string name="podcast_archive">Arkivera</string>
-    <string name="podcast_archived_done">”%1$s” har arkiverats. Återaktivera den under Inställningar → Poddar → Källor.</string>
+    <string name="podcast_archived_done">”%1$s” har arkiverats.</string>
     <string name="podcast_archived_title">Prenumererar redan</string>
     <string name="podcast_archived_message">Du prenumererar redan på ”%1$s”, men den är arkiverad. Vill du återaktivera prenumerationen? Ditt lyssningsförlopp och din statistik finns kvar.</string>
     <string name="podcast_reactivate">Återaktivera</string>
@@ -1147,7 +1152,7 @@
     <string name="settings_podcast_auto_play_next_summary">När ett avsnitt tar slut startar nästa i kön.</string>
     <string name="settings_podcast_mobile">Använd även mobildata</string>
     <string name="settings_podcast_mobile_summary">Av: automatisk uppdatering och nedladdning av avsnitt sker bara via wifi. Manuell uppdatering använder även mobildata.</string>
-    <string name="book_download_waiting_wifi">Väntar på wifi. Du kan tillåta mobildata i Inställningar → Ljudböcker → Nedladdningar och mobildata.</string>
+    <string name="book_download_waiting_wifi">Väntar på wifi. Nedladdning via mobildata är avstängd.</string>
     <string name="settings_book_mobile">Använd även mobildata</string>
     <string name="settings_book_mobile_summary">Av: ljudböcker laddas bara ned via wifi.</string>
     <string name="settings_book_auto_started">Ladda ned påbörjade ljudböcker automatiskt</string>

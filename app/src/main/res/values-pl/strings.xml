@@ -29,6 +29,7 @@
     <string name="action_play_next">Odtwórz jako następny</string>
     <string name="action_add_to_queue">Dodaj do kolejki</string>
     <string name="action_equalizer">Korektor</string>
+    <string name="action_change">Zmień</string>
     <string name="mix_building">Tworzę mix…</string>
     <plurals name="mix_queued">
         <item quantity="one">Następne w kolejce: mix z %1$d utworu</item>
@@ -279,6 +280,8 @@
     <string name="settings_opml_exported">Wyeksportowano subskrypcje.</string>
     <string name="settings_opml_export_failed">Eksport nie powiódł się.</string>
     <string name="settings_theme">Wygląd aplikacji</string>
+    <string name="settings_language">Język</string>
+    <string name="settings_language_summary">Wybierz język aplikacji w ustawieniach Androida</string>
     <string name="settings_system_colors">Używaj kolorów systemu</string>
     <string name="settings_system_colors_summary">Kolory z tapety (Material You) zamiast kolorów aplikacji.</string>
     <string name="settings_player_cover_colors">Kolory okładki w odtwarzaczu</string>
@@ -317,6 +320,8 @@
     <string name="settings_local_podcasts">Używaj podcastów z tego urządzenia</string>
     <string name="settings_local_podcasts_summary">Z folderu „Podcasts”: każdy podfolder to jeden podcast; pojedyncze pliki są grupowane według tagu albumu. Wyłączone: odcinki znikają razem z postępem.</string>
     <string name="settings_about">Informacje</string>
+    <string name="settings_help">Pomoc i najczęstsze pytania</string>
+    <string name="settings_help_summary">Otwiera się w przeglądarce (po angielsku)</string>
     <string name="settings_licenses">Licencje</string>
     <string name="about_title">O aplikacji</string>
     <string name="about_version">Wersja %1$s</string>
@@ -956,7 +961,7 @@
     <string name="podcast_download_episode">Pobierz odcinek</string>
     <string name="podcast_download_cancel">Anuluj pobieranie</string>
     <string name="podcast_download_offline">Brak połączenia. Pobieranie rozpocznie się, gdy będziesz online.</string>
-    <string name="podcast_download_waiting_wifi">Czekam na Wi-Fi. Mobilną transmisję danych możesz włączyć w Ustawienia → Podcasty → Pobieranie i dane mobilne.</string>
+    <string name="podcast_download_waiting_wifi">Czekam na Wi-Fi. Pobieranie przez dane mobilne jest wyłączone.</string>
     <string name="podcast_download_remove">Usuń pobrany plik</string>
     <string name="podcast_download_retry">Pobieranie nie powiodło się, spróbuj ponownie</string>
     <string name="book_download">Pobierz</string>
@@ -1150,7 +1155,7 @@
     <string name="podcast_history_all">Pokaż wszystko</string>
     <string name="podcast_history_empty">Jeszcze nic nie odtworzono.</string>
     <string name="podcast_history_gone">już nie ma w kanale</string>
-    <string name="podcast_stats_empty">Jeszcze nic nie wysłuchano. Czas słuchania pojawi się tutaj, gdy tylko odtworzysz odcinek lub zaimportujesz bazę danych w Ustawienia → Podcasty → Dane.</string>
+    <string name="podcast_stats_empty">Jeszcze nic nie wysłuchano. Czas słuchania pojawi się tutaj, gdy tylko odtworzysz odcinek lub zaimportujesz bazę danych z innej aplikacji do podcastów.</string>
     <string name="podcast_stats_hours">%1$d godz.</string>
     <string name="podcast_stats_minutes">%1$d min</string>
     <string name="podcast_stats_seconds">%1$d s</string>
@@ -1219,7 +1224,7 @@
     <string name="podcast_unsubscribe_title">Anulować subskrypcję?</string>
     <string name="podcast_unsubscribe_message">Podcast „%1$s” zostanie usunięty wraz ze wszystkimi odcinkami i Twoim postępem słuchania.\n\nArchiwizacja zamiast tego ukrywa podcast wszędzie i usuwa tylko pobrane pliki; postęp słuchania i statystyki zostają. Możesz go przywrócić w Ustawienia → Podcasty → Źródła.</string>
     <string name="podcast_archive">Archiwizuj</string>
-    <string name="podcast_archived_done">Zarchiwizowano „%1$s”. Możesz go ponownie aktywować w Ustawienia → Podcasty → Źródła.</string>
+    <string name="podcast_archived_done">Zarchiwizowano „%1$s”.</string>
     <string name="podcast_archived_title">Już subskrybujesz</string>
     <string name="podcast_archived_message">Już subskrybujesz „%1$s”, ale ten podcast jest zarchiwizowany. Aktywować ponownie subskrypcję? Twój postęp słuchania i statystyki wciąż są zachowane.</string>
     <string name="podcast_reactivate">Aktywuj ponownie</string>
@@ -1255,7 +1260,7 @@
     <string name="settings_podcast_auto_play_next_summary">Gdy odcinek się skończy, zaczyna się następny z kolejki.</string>
     <string name="settings_podcast_mobile">Używaj też mobilnej transmisji danych</string>
     <string name="settings_podcast_mobile_summary">Wyłączone: automatyczne odświeżanie i pobieranie odcinków działa tylko przez Wi-Fi. Ręczne odświeżanie korzysta też z danych komórkowych.</string>
-    <string name="book_download_waiting_wifi">Czekam na Wi-Fi. Mobilną transmisję danych możesz włączyć w Ustawienia → Audiobooki → Pobieranie i dane mobilne.</string>
+    <string name="book_download_waiting_wifi">Czekam na Wi-Fi. Pobieranie przez dane mobilne jest wyłączone.</string>
     <string name="settings_book_mobile">Używaj też mobilnej transmisji danych</string>
     <string name="settings_book_mobile_summary">Wyłączone: audiobooki są pobierane tylko przez Wi-Fi.</string>
     <string name="settings_book_auto_started">Automatycznie pobieraj rozpoczęte audiobooki</string>

@@ -1,5 +1,9 @@
 package de.kleinabersmart.earloft.ui.settings
 
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -81,6 +85,8 @@ fun SettingsSearchScreen(
     val hits = remember(items, query) { items.search(query) }
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
+    val browser = LocalUriHandler.current
+    val helpUrl = stringResource(R.string.about_help_url)
     // Only on first open, as in the other searches: coming back from a hit, the keyboard would cover half the hits.
     LaunchedEffect(Unit) { if (query.isEmpty()) focus.requestFocus() }
 
@@ -108,7 +114,13 @@ fun SettingsSearchScreen(
         }
         when {
             query.isBlank() -> EmptyHint(stringResource(R.string.settings_search_empty))
-            hits.isEmpty() -> EmptyHint(stringResource(R.string.search_no_results, query.trim()))
+            hits.isEmpty() -> Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().imePadding(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                EmptyHint(stringResource(R.string.search_no_results, query.trim()))
+                FilledTonalButton(onClick = { browser.openUri(helpUrl) }) { Text(stringResource(R.string.settings_help)) }
+            }
             else -> {
                 val listState = rememberLazyListState()
                 // Other hits start at the top again (not when coming back from one); scrolling makes room by closing the keyboard.
@@ -128,7 +140,8 @@ fun SettingsSearchScreen(
                             supportingContent = hit.summary?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
                             modifier = Modifier.clickable {
                                 keyboard?.hide()
-                                onOpen(hit.entry)
+                                val link = hit.entry.link
+                                if (link != null) browser.openUri(resources.getString(link)) else onOpen(hit.entry)
                             },
                         )
                     }
