@@ -158,16 +158,16 @@
     <string name="media_route_button_disconnected">Streamen. Nicht verbunden</string>
     <string name="cast_volume">Lautstärke</string>
     <string name="cast_volume_percent">%1$d %%</string>
-    <string name="cast_load_failed">Das Cast-Gerät konnte die Titel nicht laden. Die Wiedergabe ist wieder auf dem Handy.</string>
-    <string name="cast_vpn_blocks_phone_back">Das Cast-Gerät erreicht das Handy nicht: Dein VPN leitet auch das Heimnetz um. Nimm in der VPN-App EarLoft oder lokale Netze aus. Die Wiedergabe ist wieder auf dem Handy.</string>
-    <string name="cast_vpn_blocks_phone_skipped">Das Cast-Gerät erreicht das Handy nicht: Dein VPN leitet auch das Heimnetz um. Nimm in der VPN-App EarLoft oder lokale Netze aus. Titel vom Handy werden übersprungen.</string>
+    <string name="cast_load_failed">Das Cast-Gerät konnte die Titel nicht laden. Die Wiedergabe ist wieder auf dem Telefon.</string>
+    <string name="cast_vpn_blocks_phone_back">Das Cast-Gerät erreicht das Telefon nicht: Dein VPN leitet auch das Heimnetz um. Nimm in der VPN-App EarLoft oder lokale Netze aus. Die Wiedergabe ist wieder auf dem Telefon.</string>
+    <string name="cast_vpn_blocks_phone_skipped">Das Cast-Gerät erreicht das Telefon nicht: Dein VPN leitet auch das Heimnetz um. Nimm in der VPN-App EarLoft oder lokale Netze aus. Titel vom Telefon werden übersprungen.</string>
     <plurals name="cast_nothing_castable">
-        <item quantity="one">Dieser Titel lässt sich nicht casten (Format nicht unterstützt oder Handy nicht im WLAN).</item>
-        <item quantity="other">Diese Titel lassen sich nicht casten (Format nicht unterstützt oder Handy nicht im WLAN).</item>
+        <item quantity="one">Dieser Titel lässt sich nicht casten (Format nicht unterstützt oder Telefon nicht im WLAN).</item>
+        <item quantity="other">Diese Titel lassen sich nicht casten (Format nicht unterstützt oder Telefon nicht im WLAN).</item>
     </plurals>
     <plurals name="cast_skipped_local">
-        <item quantity="one">%d Titel lässt sich nicht casten und wird übersprungen (Format nicht unterstützt oder Handy nicht im WLAN).</item>
-        <item quantity="other">%d Titel lassen sich nicht casten und werden übersprungen (Format nicht unterstützt oder Handy nicht im WLAN).</item>
+        <item quantity="one">%d Titel lässt sich nicht casten und wird übersprungen (Format nicht unterstützt oder Telefon nicht im WLAN).</item>
+        <item quantity="other">%d Titel lassen sich nicht casten und werden übersprungen (Format nicht unterstützt oder Telefon nicht im WLAN).</item>
     </plurals>
 
     <!-- Settings & servers -->
@@ -610,14 +610,14 @@
     <string name="watch_retry_sent">Die Uhr versucht es noch einmal</string>
     <string name="watch_retry_failed">Uhr nicht erreichbar</string>
     <string name="watch_status_holding">Die Uhr hält zurück, was hier entfernt wurde, bis du die Frage auf der Uhr beantwortest</string>
-    <string name="watch_error_server_via_phone">Server nicht erreichbar, Handy liefert</string>
-    <string name="watch_error_server_refused_via_phone">Server liefert nicht, Handy liefert</string>
-    <string name="watch_error_server_no_phone_copy">Server nicht erreichbar, Handy hat keine Kopie</string>
-    <string name="watch_error_phone_no_copy">Handy hat keine Kopie</string>
+    <string name="watch_error_server_via_phone">Server nicht erreichbar, Telefon liefert</string>
+    <string name="watch_error_server_refused_via_phone">Server liefert nicht, Telefon liefert</string>
+    <string name="watch_error_server_no_phone_copy">Server nicht erreichbar, Telefon hat keine Kopie</string>
+    <string name="watch_error_phone_no_copy">Telefon hat keine Kopie</string>
     <string name="watch_error_storage_full">Der Speicher der Uhr ist voll</string>
-    <string name="watch_error_phone_unreachable">Handy nicht erreichbar</string>
+    <string name="watch_error_phone_unreachable">Telefon nicht erreichbar</string>
     <string name="watch_error_local_network">Die Uhr darf nicht auf das Heimnetz zugreifen. Öffne EarLoft auf der Uhr und erlaube es dort.</string>
-    <string name="watch_error_server_denied">Der Server lehnt die Anmeldung der Uhr ab, und das Handy hat keine Kopie. Die Anmeldedaten des Servers in der App prüfen.</string>
+    <string name="watch_error_server_denied">Der Server lehnt die Anmeldung der Uhr ab, und das Telefon hat keine Kopie. Die Anmeldedaten des Servers in der App prüfen.</string>
     <string name="watch_selection_progress">%1$s · %2$d von %3$d geladen</string>
     <plurals name="watch_status_missing">
         <item quantity="one">Speicher der Uhr voll – %d Titel fehlt</item>
@@ -1358,8 +1358,8 @@
     <string name="setup_notifications_allow">Benachrichtigungen erlauben</string>
     <string name="setup_notifications_granted">Benachrichtigungen sind erlaubt</string>
     <string name="permission_notifications_denied_text">Benachrichtigungen wurden abgelehnt. Du kannst sie in den App-Einstellungen unter „Benachrichtigungen“ erlauben.</string>
-    <string name="setup_watch_text">Um etwas auf die Uhr mitzunehmen, tippe bei einem Album, einer Playlist, den Favoriten, einer Folge oder einem Hörbuch auf das Uhr-Symbol. Die Uhr lädt es herunter und spielt es ohne Handy.</string>
-    <string name="setup_watch_missing_text">Eine Wear-OS-Uhr ist verbunden. Installiere EarLoft auch dort, um Musik, Podcasts und Hörbücher ohne Handy mitzunehmen.</string>
+    <string name="setup_watch_text">Um etwas auf die Uhr mitzunehmen, tippe bei einem Album, einer Playlist, den Favoriten, einer Folge oder einem Hörbuch auf das Uhr-Symbol. Die Uhr lädt es herunter und spielt es ohne Telefon.</string>
+    <string name="setup_watch_missing_text">Eine Wear-OS-Uhr ist verbunden. Installiere EarLoft auch dort, um Musik, Podcasts und Hörbücher ohne Telefon mitzunehmen.</string>
     <string name="setup_watch_hint">Mehr unter Einstellungen → Uhr: Speichergrenze und was auf der Uhr ist.</string>
     <string name="setup_design_text">Wähle, wie EarLoft aussieht. Die Änderung siehst du sofort.</string>
     <string name="setup_section_colors">Farben</string>
@@ -1516,7 +1516,7 @@
     <string name="notification_channel_device_sync_summary">Wenn die Synchronisierung zwischen Geräten eine neue Anmeldung braucht</string>
     <string name="notification_channel_downloads_summary">Während Musik, Folgen oder Hörbücher heruntergeladen werden</string>
     <string name="notification_channel_library_scan_summary">Während viele neue Dateien einer Dateifreigabe gelesen werden</string>
-    <string name="notification_channel_watch_transfer_summary">Während das Handy Dateien an die Uhr schickt</string>
+    <string name="notification_channel_watch_transfer_summary">Während das Telefon Dateien an die Uhr schickt</string>
     <string name="notification_level_off">Aus</string>
     <string name="notification_level_minimized">Lautlos, minimiert</string>
     <string name="notification_level_silent">Lautlos</string>

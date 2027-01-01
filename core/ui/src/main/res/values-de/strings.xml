@@ -218,14 +218,14 @@
     <string name="settings_general">Allgemein</string>
 
     <!-- Car pairing (concept 18.4a) -->
-    <string name="pairing_car_title">Mit dem Handy koppeln</string>
-    <string name="pairing_car_summary">Server und Anmeldungen von EarLoft auf dem Handy übernehmen</string>
-    <string name="pairing_car_drive_off">Das Koppeln läuft über Google Drive. Schalte hier und am Handy die Synchronisierung über Google Drive ein, mit demselben Google-Konto.</string>
-    <string name="pairing_car_instructions">Öffne am Handy EarLoft → %1$s und scanne diesen Code.</string>
+    <string name="pairing_car_title">Mit dem Telefon koppeln</string>
+    <string name="pairing_car_summary">Server und Anmeldungen von EarLoft auf dem Telefon übernehmen</string>
+    <string name="pairing_car_drive_off">Das Koppeln läuft über Google Drive. Schalte hier und am Telefon die Synchronisierung über Google Drive ein, mit demselben Google-Konto.</string>
+    <string name="pairing_car_instructions">Öffne am Telefon EarLoft → %1$s und scanne diesen Code.</string>
     <string name="pairing_car_account">Google-Konto: %1$s</string>
     <string name="pairing_car_offline">Google Drive nicht erreichbar. Neuer Versuch läuft …</string>
-    <string name="pairing_car_importing">Daten vom Handy werden übernommen …</string>
-    <string name="pairing_car_failed">Die Daten vom Handy ließen sich nicht lesen. Aktualisiere EarLoft auf beiden Geräten und kopple erneut.</string>
+    <string name="pairing_car_importing">Daten vom Telefon werden übernommen …</string>
+    <string name="pairing_car_failed">Die Daten vom Telefon ließen sich nicht lesen. Aktualisiere EarLoft auf beiden Geräten und kopple erneut.</string>
     <string name="pairing_car_again">Erneut koppeln</string>
     <string name="pairing_done_title">Übernommen von %1$s</string>
     <string name="pairing_count_music">Musikserver: %1$d</string>

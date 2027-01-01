@@ -16,7 +16,7 @@
     <string name="selection_shuffle">Zufällig</string>
     <string name="start_shuffle_all">Zufallswiedergabe</string>
     <string name="start_section_watch">Uhr</string>
-    <string name="start_section_phone">Handy</string>
+    <string name="start_section_phone">Telefon</string>
     <string name="start_current_playback">Läuft gerade</string>
 
     <!-- Lists -->
@@ -27,36 +27,36 @@
     <string name="list_albums">Alben</string>
     <string name="list_artists">Künstler</string>
     <string name="list_favorites">Favoriten</string>
-    <string name="list_favorites_missing">Noch keine Favoriten auf der Uhr. Du lädst sie unter „Handy“ → „Musik“ → „Favoriten“.</string>
+    <string name="list_favorites_missing">Noch keine Favoriten auf der Uhr. Du lädst sie unter „Telefon“ → „Musik“ → „Favoriten“.</string>
     <string name="list_songs">Songs</string>
     <string name="list_favorite_albums">Lieblingsalben</string>
     <string name="list_favorite_artists">Lieblingskünstler</string>
     <string name="list_playlists">Playlists</string>
-    <string name="list_empty_watch">Noch nichts auf der Uhr. Wähle etwas am Handy aus oder auf der Startseite unter „Handy“.</string>
-    <string name="removal_held_text">Das Handy hat entfernt, was auf dieser Uhr ist. Es bleibt bis morgen hier, außer du löschst es jetzt.</string>
+    <string name="list_empty_watch">Noch nichts auf der Uhr. Wähle etwas am Telefon aus oder auf der Startseite unter „Telefon“.</string>
+    <string name="removal_held_text">Das Telefon hat entfernt, was auf dieser Uhr ist. Es bleibt bis morgen hier, außer du löschst es jetzt.</string>
     <string name="removal_held_delete">Auch hier löschen</string>
-    <string name="removal_held_confirm">Alles löschen, was das Handy von dieser Uhr entfernt hat? Das lässt sich nicht rückgängig machen.</string>
-    <string name="list_empty_phone">Nichts auf dem Handy</string>
+    <string name="removal_held_confirm">Alles löschen, was das Telefon von dieser Uhr entfernt hat? Das lässt sich nicht rückgängig machen.</string>
+    <string name="list_empty_phone">Nichts auf dem Telefon</string>
     <string name="list_podcasts_empty_watch">Keine Folgen auf der Uhr</string>
     <string name="list_books_empty_watch">Keine Hörbücher auf der Uhr</string>
     <string name="list_load_failed">Konnte nicht geladen werden</string>
     <string name="play_failed">Nicht abspielbar</string>
 
     <!-- Phone remote control -->
-    <string name="remote_unreachable">Handy nicht erreichbar</string>
+    <string name="remote_unreachable">Telefon nicht erreichbar</string>
     <string name="start_phone_unreachable">Nicht erreichbar</string>
-    <string name="phone_unreachable_text">Ist das Handy in der Nähe und Bluetooth an? Was auf der Uhr ist, spielt auch ohne Handy.</string>
-    <string name="remote_no_answer">Keine Antwort vom Handy</string>
-    <string name="remote_missing">Nicht mehr auf dem Handy</string>
-    <string name="remote_no_library">Öffne EarLoft einmal am Handy</string>
+    <string name="phone_unreachable_text">Ist das Telefon in der Nähe und Bluetooth an? Was auf der Uhr ist, spielt auch ohne Telefon.</string>
+    <string name="remote_no_answer">Keine Antwort vom Telefon</string>
+    <string name="remote_missing">Nicht mehr auf dem Telefon</string>
+    <string name="remote_no_library">Öffne EarLoft einmal am Telefon</string>
     <string name="remote_truncated">Nur die ersten Songs werden gezeigt</string>
-    <string name="remote_play_on_phone">Am Handy abspielen</string>
+    <string name="remote_play_on_phone">Am Telefon abspielen</string>
     <string name="remote_download">Auf die Uhr laden</string>
     <string name="remote_downloading">Wird geladen …</string>
     <string name="remote_downloading_percent">Wird geladen: %1$d %%</string>
     <string name="remote_remove">Entfernen</string>
     <string name="remote_download_failed">Laden fehlgeschlagen</string>
-    <string name="remote_on_watch_failed">Handy nicht erreichbar, nichts geändert</string>
+    <string name="remote_on_watch_failed">Telefon nicht erreichbar, nichts geändert</string>
     <string name="remote_on_watch_held">Erst auf dem Startbildschirm antworten, nichts geändert</string>
     <string name="list_started">Angefangen</string>
     <string name="list_started_by">Angefangen · %1$s</string>
@@ -89,13 +89,13 @@
     <string name="player_volume_percent">%d %%</string>
     <string name="player_chapters">Kapitel</string>
     <string name="player_bookmark">Lesezeichen hier setzen</string>
-    <string name="player_bookmark_added">Lesezeichen am Handy gesetzt</string>
+    <string name="player_bookmark_added">Lesezeichen am Telefon gesetzt</string>
     <string name="player_bookmark_saved">Lesezeichen gespeichert</string>
     <string name="player_bookmark_failed">Lesezeichen nicht gesetzt</string>
-    <string name="player_mix_sent">Mix am Handy gestartet</string>
+    <string name="player_mix_sent">Mix am Telefon gestartet</string>
     <string name="player_mix_not_sent">Mix nicht gestartet</string>
     <string name="player_mix_empty">Nichts Passendes auf der Uhr</string>
-    <string name="player_mix_empty_phone">Nichts Passendes am Handy</string>
+    <string name="player_mix_empty_phone">Nichts Passendes am Telefon</string>
     <plurals name="player_mix_queued">
         <item quantity="one">Mix mit %1$d Song folgt</item>
         <item quantity="other">Mix mit %1$d Songs folgt</item>
@@ -124,14 +124,14 @@
         <item quantity="one">Noch %d Download</item>
         <item quantity="other">Noch %d Downloads</item>
     </plurals>
-    <string name="download_error_server_via_phone">Server nicht erreichbar, Handy liefert</string>
-    <string name="download_error_server_refused_via_phone">Server liefert nicht, Handy liefert</string>
-    <string name="download_error_server_no_phone_copy">Server nicht erreichbar, Handy hat keine Kopie</string>
-    <string name="download_error_phone_no_copy">Handy hat keine Kopie</string>
+    <string name="download_error_server_via_phone">Server nicht erreichbar, Telefon liefert</string>
+    <string name="download_error_server_refused_via_phone">Server liefert nicht, Telefon liefert</string>
+    <string name="download_error_server_no_phone_copy">Server nicht erreichbar, Telefon hat keine Kopie</string>
+    <string name="download_error_phone_no_copy">Telefon hat keine Kopie</string>
     <string name="download_error_storage_full">Der Speicher der Uhr ist voll</string>
-    <string name="download_error_phone_unreachable">Handy nicht erreichbar</string>
+    <string name="download_error_phone_unreachable">Telefon nicht erreichbar</string>
     <string name="download_error_local_network">Kein Zugriff aufs Heimnetz</string>
-    <string name="download_error_server_denied">Server lehnt die Anmeldung ab, am Handy prüfen</string>
+    <string name="download_error_server_denied">Server lehnt die Anmeldung ab, am Telefon prüfen</string>
 
     <!-- Storage & downloads -->
     <string name="storage_title">Speicher &amp; Downloads</string>
@@ -155,7 +155,7 @@
         <item quantity="one">%d Download fehlgeschlagen</item>
         <item quantity="other">%d Downloads fehlgeschlagen</item>
     </plurals>
-    <string name="storage_phone_transfer">Über das Handy: %1$s, ca. %2$d Min.</string>
+    <string name="storage_phone_transfer">Über das Telefon: %1$s, ca. %2$d Min.</string>
     <string name="storage_phone_charger_hint">Am besten am Ladegerät.</string>
     <string name="storage_retry">Erneut versuchen</string>
     <string name="storage_load_now">Jetzt laden</string>
@@ -166,27 +166,27 @@
     <string name="permission_prompt_notifications">Benachrichtigungen: damit du am Zifferblatt siehst, wenn etwas auf die Uhr lädt.</string>
     <string name="storage_last_error">Letzter Fehler: %s</string>
     <string name="storage_clear_all">Alles entfernen</string>
-    <string name="storage_clear_confirm">Alle Musik, Podcasts und Hörbücher von der Uhr entfernen? Die Auswahl am Handy wird geleert.</string>
+    <string name="storage_clear_confirm">Alle Musik, Podcasts und Hörbücher von der Uhr entfernen? Die Auswahl am Telefon wird geleert.</string>
     <string name="storage_clear_music">Musik entfernen</string>
-    <string name="storage_clear_music_confirm">Alle Musik von der Uhr entfernen? Sie wird am Handy abgewählt.</string>
+    <string name="storage_clear_music_confirm">Alle Musik von der Uhr entfernen? Sie wird am Telefon abgewählt.</string>
     <string name="storage_clear_podcasts">Podcasts entfernen</string>
-    <string name="storage_clear_podcasts_confirm">Alle Folgen von der Uhr entfernen? Sie werden am Handy abgewählt.</string>
+    <string name="storage_clear_podcasts_confirm">Alle Folgen von der Uhr entfernen? Sie werden am Telefon abgewählt.</string>
     <string name="storage_clear_books">Hörbücher entfernen</string>
-    <string name="storage_clear_books_confirm">Alle Hörbücher von der Uhr entfernen? Sie werden am Handy abgewählt.</string>
-    <string name="storage_clear_no_phone">Handy nicht verbunden – nichts entfernt.</string>
+    <string name="storage_clear_books_confirm">Alle Hörbücher von der Uhr entfernen? Sie werden am Telefon abgewählt.</string>
+    <string name="storage_clear_no_phone">Telefon nicht verbunden – nichts entfernt.</string>
     <string name="storage_clear_held">Erst die Frage auf dem Startbildschirm beantworten – nichts entfernt.</string>
     <string name="storage_remove_title">„%1$s“ entfernen?</string>
-    <string name="storage_remove_confirm">Wird am Handy abgewählt und von der Uhr gelöscht.</string>
+    <string name="storage_remove_confirm">Wird am Telefon abgewählt und von der Uhr gelöscht.</string>
     <string name="storage_removing">Wird entfernt …</string>
     <string name="storage_entry_loading">%1$s, lädt noch</string>
 
     <!-- Setup -->
-    <string name="setup_no_phone_title">Handy nicht verbunden</string>
-    <string name="setup_no_phone_text">Zum Einrichten braucht die Uhr das gekoppelte Handy in der Nähe.</string>
-    <string name="setup_app_missing_title">App fehlt auf dem Handy</string>
-    <string name="setup_app_missing_text">Installiere EarLoft auf dem Handy. Dort wählst du die Musik für die Uhr aus.</string>
-    <string name="setup_install_on_phone">Am Handy öffnen</string>
-    <string name="setup_opened_on_phone">Weiter am Handy</string>
+    <string name="setup_no_phone_title">Telefon nicht verbunden</string>
+    <string name="setup_no_phone_text">Zum Einrichten braucht die Uhr das gekoppelte Telefon in der Nähe.</string>
+    <string name="setup_app_missing_title">App fehlt auf dem Telefon</string>
+    <string name="setup_app_missing_text">Installiere EarLoft auf dem Telefon. Dort wählst du die Musik für die Uhr aus.</string>
+    <string name="setup_install_on_phone">Am Telefon öffnen</string>
+    <string name="setup_opened_on_phone">Weiter am Telefon</string>
     <string name="setup_open_failed">Konnte nicht geöffnet werden</string>
     <string name="setup_retry">Erneut prüfen</string>
 
