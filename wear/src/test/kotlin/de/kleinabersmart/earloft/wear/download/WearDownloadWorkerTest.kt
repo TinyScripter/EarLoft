@@ -16,12 +16,14 @@ import androidx.work.WorkerParameters
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
+import de.kleinabersmart.earloft.core.data.podcast.EpisodeQueue
 import de.kleinabersmart.earloft.core.data.repository.CoverFiles
 import de.kleinabersmart.earloft.core.database.EarLoftDatabase
 import de.kleinabersmart.earloft.core.database.entity.AlbumEntity
 import de.kleinabersmart.earloft.core.database.entity.BookEntity
 import de.kleinabersmart.earloft.core.database.entity.BookTrackEntity
 import de.kleinabersmart.earloft.core.database.entity.DownloadEntity
+import de.kleinabersmart.earloft.core.database.entity.PodcastFeedEntity
 import de.kleinabersmart.earloft.core.database.entity.SongEntity
 import de.kleinabersmart.earloft.core.database.entity.SongSourceEntity
 import de.kleinabersmart.earloft.core.database.entity.SourceEntity
@@ -31,12 +33,14 @@ import de.kleinabersmart.earloft.core.download.DownloadOutcome
 import de.kleinabersmart.earloft.core.download.DownloadProfile
 import de.kleinabersmart.earloft.core.download.DownloadStorage
 import de.kleinabersmart.earloft.core.download.EpisodeStorage
+import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.DownloadFailure
 import de.kleinabersmart.earloft.core.model.DownloadState
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.network.HttpStatusException
 import de.kleinabersmart.earloft.core.wearsync.WearDownloadError
+import de.kleinabersmart.earloft.core.wearsync.WearSettingsDto
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -241,6 +245,109 @@ class WearDownloadWorkerTest {
     }
 
     @Test
+    fun `books of an unreachable server don't hold up the ones behind them`() = runTest {
+        // review13 R13-6: every failed attempt ended the run, and each book needs three.
+        val dead = listOf(book(files = 2, remoteId = "li-1"), book(files = 1, remoteId = "li-2"))
+        val good = book(files = 2, remoteId = "li-3")
+        edges.server = { track -> if (track.bookId in dead) DownloadOutcome.Retry(IOException("Unreachable")) else DownloadOutcome.Done }
+        edges.phone = { DownloadOutcome.Failed("Missing on the phone", failure = DownloadFailure.NOT_FOUND) }
+
+        runWorker()
+
+        assertEquals("one attempt per book, not per file", dead + good + good, edges.serverBookCalls)
+        assertEquals(List(2) { TrackDownload.DONE }, states(good))
+        assertEquals(List(2) { TrackDownload.QUEUED }, states(dead.first()))
+        assertTrue(retryScheduled())
+        assertEquals("something got ahead: the short interval", 1, state.retryRuns)
+
+        repeat(2) { runWorker() }
+
+        assertEquals("all of them settled in the third run", dead.toSet(), edges.phoneBookCalls.toSet())
+        assertEquals(0, state.retryRuns)
+    }
+
+    @Test
+    fun `books without a key don't hold up the ones behind them`() = runTest {
+        val withoutKey = book(files = 1, remoteId = "li-1")
+        val good = book(files = 1, remoteId = "li-2", serverId = "abs2")
+        edges.unknownBookServers = setOf("abs")
+
+        runWorker()
+
+        assertEquals(listOf(good), edges.serverBookCalls)
+        assertEquals(listOf(TrackDownload.QUEUED), states(withoutKey))
+        assertEquals(listOf(TrackDownload.DONE), states(good))
+        assertTrue(retryScheduled())
+    }
+
+    @Test
+    fun `an episode of an unreachable server doesn't hold up the episodes and books behind it`() = runTest {
+        val episodes = listOf(episode("dead"), episode("good"))
+        // The worker takes them newest first or in queue order; whichever comes first fails.
+        val book = book(files = 1)
+        var dead: Long? = null
+        edges.episodeServer = { track ->
+            if (dead == null) dead = track.bookId
+            if (track.bookId == dead) DownloadOutcome.Retry(IOException("Unreachable")) else DownloadOutcome.Done
+        }
+
+        runWorker()
+
+        assertEquals("each asked once", episodes.toSet(), edges.episodeCalls.toSet())
+        assertEquals(2, edges.episodeCalls.size)
+        assertEquals(listOf(TrackDownload.QUEUED), states(dead!!))
+        assertEquals(listOf(TrackDownload.DONE), states(episodes.single { it != dead }))
+        assertEquals(listOf(TrackDownload.DONE), states(book))
+        assertTrue(retryScheduled())
+    }
+
+    @Test
+    fun `if nothing waiting fits, the watch says so and the planner doesn't queue it again in vain`() = runTest {
+        // review13 R13-7: the run ended without a word, the watch went on promising "next".
+        songs("nd:t1", "nd:t2")
+        val bookId = book(files = 2)
+        state.updateSettings(WearSettingsDto(minFreeBytes = 0, storageLimitBytes = 500_000))
+        var foregroundStarts = 0
+
+        runWorker(
+            ForegroundUpdater { _, _, _ ->
+                foregroundStarts++
+                Futures.immediateFuture(null)
+            },
+        )
+
+        assertEquals(WearDownloadError.STORAGE_FULL, state.lastError.value)
+        assertEquals(0, foregroundStarts)
+        assertEquals(0, edges.songServerCalls + edges.serverCalls.size)
+        assertTrue(enqueued("wear-storage-room"))
+        assertFalse(retryScheduled())
+
+        // There is some room, just not enough: looking for room must not start the next run in vain, over and over.
+        val episodeQueue = EpisodeQueue(context, bookDao).apply { setOrder(listOf(bookId)) }
+        WearDownloadPlanner(
+            db, db.wearDao(), db.playlistDao(), db.downloadDao(), DownloadStorage(context), state, entryPoint.scheduler(), CoverFiles(context),
+            db.podcastDao(), bookDao, episodeQueue,
+        ).plan()
+
+        assertEquals(List(2) { TrackDownload.NONE }, states(bookId))
+        assertEquals(1, state.missingForStorage.value)
+        assertFalse(retryScheduled())
+    }
+
+    @Test
+    fun `a file whose larger part has already arrived still fits`() = runTest {
+        // 60 s are estimated at 960,000 bytes.
+        val bookId = book(files = 1)
+        bookStorage.ensureDirectory()
+        bookStorage.partFileFor(bookId, 0).writeBytes(ByteArray(600_000))
+        state.updateSettings(WearSettingsDto(minFreeBytes = 0, storageLimitBytes = 500_000))
+
+        runWorker()
+
+        assertEquals(listOf(TrackDownload.DONE), states(bookId))
+    }
+
+    @Test
     fun `a file from the phone that doesn't fit keeps its size and ends the run`() = runTest {
         val bookId = book(files = 3)
         edges.server = { DownloadOutcome.Retry(IOException("Server unreachable")) }
@@ -429,12 +536,25 @@ class WearDownloadWorkerTest {
             .build()
             .doWork()
 
-    private fun retryScheduled(): Boolean =
-        WorkManager.getInstance(context).getWorkInfosForUniqueWork("wear-downloads").get().any { it.state == WorkInfo.State.ENQUEUED }
+    private fun retryScheduled(): Boolean = enqueued("wear-downloads")
 
-    private suspend fun book(files: Int, remoteId: String = "li-1"): Long {
+    private fun enqueued(uniqueName: String): Boolean =
+        WorkManager.getInstance(context).getWorkInfosForUniqueWork(uniqueName).get().any { it.state == WorkInfo.State.ENQUEUED }
+
+    private suspend fun episode(guid: String): Long {
+        db.podcastDao().upsertFeed(PodcastFeedEntity("f1", "https://example.org/feed", "Podcast"))
         val bookId = bookDao.insertBook(
-            BookEntity(serverId = "abs", remoteId = remoteId, title = "Book", normTitle = "book", author = "Author", durationMs = files * 60_000L),
+            BookEntity(serverId = "f1", kind = BookKind.EPISODE, remoteId = guid, title = guid, normTitle = guid, author = "Podcast", durationMs = 60_000),
+        )
+        db.podcastDao().insertTracks(
+            listOf(BookTrackEntity(bookId, 0, "https://example.org/$guid.mp3", 0, 60_000, downloadState = TrackDownload.QUEUED)),
+        )
+        return bookId
+    }
+
+    private suspend fun book(files: Int, remoteId: String = "li-1", serverId: String = "abs"): Long {
+        val bookId = bookDao.insertBook(
+            BookEntity(serverId = serverId, remoteId = remoteId, title = "Book", normTitle = "book", author = "Author", durationMs = files * 60_000L),
         )
         bookDao.insertTracks(
             List(files) { index ->
@@ -514,6 +634,13 @@ class WearDownloadWorkerTest {
         val serverCalls = mutableListOf<Int>()
         val phoneCalls = mutableListOf<Int>()
 
+        /** The books of [serverCalls] and [phoneCalls]. */
+        val serverBookCalls = mutableListOf<Long>()
+        val phoneBookCalls = mutableListOf<Long>()
+
+        /** Servers without a key on the watch, beside [bookServerKnown] for all. */
+        var unknownBookServers = emptySet<String>()
+
         override suspend fun acquireWifi(): WifiLease? {
             if (!wifi) return null
             wifiUp = true
@@ -522,18 +649,21 @@ class WearDownloadWorkerTest {
 
         override suspend fun downloadBookTrack(track: BookTrackEntity, network: Network, onProgress: TransferProgress): DownloadOutcome {
             serverCalls += track.trackIndex
+            serverBookCalls += track.bookId
             if (bookDao.markBookTrackRunning(track.bookId, track.trackIndex) == 0) return DownloadOutcome.Cancelled
             return server(track).also { if (it == DownloadOutcome.Done) done(track) }
         }
 
         override suspend fun bookTrackFromPhone(track: BookTrackEntity, onProgress: TransferProgress): DownloadOutcome {
             phoneCalls += track.trackIndex
+            phoneBookCalls += track.bookId
             bookDao.requeueBookTrack(track.bookId, track.trackIndex)
             bookDao.queueBookDownload(track.bookId)
             if (bookDao.markBookTrackRunning(track.bookId, track.trackIndex) == 0) return DownloadOutcome.Cancelled
             return when (val outcome = phone(track)) {
                 DownloadOutcome.Done -> outcome.also { done(track) }
                 is DownloadOutcome.NoSpace -> outcome.also { bookDao.unqueueTrack(track.bookId, track.trackIndex) }
+                is DownloadOutcome.Failed -> outcome.also { bookDao.markBookDownloadFailed(track.bookId, it.failure) }
                 else -> outcome
             }
         }
@@ -547,7 +677,7 @@ class WearDownloadWorkerTest {
 
         override suspend fun hasBookServer(serverId: String): Boolean {
             serverCheckError?.let { throw it }
-            return bookServerKnown
+            return bookServerKnown && serverId !in unknownBookServers
         }
         override suspend fun expiringBookKeys(withinSeconds: Long) = emptyList<String>()
         override suspend fun requestCredentials(sourceIds: Collection<String>) = Unit
@@ -607,8 +737,18 @@ class WearDownloadWorkerTest {
                 if (it is DownloadOutcome.Failed) db.downloadDao().markFailed(download.sourceUid, it.failure)
             }
         }
-        override suspend fun downloadEpisode(track: BookTrackEntity, network: Network, onProgress: TransferProgress) =
-            error("No episodes in these tests")
-        override suspend fun episodeFromPhone(track: BookTrackEntity, onProgress: TransferProgress) = error("No episodes in these tests")
+
+        var episodeServer: (BookTrackEntity) -> DownloadOutcome = { DownloadOutcome.Done }
+        val episodeCalls = mutableListOf<Long>()
+
+        override suspend fun downloadEpisode(track: BookTrackEntity, network: Network, onProgress: TransferProgress): DownloadOutcome {
+            episodeCalls += track.bookId
+            if (db.podcastDao().markDownloadRunning(track.bookId) == 0) return DownloadOutcome.Cancelled
+            return episodeServer(track).also {
+                if (it == DownloadOutcome.Done) db.podcastDao().markDownloadDone(track.bookId, "/episodes/${track.bookId}.mp3", 1)
+            }
+        }
+
+        override suspend fun episodeFromPhone(track: BookTrackEntity, onProgress: TransferProgress) = error("No episodes from the phone in these tests")
     }
 }

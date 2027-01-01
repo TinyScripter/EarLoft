@@ -122,8 +122,22 @@ class WearDownloadWorker internal constructor(
      */
     private var blockedAtHome = false
 
-    /** Episodes and books that wait in this run for the home network ([blockedAtHome]); the ones behind them go on. */
-    private val waitingAtHome = mutableListOf<Long>()
+    /**
+     * Episodes and books that wait in this run for the home network ([blockedAtHome]) or for the next attempt at their server
+     * ([serverRetryDue]); the ones behind them go on.
+     */
+    private val waitingSpoken = mutableListOf<Long>()
+
+    /**
+     * The server of an episode or book failed in this run: it is asked again in the next one. Ending the run right there held up
+     * everything behind it, for hours with several of them, as each needs its own attempts (review13 R13-6).
+     */
+    private var serverRetryDue = false
+
+    private fun retrySpokenLater(bookId: Long) {
+        waitingSpoken += bookId
+        serverRetryDue = true
+    }
 
     /**
      * Never fails: a new selection is appended to a running job (review4 T63), and a failed job would take it down with it, so it
@@ -256,7 +270,7 @@ class WearDownloadWorker internal constructor(
             }
             while (true) {
                 if (stoppedForStorage) return finish()
-                val track = podcastDao.nextQueuedDownload(waitingAtHome) ?: break
+                val track = podcastDao.nextQueuedDownload(waitingSpoken) ?: break
                 val key = episodeFailureKey(track.bookId)
                 if (track.isPhoneOnly || state.hasServerFailedTooOften(key)) {
                     if (!episodeViaPhone(track, denied = state.wasServerDenied(key))) return waitForPhone()
@@ -264,7 +278,7 @@ class WearDownloadWorker internal constructor(
                 }
                 if (edges.homeNetworkBlocked(track)) {
                     // Only this one waits: the episodes behind it, e.g. from public feeds, go on (review6 XN13).
-                    waitingAtHome += track.bookId
+                    waitingSpoken += track.bookId
                     noteBlockedAtHome()
                     continue
                 }
@@ -283,7 +297,8 @@ class WearDownloadWorker internal constructor(
                         Log.w(TAG, "Episode ${track.bookId} interrupted (failed attempt $failures of ${WatchState.SERVER_ATTEMPTS}): ${outcome.cause}", outcome.cause)
                         if (failures < WatchState.SERVER_ATTEMPTS) {
                             podcastDao.requeueDownload(track.bookId)
-                            return retryLater()
+                            retrySpokenLater(track.bookId)
+                            continue
                         }
                         if (!episodeViaPhone(track, denied = outcome.isAuthRejection)) return waitForPhone()
                     }
@@ -304,12 +319,12 @@ class WearDownloadWorker internal constructor(
                 }
             }
             bookDao.unqueueHiddenBooks()
-            if (bookDao.nextQueuedBookTrack(waitingAtHome) != null) renewExpiringBookKeys()
+            if (bookDao.nextQueuedBookTrack(waitingSpoken) != null) renewExpiringBookKeys()
             while (true) {
                 if (stoppedForStorage) return finish()
                 // Hidden on the phone meanwhile (server off, library deselected): what is there stays, nothing more is fetched.
                 bookDao.unqueueHiddenBooks()
-                val track = bookDao.nextQueuedBookTrack(waitingAtHome) ?: break
+                val track = bookDao.nextQueuedBookTrack(waitingSpoken) ?: break
                 val key = bookFailureKey(track.bookId)
                 if (track.isPhoneOnlyBook || state.hasServerFailedTooOften(key)) {
                     if (!bookViaPhone(track, denied = state.wasServerDenied(key))) return waitForPhone()
@@ -318,7 +333,7 @@ class WearDownloadWorker internal constructor(
                 val book = bookDao.book(track.bookId) ?: break
                 if (edges.homeNetworkBlocked(track)) {
                     // The whole book waits, the books behind it go on.
-                    waitingAtHome += track.bookId
+                    waitingSpoken += track.bookId
                     noteBlockedAtHome()
                     continue
                 }
@@ -328,7 +343,10 @@ class WearDownloadWorker internal constructor(
                     val failures = state.recordServerFailure(key)
                     state.setServerDenied(listOf(key), false)
                     Log.w(TAG, "Book ${track.bookId}: server or share without credentials (failed attempt $failures of ${WatchState.SERVER_ATTEMPTS})")
-                    if (failures < WatchState.SERVER_ATTEMPTS) return retryLater()
+                    if (failures < WatchState.SERVER_ATTEMPTS) {
+                        retrySpokenLater(track.bookId)
+                        continue
+                    }
                     if (!bookViaPhone(track)) return waitForPhone()
                     continue
                 }
@@ -349,7 +367,10 @@ class WearDownloadWorker internal constructor(
                         bookDao.requeueBookTrack(track.bookId, track.trackIndex)
                         // New key on the phone: the answer replaces it before the next attempt.
                         if (outcome.isAuthRejection) edges.requestCredentials(listOf(book.serverId))
-                        if (failures < WatchState.SERVER_ATTEMPTS) return retryLater()
+                        if (failures < WatchState.SERVER_ATTEMPTS) {
+                            retrySpokenLater(track.bookId)
+                            continue
+                        }
                         if (!bookViaPhone(track, denied = outcome.isAuthRejection)) return waitForPhone()
                     }
                     is DownloadOutcome.Failed -> {
@@ -378,6 +399,7 @@ class WearDownloadWorker internal constructor(
         // Unbound: what the Wi-Fi pass did not get (Wi-Fi gone meanwhile, review3 Q30) comes from the phone; what it got is
         // already there and is skipped.
         cacheCovers()
+        if (serverRetryDue) return retryLater()
         if (!phoneReachable) return waitForPhone()
         return finish()
     }
@@ -505,6 +527,8 @@ class WearDownloadWorker internal constructor(
             }
             is DownloadOutcome.Failed -> {
                 state.clearPhoneUnreachable()
+                // Settled: those still waiting for their server start from the short interval again.
+                state.clearRetries()
                 Log.w(TAG, "Episode ${track.bookId} not loaded from the phone: ${outcome.reason}")
                 state.setLastError(noPhoneCopyError(phoneOnly = track.isPhoneOnly, denied), spokenTitle(track))
                 true
@@ -537,6 +561,8 @@ class WearDownloadWorker internal constructor(
             }
             is DownloadOutcome.Failed -> {
                 state.clearPhoneUnreachable()
+                // Settled, like an episode.
+                state.clearRetries()
                 Log.w(TAG, "Book ${track.bookId} file ${track.trackIndex} not loaded from the phone: ${outcome.reason}")
                 state.setLastError(noPhoneCopyError(phoneOnly = track.isPhoneOnlyBook, denied), spokenTitle(track))
                 true
@@ -655,8 +681,9 @@ class WearDownloadWorker internal constructor(
 
     /**
      * Checks the free storage before the start (planning and start are separated in time). If not even the
-     * smallest waiting track fits under the limit, everything stays queued and the job ends without a failed attempt: the planner
-     * queues again after the next sync or on changed settings.
+     * smallest waiting track fits under the limit, the job ends without a failed attempt and says that the storage is full. Everything
+     * goes back to "not queued", like a file that ran out of room: the planner counts it as missing and queues it again once it
+     * fits. Left in the queue, every look for room would start the next run in vain (review13 R13-7).
      */
     private suspend fun hasRoomToStart(): Boolean {
         val settings = state.settings.value
@@ -664,13 +691,31 @@ class WearDownloadWorker internal constructor(
         val free = withContext(Dispatchers.IO) { storage.freeBytes() }
         val budget = downloadBudget(settings, free, wearDao.getDoneBytes() + bookDao.trackTotals().doneBytes, reservedBytes = 0)
         // Episodes and book files count too: a small episode may fit where no song does (review2 J89).
-        val spoken = (podcastDao.pendingTracks() + bookDao.pendingBookTracks())
-            .filter { it.downloadState == TrackDownload.QUEUED }
-            .map { estimateEpisodeBytes(it.durationMs) }
-        if (hasRoomForAny(pending.map { estimateBytes(it, settings.quality, state.songSize(it.uid)) } + spoken, budget)) return true
-        // [WatchState.missingForStorage] stays as the planner counted it: these tracks are queued, not left out.
+        val spoken = (podcastDao.pendingTracks() + bookDao.pendingBookTracks()).filter { it.downloadState == TrackDownload.QUEUED }
+        // The same sizes as in the planner, otherwise it would queue again what doesn't fit here. What has already arrived of a file
+        // is on the storage and counts as free: otherwise the rest of a large one would never follow.
+        val estimates = withContext(Dispatchers.IO) {
+            pending.map { estimateBytes(it, settings.quality, state.songSize(it.uid)) - storage.phonePartFileFor(it.uid).length() } +
+                spoken.map { (state.fileSize(it.bookId, it.trackIndex) ?: estimateEpisodeBytes(it.durationMs)) - receivedBytes(it) }
+        }
+        if (hasRoomForAny(estimates, budget)) return true
         Log.i(TAG, "Storage full: no waiting track fits (budget $budget bytes), not starting")
+        pending.map { it.uid }.chunked(MAX_SQL_VARIABLES).forEach { downloadDao.delete(it) }
+        spoken.forEach { bookDao.unqueueTrack(it.bookId, it.trackIndex) }
+        storageFull(title = null)
         return false
+    }
+
+    /** What the partial files of an episode or book file hold, from the server or the phone. */
+    private fun receivedBytes(track: BookTrackEntity): Long {
+        val episodes = entryPoint.episodeStorage()
+        val books = entryPoint.bookStorage()
+        return listOf(
+            episodes.partFileFor(track.bookId),
+            episodes.phonePartFileFor(track.bookId),
+            books.partFileFor(track.bookId, track.trackIndex),
+            books.phonePartFileFor(track.bookId, track.trackIndex),
+        ).maxOf { it.length() }
     }
 
     /**
@@ -924,6 +969,7 @@ class WearDownloadWorker internal constructor(
         private const val CHANNEL_ID = "wear-downloads"
         private const val NOTIFICATION_ID = 2002
         private const val COVER_SIZE_PX = 400
+        private const val MAX_SQL_VARIABLES = 900
 
         /** With [retryDelayMs] from 30 s, roughly a quarter of an hour. */
         private const val MAX_WIFI_ATTEMPTS = 5
