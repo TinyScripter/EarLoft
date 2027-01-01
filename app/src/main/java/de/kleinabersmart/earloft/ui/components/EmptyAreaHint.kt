@@ -9,6 +9,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -24,25 +25,29 @@ import de.kleinabersmart.earloft.core.model.SpokenMode
  */
 val LocalOpenAreaSettings = staticCompositionLocalOf<((SpokenMode) -> Unit)?> { null }
 
+/** A way out of an empty area, as a button with [label]; [problem]: why it didn't work (permission refused). */
+@Immutable
+class EmptyAreaAction(val label: String, val problem: String? = null, val onClick: () -> Unit)
+
 /**
- * Area without content: the hint [text], first the setup ([setupLabel], [onSetup]; omitted without them),
- * below it the way to the setting that hides [area] ([LocalOpenAreaSettings]).
+ * Area without content: the hint [text], the ways to content ([actions]), below them the way to the setting that
+ * hides [area] ([LocalOpenAreaSettings]).
  */
 @Composable
 fun EmptyAreaHint(
     area: SpokenMode,
     text: String,
-    setupLabel: String?,
-    onSetup: () -> Unit,
+    actions: List<EmptyAreaAction>,
     modifier: Modifier = Modifier,
 ) {
     val openAreaSettings = LocalOpenAreaSettings.current
     Column(modifier.fillMaxWidth().padding(24.dp)) {
         Text(text, style = MaterialTheme.typography.bodyLarge)
-        if (setupLabel != null) {
-            FilledTonalButton(onClick = onSetup, modifier = Modifier.padding(top = 12.dp)) {
-                Text(setupLabel)
+        actions.forEachIndexed { index, action ->
+            FilledTonalButton(onClick = action.onClick, modifier = Modifier.padding(top = if (index == 0) 12.dp else 8.dp)) {
+                Text(action.label)
             }
+            action.problem?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
         }
         if (openAreaSettings != null) {
             OutlinedButton(onClick = { openAreaSettings(area) }, modifier = Modifier.padding(top = 8.dp)) {
@@ -67,8 +72,10 @@ private fun EmptyAreaHintPreview() {
             EmptyAreaHint(
                 area = SpokenMode.BOOKS,
                 text = stringResource(R.string.spoken_no_server),
-                setupLabel = stringResource(R.string.spoken_setup),
-                onSetup = {},
+                actions = listOf(
+                    EmptyAreaAction(stringResource(R.string.settings_local_books)) {},
+                    EmptyAreaAction(stringResource(R.string.spoken_other_source)) {},
+                ),
             )
         }
     }

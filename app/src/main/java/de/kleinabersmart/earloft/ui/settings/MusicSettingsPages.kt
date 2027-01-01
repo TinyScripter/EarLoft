@@ -42,6 +42,7 @@ import de.kleinabersmart.earloft.core.ui.settings.ClickRow
 import de.kleinabersmart.earloft.core.ui.settings.ServerRow
 import de.kleinabersmart.earloft.core.ui.settings.SwitchRow
 import de.kleinabersmart.earloft.ui.components.Slider
+import de.kleinabersmart.earloft.ui.permission.audioProblem
 import de.kleinabersmart.earloft.ui.permission.rememberAudioPermissionRequester
 import de.kleinabersmart.earloft.ui.recap.RecapSwitchRow
 import de.kleinabersmart.earloft.ui.spoken.label
@@ -93,6 +94,7 @@ internal fun MusicSourcesSettings(
                     onCheckedChange = { enabled ->
                         if (enabled) requestAudioPermission() else viewModel.setUseLocalMedia(false)
                     },
+                    problem = requestAudioPermission.audioProblem(),
                 )
             }
         }

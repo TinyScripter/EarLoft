@@ -49,8 +49,11 @@ import de.kleinabersmart.earloft.core.ui.components.readableWidth
 import de.kleinabersmart.earloft.core.ui.components.LocalPageMaxWidth
 import de.kleinabersmart.earloft.core.ui.components.pageBarHeight
 import de.kleinabersmart.earloft.core.ui.components.rememberDiscardGuard
-import de.kleinabersmart.earloft.core.ui.permission.rememberLocalNetworkRequester
+import de.kleinabersmart.earloft.core.ui.permission.rememberHomeNetworkRequester
 import androidx.compose.runtime.getValue
+import de.kleinabersmart.earloft.core.ui.components.UsernameField
+import de.kleinabersmart.earloft.core.ui.permission.HomeNetworkRequestHint
+import de.kleinabersmart.earloft.core.ui.settings.AddressExample
 
 /**
  * Create ([serverId] `null`) or edit a WebDAV share with audiobooks (`datasource_webdav_plex.md` 5.6): address of the folder, user,
@@ -68,6 +71,7 @@ fun WebDavBookFormScreen(
     LaunchedEffect(state.done) {
         if (state.done) onDone()
     }
+    val askAndSave = rememberHomeNetworkRequester { viewModel.save() }
     WebDavBookFormContent(
         state = state,
         onBack = onDone,
@@ -77,7 +81,7 @@ fun WebDavBookFormScreen(
         onPasswordChange = viewModel::onPasswordChange,
         onAllowHttpChange = viewModel::onAllowHttpChange,
         onCopyFrom = viewModel::copyFrom,
-        onSave = rememberLocalNetworkRequester(viewModel::save),
+        onSave = { askAndSave(state.url) },
         onRemove = viewModel::remove,
         modifier = modifier,
     )
@@ -138,18 +142,20 @@ private fun WebDavBookFormContent(
                 value = state.url,
                 onValueChange = onUrlChange,
                 label = { Text(stringResource(R.string.spoken_abs_url)) },
-                placeholder = { Text(stringResource(R.string.webdav_books_url_hint)) },
-                supportingText = { Text(stringResource(R.string.webdav_books_url_help)) },
+                supportingText = {
+                    Column {
+                        Text(stringResource(R.string.webdav_books_url_help))
+                        AddressExample(stringResource(R.string.webdav_books_url_hint))
+                    }
+                },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedTextField(
+            UsernameField(
                 value = state.username,
                 onValueChange = onUsernameChange,
-                label = { Text(stringResource(R.string.add_server_username)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                label = stringResource(R.string.add_server_username),
                 modifier = Modifier.fillMaxWidth(),
             )
             PasswordField(
@@ -197,6 +203,7 @@ private fun WebDavBookFormContent(
                     Text(stringResource(R.string.add_server_allow_http), modifier = Modifier.padding(start = 8.dp))
                 }
             }
+            HomeNetworkRequestHint(state.url)
             state.result?.let { ResultText(it, SourceType.WEBDAV, state.url) }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Button(onClick = onSave, enabled = state.canSubmit) {

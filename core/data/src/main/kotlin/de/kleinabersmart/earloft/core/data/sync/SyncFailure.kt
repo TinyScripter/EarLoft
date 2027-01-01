@@ -16,7 +16,9 @@ sealed interface SyncFailure {
 
     /** No server of the configured type responds at the address. */
     data object UnexpectedServer : SyncFailure
-    data class Unreachable(val reason: String?) : SyncFailure
+
+    /** [reason]: the technical text, only for details; [cause] decides what the user reads. */
+    data class Unreachable(val reason: String?, val cause: UnreachableCause = UnreachableCause.OTHER) : SyncFailure
     data class ServerError(val code: Int, val message: String?) : SyncFailure
 
     /** The library [libraryName] changed on the server while it was read; nothing was deleted, the next sync retries. */
@@ -42,7 +44,7 @@ sealed interface SyncFailure {
             }
             is IncompleteScanException -> LibraryChanged(e.libraryName)
             is MediaStoreUnavailableException -> LocalUnavailable
-            is IOException -> Unreachable(e.message)
+            is IOException -> Unreachable(e.message, UnreachableCause.of(e))
             is SecurityException -> PermissionMissing
             else -> Other(e.message ?: e.javaClass.simpleName)
         }

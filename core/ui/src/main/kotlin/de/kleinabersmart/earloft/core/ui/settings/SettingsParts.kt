@@ -93,7 +93,10 @@ private fun subtitleBarHeight(): Dp {
     return with(LocalDensity.current) { typography.titleLarge.lineHeight.toDp() + typography.labelMedium.lineHeight.toDp() } + 8.dp
 }
 
-/** The whole row toggles (larger touch target, one element for screen readers). [summary] `null`: only the title. */
+/**
+ * The whole row toggles (larger touch target, one element for screen readers). [summary] `null`: only the title. [problem]: why
+ * the switch stayed off, below it in the error color.
+ */
 @Composable
 fun SwitchRow(
     title: String,
@@ -102,10 +105,20 @@ fun SwitchRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     enabled: Boolean = true,
+    problem: String? = null,
 ) {
     ListItem(
         headlineContent = { Text(title) },
-        supportingContent = summary?.let { { Text(it) } },
+        supportingContent = if (summary == null && problem == null) {
+            null
+        } else {
+            {
+                Column {
+                    summary?.let { Text(it) }
+                    problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                }
+            }
+        },
         leadingContent = { Icon(painterResource(icon), contentDescription = null) },
         trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
         colors = if (enabled) {

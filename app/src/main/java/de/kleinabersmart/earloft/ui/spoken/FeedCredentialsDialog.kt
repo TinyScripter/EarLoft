@@ -5,11 +5,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,6 +26,7 @@ import de.kleinabersmart.earloft.core.ui.R as UiR
 import de.kleinabersmart.earloft.core.ui.components.PasswordField
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.ui.components.UsernameField
 
 /**
  * User name and password of a protected feed (concept 12.10): when adding after a 401 and from the
@@ -63,13 +62,12 @@ fun FeedCredentialsDialog(
                         modifier = Modifier.padding(top = 8.dp),
                     )
                 }
-                OutlinedTextField(
+                UsernameField(
                     value = username,
                     onValueChange = { username = it },
-                    label = { Text(stringResource(UiR.string.add_server_username)) },
-                    singleLine = true,
+                    label = stringResource(UiR.string.add_server_username),
                     isError = rejected,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                    keyboardType = KeyboardType.Email,
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                 )
                 PasswordField(

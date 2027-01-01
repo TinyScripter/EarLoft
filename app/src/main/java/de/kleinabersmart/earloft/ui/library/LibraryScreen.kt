@@ -82,11 +82,10 @@ import de.kleinabersmart.earloft.ui.components.GridTilePadding
 import de.kleinabersmart.earloft.ui.components.gridTile
 import de.kleinabersmart.earloft.ui.components.ArtistAvatar
 import de.kleinabersmart.earloft.ui.components.LoadableList
-import de.kleinabersmart.earloft.ui.components.EmptyAreaHint
+import de.kleinabersmart.earloft.ui.components.EmptyMusicHint
 import de.kleinabersmart.earloft.ui.components.LazyGridFastScroller
 import de.kleinabersmart.earloft.ui.components.PinnableHeaderBox
 import de.kleinabersmart.earloft.ui.components.gridContentPadding
-import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.ui.components.LazyListFastScroller
 import de.kleinabersmart.earloft.ui.components.foldedLetterOf
 import de.kleinabersmart.earloft.ui.components.SongActions
@@ -176,10 +175,8 @@ fun LibraryScreen(
         if (genreRequests.pending == null && tabs.getOrNull(pagerState.currentPage) != MusicTab.GENRES) genresForOnce = false
     }
     val scope = rememberCoroutineScope()
-    // Without music: setting up a server first, below it the way to hide the area.
-    val empty: @Composable () -> Unit = {
-        EmptyAreaHint(SpokenMode.MUSIC, stringResource(R.string.library_empty), stringResource(R.string.home_setup_server), onAddServer)
-    }
+    // Without music: the ways to a source, below them the way to hide the area.
+    val empty: @Composable () -> Unit = { EmptyMusicHint(onAddServer) }
 
     // The sort of the shown tab sits in the app header left of the magnifier; genres show albums, hence their sort.
     HeaderAction {
@@ -229,6 +226,8 @@ fun LibraryScreen(
             state = pagerState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
             key = tabs::pageKey,
+            // An empty tab says so at the top, as on Home.
+            verticalAlignment = Alignment.Top,
         ) { page ->
             when (tabs.getOrNull(page)) {
                 // Empty means: no albums at all. If the selection leaves nothing, the chips stay so they can be cleared.

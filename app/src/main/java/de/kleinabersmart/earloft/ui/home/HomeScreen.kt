@@ -53,7 +53,7 @@ import de.kleinabersmart.earloft.core.model.Artist
 import de.kleinabersmart.earloft.core.designsystem.theme.EarLoftTheme
 import de.kleinabersmart.earloft.ui.components.AlbumCard
 import de.kleinabersmart.earloft.ui.components.ArtistCard
-import de.kleinabersmart.earloft.ui.components.EmptyAreaHint
+import de.kleinabersmart.earloft.ui.components.EmptyMusicHint
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.ui.components.PlayControlViewModel
 import de.kleinabersmart.earloft.ui.components.PreviewAlbum
@@ -193,7 +193,7 @@ private fun HomeContent(
             if (state.isSyncing || state.isScanning) {
                 EmptyHint(stringResource(R.string.library_syncing))
             } else {
-                EmptyAreaHint(SpokenMode.MUSIC, stringResource(R.string.library_empty), stringResource(R.string.home_setup_server), onAddServer)
+                EmptyMusicHint(onAddServer)
             }
             return@Column
         }

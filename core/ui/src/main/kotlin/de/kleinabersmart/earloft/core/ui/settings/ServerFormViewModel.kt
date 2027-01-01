@@ -250,7 +250,7 @@ class ServerFormViewModel @AssistedInject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IOException) {
-                _state.update { it.copy(isBusy = false, plex = null, result = ConnectionResult.Unreachable(e.message)) }
+                _state.update { it.copy(isBusy = false, plex = null, result = ConnectionResult.Unreachable(e)) }
             }
         }
     }

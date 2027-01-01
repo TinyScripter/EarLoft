@@ -82,6 +82,8 @@ import de.kleinabersmart.earloft.core.ui.settings.relativeAge
 import de.kleinabersmart.earloft.core.ui.settings.MINUTE_MS
 import de.kleinabersmart.earloft.core.ui.components.group
 import de.kleinabersmart.earloft.core.ui.settings.SettingsPage
+import de.kleinabersmart.earloft.core.ui.components.UsernameField
+import de.kleinabersmart.earloft.core.ui.permission.HomeNetworkRequestHint
 
 /** Settings → Sync and backup → Sync between devices (`sync_konzept.md` 6). */
 @Composable
@@ -525,13 +527,11 @@ fun GpodderConnectScreen(
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
             }
-            OutlinedTextField(
+            UsernameField(
                 value = username,
                 onValueChange = { typedUsername = it },
                 enabled = !reconnect,
-                label = { Text(stringResource(R.string.device_sync_username)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                label = stringResource(R.string.device_sync_username),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
             PasswordField(
@@ -568,6 +568,7 @@ fun GpodderConnectScreen(
                     Text(stringResource(R.string.add_server_allow_http), modifier = Modifier.padding(start = 8.dp))
                 }
             }
+            HomeNetworkRequestHint(homeAddress, Modifier.padding(top = 8.dp))
             (connectState as? GpodderConnectState.Failed)?.let {
                 when (rememberHomeNetworkError(it, it.message == R.string.device_sync_error_unreachable, homeAddress)) {
                     HomeNetworkError.BLOCKED -> HomeNetworkBlockedHint(Modifier.padding(top = 8.dp))

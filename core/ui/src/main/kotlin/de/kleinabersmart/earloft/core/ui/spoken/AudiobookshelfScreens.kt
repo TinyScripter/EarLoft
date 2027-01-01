@@ -57,11 +57,14 @@ import de.kleinabersmart.earloft.core.ui.R
 import de.kleinabersmart.earloft.core.ui.permission.HomeNetworkBlockedHint
 import de.kleinabersmart.earloft.core.ui.permission.HomeNetworkError
 import de.kleinabersmart.earloft.core.ui.permission.rememberHomeNetworkError
-import de.kleinabersmart.earloft.core.ui.permission.rememberLocalNetworkRequester
+import de.kleinabersmart.earloft.core.ui.permission.rememberHomeNetworkRequester
 import de.kleinabersmart.earloft.core.network.audiobookshelf.AbsAuthApi
 import de.kleinabersmart.earloft.core.ui.components.startOrHint
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.ui.permission.HomeNetworkRequestHint
+import de.kleinabersmart.earloft.core.ui.settings.AddressExample
+import de.kleinabersmart.earloft.core.ui.settings.ErrorWithDetails
 
 /** The app's own redirect for browsers without Auth Tab; must be registered in Audiobookshelf (concept 12.11). */
 private const val OWN_REDIRECT_URI = "earloft://oauth"
@@ -190,7 +193,8 @@ fun AudiobookshelfFormScreen(
         val canConnect = url.isNotBlank() && (key.isNotBlank() || hasStoredKey) && (!isHttp || allowHttp) &&
             connectState != ConnectState.Connecting
         // From Android 17 the app reaches servers on the home network only with this permission (as in the music form).
-        val connect = rememberLocalNetworkRequester { viewModel.connect(serverId, name, url, key) }
+        val askAndConnect = rememberHomeNetworkRequester { viewModel.connect(serverId, name, it, key) }
+        val connect = { askAndConnect(url) }
         Column(
             Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(16.dp),
         ) {
@@ -198,7 +202,7 @@ fun AudiobookshelfFormScreen(
                 value = url,
                 onValueChange = { url = it },
                 label = { Text(stringResource(R.string.spoken_abs_url)) },
-                placeholder = { Text(stringResource(R.string.spoken_abs_url_hint)) },
+                supportingText = { AddressExample(stringResource(R.string.spoken_abs_url_hint), "http://192.168.0.10:13378") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
@@ -219,6 +223,7 @@ fun AudiobookshelfFormScreen(
                         ),
                     )
                 },
+                contentType = null,
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             )
             // As in the music form, last and optional: if it stays empty, the server is named after the host of its address.
@@ -254,16 +259,16 @@ fun AudiobookshelfFormScreen(
                     Text(stringResource(R.string.add_server_allow_http), modifier = Modifier.padding(start = 8.dp))
                 }
             }
+            HomeNetworkRequestHint(url, Modifier.padding(top = 8.dp))
             (connectState as? ConnectState.Failed)?.let {
                 // A timeout on the home network without the permission says so, as in the music server form (review5 P4).
-                when (rememberHomeNetworkError(it, it.message == R.string.spoken_abs_error_unreachable, url)) {
+                when (rememberHomeNetworkError(it, it.unreachable, url)) {
                     HomeNetworkError.BLOCKED -> HomeNetworkBlockedHint(Modifier.padding(top = 8.dp))
                     HomeNetworkError.GRANTED_SINCE -> Unit
-                    HomeNetworkError.NONE -> Text(
+                    HomeNetworkError.NONE -> ErrorWithDetails(
                         if (it.arg != null) stringResource(it.message, it.arg) else stringResource(it.message),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(top = 8.dp),
+                        it.details,
+                        Modifier.padding(top = 8.dp),
                     )
                 }
             }
@@ -292,10 +297,9 @@ fun AudiobookshelfFormScreen(
                 )
             }
             loginOptions?.takeIf { it.openId && openIdAvailable }?.let { options ->
+                val askAndSignIn = rememberHomeNetworkRequester { viewModel.startOpenId(serverId, name, it, browser.redirectUri) }
                 OutlinedButton(
-                    onClick = rememberLocalNetworkRequester {
-                        viewModel.startOpenId(serverId, name, url, browser.redirectUri)
-                    },
+                    onClick = { askAndSignIn(url) },
                     enabled = (!isHttp || allowHttp) && connectState != ConnectState.Connecting,
                     modifier = Modifier.padding(top = 8.dp),
                 ) {

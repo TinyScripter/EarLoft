@@ -10,6 +10,8 @@
     <string name="permission_title">Přístup k vaší hudbě</string>
     <string name="permission_text">EarLoft potřebuje oprávnění ke čtení hudby v tomto zařízení.</string>
     <string name="permission_denied_text">Přístup byl zamítnut. Můžete ho povolit v nastavení aplikace v části „Oprávnění“.</string>
+    <string name="permission_audio_title">Přístup ke zvukovým souborům</string>
+    <string name="permission_audio_needed">Bez přístupu EarLoft v tomto zařízení nenajde žádné zvukové soubory.</string>
     <string name="permission_grant">Povolit přístup</string>
     <string name="permission_skip">Pokračovat bez hudby v tomto zařízení</string>
 
@@ -75,7 +77,8 @@
     <string name="sort_recently_added">Nedávno přidané</string>
     <string name="sort_recently_played">Nedávno přehrávané</string>
     <string name="sort_album_count">Nejvíce alb</string>
-    <string name="library_empty">Zatím žádná hudba. Nastavte hudební server nebo použijte hudbu v tomto zařízení (Nastavení → Hudba → Zdroje).</string>
+    <string name="library_empty">Zatím žádná hudba. Nastavte hudební server (Navidrome, Subsonic, Jellyfin, Emby, Plex, WebDAV) nebo použijte hudbu v tomto zařízení.</string>
+    <string name="library_empty_on_device">V tomto zařízení nebyla nalezena žádná hudba. Zkopírujte do něj hudbu nebo nastavte hudební server.</string>
     <string name="spoken_no_series">Zatím žádné série.</string>
     <string name="spoken_no_authors">Zatím žádní autoři.</string>
     <string name="library_syncing">Aktualizace knihovny…</string>
@@ -317,7 +320,7 @@
     <string name="settings_licenses">Licence</string>
     <string name="about_title">O aplikaci</string>
     <string name="about_version">Verze %1$s</string>
-    <string name="about_text">EarLoft je přehrávač pro vaši vlastní sbírku: hudba, podcasty a audioknihy z tohoto zařízení i ze sítě, vždy v jedné společné knihovně. Hudbu přehraje také z vašich serverů Navidrome, Subsonic, Jellyfin, Emby nebo Plex, podcasty z libovolného kanálu a audioknihy z vašeho serveru Audiobookshelf. Vše si můžete stáhnout k poslechu offline, průběh poslechu audioknih se synchronizuje s vaším serverem a hudba, podcasty i audioknihy hrají také na hodinkách s Wear OS.</string>
+    <string name="about_text">EarLoft je přehrávač pro vaši vlastní sbírku: hudba, podcasty a audioknihy z tohoto zařízení i ze sítě, vždy v jedné společné knihovně. Hudbu přehraje také z vašich serverů Navidrome, Subsonic, Jellyfin, Emby, Plex nebo WebDAV, podcasty z libovolného kanálu a audioknihy z vašeho serveru Audiobookshelf. Vše si můžete stáhnout k poslechu offline, průběh poslechu audioknih se synchronizuje s vaším serverem a hudba, podcasty i audioknihy hrají také na hodinkách s Wear OS.</string>
     <string name="about_help">Máte otázky k ovládání? Nápověda a časté otázky (anglicky):</string>
     <string name="about_more_info">Další informace a zdrojový kód najdete na GitHubu:</string>
     <string name="about_feedback">Chyby a návrhy na nové funkce prosím hlaste v systému hlášení problémů:</string>
@@ -743,13 +746,15 @@
     <string name="spoken_continue_series">Pokračovat v sérii</string>
     <string name="spoken_downloaded">Stažené</string>
     <string name="spoken_recently_finished">Nedávno dokončené</string>
-    <string name="spoken_no_server">Zatím není nastaven žádný server Audiobookshelf.</string>
+    <string name="spoken_no_server">Zatím žádné audioknihy. Použijte ty ve složce „Audiobooks“ v tomto zařízení nebo nastavte Audiobookshelf, WebDAV nebo ARD Sounds.</string>
     <string name="spoken_no_books">Zatím žádné audioknihy.</string>
+    <string name="spoken_no_books_on_device">Zatím žádné audioknihy. V tomto zařízení je EarLoft hledá ve složce „Audiobooks“.</string>
     <string name="spoken_login_expired">Přihlášení k serveru „%1$s“ vypršelo. Přihlaste se znovu, abyste viděli jeho audioknihy.</string>
     <string name="spoken_key_missing">Server „%1$s“ znovu potřebuje klíč API (například po obnovení v jiném zařízení).</string>
     <string name="spoken_sign_in_again">Přihlásit se znovu</string>
     <string name="spoken_enter_key">Zadat klíč API</string>
     <string name="spoken_setup">Nastavit Audiobookshelf</string>
+    <string name="spoken_other_source">Nastavit jiný zdroj</string>
     <string name="spoken_play">Přehrát</string>
     <string name="spoken_resume">Pokračovat</string>
     <string name="spoken_play_again">Přehrát znovu</string>
@@ -1471,13 +1476,16 @@
     <string name="setup_start">Začínáme</string>
     <string name="setup_finish">Otevřít aplikaci</string>
     <string name="setup_welcome_title">Vítá vás EarLoft</string>
-    <string name="setup_welcome_text">EarLoft přehrává vaši vlastní sbírku: hudbu z vašeho serveru Navidrome, Subsonic, Jellyfin, Emby nebo Plex, podcasty z libovolného kanálu a audioknihy z Audiobookshelf a k tomu soubory v tomto zařízení. Vše si můžete stáhnout a přehrávat také na hodinkách s Wear OS a v Android Auto.</string>
+    <string name="setup_welcome_text">EarLoft přehrává vaši hudbu, podcasty a audioknihy z vlastního serveru nebo přímo z tohoto zařízení. Vše si můžete stáhnout a přehrávat také na hodinkách s Wear OS a v Android Auto.</string>
     <string name="setup_welcome_hint">V dalších krocích nastavíte, odkud to všechno pochází. Každý krok můžete přeskočit a vše později změnit v nastavení.</string>
     <string name="setup_areas_title">Co posloucháte?</string>
     <string name="setup_areas_text">Vyberte sekce, které má EarLoft zobrazovat. Další kroky se budou týkat jen jich.</string>
-    <string name="setup_music_text">Přidejte svůj hudební server, použijte hudbu v tomto zařízení, nebo obojí. Skladby, které jsou ve více zdrojích, se zobrazí jen jednou.</string>
-    <string name="setup_podcasts_text">Přihlaste se k odběru podcastů hledáním v katalogu nebo zadáním adresy kanálu. Zapněte katalogy, ve kterých chcete hledat.</string>
-    <string name="setup_books_text">Připojte svůj server Audiobookshelf nebo použijte audioknihy ve složce „Audiobooks“ v tomto zařízení.</string>
+    <string name="setup_music_text">Přidejte svůj hudební server (Navidrome, Subsonic, Jellyfin, Emby, Plex, WebDAV), použijte hudbu v tomto zařízení, nebo obojí. Skladby, které jsou ve více zdrojích, se zobrazí jen jednou.</string>
+    <string name="setup_podcasts_text">Zapněte katalogy, ve kterých chcete hledat. Pod nimi přihlásíte odběr podcastů, vyhledáváním nebo adresou kanálu.</string>
+    <string name="setup_podcasts_import">Převzít z jiné podcastové aplikace</string>
+    <string name="setup_podcasts_import_summary">Odběry ze souboru OPML, nebo i s průběhem poslechu ze souboru databáze (.db)</string>
+    <string name="setup_podcast_subscribed">Odběr „%1$s“ přidán</string>
+    <string name="setup_books_text">Připojte svůj server Audiobookshelf nebo sdílení WebDAV, nebo použijte audioknihy ve složce „Audiobooks“ v tomto zařízení.</string>
     <string name="setup_section_servers">Servery</string>
     <string name="setup_section_subscriptions">Odběry</string>
     <string name="setup_section_device">V tomto zařízení</string>
@@ -1485,6 +1493,7 @@
     <string name="setup_notifications_text">EarLoft vás upozorní na novou hudbu, epizody a audioknihy a zobrazuje průběh stahování. Oznámení o právě přehrávané položce se zobrazí i bez tohoto oprávnění.</string>
     <string name="setup_notifications_allow">Povolit oznámení</string>
     <string name="setup_notifications_granted">Oznámení jsou povolena</string>
+    <string name="permission_notifications_denied_text">Oznámení byla zamítnuta. Můžete je povolit v nastavení aplikace v části „Oznámení“.</string>
     <string name="setup_watch_text">Chcete-li si něco vzít s sebou do hodinek, klepněte na symbol hodinek u alba, playlistu, oblíbených, epizody nebo audioknihy. Hodinky si to stáhnou a přehrají i bez telefonu.</string>
     <string name="setup_watch_missing_text">Jsou připojené hodinky s Wear OS. Nainstalujte do nich také EarLoft a berte si hudbu, podcasty a audioknihy s sebou i bez telefonu.</string>
     <string name="setup_watch_hint">Další možnosti najdete v Nastavení → Hodinky: limit úložiště a obsah hodinek.</string>
@@ -1492,6 +1501,7 @@
     <string name="setup_section_colors">Barvy</string>
     <string name="setup_done_title">Hotovo</string>
     <string name="setup_done_text">Vše, co jste tu nastavili, můžete změnit v nastavení. Tam také můžete průvodce nastavením spustit znovu. Máte otázky k ovládání? Nápovědu a časté otázky najdete v Nastavení → O aplikaci.</string>
+    <string name="setup_done_empty_text">Bez zdroje zůstane EarLoft prázdná. Vyberte si ho teď, nebo později v nastavení.</string>
     <string name="setup_exit_title">Ukončit průvodce nastavením?</string>
     <string name="setup_exit_text">Vše, co jste dosud nastavili, zůstane zachováno. Průvodce můžete kdykoli znovu spustit v Nastavení → O aplikaci.</string>
     <string name="setup_exit_confirm">Ukončit</string>

@@ -10,6 +10,8 @@
     <string name="permission_title">Acesso às suas músicas</string>
     <string name="permission_text">O EarLoft precisa de permissão para ler as músicas deste dispositivo.</string>
     <string name="permission_denied_text">O acesso foi negado. Você pode permiti-lo nas configurações do app, em “Permissões”.</string>
+    <string name="permission_audio_title">Acesso aos arquivos de áudio</string>
+    <string name="permission_audio_needed">Sem acesso, o EarLoft não encontra arquivos de áudio neste dispositivo.</string>
     <string name="permission_grant">Permitir acesso</string>
     <string name="permission_skip">Continuar sem as músicas deste dispositivo</string>
 
@@ -71,7 +73,8 @@
     <string name="sort_recently_added">Adicionados recentemente</string>
     <string name="sort_recently_played">Tocados recentemente</string>
     <string name="sort_album_count">Mais álbuns</string>
-    <string name="library_empty">Ainda não há músicas. Configure um servidor de música ou use as músicas deste dispositivo (Configurações → Música → Fontes).</string>
+    <string name="library_empty">Ainda não há músicas. Configure um servidor de música (Navidrome, Subsonic, Jellyfin, Emby, Plex, WebDAV) ou use as músicas deste dispositivo.</string>
+    <string name="library_empty_on_device">Nenhuma música encontrada neste dispositivo. Copie músicas para ele ou configure um servidor de música.</string>
     <string name="spoken_no_series">Nenhuma série ainda.</string>
     <string name="spoken_no_authors">Nenhum autor ainda.</string>
     <string name="library_syncing">Atualizando a biblioteca…</string>
@@ -301,7 +304,7 @@
     <string name="settings_licenses">Licenças</string>
     <string name="about_title">Sobre o app</string>
     <string name="about_version">Versão %1$s</string>
-    <string name="about_text">O EarLoft é um player para a sua própria coleção: músicas, podcasts e audiolivros, deste dispositivo e da rede, cada um em uma biblioteca comum. As músicas também vêm dos seus servidores Navidrome, Subsonic, Jellyfin, Emby ou Plex, os podcasts de qualquer feed e os audiolivros do seu servidor Audiobookshelf. Tudo pode ser baixado para ouvir off-line, o progresso dos audiolivros é sincronizado com o seu servidor, e músicas, podcasts e audiolivros também tocam no seu relógio Wear OS.</string>
+    <string name="about_text">O EarLoft é um player para a sua própria coleção: músicas, podcasts e audiolivros, deste dispositivo e da rede, cada um em uma biblioteca comum. As músicas também vêm dos seus servidores Navidrome, Subsonic, Jellyfin, Emby, Plex ou WebDAV, os podcasts de qualquer feed e os audiolivros do seu servidor Audiobookshelf. Tudo pode ser baixado para ouvir off-line, o progresso dos audiolivros é sincronizado com o seu servidor, e músicas, podcasts e audiolivros também tocam no seu relógio Wear OS.</string>
     <string name="about_help">Dúvidas sobre o uso? Ajuda e perguntas frequentes (em inglês):</string>
     <string name="about_more_info">Para mais informações e o código-fonte, acesse o GitHub:</string>
     <string name="about_feedback">Informe bugs e sugestões de recursos no issue tracker:</string>
@@ -704,13 +707,15 @@
     <string name="spoken_continue_series">Continuar série</string>
     <string name="spoken_downloaded">Baixados</string>
     <string name="spoken_recently_finished">Concluídos recentemente</string>
-    <string name="spoken_no_server">Nenhum servidor Audiobookshelf configurado ainda.</string>
+    <string name="spoken_no_server">Nenhum audiolivro ainda. Use os da pasta “Audiobooks” deste dispositivo ou configure o Audiobookshelf, o WebDAV ou o ARD Sounds.</string>
     <string name="spoken_no_books">Nenhum audiolivro ainda.</string>
+    <string name="spoken_no_books_on_device">Nenhum audiolivro ainda. Neste dispositivo, o EarLoft os procura na pasta “Audiobooks”.</string>
     <string name="spoken_login_expired">O login em “%1$s” expirou. Faça login novamente para ver os audiolivros.</string>
     <string name="spoken_key_missing">“%1$s” precisa da chave de API novamente (por exemplo, após uma restauração em outro dispositivo).</string>
     <string name="spoken_sign_in_again">Fazer login novamente</string>
     <string name="spoken_enter_key">Inserir chave de API</string>
     <string name="spoken_setup">Configurar o Audiobookshelf</string>
+    <string name="spoken_other_source">Configurar outra fonte</string>
     <string name="spoken_play">Tocar</string>
     <string name="spoken_resume">Retomar</string>
     <string name="spoken_play_again">Tocar novamente</string>
@@ -1397,13 +1402,16 @@
     <string name="setup_start">Vamos lá</string>
     <string name="setup_finish">Abrir o app</string>
     <string name="setup_welcome_title">Boas-vindas ao EarLoft</string>
-    <string name="setup_welcome_text">O EarLoft toca a sua própria coleção: músicas do seu servidor Navidrome, Subsonic, Jellyfin, Emby ou Plex, podcasts de qualquer feed e audiolivros do Audiobookshelf, além dos arquivos deste dispositivo. Tudo pode ser baixado e também toca no seu relógio Wear OS e no Android Auto.</string>
+    <string name="setup_welcome_text">O EarLoft toca suas músicas, podcasts e audiolivros, do seu próprio servidor ou direto deste dispositivo. Tudo pode ser baixado e também toca no seu relógio Wear OS e no Android Auto.</string>
     <string name="setup_welcome_hint">Nas próximas etapas, você configura de onde tudo isso vem. Você pode pular qualquer etapa e mudar tudo depois nas configurações.</string>
     <string name="setup_areas_title">O que você ouve?</string>
     <string name="setup_areas_text">Escolha as áreas que o EarLoft mostra. As próximas etapas tratam apenas delas.</string>
-    <string name="setup_music_text">Adicione seu servidor de música, use as músicas deste dispositivo ou ambos. Músicas presentes em várias fontes aparecem só uma vez.</string>
-    <string name="setup_podcasts_text">Inscreva-se em podcasts pesquisando em um diretório ou digitando o endereço do feed. Ative os diretórios em que você quer pesquisar.</string>
-    <string name="setup_books_text">Conecte seu servidor Audiobookshelf ou use os audiolivros da pasta “Audiobooks” deste dispositivo.</string>
+    <string name="setup_music_text">Adicione seu servidor de música (Navidrome, Subsonic, Jellyfin, Emby, Plex, WebDAV), use as músicas deste dispositivo ou ambos. Músicas presentes em várias fontes aparecem só uma vez.</string>
+    <string name="setup_podcasts_text">Ative os diretórios em que você quer pesquisar. Abaixo deles, inscreva-se em podcasts pela pesquisa ou com o endereço do feed.</string>
+    <string name="setup_podcasts_import">Trazer de outro app de podcasts</string>
+    <string name="setup_podcasts_import_summary">Inscrições de um arquivo OPML, ou com o progresso de audição de um arquivo de banco de dados (.db)</string>
+    <string name="setup_podcast_subscribed">Inscrição em “%1$s” feita</string>
+    <string name="setup_books_text">Conecte seu servidor Audiobookshelf ou um compartilhamento WebDAV, ou use os audiolivros da pasta “Audiobooks” deste dispositivo.</string>
     <string name="setup_section_servers">Servidores</string>
     <string name="setup_section_subscriptions">Inscrições</string>
     <string name="setup_section_device">Neste dispositivo</string>
@@ -1411,6 +1419,7 @@
     <string name="setup_notifications_text">O EarLoft avisa sobre novas músicas, episódios e audiolivros e mostra o progresso dos downloads. A notificação do que está tocando aparece mesmo sem esta permissão.</string>
     <string name="setup_notifications_allow">Permitir notificações</string>
     <string name="setup_notifications_granted">As notificações estão permitidas</string>
+    <string name="permission_notifications_denied_text">As notificações foram negadas. Você pode permiti-las nas configurações do app, em “Notificações”.</string>
     <string name="setup_watch_text">Para levar algo no relógio, toque no símbolo do relógio em um álbum, uma playlist, nos seus favoritos, em um episódio ou em um audiolivro. O relógio baixa o item e o toca sem o smartphone.</string>
     <string name="setup_watch_missing_text">Há um relógio Wear OS conectado. Instale o EarLoft nele também para levar músicas, podcasts e audiolivros sem o smartphone.</string>
     <string name="setup_watch_hint">Mais em Configurações → Relógio: limite de armazenamento e o que está no relógio.</string>
@@ -1418,6 +1427,7 @@
     <string name="setup_section_colors">Cores</string>
     <string name="setup_done_title">Tudo pronto</string>
     <string name="setup_done_text">Tudo o que você configurou aqui pode ser alterado nas configurações. Lá também é possível abrir esta configuração novamente. Dúvidas sobre o uso? A ajuda e as perguntas frequentes estão em Configurações → Sobre.</string>
+    <string name="setup_done_empty_text">Sem uma fonte, o EarLoft fica vazio. Escolha uma agora ou mais tarde nas configurações.</string>
     <string name="setup_exit_title">Encerrar a configuração?</string>
     <string name="setup_exit_text">Tudo o que você configurou até agora é mantido. Você pode abrir a configuração de novo a qualquer momento em Configurações → Sobre.</string>
     <string name="setup_exit_confirm">Encerrar</string>

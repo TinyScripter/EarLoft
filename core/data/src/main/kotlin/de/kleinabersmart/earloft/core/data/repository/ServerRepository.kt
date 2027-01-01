@@ -52,6 +52,7 @@ import java.io.IOException
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import de.kleinabersmart.earloft.core.data.sync.UnreachableCause
 
 /** Result of a connection test. */
 sealed interface ConnectionResult {
@@ -65,7 +66,12 @@ sealed interface ConnectionResult {
 
     /** No server of the chosen type responds at this address. */
     data object UnexpectedServer : ConnectionResult
-    data class Unreachable(val reason: String?) : ConnectionResult
+
+    /** [reason]: the technical text, only for details; [cause] decides what the user reads. */
+    data class Unreachable(val reason: String?, val cause: UnreachableCause = UnreachableCause.OTHER) : ConnectionResult {
+        constructor(e: IOException) : this(e.message, UnreachableCause.of(e))
+    }
+
     data class ServerError(val code: Int, val message: String?) : ConnectionResult
 
     /** A server of this type with this address and user name exists already ([sourceId]); nothing was created (review H23). */
@@ -812,5 +818,5 @@ internal fun connectionFailureOf(e: IOException): ConnectionResult = when (e) {
         e.status == 404 -> ConnectionResult.UnexpectedServer
         else -> ConnectionResult.Unreachable(e.message)
     }
-    else -> ConnectionResult.Unreachable(e.message)
+    else -> ConnectionResult.Unreachable(e)
 }

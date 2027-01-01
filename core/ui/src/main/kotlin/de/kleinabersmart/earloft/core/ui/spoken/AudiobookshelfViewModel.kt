@@ -39,12 +39,16 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import de.kleinabersmart.earloft.core.data.sync.UnreachableCause
+import de.kleinabersmart.earloft.core.ui.settings.unreachableText
 
 sealed interface ConnectState {
     data object Idle : ConnectState
     data object Connecting : ConnectState
-    /** [arg] fills `%1$s` in [message]. */
-    data class Failed(val message: Int, val arg: String? = null) : ConnectState
+    /** [arg] fills `%1$s` in [message]; [details]: the technical text behind it; [unreachable]: the server didn't answer. */
+    data class Failed(val message: Int, val arg: String? = null, val details: String? = null, val unreachable: Boolean = false) : ConnectState {
+        constructor(cause: UnreachableCause, details: String?) : this(unreachableText(cause), details = details, unreachable = true)
+    }
     data object Connected : ConnectState
 }
 
@@ -152,7 +156,8 @@ class AudiobookshelfViewModel @Inject constructor(
             ConnectState.Connected
         }
         AddServerResult.InvalidUrl -> ConnectState.Failed(R.string.spoken_abs_error_url)
-        AddServerResult.Unreachable -> ConnectState.Failed(R.string.spoken_abs_error_unreachable)
+        is AddServerResult.Unreachable -> ConnectState.Failed(result.cause, result.reason)
+        AddServerResult.UnexpectedServer -> ConnectState.Failed(R.string.spoken_abs_error_not_server)
         AddServerResult.AuthFailed -> ConnectState.Failed(R.string.spoken_abs_error_auth)
         AddServerResult.CredentialsNeeded -> ConnectState.Failed(R.string.spoken_abs_error_credentials_needed)
         AddServerResult.OpenIdFailed -> ConnectState.Failed(R.string.spoken_abs_error_openid)
@@ -175,7 +180,7 @@ class AudiobookshelfViewModel @Inject constructor(
                     ConnectState.Idle
                 }
                 BeginOpenIdResult.InvalidUrl -> ConnectState.Failed(R.string.spoken_abs_error_url)
-                BeginOpenIdResult.Unreachable -> ConnectState.Failed(R.string.spoken_abs_error_unreachable)
+                is BeginOpenIdResult.Unreachable -> ConnectState.Failed(result.cause, result.reason)
                 is BeginOpenIdResult.RedirectNotAllowed -> ConnectState.Failed(R.string.spoken_abs_error_redirect, result.redirectUri)
             }
         }

@@ -4,7 +4,6 @@ import de.kleinabersmart.earloft.ui.player.ShowMiniPlayerOnPageChange
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.foundation.text.KeyboardActions
 import de.kleinabersmart.earloft.ui.components.ScrollToTopEffect
@@ -167,6 +166,7 @@ import de.kleinabersmart.earloft.core.ui.components.cardItems
 import de.kleinabersmart.earloft.ui.recap.RECAP_KEY
 import de.kleinabersmart.earloft.ui.recap.recapCard
 import de.kleinabersmart.earloft.ui.recap.rememberRecapCard
+import de.kleinabersmart.earloft.ui.components.EmptyAreaAction
 
 /**
  * Start in "Podcasts" mode: Continue listening (started episodes, the most recently played on the left, new ones at the end), recently
@@ -288,7 +288,7 @@ fun PodcastHomeScreen(
         // Without subscriptions: "Add podcast" first, below it the way to hide the area.
         if (noFeeds) {
             item(key = "empty") {
-                EmptyAreaHint(SpokenMode.PODCASTS, stringResource(R.string.podcast_none), stringResource(R.string.podcast_add), onAddPodcast)
+                NoPodcastsHint(onAddPodcast)
             }
             return@LazyColumn
         }
@@ -352,6 +352,16 @@ fun FeedCard(
     }
 }
 
+/** Without subscriptions: the way to the first one, below it the one to hide the area. */
+@Composable
+private fun NoPodcastsHint(onAddPodcast: () -> Unit) {
+    EmptyAreaHint(
+        SpokenMode.PODCASTS,
+        stringResource(R.string.podcast_none),
+        listOf(EmptyAreaAction(stringResource(R.string.podcast_add), onClick = onAddPodcast)),
+    )
+}
+
 /**
  * Library in "Podcasts" mode: tabs New (the newest episodes of all subscriptions), Subscriptions (grid with floating "+"), Starred
  * and Statistics (with the way to the history in it, [onOpenHistory], and from a year to its review, [onYearReviewClick]); in the
@@ -390,9 +400,7 @@ fun PodcastLibraryScreen(
         if (currentTab != selectionTab) selection.clear()
         selectionTab = currentTab
     }
-    val empty: @Composable () -> Unit = {
-        EmptyAreaHint(SpokenMode.PODCASTS, stringResource(R.string.podcast_none), stringResource(R.string.podcast_add), onAddPodcast)
-    }
+    val empty: @Composable () -> Unit = { NoPodcastsHint(onAddPodcast) }
 
     // As in the music library, the sorting of the "Subscriptions" tab is in the app header left of the magnifier, preceded by the bookmarks.
     HeaderAction {
@@ -420,6 +428,8 @@ fun PodcastLibraryScreen(
         ShowMiniPlayerOnPageChange(pagerState.currentPage)
         HorizontalPager(
             state = pagerState,
+            // An empty tab says so at the top, as on Home.
+            verticalAlignment = Alignment.Top,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()

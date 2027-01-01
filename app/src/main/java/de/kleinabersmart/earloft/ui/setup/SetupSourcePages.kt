@@ -32,6 +32,7 @@ import de.kleinabersmart.earloft.core.ui.settings.areaTitle
 import de.kleinabersmart.earloft.core.ui.settings.areaSummary
 import de.kleinabersmart.earloft.core.ui.settings.areaIcon
 import de.kleinabersmart.earloft.core.ui.settings.SwitchRow
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * What the welcome, areas and sources pages trigger: importing a backup or podcast database (file picker as in
@@ -43,7 +44,7 @@ internal class SetupActions(
     val onAddMusicServer: () -> Unit,
     val onEditMusicServer: (sourceId: String) -> Unit,
     val onAddPodcast: () -> Unit,
-    val onImportPodcastDatabase: () -> Unit,
+    val onImportPodcasts: () -> Unit,
     val onAddAudiobookshelf: () -> Unit,
     val onEditAudiobookshelf: (serverId: String) -> Unit,
     val setArea: (SpokenMode, Boolean) -> Unit,
@@ -58,6 +59,8 @@ internal class SetupActions(
     val setArdSoundsBooks: (Boolean) -> Unit = {},
     val onAddWebDavBooks: () -> Unit = {},
     val onEditWebDavBooks: (serverId: String) -> Unit = {},
+    /** Why the switch for the files of an area on this device stayed off. */
+    val localProblems: Map<SpokenMode, String> = emptyMap(),
 )
 
 /** Music, podcasts, books on or off; the source pages after it exist only for the enabled ones. */
@@ -114,6 +117,7 @@ internal fun LazyListScope.musicPage(state: SettingsUiState, actions: SetupActio
                 icon = DesignR.drawable.ic_music_note,
                 checked = state.useLocalMedia,
                 onCheckedChange = actions.setLocalMusic,
+                problem = actions.localProblems[SpokenMode.MUSIC],
             )
         }
     }
@@ -150,27 +154,7 @@ internal fun LazyListScope.musicPage(state: SettingsUiState, actions: SetupActio
 
 internal fun LazyListScope.podcastsPage(state: SettingsUiState, actions: SetupActions) {
     pageHeader(UiR.string.settings_podcasts, R.string.setup_podcasts_text, icon = areaIcon(SpokenMode.PODCASTS))
-    group("subscriptions", R.string.setup_section_subscriptions) {
-        if (state.podcastFeedCount > 0) {
-            row("subscribed") {
-                SourceRow(
-                    pluralStringResource(R.plurals.count_podcasts, state.podcastFeedCount, state.podcastFeedCount),
-                    subtitle = null,
-                    icon = DesignR.drawable.ic_podcasts,
-                )
-            }
-        }
-        row("add-podcast") { AddRow(stringResource(R.string.podcast_add), actions.onAddPodcast) }
-        // Subscriptions including progress from another podcast app (as in Settings → Podcasts → Data).
-        row("import-database") {
-            ActionRow(
-                stringResource(R.string.settings_db_import),
-                stringResource(R.string.settings_db_import_summary),
-                DesignR.drawable.ic_download,
-                actions.onImportPodcastDatabase,
-            )
-        }
-    }
+    // First: the search of "Add podcast" only finds something in the directories switched on here.
     group("directories", R.string.settings_section_directories) {
         state.podcastDirectories.forEach { directory ->
             row("directory-${directory.name}") {
@@ -184,6 +168,28 @@ internal fun LazyListScope.podcastsPage(state: SettingsUiState, actions: SetupAc
             }
         }
     }
+    group("subscriptions", R.string.setup_section_subscriptions) {
+        if (state.podcastFeedCount > 0) {
+            row("subscribed") {
+                SourceRow(
+                    pluralStringResource(R.plurals.count_podcasts, state.podcastFeedCount, state.podcastFeedCount),
+                    subtitle = state.podcastTitles.values.joinToString(),
+                    icon = DesignR.drawable.ic_podcasts,
+                    subtitleMaxLines = SUBSCRIBED_MAX_LINES,
+                )
+            }
+        }
+        row("add-podcast") { AddRow(stringResource(R.string.podcast_add), actions.onAddPodcast) }
+        // Both imports of Settings → Podcasts → Data in one row; which one it is depends on the file.
+        row("import-podcasts") {
+            ActionRow(
+                stringResource(R.string.setup_podcasts_import),
+                stringResource(R.string.setup_podcasts_import_summary),
+                DesignR.drawable.ic_download,
+                actions.onImportPodcasts,
+            )
+        }
+    }
     group("device", R.string.setup_section_device) {
         row("local-podcasts") {
             SwitchRow(
@@ -192,6 +198,7 @@ internal fun LazyListScope.podcastsPage(state: SettingsUiState, actions: SetupAc
                 icon = DesignR.drawable.ic_podcasts,
                 checked = state.useLocalPodcasts,
                 onCheckedChange = actions.setLocalPodcasts,
+                problem = actions.localProblems[SpokenMode.PODCASTS],
             )
         }
     }
@@ -251,6 +258,7 @@ internal fun LazyListScope.booksPage(
                 icon = DesignR.drawable.ic_book,
                 checked = state.useLocalBooks,
                 onCheckedChange = actions.setLocalBooks,
+                problem = actions.localProblems[SpokenMode.BOOKS],
             )
         }
     }
@@ -289,6 +297,7 @@ private fun SourceRow(
     icon: Int,
     problem: String? = null,
     homeNetworkBlocked: Boolean = false,
+    subtitleMaxLines: Int = Int.MAX_VALUE,
     onClick: (() -> Unit)? = null,
 ) {
     ListItem(
@@ -298,7 +307,7 @@ private fun SourceRow(
         } else {
             {
                 Column {
-                    subtitle?.let { Text(it) }
+                    subtitle?.let { Text(it, maxLines = subtitleMaxLines, overflow = TextOverflow.Ellipsis) }
                     problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     // Once the system no longer asks, the app settings are the only way to the permission.
                     if (homeNetworkBlocked) HomeNetworkSettingsButton()
@@ -328,4 +337,5 @@ internal fun ActionRow(title: String, summary: String, icon: Int, onClick: () ->
     )
 }
 
-
+/** Lines for the titles of the subscriptions; with more the import row would leave the screen. */
+private const val SUBSCRIBED_MAX_LINES = 3

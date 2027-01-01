@@ -77,6 +77,10 @@ import de.kleinabersmart.earloft.core.ui.permission.rememberHomeNetworkError
 import de.kleinabersmart.earloft.core.ui.permission.rememberLocalNetworkRequester
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.autofill.ContentType
+import de.kleinabersmart.earloft.core.ui.components.UsernameField
+import de.kleinabersmart.earloft.core.ui.permission.HomeNetworkRequestHint
+import de.kleinabersmart.earloft.core.ui.permission.rememberHomeNetworkRequester
 
 /**
  * Create ([sourceId] `null`) or edit a server. A new server that is set up already (same type, address and user) isn't
@@ -99,6 +103,10 @@ fun ServerFormScreen(
     LaunchedEffect(existing) {
         if (existing != null) onAlreadySetUp(existing)
     }
+    // Only an address on the home network needs the permission. Via plex.tv there is no address yet, and the account's server is
+    // usually one at home.
+    val askAlways = rememberLocalNetworkRequester(viewModel::save)
+    val askAtHome = rememberHomeNetworkRequester { viewModel.save() }
     ServerFormContent(
         state = state,
         alreadySetUp = alreadySetUp,
@@ -111,7 +119,7 @@ fun ServerFormScreen(
         onPasswordChange = viewModel::onPasswordChange,
         onAllowHttpChange = viewModel::onAllowHttpChange,
         onAutoDownloadChange = viewModel::onAutoDownloadChange,
-        onSave = rememberLocalNetworkRequester(viewModel::save),
+        onSave = { if (state.signsInViaPlex) askAlways() else askAtHome(state.url) },
         onRemove = viewModel::remove,
         onPlexSignIn = viewModel::startPlexSignIn,
         onPlexServerSelect = viewModel::onPlexServerSelect,
@@ -219,6 +227,7 @@ private fun ServerFormContent(
                 modifier = Modifier.fillMaxWidth(),
             )
             HttpConfirmation(state, onAllowHttpChange)
+            if (!state.signsInViaPlex) HomeNetworkRequestHint(state.url)
             if (state.autoDownloadOffered) {
                 // Like the checkbox above: the whole row toggles.
                 Row(
@@ -277,34 +286,26 @@ private fun AddressAndLoginFields(
         value = state.url,
         onValueChange = onUrlChange,
         label = { Text(stringResource(R.string.spoken_abs_url)) },
-        placeholder = {
-            Text(
-                stringResource(
-                    when {
-                        isPlex -> R.string.plex_url_hint
-                        isWebDav -> R.string.webdav_url_hint
-                        else -> R.string.add_server_url_hint
-                    },
-                ),
-            )
-        },
-        // A share is a folder, not a server: where to find its address (Nextcloud) and which password to use.
-        supportingText = if (isWebDav) {
-            { Text(stringResource(R.string.webdav_url_help)) }
-        } else {
-            null
+        supportingText = {
+            when {
+                isPlex -> AddressExample(stringResource(R.string.plex_url_hint))
+                // A share is a folder, not a server: where to find its address (Nextcloud) and which password to use.
+                isWebDav -> Column {
+                    Text(stringResource(R.string.webdav_url_help))
+                    AddressExample(stringResource(R.string.webdav_url_hint))
+                }
+                else -> AddressExample(stringResource(R.string.add_server_url_hint), "http://192.168.0.10:${state.type.usualPort}")
+            }
         },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
         modifier = Modifier.fillMaxWidth(),
     )
     if (!isPlex) {
-        OutlinedTextField(
+        UsernameField(
             value = state.username,
             onValueChange = onUsernameChange,
-            label = { Text(stringResource(R.string.add_server_username)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            label = stringResource(R.string.add_server_username),
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -322,6 +323,7 @@ private fun AddressAndLoginFields(
                 { Text(stringResource(requiredText(state.type))) }
             }
         },
+        contentType = if (isPlex) null else ContentType.Password,
         modifier = Modifier.fillMaxWidth(),
     )
 }
@@ -482,6 +484,13 @@ private val SERVER_TYPES = listOf(
     ServerTypeOption(SourceType.WEBDAV, R.string.add_server_type_webdav, R.string.add_server_type_webdav_summary),
 )
 
+/** The port a server listens on unless it was changed, for the example address. */
+private val SourceType.usualPort: Int
+    get() = when (this) {
+        SourceType.JELLYFIN, SourceType.EMBY -> 8096
+        else -> 4533
+    }
+
 /** Jellyfin and Emby: the password is only used to sign in, the token is stored. */
 private val SourceType.signsIn: Boolean get() = this == SourceType.JELLYFIN || this == SourceType.EMBY
 
@@ -493,6 +502,7 @@ fun ResultText(result: ConnectionResult, type: SourceType, address: String) {
         HomeNetworkError.GRANTED_SINCE -> return
         HomeNetworkError.NONE -> Unit
     }
+    if (result is ConnectionResult.Unreachable) return ErrorWithDetails(stringResource(unreachableText(result.cause)), result.reason)
     val (text, isError) = when (result) {
         is ConnectionResult.Success ->
             stringResource(R.string.add_server_success, result.serverName, result.serverVersion.orEmpty()) to false
@@ -502,7 +512,8 @@ fun ResultText(result: ConnectionResult, type: SourceType, address: String) {
         ConnectionResult.CredentialsNeeded ->
             stringResource(if (type == SourceType.PLEX) R.string.plex_credentials_needed else R.string.add_server_credentials_needed) to true
         ConnectionResult.UnexpectedServer -> stringResource(notServerText(type)) to true
-        is ConnectionResult.Unreachable -> unreachableText(result.reason) to true
+        // Handled above, with its details.
+        is ConnectionResult.Unreachable -> return
         is ConnectionResult.ServerError ->
             stringResource(R.string.add_server_server_error, result.code, result.message.orEmpty()) to true
         // Only for the moment until the existing server's form opens.

@@ -44,6 +44,7 @@ import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
 import de.kleinabersmart.earloft.core.ui.spoken.AudiobookshelfViewModel
 import de.kleinabersmart.earloft.core.ui.spoken.WebDavBooksViewModel
 import de.kleinabersmart.earloft.core.ui.valueOrNull
+import de.kleinabersmart.earloft.ui.permission.audioProblem
 import de.kleinabersmart.earloft.ui.permission.rememberAudioPermissionRequester
 import de.kleinabersmart.earloft.ui.recap.RecapSwitchRow
 import de.kleinabersmart.earloft.ui.spoken.label
@@ -127,6 +128,7 @@ internal fun BookSourcesSettings(
                     onCheckedChange = { enabled ->
                         if (enabled) requestAudioPermission() else viewModel.setUseLocalBooks(false)
                     },
+                    problem = requestAudioPermission.audioProblem(),
                 )
             }
             if (state.useLocalBooks) {

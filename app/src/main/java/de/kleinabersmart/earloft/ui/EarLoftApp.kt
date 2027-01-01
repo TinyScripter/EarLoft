@@ -250,6 +250,10 @@ import androidx.compose.runtime.setValue
 import de.kleinabersmart.earloft.core.ui.spoken.WebDavBookFormScreen
 import de.kleinabersmart.earloft.navigation.YearRecapRoute
 import de.kleinabersmart.earloft.ui.recap.YearRecapScreen
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 @Composable
 fun EarLoftApp(
@@ -268,7 +272,8 @@ fun EarLoftApp(
     alwaysShowNavigationBar: Boolean = true,
     hideMiniPlayerOnScroll: Boolean = true,
     showSetup: Boolean = false,
-    onSetupFinished: () -> Unit = {},
+    /** Ends the setup for good; returns the area it switched to, if any. */
+    onSetupFinished: suspend () -> SpokenMode? = { null },
     playerViewModel: PlayerViewModel = hiltViewModel(),
 ) {
     val navigationState = rememberNavigationState(
@@ -330,10 +335,16 @@ fun EarLoftApp(
     LaunchedEffect(showSetup) {
         if (showSetup) navigator.showSetup()
     }
+    val areaSwitch: SpokenModeViewModel = hiltViewModel()
+    val setupScope = rememberCoroutineScope()
     val finishSetup: () -> Unit = {
         confirmSetupExit = false
-        navigator.closeSetup()
-        onSetupFinished()
+        setupScope.launch {
+            // The page beneath must start in the new area: its pager would save the previous one again.
+            val area = onSetupFinished()
+            if (area != null) withTimeoutOrNull(START_AREA_TIMEOUT_MS) { areaSwitch.loaded.first { it?.mode == area } }
+            navigator.closeSetup()
+        }
     }
 
     // Only derive here: otherwise every player change (play/pause, title, queue, speed) would recompose navigation and
@@ -368,7 +379,6 @@ fun EarLoftApp(
     // Search everywhere finds music genres in the other areas too: the music area is selected first, otherwise the library
     // of the current area would open and the request would wait for the next visit to music.
     val genreRequests = remember { GenreRequests() }
-    val areaSwitch: SpokenModeViewModel = hiltViewModel()
     val openGenre: (String) -> Unit = {
         areaSwitch.setMode(SpokenMode.MUSIC)
         genreRequests.request(it)
@@ -379,6 +389,7 @@ fun EarLoftApp(
     val openPodcastSettings: (String) -> Unit = { navigator.navigate(PodcastSettingsRoute(it)) }
     val openAddPodcast: () -> Unit = { navigator.navigate(AddPodcastRoute()) }
     val setupAudiobookshelf: () -> Unit = { navigator.navigate(AddAudiobookshelfRoute) }
+    val openBookSources: () -> Unit = { navigator.navigate(SettingsTopicRoute(SpokenMode.BOOKS, SettingsTopic.SOURCES)) }
     val openArdSounds: () -> Unit = { navigator.navigate(ArdSoundsRoute()) }
     val editAudiobookshelf: (String) -> Unit = { navigator.navigate(EditAudiobookshelfRoute(it)) }
     // Mode changed: Home and Library close the pages of the previous mode (detail pane included).
@@ -425,7 +436,7 @@ fun EarLoftApp(
                         SpokenHomeScreen(
                             onBookClick = openBook,
                             onOpenQueue = { navigator.navigate(BookQueueRoute) },
-                            onSetup = setupAudiobookshelf,
+                            onOtherSource = openBookSources,
                             onEditServer = editAudiobookshelf,
                             onOpenArdSounds = openArdSounds,
                             onOpenRecap = openRecap,
@@ -472,7 +483,7 @@ fun EarLoftApp(
                             onGroupClick = { kind, name -> navigator.navigate(BookGroupRoute(kind, name)) },
                             onOpenBookmarks = { navigator.navigate(BookmarksRoute(BookKind.BOOK)) },
                             onYearReviewClick = { navigator.navigate(BookYearReviewRoute(it)) },
-                            onSetup = setupAudiobookshelf,
+                            onOtherSource = openBookSources,
                             onEditServer = editAudiobookshelf,
                         )
                     },
@@ -1110,6 +1121,9 @@ private fun coverFliesBackMetadata(cover: CoverKey?, coversFly: () -> Boolean): 
     NavDisplay.popTransitionSpec { if (coversFly()) coverFliesBack() else fadeThrough() } +
         NavDisplay.predictivePopTransitionSpec { if (coversFly()) coverFliesBack() else predictiveBack() }
 }
+
+/** How long ending the setup waits at most for the area it opens in; then the app opens in the previous one. */
+private const val START_AREA_TIMEOUT_MS = 1_000L
 
 /** Fade through (Material): the old screen briefly fades out, the new one fades in with a delay and scales slightly from 0.92 to 1. */
 private fun fadeThrough() = ContentTransform(

@@ -40,9 +40,7 @@ import de.kleinabersmart.earloft.core.data.spoken.SpokenRefresher
 import de.kleinabersmart.earloft.core.data.spoken.SpokenSettings
 import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
 import de.kleinabersmart.earloft.core.data.sync.LibrarySyncer
-import de.kleinabersmart.earloft.core.data.sync.LongScanState
 import de.kleinabersmart.earloft.core.data.sync.LongScans
-import de.kleinabersmart.earloft.core.data.sync.SyncFailure
 import de.kleinabersmart.earloft.core.data.sync.SyncSettings
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.download.DownloadRepository
@@ -51,7 +49,6 @@ import de.kleinabersmart.earloft.core.model.AutoSleepTimer
 import de.kleinabersmart.earloft.core.model.PodcastFeed
 import de.kleinabersmart.earloft.core.model.MobileStreamQuality
 import de.kleinabersmart.earloft.core.model.ReplayGainMode
-import de.kleinabersmart.earloft.core.model.ServerInfo
 import de.kleinabersmart.earloft.core.model.SpokenEffects
 import de.kleinabersmart.earloft.core.model.SpokenMode
 import de.kleinabersmart.earloft.core.playback.EndlessMixSettings
@@ -91,6 +88,7 @@ import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import de.kleinabersmart.earloft.core.ui.orOnError
 import de.kleinabersmart.earloft.core.ui.settings.ServerItem
+import java.io.InputStream
 
 data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -111,7 +109,8 @@ data class SettingsUiState(
     val isLoading: Boolean = true,
     val isFailed: Boolean = false,
     val audiobookServerCount: Int = 0,
-    val podcastFeedCount: Int = 0,
+    /** Titles of the subscriptions by feed ID, in the order of the library. */
+    val podcastTitles: Map<String, String> = emptyMap(),
     /** Archived subscriptions, by title; can be reactivated under Settings → Podcasts → Sources. */
     val archivedPodcasts: List<PodcastFeed> = emptyList(),
     /** Subscriptions whose sync has been failing for several attempts (concept 12.10). */
@@ -178,7 +177,17 @@ data class SettingsUiState(
     val rssBridge: String = "",
     /** Enabled areas (Appearance and sections); the subpages of the others are omitted. */
     val areas: List<SpokenMode> = SpokenMode.entries,
-)
+) {
+    val podcastFeedCount: Int get() = podcastTitles.size
+
+    /** The areas something can come from (setup wizard: without any the app stays empty); as in `SetupState`. */
+    val areasWithSource: Set<SpokenMode>
+        get() = buildSet {
+            if (servers.isNotEmpty() || useLocalMedia) add(SpokenMode.MUSIC)
+            if (podcastTitles.isNotEmpty() || useLocalPodcasts) add(SpokenMode.PODCASTS)
+            if (audiobookServerCount > 0 || useLocalBooks || ardSoundsBooks) add(SpokenMode.BOOKS)
+        }
+}
 
 private data class GeneralSettings(
     val themeMode: ThemeMode,
@@ -202,6 +211,21 @@ sealed interface TransferMessage {
 }
 
 private const val TAG = "SettingsViewModel"
+
+/** Every SQLite file starts with this, including the terminating zero. */
+private val SQLITE_HEADER = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII)
+
+/** Whether [input] is an SQLite database; reads only its first bytes. */
+internal fun isSqliteFile(input: InputStream): Boolean {
+    val start = ByteArray(SQLITE_HEADER.size)
+    var read = 0
+    while (read < start.size) {
+        val count = input.read(start, read, start.size - read)
+        if (count < 0) return false
+        read += count
+    }
+    return start.contentEquals(SQLITE_HEADER)
+}
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -327,7 +351,7 @@ class SettingsViewModel @Inject constructor(
         // WebDAV shares with audiobooks count as servers, as the music ones do in the music row.
         state.copy(audiobookServerCount = list.size + shares.size, ardSoundsBooks = ard)
     }.combine(combine(podcastRepository.feeds, podcastRepository.archivedFeeds, ::Pair)) { state, (feeds, archived) ->
-        state.copy(podcastFeedCount = feeds.size, archivedPodcasts = archived, problemPodcasts = feeds.filter { it.hasProblem })
+        state.copy(podcastTitles = feeds.associate { it.id to it.title }, archivedPodcasts = archived, problemPodcasts = feeds.filter { it.hasProblem })
     }.combine(combine(librarySettings.syncIntervalDays, librarySettings.mobileStreamQuality, ::Pair)) { state, (days, quality) ->
         state.copy(syncIntervalDays = days, mobileStreamQuality = quality)
     }.combine(
@@ -636,16 +660,24 @@ class SettingsViewModel @Inject constructor(
 
     fun refreshPodcasts() = podcastRefresher.refreshAll()
 
+    /** The failure [report] showed last, possibly still visible. */
+    @Volatile
+    private var lastFailure: SnackbarMessage? = null
+
     /**
      * Reports the result of an import, export or reset via the app-wide snackbars: the job runs in the app scope, and its
-     * result must reach the user even if the page is gone by then (review2 J62); failures stay until they are dismissed.
+     * result must reach the user even if the page is gone by then (review2 J62); failures stay until they are dismissed or the
+     * next attempt has a result, which would otherwise wait unseen behind the outdated failure.
      */
     private fun report(message: TransferMessage) {
         val failed = message == TransferMessage.ImportFailed || message == TransferMessage.ExportFailed ||
             message == TransferMessage.DatabaseImportFailed || message == TransferMessage.DatabaseExportFailed
         // Indefinite: a failure stays with its dismiss button; `keep` alone only protects it from being replaced and still expires.
         val duration = if (failed) SnackbarDuration.Indefinite else SnackbarDuration.Long
-        snackbars.show(SnackbarMessage(transferMessageText(context.resources, message), duration = duration, keep = failed))
+        val snackbar = SnackbarMessage(transferMessageText(context.resources, message), duration = duration, keep = failed)
+        lastFailure?.let(snackbars::withdraw)
+        lastFailure = snackbar.takeIf { failed }
+        snackbars.show(snackbar)
     }
 
     /**
@@ -661,6 +693,24 @@ class SettingsViewModel @Inject constructor(
 
     /** How many subscriptions importing [uri] with "replace" would remove (for the confirmation); `null` = file not readable. */
     suspend fun opmlReplaceRemovals(uri: Uri): Int? = opmlImporter.replaceRemovals(uri)
+
+    /**
+     * Takes over the subscriptions of another podcast app (setup wizard): a database file with its listening progress, otherwise
+     * OPML. Told apart by the content, as the file picker shows both without a hint at which is which.
+     */
+    fun importFromPodcastApp(uri: Uri) {
+        applicationScope.launch {
+            val isDatabase = withContext(Dispatchers.IO) {
+                try {
+                    context.contentResolver.openInputStream(uri)?.use(::isSqliteFile) == true
+                } catch (e: IOException) {
+                    Log.w(TAG, "File not readable", e)
+                    false
+                }
+            }
+            if (isDatabase) importImportData(uri) else importOpml(uri, replace = false)
+        }
+    }
 
     /**
      * Reads the database file from [uri]: missing active subscriptions, listening progress and listening time (statistics).

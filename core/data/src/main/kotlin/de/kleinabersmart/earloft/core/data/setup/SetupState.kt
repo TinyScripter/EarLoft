@@ -13,6 +13,7 @@ import de.kleinabersmart.earloft.core.data.sync.LibrarySettings
 import de.kleinabersmart.earloft.core.database.dao.BookDao
 import de.kleinabersmart.earloft.core.database.dao.PodcastDao
 import de.kleinabersmart.earloft.core.database.dao.SourceDao
+import de.kleinabersmart.earloft.core.model.SpokenMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -35,7 +36,8 @@ private val Context.setupDataStore: DataStore<Preferences> by preferencesDataSto
 class SetupState internal constructor(
     private val dataStore: DataStore<Preferences>,
     private val awaitRestore: suspend () -> Unit,
-    private val hasContent: suspend () -> Boolean,
+    private val areasWithSource: suspend () -> Set<SpokenMode>,
+    private val openStartArea: suspend (withSource: Set<SpokenMode>) -> SpokenMode?,
 ) {
     @Inject constructor(
         @ApplicationContext context: Context,
@@ -48,11 +50,19 @@ class SetupState internal constructor(
     ) : this(
         dataStore = context.setupDataStore,
         awaitRestore = backup::awaitRestore,
-        hasContent = {
-            sourceDao.getServers().isNotEmpty() || bookDao.servers().isNotEmpty() || bookDao.webDavServers().isNotEmpty() ||
-                podcastDao.feeds().isNotEmpty() ||
-                librarySettings.useLocalMedia.first() || spokenSettings.useLocalBooks.first() ||
-                spokenSettings.useLocalPodcasts.first()
+        areasWithSource = {
+            buildSet {
+                if (sourceDao.getServers().isNotEmpty() || librarySettings.useLocalMedia.first()) add(SpokenMode.MUSIC)
+                if (podcastDao.feeds().isNotEmpty() || spokenSettings.useLocalPodcasts.first()) add(SpokenMode.PODCASTS)
+                if (bookDao.servers().isNotEmpty() || bookDao.webDavServers().isNotEmpty() || spokenSettings.useLocalBooks.first() ||
+                    spokenSettings.ardSoundsBooks.first()
+                ) {
+                    add(SpokenMode.BOOKS)
+                }
+            }
+        },
+        openStartArea = { withSource ->
+            startArea(spokenSettings.mode.first(), spokenSettings.areas.first(), withSource)?.also { spokenSettings.setMode(it) }
         },
     )
 
@@ -61,15 +71,22 @@ class SetupState internal constructor(
         if (done != null) emit(!done) else decide()
     }
 
-    /** Wizard finished, whether via "To the app" or "Skip"; it no longer appears on its own. */
-    suspend fun finish() {
+    /**
+     * Wizard finished, whether via "To the app" or "Skip"; it no longer appears on its own. The first time the app then opens in an
+     * area with a source: someone who only subscribed to podcasts would otherwise see the empty music page. Returns the area it
+     * switched to, `null` if the selected one stays.
+     */
+    suspend fun finish(): SpokenMode? {
+        val firstTime = dataStore.data.first()[KEY_DONE] != true
+        val area = if (firstTime) openStartArea(areasWithSource()) else null
         dataStore.edit { it[KEY_DONE] = true }
+        return area
     }
 
     /** Writes the decision; [pending] emits it with the change. */
     private suspend fun decide() {
         awaitRestore()
-        val done = hasContent()
+        val done = areasWithSource().isNotEmpty()
         dataStore.edit { if (KEY_DONE !in it) it[KEY_DONE] = done }
     }
 
@@ -77,3 +94,7 @@ class SetupState internal constructor(
         val KEY_DONE = booleanPreferencesKey("setup_done")
     }
 }
+
+/** The area to switch to after the setup: the first of [areas] [withSource], `null` if [current] has one itself or none has. */
+internal fun startArea(current: SpokenMode, areas: List<SpokenMode>, withSource: Set<SpokenMode>): SpokenMode? =
+    if (current in withSource) null else areas.firstOrNull { it in withSource }

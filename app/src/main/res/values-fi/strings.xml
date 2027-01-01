@@ -10,6 +10,8 @@
     <string name="permission_title">Pääsy musiikkiisi</string>
     <string name="permission_text">EarLoft tarvitsee luvan lukea tämän laitteen musiikkia.</string>
     <string name="permission_denied_text">Pääsy estettiin. Voit sallia sen sovelluksen asetuksissa kohdassa ”Luvat”.</string>
+    <string name="permission_audio_title">Pääsy äänitiedostoihin</string>
+    <string name="permission_audio_needed">Ilman käyttöoikeutta EarLoft ei löydä äänitiedostoja tästä laitteesta.</string>
     <string name="permission_grant">Salli pääsy</string>
     <string name="permission_skip">Jatka ilman laitteen musiikkia</string>
 
@@ -67,7 +69,8 @@
     <string name="sort_recently_added">Viimeksi lisätyt</string>
     <string name="sort_recently_played">Viimeksi kuunnellut</string>
     <string name="sort_album_count">Eniten albumeja</string>
-    <string name="library_empty">Ei vielä musiikkia. Määritä musiikkipalvelin tai käytä tämän laitteen musiikkia (Asetukset → Musiikki → Lähteet).</string>
+    <string name="library_empty">Ei vielä musiikkia. Määritä musiikkipalvelin (Navidrome, Subsonic, Jellyfin, Emby, Plex, WebDAV) tai käytä tämän laitteen musiikkia.</string>
+    <string name="library_empty_on_device">Tästä laitteesta ei löytynyt musiikkia. Kopioi siihen musiikkia tai määritä musiikkipalvelin.</string>
     <string name="spoken_no_series">Ei vielä sarjoja.</string>
     <string name="spoken_no_authors">Ei vielä kirjailijoita.</string>
     <string name="library_syncing">Päivitetään kirjastoa…</string>
@@ -285,7 +288,7 @@
     <string name="settings_licenses">Lisenssit</string>
     <string name="about_title">Tietoja sovelluksesta</string>
     <string name="about_version">Versio %1$s</string>
-    <string name="about_text">EarLoft on soitin omalle kokoelmallesi: musiikkia, podcasteja ja äänikirjoja tältä laitteelta ja verkosta, kukin laji yhdessä yhteisessä kirjastossa. Musiikki tulee myös Navidrome-, Subsonic-, Jellyfin-, Emby- tai Plex-palvelimiltasi, podcastit mistä tahansa syötteestä ja äänikirjat Audiobookshelf-palvelimeltasi. Kaiken voi ladata offline-kuunteluun, äänikirjojen edistyminen synkronoidaan palvelimesi kanssa, ja musiikki, podcastit ja äänikirjat soivat myös Wear OS -kellossasi.</string>
+    <string name="about_text">EarLoft on soitin omalle kokoelmallesi: musiikkia, podcasteja ja äänikirjoja tältä laitteelta ja verkosta, kukin laji yhdessä yhteisessä kirjastossa. Musiikki tulee myös Navidrome-, Subsonic-, Jellyfin-, Emby-, Plex- tai WebDAV-palvelimiltasi, podcastit mistä tahansa syötteestä ja äänikirjat Audiobookshelf-palvelimeltasi. Kaiken voi ladata offline-kuunteluun, äänikirjojen edistyminen synkronoidaan palvelimesi kanssa, ja musiikki, podcastit ja äänikirjat soivat myös Wear OS -kellossasi.</string>
     <string name="about_help">Kysyttävää käytöstä? Ohjeet ja usein kysytyt kysymykset (englanniksi):</string>
     <string name="about_more_info">Lisätietoja ja lähdekoodi löytyvät GitHubista:</string>
     <string name="about_feedback">Ilmoita virheistä ja ominaisuustoiveista vianseurannassa:</string>
@@ -665,13 +668,15 @@
     <string name="spoken_continue_series">Jatka sarjaa</string>
     <string name="spoken_downloaded">Ladatut</string>
     <string name="spoken_recently_finished">Viimeksi kuunneltu loppuun</string>
-    <string name="spoken_no_server">Audiobookshelf-palvelinta ei ole vielä määritetty.</string>
+    <string name="spoken_no_server">Ei vielä äänikirjoja. Käytä tämän laitteen ”Audiobooks”-kansion äänikirjoja tai määritä Audiobookshelf, WebDAV tai ARD Sounds.</string>
     <string name="spoken_no_books">Ei vielä äänikirjoja.</string>
+    <string name="spoken_no_books_on_device">Ei vielä äänikirjoja. Tässä laitteessa EarLoft etsii niitä ”Audiobooks”-kansiosta.</string>
     <string name="spoken_login_expired">Kirjautuminen palvelimeen ”%1$s” on vanhentunut. Kirjaudu uudelleen nähdäksesi sen äänikirjat.</string>
     <string name="spoken_key_missing">Palvelin ”%1$s” tarvitsee API-avaimen uudelleen (esimerkiksi palautuksen jälkeen toisella laitteella).</string>
     <string name="spoken_sign_in_again">Kirjaudu uudelleen</string>
     <string name="spoken_enter_key">Anna API-avain</string>
     <string name="spoken_setup">Määritä Audiobookshelf</string>
+    <string name="spoken_other_source">Määritä toinen lähde</string>
     <string name="spoken_play">Toista</string>
     <string name="spoken_resume">Jatka</string>
     <string name="spoken_play_again">Toista uudelleen</string>
@@ -1323,13 +1328,16 @@
     <string name="setup_start">Aloitetaan</string>
     <string name="setup_finish">Avaa sovellus</string>
     <string name="setup_welcome_title">Tervetuloa EarLoftiin</string>
-    <string name="setup_welcome_text">EarLoft toistaa omaa kokoelmaasi: musiikkia Navidrome-, Subsonic-, Jellyfin-, Emby- tai Plex-palvelimeltasi, podcasteja mistä tahansa syötteestä ja äänikirjoja Audiobookshelfista sekä tämän laitteen tiedostoja. Kaiken voi ladata, ja kaikki soi myös Wear OS -kellossasi ja Android Autossa.</string>
+    <string name="setup_welcome_text">EarLoft toistaa musiikkisi, podcastisi ja äänikirjasi omalta palvelimeltasi tai suoraan tästä laitteesta. Kaiken voi ladata, ja kaikki soi myös Wear OS -kellossasi ja Android Autossa.</string>
     <string name="setup_welcome_hint">Seuraavissa vaiheissa määrität, mistä kaikki tulee. Voit ohittaa minkä tahansa vaiheen ja muuttaa kaiken myöhemmin asetuksissa.</string>
     <string name="setup_areas_title">Mitä kuuntelet?</string>
     <string name="setup_areas_text">Valitse osiot, jotka EarLoft näyttää. Seuraavat vaiheet koskevat vain niitä.</string>
-    <string name="setup_music_text">Lisää musiikkipalvelimesi, käytä tämän laitteen musiikkia tai molempia. Useasta lähteestä löytyvät kappaleet näkyvät vain kerran.</string>
-    <string name="setup_podcasts_text">Tilaa podcasteja hakemalla hakemistosta tai antamalla syötteen osoite. Ota käyttöön hakemistot, joista haluat hakea.</string>
-    <string name="setup_books_text">Yhdistä Audiobookshelf-palvelimesi tai käytä tämän laitteen ”Audiobooks”-kansion äänikirjoja.</string>
+    <string name="setup_music_text">Lisää musiikkipalvelimesi (Navidrome, Subsonic, Jellyfin, Emby, Plex, WebDAV), käytä tämän laitteen musiikkia tai molempia. Useasta lähteestä löytyvät kappaleet näkyvät vain kerran.</string>
+    <string name="setup_podcasts_text">Ota käyttöön hakemistot, joista haluat hakea. Niiden alla tilaat podcasteja haulla tai syötteen osoitteella.</string>
+    <string name="setup_podcasts_import">Siirrä toisesta podcast-sovelluksesta</string>
+    <string name="setup_podcasts_import_summary">Tilaukset OPML-tiedostosta tai kuuntelun edistymisen kanssa tietokantatiedostosta (.db)</string>
+    <string name="setup_podcast_subscribed">”%1$s” tilattu</string>
+    <string name="setup_books_text">Yhdistä Audiobookshelf-palvelimesi tai WebDAV-jako, tai käytä tämän laitteen ”Audiobooks”-kansion äänikirjoja.</string>
     <string name="setup_section_servers">Palvelimet</string>
     <string name="setup_section_subscriptions">Tilaukset</string>
     <string name="setup_section_device">Tällä laitteella</string>
@@ -1337,6 +1345,7 @@
     <string name="setup_notifications_text">EarLoft kertoo uudesta musiikista, jaksoista ja äänikirjoista ja näyttää latausten edistymisen. Toistettavan sisällön ilmoitus näkyy ilman tätäkin lupaa.</string>
     <string name="setup_notifications_allow">Salli ilmoitukset</string>
     <string name="setup_notifications_granted">Ilmoitukset on sallittu</string>
+    <string name="permission_notifications_denied_text">Ilmoitukset estettiin. Voit sallia ne sovelluksen asetuksissa kohdassa ”Ilmoitukset”.</string>
     <string name="setup_watch_text">Jos haluat ottaa jotain mukaan kelloon, napauta kellokuvaketta albumissa, soittolistassa, suosikeissasi, jaksossa tai äänikirjassa. Kello lataa sen ja toistaa sitä ilman puhelinta.</string>
     <string name="setup_watch_missing_text">Wear OS -kello on yhdistetty. Asenna EarLoft myös siihen, niin voit ottaa musiikin, podcastit ja äänikirjat mukaan ilman puhelinta.</string>
     <string name="setup_watch_hint">Lisää kohdassa Asetukset → Kello: tallennustilan raja ja kellon sisältö.</string>
@@ -1344,6 +1353,7 @@
     <string name="setup_section_colors">Värit</string>
     <string name="setup_done_title">Valmista</string>
     <string name="setup_done_text">Kaiken tässä määrittämäsi voi muuttaa asetuksissa. Voit myös avata tämän ohjatun määrityksen sieltä uudelleen. Kysyttävää käytöstä? Ohjeet ja usein kysytyt kysymykset löydät kohdasta Asetukset → Tietoja.</string>
+    <string name="setup_done_empty_text">Ilman lähdettä EarLoft pysyy tyhjänä. Valitse lähde nyt tai myöhemmin asetuksissa.</string>
     <string name="setup_exit_title">Lopetetaanko määritys?</string>
     <string name="setup_exit_text">Kaikki tähän mennessä määrittämäsi säilyy. Voit avata ohjatun määrityksen uudelleen milloin tahansa kohdassa Asetukset → Tietoja.</string>
     <string name="setup_exit_confirm">Lopeta</string>

@@ -10,6 +10,8 @@
     <string name="permission_title">Adgang til din musik</string>
     <string name="permission_text">EarLoft skal have tilladelse til at læse musikken på denne enhed.</string>
     <string name="permission_denied_text">Adgang blev afvist. Du kan tillade den i appindstillingerne under »Tilladelser«.</string>
+    <string name="permission_audio_title">Adgang til lydfiler</string>
+    <string name="permission_audio_needed">Uden adgang finder EarLoft ingen lydfiler på denne enhed.</string>
     <string name="permission_grant">Tillad adgang</string>
     <string name="permission_skip">Fortsæt uden musik fra denne enhed</string>
 
@@ -67,7 +69,8 @@
     <string name="sort_recently_added">Tilføjet for nylig</string>
     <string name="sort_recently_played">Afspillet for nylig</string>
     <string name="sort_album_count">Flest album</string>
-    <string name="library_empty">Ingen musik endnu. Konfigurer en musikserver, eller brug musikken på denne enhed (Indstillinger → Musik → Kilder).</string>
+    <string name="library_empty">Ingen musik endnu. Konfigurer en musikserver (Navidrome, Subsonic, Jellyfin, Emby, Plex, WebDAV), eller brug musikken på denne enhed.</string>
+    <string name="library_empty_on_device">Der blev ikke fundet musik på denne enhed. Kopiér musik til den, eller konfigurer en musikserver.</string>
     <string name="spoken_no_series">Ingen serier endnu.</string>
     <string name="spoken_no_authors">Ingen forfattere endnu.</string>
     <string name="library_syncing">Opdaterer biblioteket …</string>
@@ -285,7 +288,7 @@
     <string name="settings_licenses">Licenser</string>
     <string name="about_title">Om appen</string>
     <string name="about_version">Version %1$s</string>
-    <string name="about_text">EarLoft er en afspiller til din egen samling: musik, podcasts og lydbøger fra denne enhed og fra netværket, hver især i ét fælles bibliotek. Musik kommer også fra dine Navidrome-, Subsonic-, Jellyfin-, Emby- eller Plex-servere, podcasts fra ethvert feed og lydbøger fra din Audiobookshelf-server. Alt kan downloades, så du kan lytte offline, fremskridt i lydbøger synkroniseres med din server, og musik, podcasts og lydbøger kan også afspilles på dit Wear OS-ur.</string>
+    <string name="about_text">EarLoft er en afspiller til din egen samling: musik, podcasts og lydbøger fra denne enhed og fra netværket, hver især i ét fælles bibliotek. Musik kommer også fra dine Navidrome-, Subsonic-, Jellyfin-, Emby-, Plex- eller WebDAV-servere, podcasts fra ethvert feed og lydbøger fra din Audiobookshelf-server. Alt kan downloades, så du kan lytte offline, fremskridt i lydbøger synkroniseres med din server, og musik, podcasts og lydbøger kan også afspilles på dit Wear OS-ur.</string>
     <string name="about_help">Spørgsmål om brugen? Hjælp og ofte stillede spørgsmål (på engelsk):</string>
     <string name="about_more_info">Du finder flere oplysninger og kildekoden på GitHub:</string>
     <string name="about_feedback">Rapportér fejl og ønsker til funktioner i issue-trackeren:</string>
@@ -665,13 +668,15 @@
     <string name="spoken_continue_series">Fortsæt serie</string>
     <string name="spoken_downloaded">Downloadet</string>
     <string name="spoken_recently_finished">Færdige for nylig</string>
-    <string name="spoken_no_server">Der er ikke konfigureret nogen Audiobookshelf-server endnu.</string>
+    <string name="spoken_no_server">Ingen lydbøger endnu. Brug dem i mappen »Audiobooks« på denne enhed, eller konfigurer Audiobookshelf, WebDAV eller ARD Sounds.</string>
     <string name="spoken_no_books">Ingen lydbøger endnu.</string>
+    <string name="spoken_no_books_on_device">Ingen lydbøger endnu. På denne enhed leder EarLoft efter dem i mappen »Audiobooks«.</string>
     <string name="spoken_login_expired">Login til »%1$s« er udløbet. Log ind igen for at se dens lydbøger.</string>
     <string name="spoken_key_missing">»%1$s« skal have sin API-nøgle igen (f.eks. efter en gendannelse på en anden enhed).</string>
     <string name="spoken_sign_in_again">Log ind igen</string>
     <string name="spoken_enter_key">Angiv API-nøgle</string>
     <string name="spoken_setup">Konfigurer Audiobookshelf</string>
+    <string name="spoken_other_source">Konfigurer en anden kilde</string>
     <string name="spoken_play">Afspil</string>
     <string name="spoken_resume">Genoptag</string>
     <string name="spoken_play_again">Afspil igen</string>
@@ -1323,13 +1328,16 @@
     <string name="setup_start">Kom i gang</string>
     <string name="setup_finish">Åbn appen</string>
     <string name="setup_welcome_title">Velkommen til EarLoft</string>
-    <string name="setup_welcome_text">EarLoft afspiller din egen samling: musik fra din Navidrome-, Subsonic-, Jellyfin-, Emby- eller Plex-server, podcasts fra ethvert feed og lydbøger fra Audiobookshelf samt filerne på denne enhed. Alt kan downloades og kan også afspilles på dit Wear OS-ur og i Android Auto.</string>
+    <string name="setup_welcome_text">EarLoft afspiller din musik, dine podcasts og dine lydbøger, fra din egen server eller direkte fra denne enhed. Alt kan downloades og kan også afspilles på dit Wear OS-ur og i Android Auto.</string>
     <string name="setup_welcome_hint">I de næste trin konfigurerer du, hvor det hele kommer fra. Du kan springe ethvert trin over og ændre alt senere i indstillingerne.</string>
     <string name="setup_areas_title">Hvad lytter du til?</string>
     <string name="setup_areas_text">Vælg de områder, EarLoft skal vise. De næste trin handler kun om dem.</string>
-    <string name="setup_music_text">Tilføj din musikserver, brug musikken på denne enhed, eller begge dele. Sange, der findes i flere kilder, vises kun én gang.</string>
-    <string name="setup_podcasts_text">Abonner på podcasts ved at søge i et katalog eller angive feedadressen. Slå de kataloger til, du vil søge i.</string>
-    <string name="setup_books_text">Forbind din Audiobookshelf-server, eller brug lydbøgerne i mappen »Audiobooks« på denne enhed.</string>
+    <string name="setup_music_text">Tilføj din musikserver (Navidrome, Subsonic, Jellyfin, Emby, Plex, WebDAV), brug musikken på denne enhed, eller begge dele. Sange, der findes i flere kilder, vises kun én gang.</string>
+    <string name="setup_podcasts_text">Slå de kataloger til, du vil søge i. Under dem abonnerer du på podcasts, via søgning eller med feedets adresse.</string>
+    <string name="setup_podcasts_import">Overfør fra en anden podcastapp</string>
+    <string name="setup_podcasts_import_summary">Abonnementer fra en OPML-fil eller med lyttefremskridt fra en databasefil (.db)</string>
+    <string name="setup_podcast_subscribed">Abonnerer på »%1$s«</string>
+    <string name="setup_books_text">Forbind din Audiobookshelf-server eller et WebDAV-share, eller brug lydbøgerne i mappen »Audiobooks« på denne enhed.</string>
     <string name="setup_section_servers">Servere</string>
     <string name="setup_section_subscriptions">Abonnementer</string>
     <string name="setup_section_device">På denne enhed</string>
@@ -1337,6 +1345,7 @@
     <string name="setup_notifications_text">EarLoft giver dig besked om ny musik, nye afsnit og nye lydbøger og viser, hvordan downloads skrider frem. Notifikationen for det, der afspilles, vises også uden denne tilladelse.</string>
     <string name="setup_notifications_allow">Tillad notifikationer</string>
     <string name="setup_notifications_granted">Notifikationer er tilladt</string>
+    <string name="permission_notifications_denied_text">Notifikationer blev afvist. Du kan tillade dem i appindstillingerne under »Notifikationer«.</string>
     <string name="setup_watch_text">Hvis du vil have noget med på uret, skal du trykke på ursymbolet ved et album, en playliste, dine favoritter, et afsnit eller en lydbog. Uret downloader det og afspiller det uden telefonen.</string>
     <string name="setup_watch_missing_text">Et Wear OS-ur er forbundet. Installer også EarLoft på det for at tage musik, podcasts og lydbøger med uden din telefon.</string>
     <string name="setup_watch_hint">Mere under Indstillinger → Ur: grænse for lagerplads og hvad der er på uret.</string>
@@ -1344,6 +1353,7 @@
     <string name="setup_section_colors">Farver</string>
     <string name="setup_done_title">Alt er klar</string>
     <string name="setup_done_text">Alt, hvad du har konfigureret her, kan ændres i indstillingerne. Du kan også åbne denne opsætning igen der. Spørgsmål om brugen? Hjælp og ofte stillede spørgsmål finder du under Indstillinger → Om.</string>
+    <string name="setup_done_empty_text">Uden en kilde forbliver EarLoft tom. Vælg en nu eller senere i indstillingerne.</string>
     <string name="setup_exit_title">Vil du afslutte opsætningen?</string>
     <string name="setup_exit_text">Alt, hvad du har konfigureret indtil nu, bevares. Du kan til enhver tid åbne opsætningen igen under Indstillinger → Om.</string>
     <string name="setup_exit_confirm">Afslut</string>

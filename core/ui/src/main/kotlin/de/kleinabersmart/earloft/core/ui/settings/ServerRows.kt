@@ -145,7 +145,7 @@ fun ServerRow(
                 Text(
                     status,
                     color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = STATUS_LINES,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (homeNetworkBlocked) HomeNetworkSettingsButton()
@@ -207,7 +207,7 @@ fun AbsServerRow(
                     Text(
                         status,
                         color = if ((keyLost || failure != null) && server.enabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
+                        maxLines = STATUS_LINES,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (homeNetworkBlocked) HomeNetworkSettingsButton()
@@ -294,7 +294,7 @@ fun WebDavBookRow(
                 Text(
                     status,
                     color = if (server.enabled && (item.passwordLost || failure != null)) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = STATUS_LINES,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (homeNetworkBlocked) HomeNetworkSettingsButton()
@@ -305,6 +305,9 @@ fun WebDavBookRow(
         trailingContent = if (narrow) null else actions,
     )
 }
+
+/** Room for "Last update failed" with what to check, also in the longer languages. */
+private const val STATUS_LINES = 4
 
 const val MINUTE_MS = 60_000L
 private const val HOUR_MS = 60 * MINUTE_MS
@@ -322,8 +325,8 @@ fun relativeAge(ageMs: Long): String = when {
 @Composable
 private fun syncFailureText(failure: SyncFailure, type: SourceType?): String = when (failure) {
     SyncFailure.WrongCredentials -> stringResource(R.string.add_server_wrong_credentials)
-    SyncFailure.UnexpectedServer -> stringResource(if (type == null) R.string.spoken_abs_error_unreachable else notServerText(type))
-    is SyncFailure.Unreachable -> unreachableText(failure.reason)
+    SyncFailure.UnexpectedServer -> stringResource(if (type == null) R.string.spoken_abs_error_not_server else notServerText(type))
+    is SyncFailure.Unreachable -> stringResource(unreachableText(failure.cause))
     is SyncFailure.ServerError -> stringResource(R.string.add_server_server_error, failure.code, failure.message.orEmpty())
     is SyncFailure.LibraryChanged -> stringResource(R.string.sync_failed_library_changed, failure.libraryName)
     SyncFailure.PermissionMissing -> stringResource(R.string.sync_failed_permission)

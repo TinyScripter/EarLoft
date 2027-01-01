@@ -8,11 +8,14 @@ import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.core.app.ActivityOptionsCompat
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.core.app.ActivityOptionsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import de.kleinabersmart.earloft.core.ui.R as UiR
 import de.kleinabersmart.earloft.ui.permission.rememberPermissionRequester
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -61,14 +64,23 @@ class PermissionRequesterRestoreTest {
         val tester = StateRestorationTester(rule)
         tester.setContent {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides deniedForGood) {
-                request = rememberPermissionRequester(PERMISSION, isGranted = { granted }, onResult = { results += it })
+                request = rememberPermissionRequester(
+                    PERMISSION,
+                    deniedTitle = R.string.permission_audio_title,
+                    deniedText = R.string.permission_denied_text,
+                    isGranted = { granted },
+                    onResult = { results += it },
+                )
             }
         }
 
         rule.runOnIdle { request() }
         rule.waitForIdle()
-        assertEquals("to the settings", 1, settings.hits)
+        assertEquals("not without asking", 0, settings.hits)
         assertEquals(listOf(false), results.toList())
+        rule.onNodeWithText(instrumentation.targetContext.getString(UiR.string.permission_open_settings)).performClick()
+        rule.waitForIdle()
+        assertEquals("to the settings", 1, settings.hits)
 
         // Granted in the settings; meanwhile the activity was created anew.
         granted = true

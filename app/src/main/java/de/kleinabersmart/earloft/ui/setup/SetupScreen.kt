@@ -67,6 +67,14 @@ import de.kleinabersmart.earloft.core.ui.spoken.WebDavBooksViewModel
 import de.kleinabersmart.earloft.core.ui.spoken.WebDavBookItem
 import de.kleinabersmart.earloft.core.ui.components.group
 import de.kleinabersmart.earloft.core.ui.components.ListGroup
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalResources
+import de.kleinabersmart.earloft.core.ui.settings.areaIcon
+import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.ui.permission.audioProblem
 
 /**
  * The pages that apply on this device, for the enabled areas ([areas]) and with or without a watch ([watch]),
@@ -142,15 +150,21 @@ fun SetupScreen(
     val requestLocalBooks = rememberAudioPermissionRequester { if (it) viewModel.setUseLocalBooks(true) }
     // Import as in the settings; snackbars report the results.
     val restoreBackup = rememberFullBackupImport(backupViewModel)
-    val podcastDatabaseLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) viewModel.importImportData(uri)
+    val podcastsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.importFromPodcastApp(uri)
     }
+    if (page == SetupPage.PODCASTS) SubscribedMessage(state)
+    val localProblems = listOf(
+        SpokenMode.MUSIC to requestLocalMusic.audioProblem(),
+        SpokenMode.PODCASTS to requestLocalPodcasts.audioProblem(),
+        SpokenMode.BOOKS to requestLocalBooks.audioProblem(),
+    ).mapNotNull { (area, problem) -> problem?.let { area to it } }.toMap()
     val actions = SetupActions(
         onRestoreBackup = restoreBackup,
         onAddMusicServer = onAddMusicServer,
         onEditMusicServer = onEditMusicServer,
         onAddPodcast = onAddPodcast,
-        onImportPodcastDatabase = { podcastDatabaseLauncher.launchOrHint(arrayOf("*/*"), context) },
+        onImportPodcasts = { podcastsLauncher.launchOrHint(arrayOf("*/*"), context) },
         onAddAudiobookshelf = onAddAudiobookshelf,
         onEditAudiobookshelf = onEditAudiobookshelf,
         onAddWebDavBooks = onAddWebDavBooks,
@@ -165,6 +179,7 @@ fun SetupScreen(
         setOnlineLyrics = viewModel::setOnlineLyrics,
         setAuthorImages = viewModel::setAuthorImages,
         setArdSoundsBooks = viewModel::setArdSoundsBooks,
+        localProblems = localProblems,
     )
     val moreActions = SetupMoreActions(
         setWatchQuality = watchViewModel::setQuality,
@@ -177,6 +192,21 @@ fun SetupScreen(
         page, state, absServers, watch, watchSettings, actions, moreActions, onNext, onBack, onSkip, onFinish, modifier,
         webDavShares = webDavShares,
     )
+}
+
+/** "… subscribed" on the return from "Add podcast": the form closes at once, and the list alone is easily overlooked. */
+@Composable
+private fun SubscribedMessage(state: SettingsUiState) {
+    val snackbars = LocalSnackbars.current
+    val resources = LocalResources.current
+    var known by rememberSaveable { mutableStateOf<List<String>?>(null) }
+    LaunchedEffect(state.isLoading, state.podcastTitles) {
+        if (state.isLoading) return@LaunchedEffect
+        // Several at once come from an import, which reports itself.
+        val added = known?.let { ids -> state.podcastTitles.filterKeys { it !in ids } }.orEmpty().values.singleOrNull()
+        known = ArrayList(state.podcastTitles.keys)
+        if (added != null) snackbars.show(resources.getString(R.string.setup_podcast_subscribed, added))
+    }
 }
 
 @Composable
@@ -222,7 +252,7 @@ private fun SetupContent(
             SetupPage.NOTIFICATIONS -> notificationsPage()
             SetupPage.WATCH -> watchPage(watch ?: WatchSetup.NONE, watchSettings, moreActions)
             SetupPage.DESIGN -> designPage(state, moreActions)
-            SetupPage.DONE -> donePage()
+            SetupPage.DONE -> donePage(state, actions)
         }
     }
 }
@@ -375,8 +405,47 @@ private fun NotificationsAllow() {
     }
 }
 
-private fun LazyListScope.donePage() {
-    pageHeader(R.string.setup_done_title, R.string.setup_done_text, icon = DesignR.drawable.ic_check)
+/** Without any source the app would open empty: then the quickest ways to one. Finishing stays possible. */
+private fun LazyListScope.donePage(state: SettingsUiState, actions: SetupActions) {
+    // Not "All set" for a moment before the sources are known.
+    if (state.isLoading) return
+    if (state.isFailed || state.areas.any { it in state.areasWithSource }) {
+        pageHeader(R.string.setup_done_title, R.string.setup_done_text, icon = DesignR.drawable.ic_check)
+    } else {
+        pageHeader(R.string.settings_no_source, R.string.setup_done_empty_text, icon = areaIcon(state.areas.first()))
+        item(key = "sources") { MissingSourceButtons(state.areas, actions) }
+    }
+}
+
+/** Files on this device, a server and a podcast, as far as they fit the enabled [areas]. */
+@Composable
+private fun MissingSourceButtons(areas: List<SpokenMode>, actions: SetupActions) {
+    val music = SpokenMode.MUSIC in areas
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (music || SpokenMode.BOOKS in areas) {
+            FilledTonalButton(onClick = { if (music) actions.setLocalMusic(true) else actions.setLocalBooks(true) }) {
+                Text(stringResource(if (music) R.string.settings_local_media else R.string.settings_local_books))
+            }
+            actions.localProblems[if (music) SpokenMode.MUSIC else SpokenMode.BOOKS]?.let { problem ->
+                Text(
+                    problem,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            FilledTonalButton(onClick = if (music) actions.onAddMusicServer else actions.onAddAudiobookshelf) {
+                Text(stringResource(if (music) R.string.home_setup_server else R.string.spoken_setup))
+            }
+        }
+        if (SpokenMode.PODCASTS in areas) {
+            FilledTonalButton(onClick = actions.onAddPodcast) { Text(stringResource(R.string.podcast_add)) }
+        }
+    }
 }
 
 /** Confirmation before finishing via "Skip" or "Back" on the first page. */

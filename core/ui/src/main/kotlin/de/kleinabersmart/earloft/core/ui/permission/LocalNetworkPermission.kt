@@ -232,6 +232,21 @@ fun rememberHomeNetworkError(error: Any, unreachable: Boolean, address: String):
     return homeNetworkError(unreachable, address, granted, grantedAtError)
 }
 
+/**
+ * Above the button of a form while [address] is on the home network and the permission is missing: why the system is about to ask
+ * for "nearby devices" when connecting.
+ */
+@Composable
+fun HomeNetworkRequestHint(address: String, modifier: Modifier = Modifier) {
+    if (rememberLocalNetworkGranted() || !isHomeNetworkInput(address)) return
+    Text(
+        stringResource(R.string.home_network_request_hint),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier,
+    )
+}
+
 /** In a form instead of the connection error ([HomeNetworkError.BLOCKED]): what is missing and the way to the app settings. */
 @Composable
 fun HomeNetworkBlockedHint(modifier: Modifier = Modifier) {

@@ -10,6 +10,8 @@
     <string name="permission_title">Toegang tot je muziek</string>
     <string name="permission_text">EarLoft heeft toestemming nodig om de muziek op dit apparaat te lezen.</string>
     <string name="permission_denied_text">Toegang is geweigerd. Je kunt dit toestaan in de app-instellingen onder ‘Rechten’.</string>
+    <string name="permission_audio_title">Toegang tot audiobestanden</string>
+    <string name="permission_audio_needed">Zonder toegang vindt EarLoft geen audiobestanden op dit apparaat.</string>
     <string name="permission_grant">Toegang toestaan</string>
     <string name="permission_skip">Doorgaan zonder muziek op dit apparaat</string>
 
@@ -67,7 +69,8 @@
     <string name="sort_recently_added">Recent toegevoegd</string>
     <string name="sort_recently_played">Recent afgespeeld</string>
     <string name="sort_album_count">Meeste albums</string>
-    <string name="library_empty">Nog geen muziek. Stel een muziekserver in of gebruik de muziek op dit apparaat (Instellingen → Muziek → Bronnen).</string>
+    <string name="library_empty">Nog geen muziek. Stel een muziekserver in (Navidrome, Subsonic, Jellyfin, Emby, Plex, WebDAV) of gebruik de muziek op dit apparaat.</string>
+    <string name="library_empty_on_device">Er is geen muziek gevonden op dit apparaat. Kopieer er muziek naartoe of stel een muziekserver in.</string>
     <string name="spoken_no_series">Nog geen series.</string>
     <string name="spoken_no_authors">Nog geen auteurs.</string>
     <string name="library_syncing">Bibliotheek bijwerken…</string>
@@ -285,7 +288,7 @@
     <string name="settings_licenses">Licenties</string>
     <string name="about_title">Over de app</string>
     <string name="about_version">Versie %1$s</string>
-    <string name="about_text">EarLoft is een speler voor je eigen collectie: muziek, podcasts en luisterboeken, van dit apparaat en uit het netwerk, elk in één gezamenlijke bibliotheek. Muziek komt ook van je Navidrome-, Subsonic-, Jellyfin-, Emby- of Plex-servers, podcasts van elke willekeurige feed en luisterboeken van je Audiobookshelf-server. Alles kan worden gedownload om offline te luisteren, de voortgang van luisterboeken wordt gesynchroniseerd met je server, en muziek, podcasts en luisterboeken spelen ook af op je Wear OS-horloge.</string>
+    <string name="about_text">EarLoft is een speler voor je eigen collectie: muziek, podcasts en luisterboeken, van dit apparaat en uit het netwerk, elk in één gezamenlijke bibliotheek. Muziek komt ook van je Navidrome-, Subsonic-, Jellyfin-, Emby-, Plex- of WebDAV-servers, podcasts van elke willekeurige feed en luisterboeken van je Audiobookshelf-server. Alles kan worden gedownload om offline te luisteren, de voortgang van luisterboeken wordt gesynchroniseerd met je server, en muziek, podcasts en luisterboeken spelen ook af op je Wear OS-horloge.</string>
     <string name="about_help">Vragen over het gebruik? Hulp en veelgestelde vragen (in het Engels):</string>
     <string name="about_more_info">Meer informatie en de broncode vind je op GitHub:</string>
     <string name="about_feedback">Meld bugs en functieverzoeken in de issuetracker:</string>
@@ -665,13 +668,15 @@
     <string name="spoken_continue_series">Serie voortzetten</string>
     <string name="spoken_downloaded">Gedownload</string>
     <string name="spoken_recently_finished">Onlangs uitgeluisterd</string>
-    <string name="spoken_no_server">Nog geen Audiobookshelf-server ingesteld.</string>
+    <string name="spoken_no_server">Nog geen luisterboeken. Gebruik die in de map ‘Audiobooks’ op dit apparaat of stel Audiobookshelf, WebDAV of ARD Sounds in.</string>
     <string name="spoken_no_books">Nog geen luisterboeken.</string>
+    <string name="spoken_no_books_on_device">Nog geen luisterboeken. Op dit apparaat zoekt EarLoft ze in de map ‘Audiobooks’.</string>
     <string name="spoken_login_expired">De aanmelding bij ‘%1$s’ is verlopen. Log opnieuw in om de luisterboeken te zien.</string>
     <string name="spoken_key_missing">‘%1$s’ heeft de API-sleutel opnieuw nodig (bijvoorbeeld na herstel op een ander apparaat).</string>
     <string name="spoken_sign_in_again">Opnieuw inloggen</string>
     <string name="spoken_enter_key">API-sleutel invoeren</string>
     <string name="spoken_setup">Audiobookshelf instellen</string>
+    <string name="spoken_other_source">Andere bron instellen</string>
     <string name="spoken_play">Afspelen</string>
     <string name="spoken_resume">Hervatten</string>
     <string name="spoken_play_again">Opnieuw afspelen</string>
@@ -1323,13 +1328,16 @@
     <string name="setup_start">Aan de slag</string>
     <string name="setup_finish">App openen</string>
     <string name="setup_welcome_title">Welkom bij EarLoft</string>
-    <string name="setup_welcome_text">EarLoft speelt je eigen collectie af: muziek van je Navidrome-, Subsonic-, Jellyfin-, Emby- of Plex-server, podcasts van elke willekeurige feed en luisterboeken van Audiobookshelf, plus de bestanden op dit apparaat. Alles kan worden gedownload en speelt ook af op je Wear OS-horloge en in Android Auto.</string>
+    <string name="setup_welcome_text">EarLoft speelt je muziek, podcasts en luisterboeken af, van je eigen server of rechtstreeks van dit apparaat. Alles kan worden gedownload en speelt ook af op je Wear OS-horloge en in Android Auto.</string>
     <string name="setup_welcome_hint">In de volgende stappen stel je in waar alles vandaan komt. Je kunt elke stap overslaan en alles later wijzigen in de instellingen.</string>
     <string name="setup_areas_title">Waar luister je naar?</string>
     <string name="setup_areas_text">Kies de onderdelen die EarLoft toont. De volgende stappen gaan alleen hierover.</string>
-    <string name="setup_music_text">Voeg je muziekserver toe, gebruik de muziek op dit apparaat, of allebei. Nummers die in meerdere bronnen staan, verschijnen maar één keer.</string>
-    <string name="setup_podcasts_text">Abonneer je op podcasts door een gids te doorzoeken of het feedadres in te voeren. Schakel de gidsen in die je wilt doorzoeken.</string>
-    <string name="setup_books_text">Verbind je Audiobookshelf-server of gebruik de luisterboeken in de map ‘Audiobooks’ op dit apparaat.</string>
+    <string name="setup_music_text">Voeg je muziekserver toe (Navidrome, Subsonic, Jellyfin, Emby, Plex, WebDAV), gebruik de muziek op dit apparaat, of allebei. Nummers die in meerdere bronnen staan, verschijnen maar één keer.</string>
+    <string name="setup_podcasts_text">Schakel de gidsen in die je wilt doorzoeken. Daaronder abonneer je je op podcasts, via zoeken of met het adres van de feed.</string>
+    <string name="setup_podcasts_import">Overnemen uit een andere podcast-app</string>
+    <string name="setup_podcasts_import_summary">Abonnementen uit een OPML-bestand, of met luistervoortgang uit een databasebestand (.db)</string>
+    <string name="setup_podcast_subscribed">Geabonneerd op ‘%1$s’</string>
+    <string name="setup_books_text">Verbind je Audiobookshelf-server of een WebDAV-share, of gebruik de luisterboeken in de map ‘Audiobooks’ op dit apparaat.</string>
     <string name="setup_section_servers">Servers</string>
     <string name="setup_section_subscriptions">Abonnementen</string>
     <string name="setup_section_device">Op dit apparaat</string>
@@ -1337,6 +1345,7 @@
     <string name="setup_notifications_text">EarLoft laat je weten wanneer er nieuwe muziek, afleveringen en luisterboeken zijn en toont de voortgang van downloads. De melding voor wat er wordt afgespeeld, verschijnt ook zonder dit recht.</string>
     <string name="setup_notifications_allow">Meldingen toestaan</string>
     <string name="setup_notifications_granted">Meldingen zijn toegestaan</string>
+    <string name="permission_notifications_denied_text">Meldingen zijn geweigerd. Je kunt ze toestaan in de app-instellingen onder ‘Meldingen’.</string>
     <string name="setup_watch_text">Wil je iets meenemen op het horloge, tik dan op het horlogesymbool bij een album, een playlist, je favorieten, een aflevering of een luisterboek. Het horloge downloadt het en speelt het af zonder de telefoon.</string>
     <string name="setup_watch_missing_text">Er is een Wear OS-horloge verbonden. Installeer EarLoft daar ook op om muziek, podcasts en luisterboeken mee te nemen zonder je telefoon.</string>
     <string name="setup_watch_hint">Meer onder Instellingen → Horloge: opslaglimiet en wat er op het horloge staat.</string>
@@ -1344,6 +1353,7 @@
     <string name="setup_section_colors">Kleuren</string>
     <string name="setup_done_title">Helemaal klaar</string>
     <string name="setup_done_text">Alles wat je hier hebt ingesteld, kun je wijzigen in de instellingen. Daar kun je deze installatiewizard ook opnieuw openen. Vragen over het gebruik? Hulp en veelgestelde vragen vind je onder Instellingen → Over.</string>
+    <string name="setup_done_empty_text">Zonder bron blijft EarLoft leeg. Kies er nu een, of later in de instellingen.</string>
     <string name="setup_exit_title">Installatiewizard sluiten?</string>
     <string name="setup_exit_text">Alles wat je tot nu toe hebt ingesteld, blijft behouden. Je kunt de installatiewizard op elk moment opnieuw openen onder Instellingen → Over.</string>
     <string name="setup_exit_confirm">Sluiten</string>

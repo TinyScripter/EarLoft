@@ -47,6 +47,7 @@ import de.kleinabersmart.earloft.core.ui.components.launchOrHint
 import de.kleinabersmart.earloft.core.ui.settings.ClickRow
 import de.kleinabersmart.earloft.core.ui.settings.SwitchRow
 import de.kleinabersmart.earloft.core.ui.snackbar.LocalSnackbars
+import de.kleinabersmart.earloft.ui.permission.audioProblem
 import de.kleinabersmart.earloft.ui.permission.rememberAudioPermissionRequester
 import de.kleinabersmart.earloft.ui.recap.RecapSwitchRow
 import de.kleinabersmart.earloft.ui.spoken.OpmlImportDialog
@@ -120,6 +121,7 @@ internal fun PodcastSourcesSettings(onBack: () -> Unit, modifier: Modifier = Mod
                     onCheckedChange = { enabled ->
                         if (enabled) requestAudioPermission() else viewModel.setUseLocalPodcasts(false)
                     },
+                    problem = requestAudioPermission.audioProblem(),
                 )
             }
         }

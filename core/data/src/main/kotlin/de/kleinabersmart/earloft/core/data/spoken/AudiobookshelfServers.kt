@@ -34,11 +34,15 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import de.kleinabersmart.earloft.core.data.sync.UnreachableCause
 
 sealed interface AddServerResult {
     data class Added(val serverId: String) : AddServerResult
     data object InvalidUrl : AddServerResult
-    data object Unreachable : AddServerResult
+    /** [reason]: the technical text, only for details; [cause] decides what the user reads. */
+    data class Unreachable(val reason: String?, val cause: UnreachableCause) : AddServerResult
+    /** Something answers at the address, but no Audiobookshelf. */
+    data object UnexpectedServer : AddServerResult
     data object AuthFailed : AddServerResult
     /** Editing: the new address is on another host, so the stored key or sign-in doesn't go there (review J28). */
     data object CredentialsNeeded : AddServerResult
@@ -53,7 +57,8 @@ sealed interface AddServerResult {
 sealed interface BeginOpenIdResult {
     data class Started(val login: AbsOpenIdLogin) : BeginOpenIdResult
     data object InvalidUrl : BeginOpenIdResult
-    data object Unreachable : BeginOpenIdResult
+    /** As [AddServerResult.Unreachable]. */
+    data class Unreachable(val reason: String?, val cause: UnreachableCause) : BeginOpenIdResult
     /** Audiobookshelf does not allow [redirectUri]: it belongs in "Allowed Mobile Redirect URIs". */
     data class RedirectNotAllowed(val redirectUri: String) : BeginOpenIdResult
 }
@@ -191,10 +196,10 @@ class AudiobookshelfServers @Inject constructor(
             BeginOpenIdResult.Started(authApi.beginOpenId(baseUrl, redirectUri))
         } catch (e: AbsException) {
             Log.w(TAG, "OpenID at ${baseUrl.host} not possible", e)
-            if (e.code == 400) BeginOpenIdResult.RedirectNotAllowed(redirectUri) else BeginOpenIdResult.Unreachable
+            if (e.code == 400) BeginOpenIdResult.RedirectNotAllowed(redirectUri) else BeginOpenIdResult.Unreachable(e.message, UnreachableCause.OTHER)
         } catch (e: IOException) {
             Log.w(TAG, "Server ${baseUrl.host} unreachable", e)
-            BeginOpenIdResult.Unreachable
+            BeginOpenIdResult.Unreachable(e.message, UnreachableCause.of(e))
         }
     }
 
@@ -211,7 +216,7 @@ class AudiobookshelfServers @Inject constructor(
             return AddServerResult.OpenIdFailed
         } catch (e: IOException) {
             Log.w(TAG, "Server ${login.baseUrl.host} unreachable", e)
-            return AddServerResult.Unreachable
+            return AddServerResult.Unreachable(e.message, UnreachableCause.of(e))
         }
         return connect(serverId, name, login.baseUrl.toString(), Credentials.OpenId(tokens.accessToken, tokens.refreshToken))
     }
@@ -285,14 +290,19 @@ class AudiobookshelfServers @Inject constructor(
             api.libraries(candidate).filter { it.mediaType == "book" }
         } catch (e: AbsException) {
             Log.w(TAG, "Server ${baseUrl.host} rejected", e)
-            return if (e.isAuthError) AddServerResult.AuthFailed else AddServerResult.Unreachable
+            return when {
+                e.isAuthError -> AddServerResult.AuthFailed
+                // 0: an answer, but not from an Audiobookshelf (`AbsApi.ping`).
+                e.code == 0 || e.code == 404 -> AddServerResult.UnexpectedServer
+                else -> AddServerResult.Unreachable(e.message, UnreachableCause.OTHER)
+            }
         } catch (e: SecretNotStoredException) {
             // A token renewed during the check could not be stored.
             Log.e(TAG, "Credentials of ${baseUrl.host} not stored", e)
             return AddServerResult.SecretNotStored
         } catch (e: IOException) {
             Log.w(TAG, "Server ${baseUrl.host} unreachable", e)
-            return AddServerResult.Unreachable
+            return AddServerResult.Unreachable(e.message, UnreachableCause.of(e))
         }
         val library = libraries.firstOrNull { it.id !in existing?.hiddenLibraryIds.orEmpty() } ?: libraries.firstOrNull()
             ?: return AddServerResult.NoBookLibrary

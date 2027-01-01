@@ -31,6 +31,10 @@ import de.kleinabersmart.earloft.core.ui.R
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
 
 /**
  * A password or key field of a form: hidden, with [showToggle] the eye at its end shows the text. [onDone] runs on the keyboard's
@@ -47,6 +51,8 @@ fun PasswordField(
     isError: Boolean = false,
     showToggle: Boolean = true,
     onDone: (() -> Unit)? = null,
+    /** What password managers fill in and offer to save; `null` for keys and tokens, which are no password of an account. */
+    contentType: ContentType? = ContentType.Password,
 ) {
     var visible by rememberSaveable { mutableStateOf(false) }
     OutlinedTextField(
@@ -64,7 +70,35 @@ fun PasswordField(
         },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = imeAction),
         keyboardActions = if (onDone != null) KeyboardActions(onDone = { onDone() }) else KeyboardActions.Default,
-        modifier = modifier,
+        modifier = if (contentType != null) modifier.semantics { this.contentType = contentType } else modifier,
+    )
+}
+
+/** The user name of a form: filled in by password managers, and never corrected or capitalized by the keyboard. */
+@Composable
+fun UsernameField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    isError: Boolean = false,
+    keyboardType: KeyboardType = KeyboardType.Text,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        enabled = enabled,
+        label = { Text(label) },
+        isError = isError,
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            autoCorrectEnabled = false,
+            keyboardType = keyboardType,
+            imeAction = ImeAction.Next,
+        ),
+        modifier = modifier.semantics { contentType = ContentType.Username },
     )
 }
 

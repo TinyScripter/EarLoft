@@ -335,7 +335,7 @@ class MainActivity : ComponentActivity() {
                                 alwaysShowNavigationBar = alwaysNavigationBar,
                                 hideMiniPlayerOnScroll = hideMiniPlayerOnScroll,
                                 showSetup = showSetup,
-                                onSetupFinished = { lifecycleScope.launch { setupState.finish() } },
+                                onSetupFinished = setupState::finish,
                             )
                         }
                     }

@@ -158,6 +158,9 @@ import de.kleinabersmart.earloft.core.ui.components.groupedItems
 import de.kleinabersmart.earloft.ui.recap.RECAP_KEY
 import de.kleinabersmart.earloft.ui.recap.recapCard
 import de.kleinabersmart.earloft.ui.recap.rememberRecapCard
+import de.kleinabersmart.earloft.ui.components.EmptyAreaAction
+import de.kleinabersmart.earloft.ui.components.EmptyBooksHint
+import de.kleinabersmart.earloft.ui.components.localBooksOn
 
 fun List<BookWithProgress>.groups(kind: BookGroupKind): List<BookGroup> = when (kind) {
     BookGroupKind.SERIES -> seriesGroups()
@@ -171,7 +174,7 @@ fun List<BookWithProgress>.groups(kind: BookGroupKind): List<BookGroup> = when (
 fun SpokenHomeScreen(
     onBookClick: (Long) -> Unit,
     onOpenQueue: () -> Unit,
-    onSetup: () -> Unit,
+    onOtherSource: () -> Unit,
     onEditServer: (String) -> Unit,
     onOpenArdSounds: () -> Unit,
     onOpenRecap: (SpokenMode, Int) -> Unit,
@@ -199,7 +202,7 @@ fun SpokenHomeScreen(
 
     Column(modifier.fillMaxSize()) {
         when {
-            hasServer == false -> NoServerHint(onSetup)
+            hasServer == false -> EmptyBooksHint(onOtherSource)
             else -> {
                 val listState = rememberLazyListState()
                 ScrollToTopEffect(listState)
@@ -267,7 +270,7 @@ fun SpokenHomeScreen(
                     if (continueState == LoadState.Failed || recentState == LoadState.Failed) {
                         item(key = "failed") { LoadFailedHint() }
                     } else if (showsNoBooksHint(continueState, recentState, hasBooks, hasServer)) {
-                        item(key = "empty") { NoBooksHint(signInNeeded, onEditServer, viewModel::syncNow) }
+                        item(key = "empty") { NoBooksHint(signInNeeded, onEditServer, viewModel::syncNow, onOtherSource) }
                     } else if (shelves.isEmpty() && hasBooks.valueOrNull == true) {
                         item(key = "nothing-shown") { NothingShownHint() }
                     }
@@ -311,7 +314,7 @@ fun SpokenLibraryScreen(
     onGroupClick: (BookGroupKind, String) -> Unit,
     onOpenBookmarks: () -> Unit,
     onYearReviewClick: (Int) -> Unit,
-    onSetup: () -> Unit,
+    onOtherSource: () -> Unit,
     onEditServer: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SpokenLibraryViewModel = hiltViewModel(),
@@ -350,10 +353,10 @@ fun SpokenLibraryScreen(
 
     Column(modifier.fillMaxSize()) {
         when {
-            hasServer == false -> NoServerHint(onSetup)
+            hasServer == false -> EmptyBooksHint(onOtherSource)
             booksState == LoadState.Failed -> LoadFailedHint()
             booksState == LoadState.Loading || hasServer == null -> LoadingIndicator()
-            booksState.valueOrNull.isNullOrEmpty() -> NoBooksHint(signInNeeded, onEditServer, viewModel::syncNow)
+            booksState.valueOrNull.isNullOrEmpty() -> NoBooksHint(signInNeeded, onEditServer, viewModel::syncNow, onOtherSource)
             else -> {
                 val all = booksState.valueOrNull.orEmpty()
                 if (tabs.size > 1) LibraryTabRow(
@@ -884,26 +887,32 @@ fun BookGroupScreen(
     }
 }
 
-@Composable
-private fun NoServerHint(onSetup: () -> Unit) {
-    EmptyAreaHint(SpokenMode.BOOKS, stringResource(R.string.spoken_no_server), stringResource(R.string.spoken_setup), onSetup)
-}
-
 /**
  * Server present, but no books. If a server is missing its login or API key ([signInNeeded]), that is usually the
- * reason: then the way to the server's form. Otherwise "Sync now".
+ * reason: then the way to the server's form. Otherwise "Sync now" and the way to the other sources; with the books on
+ * this device also where they are looked for.
  */
 @Composable
-private fun NoBooksHint(signInNeeded: SpokenServer?, onEditServer: (String) -> Unit, onSync: () -> Unit) {
+private fun NoBooksHint(signInNeeded: SpokenServer?, onEditServer: (String) -> Unit, onSync: () -> Unit, onOtherSource: () -> Unit) {
     if (signInNeeded != null) {
         EmptyAreaHint(
             SpokenMode.BOOKS,
             stringResource(if (signInNeeded.openId) R.string.spoken_login_expired else R.string.spoken_key_missing, signInNeeded.name),
-            stringResource(if (signInNeeded.openId) R.string.spoken_sign_in_again else R.string.spoken_enter_key),
-            onSetup = { onEditServer(signInNeeded.serverId) },
+            listOf(
+                EmptyAreaAction(stringResource(if (signInNeeded.openId) R.string.spoken_sign_in_again else R.string.spoken_enter_key)) {
+                    onEditServer(signInNeeded.serverId)
+                },
+            ),
         )
     } else {
-        EmptyAreaHint(SpokenMode.BOOKS, stringResource(R.string.spoken_no_books), stringResource(UiR.string.spoken_abs_sync), onSync)
+        EmptyAreaHint(
+            SpokenMode.BOOKS,
+            stringResource(if (localBooksOn() == true) R.string.spoken_no_books_on_device else R.string.spoken_no_books),
+            listOf(
+                EmptyAreaAction(stringResource(UiR.string.spoken_abs_sync), onClick = onSync),
+                EmptyAreaAction(stringResource(R.string.spoken_other_source), onClick = onOtherSource),
+            ),
+        )
     }
 }
 
