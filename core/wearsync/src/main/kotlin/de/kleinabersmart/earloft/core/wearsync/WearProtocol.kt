@@ -38,6 +38,12 @@ object WearPaths {
     /** Message, phone → watch: the [WearPhoneWantedDto] from [PHONE_WANTED], returned unchanged. */
     const val PHONE_BACK = "/earloft/phone-back"
 
+    /**
+     * Message, phone → watch, without content: try the failed downloads again (E15). Only to a watch that reports
+     * [WearStatusDto.retrySupported]; an older one doesn't listen for it.
+     */
+    const val WATCH_RETRY = "/earloft/watch-retry"
+
     /** DataItem per package, watch → phone: [WearPlaysDto]; the phone deletes it after import. */
     const val PLAYS_PREFIX = "/earloft/plays/"
 

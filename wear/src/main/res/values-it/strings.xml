@@ -11,6 +11,7 @@
     </plurals>
     <string name="selection_missing">Non più sull’orologio</string>
     <string name="selection_not_loaded">Non ancora caricato</string>
+    <string name="not_loaded_next">Verrà caricato tra poco.</string>
     <!-- "loaded" refers to the selection, so the wording doesn't depend on the numbers. -->
     <string name="selection_progress" tools:ignore="PluralsCandidate">Caricati: %1$d di %2$d</string>
 
@@ -30,11 +31,12 @@
     <string name="list_albums">Album</string>
     <string name="list_artists">Artisti</string>
     <string name="list_favorites">Preferiti</string>
+    <string name="list_favorites_missing">Ancora nessun preferito sull’orologio. Li carichi in “Telefono” → “Musica” → “Preferiti”.</string>
     <string name="list_songs">Brani</string>
     <string name="list_favorite_albums">Album preferiti</string>
     <string name="list_favorite_artists">Artisti preferiti</string>
     <string name="list_playlists">Playlist</string>
-    <string name="list_empty_watch">Ancora niente sull’orologio. Scegli qualcosa sul telefono o qui sotto in “Telefono”.</string>
+    <string name="list_empty_watch">Ancora niente sull’orologio. Scegli qualcosa sul telefono o nella pagina iniziale in “Telefono”.</string>
     <string name="removal_held_text">Il telefono ha rimosso ciò che c’è su questo orologio. Resta qui fino a domani, a meno che tu non lo elimini ora.</string>
     <string name="removal_held_delete">Elimina anche qui</string>
     <string name="removal_held_confirm">Eliminare tutto ciò che il telefono ha rimosso da questo orologio? L’azione non si può annullare.</string>
@@ -46,12 +48,14 @@
 
     <!-- Phone remote control -->
     <string name="remote_unreachable">Telefono non raggiungibile</string>
+    <string name="start_phone_unreachable">Non raggiungibile</string>
+    <string name="phone_unreachable_text">Il telefono è vicino e ha il Bluetooth attivo? Ciò che è sull’orologio si ascolta anche senza.</string>
     <string name="remote_no_answer">Nessuna risposta dal telefono</string>
     <string name="remote_missing">Non più sul telefono</string>
     <string name="remote_no_library">Apri una volta EarLoft sul telefono</string>
     <string name="remote_truncated">Vengono mostrati solo i primi brani</string>
     <string name="remote_play_on_phone">Riproduci sul telefono</string>
-    <string name="remote_download">Scarica</string>
+    <string name="remote_download">Carica sull’orologio</string>
     <string name="remote_downloading">Download in corso…</string>
     <string name="remote_downloading_percent">Download: %1$d%%</string>
     <string name="remote_remove">Rimuovi</string>
@@ -104,7 +108,6 @@
         <item quantity="other">Mix di %1$d brani in arrivo</item>
     </plurals>
     <string name="player_more">Altro</string>
-    <string name="player_more_shuffle">Casuale</string>
     <string name="player_chapter_gone">Non più disponibile</string>
 
     <!-- Sleep timer -->
@@ -126,9 +129,9 @@
     <string name="download_channel_name">Download</string>
     <string name="download_notification_title">Caricamento sull’orologio</string>
     <plurals name="download_notification_pending">
-        <item quantity="one">%d brano rimanente</item>
-        <item quantity="many">%d brani rimanenti</item>
-        <item quantity="other">%d brani rimanenti</item>
+        <item quantity="one">%d download rimanente</item>
+        <item quantity="many">%d download rimanenti</item>
+        <item quantity="other">%d download rimanenti</item>
     </plurals>
     <string name="download_error_server_via_phone">Server non raggiungibile, invia il telefono</string>
     <string name="download_error_server_refused_via_phone">Il server non ha inviato, invia il telefono</string>
@@ -147,25 +150,27 @@
     <string name="storage_loading_percent">Caricamento… %1$d%%</string>
     <string name="storage_idle">Tutto caricato</string>
     <string name="storage_waiting_charger">In attesa del caricabatterie</string>
+    <string name="storage_waiting_battery">In attesa – la batteria dell’orologio è quasi scarica</string>
     <string name="storage_waiting_wifi">In attesa del Wi-Fi – attiva il Wi-Fi dell’orologio</string>
     <plurals name="storage_pending">
-        <item quantity="one">%d brano rimanente</item>
-        <item quantity="many">%d brani rimanenti</item>
-        <item quantity="other">%d brani rimanenti</item>
+        <item quantity="one">%d download rimanente</item>
+        <item quantity="many">%d download rimanenti</item>
+        <item quantity="other">%d download rimanenti</item>
     </plurals>
     <plurals name="storage_missing">
-        <item quantity="one">Spazio esaurito – manca %d brano</item>
-        <item quantity="many">Spazio esaurito – mancano %d brani</item>
-        <item quantity="other">Spazio esaurito – mancano %d brani</item>
+        <item quantity="one">Spazio esaurito – manca %d download</item>
+        <item quantity="many">Spazio esaurito – mancano %d download</item>
+        <item quantity="other">Spazio esaurito – mancano %d download</item>
     </plurals>
     <plurals name="storage_failed">
-        <item quantity="one">%d brano non riuscito</item>
-        <item quantity="many">%d brani non riusciti</item>
-        <item quantity="other">%d brani non riusciti</item>
+        <item quantity="one">%d download non riuscito</item>
+        <item quantity="many">%d download non riusciti</item>
+        <item quantity="other">%d download non riusciti</item>
     </plurals>
     <string name="storage_phone_transfer">Tramite il telefono: %1$s, circa %2$d min.</string>
     <string name="storage_phone_charger_hint">Meglio durante la ricarica.</string>
     <string name="storage_retry">Riprova</string>
+    <string name="storage_load_now">Carica ora</string>
     <string name="storage_allow_network">Consenti rete domestica</string>
     <string name="start_home_network_waiting">I download dalla rete domestica attendono il tuo permesso.</string>
     <string name="permission_prompt_title">Consentire l’accesso?</string>

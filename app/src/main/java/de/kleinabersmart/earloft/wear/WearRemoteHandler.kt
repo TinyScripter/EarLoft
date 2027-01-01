@@ -12,6 +12,7 @@ import de.kleinabersmart.earloft.core.data.podcast.PodcastRepository
 import de.kleinabersmart.earloft.core.data.repository.PlaylistRepository
 import de.kleinabersmart.earloft.core.data.spoken.BookRepository
 import de.kleinabersmart.earloft.core.data.spoken.Bookmarks
+import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.model.Song
 import de.kleinabersmart.earloft.core.playback.MixStart
@@ -229,7 +230,17 @@ private fun List<BookWithProgress>.startedFirst(): List<BookWithProgress> {
     return started.sortedByDescending { it.progress?.updatedAt ?: 0 } + rest
 }
 
-private fun BookWithProgress.toRemote() = WearRemoteBookDto(book.id, book.title, book.author, book.serverId, book.remoteId, isStarted)
+private fun BookWithProgress.toRemote() = WearRemoteBookDto(
+    id = book.id,
+    title = book.title,
+    author = book.author,
+    serverId = book.serverId,
+    remoteId = book.remoteId,
+    started = isStarted,
+    // For episodes the time they were added is their publication; for books it says nothing.
+    publishedAt = book.addedAt.takeIf { it > 0 && book.kind == BookKind.EPISODE },
+    durationMs = book.durationMs.takeIf { it > 0 },
+)
 
 /** Audiobooks for the watch's library index (Wear concept 17): started ones first, then in the phone's order. */
 internal fun remoteBooks(books: List<BookWithProgress>): List<WearRemoteBookDto> = books.startedFirst().map { it.toRemote() }

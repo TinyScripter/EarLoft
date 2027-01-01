@@ -15,8 +15,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -36,6 +36,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -56,10 +57,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.takeOrElse
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
@@ -69,16 +70,16 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -90,17 +91,6 @@ import androidx.core.graphics.createBitmap
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
-import androidx.wear.compose.material3.LocalContentColor
-import androidx.wear.compose.material3.MaterialTheme
-import androidx.wear.compose.material3.ScreenScaffold
-import androidx.wear.compose.material3.Text
-import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
-import de.kleinabersmart.earloft.core.model.BookChapter
-import de.kleinabersmart.earloft.core.playback.PlayerState
-import de.kleinabersmart.earloft.core.playback.QueueEntry
-import de.kleinabersmart.earloft.core.playback.SpokenEntry
-import de.kleinabersmart.earloft.wear.R
-import de.kleinabersmart.earloft.core.playback.MixStart
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.PagerDefaults
 import androidx.wear.compose.foundation.pager.PagerState
@@ -108,15 +98,26 @@ import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.material3.AnimatedPage
 import androidx.wear.compose.material3.HorizontalPageIndicator
 import androidx.wear.compose.material3.HorizontalPagerScaffold
+import androidx.wear.compose.material3.LocalContentColor
+import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.PagerScaffoldDefaults
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
+import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.Text
+import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
+import de.kleinabersmart.earloft.core.model.BookChapter
+import de.kleinabersmart.earloft.core.playback.MixStart
+import de.kleinabersmart.earloft.core.playback.PlayerState
+import de.kleinabersmart.earloft.core.playback.QueueEntry
+import de.kleinabersmart.earloft.core.playback.SpokenEntry
+import de.kleinabersmart.earloft.wear.R
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Now playing (Wear concept 11): the cover, slightly blurred, fills the circle inside the progress ring; on top of it title and
@@ -206,10 +207,6 @@ private fun NowPlayingHost(
     val mixAvailable by model.mixAvailable.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    // For a book or episode without chapters the second page only repeats the small buttons of the first one; an empty player has
-    // nothing to offer there.
-    val pageCount = if (!state.hasMedia || (state.spoken != null && !chaptersAvailable)) 1 else PLAYER_PAGES
-    val pagerState = rememberPagerState(pageCount = { pageCount })
     // If a timer is running, a tap turns it off; otherwise it opens the selection.
     val onSleepTimer = { if (sleepTimerRemainingMs != null) model.cancelSleepTimer() else onOpenSleepTimer() }
     // One bookmark and one mix at a time: the phone's answer takes up to a few seconds, and a second tap meanwhile added a second
@@ -228,8 +225,18 @@ private fun NowPlayingHost(
             }
         }
     }
+    val buttons = playerButtons(state, sleepTimerAvailable, sleepTimerRemainingMs != null, chaptersAvailable, bookmarksAvailable,
+        model::toggleShuffle, model::cycleRepeat, onSleepTimer, onBookmark, onOpenChapters)
+    // The page indicator takes room of its own: first without it, otherwise it alone could push a button onto the page it announces.
+    val roomAlone = rememberSecondaryCenters(buttons.size, pageIndicator = false).size
+    val roomWithIndicator = rememberSecondaryCenters(buttons.size, pageIndicator = true).size
+    val canStartMix = mixAvailable && state.spoken == null
+    val secondPage = state.hasMedia && hasSecondPage(buttons.size, roomAlone, canStartMix)
+    val hiddenButtons = if (secondPage) buttons - shownButtons(buttons, roomWithIndicator) { it.sleepTimer }.toSet() else emptyList()
+    val pageCount = if (secondPage) PLAYER_PAGES else 1
+    val pagerState = rememberPagerState(pageCount = { pageCount })
     AlbumColorTheme(seedColor) {
-        // Second page, a swipe to the left: everything named, among it what has no room as a small button (mix, chapters).
+        // Second page, a swipe to the left: what is not on the first one (U8).
         HorizontalPagerScaffold(
             pagerState = pagerState,
             // A single dot would suggest that there is something to swipe to.
@@ -253,8 +260,16 @@ private fun NowPlayingHost(
                             crownActive = pagerState.currentPage == 0, pageIndicator = pageCount > 1)
                     } else {
                         PlayerExtrasPage(
-                            state = state,
-                            mixAvailable = mixAvailable,
+                            buttons = hiddenButtons.map { button ->
+                                // Its confirmation belongs to the player, as for the mix.
+                                if (button.descriptionRes != R.string.player_bookmark) return@map button
+                                button.copy(onClick = {
+                                    scope.launch { pagerState.animateScrollToPage(0) }
+                                    onBookmark()
+                                })
+                            },
+                            sleepTimerMinutes = sleepTimerRemainingMs?.let { minutesLeft(it) },
+                            mixAvailable = canStartMix,
                             onMix = {
                                 scope.launch {
                                     pagerState.animateScrollToPage(0)
@@ -270,18 +285,6 @@ private fun NowPlayingHost(
                                     }
                                 }
                             },
-                            onShuffle = model::toggleShuffle,
-                            onRepeat = model::cycleRepeat,
-                            sleepTimerAvailable = sleepTimerAvailable,
-                            sleepTimerMinutes = sleepTimerRemainingMs?.let { minutesLeft(it) },
-                            onSleepTimer = onSleepTimer,
-                            bookmarksAvailable = bookmarksAvailable,
-                            onBookmark = {
-                                scope.launch { pagerState.animateScrollToPage(0) }
-                                onBookmark()
-                            },
-                            chaptersAvailable = chaptersAvailable,
-                            onChapters = onOpenChapters,
                         )
                     }
                 }
@@ -441,7 +444,8 @@ internal fun NowPlayingContent(
             focusRequester.requestFocus()
         }
     }
-    ScreenScaffold {
+    // Looks like the watch's own player otherwise: the phone symbol next to the clock tells them apart (U1).
+    ScreenScaffold(timeText = if (LocalPhonePage.current) ({ PhoneTimeText() }) else null) {
         Box(
             Modifier
                 .fillMaxSize()
@@ -528,13 +532,10 @@ internal fun NowPlayingContent(
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
-                    Text(
-                        titleLine,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = title.style,
-                    )
+                    // A long title scrolls through once (U8); the next one starts from the beginning.
+                    key(titleLine) {
+                        MarqueeTitle(titleLine, title.style)
+                    }
                     Text(
                         lastLine,
                         textAlign = TextAlign.Center,
@@ -577,29 +578,8 @@ internal fun NowPlayingContent(
                 // screen ([SecondaryButtons]), so that on a round watch they can follow the circle.
                 Spacer(Modifier.weight(1f))
             }
-            val buttons = buildList {
-                if (spoken == null) {
-                    add(SmallButton(R.drawable.ic_shuffle, R.string.player_shuffle, onShuffle, active = state.shuffle, toggle = true))
-                    // Cycles as on the phone: off → all → track; the description names the state.
-                    add(
-                        SmallButton(
-                            if (state.repeatMode == Player.REPEAT_MODE_ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat,
-                            when (state.repeatMode) {
-                                Player.REPEAT_MODE_ONE -> R.string.player_repeat_one
-                                Player.REPEAT_MODE_ALL -> R.string.player_repeat_all
-                                else -> R.string.player_repeat_off
-                            },
-                            onRepeat,
-                            active = state.repeatMode != Player.REPEAT_MODE_OFF,
-                        ),
-                    )
-                }
-                if (sleepTimerAvailable) {
-                    add(SmallButton(R.drawable.ic_bedtime, R.string.sleep_timer_title, onSleepTimer, active = sleepTimerRemainingMs != null, sleepTimer = true))
-                }
-                if (spoken != null && bookmarksAvailable) add(SmallButton(R.drawable.ic_bookmark_add, R.string.player_bookmark, onBookmark))
-                if (spoken != null && chaptersAvailable) add(SmallButton(R.drawable.ic_list, R.string.player_chapters, onChapters))
-            }
+            val buttons = playerButtons(state, sleepTimerAvailable, sleepTimerRemainingMs != null, chaptersAvailable, bookmarksAvailable,
+                onShuffle, onRepeat, onSleepTimer, onBookmark, onChapters)
             SecondaryButtons(
                 buttons = buttons,
                 sleepTimerMinutes = sleepTimerRemainingMs?.let { minutesLeft(it) },
@@ -610,6 +590,43 @@ internal fun NowPlayingContent(
             if (volumeVisible) VolumeIndicator(volume)
         }
     }
+}
+
+/** The small buttons below play/pause in their order; what has no room there is on the second page ([PlayerExtrasPage]). */
+private fun playerButtons(
+    state: PlayerState,
+    sleepTimerAvailable: Boolean,
+    sleepTimerRunning: Boolean,
+    chaptersAvailable: Boolean,
+    bookmarksAvailable: Boolean,
+    onShuffle: () -> Unit,
+    onRepeat: () -> Unit,
+    onSleepTimer: () -> Unit,
+    onBookmark: () -> Unit,
+    onChapters: () -> Unit,
+): List<SmallButton> = buildList {
+    val spoken = state.spoken != null
+    if (!spoken) {
+        add(SmallButton(R.drawable.ic_shuffle, R.string.player_shuffle, onShuffle, active = state.shuffle, toggle = true))
+        // Cycles as on the phone: off → all → track; the description names the state.
+        add(
+            SmallButton(
+                if (state.repeatMode == Player.REPEAT_MODE_ONE) R.drawable.ic_repeat_one else R.drawable.ic_repeat,
+                when (state.repeatMode) {
+                    Player.REPEAT_MODE_ONE -> R.string.player_repeat_one
+                    Player.REPEAT_MODE_ALL -> R.string.player_repeat_all
+                    else -> R.string.player_repeat_off
+                },
+                onRepeat,
+                active = state.repeatMode != Player.REPEAT_MODE_OFF,
+            ),
+        )
+    }
+    if (sleepTimerAvailable) {
+        add(SmallButton(R.drawable.ic_bedtime, R.string.sleep_timer_title, onSleepTimer, active = sleepTimerRunning, sleepTimer = true))
+    }
+    if (spoken && bookmarksAvailable) add(SmallButton(R.drawable.ic_bookmark_add, R.string.player_bookmark, onBookmark))
+    if (spoken && chaptersAvailable) add(SmallButton(R.drawable.ic_list, R.string.player_chapters, onChapters))
 }
 
 /** A small button below play/pause ([PillButton]); [sleepTimer] marks the one that shows the timer's remaining minutes. */
@@ -642,29 +659,8 @@ internal fun SecondaryButtons(
     modifier: Modifier = Modifier,
     pageIndicator: Boolean = false,
 ) {
-    val screen = LocalWindowInfo.current.containerSize
-    val density = LocalDensity.current
     val sizes = rememberPlayerButtonSizes()
-    val centers = remember(buttons.size, screen, density, sizes, pageIndicator) {
-        with(density) {
-            val radius = min(screen.width, screen.height) / 2f
-            placeSecondaryButtons(
-                count = buttons.size,
-                geometry = SecondaryGeometry(
-                    ringRadius = radius - RING_STROKE.toPx() - SECONDARY_RING_GAP.toPx(),
-                    bottom = if (pageIndicator) radius - PAGE_INDICATOR_HEIGHT.toPx() else radius,
-                    playHalf = sizes.play.toPx() / 2,
-                    skipCenterX = sizes.skipCenterX.toPx(),
-                    skipHalfWidth = sizes.skip.width.toPx() / 2,
-                    skipHalfHeight = sizes.skip.height.toPx() / 2,
-                    width = sizes.pill.width.toPx(),
-                    height = sizes.pill.height.toPx(),
-                    touchSize = SECONDARY_TOUCH_SIZE.toPx(),
-                    arcDrop = SECONDARY_ARC_DROP.toPx(),
-                ),
-            )
-        }
-    }
+    val centers = rememberSecondaryCenters(buttons.size, pageIndicator)
     val minutesLabel = sleepTimerMinutes?.let { stringResource(R.string.sleep_timer_badge, it) }
     Layout(
         content = {
@@ -691,6 +687,34 @@ internal fun SecondaryButtons(
                     (centerY + center.y - placeable.height / 2f).roundToInt(),
                 )
             }
+        }
+    }
+}
+
+/** Where [count] small buttons stand on this watch ([placeSecondaryButtons]); fewer places than [count] if there is no room for all. */
+@Composable
+private fun rememberSecondaryCenters(count: Int, pageIndicator: Boolean): List<Offset> {
+    val screen = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current
+    val sizes = rememberPlayerButtonSizes()
+    return remember(count, screen, density, sizes, pageIndicator) {
+        with(density) {
+            val radius = min(screen.width, screen.height) / 2f
+            placeSecondaryButtons(
+                count = count,
+                geometry = SecondaryGeometry(
+                    ringRadius = radius - RING_STROKE.toPx() - SECONDARY_RING_GAP.toPx(),
+                    bottom = if (pageIndicator) radius - PAGE_INDICATOR_HEIGHT.toPx() else radius,
+                    playHalf = sizes.play.toPx() / 2,
+                    skipCenterX = sizes.skipCenterX.toPx(),
+                    skipHalfWidth = sizes.skip.width.toPx() / 2,
+                    skipHalfHeight = sizes.skip.height.toPx() / 2,
+                    width = sizes.pill.width.toPx(),
+                    height = sizes.pill.height.toPx(),
+                    touchSize = SECONDARY_TOUCH_SIZE.toPx(),
+                    arcDrop = SECONDARY_ARC_DROP.toPx(),
+                ),
+            )
         }
     }
 }

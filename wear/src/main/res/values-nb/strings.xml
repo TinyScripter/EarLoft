@@ -1,7 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <plurals name="song_count">
-        <item quantity="one">%d spor</item>
-        <item quantity="other">%d spor</item>
+        <item quantity="one">%d sang</item>
+        <item quantity="other">%d sanger</item>
     </plurals>
     <plurals name="album_count">
         <item quantity="one">%d album</item>
@@ -9,6 +9,7 @@
     </plurals>
     <string name="selection_missing">Ikke lenger på klokken</string>
     <string name="selection_not_loaded">Ikke lastet inn ennå</string>
+    <string name="not_loaded_next">Lastes inn som neste.</string>
     <!-- "loaded" refers to the selection, so the wording doesn't depend on the numbers. -->
     <string name="selection_progress" tools:ignore="PluralsCandidate">%1$d av %2$d lastet inn</string>
 
@@ -28,11 +29,12 @@
     <string name="list_albums">Album</string>
     <string name="list_artists">Artister</string>
     <string name="list_favorites">Favoritter</string>
+    <string name="list_favorites_missing">Ingen favoritter på klokken ennå. Du laster dem inn under «Telefon» → «Musikk» → «Favoritter».</string>
     <string name="list_songs">Sanger</string>
     <string name="list_favorite_albums">Favorittalbum</string>
     <string name="list_favorite_artists">Favorittartister</string>
     <string name="list_playlists">Spillelister</string>
-    <string name="list_empty_watch">Ingenting på klokken ennå. Velg noe på telefonen eller nedenfor under «Telefon».</string>
+    <string name="list_empty_watch">Ingenting på klokken ennå. Velg noe på telefonen eller på startsiden under «Telefon».</string>
     <string name="removal_held_text">Telefonen har fjernet det som er på denne klokken. Det blir her til i morgen, med mindre du sletter det nå.</string>
     <string name="removal_held_delete">Slett her også</string>
     <string name="removal_held_confirm">Slette alt telefonen har fjernet fra denne klokken? Dette kan ikke angres.</string>
@@ -44,12 +46,14 @@
 
     <!-- Phone remote control -->
     <string name="remote_unreachable">Telefonen kan ikke nås</string>
+    <string name="start_phone_unreachable">Ikke tilgjengelig</string>
+    <string name="phone_unreachable_text">Er telefonen i nærheten, med Bluetooth på? Det som er på klokken, spilles også uten den.</string>
     <string name="remote_no_answer">Ikke noe svar fra telefonen</string>
     <string name="remote_missing">Ikke lenger på telefonen</string>
     <string name="remote_no_library">Åpne EarLoft på telefonen én gang</string>
-    <string name="remote_truncated">Bare de første sporene vises</string>
+    <string name="remote_truncated">Bare de første sangene vises</string>
     <string name="remote_play_on_phone">Spill av på telefonen</string>
-    <string name="remote_download">Last ned</string>
+    <string name="remote_download">Last inn på klokken</string>
     <string name="remote_downloading">Laster ned …</string>
     <string name="remote_downloading_percent">Laster ned %1$d %%</string>
     <string name="remote_remove">Fjern</string>
@@ -69,10 +73,10 @@
     <string name="player_shuffle">Tilfeldig rekkefølge</string>
     <string name="player_repeat_off">Gjenta av</string>
     <string name="player_repeat_all">Gjenta alle</string>
-    <string name="player_repeat_one">Gjenta spor</string>
+    <string name="player_repeat_one">Gjenta sang</string>
     <string name="player_output">Bluetooth-utgang</string>
     <string name="output_settings_missing">Denne klokken har ingen Bluetooth-innstillinger.</string>
-    <string name="player_position">Posisjon i sporet</string>
+    <string name="player_position">Posisjon i sangen</string>
     <string name="player_position_spoken">Avspillingsposisjon</string>
     <string name="player_position_chapter">Posisjon i kapittelet</string>
     <plurals name="player_skip_back">
@@ -99,7 +103,6 @@
         <item quantity="other">Miks med %1$d sanger følger</item>
     </plurals>
     <string name="player_more">Mer</string>
-    <string name="player_more_shuffle">Tilfeldig</string>
     <string name="player_chapter_gone">Ikke lenger tilgjengelig</string>
 
     <!-- Sleep timer -->
@@ -120,8 +123,8 @@
     <string name="download_channel_name">Nedlastinger</string>
     <string name="download_notification_title">Laster inn på klokken</string>
     <plurals name="download_notification_pending">
-        <item quantity="one">%d spor gjenstår</item>
-        <item quantity="other">%d spor gjenstår</item>
+        <item quantity="one">%d nedlasting gjenstår</item>
+        <item quantity="other">%d nedlastinger gjenstår</item>
     </plurals>
     <string name="download_error_server_via_phone">Serveren kan ikke nås, telefonen leverer</string>
     <string name="download_error_server_refused_via_phone">Serveren leverte ikke, telefonen leverer</string>
@@ -140,22 +143,24 @@
     <string name="storage_loading_percent">Laster inn … %1$d %%</string>
     <string name="storage_idle">Alt er lastet inn</string>
     <string name="storage_waiting_charger">Venter på laderen</string>
+    <string name="storage_waiting_battery">Venter – klokken har lite batteri</string>
     <string name="storage_waiting_wifi">Venter på Wi-Fi – slå på Wi-Fi på klokken</string>
     <plurals name="storage_pending">
-        <item quantity="one">%d spor gjenstår</item>
-        <item quantity="other">%d spor gjenstår</item>
+        <item quantity="one">%d nedlasting gjenstår</item>
+        <item quantity="other">%d nedlastinger gjenstår</item>
     </plurals>
     <plurals name="storage_missing">
-        <item quantity="one">Lagringsplassen er full – %d spor mangler</item>
-        <item quantity="other">Lagringsplassen er full – %d spor mangler</item>
+        <item quantity="one">Lagringsplassen er full – %d nedlasting mangler</item>
+        <item quantity="other">Lagringsplassen er full – %d nedlastinger mangler</item>
     </plurals>
     <plurals name="storage_failed">
-        <item quantity="one">%d spor mislyktes</item>
-        <item quantity="other">%d spor mislyktes</item>
+        <item quantity="one">%d nedlasting mislyktes</item>
+        <item quantity="other">%d nedlastinger mislyktes</item>
     </plurals>
     <string name="storage_phone_transfer">Via telefonen: %1$s, ca. %2$d min.</string>
     <string name="storage_phone_charger_hint">Helst under lading.</string>
     <string name="storage_retry">Prøv igjen</string>
+    <string name="storage_load_now">Last inn nå</string>
     <string name="storage_allow_network">Tillat hjemmenettverk</string>
     <string name="start_home_network_waiting">Nedlastinger fra hjemmenettverket venter på tillatelsen din.</string>
     <string name="permission_prompt_title">Tillate tilgang?</string>

@@ -639,6 +639,8 @@
     <string name="watch_status_limit">Limite: %s</string>
     <string name="watch_status_none">Ainda sem informações do relógio</string>
     <string name="watch_status_error">Último erro: %s</string>
+    <string name="watch_retry_sent">O relógio está tentando de novo</string>
+    <string name="watch_retry_failed">Relógio inacessível</string>
     <string name="watch_status_holding">O relógio retém o que foi removido aqui até você responder à pergunta no relógio</string>
     <string name="watch_error_server_via_phone">Servidor inacessível, o smartphone envia</string>
     <string name="watch_error_server_refused_via_phone">O servidor não enviou, o smartphone envia</string>
@@ -1589,7 +1591,7 @@
     <string name="notification_channel_device_sync_summary">Quando a sincronização entre dispositivos precisa que você entre de novo</string>
     <string name="notification_channel_downloads_summary">Enquanto músicas, episódios ou audiolivros são baixados</string>
     <string name="notification_channel_library_scan_summary">Enquanto muitos arquivos novos de um compartilhamento são lidos</string>
-    <string name="notification_channel_watch_transfer_summary">Enquanto o celular envia arquivos para o relógio</string>
+    <string name="notification_channel_watch_transfer_summary">Enquanto o smartphone envia arquivos para o relógio</string>
     <string name="notification_level_off">Desativada</string>
     <string name="notification_level_minimized">Silenciosa, minimizada</string>
     <string name="notification_level_silent">Silenciosa</string>

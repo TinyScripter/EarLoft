@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.wear.ui
 
+import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,18 +20,18 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.AlertDialogDefaults
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.ListHeader
-import androidx.wear.compose.material3.ListHeaderDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.lazy.TransformationSpec
 import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
@@ -39,7 +40,9 @@ import de.kleinabersmart.earloft.core.model.DownloadOverview
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
 import de.kleinabersmart.earloft.core.wearsync.WearDownloadError
 import de.kleinabersmart.earloft.wear.R
+import de.kleinabersmart.earloft.wear.download.DownloadsState
 import de.kleinabersmart.earloft.wear.download.LocalNetwork
+import de.kleinabersmart.earloft.wear.download.WatchError
 import de.kleinabersmart.earloft.wear.download.estimatePhoneTransferMinutes
 import de.kleinabersmart.earloft.wear.download.textRes
 import de.kleinabersmart.earloft.wear.sync.SelectionChange
@@ -64,6 +67,7 @@ fun StorageScreen(viewModel: StorageViewModel = hiltViewModel()) {
         removeRefused = removeRefused,
         onAllowHomeNetwork = allowHomeNetwork,
         onRetry = viewModel::retryFailed,
+        onLoadNow = viewModel::loadNow,
         onClear = viewModel::clear,
         onRemove = viewModel::remove,
         onDismissRemoveRefused = viewModel::dismissRemoveRefused,
@@ -72,7 +76,7 @@ fun StorageScreen(viewModel: StorageViewModel = hiltViewModel()) {
 
 @Composable
 private fun StorageContent(
-    state: StorageUiState,
+    state: DownloadsState,
     entries: List<StoredEntry>,
     removeRefused: SelectionChange?,
     onRetry: () -> Unit,
@@ -80,6 +84,7 @@ private fun StorageContent(
     onRemove: (StoredEntry) -> Unit,
     onDismissRemoveRefused: () -> Unit,
     onAllowHomeNetwork: () -> Unit = {},
+    onLoadNow: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var confirmClear by remember { mutableStateOf(false) }
@@ -119,11 +124,16 @@ private fun StorageContent(
                     }
                 }
             }
-            if (state.waitingForCharger) {
+            if (state.waitingForBattery) {
+                line(transformationSpec) { stringResource(R.string.storage_waiting_battery) }
+            } else if (state.waitingForCharger) {
                 line(transformationSpec) { stringResource(R.string.storage_waiting_charger) }
             }
             if (state.waitingForWifi) {
                 line(transformationSpec) { stringResource(R.string.storage_waiting_wifi) }
+            }
+            if (state.canLoadNow) {
+                action(R.string.storage_load_now, transformationSpec, iconRes = R.drawable.ic_download, highlighted = true, onClick = onLoadNow)
             }
             if (state.phoneBacklogBytes > 0) {
                 line(transformationSpec) {
@@ -144,7 +154,7 @@ private fun StorageContent(
                 line(transformationSpec) {
                     pluralStringResource(R.plurals.storage_failed, overview.failedSongs, overview.failedSongs)
                 }
-                state.lastError?.let { error -> line(transformationSpec, maxLines = LAST_ERROR_MAX_LINES) { stringResource(R.string.storage_last_error, stringResource(error.textRes)) } }
+                state.lastError?.let { lastError(it, transformationSpec) }
                 item {
                     Button(
                         onClick = onRetry,
@@ -153,15 +163,15 @@ private fun StorageContent(
                             .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
                             .transformedHeight(this, transformationSpec),
                         transformation = SurfaceTransformation(transformationSpec),
-                        label = { Text(stringResource(R.string.storage_retry)) },
+                        label = { Text(stringResource(R.string.storage_retry), textAlign = TextAlign.Start) },
                     )
                 }
             } else {
                 // E.g. "Phone unreachable" while the tracks are waiting, or "Storage full" after the last one did not fit.
-                state.lastError?.let { error -> line(transformationSpec, maxLines = LAST_ERROR_MAX_LINES) { stringResource(R.string.storage_last_error, stringResource(error.textRes)) } }
+                state.lastError?.let { lastError(it, transformationSpec) }
             }
             // Downloads from the home network wait for the permission; the system only asked when the app was opened.
-            if (state.lastError == WearDownloadError.LOCAL_NETWORK_DENIED && !LocalNetwork.isGranted(context)) {
+            if (state.lastError?.error == WearDownloadError.LOCAL_NETWORK_DENIED && !LocalNetwork.isGranted(context)) {
                 item {
                     Button(
                         onClick = onAllowHomeNetwork,
@@ -170,54 +180,14 @@ private fun StorageContent(
                             .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
                             .transformedHeight(this, transformationSpec),
                         transformation = SurfaceTransformation(transformationSpec),
-                        label = { Text(stringResource(R.string.storage_allow_network)) },
+                        label = { Text(stringResource(R.string.storage_allow_network), textAlign = TextAlign.Start) },
                     )
                 }
-            }
-            removeRefused?.let { refused ->
-                line(transformationSpec) {
-                    stringResource(if (refused == SelectionChange.HELD) R.string.storage_clear_held else R.string.storage_clear_no_phone)
-                }
-            }
-            item {
-                Button(
-                    onClick = {
-                        onDismissRemoveRefused()
-                        clearSection = null
-                        confirmClear = true
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
-                        .transformedHeight(this, transformationSpec),
-                    transformation = SurfaceTransformation(transformationSpec),
-                    colors = ButtonDefaults.filledTonalButtonColors(),
-                    label = { Text(stringResource(R.string.storage_clear_all)) },
-                )
             }
             StoredSection.entries.forEach { section ->
                 val inSection = entries.filter { it.section == section }
                 if (inSection.isEmpty()) return@forEach
                 line(transformationSpec, header = true) { stringResource(section.titleRes) }
-                // First option per section: remove all of it.
-                item(key = "clear:$section") {
-                    Button(
-                        onClick = {
-                            onDismissRemoveRefused()
-                            clearSection = section
-                            confirmClear = true
-                        },
-                        enabled = inSection.any { !it.removing },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
-                            .transformedHeight(this, transformationSpec),
-                        transformation = SurfaceTransformation(transformationSpec),
-                        colors = ButtonDefaults.outlinedButtonColors(),
-                        border = ButtonDefaults.outlinedButtonBorder(enabled = inSection.any { !it.removing }),
-                        label = { Text(stringResource(section.clearRes)) },
-                    )
-                }
                 items(inSection, key = { it.key }) { entry ->
                     val cover = entry.cover
                     Button(
@@ -238,9 +208,55 @@ private fun StorageContent(
                         secondaryLabel = { Text(entry.secondaryText(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     )
                 }
+                // Below its entries, so that the first thing at the top isn't a button that deletes (U7).
+                item(key = "clear:$section") {
+                    Button(
+                        onClick = {
+                            onDismissRemoveRefused()
+                            clearSection = section
+                            confirmClear = true
+                        },
+                        enabled = inSection.any { !it.removing },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                            .transformedHeight(this, transformationSpec),
+                        transformation = SurfaceTransformation(transformationSpec),
+                        colors = ButtonDefaults.outlinedButtonColors(),
+                        border = ButtonDefaults.outlinedButtonBorder(enabled = inSection.any { !it.removing }),
+                        label = { Text(stringResource(section.clearRes), textAlign = TextAlign.Start) },
+                    )
+                }
+            }
+            if (entries.isNotEmpty()) {
+                item(key = "clear") {
+                    Button(
+                        onClick = {
+                            onDismissRemoveRefused()
+                            clearSection = null
+                            confirmClear = true
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
+                            .transformedHeight(this, transformationSpec),
+                        transformation = SurfaceTransformation(transformationSpec),
+                        colors = ButtonDefaults.filledTonalButtonColors(),
+                        label = { Text(stringResource(R.string.storage_clear_all), textAlign = TextAlign.Start) },
+                    )
+                }
             }
         }
     }
+    // A dialog, not a line at the top: the tap was far below it. The reason stays while it fades out.
+    var refused by remember { mutableStateOf<SelectionChange?>(null) }
+    if (removeRefused != null) refused = removeRefused
+    ExplanationDialog(
+        visible = removeRefused != null,
+        title = stringResource(R.string.storage_title),
+        text = stringResource(if (refused == SelectionChange.HELD) R.string.storage_clear_held else R.string.storage_clear_no_phone),
+        onDismiss = onDismissRemoveRefused,
+    )
     RemoveConfirmDialog(
         visible = confirmRemove,
         name = removeCandidate?.title.orEmpty(),
@@ -263,6 +279,16 @@ private fun StorageContent(
         title = { Text(stringResource(clearSection?.clearRes ?: R.string.storage_clear_all)) },
         text = { Text(stringResource(clearSection?.clearConfirmRes ?: R.string.storage_clear_confirm)) },
     )
+}
+
+/** What went wrong last, below it when and with which title (E15). */
+private fun TransformingLazyColumnScope.lastError(error: WatchError, transformationSpec: TransformationSpec) {
+    line(transformationSpec, maxLines = LAST_ERROR_MAX_LINES) { stringResource(R.string.storage_last_error, stringResource(error.error.textRes)) }
+    if (error.title == null && error.at == null) return
+    item {
+        val time = error.at?.let { DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString() }
+        ListText(listOfNotNull(time, error.title).joinToString(" · "), transformationSpec, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+    }
 }
 
 /** Otherwise a long error message pushes the remaining time and everything below it off the screen. */
@@ -301,21 +327,14 @@ private fun StoredEntry.secondaryText(): String {
     }
 }
 
-internal fun androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope.line(
-    transformationSpec: androidx.wear.compose.material3.lazy.TransformationSpec,
+internal fun TransformingLazyColumnScope.line(
+    transformationSpec: TransformationSpec,
     header: Boolean = false,
     maxLines: Int = Int.MAX_VALUE,
     text: @Composable () -> String,
 ) = item {
     if (header) {
-        ListHeader(
-            modifier = Modifier
-                .minimumVerticalContentPadding(ListHeaderDefaults.minimumTopListContentPadding, ListHeaderDefaults.minimumBottomListContentPadding)
-                .transformedHeight(this, transformationSpec),
-            transformation = SurfaceTransformation(transformationSpec),
-        ) {
-            Text(text(), textAlign = TextAlign.Center)
-        }
+        PageHeader(text(), transformationSpec)
     } else {
         ListText(text(), transformationSpec, maxLines = maxLines)
     }
@@ -327,11 +346,11 @@ internal fun androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope.l
 private fun StoragePreview() {
     MaterialTheme {
         StorageContent(
-            StorageUiState(
+            DownloadsState(
                 overview = DownloadOverview(12, 5, 2, 420_000_000, 3_100_000_000, 0.4f),
                 limitBytes = 2_000_000_000,
                 missingForStorage = 3,
-                lastError = WearDownloadError.PHONE_UNREACHABLE,
+                lastError = WatchError(WearDownloadError.PHONE_UNREACHABLE, "Moonlight", 1_767_000_000_000),
             ),
             entries = listOf(
                 StoredEntry("album:1", StoredSection.MUSIC, "Moonlight", 48_000_000, loaded = true, StoredRef.Music(WearSelectionKind.ALBUM, 1)),

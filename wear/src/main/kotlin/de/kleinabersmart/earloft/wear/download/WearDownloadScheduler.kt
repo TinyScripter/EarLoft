@@ -35,6 +35,22 @@ class WearDownloadScheduler @Inject constructor(
     private val state: WatchState,
 ) : DownloadScheduler {
 
+    /** The phone's setting, unless "Load now" lifted it for what is waiting. */
+    private val needsCharger: Boolean get() = needsCharger(state.settings.value.requireCharging, state.loadNow.value)
+
+    /**
+     * "Load now" on the watch: the waiting job starts at once, without the charger and without the pause after failed attempts. The
+     * low-battery constraint stays, and the worker still only loads over Wi-Fi. A running job goes on undisturbed.
+     * [WatchState.loadNow] ends when nothing is left ([WearDownloadWorker]) or the job gives up until the charger ([enqueueOnCharger]).
+     */
+    suspend fun loadNow() {
+        state.setLoadNow(true)
+        val states = WorkManager.getInstance(context).getWorkInfosForUniqueWork(WORK_NAME).await().map { it.state }
+        if (WorkInfo.State.RUNNING in states) return
+        state.clearRetries()
+        enqueue(requireCharging = false, policy = ExistingWorkPolicy.REPLACE)
+    }
+
     override suspend fun enqueue(replace: Boolean) {
         // Only a waiting job is replaced. A running one takes new entries from the database itself; replacing it would start the
         // song it is loading from 0 again and restart the foreground service and the Wi-Fi request with every new selection
@@ -46,7 +62,7 @@ class WearDownloadScheduler @Inject constructor(
         // A replaced job starts from scratch, including the attempts without Wi-Fi (like a fresh runAttemptCount used to).
         if (replaceNow) state.clearRetries()
         enqueue(
-            requireCharging = state.settings.value.requireCharging,
+            requireCharging = needsCharger,
             policy = if (replaceNow) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.APPEND_OR_REPLACE,
         )
     }
@@ -57,7 +73,7 @@ class WearDownloadScheduler @Inject constructor(
      */
     override suspend fun restart() {
         state.clearRetries()
-        enqueue(requireCharging = state.settings.value.requireCharging, policy = ExistingWorkPolicy.REPLACE)
+        enqueue(requireCharging = needsCharger, policy = ExistingWorkPolicy.REPLACE)
     }
 
     /**
@@ -77,7 +93,7 @@ class WearDownloadScheduler @Inject constructor(
      * its retry. Otherwise each append would start a new one with five fresh Wi-Fi attempts.
      */
     override suspend fun resume() {
-        enqueue(requireCharging = state.settings.value.requireCharging, policy = ExistingWorkPolicy.KEEP)
+        enqueue(requireCharging = needsCharger, policy = ExistingWorkPolicy.KEEP)
     }
 
     /**
@@ -86,6 +102,7 @@ class WearDownloadScheduler @Inject constructor(
      * current job; a new selection replaces it with a normal one again.
      */
     fun enqueueOnCharger() {
+        state.setLoadNow(false)
         state.clearRetries()
         cancelAppendedJobs()
         enqueue(requireCharging = true, policy = ExistingWorkPolicy.APPEND_OR_REPLACE, onCharger = true)
@@ -97,9 +114,10 @@ class WearDownloadScheduler @Inject constructor(
      * charging), WorkManager reschedules it without a growing backoff (Review W1). [onCharger] keeps the current one's charging constraint.
      */
     fun enqueueRetry(delayMs: Long, onCharger: Boolean) {
+        if (onCharger) state.setLoadNow(false)
         cancelAppendedJobs()
         enqueue(
-            requireCharging = onCharger || state.settings.value.requireCharging,
+            requireCharging = onCharger || needsCharger,
             policy = ExistingWorkPolicy.APPEND_OR_REPLACE,
             onCharger = onCharger,
             delayMs = delayMs,
@@ -136,6 +154,8 @@ class WearDownloadScheduler @Inject constructor(
     internal companion object {
         const val WORK_NAME = "wear-downloads"
         const val TAG_ON_CHARGER = "on-charger"
+
+        fun needsCharger(setting: Boolean, loadNow: Boolean): Boolean = setting && !loadNow
 
         /** While a job runs nothing waits; otherwise the job that starts next (the enqueued one, later ones are blocked behind it). */
         fun startsNextOnCharger(jobs: List<WorkInfo>): Boolean =

@@ -12,15 +12,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
-import androidx.wear.compose.material3.ListHeader
-import androidx.wear.compose.material3.ListHeaderDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
@@ -76,18 +73,17 @@ private fun RemoteSpokenContent(item: WearRemoteBookDto, onWatch: OnWatchState, 
             contentPadding = contentPadding,
         ) {
             item {
-                ListHeader(
-                    modifier = Modifier
-                        .minimumVerticalContentPadding(ListHeaderDefaults.minimumTopListContentPadding, ListHeaderDefaults.minimumBottomListContentPadding)
-                        .transformedHeight(this, transformationSpec),
-                    transformation = SurfaceTransformation(transformationSpec),
-                ) {
-                    Text(item.title, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                }
+                PageHeader(item.title, transformationSpec, maxLines = 3)
             }
             if (item.author.isNotBlank()) {
                 item {
                     ListText(item.author, transformationSpec, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                }
+            }
+            val hasDetails = item.publishedAt != null || item.durationMs != null
+            if (hasDetails) {
+                item {
+                    ListText(spokenDetails(item.publishedAt, item.durationMs).orEmpty(), transformationSpec, style = MaterialTheme.typography.bodySmall)
                 }
             }
             item {
@@ -98,7 +94,7 @@ private fun RemoteSpokenContent(item: WearRemoteBookDto, onWatch: OnWatchState, 
                         .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
                         .transformedHeight(this, transformationSpec),
                     transformation = SurfaceTransformation(transformationSpec),
-                    label = { Text(stringResource(R.string.remote_play_on_phone)) },
+                    label = { Text(stringResource(R.string.remote_play_on_phone), textAlign = TextAlign.Start) },
                 )
             }
             onWatchButton(onWatch, { onSetOnWatch(true) }, { confirmRemove = true }, transformationSpec)
@@ -111,7 +107,7 @@ private fun RemoteSpokenContent(item: WearRemoteBookDto, onWatch: OnWatchState, 
 private fun RemoteSpokenPreview() {
     MaterialTheme {
         RemoteSpokenContent(
-            item = WearRemoteBookDto(1, "#383 Drones everywhere – how a weapon is changing war", "What now, General?", "f1", "g1"),
+            item = WearRemoteBookDto(1, "#383 Drones everywhere – how a weapon is changing war", "What now, General?", "f1", "g1", publishedAt = 1_767_000_000_000, durationMs = 2_700_000),
             onWatch = OnWatchState(OnWatchStatus.DOWNLOADING, progress = 0.23f),
             onPlay = {},
             onSetOnWatch = {},

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumnScope
 import androidx.wear.compose.material3.AlertDialog
@@ -78,7 +79,7 @@ internal fun TransformingLazyColumnScope.onWatchButton(
             .transformedHeight(this, transformationSpec),
         transformation = SurfaceTransformation(transformationSpec),
         colors = if (status == OnWatchStatus.NOT_ON_WATCH) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
-        label = { Text(state.label(), maxLines = 2, overflow = TextOverflow.Ellipsis) },
+        label = { Text(state.label(), textAlign = TextAlign.Start, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         secondaryLabel = state.secondaryText()?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
     )
 }

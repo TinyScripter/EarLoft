@@ -54,7 +54,7 @@ class WatchStatusPublisher @Inject constructor(
             combine(
                 wearDao.observeSelectionProgress(),
                 state.missingForStorage,
-                state.lastError,
+                state.lastErrorInfo,
                 state.settings,
                 bookDao.observeTrackTotals(),
             ) { progress, _, _, _, _ ->
@@ -108,7 +108,8 @@ class WatchStatusPublisher @Inject constructor(
 
     private suspend fun publish(selections: List<WearSelectionStatusDto>, mayReplan: Boolean, urgent: Boolean = false) {
         val settings = state.settings.value
-        val used = wearDao.getDoneBytes() + bookDao.trackTotals().doneBytes
+        val spoken = bookDao.trackTotals()
+        val used = wearDao.getDoneBytes() + spoken.doneBytes
         val free = withContext(Dispatchers.IO) { storage.freeBytes() }
         // Room again after a full storage (or for titles left out): "storage full" is no longer true, and what it kept out
         // downloads by itself instead of waiting for "Retry" or the next change on the phone.
@@ -121,6 +122,7 @@ class WatchStatusPublisher @Inject constructor(
                 planner.plan()
             }
         }
+        if (isErrorSettled(selections, state.missingForStorage.value, spokenOpen = spoken.pendingCount + spoken.failedCount)) state.setLastError(null)
         val status = WearStatusDto(
             usedBytes = used,
             freeBytes = free,
@@ -132,6 +134,9 @@ class WatchStatusPublisher @Inject constructor(
             updatedAt = System.currentTimeMillis(),
             lastErrorCode = state.lastError.value?.name,
             holdingRemovals = removalGuard.held.value,
+            lastErrorTitle = state.lastErrorInfo.value?.title,
+            lastErrorAt = state.lastErrorInfo.value?.at,
+            retrySupported = true,
         )
         if (!shouldSendStatus(last, lastUrgent, status, urgent)) return
         dataClient.putPayload(WearPaths.WATCH_STATUS, WearCodec.encode(status), urgent = urgent)
@@ -143,6 +148,13 @@ class WatchStatusPublisher @Inject constructor(
         private const val TAG = "WatchStatusPublisher"
         private const val THROTTLE_MS = 10_000L
         const val FREE_BYTES_STEP = 50L * 1024 * 1024
+
+        /**
+         * Everything chosen is on the watch: what failed was removed or arrived in the meantime, so the last error says nothing any
+         * more and there is nothing left to try again. [spokenOpen]: files of episodes and books that wait or failed.
+         */
+        fun isErrorSettled(selections: List<WearSelectionStatusDto>, missingForStorage: Int, spokenOpen: Int): Boolean =
+            missingForStorage == 0 && spokenOpen == 0 && selections.all { it.failed == 0 && it.done >= it.total }
 
         /**
          * Whether [status] goes out after [previous] (sent as urgent if [previousUrgent]). While a file is being written, the free space

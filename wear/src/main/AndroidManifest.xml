@@ -107,13 +107,14 @@
                 <data android:path="/earloft/settings" />
                 <data android:path="/earloft/podcasts" />
             </intent-filter>
-            <!-- Credentials and the phone's answer when the download job is waiting for it (/earloft/phone-back, Review V1). -->
+            <!-- Credentials, the phone's answer when the download job is waiting for it (/earloft/phone-back, Review V1) and its "Try again". -->
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
                 <data android:scheme="wear" />
                 <data android:host="*" />
                 <data android:path="/earloft/credentials" />
                 <data android:path="/earloft/phone-back" />
+                <data android:path="/earloft/watch-retry" />
             </intent-filter>
         </service>
     </application>

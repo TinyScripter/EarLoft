@@ -22,8 +22,6 @@ import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.material3.Button
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.CircularProgressIndicator
-import androidx.wear.compose.material3.ListHeader
-import androidx.wear.compose.material3.ListHeaderDefaults
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SurfaceTransformation
@@ -32,8 +30,11 @@ import androidx.wear.compose.material3.lazy.rememberTransformationSpec
 import androidx.wear.compose.material3.lazy.transformedHeight
 import de.kleinabersmart.earloft.wear.R
 
-/** A track of the list; [key] is the entry for playlists (duplicates stay distinguishable), the position for the phone. */
-data class TrackItem(val key: Long, val title: String, val artist: String, val enabled: Boolean = true)
+/**
+ * A track of the list; [key] is the entry for playlists (duplicates stay distinguishable), the position for the phone. [notLoaded]: why
+ * the watch can't play it yet.
+ */
+data class TrackItem(val key: Long, val title: String, val artist: String, val notLoaded: NotLoaded? = null)
 
 /** `Loading` before the first value; `Message` if there is nothing to show (list removed, phone does not answer). */
 sealed interface TrackListState {
@@ -43,7 +44,8 @@ sealed interface TrackListState {
 
     /**
      * [loadedCount] = downloaded tracks on the watch; `null` for the phone's list (everything is playable there).
-     * [truncated]: the phone sent only the first tracks.
+     * [truncated]: the phone sent only the first tracks. [artist]: the one of an album ([sharedArtist]), shown once below the title; the
+     * tracks then only show other ones.
      */
     data class Ready(
         val title: String,
@@ -51,6 +53,7 @@ sealed interface TrackListState {
         val loadedCount: Int?,
         val items: List<TrackItem>,
         val truncated: Boolean = false,
+        val artist: String? = null,
     ) : TrackListState {
         val canPlay: Boolean get() = if (loadedCount == null) songCount > 0 else loadedCount > 0
 
@@ -59,10 +62,14 @@ sealed interface TrackListState {
     }
 }
 
+/** The artist of more than half of an album's tracks; `null` if there is none (compilation). */
+internal fun sharedArtist(artists: List<String>): String? =
+    artists.groupingBy { it }.eachCount().maxByOrNull { it.value }?.takeIf { it.value * 2 > artists.size }?.key?.ifBlank { null }
+
 /**
  * Track list (Wear concept 11, 14): play ([playLabel]), shuffle, for phone lists the "Download" button
- * ([onWatch], Wear concept 17; removal with confirmation) and the tracks. Unplayable tracks are grayed out; [onPlay] gets the key of the
- * tapped track or `null` for "from the start".
+ * ([onWatch], Wear concept 17; removal with confirmation) and the tracks. Tracks not loaded yet are grayed out, a tap says why
+ * ([rememberNotLoadedDialog]); [onPlay] gets the key of the tapped track or `null` for "from the start".
  */
 @Composable
 fun TrackListContent(
@@ -84,6 +91,7 @@ fun TrackListContent(
         },
         onDismiss = { confirmRemove = false },
     )
+    val explainNotLoaded = rememberNotLoadedDialog()
     ScreenScaffold(scrollState = columnState) { contentPadding ->
         if (state !is TrackListState.Ready) {
             // Loading indicator and message are in the center of the screen, not at the start of the list.
@@ -103,26 +111,20 @@ fun TrackListContent(
         ) {
             if (state.title.isNotEmpty()) {
                 item {
-                    ListHeader(
-                        modifier = Modifier
-                            .minimumVerticalContentPadding(ListHeaderDefaults.minimumTopListContentPadding, ListHeaderDefaults.minimumBottomListContentPadding)
-                            .transformedHeight(this, transformationSpec),
-                        transformation = SurfaceTransformation(transformationSpec),
-                    ) {
-                        Text(state.title, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    }
+                    PageHeader(state.title, transformationSpec)
                 }
             }
             item {
                 val loaded = state.loadedCount
+                val count = if (state.isEmptyOnPhone) {
+                    stringResource(R.string.list_empty_phone)
+                } else if (loaded == null || loaded >= state.songCount) {
+                    pluralStringResource(R.plurals.song_count, state.songCount, state.songCount)
+                } else {
+                    stringResource(R.string.selection_progress, loaded, state.songCount)
+                }
                 ListText(
-                    if (state.isEmptyOnPhone) {
-                        stringResource(R.string.list_empty_phone)
-                    } else if (loaded == null || loaded >= state.songCount) {
-                        pluralStringResource(R.plurals.song_count, state.songCount, state.songCount)
-                    } else {
-                        stringResource(R.string.selection_progress, loaded, state.songCount)
-                    },
+                    listOfNotNull(state.artist, count).joinToString(" · "),
                     transformationSpec,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -136,7 +138,7 @@ fun TrackListContent(
                             .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
                             .transformedHeight(this, transformationSpec),
                         transformation = SurfaceTransformation(transformationSpec),
-                        label = { Text(stringResource(playLabel)) },
+                        label = { Text(stringResource(playLabel), textAlign = TextAlign.Start) },
                     )
                 }
                 item {
@@ -147,7 +149,7 @@ fun TrackListContent(
                             .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
                             .transformedHeight(this, transformationSpec),
                         transformation = SurfaceTransformation(transformationSpec),
-                        label = { Text(stringResource(R.string.selection_shuffle)) },
+                        label = { Text(stringResource(R.string.selection_shuffle), textAlign = TextAlign.Start) },
                     )
                 }
             }
@@ -156,19 +158,18 @@ fun TrackListContent(
                 onWatchButton(onWatch, { onToggleWatch(true) }, { confirmRemove = true }, transformationSpec)
             }
             items(state.items, key = { it.key }) { track ->
+                val missing = track.notLoaded
+                val secondary = if (missing != null) stringResource(R.string.selection_not_loaded) else track.artist.takeIf { it.isNotBlank() && it != state.artist }
                 Button(
-                    onClick = { onPlay(track.key, false) },
-                    enabled = track.enabled,
+                    onClick = { if (missing != null) explainNotLoaded(NotLoadedItem(track.title, missing)) else onPlay(track.key, false) },
+                    colors = if (missing != null) mutedButtonColors() else ButtonDefaults.buttonColors(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .minimumVerticalContentPadding(ButtonDefaults.minimumVerticalListContentPadding)
                         .transformedHeight(this, transformationSpec),
                     transformation = SurfaceTransformation(transformationSpec),
                     label = { Text(track.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    secondaryLabel = {
-                        val text = if (track.enabled) track.artist else stringResource(R.string.selection_not_loaded)
-                        Text(text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    },
+                    secondaryLabel = secondary?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
                 )
             }
             if (state.truncated) {

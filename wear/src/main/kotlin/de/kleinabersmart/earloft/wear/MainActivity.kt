@@ -39,6 +39,8 @@ import de.kleinabersmart.earloft.wear.ui.LocalSpokenScreen
 import de.kleinabersmart.earloft.wear.ui.MusicScreen
 import de.kleinabersmart.earloft.wear.ui.PhoneFavoritesScreen
 import de.kleinabersmart.earloft.wear.ui.PhoneMusicScreen
+import de.kleinabersmart.earloft.wear.ui.PhonePage
+import de.kleinabersmart.earloft.wear.ui.PhoneScreen
 import de.kleinabersmart.earloft.wear.ui.RemoteArtistsScreen
 import de.kleinabersmart.earloft.wear.ui.StartTarget
 import de.kleinabersmart.earloft.wear.ui.LocalPlaylistsScreen
@@ -157,6 +159,10 @@ data class NowPlayingRoute(val remote: Boolean = false) : NavKey
 @Serializable
 data object MusicRoute : NavKey
 
+/** The phone's page behind the entry on the start screen: what it plays, its music, podcasts and books. */
+@Serializable
+data object PhoneRoute : NavKey
+
 /** The phone's music menu (Wear concept 17), structured like [MusicRoute]. */
 @Serializable
 data object PhoneMusicRoute : NavKey
@@ -221,6 +227,18 @@ data class SleepTimerCustomRoute(val remote: Boolean = false) : NavKey
 @Serializable
 data class ChaptersRoute(val remote: Boolean = false) : NavKey
 
+private val StartTarget.route: NavKey
+    get() = when (this) {
+        StartTarget.MUSIC -> MusicRoute
+        StartTarget.PODCASTS -> SpokenRoute(BookKind.EPISODE)
+        StartTarget.BOOKS -> SpokenRoute(BookKind.BOOK)
+        StartTarget.STORAGE -> StorageRoute
+        StartTarget.PHONE -> PhoneRoute
+        StartTarget.PHONE_MUSIC -> PhoneMusicRoute
+        StartTarget.PHONE_PODCASTS -> PhonePodcastsRoute
+        StartTarget.PHONE_BOOKS -> PhoneBooksRoute
+    }
+
 /** Opens [route] at most once; otherwise copies pile up when starting something several times. */
 private fun MutableList<NavKey>.openOnce(route: NavKey) {
     if (lastOrNull() != route) add(route)
@@ -264,21 +282,13 @@ fun WearApp(openRoute: NavKey? = null, onRouteOpened: () -> Unit = {}) {
                 entryProvider = entryProvider {
                     entry<StartRoute> {
                         StartScreen(
-                            onNowPlayingClick = { backStack.openNowPlaying(it) },
-                            onClick = { target ->
-                                backStack.add(
-                                    when (target) {
-                                        StartTarget.MUSIC -> MusicRoute
-                                        StartTarget.PODCASTS -> SpokenRoute(BookKind.EPISODE)
-                                        StartTarget.BOOKS -> SpokenRoute(BookKind.BOOK)
-                                        StartTarget.STORAGE -> StorageRoute
-                                        StartTarget.PHONE_MUSIC -> PhoneMusicRoute
-                                        StartTarget.PHONE_PODCASTS -> PhonePodcastsRoute
-                                        StartTarget.PHONE_BOOKS -> PhoneBooksRoute
-                                    },
-                                )
-                            },
+                            onNowPlayingClick = { backStack.openNowPlaying() },
+                            onClick = { backStack.openOnce(it.route) },
                         )
+                    }
+                    entry<PhoneRoute> {
+                        // Its own title already says "Phone".
+                        PhoneScreen(onNowPlayingClick = { backStack.openNowPlaying(remote = true) }, onClick = { backStack.openOnce(it.route) })
                     }
                     entry<MusicRoute> {
                         MusicScreen(
@@ -290,51 +300,63 @@ fun WearApp(openRoute: NavKey? = null, onRouteOpened: () -> Unit = {}) {
                         )
                     }
                     entry<PhoneMusicRoute> {
-                        PhoneMusicScreen(
-                            onShuffled = { backStack.openNowPlaying(remote = true) },
-                            onAlbumsClick = { backStack.add(AlbumsRoute(remote = true)) },
-                            onArtistsClick = { backStack.add(ArtistsRoute(remote = true)) },
-                            onFavoriteSongsClick = { backStack.add(RemoteTracksRoute(WearRemoteListKind.FAVORITES)) },
-                            onFavoritesMenuClick = { backStack.add(PhoneFavoritesRoute) },
-                            onPlaylistsClick = { backStack.add(PlaylistsRoute(remote = true)) },
-                        )
+                        PhonePage {
+                            PhoneMusicScreen(
+                                onShuffled = { backStack.openNowPlaying(remote = true) },
+                                onAlbumsClick = { backStack.add(AlbumsRoute(remote = true)) },
+                                onArtistsClick = { backStack.add(ArtistsRoute(remote = true)) },
+                                onFavoriteSongsClick = { backStack.add(RemoteTracksRoute(WearRemoteListKind.FAVORITES)) },
+                                onFavoritesMenuClick = { backStack.add(PhoneFavoritesRoute) },
+                                onPlaylistsClick = { backStack.add(PlaylistsRoute(remote = true)) },
+                            )
+                        }
                     }
                     entry<PhoneFavoritesRoute> {
-                        PhoneFavoritesScreen(
-                            // "Download" is in the menu itself: it downloads songs and favorite albums, the songs page only shows the songs.
-                            onSongsClick = { backStack.add(RemoteTracksRoute(WearRemoteListKind.FAVORITES, selectable = false)) },
-                            onAlbumsClick = { backStack.add(AlbumsRoute(remote = true, favorites = true)) },
-                            onArtistsClick = { backStack.add(ArtistsRoute(remote = true, favorites = true)) },
-                        )
+                        PhonePage {
+                            PhoneFavoritesScreen(
+                                // "Download" is in the menu itself: it downloads songs and favorite albums, the songs page only shows the songs.
+                                onSongsClick = { backStack.add(RemoteTracksRoute(WearRemoteListKind.FAVORITES, selectable = false)) },
+                                onAlbumsClick = { backStack.add(AlbumsRoute(remote = true, favorites = true)) },
+                                onArtistsClick = { backStack.add(ArtistsRoute(remote = true, favorites = true)) },
+                            )
+                        }
                     }
                     entry<ArtistsRoute> { route ->
                         val onClick: (Long, String) -> Unit = { id, name -> backStack.add(ArtistRoute(id, name, route.remote)) }
-                        if (route.remote) RemoteArtistsScreen(onClick = onClick, favorites = route.favorites) else LocalArtistsScreen(onClick = onClick)
+                        if (route.remote) PhonePage { RemoteArtistsScreen(onClick = onClick, favorites = route.favorites) } else LocalArtistsScreen(onClick = onClick)
                     }
                     entry<ArtistRoute> { route ->
                         if (route.remote) {
-                            RemoteAlbumsScreen(
-                                onClick = { backStack.add(RemoteTracksRoute(WearRemoteListKind.ALBUM, it)) },
-                                artistId = route.artistId,
-                                title = route.name,
-                            )
+                            PhonePage {
+                                RemoteAlbumsScreen(
+                                    onClick = { backStack.add(RemoteTracksRoute(WearRemoteListKind.ALBUM, it)) },
+                                    artistId = route.artistId,
+                                    title = route.name,
+                                )
+                            }
                         } else {
                             LocalAlbumsScreen(onClick = { backStack.add(AlbumRoute(it)) }, artistId = route.artistId, title = route.name)
                         }
                     }
                     entry<SpokenRoute> { route -> LocalSpokenScreen(route.kind, onPlayed = { backStack.openNowPlaying() }) }
-                    entry<PhonePodcastsRoute> { RemotePodcastsScreen(onClick = { feedId, title -> backStack.add(PhoneEpisodesRoute(feedId, title)) }) }
-                    entry<PhoneEpisodesRoute> { route ->
-                        RemoteEpisodesScreen(route.feedId, route.title, onClick = { backStack.add(PhoneSpokenRoute(it)) })
+                    entry<PhonePodcastsRoute> {
+                        PhonePage { RemotePodcastsScreen(onClick = { feedId, title -> backStack.add(PhoneEpisodesRoute(feedId, title)) }) }
                     }
-                    entry<PhoneBooksRoute> { RemoteBooksScreen(onClick = { backStack.add(PhoneSpokenRoute(it)) }) }
-                    entry<PhoneSpokenRoute> { route -> RemoteSpokenScreen(route.item, onPlayed = { backStack.openNowPlaying(remote = true) }) }
+                    entry<PhoneEpisodesRoute> { route ->
+                        PhonePage { RemoteEpisodesScreen(route.feedId, route.title, onClick = { backStack.add(PhoneSpokenRoute(it)) }) }
+                    }
+                    entry<PhoneBooksRoute> { PhonePage { RemoteBooksScreen(onClick = { backStack.add(PhoneSpokenRoute(it)) }) } }
+                    entry<PhoneSpokenRoute> { route ->
+                        PhonePage { RemoteSpokenScreen(route.item, onPlayed = { backStack.openNowPlaying(remote = true) }) }
+                    }
                     entry<NowPlayingRoute> { route ->
                         if (route.remote) {
-                            RemoteNowPlayingScreen(
-                                onOpenSleepTimer = { backStack.add(SleepTimerRoute(remote = true)) },
-                                onOpenChapters = { backStack.add(ChaptersRoute(remote = true)) },
-                            )
+                            PhonePage {
+                                RemoteNowPlayingScreen(
+                                    onOpenSleepTimer = { backStack.add(SleepTimerRoute(remote = true)) },
+                                    onOpenChapters = { backStack.add(ChaptersRoute(remote = true)) },
+                                )
+                            }
                         } else {
                             NowPlayingScreen(
                                 onOpenSleepTimer = { backStack.add(SleepTimerRoute()) },
@@ -344,35 +366,39 @@ fun WearApp(openRoute: NavKey? = null, onRouteOpened: () -> Unit = {}) {
                     }
                     entry<AlbumsRoute> { route ->
                         if (route.remote) {
-                            RemoteAlbumsScreen(onClick = { backStack.add(RemoteTracksRoute(WearRemoteListKind.ALBUM, it)) }, favorites = route.favorites)
+                            PhonePage {
+                                RemoteAlbumsScreen(onClick = { backStack.add(RemoteTracksRoute(WearRemoteListKind.ALBUM, it)) }, favorites = route.favorites)
+                            }
                         } else {
                             LocalAlbumsScreen(onClick = { backStack.add(AlbumRoute(it)) })
                         }
                     }
                     entry<PlaylistsRoute> { route ->
                         if (route.remote) {
-                            RemotePlaylistsScreen(onClick = { backStack.add(RemoteTracksRoute(WearRemoteListKind.PLAYLIST, it)) })
+                            PhonePage { RemotePlaylistsScreen(onClick = { backStack.add(RemoteTracksRoute(WearRemoteListKind.PLAYLIST, it)) }) }
                         } else {
                             LocalPlaylistsScreen(onClick = { backStack.add(SelectionRoute(it)) })
                         }
                     }
                     entry<AlbumRoute> { route -> AlbumScreen(albumId = route.albumId, onPlayed = { backStack.openNowPlaying() }) }
                     entry<RemoteTracksRoute> { route ->
-                        RemoteTracksScreen(route.kind, route.refId, onPlayed = { backStack.openNowPlaying(remote = true) }, selectable = route.selectable)
+                        PhonePage {
+                            RemoteTracksScreen(route.kind, route.refId, onPlayed = { backStack.openNowPlaying(remote = true) }, selectable = route.selectable)
+                        }
                     }
                     entry<SleepTimerRoute> { route ->
                         val onCustom: () -> Unit = { backStack.add(SleepTimerCustomRoute(route.remote)) }
                         val onDone: () -> Unit = { backStack.close(route) }
-                        if (route.remote) RemoteSleepTimerScreen(onCustom, onDone) else SleepTimerScreen(onCustom, onDone)
+                        if (route.remote) PhonePage { RemoteSleepTimerScreen(onCustom, onDone) } else SleepTimerScreen(onCustom, onDone)
                     }
                     entry<SleepTimerCustomRoute> { route ->
                         // Back to playback: close the custom duration first, then the selection before it.
                         val onDone: () -> Unit = { backStack.close(route) { it is SleepTimerRoute } }
-                        if (route.remote) RemoteSleepTimerCustomScreen(onDone) else SleepTimerCustomScreen(onDone)
+                        if (route.remote) PhonePage { RemoteSleepTimerCustomScreen(onDone) } else SleepTimerCustomScreen(onDone)
                     }
                     entry<ChaptersRoute> { route ->
                         val onDone: () -> Unit = { backStack.close(route) }
-                        if (route.remote) RemoteChaptersScreen(onDone) else ChaptersScreen(onDone)
+                        if (route.remote) PhonePage { RemoteChaptersScreen(onDone) } else ChaptersScreen(onDone)
                     }
                     entry<StorageRoute> { StorageScreen() }
                     entry<SelectionRoute> { route -> SelectionScreen(playlistId = route.playlistId, onPlayed = { backStack.openNowPlaying() }) }

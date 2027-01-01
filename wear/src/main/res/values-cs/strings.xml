@@ -13,6 +13,7 @@
     </plurals>
     <string name="selection_missing">Už není v hodinkách</string>
     <string name="selection_not_loaded">Zatím nenahráno</string>
+    <string name="not_loaded_next">Stáhne se jako další.</string>
     <!-- "loaded" refers to the selection, so the wording doesn't depend on the numbers. -->
     <string name="selection_progress" tools:ignore="PluralsCandidate">Nahráno %1$d z %2$d</string>
 
@@ -32,11 +33,12 @@
     <string name="list_albums">Alba</string>
     <string name="list_artists">Interpreti</string>
     <string name="list_favorites">Oblíbené</string>
+    <string name="list_favorites_missing">V hodinkách zatím nejsou žádné oblíbené. Nahrajete je v části „Telefon“ → „Hudba“ → „Oblíbené“.</string>
     <string name="list_songs">Skladby</string>
     <string name="list_favorite_albums">Oblíbená alba</string>
     <string name="list_favorite_artists">Oblíbení interpreti</string>
     <string name="list_playlists">Playlisty</string>
-    <string name="list_empty_watch">V hodinkách zatím nic není. Vyberte něco v telefonu nebo níže v části „Telefon“.</string>
+    <string name="list_empty_watch">V hodinkách zatím nic není. Vyberte něco v telefonu nebo na úvodní stránce v části „Telefon“.</string>
     <string name="removal_held_text">Telefon odebral to, co je na těchto hodinkách. Zůstane to tu do zítřka, pokud to teď nesmažeš.</string>
     <string name="removal_held_delete">Smazat i tady</string>
     <string name="removal_held_confirm">Smazat vše, co telefon z těchto hodinek odebral? Nelze to vrátit zpět.</string>
@@ -48,12 +50,14 @@
 
     <!-- Phone remote control -->
     <string name="remote_unreachable">Telefon není dostupný</string>
+    <string name="start_phone_unreachable">Nedostupný</string>
+    <string name="phone_unreachable_text">Je telefon poblízku a má zapnutý Bluetooth? Co je v hodinkách, hraje i bez něj.</string>
     <string name="remote_no_answer">Telefon neodpovídá</string>
     <string name="remote_missing">Už není v telefonu</string>
     <string name="remote_no_library">Jednou otevřete EarLoft v telefonu</string>
     <string name="remote_truncated">Zobrazují se jen první skladby</string>
     <string name="remote_play_on_phone">Přehrát v telefonu</string>
-    <string name="remote_download">Stáhnout</string>
+    <string name="remote_download">Nahrát do hodinek</string>
     <string name="remote_downloading">Stahování…</string>
     <string name="remote_downloading_percent">Stahování %1$d %%</string>
     <string name="remote_remove">Odstranit</string>
@@ -109,7 +113,6 @@
         <item quantity="other">Mix: %1$d skladeb v pořadí</item>
     </plurals>
     <string name="player_more">Další</string>
-    <string name="player_more_shuffle">Náhodně</string>
     <string name="player_chapter_gone">Už není k dispozici</string>
 
     <!-- Sleep timer -->
@@ -132,10 +135,10 @@
     <string name="download_channel_name">Stahování</string>
     <string name="download_notification_title">Nahrávání do hodinek</string>
     <plurals name="download_notification_pending">
-        <item quantity="one">Zbývá %d skladba</item>
-        <item quantity="few">Zbývají %d skladby</item>
-        <item quantity="many">Zbývá %d skladeb</item>
-        <item quantity="other">Zbývá %d skladeb</item>
+        <item quantity="one">Zbývá stáhnout: %d</item>
+        <item quantity="few">Zbývá stáhnout: %d</item>
+        <item quantity="many">Zbývá stáhnout: %d</item>
+        <item quantity="other">Zbývá stáhnout: %d</item>
     </plurals>
     <string name="download_error_server_via_phone">Server je nedostupný, doručí telefon</string>
     <string name="download_error_server_refused_via_phone">Server nic nedodal, doručí telefon</string>
@@ -154,28 +157,30 @@
     <string name="storage_loading_percent">Nahrávání… %1$d %%</string>
     <string name="storage_idle">Vše nahráno</string>
     <string name="storage_waiting_charger">Čeká se na nabíječku</string>
+    <string name="storage_waiting_battery">Čeká se – hodinky mají slabou baterii</string>
     <string name="storage_waiting_wifi">Čeká se na Wi-Fi – zapněte prosím Wi-Fi v hodinkách</string>
     <plurals name="storage_pending">
-        <item quantity="one">Zbývá %d skladba</item>
-        <item quantity="few">Zbývají %d skladby</item>
-        <item quantity="many">Zbývá %d skladeb</item>
-        <item quantity="other">Zbývá %d skladeb</item>
+        <item quantity="one">Zbývá stáhnout: %d</item>
+        <item quantity="few">Zbývá stáhnout: %d</item>
+        <item quantity="many">Zbývá stáhnout: %d</item>
+        <item quantity="other">Zbývá stáhnout: %d</item>
     </plurals>
     <plurals name="storage_missing">
-        <item quantity="one">Úložiště je plné – chybí %d skladba</item>
-        <item quantity="few">Úložiště je plné – chybí %d skladby</item>
-        <item quantity="many">Úložiště je plné – chybí %d skladeb</item>
-        <item quantity="other">Úložiště je plné – chybí %d skladeb</item>
+        <item quantity="one">Úložiště je plné – chybí stáhnout: %d</item>
+        <item quantity="few">Úložiště je plné – chybí stáhnout: %d</item>
+        <item quantity="many">Úložiště je plné – chybí stáhnout: %d</item>
+        <item quantity="other">Úložiště je plné – chybí stáhnout: %d</item>
     </plurals>
     <plurals name="storage_failed">
-        <item quantity="one">Nezdařilo se: %d skladba</item>
-        <item quantity="few">Nezdařilo se: %d skladby</item>
-        <item quantity="many">Nezdařilo se: %d skladeb</item>
-        <item quantity="other">Nezdařilo se: %d skladeb</item>
+        <item quantity="one">Nezdařená stahování: %d</item>
+        <item quantity="few">Nezdařená stahování: %d</item>
+        <item quantity="many">Nezdařená stahování: %d</item>
+        <item quantity="other">Nezdařená stahování: %d</item>
     </plurals>
     <string name="storage_phone_transfer">Přes telefon: %1$s, asi %2$d min.</string>
     <string name="storage_phone_charger_hint">Nejlépe při nabíjení.</string>
     <string name="storage_retry">Zkusit znovu</string>
+    <string name="storage_load_now">Stáhnout hned</string>
     <string name="storage_allow_network">Povolit domácí síť</string>
     <string name="start_home_network_waiting">Stahování z domácí sítě čeká na vaše povolení.</string>
     <string name="permission_prompt_title">Povolit přístup?</string>

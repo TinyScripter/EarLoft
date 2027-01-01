@@ -30,7 +30,7 @@ sealed interface SelectionUiState {
 
     data object Failed : SelectionUiState
 
-    data class Ready(val details: PlaylistDetails, val offline: SongOfflineLookup) : SelectionUiState {
+    data class Ready(val details: PlaylistDetails, val offline: SongOfflineLookup, val isAlbum: Boolean = false) : SelectionUiState {
         val downloadedCount: Int get() = details.entries.map { it.song.id }.distinct().count { isLoaded(it) }
 
         /**
@@ -76,7 +76,7 @@ class SelectionViewModel @AssistedInject constructor(
     }
 
     val state: StateFlow<SelectionUiState> = combine(details, downloadRepository.songStatuses()) { details, offline ->
-        details?.let { SelectionUiState.Ready(it, offline) } ?: SelectionUiState.Missing
+        details?.let { SelectionUiState.Ready(it, offline, isAlbum = source is LocalList.OfAlbum) } ?: SelectionUiState.Missing
     }
         .orOnError(SelectionUiState.Failed)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SelectionUiState.Loading)

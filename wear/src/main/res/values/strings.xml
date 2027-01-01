@@ -1,8 +1,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">EarLoft</string>
     <plurals name="song_count">
-        <item quantity="one">%d track</item>
-        <item quantity="other">%d tracks</item>
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
     </plurals>
     <plurals name="album_count">
         <item quantity="one">%d album</item>
@@ -10,6 +10,7 @@
     </plurals>
     <string name="selection_missing">No longer on the watch</string>
     <string name="selection_not_loaded">Not loaded yet</string>
+    <string name="not_loaded_next">It loads next.</string>
     <!-- "loaded" refers to the selection, so the wording doesn't depend on the numbers. -->
     <string name="selection_progress" tools:ignore="PluralsCandidate">%1$d of %2$d loaded</string>
 
@@ -29,11 +30,12 @@
     <string name="list_albums">Albums</string>
     <string name="list_artists">Artists</string>
     <string name="list_favorites">Favorites</string>
+    <string name="list_favorites_missing">No favorites on the watch yet. You can load them under “Phone” → “Music” → “Favorites”.</string>
     <string name="list_songs">Songs</string>
     <string name="list_favorite_albums">Favorite albums</string>
     <string name="list_favorite_artists">Favorite artists</string>
     <string name="list_playlists">Playlists</string>
-    <string name="list_empty_watch">Nothing on the watch yet. Choose something on the phone or below under “Phone”.</string>
+    <string name="list_empty_watch">Nothing on the watch yet. Choose something on the phone, or on the start page under “Phone”.</string>
     <string name="removal_held_text">The phone removed what is on this watch. It stays here until tomorrow unless you delete it now.</string>
     <string name="removal_held_delete">Delete here too</string>
     <string name="removal_held_confirm">Delete everything the phone removed from this watch? This cannot be undone.</string>
@@ -45,12 +47,14 @@
 
     <!-- Phone remote control -->
     <string name="remote_unreachable">Phone not reachable</string>
+    <string name="start_phone_unreachable">Not reachable</string>
+    <string name="phone_unreachable_text">Is the phone nearby, with Bluetooth on? What is on the watch plays without it.</string>
     <string name="remote_no_answer">No answer from the phone</string>
     <string name="remote_missing">No longer on the phone</string>
     <string name="remote_no_library">Open EarLoft on the phone once</string>
-    <string name="remote_truncated">Only the first tracks are shown</string>
+    <string name="remote_truncated">Only the first songs are shown</string>
     <string name="remote_play_on_phone">Play on phone</string>
-    <string name="remote_download">Download</string>
+    <string name="remote_download">Load onto watch</string>
     <string name="remote_downloading">Downloading …</string>
     <string name="remote_downloading_percent">Downloading %1$d%%</string>
     <string name="remote_remove">Remove</string>
@@ -67,13 +71,13 @@
     <string name="player_play">Play</string>
     <string name="player_pause">Pause</string>
     <string name="player_next">Next</string>
-    <string name="player_shuffle">Shuffle order</string>
+    <string name="player_shuffle">Shuffle</string>
     <string name="player_repeat_off">Repeat off</string>
     <string name="player_repeat_all">Repeat all</string>
-    <string name="player_repeat_one">Repeat track</string>
+    <string name="player_repeat_one">Repeat song</string>
     <string name="player_output">Bluetooth output</string>
     <string name="output_settings_missing">This watch has no Bluetooth settings.</string>
-    <string name="player_position">Position in track</string>
+    <string name="player_position">Position in song</string>
     <string name="player_position_spoken">Playback position</string>
     <string name="player_position_chapter">Position in chapter</string>
     <plurals name="player_skip_back">
@@ -100,7 +104,6 @@
         <item quantity="other">Mix of %1$d songs up next</item>
     </plurals>
     <string name="player_more">More</string>
-    <string name="player_more_shuffle">Shuffle</string>
     <string name="player_chapter_gone">No longer available</string>
 
     <!-- Sleep timer -->
@@ -121,8 +124,8 @@
     <string name="download_channel_name">Downloads</string>
     <string name="download_notification_title">Loading onto the watch</string>
     <plurals name="download_notification_pending">
-        <item quantity="one">%d track left</item>
-        <item quantity="other">%d tracks left</item>
+        <item quantity="one">%d download left</item>
+        <item quantity="other">%d downloads left</item>
     </plurals>
     <string name="download_error_server_via_phone">Server unreachable, phone delivers</string>
     <string name="download_error_server_refused_via_phone">Server did not deliver, phone delivers</string>
@@ -141,22 +144,24 @@
     <string name="storage_loading_percent">Loading … %1$d%%</string>
     <string name="storage_idle">Everything loaded</string>
     <string name="storage_waiting_charger">Waiting for the charger</string>
+    <string name="storage_waiting_battery">Waiting – the watch’s battery is low</string>
     <string name="storage_waiting_wifi">Waiting for Wi-Fi – please turn on the watch’s Wi-Fi</string>
     <plurals name="storage_pending">
-        <item quantity="one">%d track left</item>
-        <item quantity="other">%d tracks left</item>
+        <item quantity="one">%d download left</item>
+        <item quantity="other">%d downloads left</item>
     </plurals>
     <plurals name="storage_missing">
-        <item quantity="one">Storage full – %d track missing</item>
-        <item quantity="other">Storage full – %d tracks missing</item>
+        <item quantity="one">Storage full – %d download missing</item>
+        <item quantity="other">Storage full – %d downloads missing</item>
     </plurals>
     <plurals name="storage_failed">
-        <item quantity="one">%d track failed</item>
-        <item quantity="other">%d tracks failed</item>
+        <item quantity="one">%d download failed</item>
+        <item quantity="other">%d downloads failed</item>
     </plurals>
     <string name="storage_phone_transfer">Via the phone: %1$s, approx. %2$d min.</string>
     <string name="storage_phone_charger_hint">Best while charging.</string>
     <string name="storage_retry">Try again</string>
+    <string name="storage_load_now">Load now</string>
     <string name="storage_allow_network">Allow home network</string>
     <string name="start_home_network_waiting">Downloads from your home network are waiting for your permission.</string>
     <string name="permission_prompt_title">Allow access?</string>

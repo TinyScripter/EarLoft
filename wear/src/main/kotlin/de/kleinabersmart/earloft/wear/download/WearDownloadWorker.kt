@@ -208,7 +208,7 @@ class WearDownloadWorker internal constructor(
                         // Not failed and not via the phone (it would fail there too, review H4): without its entry the planner
                         // queues the song again once there is room.
                         downloadDao.delete(listOf(uid))
-                        storageFull()
+                        storageFull(songTitle(uid))
                     }
                     is DownloadOutcome.Retry -> {
                         if (wifiLost()) {
@@ -242,7 +242,7 @@ class WearDownloadWorker internal constructor(
                             state.markViaPhone(listOf(uid))
                             // The reason is in the log; the display gets no internal text, but what happens now. The
                             // server was reachable but did not deliver the file (Review V16).
-                            state.setLastError(WearDownloadError.SERVER_REFUSED_VIA_PHONE)
+                            state.setLastError(WearDownloadError.SERVER_REFUSED_VIA_PHONE, songTitle(uid))
                             if (!viaPhone(next, serverFailed = true, denied = outcome.failure == DownloadFailure.DENIED)) return waitForPhone()
                         }
                     }
@@ -506,7 +506,7 @@ class WearDownloadWorker internal constructor(
             is DownloadOutcome.Failed -> {
                 state.clearPhoneUnreachable()
                 Log.w(TAG, "Episode ${track.bookId} not loaded from the phone: ${outcome.reason}")
-                state.setLastError(noPhoneCopyError(phoneOnly = track.isPhoneOnly, denied))
+                state.setLastError(noPhoneCopyError(phoneOnly = track.isPhoneOnly, denied), spokenTitle(track))
                 true
             }
             is DownloadOutcome.NoSpace -> {
@@ -518,7 +518,7 @@ class WearDownloadWorker internal constructor(
             is DownloadOutcome.Retry -> {
                 Log.i(TAG, "Phone unreachable for episode ${track.bookId} (attempt ${state.retryRuns + 1})", outcome.cause)
                 podcastDao.requeueDownload(track.bookId)
-                state.setLastError(WearDownloadError.PHONE_UNREACHABLE)
+                state.setLastError(WearDownloadError.PHONE_UNREACHABLE, spokenTitle(track))
                 false
             }
             DownloadOutcome.Cancelled -> true
@@ -538,7 +538,7 @@ class WearDownloadWorker internal constructor(
             is DownloadOutcome.Failed -> {
                 state.clearPhoneUnreachable()
                 Log.w(TAG, "Book ${track.bookId} file ${track.trackIndex} not loaded from the phone: ${outcome.reason}")
-                state.setLastError(noPhoneCopyError(phoneOnly = track.isPhoneOnlyBook, denied))
+                state.setLastError(noPhoneCopyError(phoneOnly = track.isPhoneOnlyBook, denied), spokenTitle(track))
                 true
             }
             is DownloadOutcome.NoSpace -> {
@@ -550,7 +550,7 @@ class WearDownloadWorker internal constructor(
             is DownloadOutcome.Retry -> {
                 Log.i(TAG, "Phone unreachable for book ${track.bookId} (attempt ${state.retryRuns + 1})", outcome.cause)
                 bookDao.requeueBookTrack(track.bookId, track.trackIndex)
-                state.setLastError(WearDownloadError.PHONE_UNREACHABLE)
+                state.setLastError(WearDownloadError.PHONE_UNREACHABLE, spokenTitle(track))
                 false
             }
             DownloadOutcome.Cancelled -> true
@@ -590,7 +590,7 @@ class WearDownloadWorker internal constructor(
         Log.i(TAG, "Book ${track.bookId} file ${track.trackIndex} does not fit (${outcome.totalBytes ?: "?"} bytes)")
         bookDao.unqueueTrack(track.bookId, track.trackIndex)
         outcome.totalBytes?.let { state.recordFileSize(track.bookId, track.trackIndex, it) }
-        storageFull()
+        storageFull(spokenTitle(track))
     }
 
     /**
@@ -628,9 +628,14 @@ class WearDownloadWorker internal constructor(
         state.setLastError(WearDownloadError.LOCAL_NETWORK_DENIED)
     }
 
-    private fun storageFull() {
+    /** What the last error was about, for the watch's storage page and the phone (E15). */
+    private suspend fun songTitle(uid: String): String? = downloadDao.songTitle(uid)
+
+    private suspend fun spokenTitle(track: BookTrackEntity): String? = bookDao.book(track.bookId)?.title
+
+    private fun storageFull(title: String?) {
         Log.i(TAG, "Storage full, ending the run; the planner queues the rest again once there is room")
-        state.setStorageFullError()
+        state.setStorageFullError(title)
         stoppedForStorage = true
         StorageRoomWorker.schedule(applicationContext)
     }
@@ -697,7 +702,7 @@ class WearDownloadWorker internal constructor(
         val uid = download.sourceUid
         val sourceId = downloadDao.getSongSource(uid)?.sourceId
         state.markViaPhone(listOf(uid) + sourceId?.let { downloadDao.queuedUidsOfSource(it) }.orEmpty())
-        state.setLastError(WearDownloadError.SERVER_VIA_PHONE)
+        state.setLastError(WearDownloadError.SERVER_VIA_PHONE, songTitle(uid))
         return viaPhone(download, serverFailed = true)
     }
 
@@ -737,7 +742,7 @@ class WearDownloadWorker internal constructor(
             is DownloadOutcome.Failed -> {
                 state.clearPhoneUnreachable()
                 Log.w(TAG, "$uid not loaded from the phone: ${outcome.reason}")
-                state.setLastError(noPhoneCopyError(phoneOnly = !serverFailed, denied))
+                state.setLastError(noPhoneCopyError(phoneOnly = !serverFailed, denied), songTitle(uid))
                 true
             }
             is DownloadOutcome.NoSpace -> {
@@ -747,13 +752,13 @@ class WearDownloadWorker internal constructor(
                 Log.i(TAG, "$uid does not fit (${outcome.totalBytes ?: "?"} bytes)")
                 outcome.totalBytes?.let { state.recordSongSize(uid, it) }
                 downloadDao.delete(listOf(uid))
-                storageFull()
+                storageFull(songTitle(uid))
                 true
             }
             is DownloadOutcome.Retry -> {
                 Log.i(TAG, "Phone unreachable for $uid (attempt ${state.retryRuns + 1})", outcome.cause)
                 downloadDao.requeue(uid)
-                state.setLastError(WearDownloadError.PHONE_UNREACHABLE)
+                state.setLastError(WearDownloadError.PHONE_UNREACHABLE, songTitle(uid))
                 false
             }
             DownloadOutcome.Cancelled -> true
@@ -815,6 +820,8 @@ class WearDownloadWorker internal constructor(
         if (bookDao.countPendingBookDownloads() == 0) bookStorage.deleteParts()
         coverFiles.retainOnly(downloadDao.getAlbumIdsWithDoneDownload().toSet())
         state.clearRetries()
+        // "Load now" counted for what was waiting; from here on the phone's setting applies again.
+        state.setLoadNow(false)
         return Result.success()
     }
 

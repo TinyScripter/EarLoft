@@ -1,8 +1,11 @@
 package de.kleinabersmart.earloft.ui.settings
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import de.kleinabersmart.earloft.R
 import de.kleinabersmart.earloft.core.data.backup.UserDataBackup
 import de.kleinabersmart.earloft.core.data.di.ApplicationScope
 import de.kleinabersmart.earloft.core.data.repository.ServerRepository
@@ -10,6 +13,8 @@ import de.kleinabersmart.earloft.core.data.wear.WatchSpoken
 import de.kleinabersmart.earloft.core.data.wear.WearSelectionRepository
 import de.kleinabersmart.earloft.core.model.SourceType
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
+import de.kleinabersmart.earloft.core.ui.snackbar.SnackbarMessage
+import de.kleinabersmart.earloft.core.ui.snackbar.Snackbars
 import de.kleinabersmart.earloft.core.wearsync.WearQuality
 import de.kleinabersmart.earloft.core.wearsync.WearStatusDto
 import de.kleinabersmart.earloft.wear.WatchSettings
@@ -58,7 +63,9 @@ class WatchSettingsViewModel @Inject constructor(
     private val selections: WearSelectionRepository,
     private val episodes: WatchSpoken,
     private val userDataBackup: UserDataBackup,
-    watchStatus: WatchStatusRepository,
+    private val watchStatus: WatchStatusRepository,
+    private val snackbars: Snackbars,
+    @param:ApplicationContext private val context: Context,
     servers: ServerRepository,
     @param:ApplicationScope private val applicationScope: CoroutineScope,
 ) : ViewModel() {
@@ -96,6 +103,12 @@ class WatchSettingsViewModel @Inject constructor(
 
     /** "Undo" after [removeEpisode]. */
     fun restoreEpisode(item: WatchEpisodeItem) = launch { episodes.setSelected(item.bookId, selected = true) }
+
+    /** "Try again" below the last error (E15); the next report of the watch shows whether it helped. */
+    fun retryDownloads() = launch {
+        val reached = watchStatus.retryDownloads()
+        snackbars.show(SnackbarMessage(context.getString(if (reached) R.string.watch_retry_sent else R.string.watch_retry_failed)))
+    }
 
     fun clear() = launch {
         selections.clear()

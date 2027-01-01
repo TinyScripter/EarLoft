@@ -1,14 +1,15 @@
-package de.kleinabersmart.earloft.wear.ui
+package de.kleinabersmart.earloft.wear.download
 
 import de.kleinabersmart.earloft.core.model.DownloadOverview
+import de.kleinabersmart.earloft.core.wearsync.WearDownloadError
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class StorageUiStateTest {
+class DownloadsStateTest {
 
     private fun state(pending: Int, requireCharging: Boolean, charging: Boolean, noWifi: Boolean = false, jobOnCharger: Boolean = false) =
-        StorageUiState(
+        DownloadsState(
             overview = DownloadOverview(0, pending, 0, 0, 0, null),
             requireCharging = requireCharging,
             charging = charging,
@@ -63,5 +64,32 @@ class StorageUiStateTest {
     fun `a job on the charger waits for nothing once the watch is charging`() {
         val charging = state(pending = 3, requireCharging = false, charging = true, noWifi = true, jobOnCharger = true)
         assertFalse(charging.waitingForCharger)
+    }
+
+    @Test
+    fun `load now is offered for what charger, Wi-Fi or phone hold back`() {
+        assertTrue(state(pending = 3, requireCharging = true, charging = false).canLoadNow)
+        assertTrue(state(pending = 3, requireCharging = false, charging = false, noWifi = true).canLoadNow)
+        assertTrue(
+            state(pending = 3, requireCharging = false, charging = false)
+                .copy(lastError = WatchError(WearDownloadError.PHONE_UNREACHABLE)).canLoadNow,
+        )
+        assertFalse("nothing holds them back", state(pending = 3, requireCharging = false, charging = false).canLoadNow)
+        assertFalse("nothing waits", state(pending = 0, requireCharging = true, charging = false).canLoadNow)
+    }
+
+    @Test
+    fun `load now is not offered on low battery`() {
+        val low = state(pending = 3, requireCharging = true, charging = false).copy(batteryLow = true)
+        assertTrue(low.waitingForBattery)
+        assertFalse(low.canLoadNow)
+        assertFalse(low.copy(overview = null).waitingForBattery)
+    }
+
+    @Test
+    fun `load now lifts the setting of the phone`() {
+        assertTrue(WearDownloadScheduler.needsCharger(setting = true, loadNow = false))
+        assertFalse(WearDownloadScheduler.needsCharger(setting = true, loadNow = true))
+        assertFalse(WearDownloadScheduler.needsCharger(setting = false, loadNow = false))
     }
 }

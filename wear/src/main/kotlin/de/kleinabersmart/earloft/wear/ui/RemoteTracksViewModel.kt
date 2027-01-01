@@ -67,6 +67,7 @@ class RemoteTracksViewModel @AssistedInject constructor(
                         // The position is the key: a track can occur several times in a playlist.
                         items = result.tracks.mapIndexed { index, track -> TrackItem(index.toLong(), track.title, track.artist) },
                         truncated = result.truncated,
+                        artist = if (kind == WearRemoteListKind.ALBUM) sharedArtist(result.tracks.map { it.artist }) else null,
                     )
                 }
             }

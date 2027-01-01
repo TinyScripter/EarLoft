@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -74,6 +75,7 @@ fun WatchSettingsScreen(
             snackbars.show(removed, SnackbarDuration.Long, undo) { viewModel.restoreEpisode(item) }
         },
         onClear = viewModel::clear,
+        onRetry = viewModel::retryDownloads,
         modifier = modifier,
     )
 }
@@ -89,6 +91,7 @@ private fun WatchSettingsContent(
     onRemove: (WatchSelectionItem) -> Unit,
     onRemoveEpisode: (WatchEpisodeItem) -> Unit,
     onClear: () -> Unit,
+    onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var choosingQuality by rememberSaveable { mutableStateOf(false) }
@@ -103,7 +106,7 @@ private fun WatchSettingsContent(
         )
         LazyColumn(Modifier.navigationBarsPadding(), contentPadding = PaddingValues(top = 8.dp, bottom = 16.dp)) {
             group("status-group") {
-                row("status") { WatchStatusRows(state.status) }
+                row("status") { WatchStatusRows(state.status, onRetry) }
             }
             group("selections", R.string.watch_selections) {
                 val selections = state.selections
@@ -247,7 +250,7 @@ private fun WatchSettingsContent(
 
 /** The watch's storage and the notes from its last report. */
 @Composable
-private fun WatchStatusRows(status: WearStatusDto?) {
+private fun WatchStatusRows(status: WearStatusDto?, onRetry: () -> Unit) {
     val context = LocalContext.current
     Column {
         if (status == null) {
@@ -283,9 +286,21 @@ private fun WatchStatusRows(status: WearStatusDto?) {
             ListItem(headlineContent = { Text(stringResource(R.string.watch_status_holding), color = MaterialTheme.colorScheme.error) })
         }
         // In the phone's language if the watch sends the code; from an older watch its text (review2 Z20).
-        val error = WearDownloadError.of(status.lastErrorCode)?.let { stringResource(it.textRes) } ?: status.lastError
+        val code = WearDownloadError.of(status.lastErrorCode)
+        val error = code?.let { stringResource(it.textRes) } ?: status.lastError
         error?.let {
-            ListItem(headlineContent = { Text(stringResource(R.string.watch_status_error, it)) })
+            // When and with which title; an older watch tells neither (E15).
+            val time = status.lastErrorAt?.let { at -> DateUtils.getRelativeTimeSpanString(at, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString() }
+            val details = listOfNotNull(time, status.lastErrorTitle).joinToString(" · ")
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.watch_status_error, it)) },
+                supportingContent = if (details.isNotEmpty()) ({ Text(details) }) else null,
+                trailingContent = if (status.retrySupported && code?.helpsToRetry != false) {
+                    { TextButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) } }
+                } else {
+                    null
+                },
+            )
         }
     }
 }
@@ -329,9 +344,14 @@ private fun WatchSettingsContentPreview() {
             onRemove = {},
             onRemoveEpisode = {},
             onClear = {},
+            onRetry = {},
         )
     }
 }
+
+/** Not for what another attempt doesn't change: a full storage or a missing permission on the watch. */
+private val WearDownloadError.helpsToRetry: Boolean
+    get() = this != WearDownloadError.STORAGE_FULL && this != WearDownloadError.LOCAL_NETWORK_DENIED
 
 /** The watch's error as the phone words it. */
 private val WearDownloadError.textRes: Int

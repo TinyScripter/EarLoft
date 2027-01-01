@@ -59,6 +59,12 @@ internal fun <T> shownButtons(buttons: List<T>, room: Int, isSleepTimer: (T) -> 
     return buttons.filterIndexed { index, _ -> index in chosen }
 }
 
+/**
+ * Whether the player has a second page: only for what the first one doesn't offer (U8), the mix ([canStartMix]) or buttons without
+ * [room] there.
+ */
+internal fun hasSecondPage(buttons: Int, room: Int, canStartMix: Boolean): Boolean = canStartMix || room < buttons
+
 /** [count] buttons side by side; `null` if one of them has no room between the main controls and the ring. */
 private fun arc(count: Int, g: SecondaryGeometry): List<Offset>? {
     // At least one touch square apart, so that the squares don't overlap.

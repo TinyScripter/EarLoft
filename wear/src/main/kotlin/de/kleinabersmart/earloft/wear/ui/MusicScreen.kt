@@ -21,7 +21,7 @@ import de.kleinabersmart.earloft.wear.R
 
 /**
  * The watch's music menu: shuffle all, albums, artists, favorites and playlists. Favorites are grayed out as long as they
- * are not on the watch.
+ * are not on the watch; a tap then says how they get there.
  */
 @Composable
 fun MusicScreen(
@@ -34,13 +34,20 @@ fun MusicScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val favorites = state.favoritesPlaylistId
+    var explainFavorites by remember { mutableStateOf(false) }
+    ExplanationDialog(
+        visible = explainFavorites,
+        title = stringResource(R.string.list_favorites),
+        text = stringResource(R.string.list_favorites_missing),
+        onDismiss = { explainFavorites = false },
+    )
     MusicContent(
         canShuffleAll = state.canShuffleAll,
-        favoritesEnabled = favorites != null,
+        hasFavorites = favorites != null,
         onShuffleAll = { viewModel.shuffleAll(onShuffled) },
         onAlbumsClick = onAlbumsClick,
         onArtistsClick = onArtistsClick,
-        onFavoritesClick = { favorites?.let(onFavoritesClick) },
+        onFavoritesClick = { if (favorites != null) onFavoritesClick(favorites) else explainFavorites = true },
         onPlaylistsClick = onPlaylistsClick,
     )
 }
@@ -66,7 +73,7 @@ fun PhoneMusicScreen(
     PlayFailedDialog(failed, onDismiss = { failed = null })
     MusicContent(
         canShuffleAll = canShuffleAll,
-        favoritesEnabled = true,
+        hasFavorites = true,
         onShuffleAll = { viewModel.shuffleAll(onShuffled, onFailed = { failed = R.string.remote_unreachable }) },
         onAlbumsClick = onAlbumsClick,
         onArtistsClick = onArtistsClick,
@@ -119,7 +126,7 @@ fun PhoneFavoritesScreen(
 @Composable
 private fun MusicContent(
     canShuffleAll: Boolean,
-    favoritesEnabled: Boolean,
+    hasFavorites: Boolean,
     onShuffleAll: () -> Unit,
     onAlbumsClick: () -> Unit,
     onArtistsClick: () -> Unit,
@@ -136,10 +143,10 @@ private fun MusicContent(
             contentPadding = contentPadding,
         ) {
             header(R.string.list_music, transformationSpec)
-            if (canShuffleAll) action(R.string.start_shuffle_all, transformationSpec, onClick = onShuffleAll)
+            if (canShuffleAll) action(R.string.start_shuffle_all, transformationSpec, iconRes = R.drawable.ic_shuffle, highlighted = true, onClick = onShuffleAll)
             action(R.string.list_albums, transformationSpec, onClick = onAlbumsClick)
             action(R.string.list_artists, transformationSpec, onClick = onArtistsClick)
-            action(R.string.list_favorites, transformationSpec, enabled = favoritesEnabled, onClick = onFavoritesClick)
+            action(R.string.list_favorites, transformationSpec, muted = !hasFavorites, onClick = onFavoritesClick)
             action(R.string.list_playlists, transformationSpec, onClick = onPlaylistsClick)
         }
     }
@@ -151,7 +158,7 @@ private fun MusicPreview() {
     MaterialTheme {
         MusicContent(
             canShuffleAll = true,
-            favoritesEnabled = false,
+            hasFavorites = false,
             onShuffleAll = {},
             onAlbumsClick = {},
             onArtistsClick = {},

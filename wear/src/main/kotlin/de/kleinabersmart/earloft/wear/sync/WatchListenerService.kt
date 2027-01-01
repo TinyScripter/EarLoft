@@ -12,6 +12,7 @@ import de.kleinabersmart.earloft.core.data.wear.WearServerMirror
 import de.kleinabersmart.earloft.core.wearsync.WearCodec
 import de.kleinabersmart.earloft.core.wearsync.WearCredentialsDto
 import de.kleinabersmart.earloft.core.wearsync.WearPaths
+import de.kleinabersmart.earloft.wear.download.WatchDownloads
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
@@ -28,6 +29,7 @@ class WatchListenerService : WearableListenerService() {
     @Inject lateinit var audiobookshelf: AudiobookshelfServers
     @Inject lateinit var webDavBookServers: WebDavBookServers
     @Inject lateinit var phoneReturn: PhoneReturn
+    @Inject lateinit var watchDownloads: WatchDownloads
     @Inject @ApplicationScope lateinit var applicationScope: CoroutineScope
 
     override fun onDataChanged(events: DataEventBuffer) {
@@ -42,6 +44,7 @@ class WatchListenerService : WearableListenerService() {
         when (event.path) {
             WearPaths.CREDENTIALS -> storeCredentials(event)
             WearPaths.PHONE_BACK -> phoneReturn.onPhoneBack(event.data)
+            WearPaths.WATCH_RETRY -> applicationScope.launch { watchDownloads.retryFailed() }
         }
     }
 

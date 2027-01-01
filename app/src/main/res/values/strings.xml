@@ -581,8 +581,8 @@
     <string name="watch_removed">Will be removed from the watch</string>
     <string name="watch_status_progress">On the watch: %1$d of %2$d</string>
     <plurals name="watch_status_done">
-        <item quantity="one">On the watch: %1$d track</item>
-        <item quantity="other">On the watch: all %1$d tracks</item>
+        <item quantity="one">On the watch: %1$d song</item>
+        <item quantity="other">On the watch: all %1$d songs</item>
     </plurals>
     <string name="watch_status_failed" tools:ignore="PluralsCandidate">On the watch: %1$d of %2$d, %3$d failed</string>
     <string name="watch_status_full">Watch storage full</string>
@@ -614,6 +614,8 @@
     <string name="watch_status_limit">Limit: %s</string>
     <string name="watch_status_none">No report from the watch yet</string>
     <string name="watch_status_error">Last error: %s</string>
+    <string name="watch_retry_sent">The watch is trying again</string>
+    <string name="watch_retry_failed">Watch not reachable</string>
     <string name="watch_status_holding">The watch holds back what was removed here until you answer the question on the watch</string>
     <string name="watch_error_server_via_phone">Server unreachable, phone delivers</string>
     <string name="watch_error_server_refused_via_phone">Server did not deliver, phone delivers</string>
@@ -629,8 +631,8 @@
         <item quantity="other">Watch storage full – %d tracks missing</item>
     </plurals>
     <plurals name="watch_selection_songs">
-        <item quantity="one">%1$s · %2$d track</item>
-        <item quantity="other">%1$s · %2$d tracks</item>
+        <item quantity="one">%1$s · %2$d song</item>
+        <item quantity="other">%1$s · %2$d songs</item>
     </plurals>
 
     <!-- Spoken: books & podcasts (concept 12) -->

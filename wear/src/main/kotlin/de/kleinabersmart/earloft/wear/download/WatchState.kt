@@ -17,6 +17,9 @@ import javax.inject.Singleton
 /** Running download of file [trackIndex] of episode or book [bookId]; [total] is `null` while the size is unknown. */
 data class SpokenFileProgress(val bookId: Long, val trackIndex: Int, val done: Long, val total: Long?)
 
+/** The last download error; [title] and [at] (Unix ms) are missing if it isn't about a single title or comes from an older version. */
+data class WatchError(val error: WearDownloadError, val title: String? = null, val at: Long? = null)
+
 /**
  * What the watch remembers without it belonging in the library: the settings from the phone
  * (`/earloft/settings`, Wear concept 4) and the messages for the status report.
@@ -83,11 +86,29 @@ class WatchState @Inject constructor(@ApplicationContext context: Context) {
     /** Stored as a code, not as text: the phone shows it in its own language (review2 Z20). A text of an older version is dropped. */
     // The full storage of an older version (`last_error_storage_full`) still counts: it is a state, and a waiting
     // `StorageRoomWorker` would otherwise end without planning (review3 Q29).
-    private val _lastError = MutableStateFlow(
-        WearDownloadError.of(prefs.getString(KEY_LAST_ERROR_CODE, null))
-            ?: WearDownloadError.STORAGE_FULL.takeIf { prefs.getBoolean(KEY_LAST_ERROR_STORAGE_FULL, false) },
+    private val _lastErrorInfo = MutableStateFlow(
+        (
+            WearDownloadError.of(prefs.getString(KEY_LAST_ERROR_CODE, null))
+                ?: WearDownloadError.STORAGE_FULL.takeIf { prefs.getBoolean(KEY_LAST_ERROR_STORAGE_FULL, false) }
+            )?.let { WatchError(it, prefs.getString(KEY_LAST_ERROR_TITLE, null), prefs.getLong(KEY_LAST_ERROR_AT, 0).takeIf { at -> at > 0 }) },
     )
+
+    /** [lastError] with the title it was about and when it happened (E15). */
+    val lastErrorInfo: StateFlow<WatchError?> = _lastErrorInfo.asStateFlow()
+
+    private val _lastError = MutableStateFlow(_lastErrorInfo.value?.error)
     val lastError: StateFlow<WearDownloadError?> = _lastError.asStateFlow()
+
+    private val _loadNow = MutableStateFlow(prefs.getBoolean(KEY_LOAD_NOW, false))
+
+    /** "Load now" ([WearDownloadScheduler.loadNow]): what is waiting doesn't wait for the charger, whatever the phone's setting says. */
+    val loadNow: StateFlow<Boolean> = _loadNow.asStateFlow()
+
+    fun setLoadNow(loadNow: Boolean) {
+        if (loadNow == _loadNow.value) return
+        prefs.edit { putBoolean(KEY_LOAD_NOW, loadNow) }
+        _loadNow.value = loadNow
+    }
 
     private val _explainedPermissions = MutableStateFlow(prefs.getStringSet(KEY_EXPLAINED_PERMISSIONS, null).orEmpty().toSet())
 
@@ -209,8 +230,16 @@ class WatchState @Inject constructor(@ApplicationContext context: Context) {
         _missingForStorage.value = count
     }
 
-    fun setLastError(error: WearDownloadError?) {
-        prefs.edit { putString(KEY_LAST_ERROR_CODE, error?.name).remove(KEY_LAST_ERROR).remove(KEY_LAST_ERROR_STORAGE_FULL) }
+    /** [title]: the song, episode or book it happened with; `null` if it isn't about a single one. */
+    fun setLastError(error: WearDownloadError?, title: String? = null, now: Long = System.currentTimeMillis()) {
+        prefs.edit {
+            putString(KEY_LAST_ERROR_CODE, error?.name)
+            putString(KEY_LAST_ERROR_TITLE, title.takeIf { error != null })
+            if (error != null) putLong(KEY_LAST_ERROR_AT, now) else remove(KEY_LAST_ERROR_AT)
+            remove(KEY_LAST_ERROR)
+            remove(KEY_LAST_ERROR_STORAGE_FULL)
+        }
+        _lastErrorInfo.value = error?.let { WatchError(it, title, now) }
         _lastError.value = error
     }
 
@@ -218,7 +247,7 @@ class WatchState @Inject constructor(@ApplicationContext context: Context) {
      * The storage ran full during a transfer. Unlike the other errors this describes a state: [clearStorageFullError] removes it
      * as soon as there is room again, otherwise the phone kept showing it after space was freed.
      */
-    fun setStorageFullError() = setLastError(WearDownloadError.STORAGE_FULL)
+    fun setStorageFullError(title: String? = null) = setLastError(WearDownloadError.STORAGE_FULL, title)
 
     /** The last error is the full storage ([setStorageFullError]). */
     val isStorageFull: Boolean get() = _lastError.value == WearDownloadError.STORAGE_FULL
@@ -320,6 +349,9 @@ class WatchState @Inject constructor(@ApplicationContext context: Context) {
         private const val KEY_LAST_ERROR = "last_error"
         private const val KEY_LAST_ERROR_STORAGE_FULL = "last_error_storage_full"
         private const val KEY_LAST_ERROR_CODE = "last_error_code"
+        private const val KEY_LAST_ERROR_TITLE = "last_error_title"
+        private const val KEY_LAST_ERROR_AT = "last_error_at"
+        private const val KEY_LOAD_NOW = "load_now"
         private const val KEY_WAITING_WIFI = "waiting_wifi"
         private const val KEY_EXPLAINED_PERMISSIONS = "explained_permissions"
         private const val KEY_APPLIED_STAMP = "applied_phone_stamp"

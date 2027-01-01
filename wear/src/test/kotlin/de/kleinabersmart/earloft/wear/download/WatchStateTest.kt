@@ -123,4 +123,27 @@ class WatchStateTest {
         assertFalse(state.hasServerFailedTooOften("nd:1"))
         assertEquals(1, state.recordServerFailure("nd:1"))
     }
+
+    @Test
+    fun `an error keeps its title and time over a restart and goes with them`() {
+        state.setLastError(WearDownloadError.PHONE_NO_COPY, "Night Train", now = 5_000)
+        assertEquals(WatchError(WearDownloadError.PHONE_NO_COPY, "Night Train", 5_000), state.lastErrorInfo.value)
+        assertEquals(state.lastErrorInfo.value, WatchState(ApplicationProvider.getApplicationContext()).lastErrorInfo.value)
+
+        // The next error isn't about a title: the old one must not stay with it.
+        state.setLastError(WearDownloadError.PHONE_UNREACHABLE, now = 6_000)
+        assertEquals(WatchError(WearDownloadError.PHONE_UNREACHABLE, null, 6_000), WatchState(ApplicationProvider.getApplicationContext()).lastErrorInfo.value)
+
+        state.setLastError(null)
+        assertEquals(null, WatchState(ApplicationProvider.getApplicationContext()).lastErrorInfo.value)
+    }
+
+    @Test
+    fun `load now survives a restart until it is taken back`() {
+        assertFalse(state.loadNow.value)
+        state.setLoadNow(true)
+        assertTrue(WatchState(ApplicationProvider.getApplicationContext()).loadNow.value)
+        state.setLoadNow(false)
+        assertFalse(WatchState(ApplicationProvider.getApplicationContext()).loadNow.value)
+    }
 }

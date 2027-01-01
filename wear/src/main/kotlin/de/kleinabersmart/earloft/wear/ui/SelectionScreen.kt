@@ -9,7 +9,7 @@ import androidx.wear.compose.ui.tooling.preview.WearPreviewDevices
 import de.kleinabersmart.earloft.wear.R
 
 /**
- * A selection with its songs (Wear concept 11). Songs not downloaded are grayed out and not tappable;
+ * A selection with its songs (Wear concept 11). Songs not downloaded are grayed out, a tap says why;
  * [onPlayed] is called after playback starts (switch to the now playing view).
  */
 @Composable
@@ -43,7 +43,8 @@ private fun SelectionUiState.toTrackList(): TrackListState = when (this) {
         title = details.playlist.name,
         songCount = details.playlist.songCount,
         loadedCount = loadedEntries,
-        items = details.entries.map { TrackItem(it.entryId, it.song.title, it.song.artist, enabled = isLoaded(it.song.id)) },
+        items = details.entries.map { TrackItem(it.entryId, it.song.title, it.song.artist, offline[it.song.id].state.notLoaded()) },
+        artist = if (isAlbum) sharedArtist(details.entries.map { it.song.artist }) else null,
     )
 }
 
@@ -59,7 +60,7 @@ private fun SelectionPreview() {
                 items = listOf(
                     TrackItem(0, "Departure", "Night Moth"),
                     TrackItem(1, "Moonlight", "Night Moth"),
-                    TrackItem(2, "Night Moth", "Night Moth", enabled = false),
+                    TrackItem(2, "Night Moth", "Night Moth", NotLoaded.WAITING),
                 ),
             ),
             onPlay = { _, _ -> },

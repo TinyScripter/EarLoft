@@ -574,8 +574,8 @@
     <string name="watch_removed">Wird von der Uhr entfernt</string>
     <string name="watch_status_progress">Auf der Uhr: %1$d von %2$d</string>
     <plurals name="watch_status_done">
-        <item quantity="one">Auf der Uhr: %1$d Titel</item>
-        <item quantity="other">Auf der Uhr: alle %1$d Titel</item>
+        <item quantity="one">Auf der Uhr: %1$d Song</item>
+        <item quantity="other">Auf der Uhr: alle %1$d Songs</item>
     </plurals>
     <string name="watch_status_failed">Auf der Uhr: %1$d von %2$d, %3$d fehlgeschlagen</string>
     <string name="watch_status_full">Speicher der Uhr voll</string>
@@ -607,6 +607,8 @@
     <string name="watch_status_limit">Grenze: %s</string>
     <string name="watch_status_none">Noch kein Bericht der Uhr</string>
     <string name="watch_status_error">Letzter Fehler: %s</string>
+    <string name="watch_retry_sent">Die Uhr versucht es noch einmal</string>
+    <string name="watch_retry_failed">Uhr nicht erreichbar</string>
     <string name="watch_status_holding">Die Uhr hält zurück, was hier entfernt wurde, bis du die Frage auf der Uhr beantwortest</string>
     <string name="watch_error_server_via_phone">Server nicht erreichbar, Handy liefert</string>
     <string name="watch_error_server_refused_via_phone">Server liefert nicht, Handy liefert</string>
@@ -622,8 +624,8 @@
         <item quantity="other">Speicher der Uhr voll – %d Titel fehlen</item>
     </plurals>
     <plurals name="watch_selection_songs">
-        <item quantity="one">%1$s · %2$d Titel</item>
-        <item quantity="other">%1$s · %2$d Titel</item>
+        <item quantity="one">%1$s · %2$d Song</item>
+        <item quantity="other">%1$s · %2$d Songs</item>
     </plurals>
 
     <!-- Spoken: books & podcasts (concept 12) -->

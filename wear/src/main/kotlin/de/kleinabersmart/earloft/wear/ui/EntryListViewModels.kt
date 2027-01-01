@@ -17,11 +17,11 @@ import de.kleinabersmart.earloft.core.model.Album
 import de.kleinabersmart.earloft.core.model.BookKind
 import de.kleinabersmart.earloft.core.model.BookWithProgress
 import de.kleinabersmart.earloft.core.model.SongOfflineState
-import de.kleinabersmart.earloft.core.model.TrackDownload
 import de.kleinabersmart.earloft.core.model.WearSelectionKind
 import de.kleinabersmart.earloft.core.playback.BookStart
 import de.kleinabersmart.earloft.core.playback.PlaybackConnection
 import de.kleinabersmart.earloft.core.wearsync.WearRemoteBookDto
+import de.kleinabersmart.earloft.core.wearsync.WearRemoteEpisodesRequest
 import de.kleinabersmart.earloft.core.wearsync.WearRemotePodcastDto
 import de.kleinabersmart.earloft.core.wearsync.WearThumbnailFile
 import de.kleinabersmart.earloft.wear.R
@@ -42,8 +42,9 @@ import javax.inject.Inject
 /**
  * An entry in a list of albums, artists, playlists, subscriptions, episodes or books. [artist] is the artist for an album,
  * the podcast or author for episodes and books; without it [albumCount] (artists) or the number of tracks is shown (nothing for
- * [songCount] 0), for partially downloaded lists the progress ([loadedCount] of [songCount]). Not [enabled]: not yet
- * downloaded. [started]: started (episode, book). [cover]: thumbnail, none without it.
+ * [songCount] 0), for partially downloaded lists the progress ([loadedCount] of [songCount]). [notLoaded]: not yet
+ * downloaded, and why. [started]: started (episode, book). [cover]: thumbnail, none without it. [publishedAt] and [durationMs] of an
+ * episode take the place of [artist] in the list of one podcast, where each entry would otherwise repeat its name.
  */
 data class ListEntry(
     val key: Long,
@@ -51,10 +52,12 @@ data class ListEntry(
     val songCount: Int,
     val artist: String? = null,
     val loadedCount: Int? = null,
-    val enabled: Boolean = true,
+    val notLoaded: NotLoaded? = null,
     val albumCount: Int? = null,
     val cover: CoverRef? = null,
     val started: Boolean = false,
+    val publishedAt: Long? = null,
+    val durationMs: Long? = null,
     /** Instead of [title]: a fixed entry with its own name (e.g. the queue). */
     @param:StringRes val titleRes: Int? = null,
 )
@@ -200,7 +203,7 @@ private fun <T> List<T>.inOrderOf(ids: List<Long>, id: (T) -> Long): List<T> {
 /**
  * Podcasts or books on the watch (Wear concept 16.1/16.2): the episodes or open books from the phone in the order of the
  * queue (as chosen on the phone, started ones first), with image; those not yet fully downloaded are grayed out. A tap
- * plays on the watch.
+ * plays on the watch or says why it can't yet.
  */
 @HiltViewModel(assistedFactory = LocalSpokenViewModel.Factory::class)
 class LocalSpokenViewModel @AssistedInject constructor(
@@ -219,9 +222,9 @@ class LocalSpokenViewModel @AssistedInject constructor(
     val state: StateFlow<EntryListState> = combine(
         items,
         queue.order,
-        podcasts.downloadedIds(),
+        podcasts.episodeDownloadStates(),
         books.downloads(),
-    ) { items, order, downloadedEpisodes, bookDownloads ->
+    ) { items, order, episodeDownloads, bookDownloads ->
         val rank = order.withIndex().associate { it.value to it.index }
         val sorted = items.distinctBy { it.book.id }.sortedBy { rank[it.book.id] ?: Int.MAX_VALUE }
         if (sorted.isEmpty()) {
@@ -230,8 +233,8 @@ class LocalSpokenViewModel @AssistedInject constructor(
             EntryListState.Ready(
                 sorted.map {
                     val id = it.book.id
-                    val loaded = id in downloadedEpisodes || bookDownloads[id]?.state == TrackDownload.DONE
-                    ListEntry(id, it.book.title, songCount = 0, artist = it.book.author, enabled = loaded, cover = CoverRef.Book(id))
+                    val download = episodeDownloads[id] ?: bookDownloads[id]?.state
+                    ListEntry(id, it.book.title, songCount = 0, artist = it.book.author, notLoaded = download.notLoaded(), cover = CoverRef.Book(id))
                 },
             )
         }
@@ -246,13 +249,18 @@ class LocalSpokenViewModel @AssistedInject constructor(
     }
 }
 
-/** A book or episode of the phone as a list entry; [ListEntry.key] is the book ID on the phone. */
-private fun WearRemoteBookDto.toEntry() = ListEntry(
+/**
+ * A book or episode of the phone as a list entry; [ListEntry.key] is the book ID on the phone. [ofOnePodcast]: date and duration
+ * instead of the podcast's name, if the phone sends them.
+ */
+internal fun WearRemoteBookDto.toEntry(ofOnePodcast: Boolean = false) = ListEntry(
     key = id,
     title = title,
     songCount = 0,
     artist = author.ifBlank { null },
     started = started,
+    publishedAt = publishedAt.takeIf { ofOnePodcast },
+    durationMs = durationMs.takeIf { ofOnePodcast },
     cover = CoverRef.Phone(WearThumbnailFile.Ref.Book(serverId, remoteId)),
 )
 
@@ -313,7 +321,7 @@ class RemoteBooksViewModel @Inject constructor(remote: PhoneRemote) : ViewModel(
 /** The episodes of a subscription on the phone, queried on opening (again once the phone is back): started ones first, then the newest (Wear concept 17). */
 @HiltViewModel(assistedFactory = RemoteEpisodesViewModel.Factory::class)
 class RemoteEpisodesViewModel @AssistedInject constructor(
-    @Assisted feedId: String,
+    @Assisted private val feedId: String,
     remote: PhoneRemote,
     phoneConnection: PhoneConnection,
 ) : ViewModel() {
@@ -333,7 +341,8 @@ class RemoteEpisodesViewModel @AssistedInject constructor(
                 result.episodes.isEmpty() -> EntryListState.Message(R.string.list_empty_phone)
                 else -> {
                     episodes = result.episodes
-                    EntryListState.Ready(result.episodes.map { it.toEntry() })
+                    // The queue mixes podcasts: there the name stays.
+                    EntryListState.Ready(result.episodes.map { it.toEntry(ofOnePodcast = feedId != WearRemoteEpisodesRequest.QUEUE_FEED_ID) })
                 }
             }
         }

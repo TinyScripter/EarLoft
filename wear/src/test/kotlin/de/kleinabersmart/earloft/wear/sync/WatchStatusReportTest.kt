@@ -42,4 +42,14 @@ class WatchStatusReportTest {
         assertFalse(shouldSendStatus(finished, previousUrgent = true, finished.copy(updatedAt = 3), urgent = true))
         assertFalse(shouldSendStatus(finished, previousUrgent = true, finished.copy(updatedAt = 3), urgent = false))
     }
+
+    @Test
+    fun `the last error is settled once everything chosen is there`() {
+        val done = WearSelectionStatusDto("album:1", done = 14, total = 14, failed = 0)
+        assertTrue(WatchStatusPublisher.isErrorSettled(listOf(done), missingForStorage = 0, spokenOpen = 0))
+        assertTrue(WatchStatusPublisher.isErrorSettled(emptyList(), missingForStorage = 0, spokenOpen = 0))
+        assertFalse(WatchStatusPublisher.isErrorSettled(listOf(done), missingForStorage = 0, spokenOpen = 1))
+        assertFalse(WatchStatusPublisher.isErrorSettled(listOf(done), missingForStorage = 2, spokenOpen = 0))
+        assertFalse(WatchStatusPublisher.isErrorSettled(listOf(done.copy(done = 13, failed = 1)), missingForStorage = 0, spokenOpen = 0))
+    }
 }

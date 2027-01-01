@@ -411,6 +411,11 @@ data class WearStatusDto(
      * "Remove everything from the watch" (review6 XN15).
      */
     val holdingRemovals: Boolean = false,
+    /** The song, episode or book the last error was about, and when it happened (Unix ms); `null` from an older watch (E15). */
+    val lastErrorTitle: String? = null,
+    val lastErrorAt: Long? = null,
+    /** The watch listens for [WearPaths.WATCH_RETRY]. */
+    val retrySupported: Boolean = false,
 )
 
 /** Download errors of the watch, as reported to the phone ([WearStatusDto.lastErrorCode]); new ones only at the end. */
@@ -622,7 +627,7 @@ data class WearRemotePodcastDto(val feedId: String, val title: String, val autho
 /**
  * An audiobook or episode of the phone. [id] is the book ID on the phone (for playing and selecting), [serverId] and
  * [remoteId] identify it on the watch (for episodes: subscription and guid). For episodes [author] is the podcast. [started]:
- * started and not finished.
+ * started and not finished. [publishedAt] (episodes, Unix ms) and [durationMs]: `null` from an older phone or if unknown.
  */
 @Serializable
 data class WearRemoteBookDto(
@@ -632,6 +637,8 @@ data class WearRemoteBookDto(
     val serverId: String,
     val remoteId: String,
     val started: Boolean = false,
+    val publishedAt: Long? = null,
+    val durationMs: Long? = null,
 )
 
 /**

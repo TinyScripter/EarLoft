@@ -86,6 +86,9 @@ interface DownloadDao {
     @Query("SELECT * FROM song_sources WHERE uid = :uid")
     suspend fun getSongSource(uid: String): SongSourceEntity?
 
+    @Query("SELECT s.title FROM songs s JOIN song_sources o ON o.songId = s.songId WHERE o.uid = :uid")
+    suspend fun songTitle(uid: String): String?
+
     /** Songs among [songIds] that already have a download (in whatever state). */
     @Query(
         """
