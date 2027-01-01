@@ -165,23 +165,16 @@ def wear_back(times=1):
         time.sleep(1.5)
 
 
-def wear_section_entry(header, entry):
-    """Scrolls the start list until the [header] row sits near the top, then returns the first [entry] node below it."""
-    for _ in range(12):
-        hit = ui.find(ui.dump(WATCH), header)
+def wear_scroll_tap(text, tries=12):
+    """Scrolls the list down until the [text] entry is fully on the screen, then taps it."""
+    for _ in range(tries):
+        hit = [n for n in ui.find(ui.dump(WATCH), text) if 90 <= ui.center(n)[1] <= 370]
         if hit:
-            cy = ui.center(hit[0])[1]
-            if 60 <= cy <= 125:
-                break
-            wear_swipe(max(-150, min(150, cy - 90)))
-        else:
-            wear_swipe(150)
+            ui.tap(WATCH, *ui.center(hit[0]))
+            return True
+        wear_swipe(150)
         time.sleep(1.2)
-    nodes = ui.dump(WATCH)
-    hdr = ui.find(nodes, header)
-    hy = ui.center(hdr[0])[1] if hdr else 0
-    below = [n for n in ui.find(nodes, entry) if ui.center(n)[1] > hy]
-    return below[0] if below else None
+    return False
 
 
 def wear_tile(path):
@@ -228,10 +221,10 @@ def wear(out, only):
 
         # The watch's own player with the book; it must stay paused, a tap on Pause would start the countdown otherwise.
         if ui.tap_text(WATCH, s["start_current_playback"]):
-            time.sleep(4)
+            time.sleep(1)  # the long title starts to scroll after a little more than a second
+            log(f"{fl} book_player {save(WATCH, f'{d}/2_book_player.png')}")
             if has_text(ui.dump(WATCH), s["player_pause"]):
                 log(f"WARN {fl}: the book is playing, pause it before capturing")
-            log(f"{fl} book_player {save(WATCH, f'{d}/2_book_player.png')}")
             if ui.tap_text(WATCH, s["player_chapters"]):
                 time.sleep(3.5)
                 log(f"{fl} chapters {save(WATCH, f'{d}/3_chapters.png')}")
@@ -242,30 +235,31 @@ def wear(out, only):
         else:
             log(f"WARN {fl}: watch 'now playing' entry not found")
 
-        entry = wear_section_entry(s["start_section_phone"], s["start_current_playback"])
-        if entry:
-            ui.tap(WATCH, *ui.center(entry))
-            time.sleep(4)
-            if not has_text(ui.dump(WATCH), TRACK):
-                log(f"WARN {fl}: phone player not open")
-            log(f"{fl} phone_playback {save(WATCH, f'{d}/4_phone_playback.png')}")
-            wear_back()
-        else:
-            log(f"WARN {fl}: phone 'now playing' entry not found")
-
-        entry = wear_section_entry(s["start_section_phone"], s["list_music"])
-        if entry:
-            ui.tap(WATCH, *ui.center(entry))
-            time.sleep(2.5)
-            if ui.tap_text(WATCH, s["list_albums"]):
-                time.sleep(6)  # the thumbnails come from the phone
-                log(f"{fl} phone_albums {save(WATCH, f'{d}/5_phone_albums.png')}")
+        # The phone's library and playback have a page of their own behind the button at the end of the start list.
+        if wear_scroll_tap(s["start_section_phone"]):
+            time.sleep(3)
+            if wear_scroll_tap(s["start_current_playback"], tries=3):
+                time.sleep(4)
+                if not has_text(ui.dump(WATCH), TRACK):
+                    log(f"WARN {fl}: phone player not open")
+                log(f"{fl} phone_playback {save(WATCH, f'{d}/4_phone_playback.png')}")
                 wear_back()
             else:
-                log(f"WARN {fl}: albums entry not found")
+                log(f"WARN {fl}: phone 'now playing' entry not found")
+            if wear_scroll_tap(s["list_music"]):
+                time.sleep(2.5)
+                if wear_scroll_tap(s["list_albums"]):
+                    time.sleep(6)  # the thumbnails come from the phone
+                    log(f"{fl} phone_albums {save(WATCH, f'{d}/5_phone_albums.png')}")
+                    wear_back()
+                else:
+                    log(f"WARN {fl}: albums entry not found")
+                wear_back()
+            else:
+                log(f"WARN {fl}: phone music entry not found")
             wear_back()
         else:
-            log(f"WARN {fl}: phone music entry not found")
+            log(f"WARN {fl}: phone button not found")
 
         log(f"{fl} tile {wear_tile(f'{d}/6_tile.png')}")
 

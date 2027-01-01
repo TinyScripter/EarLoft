@@ -76,7 +76,7 @@ SLIDES = [
     ("4_audiobooks", "book_player", {
         "en-US": ("{Audiobooks}: speed, sleep timer, chapters",
                   "Progress and bookmarks sync with Audiobookshelf – also after listening offline"),
-        "de-DE": ("{Hörbücher}: Tempo, Sleep-Timer, Kapitel",
+        "de-DE": ("{Hörbücher}: Tempo, Einschlaf-Timer, Kapitel",
                   "Fortschritt und Lesezeichen synchron mit Audiobookshelf – auch nach dem Hören offline"),
     }),
     ("5_watch", "watch", {

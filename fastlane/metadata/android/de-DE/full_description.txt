@@ -23,7 +23,7 @@ EarLoft ist ein Audioplayer für deine eigene Sammlung: Musik, Podcasts und Hör
 
 <b>Überall</b>
 • Musik, Podcasts und Hörbücher von Audiobookshelf lassen sich für das Hören ohne Netz herunterladen
-• Sleep-Timer – bei Podcasts und Hörbüchern verlängert Schütteln den Sleep-Timer
+• Einschlaf-Timer – bei Podcasts und Hörbüchern verlängert ihn Schütteln
 • Wear-OS-App: Musik, Podcasts und Hörbücher auf der Uhr ohne Handy, mit Bluetooth-Kopfhörern
 • Kachel für die Uhr: Wiedergabe direkt neben dem Zifferblatt steuern, ohne die App zu öffnen
 • Android Auto, Chromecast und Widgets für den Startbildschirm

@@ -41,14 +41,16 @@ or the lyrics next to the player.
   Other serials: `PHONE_SERIAL=… WATCH_SERIAL=…`.
 - Current **debug** builds of both apps on both emulators (`ANDROID_SERIAL=<serial> ./gradlew :app:installDebug`,
   `:wear:installDebug`).
+- *Holiday logos* off (Settings → Appearance and sections), no year review card on Home (hide it in December/January).
 - The made-up library from [`tools/demo-library`](../demo-library/README.md) and nothing else: the screenshots are
   published, so no real artists, covers, shows or books.
 - A few albums, a book and an episode loaded onto the watch and downloaded there (on the emulator
   `adb -s <watch> shell dumpsys battery set ac 1` plus `set status 2` lets it download, `dumpsys battery reset`
-  afterwards). Servers with real content are switched off on the phone (Settings → Music / Audiobooks, per server)
+  afterwards). Servers with real content are switched off on the phone (Settings → Music / Audiobooks → Sources, per server)
   and nothing else is selected for the watch; a held removal on the watch ("The phone removed …") is deleted there.
 - The watch plays its own copy of "How to build the EarLoft app" (`WATCH_BOOK`), **paused** in the chapter
-  "The watch learns to wait" at about half; the phone has `TRACK` paused at about 1:16 (shown under **Phone**).
+  "The watch learns to wait" at about half (playing it on the phone first and opening it on the watch takes the position over); the phone has
+  `TRACK` paused at about 1:16 (shown on the watch's page behind the **Phone** button).
 - The tile (`6_tile`, always last) shows what the watch played last, i.e. `WATCH_BOOK` as above. `capture.py wear` adds
   it to the watch, reinstalls the debug APK so that it is drawn in the current language (`WATCH_APK`) and shows it.
 - Do not run another `uiautomator` against the emulators while capturing, the dumps get in each other's way.
@@ -62,10 +64,10 @@ book player cannot both be the current playback:
 
 | Raw shot | Screen and state |
 |---|---|
-| `book_player` | Home → Books → play "How to build the EarLoft app", open the player: chapter "The watch learns to wait" at about half, speed 1.25×, sleep timer 30 min, paused |
+| `book_player` | Home → Audiobooks → play "How to build the EarLoft app", open the player: chapter "The watch learns to wait" at about half, speed 1.25×, sleep timer 30 min, paused |
 | `player_lyrics` | Library → Music → Songs → "Gapless (Finally)" (the queue then mixes albums), open the player, turn the sleep timer off, *Show lyrics*, seek to about 1:16, pause |
 | `music_home` | Home → Music, scrolled to the top |
-| `podcast_library` | Library → Podcasts → New → All, one episode started (progress), the others untouched |
+| `podcast_library` | Library → Podcasts → New → All, one episode started (progress), the others untouched; `tools/demo-library/build.py` again and a refresh give the episodes current dates. Afterwards play `TRACK` again for the watch shots |
 
 ```sh
 tools/store-screenshots/prepare.sh native                           # demo status bar, display unchanged
