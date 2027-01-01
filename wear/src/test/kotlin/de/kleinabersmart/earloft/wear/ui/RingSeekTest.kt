@@ -68,4 +68,13 @@ class RingSeekTest {
         assertEquals("1:02:05", formatPosition(3_725_000))
         assertEquals("0:00", formatPosition(-5_000))
     }
+
+    @Test
+    fun `a step of the screen reader counts from the real position`() {
+        // 180 s song at 0:29, still told as 0:00: a step forward (9 s) led back to 0:09.
+        assertEquals(38_000, spokenStepTarget(9_000, spokenMs = 0, positionMs = 29_000, durationMs = 180_000))
+        assertEquals(49_000, spokenStepTarget(21_000, spokenMs = 30_000, positionMs = 58_000, durationMs = 180_000))
+        assertEquals("not past the end", 180_000, spokenStepTarget(159_000, spokenMs = 150_000, positionMs = 178_000, durationMs = 180_000))
+        assertEquals("a position of its own", 90_000, spokenStepTarget(90_000, spokenMs = 0, positionMs = 29_000, durationMs = 180_000))
+    }
 }

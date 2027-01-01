@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.spoken
 
+import de.kleinabersmart.earloft.core.model.SpokenPosition
 import de.kleinabersmart.earloft.ui.components.QueueSheetTitle
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
@@ -123,7 +124,6 @@ import de.kleinabersmart.earloft.ui.player.ToggleIconButton
 import de.kleinabersmart.earloft.ui.player.playPauseIcon
 import de.kleinabersmart.earloft.ui.player.playPauseLabel
 import de.kleinabersmart.earloft.ui.player.rememberPlaybackPosition
-import de.kleinabersmart.earloft.ui.player.rememberSpokenPosition
 import kotlinx.coroutines.flow.Flow
 import de.kleinabersmart.earloft.core.designsystem.R as DesignR
 import de.kleinabersmart.earloft.core.playback.R as PlaybackR
@@ -791,13 +791,18 @@ private fun BookProgress(
         ?: ((durationMs - shown).coerceAtLeast(0) / speed).toLong()
 
     val positionLabel = stringResource(if (episode) R.string.spoken_position_episode else R.string.spoken_position)
-    val spoken = rememberSpokenPosition(shown, playing, dragging = dragging() != null || chapterDragging != null)
+    val spokenPosition = remember { SpokenPosition() }
+    val spoken = spokenPosition.next(shown, playing, dragging = dragging() != null || chapterDragging != null)
+    val seekTo: (Long) -> Unit = {
+        spokenPosition.seekTo(it)
+        onSeek(it)
+    }
     val positionState = stringResource(R.string.spoken_position_state, formatClock(spoken), formatClock(durationMs))
     Slider(
         value = shown.coerceIn(0, durationMs.coerceAtLeast(1)).toFloat(),
         onValueChange = onDrag,
         onValueChangeFinished = {
-            dragging()?.let { onSeek(it.toLong()) }
+            dragging()?.let { seekTo(it.toLong()) }
             onDrag(null)
         },
         valueRange = 0f..durationMs.coerceAtLeast(1).toFloat(),
@@ -829,7 +834,7 @@ private fun BookProgress(
             onValueChange = { chapterDragging = it },
             onValueChangeFinished = {
                 // Stay just before the end so the jump doesn't already land in the next chapter.
-                chapterDragging?.let { onSeek(chapter.startMs + it.toLong().coerceAtMost(chapterLength - 1)) }
+                chapterDragging?.let { seekTo(chapter.startMs + it.toLong().coerceAtMost(chapterLength - 1)) }
                 chapterDragging = null
             },
             valueRange = 0f..chapterLength.toFloat(),

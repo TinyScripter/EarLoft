@@ -834,7 +834,9 @@ private fun SeekRing(
                     0f..1f,
                 )
                 setProgress { target ->
-                    onSeek((target.coerceIn(0f, 1f) * durationMs).toLong())
+                    val seekMs = spokenStepTarget((target.coerceIn(0f, 1f) * durationMs).toLong(), spokenMs, currentPositionMs(), durationMs)
+                    spokenPosition.seekTo(seekMs)
+                    onSeek(seekMs)
                     true
                 }
             },

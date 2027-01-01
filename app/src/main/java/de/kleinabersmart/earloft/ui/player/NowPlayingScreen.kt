@@ -1,5 +1,6 @@
 package de.kleinabersmart.earloft.ui.player
 
+import de.kleinabersmart.earloft.core.model.SpokenPosition
 import de.kleinabersmart.earloft.ui.components.MenuTitle
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -570,7 +571,8 @@ internal fun SeekBar(durationMs: Long, positionMs: () -> Long, look: SeekBarLook
     val seekLabel = stringResource(R.string.player_seek)
     val shownMs = dragFraction?.let { (it * durationMs).toLong() } ?: position
     // Read out as time, not as the percentage of the slider (review6 X41), like in the book player.
-    val spokenMs = rememberSpokenPosition(shownMs, playing, dragging = dragFraction != null)
+    val spokenPosition = remember { SpokenPosition() }
+    val spokenMs = spokenPosition.next(shownMs, playing, dragging = dragFraction != null)
     val seekState = stringResource(R.string.spoken_position_state, formatDuration(spokenMs), formatDuration(durationMs))
 
     val interactionSource = remember { MutableInteractionSource() }
@@ -581,7 +583,11 @@ internal fun SeekBar(durationMs: Long, positionMs: () -> Long, look: SeekBarLook
             value = fraction,
             onValueChange = { dragFraction = it },
             onValueChangeFinished = {
-                dragFraction?.let { onSeek((it * durationMs).toLong()) }
+                dragFraction?.let {
+                    val target = (it * durationMs).toLong()
+                    spokenPosition.seekTo(target)
+                    onSeek(target)
+                }
                 dragFraction = null
             },
             enabled = enabled,

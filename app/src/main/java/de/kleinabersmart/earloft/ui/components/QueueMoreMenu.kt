@@ -1,6 +1,8 @@
 package de.kleinabersmart.earloft.ui.components
 
 import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
@@ -98,7 +100,7 @@ fun QueueTitle(summary: String?) {
 /** [QueueTitle] at the top of a queue shown as a sheet. */
 @Composable
 fun QueueSheetTitle(summary: String?) {
-    Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+    Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).semantics(mergeDescendants = true) { heading() }) {
         ProvideTextStyle(MaterialTheme.typography.titleLarge) { QueueTitle(summary) }
     }
 }

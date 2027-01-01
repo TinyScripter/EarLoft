@@ -1243,8 +1243,13 @@ fun BookCard(
     val cover = tileCover(CoverKind.BOOK, item.book.id, onClick)
     val progress = item.progress
     val started = progress != null && progress.positionMs > 0 && !progress.finished
+    val finished = markFinished && progress?.finished == true
     // Read out with the tile; the bar itself would be a stop of its own that only says a number.
-    val listened = if (started) stringResource(R.string.spoken_percent_listened, (progress.fraction * 100).toInt()) else null
+    val listened = when {
+        started -> stringResource(R.string.spoken_percent_listened, (progress.fraction * 100).toInt())
+        finished -> stringResource(R.string.spoken_finished)
+        else -> null
+    }
     Column(
         modifier
             .combinedClickable(
@@ -1283,7 +1288,7 @@ fun BookCard(
         Box(Modifier.fillMaxWidth().padding(top = 6.dp).height(PROGRESS_HEIGHT).clearAndSetSemantics {}) {
             if (started) {
                 LinearProgressIndicator(progress = { progress.fraction }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
-            } else if (markFinished && progress?.finished == true) {
+            } else if (finished) {
                 LinearProgressIndicator(progress = { 1f }, modifier = Modifier.fillMaxWidth(), drawStopIndicator = {})
             }
         }

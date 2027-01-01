@@ -39,4 +39,34 @@ class SpokenPositionTest {
 
         assertEquals(24_000, position.next(24_000, playing = false, dragging = false))
     }
+
+    @Test
+    fun `a short step forward is spoken at once, also while the player still reports the old position`() {
+        playing(20_000)
+        playing(21_000)
+
+        position.seekTo(24_000)
+        assertEquals(24_000, playing(21_000))
+        assertEquals(24_000, playing(24_000))
+        assertEquals("playing goes on from there", 24_000, playing(25_000))
+        assertEquals(54_000, (26_000L..54_000L step 1_000).map(::playing).last())
+    }
+
+    @Test
+    fun `a step back is spoken once the player follows`() {
+        playing(20_000)
+
+        position.seekTo(17_000)
+        playing(20_000)
+        assertEquals(17_000, playing(17_000))
+        assertEquals(17_000, playing(18_000))
+    }
+
+    @Test
+    fun `a step while paused stays exact`() {
+        position.next(20_000, playing = false, dragging = false)
+
+        position.seekTo(23_000)
+        assertEquals(23_000, position.next(23_000, playing = false, dragging = false))
+    }
 }

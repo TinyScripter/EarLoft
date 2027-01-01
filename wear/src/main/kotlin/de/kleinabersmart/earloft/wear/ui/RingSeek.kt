@@ -149,3 +149,16 @@ private fun angleOf(fromCenter: Offset): Float {
     val degrees = Math.toDegrees(atan2(fromCenter.y, fromCenter.x).toDouble()).toFloat()
     return if (degrees < 0f) degrees + 360f else degrees
 }
+
+/**
+ * Where a step of the screen reader on the ring leads. It adds or subtracts a twentieth from the position it was told ([spokenMs]), which
+ * is up to half a minute old while playing ([de.kleinabersmart.earloft.core.model.SpokenPosition]): in a song, a step forward could go
+ * back. So the step counts from the real position ([positionMs]); anything farther away is a position of its own.
+ */
+internal fun spokenStepTarget(targetMs: Long, spokenMs: Long, positionMs: Long, durationMs: Long): Long {
+    val step = targetMs - spokenMs
+    if (abs(step) > durationMs / 20 + STEP_ROUNDING_MS) return targetMs
+    return (positionMs + step).coerceIn(0, durationMs)
+}
+
+private const val STEP_ROUNDING_MS = 1_000L
