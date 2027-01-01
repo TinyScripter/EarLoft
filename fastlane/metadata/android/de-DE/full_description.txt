@@ -1,4 +1,4 @@
-EarLoft ist ein Audioplayer für deine eigene Sammlung: Musik, Podcasts und Hörbücher. Die App spielt die Dateien auf deinem Handy zusammen mit deinem eigenen Musikserver (Navidrome, Jellyfin, Emby, Plex oder WebDAV) und deinem Audiobookshelf-Server – auf dem Handy, auf deiner Wear-OS-Uhr und in Android Auto. Podcasts kommen direkt aus ihren RSS-Feeds. Kein Streaming-Abo, kein Pflichtkonto bei einem Drittanbieter.
+EarLoft ist ein Audioplayer für deine eigene Sammlung: Musik, Podcasts und Hörbücher. Die App spielt die Dateien auf deinem Telefon zusammen mit deinem eigenen Musikserver (Navidrome, Jellyfin, Emby, Plex oder WebDAV) und deinem Audiobookshelf-Server – auf dem Telefon, auf deiner Wear-OS-Uhr und in Android Auto. Podcasts kommen direkt aus ihren RSS-Feeds. Kein Streaming-Abo, kein Pflichtkonto bei einem Drittanbieter.
 
 <b>Musik</b>
 • Eine Bibliothek aus lokalen Dateien und Servern, ohne Dubletten
@@ -16,7 +16,7 @@ EarLoft ist ein Audioplayer für deine eigene Sammlung: Musik, Podcasts und Hör
 • OPML-Import und -Export
 
 <b>Hörbücher</b>
-• Deine Audiobookshelf-Bibliotheken und die Hörbücher auf deinem Handy
+• Deine Audiobookshelf-Bibliotheken und die Hörbücher auf deinem Telefon
 • Fortschritt und Lesezeichen werden in beide Richtungen abgeglichen, auch nach dem Hören ohne Netz
 • Kapitel und einstellbare Sprünge
 • Automatischer Download des nächsten Bands einer Serie
@@ -24,7 +24,7 @@ EarLoft ist ein Audioplayer für deine eigene Sammlung: Musik, Podcasts und Hör
 <b>Überall</b>
 • Musik, Podcasts und Hörbücher von Audiobookshelf lassen sich für das Hören ohne Netz herunterladen
 • Einschlaf-Timer – bei Podcasts und Hörbüchern verlängert ihn Schütteln
-• Wear-OS-App: Musik, Podcasts und Hörbücher auf der Uhr ohne Handy, mit Bluetooth-Kopfhörern
+• Wear-OS-App: Musik, Podcasts und Hörbücher auf der Uhr ohne Telefon, mit Bluetooth-Kopfhörern
 • Kachel für die Uhr: Wiedergabe direkt neben dem Zifferblatt steuern, ohne die App zu öffnen
 • Android Auto, Chromecast und Widgets für den Startbildschirm
 • Material-You-Design, hell und dunkel, auf Deutsch und Englisch

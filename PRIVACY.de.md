@@ -1,7 +1,7 @@
 # Datenschutzerklärung für EarLoft
 
 **Stand:** 27. Dezember 2026  
-**App-ID:** de.kleinabersmart.earloft (Handy und Wear-OS-Uhr)  
+**App-ID:** de.kleinabersmart.earloft (Telefon und Wear-OS-Uhr)  
 **Entwickler:** kleinabersmart (Sebastian Walczyk)
 
 Maßgeblich ist die englische Fassung (PRIVACY.md); dies ist eine Übersetzung.
@@ -26,7 +26,7 @@ und betreibt keinen eigenen Server. Es gibt kein Konto, das du anlegen musst.
 * **Google Play-Dienste:** Für Chromecast, die Uhr und (wenn du ihn einschaltest) den Abgleich über Google Drive nutzt
   EarLoft Bibliotheken von Google (das Cast SDK, die Wear-OS-Datenschicht und die Anmeldung der Google Play-Dienste). Was diese verarbeiten, regelt Googles Datenschutzerklärung
   (https://policies.google.com/privacy). Nach Googles Angaben erhebt das Cast SDK anonyme Daten über seine Nutzung,
-  etwa das Finden von Cast-Geräten, Cast-Sitzungen sowie Angaben zum Handy und zur App, um das Casten zu überwachen und
+  etwa das Finden von Cast-Geräten, Cast-Sitzungen sowie Angaben zum Telefon und zur App, um das Casten zu überwachen und
   zu verbessern; Google bewahrt sie nur kurz auf, gibt sie nicht an Dritte weiter und erstellt daraus kein Profil von
   dir. Der Entwickler erhält keine dieser Daten.
 
@@ -113,12 +113,12 @@ Gerät (bzw. deiner Uhr) zum jeweiligen Dienst:
     gehen mit jeder Anfrage an diesen Server; andere Apps, die mit demselben Konto angemeldet sind, sehen diese Daten.
     gpodder.net ist ein kostenloser Dienst Dritter; dort gilt dessen eigene Datenschutzerklärung.
 * **Chromecast (optional):** Wenn du castest, bekommt das Cast-Gerät in deinem Netzwerk die Adresse des Titels und
-  spielt ihn direkt von deinem Server ab. Titel, die nur auf deinem Handy liegen (oder deren Server das Cast-Gerät nicht
-  erreicht, oder aus einer WebDAV-Freigabe, die dein Passwort braucht), lädt es stattdessen vom Handy – bei einer
-  Freigabe holt das Handy die Datei mit deinem Passwort und reicht sie weiter, das Cast-Gerät bekommt das Passwort nie: Während du castest, betreibt EarLoft in deinem WLAN einen kleinen Webserver,
+  spielt ihn direkt von deinem Server ab. Titel, die nur auf deinem Telefon liegen (oder deren Server das Cast-Gerät nicht
+  erreicht, oder aus einer WebDAV-Freigabe, die dein Passwort braucht), lädt es stattdessen vom Telefon – bei einer
+  Freigabe holt das Telefon die Datei mit deinem Passwort und reicht sie weiter, das Cast-Gerät bekommt das Passwort nie: Während du castest, betreibt EarLoft in deinem WLAN einen kleinen Webserver,
   der nur die Titel und Cover dieser Cast-Sitzung ausliefert, über einfaches HTTP, unter Adressen mit einem Geheimnis,
   das mit jeder Sitzung wechselt. Andere Cast-Apps in deinem Netzwerk können diese Adressen sehen. Solange das Cast-Gerät
-  vom Handy lädt, hält die App das Handy und sein WLAN wach.
+  vom Telefon lädt, hält die App das Telefon und sein WLAN wach.
 
 EarLoft kontaktiert keine anderen Dienste (abgesehen von den Google Play-Diensten, siehe Abschnitt 1). Links, die du teilst, zeigen auf offene Quellen (MusicBrainz, die Website
 und den Feed des Podcasts, Open Library), nie auf deine eigenen Server; die App selbst ruft diese Seiten beim Teilen
@@ -157,12 +157,12 @@ nicht auf.
 
 ## 5. Wear OS, Android Auto und andere Apps
 
-* **Uhr:** Handy und Uhr tauschen Daten über die Wear-OS-Datenschicht (Google Play-Dienste) aus: deine
+* **Uhr:** Telefon und Uhr tauschen Daten über die Wear-OS-Datenschicht (Google Play-Dienste) aus: deine
   Server-Einstellungen samt den Zugangsdaten, die die Uhr braucht, was du auf die Uhr laden willst,
   Wiedergabebefehle und den Hörfortschritt. Die Uhr verbindet sich dann selbst mit deinen Servern und Podcast-Feeds und lädt Bücher aus
-  ARD Sounds direkt von der ARD. Sind Handy und Uhr nicht per Bluetooth verbunden, können die Google Play-Dienste diese
+  ARD Sounds direkt von der ARD. Sind Telefon und Uhr nicht per Bluetooth verbunden, können die Google Play-Dienste diese
   Daten über Googles Cloud leiten; nach Googles Angaben sind sie dabei Ende-zu-Ende-verschlüsselt.
-* **Android Auto:** Deine Bibliothek wird im Auto über Android Auto auf deinem Handy angezeigt.
+* **Android Auto:** Deine Bibliothek wird im Auto über Android Auto auf deinem Telefon angezeigt.
 * **Mediensteuerung:** Wie jede Medien-App teilt EarLoft dem System mit, was gerade läuft (Titel, Künstler, Cover), für
   die Benachrichtigung, den Sperrbildschirm, das Widget und verbundene Geräte. Andere Apps können nur die Wiedergabe
   steuern; sie können deine Bibliothek nicht durchsuchen und deine Warteschlange nicht ändern.
@@ -180,12 +180,12 @@ erlaubst:
 * **Geräte im lokalen Netzwerk** (`ACCESS_LOCAL_NETWORK`, ab Android 17): um Server in deinem Heimnetz zu erreichen.
 * **Internet, Netzwerkstatus, Vordergrunddienste** für Wiedergabe, Downloads und Übertragungen auf die Uhr.
 * **Gerät wach halten** (`WAKE_LOCK`): damit Wiedergabe, Downloads und Casten bei ausgeschaltetem Bildschirm weiterlaufen.
-* **Vibration** (`VIBRATE`): kurze Rückmeldung, z. B. wenn der Sleep-Timer durch Schütteln verlängert wird.
+* **Vibration** (`VIBRATE`): kurze Rückmeldung, z. B. wenn der Einschlaf-Timer durch Schütteln verlängert wird.
 * Auf der Uhr zusätzlich **Netzwerkstatus ändern** (`CHANGE_NETWORK_STATE`): um für Downloads WLAN anzufordern.
 * **Start nach einem Neustart** (`RECEIVE_BOOT_COMPLETED`): damit geplante Abgleiche und Downloads nach einem Neustart
   des Geräts weiterlaufen.
 
-Der Sleep-Timer von Büchern und Folgen lässt sich durch Schütteln des Handys verlängern; dafür wird der Bewegungssensor
+Der Einschlaf-Timer von Büchern und Folgen lässt sich durch Schütteln des Telefons verlängern; dafür wird der Bewegungssensor
 (Beschleunigungssensor) nur in der letzten Minute des Timers und bis zu zwei Minuten nach seinem Ablauf gelesen. Seine
 Werte verlassen das Gerät nie. Du kannst das in den Einstellungen ausschalten.
 

@@ -59,7 +59,7 @@ SLIDES = [
         "en-US": ("{Music, podcasts} and {audiobooks} in one app",
                   "From Navidrome, Jellyfin, Emby, Audiobookshelf, any podcast feed and your phone"),
         "de-DE": ("{Musik, Podcasts} und {Hörbücher} in einer App",
-                  "Von Navidrome, Jellyfin, Emby, Audiobookshelf, jedem Podcast-Feed und deinem Handy"),
+                  "Von Navidrome, Jellyfin, Emby, Audiobookshelf, jedem Podcast-Feed und deinem Telefon"),
     }),
     ("2_player", "player_lyrics", {
         "en-US": ("{Lyrics}, equalizer, {cover\u00a0colors}",
@@ -83,7 +83,7 @@ SLIDES = [
         "en-US": ("Also on your {Wear\u00a0OS\u00a0watch}",
                   "Music, podcasts and audiobooks offline on the watch – or control your phone"),
         "de-DE": ("Auch auf der {Wear-OS-Uhr}",
-                  "Musik, Podcasts und Hörbücher offline auf der Uhr – oder das Handy steuern"),
+                  "Musik, Podcasts und Hörbücher offline auf der Uhr – oder das Telefon steuern"),
     }),
 ]
 
