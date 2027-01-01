@@ -1,0 +1,9 @@
+• Start und Bibliothek anpassen: Reihen und Tabs ordnen oder ausblenden
+• Einstellungen neu geordnet, mit Suche
+• Dynamische Playlists halten ihre Downloads aktuell
+• „Abspielen“ öffnet nur noch den Mini-Player; Herz und Songtext stehen im Player weiter hinten
+• Listen markieren den laufenden Song
+• Neue Podcast-Abos beginnen mit einer neuen Folge
+• Einfacherer Einstieg, klarere Hinweise
+• TalkBack: Überschriften, weniger Ansagen beim Hören
+• Uhr: eigene Seite fürs Handy, „Jetzt laden“

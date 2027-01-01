@@ -1,0 +1,6 @@
+• The start page shows what is on the watch; the phone has a page of its own
+• Grayed-out entries explain why they aren't loaded
+• “Load now” downloads once without the charger, “Try again” helps after errors
+• Episodes show date and duration
+• Long titles scroll through once in the player
+• TalkBack no longer reads the position every second while you listen

@@ -1,0 +1,9 @@
+• Customize Home and Library: reorder or hide shelves and tabs
+• Settings reorganized, with a search
+• Smart playlists can keep their downloads up to date
+• “Play” only opens the mini player now; heart and lyrics moved further back in the player
+• Lists mark the current song
+• New podcast subscriptions start with one new episode
+• Easier first steps, clearer messages
+• TalkBack: headings, fewer announcements while listening
+• Watch: a page of its own for the phone, “Load now”
